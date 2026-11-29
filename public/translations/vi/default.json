@@ -476,5 +476,7 @@
   "collapse_post": "thu gọn bài viết",
   "retry_publish": "thử đăng lại",
   "abandon_publish": "bỏ đăng",
-  "failed_publish_notice": "Không đăng được, nên người dùng khác không thể thấy."
+  "failed_publish_notice": "Không đăng được, nên người dùng khác không thể thấy.",
+  "recent": "gần đây",
+  "recent_posts": "bài viết gần đây"
 }

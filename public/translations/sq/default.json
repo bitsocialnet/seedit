@@ -476,5 +476,7 @@
   "collapse_post": "palos postimin",
   "retry_publish": "provo përsëri publikimin",
   "abandon_publish": "braktis publikimin",
-  "failed_publish_notice": "Publikimi dështoi, prandaj përdoruesit e tjerë nuk mund ta shohin."
+  "failed_publish_notice": "Publikimi dështoi, prandaj përdoruesit e tjerë nuk mund ta shohin.",
+  "recent": "të fundit",
+  "recent_posts": "postimet e fundit"
 }

@@ -476,5 +476,7 @@
   "collapse_post": "replier la publication",
   "retry_publish": "réessayer la publication",
   "abandon_publish": "abandonner la publication",
-  "failed_publish_notice": "La publication a échoué, les autres utilisateurs ne peuvent donc pas le voir."
+  "failed_publish_notice": "La publication a échoué, les autres utilisateurs ne peuvent donc pas le voir.",
+  "recent": "récents",
+  "recent_posts": "publications récentes"
 }

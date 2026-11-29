@@ -476,5 +476,7 @@
   "collapse_post": "sbalit příspěvek",
   "retry_publish": "zkusit znovu publikovat",
   "abandon_publish": "zahodit publikování",
-  "failed_publish_notice": "Toto se nepodařilo publikovat, takže to ostatní uživatelé nevidí."
+  "failed_publish_notice": "Toto se nepodařilo publikovat, takže to ostatní uživatelé nevidí.",
+  "recent": "nedávné",
+  "recent_posts": "nedávné příspěvky"
 }

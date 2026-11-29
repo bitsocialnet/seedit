@@ -476,5 +476,7 @@
   "collapse_post": "itiklop ang post",
   "retry_publish": "subukang i-publish muli",
   "abandon_publish": "iwanan ang pag-publish",
-  "failed_publish_notice": "Hindi ito na-publish, kaya hindi ito nakikita ng ibang mga user."
+  "failed_publish_notice": "Hindi ito na-publish, kaya hindi ito nakikita ng ibang mga user.",
+  "recent": "kamakailan",
+  "recent_posts": "mga kamakailang post"
 }

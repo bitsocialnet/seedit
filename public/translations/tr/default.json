@@ -476,5 +476,7 @@
   "collapse_post": "gönderiyi daralt",
   "retry_publish": "yayınlamayı yeniden dene",
   "abandon_publish": "yayınlamaktan vazgeç",
-  "failed_publish_notice": "Bu yayınlanamadı, bu yüzden diğer kullanıcılar göremiyor."
+  "failed_publish_notice": "Bu yayınlanamadı, bu yüzden diğer kullanıcılar göremiyor.",
+  "recent": "son ziyaret edilenler",
+  "recent_posts": "son gönderiler"
 }

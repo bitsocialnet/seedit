@@ -476,5 +476,7 @@
   "collapse_post": "כווץ פוסט",
   "retry_publish": "נסה לפרסם שוב",
   "abandon_publish": "ויתור על הפרסום",
-  "failed_publish_notice": "הפרסום נכשל, ולכן משתמשים אחרים לא יכולים לראות את זה."
+  "failed_publish_notice": "הפרסום נכשל, ולכן משתמשים אחרים לא יכולים לראות את זה.",
+  "recent": "אחרונים",
+  "recent_posts": "פוסטים אחרונים"
 }

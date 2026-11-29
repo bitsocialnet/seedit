@@ -7,6 +7,7 @@ import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { isAllView, isHomeView } from '../../lib/utils/view-utils';
 import useModernNavStore from '../../stores/use-modern-nav-store';
+import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CompassIcon, GlobeIcon, HomeIcon, MenuIcon, ShieldIcon } from '../modern-icons';
 import styles from './modern-layout.module.css';
@@ -62,6 +63,24 @@ const NavFooter = () => (
     </p>
   </footer>
 );
+
+/** The communities visited last, latest first, as reddit's navigation lists them. */
+const NavRecentCommunities = ({ pathname }: { pathname: string }) => {
+  const { t } = useTranslation();
+  const recentCommunities = useRecentCommunitiesStore((state) => state.addresses);
+  if (recentCommunities.length === 0) return null;
+
+  return (
+    <div className={styles.navSection}>
+      <h2 className={styles.navHeading}>{t('recent')}</h2>
+      <ul className={styles.navList}>
+        {recentCommunities.map((address) => (
+          <NavCommunity key={address} address={address} pathname={pathname} />
+        ))}
+      </ul>
+    </div>
+  );
+};
 
 interface ModernNavProps {
   isOpen: boolean;
@@ -141,6 +160,7 @@ const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
               </li>
             )}
           </ul>
+          <NavRecentCommunities pathname={pathname} />
           <div className={styles.navSection}>
             <h2 className={styles.navHeading}>{t('my_communities')}</h2>
             {subscriptions.length > 0 ? (

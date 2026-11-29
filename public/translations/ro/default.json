@@ -476,5 +476,7 @@
   "collapse_post": "restrânge postarea",
   "retry_publish": "reîncearcă publicarea",
   "abandon_publish": "renunță la publicare",
-  "failed_publish_notice": "Publicarea a eșuat, așa că alți utilizatori nu o pot vedea."
+  "failed_publish_notice": "Publicarea a eșuat, așa că alți utilizatori nu o pot vedea.",
+  "recent": "recente",
+  "recent_posts": "postări recente"
 }

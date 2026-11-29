@@ -476,5 +476,7 @@
   "collapse_post": "ciutkan postingan",
   "retry_publish": "coba terbitkan lagi",
   "abandon_publish": "batalkan penerbitan",
-  "failed_publish_notice": "Ini gagal diterbitkan, jadi pengguna lain tidak dapat melihatnya."
+  "failed_publish_notice": "Ini gagal diterbitkan, jadi pengguna lain tidak dapat melihatnya.",
+  "recent": "terbaru",
+  "recent_posts": "postingan terbaru"
 }

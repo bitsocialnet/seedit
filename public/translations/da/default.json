@@ -476,5 +476,7 @@
   "collapse_post": "fold opslag sammen",
   "retry_publish": "prøv at udgive igen",
   "abandon_publish": "opgiv udgivelse",
-  "failed_publish_notice": "Dette kunne ikke udgives, så andre brugere kan ikke se det."
+  "failed_publish_notice": "Dette kunne ikke udgives, så andre brugere kan ikke se det.",
+  "recent": "seneste",
+  "recent_posts": "seneste opslag"
 }

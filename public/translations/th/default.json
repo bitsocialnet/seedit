@@ -476,5 +476,7 @@
   "collapse_post": "ยุบโพสต์",
   "retry_publish": "ลองเผยแพร่อีกครั้ง",
   "abandon_publish": "ละทิ้งการเผยแพร่",
-  "failed_publish_notice": "เผยแพร่ไม่สำเร็จ ผู้ใช้อื่นจึงมองไม่เห็น"
+  "failed_publish_notice": "เผยแพร่ไม่สำเร็จ ผู้ใช้อื่นจึงมองไม่เห็น",
+  "recent": "ล่าสุด",
+  "recent_posts": "โพสต์ล่าสุด"
 }

@@ -476,5 +476,7 @@
   "collapse_post": "zwiń post",
   "retry_publish": "ponów publikację",
   "abandon_publish": "porzuć publikację",
-  "failed_publish_notice": "Nie udało się tego opublikować, więc inni użytkownicy tego nie widzą."
+  "failed_publish_notice": "Nie udało się tego opublikować, więc inni użytkownicy tego nie widzą.",
+  "recent": "ostatnie",
+  "recent_posts": "ostatnie posty"
 }

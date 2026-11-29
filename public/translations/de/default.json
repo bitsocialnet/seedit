@@ -476,5 +476,7 @@
   "collapse_post": "beitrag zuklappen",
   "retry_publish": "erneut veröffentlichen",
   "abandon_publish": "Veröffentlichung verwerfen",
-  "failed_publish_notice": "Dies konnte nicht veröffentlicht werden, daher können andere Nutzer es nicht sehen."
+  "failed_publish_notice": "Dies konnte nicht veröffentlicht werden, daher können andere Nutzer es nicht sehen.",
+  "recent": "zuletzt besucht",
+  "recent_posts": "aktuelle Beiträge"
 }

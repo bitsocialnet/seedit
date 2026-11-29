@@ -486,5 +486,7 @@
   "collapse_post": "collapse post",
   "retry_publish": "retry publish",
   "abandon_publish": "abandon publish",
-  "failed_publish_notice": "This failed to publish, so other users can't see it."
+  "failed_publish_notice": "This failed to publish, so other users can't see it.",
+  "recent": "recent",
+  "recent_posts": "recent posts"
 }

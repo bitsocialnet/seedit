@@ -476,5 +476,7 @@
   "collapse_post": "bericht inklappen",
   "retry_publish": "opnieuw proberen te publiceren",
   "abandon_publish": "publicatie verwerpen",
-  "failed_publish_notice": "Dit kon niet worden gepubliceerd, dus andere gebruikers kunnen het niet zien."
+  "failed_publish_notice": "Dit kon niet worden gepubliceerd, dus andere gebruikers kunnen het niet zien.",
+  "recent": "recent",
+  "recent_posts": "recente berichten"
 }

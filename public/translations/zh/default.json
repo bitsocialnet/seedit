@@ -476,5 +476,7 @@
   "collapse_post": "收起帖子",
   "retry_publish": "重试发布",
   "abandon_publish": "放弃发布",
-  "failed_publish_notice": "发布失败，其他用户无法看到。"
+  "failed_publish_notice": "发布失败，其他用户无法看到。",
+  "recent": "最近",
+  "recent_posts": "最近的帖子"
 }

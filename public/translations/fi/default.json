@@ -475,5 +475,7 @@
   "collapse_post": "tiivistä julkaisu",
   "retry_publish": "yritä julkaista uudelleen",
   "abandon_publish": "hylkää julkaisu",
-  "failed_publish_notice": "Tämän julkaiseminen epäonnistui, joten muut käyttäjät eivät näe sitä."
+  "failed_publish_notice": "Tämän julkaiseminen epäonnistui, joten muut käyttäjät eivät näe sitä.",
+  "recent": "viimeisimmät",
+  "recent_posts": "viimeisimmät julkaisut"
 }

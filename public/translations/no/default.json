@@ -476,5 +476,7 @@
   "collapse_post": "skjul innlegg",
   "retry_publish": "prøv å publisere på nytt",
   "abandon_publish": "forkast publisering",
-  "failed_publish_notice": "Dette kunne ikke publiseres, så andre brukere kan ikke se det."
+  "failed_publish_notice": "Dette kunne ikke publiseres, så andre brukere kan ikke se det.",
+  "recent": "nylige",
+  "recent_posts": "nylige innlegg"
 }

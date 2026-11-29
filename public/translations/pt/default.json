@@ -476,5 +476,7 @@
   "collapse_post": "recolher publicação",
   "retry_publish": "tentar publicar novamente",
   "abandon_publish": "abandonar publicação",
-  "failed_publish_notice": "Não foi possível publicar, então outros usuários não podem ver isto."
+  "failed_publish_notice": "Não foi possível publicar, então outros usuários não podem ver isto.",
+  "recent": "recentes",
+  "recent_posts": "publicações recentes"
 }

@@ -12,6 +12,7 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
 import { getCommunityPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import useContentOptionsStore from '../../stores/use-content-options-store';
+import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ErrorDisplay from '../../components/error-display';
 import ModernCommunityAbout, { ModernJoinButton } from '../../components/modern-community-about';
 import ModernCommunityAvatar from '../../components/modern-community-avatar';
@@ -38,6 +39,12 @@ const ModernCommunity = () => {
 
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
   const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
+
+  // the navigation lists the communities visited last
+  const visitCommunity = useRecentCommunitiesStore((state) => state.visitCommunity);
+  useEffect(() => {
+    if (canLoadCommunity) visitCommunity(communityAddress);
+  }, [canLoadCommunity, communityAddress, visitCommunity]);
 
   const displayAddress = getDisplayAddress(shortAddress || rawCommunityIdentifier || communityAddress);
   useEffect(() => {
