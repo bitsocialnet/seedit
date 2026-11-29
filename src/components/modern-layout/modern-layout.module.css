@@ -464,16 +464,23 @@
   margin: 8px 0 0;
 }
 
-/* As on WeTube: the line and the Bitsocial logo after it are one link, which wraps as a whole. */
+/* As on WeTube: the line and the Bitsocial logo after it are one link, which wraps as a whole. The logo is larger than
+   the text, so it is placed beside the line, in room the link keeps for it, without making the line taller. */
 .navFooterPoweredBy {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  position: relative;
+  display: inline-block;
+  padding-right: 24px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .navFooterPoweredBy img {
-  display: block;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
 }
 
 .navBackdrop {

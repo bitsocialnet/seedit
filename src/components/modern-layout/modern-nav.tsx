@@ -58,7 +58,7 @@ const NavFooter = () => (
       Seedit is FOSS under GPL-3.0-or-later.{' '}
       <a className={styles.navFooterPoweredBy} href='https://bitsocial.net' target='_blank' rel='noopener noreferrer'>
         Powered by Bitsocial
-        <img src='assets/logo/bitsocial.svg' alt='' width='14' height='14' />
+        <img src='assets/logo/bitsocial.svg' alt='' width='20' height='20' />
       </a>
     </p>
   </footer>
