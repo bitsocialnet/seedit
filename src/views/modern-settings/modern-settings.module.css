@@ -83,6 +83,15 @@
   cursor: pointer;
 }
 
+/* The shell resets list padding, which would leave the numbers outside the card. */
+.help ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 1.75em;
+}
+
 .help code {
   padding: 1px 4px;
   border-radius: 4px;
