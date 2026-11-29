@@ -240,6 +240,8 @@
   border: 1px solid var(--m-border);
   border-radius: 12px;
   color: var(--m-text-muted);
+  /* a width cap, such as the compact row's expando's, includes the padding and border */
+  box-sizing: border-box;
 }
 
 .linkPreview:hover {
