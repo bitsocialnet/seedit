@@ -529,6 +529,13 @@
   max-height: calc(100vh - var(--m-header-height) - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* As reddit's: a thin scrollbar, invisible until the pointer is over the rail. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.rail:hover {
+  scrollbar-color: var(--m-border-strong) transparent;
 }
 
 .railSection {
