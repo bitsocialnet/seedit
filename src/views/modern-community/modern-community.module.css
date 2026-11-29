@@ -1,22 +1,47 @@
+/* The banner and header span the feed and the rail below them, as reddit's do: the columns' padding and widths. */
+.top {
+  max-width: 756px;
+  margin: 8px auto 0;
+  padding: 0 24px;
+}
+
+/* Compact rows fill the width from the navigation, so the banner above them does too. */
+.top:has(~ * [data-feed-view='compact']) {
+  max-width: 1280px;
+  margin-left: 0;
+}
+
+@media (min-width: 1200px) {
+  .top {
+    max-width: calc(756px + 24px + 316px);
+  }
+
+  .top:has(~ * [data-feed-view='compact']) {
+    max-width: calc(1280px + 24px + 316px);
+  }
+}
+
 .banner {
   height: 64px;
+  border-radius: 8px;
   background: var(--m-surface-raised);
 }
 
+/* The avatar overlaps the banner's lower part, leaving room under the banner for the name and address beside it;
+   they and the buttons line up with its bottom. */
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px 16px;
-  max-width: 1096px;
-  margin: -36px auto 0;
-  padding: 0 24px 4px;
+  margin-top: -28px;
+  padding: 0 16px;
 }
 
 .identity {
   flex: 1 1 200px;
   min-width: 0;
-  padding-bottom: 4px;
+  padding-bottom: 2px;
 }
 
 .title {
@@ -45,8 +70,14 @@
 
 .headerActions {
   display: flex;
-  gap: 8px;
-  padding-bottom: 8px;
+  gap: 12px;
+  /* the avatar's ring, in the page's color, is not part of what shows */
+  padding-bottom: 4px;
+}
+
+.headerActions > :is(a, button) {
+  box-sizing: border-box;
+  height: 40px;
 }
 
 .createLabel {
@@ -82,8 +113,12 @@
 }
 
 @media (max-width: 639px) {
+  .top {
+    padding: 0 8px;
+  }
+
   .header {
-    padding: 0 12px 4px;
+    padding: 0 8px;
   }
 
   .title {

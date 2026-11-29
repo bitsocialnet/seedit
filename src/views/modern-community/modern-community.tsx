@@ -53,34 +53,36 @@ const ModernCommunity = () => {
 
   return (
     <>
-      <div className={styles.banner} aria-hidden='true' />
-      <header className={styles.header}>
-        <ModernCommunityAvatar address={communityAddress || rawCommunityIdentifier} avatarUrl={community?.suggested?.avatarUrl} size='large' />
-        <div className={styles.identity}>
-          <h1 className={styles.title}>{title || `s/${displayAddress}`}</h1>
-          <p className={styles.subtitle}>
-            <span title={communityAddress}>s/{displayAddress}</span>
-            {isOffline && (
-              <span className={styles.offline} title={offlineTitle || undefined}>
-                {t('offline')}
-              </span>
-            )}
-          </p>
-        </div>
-        {canLoadCommunity && (
-          <div className={styles.headerActions}>
-            {/* The rail shows the same about card from 1200px. */}
-            <Link to={`${getCommunityPath(communityAddress)}/about`} className={`${modernStyles.secondaryButton} ${styles.aboutLink}`}>
-              <span className={modernStyles.sentenceCase}>{t('about')}</span>
-            </Link>
-            <Link to={`${getCommunityPath(communityAddress)}/submit`} className={modernStyles.secondaryButton}>
-              <PlusIcon size={18} />
-              <span className={styles.createLabel}>{t('create')}</span>
-            </Link>
-            <ModernJoinButton address={communityAddress} directoryCode={directoryCode} directoryRevision={directoryList?.revision} />
+      <div className={styles.top}>
+        <div className={styles.banner} aria-hidden='true' />
+        <header className={styles.header}>
+          <ModernCommunityAvatar address={communityAddress || rawCommunityIdentifier} avatarUrl={community?.suggested?.avatarUrl} size='xlarge' />
+          <div className={styles.identity}>
+            <h1 className={styles.title}>{title || `s/${displayAddress}`}</h1>
+            <p className={styles.subtitle}>
+              <span title={communityAddress}>s/{displayAddress}</span>
+              {isOffline && (
+                <span className={styles.offline} title={offlineTitle || undefined}>
+                  {t('offline')}
+                </span>
+              )}
+            </p>
           </div>
-        )}
-      </header>
+          {canLoadCommunity && (
+            <div className={styles.headerActions}>
+              {/* The rail shows the same about card from 1200px. */}
+              <Link to={`${getCommunityPath(communityAddress)}/about`} className={`${modernStyles.secondaryButton} ${styles.aboutLink}`}>
+                <span className={modernStyles.sentenceCase}>{t('about')}</span>
+              </Link>
+              <Link to={`${getCommunityPath(communityAddress)}/submit`} className={modernStyles.secondaryButton}>
+                <PlusIcon size={18} />
+                <span className={styles.createLabel}>{t('create')}</span>
+              </Link>
+              <ModernJoinButton address={communityAddress} directoryCode={directoryCode} directoryRevision={directoryList?.revision} />
+            </div>
+          )}
+        </header>
+      </div>
       <ModernColumns rail={canLoadCommunity && <ModernCommunityAbout community={community} communityAddress={communityAddress} />}>
         {visibleError && (
           <div className={styles.error}>

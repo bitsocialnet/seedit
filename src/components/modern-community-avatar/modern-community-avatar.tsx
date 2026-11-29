@@ -14,7 +14,8 @@ const getFallbackTone = (address: string) => {
 interface ModernCommunityAvatarProps {
   address: string;
   avatarUrl?: string;
-  size?: 'small' | 'medium' | 'large';
+  /** xlarge is a community page's own avatar, over its banner, as reddit's is. */
+  size?: 'small' | 'medium' | 'large' | 'xlarge';
 }
 
 const ModernCommunityAvatar = ({ address, avatarUrl, size = 'small' }: ModernCommunityAvatarProps) => {
