@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Account, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import useAccountBackup from '../../hooks/use-account-backup';
-import useCheckForUpdates from '../../hooks/use-check-for-updates';
+import useCheckForUpdates, { type UpdateCheckResult } from '../../hooks/use-check-for-updates';
 import useCryptoAddressSetting from '../../hooks/use-crypto-address-setting';
 import useCryptoWallets from '../../hooks/use-crypto-wallets';
 import useDisplayNameSetting from '../../hooks/use-display-name-setting';
@@ -22,9 +22,26 @@ import styles from './modern-settings.module.css';
 /** A sentence with one tagged part, such as "<1>import</1> account backup", read as plain text for a button label. */
 const TransLabel = ({ i18nKey }: { i18nKey: string }) => <Trans i18nKey={i18nKey} components={{ 1: <span key='part' /> }} />;
 
+const UPDATE_STATUS_CLASSES = { latest: settingsStyles.statusSuccess, update: settingsStyles.statusPending, error: settingsStyles.statusError };
+
+/** The update check's answer under the version, rather than in a dialog; announced when it arrives. */
+const UpdateCheckStatus = ({ result }: { result: UpdateCheckResult | undefined }) => (
+  <span className={`${settingsStyles.status} ${result ? UPDATE_STATUS_CLASSES[result.status] : ''}`} role='status'>
+    {result?.message}
+    {result?.download && (
+      <>
+        {' '}
+        <a className={settingsStyles.link} href={result.download.url} target='_blank' rel='noopener noreferrer'>
+          {result.download.label}
+        </a>
+      </>
+    )}
+  </span>
+);
+
 const AppSection = () => {
   const { t, i18n } = useTranslation();
-  const { checkForUpdates, loading } = useCheckForUpdates();
+  const { checkForUpdates, loading, result } = useCheckForUpdates({ showDialogs: false });
   const [theme, setTheme] = useTheme();
   const uiMode = useUiModeStore((state) => state.uiMode);
   const setUiMode = useUiModeStore((state) => state.setUiMode);
@@ -32,7 +49,7 @@ const AppSection = () => {
   return (
     <SettingsSection title={t('general')}>
       <div className={settingsStyles.rows}>
-        <SettingsRow label={t('version')}>
+        <SettingsRow label={t('version')} hint={<UpdateCheckStatus result={result} />}>
           <VersionWithCommit />
           {window.electronApi?.isElectron && (
             <a className={settingsStyles.link} href='http://localhost:50019/webui/' target='_blank' rel='noreferrer'>
