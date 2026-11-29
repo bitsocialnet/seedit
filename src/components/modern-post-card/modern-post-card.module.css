@@ -324,9 +324,17 @@
   padding: 0;
   border: 0;
   background: none;
+  cursor: pointer;
+}
+
+/* Doubled to outrank the shell's control reset, which would make it inherit the muted text and weight around it. */
+.textButton.textButton {
   color: var(--m-link);
   font-weight: 600;
-  cursor: pointer;
+}
+
+.textButton:hover {
+  text-decoration: underline;
 }
 
 /* Compact view, laid out as reddit.com's: a preview, then the details, the title and a row of actions. */
