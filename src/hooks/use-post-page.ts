@@ -8,6 +8,7 @@ import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import { stripCommentPostOptionMarkers } from '../lib/utils/fivechan-post-options';
 import { getPendingPostKey, getPendingPostRedirect, isPendingPostView, isPostContextView, type RenderedPendingPost } from '../lib/utils/view-utils';
 import useContentOptionsStore from '../stores/use-content-options-store';
+import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
 import useFeedResetStore from '../stores/use-feed-reset-store';
 import useOptionalAccountComment from './use-account-comment';
 import { getCommunityIdentifier } from './use-community-identifier';
@@ -55,11 +56,13 @@ const usePostPage = (): PostPageState => {
   // challenge, because abandoning deletes the account comment; go back instead of showing not found
   const pendingPostKey = getPendingPostKey(pendingPost);
   const renderedPendingPostRef = useRef<RenderedPendingPost>({});
+  // a retry of this failed post deletes it and publishes it again, which is not an abandonment
+  const isRetryingPendingPost = useFailedCommentRetryStore((state) => commentIndex !== undefined && state.retryingAccountCommentIndex === commentIndex);
 
   useEffect(() => {
     const current = { accountCommentIndex, key: pendingPostKey };
     const redirect = getPendingPostRedirect(renderedPendingPostRef.current, current, isValidAccountCommentIndex);
-    if (!redirect) {
+    if (!redirect || isRetryingPendingPost) {
       renderedPendingPostRef.current = current;
       return;
     }
@@ -68,7 +71,7 @@ const usePostPage = (): PostPageState => {
       return;
     }
     navigate('/not-found', { replace: true });
-  }, [accountCommentIndex, isValidAccountCommentIndex, navigate, pendingPostKey]);
+  }, [accountCommentIndex, isRetryingPendingPost, isValidAccountCommentIndex, navigate, pendingPostKey]);
 
   const pendingPostCommunityAddress = getCommentCommunityAddress(pendingPost);
 

@@ -473,5 +473,8 @@
   "card": "schede",
   "compact": "compatta",
   "expand_post": "espandi post",
-  "collapse_post": "comprimi post"
+  "collapse_post": "comprimi post",
+  "retry_publish": "riprova pubblicazione",
+  "abandon_publish": "abbandona pubblicazione",
+  "failed_publish_notice": "La pubblicazione non è riuscita, quindi gli altri utenti non possono vederlo."
 }

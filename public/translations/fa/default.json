@@ -473,5 +473,8 @@
   "card": "کارت",
   "compact": "فشرده",
   "expand_post": "باز کردن پست",
-  "collapse_post": "بستن پست"
+  "collapse_post": "بستن پست",
+  "retry_publish": "تلاش دوباره برای انتشار",
+  "abandon_publish": "رها کردن انتشار",
+  "failed_publish_notice": "انتشار این ناموفق بود، بنابراین کاربران دیگر نمی‌توانند آن را ببینند."
 }

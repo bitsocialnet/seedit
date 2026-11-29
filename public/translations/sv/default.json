@@ -473,5 +473,8 @@
   "card": "kort",
   "compact": "kompakt",
   "expand_post": "expandera inlägg",
-  "collapse_post": "fäll ihop inlägg"
+  "collapse_post": "fäll ihop inlägg",
+  "retry_publish": "försök publicera igen",
+  "abandon_publish": "överge publicering",
+  "failed_publish_notice": "Det gick inte att publicera, så andra användare kan inte se det."
 }

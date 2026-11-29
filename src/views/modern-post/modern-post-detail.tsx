@@ -7,6 +7,7 @@ import { getCommentCommunityAddress, isAuthorBannedForComment } from '../../lib/
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { getPostTitleText } from '../../lib/utils/post-utils';
 import Markdown from '../../components/markdown';
+import { ModernFailedPublishNotice } from '../../components/modern-actions';
 import { ModernEditForm } from '../../components/modern-comment-menu';
 import { modernStyles } from '../../components/modern-layout';
 import { PostActions, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
@@ -80,6 +81,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
         </p>
       )}
 
+      <ModernFailedPublishNotice comment={post} />
       <PostActions post={post} onComment={onComment} canVote={canVote} onEdit={() => setIsEditing(true)} />
     </article>
   );

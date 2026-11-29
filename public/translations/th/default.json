@@ -473,5 +473,8 @@
   "card": "การ์ด",
   "compact": "กะทัดรัด",
   "expand_post": "ขยายโพสต์",
-  "collapse_post": "ยุบโพสต์"
+  "collapse_post": "ยุบโพสต์",
+  "retry_publish": "ลองเผยแพร่อีกครั้ง",
+  "abandon_publish": "ละทิ้งการเผยแพร่",
+  "failed_publish_notice": "เผยแพร่ไม่สำเร็จ ผู้ใช้อื่นจึงมองไม่เห็น"
 }

@@ -16,7 +16,7 @@ import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '..
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
-import { ModernShareButton, ModernVoteButtons } from '../modern-actions';
+import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernCommentMenu from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CommentIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
@@ -252,6 +252,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
         </>
       )}
 
+      <ModernFailedPublishNotice comment={post} />
       <PostActions post={post} />
     </article>
   );

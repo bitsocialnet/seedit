@@ -40,7 +40,7 @@ vi.mock('./modern-post-card', () => ({
   PostTags: () => null,
   PostMedia: ({ link }: { link?: string }) => createElement('div', { 'data-part': 'media' }, link),
 }));
-vi.mock('../modern-actions', () => ({ ModernShareButton: () => null, ModernVoteButtons: () => null }));
+vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
 vi.mock('../modern-comment-menu', () => ({ default: () => null }));
 vi.mock('../markdown', () => ({ default: ({ content }: { content: string }) => createElement('div', { 'data-part': 'markdown' }, content) }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));

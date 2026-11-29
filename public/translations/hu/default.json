@@ -473,5 +473,8 @@
   "card": "kártyák",
   "compact": "kompakt",
   "expand_post": "bejegyzés kibontása",
-  "collapse_post": "bejegyzés összecsukása"
+  "collapse_post": "bejegyzés összecsukása",
+  "retry_publish": "közzététel újrapróbálása",
+  "abandon_publish": "közzététel elvetése",
+  "failed_publish_notice": "Ezt nem sikerült közzétenni, így más felhasználók nem látják."
 }

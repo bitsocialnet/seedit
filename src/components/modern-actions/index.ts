@@ -1,1 +1,1 @@
-export { ModernShareButton, ModernVoteButtons } from './modern-actions';
+export { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from './modern-actions';

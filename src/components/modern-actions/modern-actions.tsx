@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import useDownvote from '../../hooks/use-downvote';
+import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useUpvote from '../../hooks/use-upvote';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
 import { DownvoteIcon, ShareIcon, UpvoteIcon } from '../modern-icons';
+import { modernStyles } from '../modern-layout';
 import styles from './modern-actions.module.css';
 
 interface ModernVoteButtonsProps {
@@ -86,3 +88,30 @@ export const ModernShareButton = ({ className, iconSize = 18, url }: ModernShare
     </button>
   );
 };
+
+const FailedPublishNotice = ({ comment }: { comment: Comment }) => {
+  const { t } = useTranslation();
+  const { canAbandon, canRetry, isBusy, abandon, retry } = useFailedCommentActions(comment);
+  if (!canAbandon) return null;
+
+  return (
+    <div className={styles.failedNotice}>
+      <p className={styles.failedNoticeText}>
+        <span className={modernStyles.sentenceCase}>{t('failed_publish_notice')}</span>
+      </p>
+      <div className={styles.failedNoticeActions}>
+        {canRetry && (
+          <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void retry()}>
+            <span className={modernStyles.sentenceCase}>{t('retry_publish')}</span>
+          </button>
+        )}
+        <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void abandon()}>
+          <span className={modernStyles.sentenceCase}>{t('abandon_publish')}</span>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/** Under a comment or post that failed to publish, which only its author sees: says so, and retries or abandons it. */
+export const ModernFailedPublishNotice = ({ comment }: { comment: Comment }) => (comment.state === 'failed' ? <FailedPublishNotice comment={comment} /> : null);

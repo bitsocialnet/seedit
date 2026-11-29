@@ -473,5 +473,8 @@
   "card": "카드",
   "compact": "컴팩트",
   "expand_post": "게시물 펼치기",
-  "collapse_post": "게시물 접기"
+  "collapse_post": "게시물 접기",
+  "retry_publish": "게시 다시 시도",
+  "abandon_publish": "게시 포기",
+  "failed_publish_notice": "게시에 실패하여 다른 사용자에게 보이지 않습니다."
 }

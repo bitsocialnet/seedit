@@ -473,5 +473,8 @@
   "card": "kart",
   "compact": "kompakt",
   "expand_post": "gönderiyi genişlet",
-  "collapse_post": "gönderiyi daralt"
+  "collapse_post": "gönderiyi daralt",
+  "retry_publish": "yayınlamayı yeniden dene",
+  "abandon_publish": "yayınlamaktan vazgeç",
+  "failed_publish_notice": "Bu yayınlanamadı, bu yüzden diğer kullanıcılar göremiyor."
 }

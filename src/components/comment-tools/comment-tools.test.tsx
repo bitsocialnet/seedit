@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CommentTools from './comment-tools';
 
 const testState = vi.hoisted(() => ({
+  abandon: vi.fn(),
+  retry: vi.fn(),
   saved: false,
   saveComment: vi.fn(),
   unsaveComment: vi.fn(),
@@ -34,6 +36,15 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   })),
 }));
 
+vi.mock('../../hooks/use-failed-comment-actions', () => ({
+  default: (comment: { state?: string }) => ({
+    canAbandon: comment.state === 'failed',
+    canRetry: comment.state === 'failed',
+    isBusy: false,
+    abandon: testState.abandon,
+    retry: testState.retry,
+  }),
+}));
 vi.mock('./hide-menu', () => ({ default: () => <li>hide</li> }));
 vi.mock('./edit-menu', () => ({ default: () => <li>edit</li> }));
 vi.mock('./mod-menu', () => ({ default: () => <li>mod</li> }));
@@ -109,6 +120,30 @@ describe('CommentTools', () => {
 
     await renderPostWithoutCid({ index: 0, failed: true });
     expect(labels()).toEqual(['failed']);
+  });
+
+  it("offers to retry or abandon the account's reply that failed to publish", async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools
+            author={{ address: 'account-author' }}
+            cid={undefined as unknown as string}
+            comment={{ index: 2, state: 'failed' }}
+            communityAddress='community.eth'
+            failed
+            index={2}
+            isReply
+          />
+        </MemoryRouter>,
+      );
+    });
+
+    const button = (label: string) => Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label)!;
+    await act(async () => button('retry_publish').click());
+    expect(testState.retry).toHaveBeenCalled();
+    await act(async () => button('abandon_publish').click());
+    expect(testState.abandon).toHaveBeenCalled();
   });
 
   it('alerts that reporting is not available yet', async () => {

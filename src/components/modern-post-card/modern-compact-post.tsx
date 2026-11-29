@@ -11,7 +11,7 @@ import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-opt
 import { type CommentMediaInfo } from '../../lib/utils/media-utils';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
 import Markdown from '../markdown';
-import { ModernShareButton, ModernVoteButtons } from '../modern-actions';
+import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernCommentMenu from '../modern-comment-menu';
 import { CollapseIcon, CommentIcon, ExpandIcon, ImageIcon, LinkIcon, PlayIcon, TextPostIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -225,6 +225,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
           </button>
           <ModernCommentMenu comment={post} className={`${styles.compactActionButton} ${styles.compactMenu}`} iconSize={16} />
         </div>
+        <ModernFailedPublishNotice comment={post} />
       </div>
 
       {isExpanded && preview && (

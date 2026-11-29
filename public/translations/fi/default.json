@@ -472,5 +472,8 @@
   "card": "kortit",
   "compact": "tiivis",
   "expand_post": "laajenna julkaisu",
-  "collapse_post": "tiivistä julkaisu"
+  "collapse_post": "tiivistä julkaisu",
+  "retry_publish": "yritä julkaista uudelleen",
+  "abandon_publish": "hylkää julkaisu",
+  "failed_publish_notice": "Tämän julkaiseminen epäonnistui, joten muut käyttäjät eivät näe sitä."
 }

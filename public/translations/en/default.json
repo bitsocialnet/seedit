@@ -483,5 +483,8 @@
   "card": "card",
   "compact": "compact",
   "expand_post": "expand post",
-  "collapse_post": "collapse post"
+  "collapse_post": "collapse post",
+  "retry_publish": "retry publish",
+  "abandon_publish": "abandon publish",
+  "failed_publish_notice": "This failed to publish, so other users can't see it."
 }

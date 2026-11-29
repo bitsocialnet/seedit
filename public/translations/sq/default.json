@@ -473,5 +473,8 @@
   "card": "karta",
   "compact": "kompakte",
   "expand_post": "zgjero postimin",
-  "collapse_post": "palos postimin"
+  "collapse_post": "palos postimin",
+  "retry_publish": "provo përsëri publikimin",
+  "abandon_publish": "braktis publikimin",
+  "failed_publish_notice": "Publikimi dështoi, prandaj përdoruesit e tjerë nuk mund ta shohin."
 }

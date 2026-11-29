@@ -618,6 +618,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
               <CommentTools
                 author={author}
                 cid={cid}
+                comment={reply}
                 deleted={deleted}
                 failed={publicationFailed}
                 isReply={true}

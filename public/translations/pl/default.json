@@ -473,5 +473,8 @@
   "card": "karty",
   "compact": "kompaktowy",
   "expand_post": "rozwiń post",
-  "collapse_post": "zwiń post"
+  "collapse_post": "zwiń post",
+  "retry_publish": "ponów publikację",
+  "abandon_publish": "porzuć publikację",
+  "failed_publish_notice": "Nie udało się tego opublikować, więc inni użytkownicy tego nie widzą."
 }

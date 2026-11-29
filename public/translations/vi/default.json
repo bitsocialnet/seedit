@@ -473,5 +473,8 @@
   "card": "thẻ",
   "compact": "thu gọn",
   "expand_post": "mở rộng bài viết",
-  "collapse_post": "thu gọn bài viết"
+  "collapse_post": "thu gọn bài viết",
+  "retry_publish": "thử đăng lại",
+  "abandon_publish": "bỏ đăng",
+  "failed_publish_notice": "Không đăng được, nên người dùng khác không thể thấy."
 }

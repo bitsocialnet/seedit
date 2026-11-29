@@ -101,3 +101,53 @@
 .label::first-letter {
   text-transform: uppercase;
 }
+
+/* Raised above a post card's title link, whose hit area covers the card. */
+.failedNotice {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--m-danger);
+  border-radius: 12px;
+  color: var(--m-danger);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.failedNoticeText {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.failedNoticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Two classes, to outrank the shell's control reset, which makes buttons inherit the notice's red. */
+.failedNotice .failedNoticeButton {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--m-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.failedNotice .failedNoticeButton:hover:not(:disabled) {
+  border-color: var(--m-text-secondary);
+}
+
+.failedNotice .failedNoticeButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

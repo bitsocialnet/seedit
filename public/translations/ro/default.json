@@ -473,5 +473,8 @@
   "card": "carduri",
   "compact": "compactă",
   "expand_post": "extinde postarea",
-  "collapse_post": "restrânge postarea"
+  "collapse_post": "restrânge postarea",
+  "retry_publish": "reîncearcă publicarea",
+  "abandon_publish": "renunță la publicare",
+  "failed_publish_notice": "Publicarea a eșuat, așa că alți utilizatori nu o pot vedea."
 }

@@ -473,5 +473,8 @@
   "card": "tarjetas",
   "compact": "compacta",
   "expand_post": "expandir publicación",
-  "collapse_post": "contraer publicación"
+  "collapse_post": "contraer publicación",
+  "retry_publish": "reintentar publicación",
+  "abandon_publish": "abandonar publicación",
+  "failed_publish_notice": "No se pudo publicar, así que otros usuarios no pueden verlo."
 }

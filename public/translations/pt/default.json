@@ -473,5 +473,8 @@
   "card": "cartões",
   "compact": "compacta",
   "expand_post": "expandir publicação",
-  "collapse_post": "recolher publicação"
+  "collapse_post": "recolher publicação",
+  "retry_publish": "tentar publicar novamente",
+  "abandon_publish": "abandonar publicação",
+  "failed_publish_notice": "Não foi possível publicar, então outros usuários não podem ver isto."
 }
