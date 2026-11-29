@@ -88,7 +88,6 @@ export const SettingsIcon = createIcon(
 );
 export const InboxIcon = createIcon(<path d='M6 9a6 6 0 1 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9M10.3 21a2 2 0 0 0 3.4 0' />);
 export const ChevronDownIcon = createIcon(<path d='m6 9 6 6 6-6' />);
-export const ClassicIcon = createIcon(<path d='M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5' />);
 export const ExternalLinkIcon = createIcon(<path d='M14 3h7v7M10 14 21 3M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5' />);
 export const PinIcon = createIcon(<path d='M9 3h6l-1 6 4 4H6l4-4zM12 13v8' />);
 export const CardViewIcon = createIcon(

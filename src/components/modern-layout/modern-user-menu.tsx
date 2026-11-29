@@ -4,15 +4,13 @@ import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
 import useTheme from '../../hooks/use-theme';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import useUiModeStore from '../../stores/use-ui-mode-store';
-import { ChevronDownIcon, ClassicIcon, InfoIcon, MoonIcon, SettingsIcon, UserIcon } from '../modern-icons';
+import { ChevronDownIcon, InfoIcon, MoonIcon, SettingsIcon, UserIcon } from '../modern-icons';
 import styles from './modern-layout.module.css';
 
 const ModernUserMenu = () => {
   const { t } = useTranslation();
   const account = useAccount();
   const [theme, setTheme] = useTheme();
-  const setUiMode = useUiModeStore((state) => state.setUiMode);
   const isDark = theme === 'dark';
   const accountLabel = account?.author?.displayName || `u/${getDisplayAddress(account?.author?.shortAddress || '')}`;
 
@@ -50,10 +48,6 @@ const ModernUserMenu = () => {
         <MenuItem className={styles.menuItem} render={<Link to='/about' />}>
           <InfoIcon />
           <span className={`${styles.menuItemText} ${styles.sentenceCase}`}>{t('about')}</span>
-        </MenuItem>
-        <MenuItem className={styles.menuItem} render={<button type='button' />} onSelect={() => setUiMode('old')}>
-          <ClassicIcon />
-          <span className={`${styles.menuItemText} ${styles.sentenceCase}`}>{t('old_interface')}</span>
         </MenuItem>
       </MenuContent>
     </Menu>

@@ -432,8 +432,33 @@
 
 .navFooter {
   margin-top: auto;
-  padding-top: 12px;
+  padding: 12px 12px 4px;
   border-top: 1px solid var(--m-border);
+  color: var(--m-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.navFooterLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navFooter a {
+  color: inherit;
+}
+
+.navFooter a:hover {
+  color: var(--m-text);
+  text-decoration: underline;
+}
+
+.navFooterLegal {
+  margin: 8px 0 0;
 }
 
 .navBackdrop {

@@ -7,9 +7,8 @@ import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { isAllView, isHomeView } from '../../lib/utils/view-utils';
 import useModernNavStore from '../../stores/use-modern-nav-store';
-import useUiModeStore from '../../stores/use-ui-mode-store';
 import ModernCommunityAvatar from '../modern-community-avatar';
-import { ClassicIcon, CompassIcon, GlobeIcon, HomeIcon, MenuIcon, ShieldIcon } from '../modern-icons';
+import { CompassIcon, GlobeIcon, HomeIcon, MenuIcon, ShieldIcon } from '../modern-icons';
 import styles from './modern-layout.module.css';
 
 const NavCommunity = ({ address, pathname }: { address: string; pathname: string }) => {
@@ -28,6 +27,42 @@ const NavCommunity = ({ address, pathname }: { address: string; pathname: string
   );
 };
 
+const footerLinks = [
+  { label: 'Blog', href: 'https://bitsocial.net/blog?q=seedit' },
+  { label: 'About', to: '/about' },
+  { label: 'Changelog', to: '/changelog' },
+  { label: 'Docs', href: 'https://bitsocial.net/docs' },
+  { label: 'Feedback', href: 'https://github.com/bitsocialnet/seedit/issues/new' },
+  { label: 'Contributors', href: 'https://github.com/bitsocialnet/seedit/graphs/contributors' },
+  { label: 'Seedit Gold', to: '/gold' },
+];
+
+/** The site footer's links and license line, under the communities as reddit's navigation ends with its own. */
+const NavFooter = () => (
+  <footer className={styles.navFooter}>
+    <ul className={styles.navFooterLinks}>
+      {footerLinks.map(({ label, href, to }) => (
+        <li key={label}>
+          {to ? (
+            <Link to={to}>{label}</Link>
+          ) : (
+            <a href={href} target='_blank' rel='noopener noreferrer'>
+              {label}
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+    <p className={styles.navFooterLegal}>
+      Seedit is FOSS under GPL-3.0-or-later. Powered by{' '}
+      <a href='https://bitsocial.net' target='_blank' rel='noopener noreferrer'>
+        Bitsocial
+      </a>
+      .
+    </p>
+  </footer>
+);
+
 interface ModernNavProps {
   isOpen: boolean;
   onClose: () => void;
@@ -37,7 +72,6 @@ const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const subscriptions: string[] = useAccount()?.subscriptions ?? [];
-  const setUiMode = useUiModeStore((state) => state.setUiMode);
   const isHome = isHomeView(pathname);
   const isAll = isAllView(pathname);
   const isCommunities = pathname === '/communities' || pathname.startsWith('/communities/');
@@ -119,12 +153,7 @@ const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
               <p className={`${styles.navEmpty} ${styles.sentenceCase}`}>{t('find_communities')}</p>
             )}
           </div>
-          <div className={styles.navFooter}>
-            <button type='button' className={styles.navItem} onClick={() => setUiMode('old')}>
-              <ClassicIcon />
-              <span className={`${styles.navLabel} ${styles.sentenceCase}`}>{t('old_interface')}</span>
-            </button>
-          </div>
+          <NavFooter />
         </nav>
       </div>
     </>
