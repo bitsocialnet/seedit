@@ -478,5 +478,6 @@
   "abandon_publish": "zahodit publikování",
   "failed_publish_notice": "Toto se nepodařilo publikovat, takže to ostatní uživatelé nevidí.",
   "recent": "nedávné",
-  "recent_posts": "nedávné příspěvky"
+  "recent_posts": "nedávné příspěvky",
+  "generated_account_notice": "Tento účet byl vytvořen automaticky a je uložen v tomto zařízení. Registrace skutečných účtů se otevřou později, s <1>BSIP-14</1>."
 }

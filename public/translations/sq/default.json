@@ -478,5 +478,6 @@
   "abandon_publish": "braktis publikimin",
   "failed_publish_notice": "Publikimi dështoi, prandaj përdoruesit e tjerë nuk mund ta shohin.",
   "recent": "të fundit",
-  "recent_posts": "postimet e fundit"
+  "recent_posts": "postimet e fundit",
+  "generated_account_notice": "Kjo llogari u krijua automatikisht dhe ruhet në këtë pajisje. Regjistrimet e llogarive të vërteta do të hapen më vonë, me <1>BSIP-14</1>."
 }

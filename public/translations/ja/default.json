@@ -478,5 +478,6 @@
   "abandon_publish": "公開を破棄",
   "failed_publish_notice": "公開に失敗したため、他のユーザーには表示されません。",
   "recent": "最近",
-  "recent_posts": "最近の投稿"
+  "recent_posts": "最近の投稿",
+  "generated_account_notice": "このアカウントは自動的に作成され、このデバイスに保存されています。本当のアカウントの登録は、<1>BSIP-14</1>とともに後日開始されます。"
 }

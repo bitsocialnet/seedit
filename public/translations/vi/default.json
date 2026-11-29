@@ -478,5 +478,6 @@
   "abandon_publish": "bỏ đăng",
   "failed_publish_notice": "Không đăng được, nên người dùng khác không thể thấy.",
   "recent": "gần đây",
-  "recent_posts": "bài viết gần đây"
+  "recent_posts": "bài viết gần đây",
+  "generated_account_notice": "Tài khoản này được tạo tự động và được lưu trên thiết bị này. Việc đăng ký tài khoản thật sẽ mở sau, cùng với <1>BSIP-14</1>."
 }

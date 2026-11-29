@@ -28,7 +28,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     return { accountVotes: votes.slice(page * pageSize, page * pageSize + pageSize) };
   },
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
+}));
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to, ...props }: { children: React.ReactNode; to: string }) => createElement('a', { href: to, ...props }, children),
   useLocation: () => ({ pathname: testState.pathname }),
@@ -63,6 +66,7 @@ const loadMore = () => act(async () => container.querySelector<HTMLButtonElement
 
 describe('ModernProfile', () => {
   beforeEach(() => {
+    localStorage.clear();
     testState.votes = [];
     testState.account = { blockedCids: {}, savedComments: [] };
     container = document.createElement('div');
@@ -106,5 +110,19 @@ describe('ModernProfile', () => {
 
     await render('/profile/saved');
     expect(cids()).toEqual(['saved']);
+  });
+
+  it('says the account was generated on this device until the note is closed, and keeps it closed', async () => {
+    await render('/profile');
+    const note = () => container.querySelector('[role="note"]');
+    expect(note()?.textContent).toContain('generated_account_notice');
+
+    await act(async () => note()!.querySelector('button')!.click());
+    expect(note()).toBeNull();
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render('/profile');
+    expect(note()).toBeNull();
   });
 });

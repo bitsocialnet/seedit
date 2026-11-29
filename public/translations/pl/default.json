@@ -478,5 +478,6 @@
   "abandon_publish": "porzuć publikację",
   "failed_publish_notice": "Nie udało się tego opublikować, więc inni użytkownicy tego nie widzą.",
   "recent": "ostatnie",
-  "recent_posts": "ostatnie posty"
+  "recent_posts": "ostatnie posty",
+  "generated_account_notice": "To konto zostało wygenerowane automatycznie i jest zapisane na tym urządzeniu. Rejestracja prawdziwych kont ruszy później, wraz z <1>BSIP-14</1>."
 }

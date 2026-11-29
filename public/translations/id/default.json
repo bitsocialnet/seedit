@@ -478,5 +478,6 @@
   "abandon_publish": "batalkan penerbitan",
   "failed_publish_notice": "Ini gagal diterbitkan, jadi pengguna lain tidak dapat melihatnya.",
   "recent": "terbaru",
-  "recent_posts": "postingan terbaru"
+  "recent_posts": "postingan terbaru",
+  "generated_account_notice": "Akun ini dibuat secara otomatis dan disimpan di perangkat ini. Pendaftaran akun sungguhan akan dibuka nanti, bersama <1>BSIP-14</1>."
 }

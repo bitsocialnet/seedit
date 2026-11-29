@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useAccount, useAccountComments, useAccountVotes } from '@bitsocial/bitsocial-react-hooks';
 import useAuthorProfile from '../../hooks/use-author-profile';
 import { getAccountHistoryOrder, isAccountPost, isAccountReply } from '../../lib/utils/account-history-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import ErrorDisplay from '../../components/error-display';
+import { CloseIcon, InfoIcon } from '../../components/modern-icons';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import { ModernCidList, ModernModeratorOf, ModernUserFeed, ModernUserHeader, ModernUserTabs } from '../../components/modern-user-profile';
 import styles from './modern-profile.module.css';
@@ -80,6 +81,38 @@ const SavedList = ({ savedCids }: { savedCids: string[] }) => {
 };
 
 /** The account's own profile, with its posts, replies, votes, and saved and hidden comments. */
+const GENERATED_ACCOUNT_NOTICE_KEY = 'modernGeneratedAccountNoticeDismissed';
+
+/** Says the account was generated on this device, until real sign-ups open with BSIP-14; it stays closed once closed. */
+const GeneratedAccountNotice = () => {
+  const { t } = useTranslation();
+  const [isDismissed, setIsDismissed] = useState(() => localStorage.getItem(GENERATED_ACCOUNT_NOTICE_KEY) === 'true');
+  if (isDismissed) return null;
+
+  return (
+    <div className={styles.notice} role='note'>
+      <InfoIcon size={18} />
+      <p className={styles.noticeText}>
+        <Trans
+          i18nKey='generated_account_notice'
+          components={{ 1: <a key='bsip-14' href='https://bsips.bitsocial.net/bsip-14' target='_blank' rel='noopener noreferrer' /> }}
+        />
+      </p>
+      <button
+        type='button'
+        className={styles.noticeClose}
+        aria-label={t('close')}
+        onClick={() => {
+          localStorage.setItem(GENERATED_ACCOUNT_NOTICE_KEY, 'true');
+          setIsDismissed(true);
+        }}
+      >
+        <CloseIcon size={18} />
+      </button>
+    </div>
+  );
+};
+
 const ModernProfile = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -109,6 +142,7 @@ const ModernProfile = () => {
 
   return (
     <ModernColumns rail={profile.moderatedCommunities.length > 0 && <ModernModeratorOf communityAddresses={profile.moderatedCommunities} />}>
+      <GeneratedAccountNotice />
       <ModernUserHeader
         address={profile.address}
         shortAddress={profile.shortAddress}

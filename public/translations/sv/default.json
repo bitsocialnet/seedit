@@ -478,5 +478,6 @@
   "abandon_publish": "överge publicering",
   "failed_publish_notice": "Det gick inte att publicera, så andra användare kan inte se det.",
   "recent": "senaste",
-  "recent_posts": "senaste inläggen"
+  "recent_posts": "senaste inläggen",
+  "generated_account_notice": "Det här kontot skapades automatiskt och sparas på den här enheten. Registrering av riktiga konton öppnar senare, med <1>BSIP-14</1>."
 }

@@ -478,5 +478,6 @@
   "abandon_publish": "közzététel elvetése",
   "failed_publish_notice": "Ezt nem sikerült közzétenni, így más felhasználók nem látják.",
   "recent": "legutóbbiak",
-  "recent_posts": "legutóbbi bejegyzések"
+  "recent_posts": "legutóbbi bejegyzések",
+  "generated_account_notice": "Ez a fiók automatikusan jött létre, és ezen az eszközön van tárolva. A valódi fiókok regisztrációja később nyílik meg, a <1>BSIP-14</1> révén."
 }

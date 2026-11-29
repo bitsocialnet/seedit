@@ -478,5 +478,6 @@
   "abandon_publish": "forkast publisering",
   "failed_publish_notice": "Dette kunne ikke publiseres, så andre brukere kan ikke se det.",
   "recent": "nylige",
-  "recent_posts": "nylige innlegg"
+  "recent_posts": "nylige innlegg",
+  "generated_account_notice": "Denne kontoen ble opprettet automatisk og er lagret på denne enheten. Registrering av ekte kontoer åpner senere, med <1>BSIP-14</1>."
 }

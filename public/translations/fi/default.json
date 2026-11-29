@@ -477,5 +477,6 @@
   "abandon_publish": "hylkää julkaisu",
   "failed_publish_notice": "Tämän julkaiseminen epäonnistui, joten muut käyttäjät eivät näe sitä.",
   "recent": "viimeisimmät",
-  "recent_posts": "viimeisimmät julkaisut"
+  "recent_posts": "viimeisimmät julkaisut",
+  "generated_account_notice": "Tämä tili luotiin automaattisesti, ja se on tallennettu tälle laitteelle. Oikeiden tilien rekisteröinti avautuu myöhemmin <1>BSIP-14</1>:n myötä."
 }

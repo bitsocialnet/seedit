@@ -478,5 +478,6 @@
   "abandon_publish": "abandonar publicação",
   "failed_publish_notice": "Não foi possível publicar, então outros usuários não podem ver isto.",
   "recent": "recentes",
-  "recent_posts": "publicações recentes"
+  "recent_posts": "publicações recentes",
+  "generated_account_notice": "Esta conta foi gerada automaticamente e está guardada neste dispositivo. Os cadastros de contas reais serão abertos mais tarde, com o <1>BSIP-14</1>."
 }

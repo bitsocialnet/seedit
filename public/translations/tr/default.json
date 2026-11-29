@@ -478,5 +478,6 @@
   "abandon_publish": "yayınlamaktan vazgeç",
   "failed_publish_notice": "Bu yayınlanamadı, bu yüzden diğer kullanıcılar göremiyor.",
   "recent": "son ziyaret edilenler",
-  "recent_posts": "son gönderiler"
+  "recent_posts": "son gönderiler",
+  "generated_account_notice": "Bu hesap otomatik olarak oluşturuldu ve bu cihazda saklanıyor. Gerçek hesap kayıtları daha sonra <1>BSIP-14</1> ile açılacak."
 }
