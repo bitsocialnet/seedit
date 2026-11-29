@@ -168,8 +168,9 @@ const CryptoAddressSection = () => {
         </button>
         {saved && <span className={`${settingsStyles.status} ${settingsStyles.statusSuccess} ${modernStyles.sentenceCase}`}>{t('saved')}</span>}
       </div>
+      {/* empty until a check runs, which typing starts once it pauses */}
       <p className={`${settingsStyles.status} ${STATUS_CLASSES[status.tone]}`} role='status'>
-        <span className={modernStyles.sentenceCase}>{status.text}</span>
+        {status.tone !== 'neutral' && <span className={modernStyles.sentenceCase}>{status.text}</span>}
       </p>
       <details className={styles.help}>
         <summary>How to use a .bso address</summary>A <code>.bso</code> address is an ENS name you own, shown by Seedit with a <code>.bso</code> ending instead of{' '}
