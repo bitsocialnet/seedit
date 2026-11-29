@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { Suspense, use, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { type Comment, useCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, useAccount, useCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getCommunityIdentifier, getCommunityIdentifiers } from '../../hooks/use-community-identifier';
-import { useDefaultSubscriptionAddresses } from '../../hooks/use-default-subscriptions';
+import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import usePopularPosts from '../../hooks/use-popular-posts';
+import { getProviderPopularPosts, type ProviderCommunityRef } from '../../lib/stats-provider';
 import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
@@ -61,18 +62,9 @@ const RecentPost = ({ post }: { post: Comment }) => {
   );
 };
 
-/**
- * The home rail's recent posts: the most active post of each of seedit's default communities, picked as 5chan's
- * Popular Threads box picks its threads, and laid out as reddit's recent posts card.
- */
-const RecentPosts = () => {
+const RecentPostsCard = ({ posts, isLoading }: { posts: Comment[]; isLoading: boolean }) => {
   const { t } = useTranslation();
-  const communityAddresses = useDefaultSubscriptionAddresses();
-  const communityIdentifiers = useMemo(() => getCommunityIdentifiers(communityAddresses), [communityAddresses]);
-  const { communities } = useCommunities({ communities: communityIdentifiers });
-  const { popularPosts, isLoading } = usePopularPosts(communities, communityAddresses);
-
-  if (!isLoading && popularPosts.length === 0) return null;
+  if (!isLoading && posts.length === 0) return null;
 
   return (
     <section className={styles.recentPosts} aria-labelledby='modern-recent-posts-title'>
@@ -85,12 +77,46 @@ const RecentPosts = () => {
         </p>
       ) : (
         <ul className={styles.recentPostList}>
-          {popularPosts.map((post) => (
+          {posts.map((post) => (
             <RecentPost key={post.cid} post={post} />
           ))}
         </ul>
       )}
     </section>
+  );
+};
+
+/** Loads the communities over P2P and ranks their posts here: the fallback when the stats provider has nothing. */
+const P2PRecentPosts = ({ communityAddresses }: { communityAddresses: string[] }) => {
+  const communityIdentifiers = useMemo(() => getCommunityIdentifiers(communityAddresses), [communityAddresses]);
+  const { communities } = useCommunities({ communities: communityIdentifiers });
+  const { popularPosts, isLoading } = usePopularPosts(communities, communityAddresses);
+  return <RecentPostsCard posts={popularPosts} isLoading={isLoading} />;
+};
+
+/** The stats provider's posts, verified, so the card does not wait for every community to load over P2P. */
+const ProviderRecentPosts = ({ communityRefs, communityAddresses }: { communityRefs: ProviderCommunityRef[]; communityAddresses: string[] }) => {
+  const posts = use(getProviderPopularPosts(communityRefs));
+  if (posts.length === 0) return <P2PRecentPosts communityAddresses={communityAddresses} />;
+  return <RecentPostsCard posts={posts} isLoading={false} />;
+};
+
+/**
+ * The home rail's recent posts: the most active post of each of seedit's default communities, picked as 5chan's
+ * Popular Threads box picks its threads, and laid out as reddit's recent posts card.
+ */
+const RecentPosts = () => {
+  const account = useAccount();
+  const defaults = useFilteredDefaultSubscriptions();
+  const communityRefs = useMemo(() => defaults.map(({ address, publicKey }) => ({ address, publicKey })), [defaults]);
+  const communityAddresses = useMemo(() => defaults.map(({ address }) => address), [defaults]);
+
+  // verifying the provider's posts uses the account's pkc instance, which exists once accounts have loaded
+  if (!account) return <RecentPostsCard posts={[]} isLoading />;
+  return (
+    <Suspense fallback={<RecentPostsCard posts={[]} isLoading />}>
+      <ProviderRecentPosts communityRefs={communityRefs} communityAddresses={communityAddresses} />
+    </Suspense>
   );
 };
 
