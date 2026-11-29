@@ -107,9 +107,18 @@
   flex: 1 1 220px;
 }
 
+/* A field on its own in a section, outside a row of controls. */
+.inputFull {
+  width: 100%;
+}
+
 .select {
   height: 36px;
-  padding: 0 10px;
+  /* Its own arrow, kept off the edge; the native one sits against it. */
+  padding: 0 34px 0 12px;
+  background: var(--m-surface) var(--m-select-arrow) no-repeat right 10px center / 16px;
+  appearance: none;
+  cursor: pointer;
 }
 
 .textarea {
@@ -179,6 +188,8 @@
   margin: 0;
   border-radius: 999px;
   background: var(--m-border-strong);
+  /* The old interface's global input border would sit inside the pill and push the knob off centre. */
+  border: 0;
   appearance: none;
   cursor: pointer;
   transition: background 0.15s ease;

@@ -21,6 +21,8 @@
   /* Text on upvote, downvote and danger fills. */
   --m-on-strong: #ffffff;
   --m-media-bg: #e9eef0;
+  /* A select's arrow, in --m-text-secondary; an image, since a select has no pseudo-element to color. */
+  --m-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f5d63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   /* The right rail's cards. */
   --m-rail-bg: var(--m-surface-raised);
   --m-overlay: rgba(16, 24, 28, 0.45);
@@ -66,6 +68,7 @@
   --m-danger: #ff7b72;
   --m-on-strong: #0e1113;
   --m-media-bg: #181c1f;
+  --m-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3c1c6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --m-rail-bg: #000000;
   --m-overlay: rgba(0, 0, 0, 0.6);
   --m-on-overlay: #ffffff;

@@ -122,7 +122,7 @@ const AdvancedSettings = () => {
       </SettingsSection>
       <SettingsSection id='fullNodeRpc' title='full node websocket rpc'>
         <input
-          className={settingsStyles.input}
+          className={`${settingsStyles.input} ${settingsStyles.inputFull}`}
           aria-label='Full node WebSocket RPC URL'
           placeholder='ws://<IP>:<port>/<secretAuthKey>'
           value={values.fullNodeRpc}
@@ -134,7 +134,7 @@ const AdvancedSettings = () => {
       {isElectron && (
         <SettingsSection title='p2p data path'>
           <input
-            className={settingsStyles.input}
+            className={`${settingsStyles.input} ${settingsStyles.inputFull}`}
             aria-label='P2P data path'
             value={values.dataPath}
             disabled={!isConnectedToRpc}
