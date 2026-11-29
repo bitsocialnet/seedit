@@ -464,6 +464,18 @@
   margin: 8px 0 0;
 }
 
+/* As on WeTube: the line and the Bitsocial logo after it are one link, which wraps as a whole. */
+.navFooterPoweredBy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.navFooterPoweredBy img {
+  display: block;
+}
+
 .navBackdrop {
   display: none;
 }
