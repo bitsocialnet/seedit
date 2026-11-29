@@ -154,6 +154,7 @@
 }
 
 .search {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
@@ -194,6 +195,103 @@
 .search input::placeholder {
   color: var(--m-text-muted);
   text-transform: capitalize;
+}
+
+/* The field's own clear button gives way to reddit's plain cross. */
+.search input::-webkit-search-cancel-button {
+  display: none;
+  appearance: none;
+}
+
+.search .searchClear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--m-text-secondary);
+  cursor: pointer;
+}
+
+.search .searchClear:hover {
+  background: var(--m-surface-hover);
+  color: var(--m-text);
+}
+
+/* The suggestions under the search, as reddit's: recent and suggested communities, then those the query matches. */
+.searchPopup {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -1px;
+  left: -1px;
+  z-index: 40;
+  max-height: min(70vh, 560px);
+  padding: 8px 0;
+  border: 1px solid var(--m-border);
+  border-radius: 16px;
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+  overflow-y: auto;
+}
+
+.searchPopupHeading {
+  padding: 8px 16px 4px;
+  color: var(--m-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.searchPopupHeading::first-letter {
+  text-transform: uppercase;
+}
+
+.searchOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 16px;
+  color: var(--m-text);
+  cursor: pointer;
+}
+
+.searchOptionActive {
+  background: var(--m-surface-hover);
+}
+
+.searchOptionIcon {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  color: var(--m-text-secondary);
+}
+
+.searchOptionText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.searchOptionName {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchOptionDetail {
+  overflow: hidden;
+  color: var(--m-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .headerActions {
