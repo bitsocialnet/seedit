@@ -10,6 +10,7 @@ import { ModernColumns, ModernRailSection, modernStyles } from '../../components
 import ModernFeed from '../../components/modern-feed';
 import DirectorySubscriptionUpdatesNotice from '../../components/directory-subscription-updates-notice';
 import StarterSubscriptionsNotice from '../../components/starter-subscriptions-notice';
+import RecentPosts from './recent-posts';
 import styles from './modern-home.module.css';
 
 const NO_SUBSCRIPTIONS: string[] = [];
@@ -35,16 +36,19 @@ const HomeNotices = memo(function HomeNotices() {
 const HomeRail = () => {
   const { t } = useTranslation();
   return (
-    <ModernRailSection title={<span className={modernStyles.sentenceCase}>{t('home')}</span>}>
-      <div className={styles.railActions}>
-        <Link to='/submit' className={modernStyles.primaryButton}>
-          {t('submit_post')}
-        </Link>
-        <Link to='/communities/create' className={modernStyles.secondaryButton}>
-          {t('create_community')}
-        </Link>
-      </div>
-    </ModernRailSection>
+    <>
+      <ModernRailSection title={<span className={modernStyles.sentenceCase}>{t('home')}</span>}>
+        <div className={styles.railActions}>
+          <Link to='/submit' className={modernStyles.primaryButton}>
+            {t('submit_post')}
+          </Link>
+          <Link to='/communities/create' className={modernStyles.secondaryButton}>
+            {t('create_community')}
+          </Link>
+        </div>
+      </ModernRailSection>
+      <RecentPosts />
+    </>
   );
 };
 
