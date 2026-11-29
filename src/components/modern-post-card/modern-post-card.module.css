@@ -478,11 +478,11 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 32px;
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--m-surface-raised);
   color: var(--m-text);
   cursor: pointer;
