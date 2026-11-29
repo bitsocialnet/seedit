@@ -10,6 +10,7 @@ import useDisplayNameSetting from '../../hooks/use-display-name-setting';
 import useLocalNotificationsSetting from '../../hooks/use-local-notifications-setting';
 import useMediaHostingOptions from '../../hooks/use-media-hosting-options';
 import useTheme from '../../hooks/use-theme';
+import { getLanguageName, SUPPORTED_LANGUAGES } from '../../lib/languages';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { isUiMode } from '../../lib/utils/ui-mode-utils';
 import useUiModeStore from '../../stores/use-ui-mode-store';
@@ -17,9 +18,6 @@ import { modernStyles } from '../../components/modern-layout';
 import { VersionWithCommit } from '../../components/version';
 import { SettingsRow, SettingsSection, SettingsSwitch, settingsStyles } from '../../components/modern-settings-section';
 import styles from './modern-settings.module.css';
-
-// prettier-ignore
-const AVAILABLE_LANGUAGES = ['ar', 'bn', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fil', 'fr', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'ko', 'mr', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sq', 'sv', 'te', 'th', 'tr', 'uk', 'ur', 'vi', 'zh'];
 
 /** A sentence with one tagged part, such as "<1>import</1> account backup", read as plain text for a button label. */
 const TransLabel = ({ i18nKey }: { i18nKey: string }) => <Trans i18nKey={i18nKey} components={{ 1: <span key='part' /> }} />;
@@ -63,9 +61,9 @@ const AppSection = () => {
               window.location.reload();
             }}
           >
-            {AVAILABLE_LANGUAGES.map((language) => (
-              <option key={language} value={language}>
-                {language}
+            {SUPPORTED_LANGUAGES.map((language) => (
+              <option key={language} value={language} lang={language}>
+                {getLanguageName(language)}
               </option>
             ))}
           </select>
