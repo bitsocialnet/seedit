@@ -1,0 +1,23 @@
+/* The rail's description of s/all, ending in a link to every community, as reddit's "view all". */
+.allCommunities {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.viewAll {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Two classes outrank the shell's link reset, which inherits the text color. */
+.viewAll.viewAll {
+  color: var(--m-link);
+}
+
+.viewAll:hover {
+  text-decoration: underline;
+}

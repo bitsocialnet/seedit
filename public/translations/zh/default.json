@@ -479,5 +479,6 @@
   "failed_publish_notice": "发布失败，其他用户无法看到。",
   "recent": "最近",
   "recent_posts": "最近的帖子",
-  "generated_account_notice": "此账户是自动生成的，保存在这台设备上。真正的账户注册将在之后随 <1>BSIP-14</1> 开放。"
+  "generated_account_notice": "此账户是自动生成的，保存在这台设备上。真正的账户注册将在之后随 <1>BSIP-14</1> 开放。",
+  "view_all": "查看全部"
 }

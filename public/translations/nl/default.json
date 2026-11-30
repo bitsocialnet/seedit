@@ -479,5 +479,6 @@
   "failed_publish_notice": "Dit kon niet worden gepubliceerd, dus andere gebruikers kunnen het niet zien.",
   "recent": "recent",
   "recent_posts": "recente berichten",
-  "generated_account_notice": "Dit account is automatisch aangemaakt en staat op dit apparaat. Aanmelden met echte accounts gaat later open, met <1>BSIP-14</1>."
+  "generated_account_notice": "Dit account is automatisch aangemaakt en staat op dit apparaat. Aanmelden met echte accounts gaat later open, met <1>BSIP-14</1>.",
+  "view_all": "alles bekijken"
 }

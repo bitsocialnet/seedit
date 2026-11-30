@@ -479,5 +479,6 @@
   "failed_publish_notice": "Dies konnte nicht veröffentlicht werden, daher können andere Nutzer es nicht sehen.",
   "recent": "zuletzt besucht",
   "recent_posts": "aktuelle Beiträge",
-  "generated_account_notice": "Dieses Konto wurde automatisch erstellt und ist auf diesem Gerät gespeichert. Echte Kontoregistrierungen öffnen später, mit <1>BSIP-14</1>."
+  "generated_account_notice": "Dieses Konto wurde automatisch erstellt und ist auf diesem Gerät gespeichert. Echte Kontoregistrierungen öffnen später, mit <1>BSIP-14</1>.",
+  "view_all": "alle anzeigen"
 }

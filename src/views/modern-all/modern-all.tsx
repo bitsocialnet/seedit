@@ -5,15 +5,18 @@ import { useDefaultSubscriptionAddresses } from '../../hooks/use-default-subscri
 import useFeedRoute from '../../hooks/use-feed-route';
 import { ModernColumns, ModernRailSection, modernStyles } from '../../components/modern-layout';
 import ModernFeed from '../../components/modern-feed';
+import styles from './modern-all.module.css';
 
 const AllRail = () => {
   const { t } = useTranslation();
   return (
     <ModernRailSection title={`s/${t('all')}`}>
-      <p>{t('all_communities')}</p>
-      <Link to='/communities' className={modernStyles.secondaryButton}>
-        {t('communities')}
-      </Link>
+      <p className={styles.allCommunities}>
+        <span className={modernStyles.sentenceCase}>{t('all_communities')}</span>
+        <Link to='/communities' className={styles.viewAll}>
+          <span className={modernStyles.sentenceCase}>{t('view_all')}</span>
+        </Link>
+      </p>
     </ModernRailSection>
   );
 };

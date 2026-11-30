@@ -489,5 +489,6 @@
   "failed_publish_notice": "This failed to publish, so other users can't see it.",
   "recent": "recent",
   "recent_posts": "recent posts",
-  "generated_account_notice": "This account was generated automatically and is stored on this device. Real account sign-ups will open later, with <1>BSIP-14</1>."
+  "generated_account_notice": "This account was generated automatically and is stored on this device. Real account sign-ups will open later, with <1>BSIP-14</1>.",
+  "view_all": "view all"
 }

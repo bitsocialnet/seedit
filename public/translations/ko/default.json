@@ -479,5 +479,6 @@
   "failed_publish_notice": "게시에 실패하여 다른 사용자에게 보이지 않습니다.",
   "recent": "최근",
   "recent_posts": "최근 게시물",
-  "generated_account_notice": "이 계정은 자동으로 생성되었으며 이 기기에 저장되어 있습니다. 실제 계정 가입은 나중에 <1>BSIP-14</1>와 함께 열립니다."
+  "generated_account_notice": "이 계정은 자동으로 생성되었으며 이 기기에 저장되어 있습니다. 실제 계정 가입은 나중에 <1>BSIP-14</1>와 함께 열립니다.",
+  "view_all": "모두 보기"
 }

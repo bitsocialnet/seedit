@@ -479,5 +479,6 @@
   "failed_publish_notice": "Hindi ito na-publish, kaya hindi ito nakikita ng ibang mga user.",
   "recent": "kamakailan",
   "recent_posts": "mga kamakailang post",
-  "generated_account_notice": "Awtomatikong ginawa ang account na ito at naka-save ito sa device na ito. Magbubukas ang pag-sign up ng mga totoong account sa susunod, kasama ang <1>BSIP-14</1>."
+  "generated_account_notice": "Awtomatikong ginawa ang account na ito at naka-save ito sa device na ito. Magbubukas ang pag-sign up ng mga totoong account sa susunod, kasama ang <1>BSIP-14</1>.",
+  "view_all": "tingnan lahat"
 }
