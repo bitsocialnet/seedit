@@ -46,11 +46,15 @@ const ModernCommunity = () => {
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
   const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
 
-  // the navigation lists the communities visited last
+  // The navigation lists the communities visited last. One the user's setting hides as NSFW stays off the list, including
+  // one only found to be NSFW once it loaded, after it was listed.
   const visitCommunity = useRecentCommunitiesStore((state) => state.visitCommunity);
+  const forgetCommunity = useRecentCommunitiesStore((state) => state.forgetCommunity);
   useEffect(() => {
-    if (canLoadCommunity) visitCommunity(communityAddress);
-  }, [canLoadCommunity, communityAddress, visitCommunity]);
+    if (!canLoadCommunity) return;
+    if (isHiddenNsfwCommunity) forgetCommunity(communityAddress);
+    else visitCommunity(communityAddress);
+  }, [canLoadCommunity, communityAddress, forgetCommunity, isHiddenNsfwCommunity, visitCommunity]);
 
   const displayAddress = getDisplayAddress(shortAddress || rawCommunityIdentifier || communityAddress);
   useEffect(() => {

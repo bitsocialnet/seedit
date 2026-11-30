@@ -25,4 +25,15 @@ describe('useRecentCommunitiesStore', () => {
 
     expect(useRecentCommunitiesStore.getState().addresses).toEqual(['f.bso', 'e.bso', 'd.bso', 'c.bso', 'b.bso']);
   });
+
+  it('forgets a community, and remembers that too', () => {
+    const { visitCommunity, forgetCommunity } = useRecentCommunitiesStore.getState();
+    visitCommunity('a.bso');
+    visitCommunity('b.bso');
+    forgetCommunity('a.bso');
+    forgetCommunity('missing.bso');
+
+    expect(useRecentCommunitiesStore.getState().addresses).toEqual(['b.bso']);
+    expect(JSON.parse(localStorage.getItem('modernRecentCommunities') ?? '[]')).toEqual(['b.bso']);
+  });
 });
