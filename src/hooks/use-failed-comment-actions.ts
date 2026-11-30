@@ -63,8 +63,8 @@ const reportError = (error: unknown) => {
 };
 
 /**
- * Retry or abandon a comment that failed to publish, which only its author sees. Retrying removes the failed copy
- * and publishes the same comment again; abandoning removes it. On the failed post's own page, retrying follows the
+ * Retry or abandon a comment that failed to publish, which only its author sees. Retrying publishes the same comment
+ * again and then removes the failed copy; abandoning removes it. On the failed post's own page, retrying follows the
  * new attempt to its page, and abandoning goes back, as the page does for any publication abandoned there.
  */
 const useFailedCommentActions = (comment: Comment) => {
@@ -118,12 +118,18 @@ const useFailedCommentActions = (comment: Comment) => {
     retryIndexRef.current = undefined;
     startRetry(index);
     try {
-      // Removing the failed copy first keeps the account from holding the comment twice. It usually unmounts the
+      // The failed copy is removed only once the new attempt is stored, so a publish that throws first (invalid
+      // options, a word filter, a transient error) keeps the comment and its retry. Removing it usually unmounts the
       // component that called this, so the rest finishes here rather than in a later render.
-      await deleteComment(index);
       await publishComment();
-      // moved to the new attempt before the retry ends, so the page never takes the old index for an abandonment
-      if (isOwnPage && retryIndexRef.current !== undefined) navigate(getPendingCommentPath(retryIndexRef.current), { replace: true });
+      const pendingIndex = retryIndexRef.current;
+      if (pendingIndex !== undefined) {
+        await deleteComment(index);
+        // the new attempt was stored after the failed copy, so removing that copy moved it down one index
+        const retryIndex = pendingIndex > index ? pendingIndex - 1 : pendingIndex;
+        // moved to the new attempt before the retry ends, so the page never takes the old index for an abandonment
+        if (isOwnPage) navigate(getPendingCommentPath(retryIndex), { replace: true });
+      }
     } catch (error) {
       reportError(error);
     }

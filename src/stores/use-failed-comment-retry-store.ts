@@ -2,9 +2,9 @@ import { create } from 'zustand';
 
 interface FailedCommentRetryState {
   /**
-   * The account comment index of the failed comment being retried, or null. A retry deletes the failed comment
-   * and publishes it again, so its page briefly shows another comment or none; the page reads this so it does not
-   * take that gap for an abandoned publication and go back.
+   * The account comment index of the failed comment being retried, or null. A retry publishes the failed comment
+   * again and then deletes it, so its page briefly shows another comment; the page reads this so it does not take
+   * that gap for an abandoned publication and go back.
    */
   retryingAccountCommentIndex: number | null;
   startRetry: (accountCommentIndex: number) => void;

@@ -16,8 +16,11 @@ const testState = vi.hoisted(() => ({
   deleteComment: vi.fn(),
   navigate: vi.fn(),
   pathname: '/s/a.bso/comments/post',
+  publishError: undefined as Error | undefined,
   publishOptions: undefined as Record<string, any> | undefined,
 }));
+const alertMock = vi.fn();
+vi.stubGlobal('alert', alertMock);
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteComment: (index: number) => {
@@ -34,6 +37,8 @@ vi.mock('./use-publish-comment-with-challenge-abandon', () => ({
     publishComment: async () => {
       testState.publishOptions = options;
       testState.calls.push('publish');
+      // the store validates the options before it adds the new attempt
+      if (testState.publishError) throw testState.publishError;
       // the new attempt is stored at the end of the account's comments
       options.onPendingComment?.(7);
     },
@@ -69,7 +74,9 @@ describe('useFailedCommentActions', () => {
     testState.deleteComment.mockReset().mockResolvedValue(undefined);
     testState.navigate.mockReset();
     testState.pathname = '/s/a.bso/comments/post';
+    testState.publishError = undefined;
     testState.publishOptions = undefined;
+    alertMock.mockReset();
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -90,12 +97,12 @@ describe('useFailedCommentActions', () => {
     expect(getFailedCommentRetryOptions({ ...failedReply, state: 'succeeded' } as Comment)).toBeUndefined();
   });
 
-  it('retries by removing the failed copy, then publishing it again', async () => {
+  it('retries by publishing the failed comment again, then removing the failed copy', async () => {
     await act(async () => root.render(createElement(Harness, { comment: failedReply })));
     expect(actions.canRetry).toBe(true);
 
     await act(async () => actions.retry());
-    expect(testState.calls).toEqual(['delete 3', 'publish']);
+    expect(testState.calls).toEqual(['publish', 'delete 3']);
     expect(testState.publishOptions).toMatchObject({ content: 'my reply', parentCid: 'parent' });
     expect(testState.publishOptions).not.toHaveProperty('index');
     expect(testState.publishOptions).not.toHaveProperty('state');
@@ -109,7 +116,21 @@ describe('useFailedCommentActions', () => {
     await act(async () => root.render(createElement(Harness, { comment: failedPost })));
 
     await act(async () => actions.retry());
-    expect(testState.navigate).toHaveBeenCalledWith('/profile/7', { replace: true });
+    // stored at 7, then moved down to 6 when the failed copy at 3 was removed
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/6', { replace: true });
+  });
+
+  it('keeps the failed copy when publishing it again throws', async () => {
+    testState.pathname = '/profile/3';
+    testState.publishError = new Error('invalid options');
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+
+    await act(async () => actions.retry());
+    expect(testState.calls).toEqual(['publish']);
+    expect(alertMock).toHaveBeenCalledWith('invalid options');
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(actions.isBusy).toBe(false);
+    expect(useFailedCommentRetryStore.getState().retryingAccountCommentIndex).toBeNull();
   });
 
   it('abandons by removing the failed copy', async () => {
