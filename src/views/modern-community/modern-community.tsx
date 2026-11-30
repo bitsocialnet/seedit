@@ -25,7 +25,13 @@ import styles from './modern-community.module.css';
 const ModernCommunity = () => {
   const { t } = useTranslation();
   const rawCommunityIdentifier = useParams().communityAddress || '';
-  const { communityAddress: resolvedCommunityAddress, directoryCode, directoryList, error: directoryListError } = useResolvedCommunityRoute(rawCommunityIdentifier);
+  const {
+    communityAddress: resolvedCommunityAddress,
+    directoryCode,
+    directoryList,
+    error: directoryListError,
+    isResolving,
+  } = useResolvedCommunityRoute(rawCommunityIdentifier);
   const communityAddress = resolvedCommunityAddress || '';
   const canLoadCommunity = isResolvableCommunityAddress(communityAddress);
   const community = useCommunity(canLoadCommunity ? { community: getCommunityIdentifier(communityAddress) } : undefined);
@@ -115,8 +121,9 @@ const ModernCommunity = () => {
             basePath={rawCommunityIdentifier ? `/s/${encodeURIComponent(rawCommunityIdentifier)}` : '/s'}
             communityAddresses={communityAddresses}
             feed={combinedFeed}
-            // Until a directory route resolves to its community there is nothing to request yet, which is still loading.
-            hasMore={hasMore || !canLoadCommunity}
+            // Until a directory route resolves to its community there is nothing to request yet, which is still loading;
+            // a directory list that failed or has no community ends that.
+            hasMore={hasMore || isResolving}
             loadMore={loadMore}
             reset={reset}
             sessionKey={sessionKey}
