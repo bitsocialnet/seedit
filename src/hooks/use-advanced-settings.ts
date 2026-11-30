@@ -147,8 +147,8 @@ const useAdvancedSettings = () => {
     canConfigurePureP2PBrowser,
     browserPureP2PEnabled,
     setBrowserPureP2PEnabled: setBrowserPureP2PSelection,
-    /** Gateways and pubsub providers apply only when the browser is not its own P2P node. */
-    showsGatewaySettings: !canConfigurePureP2PBrowser || !activeBrowserPureP2PEnabled,
+    /** Gateways and pubsub providers apply only when the browser is not its own P2P node, as selected before saving. */
+    showsGatewaySettings: !canConfigurePureP2PBrowser || !browserPureP2PEnabled,
     savedValues: {
       ipfsGatewayUrls: protocolOptions?.ipfsGatewayUrls?.join('\n') ?? '',
       mediaIpfsGatewayUrl: account?.mediaIpfsGatewayUrl ?? '',

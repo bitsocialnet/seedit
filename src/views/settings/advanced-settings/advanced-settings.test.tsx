@@ -147,6 +147,21 @@ describe('AdvancedSettings full node RPC in the browser', () => {
     expect(localStorage.getItem(PURE_P2P_BROWSER_SETTING_KEY)).toBe('true');
   });
 
+  it('shows the gateway fields as soon as pure p2p is unticked, and saves what is typed there', async () => {
+    testState.account = { id: 'account-1', pkcOptions: { libp2pJsClientsOptions: [{ key: 'libp2pjs' }], httpRoutersOptions: ['https://routing.lol'] } };
+    await render();
+    const getGatewayInput = () => container.querySelector<HTMLTextAreaElement>('textarea[aria-label="IPFS gateway URLs"]');
+    expect(getGatewayInput()).toBeNull();
+
+    await act(async () => getPureP2PCheckbox().click());
+    getGatewayInput()!.value = 'https://my-gateway.example';
+    await save();
+
+    expect(savedPkcOptions().ipfsGatewayUrls).toEqual(['https://my-gateway.example']);
+    expect(savedPkcOptions().libp2pJsClientsOptions).toBeUndefined();
+    expect(localStorage.getItem(PURE_P2P_BROWSER_SETTING_KEY)).toBe('false');
+  });
+
   it.each([
     ['a gateway account ticked to pure p2p', { ipfsGatewayUrls: ['https://gateway.example'], pubsubKuboRpcClientsOptions: ['https://pubsub.example/api/v0'] }, 'false'],
     ['a pure p2p account unticked to gateways', { libp2pJsClientsOptions: [{ key: 'libp2pjs' }], httpRoutersOptions: ['https://routing.lol'] }, null],
