@@ -54,12 +54,15 @@ const ModernSearch = () => {
   // /search never runs empty: with no query in the URL it searches for seedit itself
   if (!rawQuery) return <Navigate to={getSearchPath(DEFAULT_SEARCH_QUERY, checkboxOptions)} replace />;
 
-  // Each choice is a url, so a search is shareable and survives a reload. A prefix typed in the query beats the
-  // matching option, so changing the scope or NSFW choice also drops a `community:` or `nsfw:` prefix from it.
-  const searchWith = (changes: Partial<typeof checkboxOptions>) => {
-    const overriddenFilters = (['community', 'nsfw'] as const).filter((key) => key in changes);
-    navigate(getSearchPath(removeSearchQueryFilters(rawQuery, overriddenFilters), { ...checkboxOptions, ...changes }));
-  };
+  // Each choice is a url, so a search is shareable and survives a reload.
+  const searchWith = (changes: Partial<typeof checkboxOptions>, query = rawQuery) => navigate(getSearchPath(query, { ...checkboxOptions, ...changes }));
+  // A prefix typed in the query beats the matching option, so the scope and NSFW controls change the query too. A
+  // query that is only its community: prefix has nothing left to search without it, so that scope is changed in the
+  // search box instead of offering to remove it.
+  const queryWithoutScope = removeSearchQueryFilters(rawQuery, ['community']);
+  const queryWithoutNsfw = removeSearchQueryFilters(rawQuery, ['nsfw']);
+  // a typed nsfw: prefix is rewritten to the new choice, which also keeps a query that was only that prefix
+  const toggleNsfw = () => searchWith({ nsfw: !nsfw }, queryWithoutNsfw === rawQuery ? rawQuery : `${queryWithoutNsfw} nsfw:${nsfw ? 'no' : 'yes'}`.trim());
   const sort = checkboxOptions.sort ?? 'relevance';
   const time = checkboxOptions.time ?? 'all';
 
@@ -75,9 +78,11 @@ const ModernSearch = () => {
             <span className={modernStyles.sentenceCase}>
               {t('search_results_in', { community: getCommunityDisplayName(restrictedCommunity), interpolation: { escapeValue: false } })}
             </span>
-            <button type='button' className={styles.iconButton} aria-label={t('remove')} onClick={() => searchWith({ community: undefined })}>
-              <CloseIcon size={16} />
-            </button>
+            {queryWithoutScope && (
+              <button type='button' className={styles.iconButton} aria-label={t('remove')} onClick={() => searchWith({ community: undefined }, queryWithoutScope)}>
+                <CloseIcon size={16} />
+              </button>
+            )}
           </p>
         )}
         <div className={styles.filters}>
@@ -101,7 +106,7 @@ const ModernSearch = () => {
               ))}
             </select>
           </label>
-          <button type='button' className={`${styles.toggle} ${nsfw ? styles.toggleOn : ''}`} aria-pressed={nsfw} onClick={() => searchWith({ nsfw: !nsfw })}>
+          <button type='button' className={`${styles.toggle} ${nsfw ? styles.toggleOn : ''}`} aria-pressed={nsfw} onClick={toggleNsfw}>
             {t('include_nsfw_results')}
           </button>
         </div>

@@ -115,14 +115,24 @@ describe('ModernSearch', () => {
     expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats');
   });
 
-  it('drops a typed community or NSFW prefix when its control changes, since the prefix would win', async () => {
+  it('changes a typed community or NSFW prefix with its control, since the prefix would win', async () => {
     await render({ rawQuery: 'cats community:aww.bso nsfw:no', restrictedCommunity: 'aww.bso', nsfw: false });
 
     await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="remove"]')!.click());
     expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats+nsfw%3Ano');
 
     await act(async () => container.querySelector<HTMLButtonElement>('button[aria-pressed]')!.click());
-    expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats+community%3Aaww.bso&nsfw=1');
+    expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats+community%3Aaww.bso+nsfw%3Ayes&nsfw=1');
+  });
+
+  it('keeps a query that is only a prefix searchable', async () => {
+    await render({ rawQuery: 'community:music.bso', restrictedCommunity: 'music.bso' });
+    // without its scope nothing would be left to search, so the scope is changed in the search box
+    expect(container.querySelector('button[aria-label="remove"]')).toBeNull();
+
+    await render({ rawQuery: 'nsfw:yes', nsfw: true });
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-pressed]')!.click());
+    expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=nsfw%3Ano');
   });
 
   it('searches for seedit when the url has no query', async () => {
