@@ -11,9 +11,14 @@ const prepareOldSettings = async ({ page }) => {
   await prepare({ page });
   await page.addInitScript(() => localStorage.setItem('uiMode', 'old'));
 };
+// A scenario's first wait also covers the dev server compiling the route's modules on the run's first visit, which
+// at 4x CPU can outlast the 30s action timeout, so it gets the navigation's allowance; measured phases keep theirs.
+const READY_TIMEOUT_MS = 180000;
 const waitForAccount = async (page) => {
-  await page.getByRole('textbox', { name: 'My Name', exact: true }).waitFor();
-  await page.waitForFunction(() => [...document.querySelectorAll('select option')].some((option) => option.textContent?.startsWith('u/')));
+  await page.getByRole('textbox', { name: 'My Name', exact: true }).waitFor({ timeout: READY_TIMEOUT_MS });
+  await page.waitForFunction(() => [...document.querySelectorAll('select option')].some((option) => option.textContent?.startsWith('u/')), undefined, {
+    timeout: READY_TIMEOUT_MS,
+  });
 };
 // The built-in protocol fixture, with remote media blocked so the rendering gate is independent of external
 // image/CDN availability, in the interface the scenario measures.
@@ -92,7 +97,7 @@ export default {
           },
           async run({ page, measure }) {
             const posts = page.locator('.expando-button');
-            await posts.first().waitFor();
+            await posts.first().waitFor({ timeout: READY_TIMEOUT_MS });
             assert.ok((await posts.count()) >= 5, 'Expected populated protocol fixture');
             await measure(
               'expand-post',
@@ -126,7 +131,7 @@ export default {
           },
           async run({ page, measure }) {
             const posts = page.locator('article');
-            await posts.first().waitFor();
+            await posts.first().waitFor({ timeout: READY_TIMEOUT_MS });
             assert.ok((await posts.count()) >= 5, 'Expected populated protocol fixture');
             await measure(
               'scroll-modern-feed',
