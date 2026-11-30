@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useBlock, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import useCommunityFeedWithAccountPosts from '../../hooks/use-community-feed-with-account-posts';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useFeedRoute from '../../hooks/use-feed-route';
@@ -56,7 +57,9 @@ const ModernCommunity = () => {
     else visitCommunity(communityAddress);
   }, [canLoadCommunity, communityAddress, forgetCommunity, isHiddenNsfwCommunity, visitCommunity]);
 
-  const displayAddress = getDisplayAddress(shortAddress || rawCommunityIdentifier || communityAddress);
+  // a directory's winner is named by its directory; the address stays in the subtitle's tooltip and the about card
+  const communityName = useCommunityName()(communityAddress);
+  const displayAddress = communityName || getDisplayAddress(shortAddress || rawCommunityIdentifier);
   useEffect(() => {
     document.title = directoryList?.title || title || displayAddress;
   }, [directoryList?.title, title, displayAddress]);

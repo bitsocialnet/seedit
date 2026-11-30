@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useAccount, useAccountCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
-import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { isAllView, isHomeView } from '../../lib/utils/view-utils';
 import useModernNavStore from '../../stores/use-modern-nav-store';
@@ -15,6 +15,7 @@ import styles from './modern-layout.module.css';
 const NavCommunity = ({ address, pathname }: { address: string; pathname: string }) => {
   // Only what is already cached: the nav must not start a network load for every subscription.
   const community = useCommunity({ community: getCommunityIdentifier(address), onlyIfCached: true });
+  const communityName = useCommunityName()(address);
   const path = getCommunityPath(address);
   const isActive = pathname === path || pathname.startsWith(`${path}/`);
 
@@ -22,7 +23,7 @@ const NavCommunity = ({ address, pathname }: { address: string; pathname: string
     <li>
       <Link to={path} className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`} aria-current={isActive ? 'page' : undefined} title={address}>
         <ModernCommunityAvatar address={address} avatarUrl={community?.suggested?.avatarUrl} />
-        <span className={styles.navLabel}>s/{getShortDisplayAddress(address)}</span>
+        <span className={styles.navLabel}>s/{communityName}</span>
       </Link>
     </li>
   );

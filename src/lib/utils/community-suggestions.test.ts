@@ -33,4 +33,11 @@ describe('getCommunitySuggestions', () => {
     ]);
     expect(names('', 2)).toHaveLength(2);
   });
+
+  it("names a directory's winner by its directory, and still finds it by its address", () => {
+    const directoryNames: Record<string, string> = { 'funny-posting.bso': 'funny', 'gaming-posting.bso': 'gaming' };
+    const getName = (address: string) => directoryNames[address] ?? address;
+    expect(getCommunitySuggestions(candidates, 'fun', 8, getName)[0]).toMatchObject({ address: 'funny-posting.bso', name: 'funny', typedLength: 3 });
+    expect(getCommunitySuggestions(candidates, 'funny-post', 8, getName).map(({ name }) => name)).toEqual(['funny']);
+  });
 });

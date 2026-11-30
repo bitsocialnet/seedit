@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity, useSubscribe } from '@bitsocial/bitsocial-react-hooks';
 import { getHasThumbnail } from '../../lib/utils/media-utils';
-import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
 import { getHostname } from '../../lib/utils/url-utils';
@@ -17,6 +17,7 @@ import { getCommentCommunityAddress, isAuthorBannedForComment, isCommentPublicat
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import useCommentTripcode from '../../hooks/use-comment-tripcode';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useUpvote from '../../hooks/use-upvote';
 import useWindowWidth from '../../hooks/use-window-width';
@@ -155,7 +156,8 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
   const params = useParams();
   const location = useLocation();
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
-  const communityDisplayAddress = getDisplayAddress(community?.shortAddress || '') || (communityAddress ? getShortDisplayAddress(communityAddress) : '');
+  // a directory's winner is named by its directory, as the topbar names it
+  const communityDisplayAddress = useCommunityName()(communityAddress);
 
   const authorRole = community?.roles?.[post.author?.address]?.role;
 

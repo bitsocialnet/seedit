@@ -3,19 +3,23 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './author-sidebar.module.css';
 import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
-import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useAuthorProfile from '../../hooks/use-author-profile';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 
 const AuthorModeratingList = ({ communityAddresses }: { communityAddresses: string[] }) => {
   const { t } = useTranslation();
+  const getCommunityName = useCommunityName();
   return (
     <div className={styles.modList}>
       <div className={styles.modListTitle}>{t('moderator_of')}</div>
       <ul className={`${styles.modListContent} ${styles.modsList}`}>
         {communityAddresses.map((address) => (
           <li key={address}>
-            <Link to={getCommunityPath(address)}>s/{getShortDisplayAddress(address)}</Link>
+            <Link to={getCommunityPath(address)} title={address}>
+              s/{getCommunityName(address)}
+            </Link>
           </li>
         ))}
       </ul>

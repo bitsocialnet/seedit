@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Comment, useAuthorAddress, useComment, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
-import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath, getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
@@ -33,6 +34,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
   const { author, cid, content, deleted, downvoteCount, index, number, postCid, quotedCids, removed, state, timestamp, upvoteCount } = reply;
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
+  const communityName = useCommunityName()(communityAddress);
   const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
 
@@ -51,7 +53,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         {communityAddress && (
           <Link to={getCommunityPath(communityAddress)} className={styles.community} title={communityAddress}>
             <ModernCommunityAvatar address={communityAddress} avatarUrl={community?.suggested?.avatarUrl} />
-            <span className={styles.communityName}>s/{getDisplayAddress(community?.shortAddress || '') || getShortDisplayAddress(communityAddress)}</span>
+            <span className={styles.communityName}>s/{communityName}</span>
           </Link>
         )}
         <span className={styles.dot} aria-hidden='true'>

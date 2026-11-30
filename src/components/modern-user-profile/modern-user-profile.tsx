@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Virtuoso, type StateSnapshot, type VirtuosoHandle } from 'react-virtuoso';
 import { type Comment, useComment } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
@@ -112,6 +113,7 @@ export const ModernBlockButton = ({ blocked, onToggle }: { blocked: boolean; onT
 /** The rail list of communities the profile's owner moderates. */
 export const ModernModeratorOf = ({ communityAddresses }: { communityAddresses: string[] }) => {
   const { t } = useTranslation();
+  const getCommunityName = useCommunityName();
   if (communityAddresses.length === 0) return null;
   return (
     <ModernRailSection title={<span className={modernStyles.sentenceCase}>{t('moderator_of')}</span>}>
@@ -120,7 +122,7 @@ export const ModernModeratorOf = ({ communityAddresses }: { communityAddresses: 
           <li key={address}>
             <Link to={getCommunityPath(address)} className={styles.communityLink} title={address}>
               <ModernCommunityAvatar address={address} />
-              <span>s/{getShortDisplayAddress(address)}</span>
+              <span>s/{getCommunityName(address)}</span>
             </Link>
           </li>
         ))}

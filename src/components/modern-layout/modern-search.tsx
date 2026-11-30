@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import { getCommunitySuggestions, type CommunitySuggestion, type CommunitySuggestionCandidate } from '../../lib/utils/community-suggestions';
@@ -108,10 +109,11 @@ const ModernSearch = () => {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const { candidates, recent } = useSuggestionCandidates();
+  const getCommunityName = useCommunityName();
   const trimmedQuery = query.trim();
   const options: SearchOption[] = [
     ...(trimmedQuery ? [{ kind: 'search' as const, query: trimmedQuery }] : []),
-    ...getCommunitySuggestions(candidates, query, MAX_SUGGESTIONS).map((suggestion) => ({
+    ...getCommunitySuggestions(candidates, query, MAX_SUGGESTIONS, getCommunityName).map((suggestion) => ({
       kind: 'community' as const,
       suggestion,
       isRecent: !trimmedQuery && recent.has(suggestion.address),

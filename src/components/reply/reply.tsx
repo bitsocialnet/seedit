@@ -3,11 +3,12 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { isInboxView, isPostContextView, isPostPageView } from '../../lib/utils/view-utils';
-import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment, isCommentLoadFailed, isCommentPublicationFailed } from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import useCommentTripcode from '../../hooks/use-comment-tripcode';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import { getHostname } from '../../lib/utils/url-utils';
@@ -228,6 +229,7 @@ const ParentLink = ({ postCid, fallbackParent }: ParentLinkProps) => {
   const communityAddress = getCommentCommunityAddress(parentComment);
   const content = stripCommentPostOptionMarkers(parentComment?.content, parentComment, communityAddress);
   const { t } = useTranslation();
+  const getCommunityName = useCommunityName();
   const postTitle = (title?.length > 300 ? title?.slice(0, 300) + '...' : title) || (content?.length > 300 ? content?.slice(0, 300) + '...' : content);
 
   return (
@@ -241,7 +243,7 @@ const ParentLink = ({ postCid, fallbackParent }: ParentLinkProps) => {
       </Link>
       {t('via')}{' '}
       <Link to={communityAddress ? getCommunityPath(communityAddress) : ''} className={styles.parentCommunity}>
-        s/{getDisplayAddress(communityAddress || '')}
+        s/{getCommunityName(communityAddress)}
       </Link>
     </div>
   );
@@ -307,7 +309,7 @@ const InboxShowParentButton = ({ parentCid }: { parentCid: string | undefined })
 
 const InboxParentInfo = ({ address, cid, flairs, markedAsRead, parentCid, postCid, shortAddress, communityAddress, timestamp }: ParentLinkProps) => {
   const { t } = useTranslation();
-  const shortCommunityAddress = communityAddress ? getShortDisplayAddress(communityAddress) : '';
+  const shortCommunityAddress = useCommunityName()(communityAddress);
 
   return (
     <>

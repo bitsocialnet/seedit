@@ -2,11 +2,11 @@ import { Suspense, use, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Comment, useAccount, useCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier, getCommunityIdentifiers } from '../../hooks/use-community-identifier';
 import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import usePopularPosts from '../../hooks/use-popular-posts';
 import { getProviderPopularPosts, type ProviderCommunityRef } from '../../lib/stats-provider';
-import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { getCommentMediaInfo } from '../../lib/utils/media-utils';
@@ -30,6 +30,7 @@ const RecentPost = ({ post }: { post: Comment }) => {
   const communityAddress = getCommentCommunityAddress(post) || '';
   // the card loaded these communities already
   const community = useCommunity({ community: getCommunityIdentifier(communityAddress), onlyIfCached: true });
+  const communityName = useCommunityName()(communityAddress);
   const thumbnail = getThumbnail(post);
   const score = getPostScore(post.upvoteCount, post.downvoteCount, post.state);
   const replyCount = post.replyCount || 0;
@@ -38,8 +39,8 @@ const RecentPost = ({ post }: { post: Comment }) => {
     <li className={styles.recentPost}>
       <div className={styles.recentPostMeta}>
         <ModernCommunityAvatar address={communityAddress} avatarUrl={community?.suggested?.avatarUrl} />
-        <Link to={getCommunityPath(communityAddress)} className={styles.recentPostCommunity}>
-          s/{getShortDisplayAddress(communityAddress)}
+        <Link to={getCommunityPath(communityAddress)} className={styles.recentPostCommunity} title={communityAddress}>
+          s/{communityName}
         </Link>
         <span aria-hidden='true'>·</span>
         <span className={styles.recentPostAge}>{getFormattedTimeAgo(post.timestamp)}</span>
