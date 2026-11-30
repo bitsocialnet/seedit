@@ -26,12 +26,21 @@ export const STATIC_SHELL_VARIANTS = {
 // localStorage "theme", i18next-browser-languagedetector checks ?lng=, the i18next cookie, then
 // cached i18nextLng values before the browser languages, and the persisted content options store
 // ("content-options", written only once a user changes an option) filters the top bar's links.
-const insertShellScript = `(function () {
+// src/stores/use-ui-mode-store.ts reads ?ui= and then localStorage "uiMode"; the shell shows the
+// interface it was rendered with, which is the default one for visitors who never chose. The shell's
+// modern navigation is expanded and its feed shows cards, as src/stores/use-modern-nav-store.ts and
+// src/stores/use-modern-feed-view-store.ts start them unless localStorage "modernNavCollapsed" or
+// "modernFeedView" says otherwise.
+const getInsertShellScript = (uiMode) => `(function () {
   try {
     if (location.hash && location.hash !== '#' && location.hash !== '#/') return;
+    if (/[?&]ui=/.test(location.search)) return;
+    var uiMode = localStorage.getItem('uiMode');
+    if (uiMode !== null && uiMode !== ${JSON.stringify(uiMode)}) return;
     var theme = localStorage.getItem('theme') || 'light';
     if (theme !== 'light' && theme !== 'dark') return;
     if (localStorage.getItem('content-options') !== null) return;
+    ${uiMode === 'modern' ? "if (localStorage.getItem('modernNavCollapsed') === 'true' || localStorage.getItem('modernFeedView') === 'compact') return;" : ''}
     var cookie = document.cookie.match(/(?:^|;\\s*)i18next=([^;]*)/);
     var language =
       new URLSearchParams(location.search).get('lng') ||
@@ -76,13 +85,16 @@ export function inlineStartupStylesheets(html, preloadAttribute, base, readAsset
   });
 }
 
-export function injectStaticShell(html, variants) {
+export function injectStaticShell(html, variants, uiMode) {
   if (!html.includes('<div id="root"></div>')) throw new Error('static shell: index.html has no empty <div id="root"></div>');
+  if (uiMode !== 'modern' && uiMode !== 'old') throw new Error(`static shell: unknown ui mode ${uiMode}`);
+  // A render that threw leaves its variant empty, which would quietly ship without a first frame.
+  for (const [name, markup] of Object.entries(variants)) if (!markup) throw new Error(`static shell: the ${name} variant rendered nothing`);
   const templates = Object.entries(variants)
     .map(([name, markup]) => `<template id="static-shell-${name}">${markup}</template>`)
     .join('');
   // A replacer function keeps `$` sequences in the rendered markup literal.
-  return html.replace('<div id="root"></div>', () => `<div id="root"></div>${templates}<script>${insertShellScript}</script>`);
+  return html.replace('<div id="root"></div>', () => `<div id="root"></div>${templates}<script>${getInsertShellScript(uiMode)}</script>`);
 }
 
 export function staticShellPlugin({ preloadAttribute }) {
@@ -105,13 +117,13 @@ export function staticShellPlugin({ preloadAttribute }) {
         maxBuffer: 16 * 1024 * 1024,
         stdio: ['ignore', 'pipe', 'inherit'],
       });
-      const { variants } = JSON.parse(output);
+      const { variants, uiMode } = JSON.parse(output);
       const readAsset = (fileName) => {
         const asset = bundle[fileName];
         if (!asset || asset.type !== 'asset') throw new Error(`static shell: ${fileName} is not in the bundle`);
         return String(asset.source);
       };
-      index.source = injectStaticShell(inlineStartupStylesheets(String(index.source), preloadAttribute, base, readAsset), variants);
+      index.source = injectStaticShell(inlineStartupStylesheets(String(index.source), preloadAttribute, base, readAsset), variants, uiMode);
     },
   };
 }

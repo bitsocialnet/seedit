@@ -1,4 +1,4 @@
-// Renders src/static-shell.tsx for every variant and prints { variants } as JSON.
+// Renders src/static-shell.tsx for every variant and prints { variants, uiMode } as JSON.
 // It runs in its own process because it installs jsdom browser globals, which must not leak
 // into the Vite build that invokes it (scripts/vite-static-shell.mjs).
 import path from 'node:path';
@@ -10,6 +10,24 @@ const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const variants = JSON.parse(process.argv[2] || '{}');
 
 const dom = new JSDOM('<!doctype html><html><head></head><body><div id="root"></div></body></html>', { url: 'http://localhost/#/', pretendToBeVisual: true });
+// jsdom has neither matchMedia nor ResizeObserver, and components use them on mount (boneyard-js's skeleton
+// listens for OS theme changes and measures its container). No media query matches, as for a visitor with no
+// reduced-motion or color-scheme preference, and nothing resizes during the render.
+dom.window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+dom.window.matchMedia = (media) => ({
+  matches: false,
+  media,
+  onchange: null,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+});
 for (const key of Object.getOwnPropertyNames(dom.window)) {
   if (!(key in globalThis)) globalThis[key] = dom.window[key];
 }
@@ -47,10 +65,10 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 try {
-  const { renderStaticShell } = await server.ssrLoadModule('/src/static-shell.tsx');
+  const { renderStaticShell, STATIC_SHELL_UI_MODE } = await server.ssrLoadModule('/src/static-shell.tsx');
   const rendered = {};
   for (const [name, variant] of Object.entries(variants)) rendered[name] = await renderStaticShell(variant);
-  write(JSON.stringify({ variants: rendered }));
+  write(JSON.stringify({ variants: rendered, uiMode: STATIC_SHELL_UI_MODE }));
 } finally {
   await server.close();
 }

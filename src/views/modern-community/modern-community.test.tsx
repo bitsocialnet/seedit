@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+
+import * as React from 'react';
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useContentOptionsStore from '../../stores/use-content-options-store';
+import ModernCommunity from './modern-community';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
+
+const testState = vi.hoisted(() => ({
+  route: {} as Record<string, unknown>,
+  feedHasMore: undefined as boolean | undefined,
+  nsfw: false,
+  recent: { visitCommunity: vi.fn(), forgetCommunity: vi.fn() },
+}));
+
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-router-dom', () => ({
+  Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
+  Navigate: () => null,
+  useParams: () => ({ communityAddress: 'news' }),
+}));
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useBlock: () => ({ blocked: false, unblock: vi.fn() }),
+  useCommunity: () => undefined,
+}));
+vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => testState.route }));
+vi.mock('../../hooks/use-feed-route', () => ({
+  default: () => ({ feed: [], hasMore: false, loadMore: vi.fn(), reset: vi.fn(), sortType: 'hot', timeFilterName: undefined, sessionKey: 'key' }),
+}));
+vi.mock('../../hooks/use-community-feed-with-account-posts', () => ({ default: (_: string, feed: unknown[]) => feed }));
+vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false }) }));
+vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.nsfw }));
+vi.mock('../../stores/use-recent-communities-store', () => ({ default: (select: (state: typeof testState.recent) => unknown) => select(testState.recent) }));
+vi.mock('../../components/error-display', () => ({ default: ({ error }: { error: Error }) => createElement('p', { 'data-part': 'error' }, error.message) }));
+vi.mock('../../components/modern-community-about', () => ({ default: () => null, ModernJoinButton: () => null }));
+vi.mock('../../components/modern-community-avatar', () => ({ default: () => null }));
+vi.mock('../../components/modern-feed', () => ({
+  default: ({ hasMore }: { hasMore: boolean }) => {
+    testState.feedHasMore = hasMore;
+    return null;
+  },
+}));
+vi.mock('../../components/modern-icons', () => ({ PlusIcon: () => null }));
+vi.mock('../../components/modern-layout', () => ({
+  ModernColumns: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
+  modernStyles: {},
+}));
+vi.mock('../../components/over-18-warning', () => ({ default: () => null }));
+
+let container: HTMLDivElement;
+let root: Root;
+
+const directoryRoute = { communityAddress: undefined, directoryCode: 'news', directoryList: null, winner: undefined, isDirectory: true };
+
+describe('ModernCommunity directory route', () => {
+  beforeEach(() => {
+    testState.feedHasMore = undefined;
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it('keeps the feed loading while the directory resolves to its community', async () => {
+    testState.route = { ...directoryRoute, isResolving: true, error: null };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(testState.feedHasMore).toBe(true);
+  });
+
+  it('stops loading and shows the error once the directory list fails', async () => {
+    testState.route = { ...directoryRoute, isResolving: false, error: new Error('directory list unavailable') };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(testState.feedHasMore).toBe(false);
+    expect(container.querySelector('[data-part="error"]')?.textContent).toBe('directory list unavailable');
+  });
+});
+
+describe('ModernCommunity recent communities', () => {
+  beforeEach(() => {
+    testState.nsfw = false;
+    testState.recent.visitCommunity.mockClear();
+    testState.recent.forgetCommunity.mockClear();
+    testState.route = { communityAddress: 'music.bso', directoryCode: undefined, directoryList: null, isResolving: false, error: null };
+    useContentOptionsStore.setState({ hideNsfwCommunities: true });
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it('lists a visited community as recent', async () => {
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(testState.recent.visitCommunity).toHaveBeenCalledWith('music.bso');
+    expect(testState.recent.forgetCommunity).not.toHaveBeenCalled();
+  });
+
+  it("keeps a community the user's NSFW setting hides off the recent list", async () => {
+    testState.nsfw = true;
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(testState.recent.visitCommunity).not.toHaveBeenCalled();
+    expect(testState.recent.forgetCommunity).toHaveBeenCalledWith('music.bso');
+  });
+});

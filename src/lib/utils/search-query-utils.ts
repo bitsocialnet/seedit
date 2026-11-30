@@ -115,6 +115,33 @@ export const parseSearchQuery = (raw: string): ParsedSearchQuery => {
 };
 
 /**
+ * The raw query without its well-formed filters for `keys`, the rest kept as typed. A typed prefix beats the matching
+ * search option, so a control that changes that option drops the prefix. A query with no such filter comes back as is.
+ */
+export const removeSearchQueryFilters = (raw: string, keys: readonly (keyof SearchQueryFilters)[]): string => {
+  if (!raw || keys.length === 0) return raw;
+
+  const removedKeys = new Set<string>(keys);
+  const remainder: string[] = [];
+  let cursor = 0;
+  for (const found of raw.matchAll(FILTER_PATTERN)) {
+    const [matched, , prefix, rawValue] = found;
+    const key = prefix.toLowerCase();
+    const value = unquote(rawValue).trim();
+    // only a prefix that parseSearchQuery reads as a filter overrides the option
+    if (!removedKeys.has(key) || !value || !applyFilter({}, key, value)) continue;
+
+    const start = found.index ?? 0;
+    remainder.push(raw.slice(cursor, start));
+    cursor = start + matched.length;
+  }
+  if (cursor === 0) return raw;
+
+  remainder.push(raw.slice(cursor));
+  return collapseWhitespace(remainder.join(''));
+};
+
+/**
  * Quotes a value that would not survive being re-parsed: one containing a space,
  * or one starting with a quote character. A value holding a double quote is
  * wrapped in single quotes instead. A value holding both quote kinds and a space

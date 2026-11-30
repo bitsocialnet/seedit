@@ -1,4 +1,4 @@
-import { ComponentType, lazy, Suspense, useEffect } from 'react';
+import { ComponentType, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { initializeNotificationSystem } from './lib/push';
@@ -14,10 +14,21 @@ import NotFound from './views/not-found';
 import PostPage from './views/post';
 import Profile from './views/profile';
 import CommunityView from './views/community';
+import ModernAll from './views/modern-all';
+import ModernCommunity from './views/modern-community';
+import ModernHome from './views/modern-home';
+import ModernAuthor from './views/modern-author';
+import ModernCommunities from './views/modern-communities';
+import ModernInbox from './views/modern-inbox';
+import ModernPost from './views/modern-post';
+import ModernProfile from './views/modern-profile';
+import ModernSearch from './views/modern-search';
+import ModernSubmit from './views/modern-submit';
 import AccountBar from './components/account-bar/';
 import ChallengeModal from './components/challenge-modal';
 import Header from './components/header';
 import LoadingEllipsis from './components/loading-ellipsis';
+import ModernLayout, { ModernPageSkeleton } from './components/modern-layout';
 import { preloadMarkdown } from './components/markdown';
 import NotificationHandler from './components/notification-handler';
 import Prefetcher from './components/prefetcher';
@@ -28,6 +39,7 @@ import StickyHeader from './components/sticky-header';
 import TopBar from './components/topbar';
 import ValidFeedRoute from './components/valid-feed-route';
 import { DIRECTORY_INDEX_PATH } from './lib/utils/community-route-utils';
+import useUiModeStore from './stores/use-ui-mode-store';
 import styles from './app.module.css';
 
 initializeNotificationSystem();
@@ -44,10 +56,10 @@ const LazyViewLoading = () => {
 
 // Each lazy view gets its own boundary. One around a layout's outlet would also catch eager views
 // that suspend (on translations, for example) and commit the layout with an empty page first.
-const lazyView = (load: () => Promise<{ default: ComponentType }>) => {
+const lazyView = (load: () => Promise<{ default: ComponentType }>, fallback: ReactNode = <LazyViewLoading />) => {
   const View = lazy(load);
   return () => (
-    <Suspense fallback={<LazyViewLoading />}>
+    <Suspense fallback={fallback}>
       <View />
     </Suspense>
   );
@@ -64,10 +76,23 @@ const Inbox = lazyView(() => import('./views/inbox'));
 const Mod = lazyView(() => import('./views/mod'));
 const Search = lazyView(() => import('./views/search'));
 const Settings = lazyView(() => import('./views/settings'));
+// Modern pages show a skeleton of their heading and sections while their code loads.
+const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);
 const AccountDataEditor = lazyView(() => import('./views/account-data-editor'));
+const ModernAccountDataEditor = lazyView(() => import('./views/modern-account-data-editor'), <ModernPageSkeleton />);
 const CommunityDataEditor = lazyView(() => import('./views/community-data-editor'));
 const SubmitPage = lazyView(() => import('./views/submit'));
 const CommunitySettings = lazyView(() => import('./views/community-settings'));
+const ModernCommunitySettings = lazyView(() => import('./views/modern-community-settings'), <ModernPageSkeleton />);
+const ModernCommunityDataEditor = lazyView(() => import('./views/modern-community-data-editor'), <ModernPageSkeleton />);
+const ModernDirectories = lazyView(() => import('./views/modern-directories'), <ModernPageSkeleton />);
+const ModernStarterSubscriptions = lazyView(() => import('./views/modern-starter-subscriptions'), <ModernPageSkeleton />);
+const ModernMod = lazyView(() => import('./views/modern-mod'), <ModernPageSkeleton />);
+const ModernDomain = lazyView(() => import('./views/modern-domain'), <ModernPageSkeleton />);
+const ModernAbout = lazyView(() => import('./views/modern-about'), <ModernPageSkeleton />);
+const ModernChangelog = lazyView(() => import('./views/modern-changelog'), <ModernPageSkeleton />);
+const ModernGold = lazyView(() => import('./views/modern-gold'), <ModernPageSkeleton />);
+const ModernNotFound = lazyView(() => import('./views/modern-not-found'), <ModernPageSkeleton />);
 const Communities = lazyView(() => import('./views/communities'));
 const StarterSubscriptions = lazyView(() => import('./views/starter-subscriptions'));
 
@@ -87,6 +112,8 @@ const App = () => {
   useAutoSubscribe();
   useBrowserPureP2PAccountUpgrade();
   useCanonicalCommunityRoute();
+  // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
+  const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
 
   const globalLayout = (
     <>
@@ -98,17 +125,17 @@ const App = () => {
         <SettingsUpgradeModal />
       </Suspense>
       <Outlet />
-      {/* old.reddit shows the same footer on every page, so it lives in the shared layout */}
-      <SiteFooter />
     </>
   );
 
+  // old.reddit shows the same footer on every page, so both old interface layouts end with it
   const pagesLayout = (
     <>
       <TopBar />
       <AccountBar />
       <Header />
       <Outlet />
+      <SiteFooter />
     </>
   );
 
@@ -117,6 +144,7 @@ const App = () => {
       <StickyHeader />
       <Header />
       <Outlet />
+      <SiteFooter />
     </>
   );
 
@@ -148,139 +176,279 @@ const App = () => {
 
       <Routes>
         <Route element={globalLayout}>
+          {isModern && (
+            <Route element={<ModernLayout />}>
+              <Route
+                path='/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <ModernHome />
+                  </ValidFeedRoute>
+                }
+              />
+              <Route
+                path='/s/all/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <ModernAll />
+                  </ValidFeedRoute>
+                }
+              />
+              <Route
+                path='/s/:communityAddress/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <ModernCommunity />
+                  </ValidFeedRoute>
+                }
+              />
+              <Route path='/s/:communityAddress/comments/:commentCid' element={<ModernPost />} />
+              <Route path='/profile/:accountCommentIndex' element={<ModernPost />} />
+              <Route path='/submit' element={<ModernSubmit />} />
+              <Route path='/settings' element={<ModernSettings />} />
+              <Route path='/settings/content-options' element={<ModernSettings />} />
+              <Route path='/settings/advanced' element={<ModernSettings />} />
+              <Route path='/settings/p2p-stats' element={<ModernSettings />} />
+              <Route path='/settings/account-data' element={<ModernAccountDataEditor />} />
+              <Route path='/search' element={<ModernSearch />} />
+              <Route path='/inbox' element={<ModernInbox />} />
+              <Route path='/inbox/unread' element={<ModernInbox />} />
+              <Route path='/inbox/commentreplies' element={<ModernInbox />} />
+              <Route path='/inbox/postreplies' element={<ModernInbox />} />
+              <Route path='/communities' element={<ModernCommunities />} />
+              <Route path='/communities/subscriber' element={<ModernCommunities />} />
+              <Route path='/communities/moderator' element={<ModernCommunities />} />
+              <Route path='/communities/admin' element={<ModernCommunities />} />
+              <Route path='/communities/owner' element={<ModernCommunities />} />
+              <Route path='/profile' element={<ModernProfile />} />
+              <Route path='/profile/submitted' element={<ModernProfile />} />
+              <Route path='/profile/comments' element={<ModernProfile />} />
+              <Route path='/profile/upvoted' element={<ModernProfile />} />
+              <Route path='/profile/downvoted' element={<ModernProfile />} />
+              <Route path='/profile/hidden' element={<ModernProfile />} />
+              <Route path='/profile/saved' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
+              <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
+              <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
+              <Route
+                path='/s/:communityAddress/submit'
+                element={
+                  <ExactCommunityActionRoute>
+                    <ModernSubmit />
+                  </ExactCommunityActionRoute>
+                }
+              />
+              <Route
+                path='/s/:communityAddress/settings'
+                element={
+                  <ExactCommunityActionRoute>
+                    <ModernCommunitySettings />
+                  </ExactCommunityActionRoute>
+                }
+              />
+              <Route
+                path='/s/:communityAddress/settings/editor'
+                element={
+                  <ExactCommunityActionRoute>
+                    <ModernCommunityDataEditor />
+                  </ExactCommunityActionRoute>
+                }
+              />
+              <Route path='/communities/create' element={<ModernCommunitySettings />} />
+              <Route path='/communities/defaults' element={<ModernStarterSubscriptions />} />
+              <Route
+                path='/s/mod/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <ModernMod />
+                  </ValidFeedRoute>
+                }
+              />
+              <Route
+                path='/domain/:domain/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <ModernDomain />
+                  </ValidFeedRoute>
+                }
+              />
+              <Route path='/about' element={<ModernAbout />} />
+              <Route path='/changelog' element={<ModernChangelog />} />
+              <Route path='/gold' element={<ModernGold />} />
+              <Route path='/s/:communityAddress/about' element={<ModernAbout />} />
+              <Route path='/s/:communityAddress/comments/:commentCid/about' element={<ModernAbout />} />
+              <Route path='/profile/about' element={<ModernAbout />} />
+              <Route path='/u/:authorAddress/comments/:commentCid/about' element={<ModernAbout />} />
+              <Route path={`${DIRECTORY_INDEX_PATH}/about`} element={<ModernAbout />} />
+              <Route path={`${DIRECTORY_INDEX_PATH}/:directoryCode/about`} element={<ModernAbout />} />
+              <Route path='*' element={<ModernNotFound />} />
+              <Route path='/not-found' element={<ModernNotFound />} />
+              <Route path={DIRECTORY_INDEX_PATH} element={<ModernDirectories />} />
+              <Route path={`${DIRECTORY_INDEX_PATH}/:directoryCode`} element={<ModernDirectories />} />
+            </Route>
+          )}
           <Route element={pagesLayout}>
-            <Route path='/about' element={<AboutView />} />
-            <Route path='/changelog' element={<Changelog />} />
-            <Route path='/gold' element={<Gold />} />
-            <Route path='/submit' element={<SubmitPage />} />
+            {!isModern && <Route path='/about' element={<AboutView />} />}
+            {!isModern && <Route path='/changelog' element={<Changelog />} />}
+            {!isModern && <Route path='/gold' element={<Gold />} />}
+            {!isModern && <Route path='/submit' element={<SubmitPage />} />}
 
-            <Route path='/s/:communityAddress/comments/:commentCid' element={<PostPage />} />
-            <Route path='/s/:communityAddress/comments/:commentCid/about' element={<AboutView />} />
+            {!isModern && <Route path='/s/:communityAddress/comments/:commentCid' element={<PostPage />} />}
+            {!isModern && <Route path='/s/:communityAddress/comments/:commentCid/about' element={<AboutView />} />}
 
-            <Route
-              path='/s/:communityAddress/submit'
-              element={
-                <ExactCommunityActionRoute>
-                  <SubmitPage />
-                </ExactCommunityActionRoute>
-              }
-            />
-            <Route path='/s/:communityAddress/about' element={<AboutView />} />
+            {!isModern && (
+              <Route
+                path='/s/:communityAddress/submit'
+                element={
+                  <ExactCommunityActionRoute>
+                    <SubmitPage />
+                  </ExactCommunityActionRoute>
+                }
+              />
+            )}
+            {!isModern && <Route path='/s/:communityAddress/about' element={<AboutView />} />}
 
-            <Route path='/settings' element={<Settings />} />
-            <Route
-              path='/s/:communityAddress/settings'
-              element={
-                <ExactCommunityActionRoute>
-                  <CommunitySettings />
-                </ExactCommunityActionRoute>
-              }
-            />
-            <Route
-              path='/s/:communityAddress/settings/editor'
-              element={
-                <ExactCommunityActionRoute>
-                  <CommunityDataEditor />
-                </ExactCommunityActionRoute>
-              }
-            />
-            <Route path='/settings/advanced' element={<Settings />} />
-            <Route path='/settings/p2p-stats' element={<Settings />} />
-            <Route path='/settings/content-options' element={<Settings />} />
+            {!isModern && <Route path='/settings' element={<Settings />} />}
+            {!isModern && (
+              <Route
+                path='/s/:communityAddress/settings'
+                element={
+                  <ExactCommunityActionRoute>
+                    <CommunitySettings />
+                  </ExactCommunityActionRoute>
+                }
+              />
+            )}
+            {!isModern && (
+              <Route
+                path='/s/:communityAddress/settings/editor'
+                element={
+                  <ExactCommunityActionRoute>
+                    <CommunityDataEditor />
+                  </ExactCommunityActionRoute>
+                }
+              />
+            )}
+            {!isModern && <Route path='/settings/advanced' element={<Settings />} />}
+            {!isModern && <Route path='/settings/p2p-stats' element={<Settings />} />}
+            {!isModern && <Route path='/settings/content-options' element={<Settings />} />}
             {import.meta.env.DEV && <Route path='/settings/debug' element={<Settings />} />}
-            <Route path='/settings/account-data' element={<AccountDataEditor />} />
+            {!isModern && <Route path='/settings/account-data' element={<AccountDataEditor />} />}
 
-            <Route path='/profile/about' element={<AboutView />} />
+            {!isModern && <Route path='/profile/about' element={<AboutView />} />}
 
-            <Route path='/u/:authorAddress/comments/:commentCid/about' element={<AboutView />} />
+            {!isModern && <Route path='/u/:authorAddress/comments/:commentCid/about' element={<AboutView />} />}
 
-            <Route path='/inbox' element={<Inbox />} />
-            <Route path='/inbox/unread' element={<Inbox />} />
-            <Route path='/inbox/commentreplies' element={<Inbox />} />
-            <Route path='/inbox/postreplies' element={<Inbox />} />
+            {!isModern && (
+              <>
+                <Route path='/inbox' element={<Inbox />} />
+                <Route path='/inbox/unread' element={<Inbox />} />
+                <Route path='/inbox/commentreplies' element={<Inbox />} />
+                <Route path='/inbox/postreplies' element={<Inbox />} />
+              </>
+            )}
 
-            <Route path='/communities' element={<Communities />} />
-            <Route path='/communities/defaults' element={<StarterSubscriptions />} />
-            <Route path='/communities/subscriber' element={<Communities />} />
-            <Route path='/communities/moderator' element={<Communities />} />
-            <Route path='/communities/admin' element={<Communities />} />
-            <Route path='/communities/owner' element={<Communities />} />
-            <Route path={DIRECTORY_INDEX_PATH} element={<Communities />} />
-            <Route path={`${DIRECTORY_INDEX_PATH}/about`} element={<DirectoryAboutView />} />
-            <Route path={`${DIRECTORY_INDEX_PATH}/:directoryCode`} element={<Communities />} />
-            <Route path={`${DIRECTORY_INDEX_PATH}/:directoryCode/about`} element={<DirectoryAboutView />} />
+            {!isModern && (
+              <>
+                <Route path='/communities' element={<Communities />} />
+                <Route path='/communities/subscriber' element={<Communities />} />
+                <Route path='/communities/moderator' element={<Communities />} />
+                <Route path='/communities/admin' element={<Communities />} />
+                <Route path='/communities/owner' element={<Communities />} />
+              </>
+            )}
+            {!isModern && <Route path='/communities/defaults' element={<StarterSubscriptions />} />}
+            {!isModern && <Route path={DIRECTORY_INDEX_PATH} element={<Communities />} />}
+            {!isModern && <Route path={`${DIRECTORY_INDEX_PATH}/about`} element={<DirectoryAboutView />} />}
+            {!isModern && <Route path={`${DIRECTORY_INDEX_PATH}/:directoryCode`} element={<Communities />} />}
+            {!isModern && <Route path={`${DIRECTORY_INDEX_PATH}/:directoryCode/about`} element={<DirectoryAboutView />} />}
             <Route path='/communities/vote' element={<LegacyDirectoryRouteRedirect />} />
             <Route path='/communities/vote/passing' element={<LegacyDirectoryRouteRedirect />} />
             <Route path='/communities/vote/rejecting' element={<LegacyDirectoryRouteRedirect />} />
             <Route path='/communities/vote/:directoryCode' element={<LegacyDirectoryRouteRedirect />} />
-            <Route path='/communities/create' element={<CommunitySettings />} />
+            {!isModern && <Route path='/communities/create' element={<CommunitySettings />} />}
           </Route>
           <Route element={feedLayout}>
-            <Route path='/search' element={<Search />} />
+            {!isModern && <Route path='/search' element={<Search />} />}
 
-            <Route
-              path='/:sortType?/:timeFilterName?'
-              element={
-                <ValidFeedRoute>
-                  <Home />
-                </ValidFeedRoute>
-              }
-            />
+            {!isModern && (
+              <>
+                <Route
+                  path='/:sortType?/:timeFilterName?'
+                  element={
+                    <ValidFeedRoute>
+                      <Home />
+                    </ValidFeedRoute>
+                  }
+                />
 
-            <Route
-              path='/s/all/:sortType?/:timeFilterName?'
-              element={
-                <ValidFeedRoute>
-                  <All />
-                </ValidFeedRoute>
-              }
-            />
+                <Route
+                  path='/s/all/:sortType?/:timeFilterName?'
+                  element={
+                    <ValidFeedRoute>
+                      <All />
+                    </ValidFeedRoute>
+                  }
+                />
+              </>
+            )}
+            {!isModern && (
+              <Route
+                path='/s/mod/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <Mod />
+                  </ValidFeedRoute>
+                }
+              />
+            )}
 
-            <Route
-              path='/s/mod/:sortType?/:timeFilterName?'
-              element={
-                <ValidFeedRoute>
-                  <Mod />
-                </ValidFeedRoute>
-              }
-            />
+            {!isModern && (
+              <Route
+                path='/s/:communityAddress/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <CommunityView />
+                  </ValidFeedRoute>
+                }
+              />
+            )}
 
-            <Route
-              path='/s/:communityAddress/:sortType?/:timeFilterName?'
-              element={
-                <ValidFeedRoute>
-                  <CommunityView />
-                </ValidFeedRoute>
-              }
-            />
+            {!isModern && (
+              <Route
+                path='/domain/:domain/:sortType?/:timeFilterName?'
+                element={
+                  <ValidFeedRoute>
+                    <Domain />
+                  </ValidFeedRoute>
+                }
+              />
+            )}
 
-            <Route
-              path='/domain/:domain/:sortType?/:timeFilterName?'
-              element={
-                <ValidFeedRoute>
-                  <Domain />
-                </ValidFeedRoute>
-              }
-            />
+            {!isModern && <Route path='/profile/:accountCommentIndex' element={<PostPage />} />}
 
-            <Route path='/profile/:accountCommentIndex' element={<PostPage />} />
+            {!isModern && (
+              <Route path='/profile' element={<Profile />}>
+                <Route index element={<Profile.Overview />} />
+                <Route path='upvoted' element={<Profile.VotedComments voteType={1} />} />
+                <Route path='downvoted' element={<Profile.VotedComments voteType={-1} />} />
+                <Route path='hidden' element={<Profile.HiddenComments />} />
+                <Route path='saved' element={<Profile.SavedComments />} />
+                <Route path='comments' element={<Profile.Comments />} />
+                <Route path='submitted' element={<Profile.Submitted />} />
+              </Route>
+            )}
 
-            <Route path='/profile' element={<Profile />}>
-              <Route index element={<Profile.Overview />} />
-              <Route path='upvoted' element={<Profile.VotedComments voteType={1} />} />
-              <Route path='downvoted' element={<Profile.VotedComments voteType={-1} />} />
-              <Route path='hidden' element={<Profile.HiddenComments />} />
-              <Route path='saved' element={<Profile.SavedComments />} />
-              <Route path='comments' element={<Profile.Comments />} />
-              <Route path='submitted' element={<Profile.Submitted />} />
-            </Route>
+            {!isModern && (
+              <>
+                <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<Author />} />
+                <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<Author />} />
+                <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<Author />} />
+              </>
+            )}
 
-            <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<Author />} />
-            <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<Author />} />
-            <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<Author />} />
-
-            <Route path='*' element={<NotFound />} />
-            <Route path='/not-found' element={<NotFound />} />
+            {!isModern && <Route path='*' element={<NotFound />} />}
+            {!isModern && <Route path='/not-found' element={<NotFound />} />}
           </Route>
         </Route>
       </Routes>

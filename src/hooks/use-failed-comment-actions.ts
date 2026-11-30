@@ -1,0 +1,143 @@
+import { useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
+import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
+import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
+import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
+
+// What the account records about the failed attempt, as opposed to what was published.
+const retryExcludedFields = new Set([
+  'accountId',
+  'cid',
+  'clients',
+  'depth',
+  'error',
+  'errors',
+  'index',
+  'publishingState',
+  'shortCommunityAddress',
+  'state',
+  'timestamp',
+]);
+
+const cloneRetryValue = (value: unknown) => {
+  if (Array.isArray(value)) return [...value];
+  if (value && typeof value === 'object') return { ...(value as Record<string, unknown>) };
+  return value;
+};
+
+/** The failed comment's own content and options, to publish it again; undefined when it did not fail. */
+export const getFailedCommentRetryOptions = (comment?: Comment): PublishCommentOptions | undefined => {
+  if (!comment || comment.state !== 'failed') return undefined;
+
+  const options: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(comment)) {
+    if (retryExcludedFields.has(key) || value === undefined) continue;
+    options[key] = cloneRetryValue(value);
+  }
+
+  if (options.author && typeof options.author === 'object' && !Array.isArray(options.author)) {
+    const author = { ...(options.author as Record<string, unknown>) };
+    delete author.shortAddress;
+    options.author = author;
+  }
+
+  // A comment that failed before pkc-js keyed pre-answers by challenge index keeps them as an array, which pkc-js
+  // now rejects. Retried without them, the community asks those challenges again.
+  if (Array.isArray((options.challengeRequest as { challengeAnswers?: unknown } | undefined)?.challengeAnswers)) {
+    delete options.challengeRequest;
+  }
+
+  const communityAddress = (options.communityAddress as string | undefined) ?? getCommentCommunityAddress(comment);
+  if (!communityAddress) return undefined;
+  options.communityAddress = communityAddress;
+  return options as PublishCommentOptions;
+};
+
+const getPendingCommentPath = (index: number) => `/profile/${index}`;
+
+const reportError = (error: unknown) => {
+  console.error(error);
+  alert(error instanceof Error ? error.message : String(error));
+};
+
+/**
+ * Retry or abandon a comment that failed to publish, which only its author sees. Retrying publishes the same comment
+ * again and then removes the failed copy; abandoning removes it. On the failed post's own page, retrying follows the
+ * new attempt to its page, and abandoning goes back, as the page does for any publication abandoned there.
+ */
+const useFailedCommentActions = (comment: Comment) => {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [isBusy, setIsBusy] = useState(false);
+  const startRetry = useFailedCommentRetryStore((state) => state.startRetry);
+  const endRetry = useFailedCommentRetryStore((state) => state.endRetry);
+  // the account comment index the new attempt gets, reported by the publication itself
+  const retryIndexRef = useRef<number | undefined>(undefined);
+
+  const index = typeof comment.index === 'number' ? comment.index : undefined;
+  const retryOptions = useMemo(() => getFailedCommentRetryOptions(comment), [comment]);
+  const publishOptions = useMemo<PublishCommentOptions>(
+    () => ({
+      ...retryOptions,
+      onPendingComment: (pendingIndex: number) => {
+        retryIndexRef.current = pendingIndex;
+      },
+      onChallengeVerification: (challengeVerification: ChallengeVerification, publication: Comment) => {
+        alertChallengeVerificationFailed(challengeVerification, publication);
+      },
+      onError: (error: Error) => {
+        console.error(error);
+        alert(error.message);
+      },
+    }),
+    [retryOptions],
+  );
+  const { publishComment } = usePublishCommentWithChallengeAbandon(publishOptions);
+
+  const isOwnPage = index !== undefined && pathname === getPendingCommentPath(index);
+  const canAbandon = comment.state === 'failed' && index !== undefined;
+  const canRetry = canAbandon && Boolean(retryOptions);
+
+  // no finally clauses: the React Compiler cannot compile them
+  const abandon = async () => {
+    if (index === undefined || !canAbandon || isBusy) return;
+    setIsBusy(true);
+    try {
+      await deleteComment(index);
+    } catch (error) {
+      reportError(error);
+    }
+    setIsBusy(false);
+  };
+
+  const retry = async () => {
+    if (index === undefined || !canRetry || isBusy) return;
+    setIsBusy(true);
+    retryIndexRef.current = undefined;
+    startRetry(index);
+    try {
+      // The failed copy is removed only once the new attempt is stored, so a publish that throws first (invalid
+      // options, a word filter, a transient error) keeps the comment and its retry. Removing it usually unmounts the
+      // component that called this, so the rest finishes here rather than in a later render.
+      await publishComment();
+      const pendingIndex = retryIndexRef.current;
+      if (pendingIndex !== undefined) {
+        await deleteComment(index);
+        // the new attempt was stored after the failed copy, so removing that copy moved it down one index
+        const retryIndex = pendingIndex > index ? pendingIndex - 1 : pendingIndex;
+        // moved to the new attempt before the retry ends, so the page never takes the old index for an abandonment
+        if (isOwnPage) navigate(getPendingCommentPath(retryIndex), { replace: true });
+      }
+    } catch (error) {
+      reportError(error);
+    }
+    endRetry();
+    setIsBusy(false);
+  };
+
+  return { canAbandon, canRetry, isBusy, abandon, retry };
+};
+
+export default useFailedCommentActions;

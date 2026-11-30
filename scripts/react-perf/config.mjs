@@ -6,9 +6,32 @@ const prepare = async ({ page }) => {
     localStorage.setItem('i18nextLng', 'en');
   });
 };
+// The settings scenarios measure the old interface's settings components, so they pin that interface.
+const prepareOldSettings = async ({ page }) => {
+  await prepare({ page });
+  await page.addInitScript(() => localStorage.setItem('uiMode', 'old'));
+};
+// A scenario's first wait also covers the dev server compiling the route's modules on the run's first visit, which
+// at 4x CPU can outlast the 30s action timeout, so it gets the navigation's allowance; measured phases keep theirs.
+const READY_TIMEOUT_MS = 180000;
 const waitForAccount = async (page) => {
-  await page.getByRole('textbox', { name: 'My Name', exact: true }).waitFor();
-  await page.waitForFunction(() => [...document.querySelectorAll('select option')].some((option) => option.textContent?.startsWith('u/')));
+  await page.getByRole('textbox', { name: 'My Name', exact: true }).waitFor({ timeout: READY_TIMEOUT_MS });
+  await page.waitForFunction(() => [...document.querySelectorAll('select option')].some((option) => option.textContent?.startsWith('u/')), undefined, {
+    timeout: READY_TIMEOUT_MS,
+  });
+};
+// The built-in protocol fixture, with remote media blocked so the rendering gate is independent of external
+// image/CDN availability, in the interface the scenario measures.
+const prepareMockFeed = async ({ page, uiMode }) => {
+  await page.addInitScript((mode) => {
+    localStorage.setItem('development-debug:v1', JSON.stringify({ mockContentEnabled: true, showFeedResetButton: false }));
+    localStorage.setItem('uiMode', mode);
+  }, uiMode);
+  await page.route('**/*', (route) =>
+    ['image', 'media'].includes(route.request().resourceType()) && !new URL(route.request().url()).hostname.match(/^(127\.0\.0\.1|localhost)$/)
+      ? route.abort()
+      : route.continue(),
+  );
 };
 const localBudget = (name, updates) => ({ components: { [name]: { minUpdates: updates, maxUpdates: updates } }, maxCommits: 30, maxRenderMs: 1000, maxActionMs: 5000 });
 
@@ -24,7 +47,7 @@ export default {
         {
           name: 'display-name-draft',
           path: '/#/settings',
-          prepare,
+          prepare: prepareOldSettings,
           async run({ page, measure }) {
             await waitForAccount(page);
             const input = page.getByRole('textbox', { name: 'My Name', exact: true });
@@ -50,7 +73,7 @@ export default {
         {
           name: 'theme-toggle',
           path: '/#/settings',
-          prepare,
+          prepare: prepareOldSettings,
           async run({ page, measure }) {
             await waitForAccount(page);
             const theme = page.getByRole('combobox').nth(1);
@@ -70,20 +93,11 @@ export default {
           path: '/#/s/memes.eth',
           async prepare({ page }) {
             await prepare({ page });
-            await page.addInitScript(() => {
-              localStorage.setItem('development-debug:v1', JSON.stringify({ mockContentEnabled: true, showFeedResetButton: false }));
-            });
-            // Fixed built-in protocol fixture, with remote media blocked so the
-            // rendering gate is independent of external image/CDN availability.
-            await page.route('**/*', (route) =>
-              ['image', 'media'].includes(route.request().resourceType()) && !new URL(route.request().url()).hostname.match(/^(127\.0\.0\.1|localhost)$/)
-                ? route.abort()
-                : route.continue(),
-            );
+            await prepareMockFeed({ page, uiMode: 'old' });
           },
           async run({ page, measure }) {
             const posts = page.locator('.expando-button');
-            await posts.first().waitFor();
+            await posts.first().waitFor({ timeout: READY_TIMEOUT_MS });
             assert.ok((await posts.count()) >= 5, 'Expected populated protocol fixture');
             await measure(
               'expand-post',
@@ -105,6 +119,27 @@ export default {
                 await page.waitForFunction(() => window.scrollY > 0);
               },
               { components: { FeedPost: { minMounts: 1, maxMounts: 20, maxUpdates: 0 } }, maxCommits: 100, maxRenderMs: 3000, maxActionMs: 10000 },
+            );
+          },
+        },
+        {
+          name: 'populated-modern-feed',
+          path: '/#/s/memes.eth',
+          async prepare({ page }) {
+            await prepare({ page });
+            await prepareMockFeed({ page, uiMode: 'modern' });
+          },
+          async run({ page, measure }) {
+            const posts = page.locator('article');
+            await posts.first().waitFor({ timeout: READY_TIMEOUT_MS });
+            assert.ok((await posts.count()) >= 5, 'Expected populated protocol fixture');
+            await measure(
+              'scroll-modern-feed',
+              async () => {
+                await page.evaluate(() => window.scrollTo(0, 1500));
+                await page.waitForFunction(() => window.scrollY > 0);
+              },
+              { components: { ModernPostCard: { minMounts: 1, maxMounts: 20, maxUpdates: 0 } }, maxCommits: 100, maxRenderMs: 3000, maxActionMs: 10000 },
             );
           },
         },

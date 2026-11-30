@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+
+import * as React from 'react';
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import ModernComment from './modern-comment';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
+
+const testState = vi.hoisted(() => ({ roles: {} as Record<string, { role: string }> }));
+
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => ({ author: { address: 'me.bso' } }),
+  useAuthorAddress: () => ({ shortAuthorAddress: 'them' }),
+  useBlock: () => ({ blocked: false, unblock: vi.fn() }),
+  useCommunity: () => ({ roles: testState.roles }),
+  useEditedComment: () => ({ editedComment: undefined }),
+}));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('react-router-dom', () => ({ Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children) }));
+vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
+vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
+vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({ obscuredLabel: undefined, reveal: vi.fn() }) }));
+vi.mock('../../hooks/use-replies', () => ({ default: () => [] }));
+vi.mock('../../hooks/use-state-string', () => ({ default: () => undefined }));
+// The actions have their own behavior; which of them the comment shows is what is under test.
+vi.mock('../modern-actions', () => ({
+  ModernFailedPublishNotice: () => null,
+  ModernShareButton: () => createElement('span', { 'data-part': 'share' }),
+  ModernVoteButtons: () => createElement('span', { 'data-part': 'votes' }),
+}));
+vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernEditForm: () => null }));
+vi.mock('../markdown', () => ({ default: () => null }));
+vi.mock('../modern-icons', () => ({ CommentIcon: () => null, MinusIcon: () => null, PinIcon: () => null, PlusIcon: () => null }));
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+vi.mock('../modern-post-card', () => ({ PostMedia: () => null }));
+vi.mock('../modern-reply-form', () => ({ default: () => null }));
+
+let container: HTMLDivElement;
+let root: Root;
+
+const reply = { cid: 'reply', communityAddress: 'a.bso', parentCid: 'post', postCid: 'post', timestamp: 1, author: { address: 'them.bso' } };
+const render = (comment: Partial<Comment>) =>
+  act(async () => root.render(createElement(ModernComment, { reply: { ...reply, ...comment } as Comment, depth: 0, canReply: true, canVote: true })));
+const parts = () => Array.from(container.querySelectorAll('[data-part]')).map((element) => element.getAttribute('data-part'));
+// a removed or deleted reply without replies starts collapsed
+const expand = () => act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="show"]')!.click());
+
+describe('ModernComment actions', () => {
+  beforeEach(() => {
+    testState.roles = {};
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it('shows the votes, share and menu on a published reply', async () => {
+    await render({});
+    expect(parts()).toEqual(['votes', 'share', 'menu']);
+  });
+
+  it("keeps only the menu on a removed reply for the community's moderators", async () => {
+    testState.roles = { 'me.bso': { role: 'moderator' } };
+    await render({ removed: true });
+    await expand();
+    expect(parts()).toEqual(['menu']);
+  });
+
+  it('shows no actions on a removed reply to anyone else, or on a deleted one', async () => {
+    await render({ removed: true });
+    await expand();
+    expect(parts()).toEqual([]);
+
+    testState.roles = { 'me.bso': { role: 'moderator' } };
+    await render({ removed: true, deleted: true });
+    expect(parts()).toEqual([]);
+  });
+});

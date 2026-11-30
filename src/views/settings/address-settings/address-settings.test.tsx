@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CRYPTO_ADDRESS_CHECK_DELAY_MS } from '../../../hooks/use-crypto-address-setting';
 import AddressSettings from './address-settings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -35,6 +36,12 @@ const typeCryptoAddress = async (value: string) => {
   });
 };
 
+// the name is checked once typing pauses
+const pauseTyping = () =>
+  act(async () => {
+    vi.advanceTimersByTime(CRYPTO_ADDRESS_CHECK_DELAY_MS);
+  });
+
 describe('AddressSettings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -57,6 +64,7 @@ describe('AddressSettings', () => {
     testState.setAccount.mockRejectedValue(new Error('account write failed'));
     await act(async () => root.render(createElement(AddressSettings)));
     await typeCryptoAddress('mine.bso');
+    await pauseTyping();
 
     await act(async () => getButton('save').click());
 
@@ -68,6 +76,7 @@ describe('AddressSettings', () => {
     testState.setAccount.mockResolvedValue(undefined);
     await act(async () => root.render(createElement(AddressSettings)));
     await typeCryptoAddress('mine.bso');
+    await pauseTyping();
 
     await act(async () => getButton('save').click());
 
@@ -77,5 +86,25 @@ describe('AddressSettings', () => {
       vi.advanceTimersByTime(2000);
     });
     expect(isSavedShown()).toBe(false);
+  });
+
+  it('checks the typed name once typing pauses, without the check button', async () => {
+    await act(async () => root.render(createElement(AddressSettings)));
+    await typeCryptoAddress('mine.bso');
+    expect(container.textContent).not.toContain('crypto_address_yours');
+
+    await pauseTyping();
+    expect(container.textContent).toContain('crypto_address_yours');
+  });
+
+  it('asks for the check before saving a name typed a moment ago', async () => {
+    await act(async () => root.render(createElement(AddressSettings)));
+    await typeCryptoAddress('mine.bso');
+
+    await act(async () => getButton('save').click());
+    expect(window.alert).toHaveBeenCalledWith('crypto_address_not_resolved');
+    expect(testState.setAccount).not.toHaveBeenCalled();
+    // the save started the check
+    expect(container.textContent).toContain('crypto_address_yours');
   });
 });

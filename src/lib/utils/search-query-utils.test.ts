@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchQuery, parseSearchQuery } from './search-query-utils';
+import { buildSearchQuery, parseSearchQuery, removeSearchQueryFilters } from './search-query-utils';
 
 describe('parseSearchQuery', () => {
   it('keeps a query with no prefixes as free text', () => {
@@ -106,5 +106,20 @@ describe('parseSearchQuery and buildSearchQuery round trip', () => {
   it('round trips values that start with or contain a quote character', () => {
     const parsed = { filters: { selftext: `'hi`, url: 'a "b" c' }, freeText: 'ink' };
     expect(parseSearchQuery(buildSearchQuery(parsed))).toEqual(parsed);
+  });
+});
+
+describe('removeSearchQueryFilters', () => {
+  it('drops only the named filters and keeps the rest as typed', () => {
+    expect(removeSearchQueryFilters('cats community:aww.bso  author:lena.bso', ['community'])).toBe('cats author:lena.bso');
+    expect(removeSearchQueryFilters('NSFW:Yes cats', ['nsfw'])).toBe('cats');
+    expect(removeSearchQueryFilters('cats community:"two words" nsfw:no', ['community', 'nsfw'])).toBe('cats');
+  });
+
+  it('returns the query untouched when it has no such filter', () => {
+    expect(removeSearchQueryFilters('cats  author:lena.bso', ['community'])).toBe('cats  author:lena.bso');
+    // not a filter parseSearchQuery would read, so it stays text
+    expect(removeSearchQueryFilters('cats nsfw:maybe', ['nsfw'])).toBe('cats nsfw:maybe');
+    expect(removeSearchQueryFilters('cats community:aww.bso', [])).toBe('cats community:aww.bso');
   });
 });

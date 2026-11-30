@@ -1,0 +1,183 @@
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--m-border);
+  border-radius: 999px;
+  background: var(--m-surface-raised);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--m-accent);
+  box-shadow: inset 0 0 0 1px var(--m-accent);
+}
+
+.choice:has(input:disabled) {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--m-focus);
+  outline-offset: 2px;
+}
+
+.choice input {
+  margin: 0;
+  accent-color: var(--m-accent);
+}
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--m-surface-hover);
+}
+
+.option input {
+  margin: 3px 0 0;
+  accent-color: var(--m-accent);
+}
+
+.optionText {
+  flex: 1;
+  min-width: 0;
+  color: var(--m-text);
+  font-weight: 600;
+}
+
+.help {
+  margin-top: 8px;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.help summary {
+  width: fit-content;
+  color: var(--m-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The shell resets list padding, which would leave the numbers outside the card. */
+.help ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 1.75em;
+}
+
+.help code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--m-surface-raised);
+  overflow-wrap: anywhere;
+}
+
+.wallet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+}
+
+.walletHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.exportOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+}
+
+.exportOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statValue {
+  color: var(--m-text-secondary);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.muted {
+  color: var(--m-text-muted);
+  font-size: 12px;
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.peerList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+}
+
+.peer .peerAddress {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.peerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+}

@@ -1,11 +1,15 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Capacitor } from '@capacitor/core';
-import { setAccount, useAccount, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
 import { isSettingsAdvancedView, isSettingsP2pStatsView, isSettingsContentOptionsView, isSettingsDebugView } from '../../lib/utils/view-utils';
 import { getReviewableSettingsUpgrades, getSettingsUpgradeKey, type SettingsUpgradeAccount } from '../../lib/settings-upgrades';
+import useCheckForUpdates from '../../hooks/use-check-for-updates';
+import useDisplayNameSetting from '../../hooks/use-display-name-setting';
 import useTheme from '../../hooks/use-theme';
+import useUiModeStore from '../../stores/use-ui-mode-store';
+import { isUiMode } from '../../lib/utils/ui-mode-utils';
+import { getLanguageName, SUPPORTED_LANGUAGES } from '../../lib/languages';
 import useSettingsUpgradeReviewStore from '../../stores/use-settings-upgrade-review-store';
 import { VersionWithCommit } from '../../components/version';
 import AccountSettings from './account-settings';
@@ -17,68 +21,12 @@ import WalletSettings from './wallet-settings';
 import NotificationsSettings from './notifications-settings';
 import MediaHostingSettings from './media-hosting-settings';
 import styles from './settings.module.css';
-import { version as packageVersion } from '../../../package.json';
 import startCase from 'lodash/startCase';
 
-const commitRef = import.meta.env.VITE_COMMIT_REF;
-const isAndroid = Capacitor.getPlatform() === 'android';
 const DebugSettings = import.meta.env.DEV ? lazy(() => import('./debug-settings')) : null;
 
 const CheckForUpdates = () => {
-  const { t } = useTranslation();
-  const [loading, setLoading] = useState(false);
-
-  const checkForUpdates = async () => {
-    try {
-      setLoading(true);
-      const packageRes = await fetch('https://raw.githubusercontent.com/bitsocialnet/seedit/master/package.json', { cache: 'no-cache' });
-      const packageData = await packageRes.json();
-      let updateAvailable = false;
-
-      if (packageVersion !== packageData.version) {
-        const newVersionText = t('new_stable_version', { newVersion: packageData.version, oldVersion: packageVersion });
-        const updateActionText = window.electronApi?.isElectron
-          ? t('download_latest_desktop', { link: 'https://github.com/bitsocialnet/seedit/releases/latest', interpolation: { escapeValue: false } })
-          : isAndroid
-            ? t('download_latest_android')
-            : t('refresh_to_update');
-        if (isAndroid) {
-          if (window.confirm(newVersionText + ' ' + updateActionText)) {
-            window.open(`https://github.com/bitsocialnet/seedit/releases/download/v${packageData.version}/seedit-${packageData.version}.apk`, '_blank', 'noreferrer');
-          }
-        } else {
-          alert(newVersionText + ' ' + updateActionText);
-        }
-        updateAvailable = true;
-      }
-
-      if (commitRef && commitRef.length > 0) {
-        const commitRes = await fetch('https://api.github.com/repos/bitsocialnet/seedit/commits?per_page=1&sha=development', { cache: 'no-cache' });
-        const commitData = await commitRes.json();
-
-        const latestCommitHash = commitData[0].sha;
-
-        if (latestCommitHash.trim() !== commitRef.trim()) {
-          const newVersionText =
-            t('new_development_version', { newCommit: latestCommitHash.slice(0, 7), oldCommit: commitRef.slice(0, 7) }) + ' ' + t('refresh_to_update');
-          alert(newVersionText);
-          updateAvailable = true;
-        }
-      }
-
-      if (!updateAvailable) {
-        alert(
-          commitRef
-            ? `${t('latest_development_version', { commit: commitRef.slice(0, 7), link: 'https://seedit.eth.limo/#/', interpolation: { escapeValue: false } })}`
-            : `${t('latest_stable_version', { version: packageVersion })}`,
-        );
-      }
-    } catch (error) {
-      alert('Failed to fetch latest version info: ' + error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { checkForUpdates, loading } = useCheckForUpdates();
 
   return (
     <div className={styles.checkForUpdates}>
@@ -89,9 +37,6 @@ const CheckForUpdates = () => {
     </div>
   );
 };
-
-// prettier-ignore
-const availableLanguages = ['ar', 'bn', 'cs', 'da', 'de', 'el', 'en', 'es', 'fa', 'fi', 'fil', 'fr', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'ko', 'mr', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sq', 'sv', 'te', 'th', 'tr', 'uk', 'ur', 'vi', 'zh'];
 
 const LanguageSettings = () => {
   const { t, i18n } = useTranslation();
@@ -105,9 +50,9 @@ const LanguageSettings = () => {
   return (
     <div className={styles.languageSettings}>
       <select value={language} onChange={onSelectLanguage}>
-        {availableLanguages.map((lang) => (
-          <option key={lang} value={lang}>
-            {lang}
+        {SUPPORTED_LANGUAGES.map((lang) => (
+          <option key={lang} value={lang} lang={lang}>
+            {getLanguageName(lang)}
           </option>
         ))}
       </select>
@@ -130,30 +75,27 @@ const ThemeSettings = () => {
   );
 };
 
+const UiModeSettings = () => {
+  const { t } = useTranslation();
+  const uiMode = useUiModeStore((state) => state.uiMode);
+  const setUiMode = useUiModeStore((state) => state.setUiMode);
+
+  return (
+    <select value={uiMode} aria-label={t('interface')} onChange={(e) => isUiMode(e.target.value) && setUiMode(e.target.value)}>
+      <option value='modern'>{t('modern_interface')}</option>
+      <option value='old'>{t('old_interface')}</option>
+    </select>
+  );
+};
+
 const DisplayNameSetting = () => {
   const { t } = useTranslation();
-  const account = useAccount();
-  const [displayName, setDisplayName] = useState(account?.author?.displayName || '');
-  const [savedDisplayName, setSavedDisplayName] = useState(false);
-
-  const saveUsername = async () => {
-    try {
-      await setAccount({ ...account, author: { ...account?.author, displayName } });
-      setSavedDisplayName(true);
-    } catch (error) {
-      if (error instanceof Error) {
-        alert(error.message);
-        console.log(error);
-      } else {
-        console.error('An unknown error occurred:', error);
-      }
-    }
-  };
+  const { displayName, setDisplayName, save: saveUsername, saved: savedDisplayName } = useDisplayNameSetting();
 
   return (
     <div className={styles.displayNameSetting}>
       <div className={styles.usernameInput}>
-        <input type='text' placeholder='My Name' value={displayName || account?.author?.displayName || ''} onChange={(e) => setDisplayName(e.target.value)} />
+        <input type='text' placeholder='My Name' value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         <button className={styles.button} onClick={saveUsername}>
           {t('save')}
         </button>
@@ -193,6 +135,12 @@ const GeneralSettings = () => {
         <span className={styles.categoryTitle}>{t('theme')}</span>
         <span className={styles.categorySettings}>
           <ThemeSettings />
+        </span>
+      </div>
+      <div className={styles.category}>
+        <span className={styles.categoryTitle}>{t('interface')}</span>
+        <span className={styles.categorySettings}>
+          <UiModeSettings />
         </span>
       </div>
       <div className={`${styles.category} ${location.hash === '#displayName' ? styles.highlightedSetting : ''}`} id='displayName'>

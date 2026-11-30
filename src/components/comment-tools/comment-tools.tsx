@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Author, Comment, createCrosspost, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
+import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
 import styles from './comment-tools.module.css';
 import EditMenu from './edit-menu';
@@ -105,6 +106,32 @@ const ShareButton = ({ cid, communityAddress }: { cid: string; communityAddress:
     </li>
   );
 };
+
+const FailedPublishActions = ({ comment }: { comment: Comment }) => {
+  const { t } = useTranslation();
+  const { canAbandon, canRetry, isBusy, abandon, retry } = useFailedCommentActions(comment);
+  if (!canAbandon) return null;
+
+  return (
+    <>
+      {canRetry && (
+        <li className={styles.button}>
+          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void retry()}>
+            {t('retry_publish')}
+          </button>
+        </li>
+      )}
+      <li className={styles.button}>
+        <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void abandon()}>
+          {t('abandon_publish')}
+        </button>
+      </li>
+    </>
+  );
+};
+
+/** Retry or abandon the account's own post or reply that failed to publish; only its author sees it. */
+const FailedPublishTools = ({ comment, failed }: { comment?: Comment; failed?: boolean }) => (failed && comment ? <FailedPublishActions comment={comment} /> : null);
 
 const PostTools = ({
   author,
@@ -405,6 +432,7 @@ const CommentTools = ({
             />
           </>
         )}
+        <FailedPublishTools comment={comment} failed={failed} />
       </ul>
     )
   );

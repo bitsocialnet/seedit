@@ -20,17 +20,26 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  deleteCommunity: vi.fn(),
+  useAccount: () => ({ author: { address: 'owner.bso' } }),
   useCommunity: () => testState.community,
+  useCreateCommunity: () => ({ createCommunity: vi.fn() }),
+  usePkcRpcSettings: () => ({ state: 'connected', pkcRpcSettings: { challenges: {} } }),
   usePublishCommunityEdit: (options: Record<string, any>) => {
     testState.lastEditOptions = options;
     return { publishCommunityEdit: testState.publishCommunityEdit };
   },
+  useSubscribe: () => ({ subscribe: vi.fn() }),
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   Trans: ({ components }: { components: Record<string, React.ReactNode> }) => createElement('span', null, components[1], components[2]),
 }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('react-router-dom', () => ({
+  useLocation: () => ({ pathname: '/s/example.bso/settings/editor' }),
+  useNavigate: () => vi.fn(),
+  useParams: () => ({ communityAddress: 'example.bso' }),
+}));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => ({ communityAddress: 'example.bso' }) }));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => testState.stateString }));
 vi.mock('../../components/json-editor', () => ({ default: () => null }));
