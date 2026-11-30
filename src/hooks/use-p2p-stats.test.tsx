@@ -191,6 +191,23 @@ describe('useP2PStats while the browser node connects', () => {
     expect(getLatestStats().connecting).toBe(false);
   });
 
+  it('stops connecting after 30 seconds without a connection, as for cached communities that never report a failed load', async () => {
+    readStats.mockResolvedValue([peersRow(0)]);
+    await render({ account });
+    expect(getLatestStats().connecting).toBe(true);
+
+    await act(async () => {
+      vi.advanceTimersByTime(25000);
+    });
+    expect(getLatestStats().connecting).toBe(true);
+
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(getLatestStats().connecting).toBe(false);
+    expect(getLatestStats().rows).toEqual([peersRow(0)]);
+  });
+
   it('reports no peers, not connecting, once every community has failed to load', async () => {
     communitiesState.loadStatuses = [{ firstLoadFailed: true }, { firstLoadFailed: true }];
     readStats.mockResolvedValueOnce([peersRow(0)]);

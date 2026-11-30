@@ -1,10 +1,14 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { useCommunities } from '@bitsocial/bitsocial-react-hooks';
 import { getP2PStats, type AccountShape, type ConnectedPeersStatRow, type StatRow } from '../lib/p2p-stats';
 import type { P2PRuntimeMode } from '../lib/p2p-runtime';
 import { getCommunityIdentifiers } from './use-community-identifier';
 
 const STATS_REFRESH_MS = 5000;
+// A browser node with no connection this long after the page opened is not about to get one (offline, or every libp2p
+// transport blocked), so its count of none is the answer. The load statuses alone cannot tell: a community with a
+// cached record never reports a failed first load, so a returning user's subscriptions would keep it connecting.
+const CONNECT_TIMEOUT_MS = 30000;
 
 type StatsState = {
   error?: string;
@@ -76,7 +80,14 @@ export const useP2PStats = ({ account, mode, rpcState }: UseP2PStatsOptions): P2
   const { communityLoadStatuses } = useCommunities({ communities: getCommunityIdentifiers(subscriptions) });
   // Once every community has failed to load, the node is not about to connect, and its count of none is the answer.
   const canConnect = communityLoadStatuses.some((status) => !status.firstLoadFailed);
-  const connecting = canConnect && statsState.rows.some((row) => isConnectedPeersRow(row) && row.connectionCount === 0);
+  // the mode whose node has had CONNECT_TIMEOUT_MS to connect
+  const [connectTimedOutMode, setConnectTimedOutMode] = useState<P2PRuntimeMode>();
+  useEffect(() => {
+    if (mode !== 'browser-libp2p') return;
+    const timeoutId = window.setTimeout(() => setConnectTimedOutMode(mode), CONNECT_TIMEOUT_MS);
+    return () => window.clearTimeout(timeoutId);
+  }, [mode]);
+  const connecting = canConnect && connectTimedOutMode !== mode && statsState.rows.some((row) => isConnectedPeersRow(row) && row.connectionCount === 0);
 
   useEffect(() => {
     const abortController = new AbortController();
