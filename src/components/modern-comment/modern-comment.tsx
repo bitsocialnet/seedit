@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { type Comment, useAuthorAddress, useBlock, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, useAccount, useAuthorAddress, useBlock, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useCommentTripcode from '../../hooks/use-comment-tripcode';
 import usePostObscuring from '../../hooks/use-post-obscuring';
@@ -12,7 +12,7 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
-import { formatScore, getReplyScore } from '../../lib/utils/post-utils';
+import { formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
@@ -73,6 +73,8 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const authorRole: string | undefined = community?.roles?.[author?.address]?.role;
+  const accountAddress: string | undefined = useAccount()?.author?.address;
+  const isAccountMod = isModeratorRole(community?.roles?.[accountAddress ?? '']?.role);
   const isSubmitter = Boolean(author?.address && author.address === submitterAddress);
   const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
@@ -232,8 +234,17 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             <ModernFailedPublishNotice comment={reply} />
           </div>
 
-          {/* Communities reject votes and replies under a removed or deleted comment, as the old interface reflects by hiding them. */}
-          {!isRemovedOrDeleted && (
+          {/* Communities reject votes and replies under a removed or deleted comment, as the old interface reflects by hiding them;
+              a moderator keeps the menu on a removed one, to restore it or change its reason or ban, as in the old interface. */}
+          {isRemovedOrDeleted ? (
+            removed &&
+            !deleted &&
+            isAccountMod && (
+              <div className={styles.actions}>
+                <ModernCommentMenu comment={reply} onEdit={() => setIsEditing(true)} className={styles.actionButton} iconSize={16} />
+              </div>
+            )
+          ) : (
             <div className={styles.actions}>
               <ModernVoteButtons comment={reply} score={score} variant='plain' disabled={!canVote} />
               {canReply && (
