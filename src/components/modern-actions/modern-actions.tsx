@@ -5,6 +5,7 @@ import useDownvote from '../../hooks/use-downvote';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useUpvote from '../../hooks/use-upvote';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
+import { getThreadPermissions } from '../../lib/utils/post-utils';
 import { DownvoteIcon, ShareIcon, UpvoteIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
 import styles from './modern-actions.module.css';
@@ -14,7 +15,7 @@ interface ModernVoteButtonsProps {
   score: string;
   /** Posts use a filled pill; comments use the quieter plain control. */
   variant?: 'pill' | 'plain';
-  /** The thread takes no votes, such as under a locked post. */
+  /** The thread takes no votes, such as a reply under a locked post. */
   disabled?: boolean;
 }
 
@@ -22,8 +23,9 @@ export const ModernVoteButtons = ({ comment, score, variant = 'pill', disabled: 
   const { t } = useTranslation();
   const [upvoted, upvote] = useUpvote(comment);
   const [downvoted, downvote] = useDownvote(comment);
-  // A comment takes votes once it is published, and not after it is removed or deleted.
-  const disabled = Boolean(!comment.cid || comment.removed || comment.deleted || isThreadClosed);
+  // A comment takes votes once it is published, and not after it is removed, deleted, locked or archived, which a feed
+  // card's post carries itself; a reply learns its thread's state from the caller.
+  const disabled = !getThreadPermissions(comment, false).canVote || Boolean(isThreadClosed);
 
   return (
     <div className={`${styles.votes} ${styles[variant]} ${upvoted ? styles.upvoted : ''} ${downvoted ? styles.downvoted : ''}`}>
