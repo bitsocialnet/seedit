@@ -48,7 +48,9 @@ const useCommunityDataEditor = () => {
           rules: parsed.rules ?? [],
           roles: parsed.roles ?? {},
           settings: parsed.settings ?? {},
-          communityAddress: parsed.communityAddress,
+          // The draft stays the open community's: a typed address would retarget the save and leave the draft
+          // unready, unmounting the editor. The community's own address is edited through `address`.
+          communityAddress: draftCommunityAddress,
         },
       };
     } catch (caught) {

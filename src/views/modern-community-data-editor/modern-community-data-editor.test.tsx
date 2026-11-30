@@ -109,6 +109,18 @@ describe('ModernCommunityDataEditor', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
   });
 
+  it('keeps editing and saving the open community when its communityAddress is changed in the JSON', async () => {
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const edited = JSON.stringify({ ...JSON.parse(editor().value), title: 'Edited title', communityAddress: 'other.bso' });
+    await type(edited);
+    expect(editor().value).toBe(edited);
+    expect(useCommunitySettingsStore.getState()).toMatchObject({ title: 'Edited title', communityAddress: 'example.bso' });
+
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions).toMatchObject({ title: 'Edited title', communityAddress: 'example.bso' });
+  });
+
   it('reports invalid JSON when saving instead of publishing it', async () => {
     await act(async () => root.render(createElement(ModernCommunityDataEditor)));
     await type('{ "title": ');
