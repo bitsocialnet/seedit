@@ -4,7 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import ModernCommentMenu, { ModernEditForm } from './modern-comment-menu';
+import ModernCommentMenu, { BanDaysInput, ModernEditForm } from './modern-comment-menu';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -159,5 +159,63 @@ describe('ModernEditForm', () => {
     await act(async () => container.querySelector<HTMLButtonElement>('button[type="button"]')!.click());
     expect(testState.saveEdit).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('BanDaysInput', () => {
+  const onChange = vi.fn();
+  // the ban's length lives in the moderation hook, so the harness holds it in state the same way
+  const Harness = ({ initialDays }: { initialDays: number }) => {
+    const [days, setDays] = React.useState(initialDays);
+    return createElement(BanDaysInput, {
+      days,
+      label: 'ban user for days',
+      onChange: (next: number) => {
+        onChange(next);
+        setDays(next);
+      },
+    });
+  };
+  const input = () => container.querySelector('input')!;
+  const type = async (value: string) => {
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input(), value);
+      input().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+
+  beforeEach(() => {
+    onChange.mockClear();
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it('lets the field be cleared to type another length, without putting 1 back first', async () => {
+    await render(createElement(Harness, { initialDays: 1 }));
+    expect(input().value).toBe('1');
+
+    await type('');
+    expect(input().value).toBe('');
+    expect(onChange).not.toHaveBeenCalled();
+
+    await type('7');
+    expect(input().value).toBe('7');
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(7);
+  });
+
+  it('shows the length the ban kept once a field left empty loses focus', async () => {
+    await render(createElement(Harness, { initialDays: 3 }));
+    await type('');
+    await act(async () => {
+      input().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    });
+    expect(input().value).toBe('3');
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

@@ -22,6 +22,42 @@ interface ModerationDialogProps {
   onClose: () => void;
 }
 
+interface BanDaysInputProps {
+  days: number;
+  label: string;
+  onChange: (days: number) => void;
+}
+
+/**
+ * The ban's length in days. What is typed stays in the field while it is cleared or not yet a whole number of days,
+ * and only a whole number reaches the ban, so clearing the field to type another length does not put 1 back first.
+ */
+export const BanDaysInput = ({ days, label, onChange }: BanDaysInputProps) => {
+  // the typed text shows while the ban has the length it last produced
+  const [typed, setTyped] = useState<{ days: number; text: string }>();
+  const text = typed?.days === days ? typed.text : String(days);
+
+  return (
+    <input
+      className={styles.banDays}
+      type='number'
+      min={1}
+      max={100}
+      value={text}
+      aria-label={label}
+      onChange={(event) => {
+        // NaN while the field is empty or not a number
+        const typedDays = event.target.valueAsNumber;
+        const nextDays = Number.isInteger(typedDays) && typedDays >= 1 ? typedDays : days;
+        setTyped({ days: nextDays, text: event.target.value });
+        if (nextDays !== days) onChange(nextDays);
+      }}
+      // a field left empty shows the length the ban kept
+      onBlur={() => setTyped(undefined)}
+    />
+  );
+};
+
 /** A moderator's flags, ban, and reason for one comment, in a modal dialog. */
 const ModerationDialog = ({ cid, isCommentAuthorMod, openedAt, onClose }: ModerationDialogProps) => {
   const { t } = useTranslation();
@@ -70,18 +106,14 @@ const ModerationDialog = ({ cid, isCommentAuthorMod, openedAt, onClose }: Modera
                 shouldUnescape={true}
                 components={{
                   1: (
-                    <input
+                    <BanDaysInput
                       key='ban-days'
-                      className={styles.banDays}
-                      type='number'
-                      min={1}
-                      max={100}
-                      value={banDays}
+                      days={banDays}
                       // The day count sits inside the sentence, so it is named by the sentence without its slot.
-                      aria-label={t('ban_user_for')
+                      label={t('ban_user_for')
                         .replace(/<1><\/1>/, '')
                         .replace(/\s+/g, ' ')}
-                      onChange={(event) => setBanDays(parseInt(event.target.value, 10))}
+                      onChange={setBanDays}
                     />
                   ),
                 }}
