@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import useCommunityDisplayName from '../../hooks/use-community-display-name';
 import useSearchPage from '../../hooks/use-search-page';
+import { removeSearchQueryFilters } from '../../lib/utils/search-query-utils';
 import { DEFAULT_SEARCH_QUERY, getSearchPath, SEARCH_SORTS, SEARCH_TIMES, type SearchSort, type SearchTime } from '../../lib/utils/search-utils';
 import ModernCommunityRow from '../../components/modern-community-row';
 import { CloseIcon } from '../../components/modern-icons';
@@ -53,8 +54,12 @@ const ModernSearch = () => {
   // /search never runs empty: with no query in the URL it searches for seedit itself
   if (!rawQuery) return <Navigate to={getSearchPath(DEFAULT_SEARCH_QUERY, checkboxOptions)} replace />;
 
-  // Each choice is a url, so a search is shareable and survives a reload.
-  const searchWith = (changes: Partial<typeof checkboxOptions>) => navigate(getSearchPath(rawQuery, { ...checkboxOptions, ...changes }));
+  // Each choice is a url, so a search is shareable and survives a reload. A prefix typed in the query beats the
+  // matching option, so changing the scope or NSFW choice also drops a `community:` or `nsfw:` prefix from it.
+  const searchWith = (changes: Partial<typeof checkboxOptions>) => {
+    const overriddenFilters = (['community', 'nsfw'] as const).filter((key) => key in changes);
+    navigate(getSearchPath(removeSearchQueryFilters(rawQuery, overriddenFilters), { ...checkboxOptions, ...changes }));
+  };
   const sort = checkboxOptions.sort ?? 'relevance';
   const time = checkboxOptions.time ?? 'all';
 

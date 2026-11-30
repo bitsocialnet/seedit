@@ -115,6 +115,16 @@ describe('ModernSearch', () => {
     expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats');
   });
 
+  it('drops a typed community or NSFW prefix when its control changes, since the prefix would win', async () => {
+    await render({ rawQuery: 'cats community:aww.bso nsfw:no', restrictedCommunity: 'aww.bso', nsfw: false });
+
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="remove"]')!.click());
+    expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats+nsfw%3Ano');
+
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-pressed]')!.click());
+    expect(testState.navigate).toHaveBeenLastCalledWith('/search?q=cats+community%3Aaww.bso&nsfw=1');
+  });
+
   it('searches for seedit when the url has no query', async () => {
     await render({ rawQuery: '' });
     expect(container.querySelector('[data-navigate]')?.getAttribute('data-navigate')).toBe('/search?q=seedit');
