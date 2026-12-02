@@ -1048,6 +1048,21 @@ The lock coordinates invocations of this command. Other heavyweight work, such a
 Source: https://github.com/bitsocialnet/seedit/blob/master/CHANGELOG.md
 
 ```markdown
+# [0.8.0](https://github.com/bitsocialnet/seedit/compare/v0.7.1...v0.8.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **modern home:** keep a recent post's title below its community and age ([1f22037](https://github.com/bitsocialnet/seedit/commit/1f2203740970298f9f0e082b7ae6877614c5e46e))
+
+
+### Features
+
+* **community names:** name a directory's winner by its directory in both interfaces ([29e398a](https://github.com/bitsocialnet/seedit/commit/29e398a1ecc065906fa5dd3459a900df1b604d96))
+* **modern ui:** add a modern interface and make it the default ([#902](https://github.com/bitsocialnet/seedit/issues/902)) ([fbc012e](https://github.com/bitsocialnet/seedit/commit/fbc012ea40cb4e101ea82186e731575a1ca8b1c2))
+
+
+
 ## [0.7.1](https://github.com/bitsocialnet/seedit/compare/v0.7.0...v0.7.1) (2026-11-26)
 
 

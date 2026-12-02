@@ -117,7 +117,7 @@ const htmlSection = section('Static HTML build', [htmlZip && `- seedit-html (zip
 
 const downloads = [macSection, winSection, linuxSection, androidSection, htmlSection].filter(Boolean).join('\n\n');
 
-const releaseBody = `This release makes moderator bans take effect and labels the post or comment a user was banned for, shows why a community, feed or post failed to load instead of loading forever, keeps the text of a failed edit, hides the link and media of author-deleted posts, and signs wallets the way updated communities require, so saved wallets must be signed again.
+const releaseBody = `This release makes a new modern interface the default, covering feeds, posts, search, submit, inbox, profiles, settings and community management, with the old interface still available from settings, the account menu, ?ui=old or old.seedit.app; it also lets you retry or abandon a post or comment that failed to publish and shows directory communities by their short name, as s/funny.
 
 - Web app: https://seedit.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [seedit.eth.limo](https://seedit.eth.limo), [seedit.eth.link](https://seedit.eth.link), [dweb.link/ipfs.io](https://dweb.link/ipns/seedit.eth)
