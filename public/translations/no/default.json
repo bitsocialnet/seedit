@@ -480,5 +480,9 @@
   "recent": "nylige",
   "recent_posts": "nylige innlegg",
   "generated_account_notice": "Denne kontoen ble opprettet automatisk og er lagret på denne enheten. Registrering av ekte kontoer åpner senere, med <1>BSIP-14</1>.",
-  "view_all": "se alle"
+  "view_all": "se alle",
+  "stats_providers": "Statistikkleverandører",
+  "stats_providers_tip": "De laster forsidens nylige innlegg i én forespørgsel i stedet for fra hvert fellesskap. Innlegg kontrolleres mot signaturene sine.",
+  "use_pure_p2p_stats": "Bruk ren P2P i stedet (tregt)",
+  "pure_p2p_stats_tip": "Ren P2P er alltid reserveløsningen hvis statistikkleverandørene går ned."
 }

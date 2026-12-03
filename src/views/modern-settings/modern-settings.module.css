@@ -57,6 +57,19 @@
   background: var(--m-surface-hover);
 }
 
+.option:has(input:disabled) {
+  cursor: default;
+}
+
+.option:has(input:disabled):hover {
+  background: transparent;
+}
+
+.optionDivider {
+  margin-top: 8px;
+  border-top: 1px solid var(--m-border);
+}
+
 .option input {
   margin: 3px 0 0;
   accent-color: var(--m-accent);

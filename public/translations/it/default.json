@@ -480,5 +480,9 @@
   "recent": "recenti",
   "recent_posts": "post recenti",
   "generated_account_notice": "Questo account è stato generato automaticamente ed è salvato su questo dispositivo. Le iscrizioni con account veri apriranno più avanti, con <1>BSIP-14</1>.",
-  "view_all": "vedi tutto"
+  "view_all": "vedi tutto",
+  "stats_providers": "Provider di Statistiche",
+  "stats_providers_tip": "Caricano i post recenti della pagina iniziale con una sola richiesta invece che da ogni comunità. I post vengono verificati tramite le loro firme.",
+  "use_pure_p2p_stats": "Usa invece il P2P puro (lento)",
+  "pure_p2p_stats_tip": "Il P2P puro resta sempre la soluzione di riserva se i provider di statistiche smettono di funzionare."
 }

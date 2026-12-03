@@ -480,5 +480,9 @@
   "recent": "recent",
   "recent_posts": "recente berichten",
   "generated_account_notice": "Dit account is automatisch aangemaakt en staat op dit apparaat. Aanmelden met echte accounts gaat later open, met <1>BSIP-14</1>.",
-  "view_all": "alles bekijken"
+  "view_all": "alles bekijken",
+  "stats_providers": "Statistiekproviders",
+  "stats_providers_tip": "Ze laden de recente berichten van de startpagina in één verzoek in plaats van via elke community. Berichten worden gecontroleerd aan de hand van hun handtekeningen.",
+  "use_pure_p2p_stats": "In plaats daarvan puur P2P gebruiken (traag)",
+  "pure_p2p_stats_tip": "Puur P2P is altijd de terugvaloptie als statistiekproviders uitvallen."
 }

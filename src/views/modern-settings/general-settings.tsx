@@ -11,8 +11,10 @@ import useLocalNotificationsSetting from '../../hooks/use-local-notifications-se
 import useMediaHostingOptions from '../../hooks/use-media-hosting-options';
 import useTheme from '../../hooks/use-theme';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../lib/languages';
+import { STATS_PROVIDERS } from '../../lib/stats-providers';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { isUiMode } from '../../lib/utils/ui-mode-utils';
+import useStatsProvidersStore from '../../stores/use-stats-providers-store';
 import useUiModeStore from '../../stores/use-ui-mode-store';
 import { modernStyles } from '../../components/modern-layout';
 import { VersionWithCommit } from '../../components/version';
@@ -388,6 +390,39 @@ const MediaHostingSection = () => {
   );
 };
 
+const StatsProvidersSection = () => {
+  const { t } = useTranslation();
+  const usePureP2PStats = useStatsProvidersStore((state) => state.usePureP2PStats);
+  const setUsePureP2PStats = useStatsProvidersStore((state) => state.setUsePureP2PStats);
+
+  return (
+    <SettingsSection id='statsProviders' title={t('stats_providers')} description={t('stats_providers_tip')}>
+      <div className={styles.optionList} role='radiogroup' aria-label={t('stats_providers')}>
+        {STATS_PROVIDERS.map((provider) => (
+          <label key={provider.id} className={styles.option}>
+            {/* There is only one provider, so it is always selected and there is nothing to choose. */}
+            <input type='radio' aria-label={provider.name} name='modern-stats-provider' value={provider.id} checked disabled />
+            <span className={styles.optionText}>
+              <a className={settingsStyles.link} href={provider.siteUrl} target='_blank' rel='noopener noreferrer'>
+                {provider.name}
+              </a>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className={`${settingsStyles.rows} ${styles.optionDivider}`}>
+        <SettingsSwitch
+          id='modern-settings-pure-p2p-stats'
+          label={t('use_pure_p2p_stats')}
+          hint={t('pure_p2p_stats_tip')}
+          checked={usePureP2PStats}
+          onChange={setUsePureP2PStats}
+        />
+      </div>
+    </SettingsSection>
+  );
+};
+
 const AccountSection = () => {
   const { t } = useTranslation();
   const { account, accounts, canImport, switchAccount, importAccountFromFile, exportAccountToFile, deleteAccountWithConfirmation } = useAccountBackup();
@@ -462,7 +497,7 @@ const AccountSection = () => {
   );
 };
 
-/** The main preferences: app, identity, wallets, notifications, uploads, and the account itself. */
+/** The main preferences: app, identity, wallets, notifications, uploads, stats providers, and the account itself. */
 const GeneralSettings = () => (
   <>
     <AppSection />
@@ -471,6 +506,7 @@ const GeneralSettings = () => (
     <WalletsSection />
     <NotificationsSection />
     <MediaHostingSection />
+    <StatsProvidersSection />
     <AccountSection />
   </>
 );

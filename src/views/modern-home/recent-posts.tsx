@@ -12,6 +12,7 @@ import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { getCommentMediaInfo } from '../../lib/utils/media-utils';
 import { formatScore, getPostPagePath, getPostScore } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import useStatsProvidersStore from '../../stores/use-stats-providers-store';
 import ModernCommunityAvatar from '../../components/modern-community-avatar';
 import { modernStyles } from '../../components/modern-layout';
 import styles from './modern-home.module.css';
@@ -108,12 +109,14 @@ const ProviderRecentPosts = ({ communityRefs, communityAddresses }: { communityR
  */
 const RecentPosts = () => {
   const account = useAccount();
+  const usePureP2PStats = useStatsProvidersStore((state) => state.usePureP2PStats);
   const defaults = useFilteredDefaultSubscriptions();
   const communityRefs = useMemo(() => defaults.map(({ address, publicKey }) => ({ address, publicKey })), [defaults]);
   const communityAddresses = useMemo(() => defaults.map(({ address }) => address), [defaults]);
 
   // verifying the provider's posts uses the account's pkc instance, which exists once accounts have loaded
   if (!account) return <RecentPostsCard posts={[]} isLoading />;
+  if (usePureP2PStats) return <P2PRecentPosts communityAddresses={communityAddresses} />;
   return (
     <Suspense fallback={<RecentPostsCard posts={[]} isLoading />}>
       <ProviderRecentPosts communityRefs={communityRefs} communityAddresses={communityAddresses} />

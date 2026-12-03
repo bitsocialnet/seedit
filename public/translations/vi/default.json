@@ -480,5 +480,9 @@
   "recent": "gần đây",
   "recent_posts": "bài viết gần đây",
   "generated_account_notice": "Tài khoản này được tạo tự động và được lưu trên thiết bị này. Việc đăng ký tài khoản thật sẽ mở sau, cùng với <1>BSIP-14</1>.",
-  "view_all": "xem tất cả"
+  "view_all": "xem tất cả",
+  "stats_providers": "Nhà cung cấp Thống kê",
+  "stats_providers_tip": "Các nhà cung cấp này tải bài viết gần đây của trang chủ trong một yêu cầu duy nhất thay vì tải từ từng cộng đồng. Bài viết được kiểm tra theo chữ ký của chúng.",
+  "use_pure_p2p_stats": "Dùng P2P thuần túy thay thế (chậm)",
+  "pure_p2p_stats_tip": "P2P thuần túy luôn là phương án dự phòng khi các nhà cung cấp thống kê ngừng hoạt động."
 }

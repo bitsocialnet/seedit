@@ -480,5 +480,9 @@
   "recent": "të fundit",
   "recent_posts": "postimet e fundit",
   "generated_account_notice": "Kjo llogari u krijua automatikisht dhe ruhet në këtë pajisje. Regjistrimet e llogarive të vërteta do të hapen më vonë, me <1>BSIP-14</1>.",
-  "view_all": "shiko të gjitha"
+  "view_all": "shiko të gjitha",
+  "stats_providers": "Ofruesit e Statistikave",
+  "stats_providers_tip": "Ata ngarkojnë postimet e fundit të faqes kryesore me një kërkesë të vetme, në vend që t’i marrin nga çdo komunitet. Postimet verifikohen përmes nënshkrimeve të tyre.",
+  "use_pure_p2p_stats": "Përdor P2P të pastër në vend të kësaj (ngadalë)",
+  "pure_p2p_stats_tip": "P2P i pastër është gjithmonë alternativa rezervë në rast se ofruesit e statistikave nuk funksionojnë."
 }

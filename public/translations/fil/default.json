@@ -480,5 +480,9 @@
   "recent": "kamakailan",
   "recent_posts": "mga kamakailang post",
   "generated_account_notice": "Awtomatikong ginawa ang account na ito at naka-save ito sa device na ito. Magbubukas ang pag-sign up ng mga totoong account sa susunod, kasama ang <1>BSIP-14</1>.",
-  "view_all": "tingnan lahat"
+  "view_all": "tingnan lahat",
+  "stats_providers": "Mga Provider ng Estadistika",
+  "stats_providers_tip": "Nilo-load nila ang mga kamakailang post ng homepage sa isang request sa halip na mula sa bawat komunidad. Sinusuri ang mga post batay sa kanilang mga lagda.",
+  "use_pure_p2p_stats": "Gumamit na lang ng purong P2P (mabagal)",
+  "pure_p2p_stats_tip": "Ang purong P2P ay laging fallback kung sakaling mag-down ang mga provider ng estadistika."
 }
