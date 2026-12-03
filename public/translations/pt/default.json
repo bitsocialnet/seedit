@@ -480,5 +480,9 @@
   "recent": "recentes",
   "recent_posts": "publicações recentes",
   "generated_account_notice": "Esta conta foi gerada automaticamente e está guardada neste dispositivo. Os cadastros de contas reais serão abertos mais tarde, com o <1>BSIP-14</1>.",
-  "view_all": "ver tudo"
+  "view_all": "ver tudo",
+  "stats_providers": "Provedores de Estatísticas",
+  "stats_providers_tip": "Eles carregam as publicações recentes da página inicial em uma única requisição, em vez de buscá-las em cada comunidade. As publicações são verificadas por meio de suas assinaturas.",
+  "use_pure_p2p_stats": "Usar P2P puro em vez disso (lento)",
+  "pure_p2p_stats_tip": "O P2P puro é sempre a alternativa caso os provedores de estatísticas fiquem fora do ar."
 }

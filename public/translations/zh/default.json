@@ -480,5 +480,9 @@
   "recent": "最近",
   "recent_posts": "最近的帖子",
   "generated_account_notice": "此账户是自动生成的，保存在这台设备上。真正的账户注册将在之后随 <1>BSIP-14</1> 开放。",
-  "view_all": "查看全部"
+  "view_all": "查看全部",
+  "stats_providers": "统计提供商",
+  "stats_providers_tip": "它们通过一次请求加载首页的最近帖子，而不是逐个从每个社区加载。帖子会根据其签名进行验证。",
+  "use_pure_p2p_stats": "改用纯 P2P（较慢）",
+  "pure_p2p_stats_tip": "如果统计提供商宕机，始终会回退到纯 P2P。"
 }

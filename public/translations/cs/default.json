@@ -480,5 +480,9 @@
   "recent": "nedávné",
   "recent_posts": "nedávné příspěvky",
   "generated_account_notice": "Tento účet byl vytvořen automaticky a je uložen v tomto zařízení. Registrace skutečných účtů se otevřou později, s <1>BSIP-14</1>.",
-  "view_all": "zobrazit vše"
+  "view_all": "zobrazit vše",
+  "stats_providers": "Poskytovatelé statistik",
+  "stats_providers_tip": "Načítají nedávné příspěvky domovské stránky jedním požadavkem místo z každé komunity zvlášť. Příspěvky se ověřují podle jejich podpisů.",
+  "use_pure_p2p_stats": "Použít místo toho čisté P2P (pomalé)",
+  "pure_p2p_stats_tip": "Čisté P2P je vždy záložní možností pro případ, že poskytovatelé statistik přestanou fungovat."
 }

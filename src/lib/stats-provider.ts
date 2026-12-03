@@ -1,12 +1,12 @@
 import { type Comment, validateComment } from '@bitsocial/bitsocial-react-hooks';
 import { getCommunityTopPosts, getPopularPostPool, toPopularPosts } from './popular-posts';
+import { getStatsProviderUrl, STATS_PROVIDERS } from './stats-providers';
 
 // Ported from 5chan's stats provider (src/lib/stats-provider-snapshot.ts): a service that follows seedit's default
 // communities and serves each one's most popular post, so the home page's recent posts card does not have to load
 // every community over P2P first. Its posts are verified here before they show; when it fails, the card loads the
 // communities over P2P instead.
 
-const STATS_PROVIDER_URLS = ['https://stats.bitsocial.net/api/v1/seedit/communities'];
 // A provider is only worth waiting for while it is faster than loading the communities over P2P.
 const ANSWER_TIMEOUT_MS = 5_000;
 // A response that started in time is worth finishing over a slow connection; this only gives up on a stalled one.
@@ -75,9 +75,9 @@ const fetchSnapshot = async (url: string): Promise<StatsProviderSnapshot> => {
 
 /** Each provider in order; null when none answers, so the caller loads the communities over P2P. */
 const fetchSnapshotFromChain = async (): Promise<StatsProviderSnapshot | null> => {
-  for (const url of STATS_PROVIDER_URLS) {
+  for (const provider of STATS_PROVIDERS) {
     try {
-      return await fetchSnapshot(url);
+      return await fetchSnapshot(getStatsProviderUrl(provider));
     } catch {
       // hand over to the next provider
     }

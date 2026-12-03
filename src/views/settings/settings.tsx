@@ -20,6 +20,7 @@ import ContentOptions from './content-options';
 import WalletSettings from './wallet-settings';
 import NotificationsSettings from './notifications-settings';
 import MediaHostingSettings from './media-hosting-settings';
+import StatsProvidersSettings from './stats-providers-settings';
 import styles from './settings.module.css';
 import startCase from 'lodash/startCase';
 
@@ -171,6 +172,12 @@ const GeneralSettings = () => {
         <span className={styles.categoryTitle}>{t('media_hosting_providers')}</span>
         <span className={styles.categorySettings}>
           <MediaHostingSettings />
+        </span>
+      </div>
+      <div className={`${styles.category} ${location.hash === '#statsProviders' ? styles.highlightedSetting : ''}`} id='statsProviders'>
+        <span className={styles.categoryTitle}>{t('stats_providers')}</span>
+        <span className={styles.categorySettings}>
+          <StatsProvidersSettings />
         </span>
       </div>
       <div className={`${styles.category} ${location.hash === '#exportAccount' ? styles.highlightedSetting : ''}`} id='exportBackup'>

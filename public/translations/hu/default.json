@@ -480,5 +480,9 @@
   "recent": "legutóbbiak",
   "recent_posts": "legutóbbi bejegyzések",
   "generated_account_notice": "Ez a fiók automatikusan jött létre, és ezen az eszközön van tárolva. A valódi fiókok regisztrációja később nyílik meg, a <1>BSIP-14</1> révén.",
-  "view_all": "összes megtekintése"
+  "view_all": "összes megtekintése",
+  "stats_providers": "Statisztikai szolgáltatók",
+  "stats_providers_tip": "Ezek a szolgáltatók egyetlen kéréssel töltik be a kezdőlap legutóbbi bejegyzéseit, ahelyett hogy minden közösségből külön kellene lekérni őket. A bejegyzéseket az aláírásuk alapján ellenőrzi az alkalmazás.",
+  "use_pure_p2p_stats": "Inkább tiszta P2P használata (lassú)",
+  "pure_p2p_stats_tip": "A tiszta P2P mindig tartalékként szolgál arra az esetre, ha a statisztikai szolgáltatók leállnak."
 }

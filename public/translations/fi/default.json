@@ -479,5 +479,9 @@
   "recent": "viimeisimmät",
   "recent_posts": "viimeisimmät julkaisut",
   "generated_account_notice": "Tämä tili luotiin automaattisesti, ja se on tallennettu tälle laitteelle. Oikeiden tilien rekisteröinti avautuu myöhemmin <1>BSIP-14</1>:n myötä.",
-  "view_all": "näytä kaikki"
+  "view_all": "näytä kaikki",
+  "stats_providers": "Tilastojen palveluntarjoajat",
+  "stats_providers_tip": "Ne lataavat etusivun viimeisimmät julkaisut yhdellä pyynnöllä sen sijaan, että ne haettaisiin jokaisesta yhteisöstä. Julkaisut tarkistetaan niiden allekirjoitusten avulla.",
+  "use_pure_p2p_stats": "Käytä sen sijaan puhdasta P2P:tä (hidas)",
+  "pure_p2p_stats_tip": "Puhdas P2P on aina varavaihtoehto, jos tilastojen palveluntarjoajat lakkaavat toimimasta."
 }

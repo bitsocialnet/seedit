@@ -480,5 +480,9 @@
   "recent": "son ziyaret edilenler",
   "recent_posts": "son gönderiler",
   "generated_account_notice": "Bu hesap otomatik olarak oluşturuldu ve bu cihazda saklanıyor. Gerçek hesap kayıtları daha sonra <1>BSIP-14</1> ile açılacak.",
-  "view_all": "tümünü gör"
+  "view_all": "tümünü gör",
+  "stats_providers": "İstatistik Sağlayıcıları",
+  "stats_providers_tip": "Bunlar, ana sayfanın son gönderilerini her topluluktan ayrı ayrı almak yerine tek bir istekle yükler. Gönderiler imzalarına göre doğrulanır.",
+  "use_pure_p2p_stats": "Bunun yerine saf P2P kullan (yavaş)",
+  "pure_p2p_stats_tip": "İstatistik sağlayıcıları çökerse saf P2P her zaman yedek olarak kullanılır."
 }

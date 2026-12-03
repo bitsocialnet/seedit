@@ -480,5 +480,9 @@
   "recent": "senaste",
   "recent_posts": "senaste inläggen",
   "generated_account_notice": "Det här kontot skapades automatiskt och sparas på den här enheten. Registrering av riktiga konton öppnar senare, med <1>BSIP-14</1>.",
-  "view_all": "visa alla"
+  "view_all": "visa alla",
+  "stats_providers": "Statistikleverantörer",
+  "stats_providers_tip": "De laddar startsidans senaste inlägg i en enda begäran i stället för från varje gemenskap. Inlägg kontrolleras mot sina signaturer.",
+  "use_pure_p2p_stats": "Använd rent P2P i stället (långsamt)",
+  "pure_p2p_stats_tip": "Rent P2P är alltid reservlösningen om statistikleverantörerna slutar fungera."
 }

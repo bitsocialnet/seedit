@@ -480,5 +480,9 @@
   "recent": "zuletzt besucht",
   "recent_posts": "aktuelle Beiträge",
   "generated_account_notice": "Dieses Konto wurde automatisch erstellt und ist auf diesem Gerät gespeichert. Echte Kontoregistrierungen öffnen später, mit <1>BSIP-14</1>.",
-  "view_all": "alle anzeigen"
+  "view_all": "alle anzeigen",
+  "stats_providers": "Statistikanbieter",
+  "stats_providers_tip": "Diese Anbieter laden die aktuellen Beiträge der Startseite mit einer einzigen Anfrage statt aus jeder Community einzeln. Beiträge werden anhand ihrer Signaturen geprüft.",
+  "use_pure_p2p_stats": "Stattdessen reines P2P verwenden (langsam)",
+  "pure_p2p_stats_tip": "Reines P2P dient immer als Fallback, falls die Statistikanbieter ausfallen."
 }

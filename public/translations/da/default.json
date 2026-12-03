@@ -480,5 +480,9 @@
   "recent": "seneste",
   "recent_posts": "seneste opslag",
   "generated_account_notice": "Denne konto blev oprettet automatisk og er gemt på denne enhed. Tilmelding til rigtige konti åbner senere, med <1>BSIP-14</1>.",
-  "view_all": "se alle"
+  "view_all": "se alle",
+  "stats_providers": "Statistikudbydere",
+  "stats_providers_tip": "De indlæser forsidens seneste opslag i én forespørgsel i stedet for fra hvert fællesskab. Opslag kontrolleres mod deres signaturer.",
+  "use_pure_p2p_stats": "Brug ren P2P i stedet (langsomt)",
+  "pure_p2p_stats_tip": "Ren P2P er altid reserveløsningen, hvis statistikudbyderne går ned."
 }

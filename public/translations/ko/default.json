@@ -480,5 +480,9 @@
   "recent": "최근",
   "recent_posts": "최근 게시물",
   "generated_account_notice": "이 계정은 자동으로 생성되었으며 이 기기에 저장되어 있습니다. 실제 계정 가입은 나중에 <1>BSIP-14</1>와 함께 열립니다.",
-  "view_all": "모두 보기"
+  "view_all": "모두 보기",
+  "stats_providers": "통계 제공업체",
+  "stats_providers_tip": "각 커뮤니티에서 따로 불러오는 대신 한 번의 요청으로 홈페이지의 최근 게시물을 불러옵니다. 게시물은 서명으로 검증됩니다.",
+  "use_pure_p2p_stats": "대신 순수 P2P 사용 (느림)",
+  "pure_p2p_stats_tip": "통계 제공업체가 중단되더라도 항상 순수 P2P가 대체 수단으로 사용됩니다."
 }

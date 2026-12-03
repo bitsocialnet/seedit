@@ -480,5 +480,9 @@
   "recent": "ostatnie",
   "recent_posts": "ostatnie posty",
   "generated_account_notice": "To konto zostało wygenerowane automatycznie i jest zapisane na tym urządzeniu. Rejestracja prawdziwych kont ruszy później, wraz z <1>BSIP-14</1>.",
-  "view_all": "zobacz wszystkie"
+  "view_all": "zobacz wszystkie",
+  "stats_providers": "Dostawcy statystyk",
+  "stats_providers_tip": "Wczytują ostatnie posty strony głównej jednym żądaniem zamiast z każdej społeczności osobno. Posty są weryfikowane na podstawie ich podpisów.",
+  "use_pure_p2p_stats": "Użyj zamiast tego czystego P2P (wolno)",
+  "pure_p2p_stats_tip": "Czyste P2P jest zawsze rozwiązaniem zapasowym na wypadek awarii dostawców statystyk."
 }

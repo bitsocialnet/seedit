@@ -1,0 +1,22 @@
+.statsProvidersSettings input[type='radio'],
+.statsProvidersSettings input[type='checkbox'] {
+  margin: 2px 0.5em 0 0;
+}
+
+.group + .group {
+  margin-top: 10px;
+}
+
+.providerLink {
+  color: var(--link-primary);
+}
+
+.providerLink:hover {
+  text-decoration: underline;
+}
+
+.tip {
+  font-size: 10px;
+  color: var(--text-info);
+  padding-top: 5px;
+}
