@@ -1,3 +1,21 @@
+## [0.8.1](https://github.com/bitsocialnet/seedit/compare/v0.8.0...v0.8.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **assets:** give lost Sprout a worried expression ([4e8454d](https://github.com/bitsocialnet/seedit/commit/4e8454d610a11d3424faf08de199b3e0860cab03))
+* **assets:** preserve alpha in Sprout 404 artwork ([195d57b](https://github.com/bitsocialnet/seedit/commit/195d57bde72317c7de8de1a59ce45b75f49a37a6))
+* **assets:** refresh Sprout 404 illustrations ([c01655c](https://github.com/bitsocialnet/seedit/commit/c01655c0db83c6e4c4bedcfcb327c4c5c31eeb5e))
+* **modern ui:** refine nav scrollbar, update FAQ, and fix initial feed load glitch ([#908](https://github.com/bitsocialnet/seedit/issues/908)) ([20d48ab](https://github.com/bitsocialnet/seedit/commit/20d48abeb940d02604a78855ee6e486e7dbc0dbc))
+* **protocol:** upgrade to hooks 0.5.0 and pkc-js 0.0.171 and use the native `.bso` resolver ([#907](https://github.com/bitsocialnet/seedit/pull/907)) ([1b19a83](https://github.com/bitsocialnet/seedit/commit/1b19a83e731a22170db818b5d3022669a00d9d7e))
+
+
+### Features
+
+* **settings:** add a stats providers setting with a pure P2P option ([#906](https://github.com/bitsocialnet/seedit/issues/906)) ([cf7b211](https://github.com/bitsocialnet/seedit/commit/cf7b21134d194d70796051157fb24a02ef887fdc))
+
+
+
 # [0.8.0](https://github.com/bitsocialnet/seedit/compare/v0.7.1...v0.8.0) (2026-12-02)
 
 
