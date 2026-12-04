@@ -484,5 +484,10 @@
   "stats_providers": "Ofruesit e Statistikave",
   "stats_providers_tip": "Ata ngarkojnë postimet e fundit të faqes kryesore me një kërkesë të vetme, në vend që t’i marrin nga çdo komunitet. Postimet verifikohen përmes nënshkrimeve të tyre.",
   "use_pure_p2p_stats": "Përdor P2P të pastër në vend të kësaj (ngadalë)",
-  "pure_p2p_stats_tip": "P2P i pastër është gjithmonë alternativa rezervë në rast se ofruesit e statistikave nuk funksionojnë."
+  "pure_p2p_stats_tip": "P2P i pastër është gjithmonë alternativa rezervë në rast se ofruesit e statistikave nuk funksionojnë.",
+  "bso_address_help_title": "Si të përdorni një adresë .bso",
+  "bso_address_registry_step": "Regjistroni një emër .bso në regjistrin e emrave të Bitsocial ose hapni një emër që e zotëroni tashmë.",
+  "bso_address_record_step": "Vendos çelësin publik të shfaqur këtu si vlerën e rekordit bitsocial.",
+  "bso_account_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës, zgjidh «Kontrollo», pastaj «Ruaj».",
+  "bso_community_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës dhe ruaje."
 }

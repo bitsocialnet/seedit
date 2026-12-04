@@ -226,6 +226,20 @@ describe('CommunitySettings field rendering', () => {
     expect(groups.some((group) => 'role' in group)).toBe(false);
   });
 
+  it('gives the registry the community public key even after an address edit', async () => {
+    const publicKey = '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy';
+    testState.community.publicKey = publicKey;
+    await render();
+    await changeInput(getInput('example.bso'), 'new-name.bso');
+
+    const help = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === '[?]');
+    expect(help).toBeDefined();
+    await act(async () => help!.click());
+    expect(window.alert).toHaveBeenCalledExactlyOnceWith(
+      `bso_address_registry_step\nhttps://chain.bitsocial.net/names/\nbso_address_record_step\n${publicKey}\nbso_community_address_finish`,
+    );
+  });
+
   it('initializes the create form default challenge and passes the edited draft to the create hook', async () => {
     testState.pathname = '/communities/create';
     testState.community = {};

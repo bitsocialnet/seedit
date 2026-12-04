@@ -154,6 +154,18 @@ describe('ModernCommunitySettings', () => {
     expect(testState.lastEditOptions?.settings.challenges).toEqual([{ name: 'question', exclude: [{}, { roles: ['moderator'] }] }]);
   });
 
+  it('links to the Bitsocial name registry and shows the community key after a name edit', async () => {
+    const publicKey = '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy';
+    testState.community.publicKey = publicKey;
+    await render();
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="address-title"]')!, 'new-name.bso');
+
+    const help = Array.from(container.querySelectorAll('details')).find((details) => details.querySelector('summary')?.textContent === 'bso_address_help_title');
+    expect(help?.querySelector('a')?.href).toBe('https://chain.bitsocial.net/names/');
+    expect(help?.querySelector('code')?.textContent).toBe(publicKey);
+    expect(help?.textContent).toContain('bso_community_address_finish');
+  });
+
   it('writes exclude groups in the fields pkc-js reads', async () => {
     await render();
     const groupRoles = container.querySelector('[aria-labelledby="community-challenge-0-group-0-roles"]');

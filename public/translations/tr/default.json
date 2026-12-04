@@ -484,5 +484,10 @@
   "stats_providers": "İstatistik Sağlayıcıları",
   "stats_providers_tip": "Bunlar, ana sayfanın son gönderilerini her topluluktan ayrı ayrı almak yerine tek bir istekle yükler. Gönderiler imzalarına göre doğrulanır.",
   "use_pure_p2p_stats": "Bunun yerine saf P2P kullan (yavaş)",
-  "pure_p2p_stats_tip": "İstatistik sağlayıcıları çökerse saf P2P her zaman yedek olarak kullanılır."
+  "pure_p2p_stats_tip": "İstatistik sağlayıcıları çökerse saf P2P her zaman yedek olarak kullanılır.",
+  "bso_address_help_title": ".bso adresi nasıl kullanılır?",
+  "bso_address_registry_step": "Bitsocial ad kayıt sisteminde bir .bso adı kaydedin veya zaten sahip olduğunuz bir adı açın.",
+  "bso_address_record_step": "Burada gösterilen açık anahtarı bitsocial kaydının değeri olarak ayarlayın.",
+  "bso_account_address_finish": "Adres alanına .bso adını olduğu gibi girin, önce “Kontrol etmek”, ardından “Kaydet” düğmesini seçin.",
+  "bso_community_address_finish": "Adres alanına .bso adını olduğu gibi girin ve kaydedin."
 }

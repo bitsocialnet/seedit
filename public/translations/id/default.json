@@ -484,5 +484,10 @@
   "stats_providers": "Penyedia Statistik",
   "stats_providers_tip": "Penyedia ini memuat postingan terbaru beranda dalam satu permintaan, alih-alih dari setiap komunitas. Postingan diperiksa berdasarkan tanda tangannya.",
   "use_pure_p2p_stats": "Gunakan P2P murni saja (lambat)",
-  "pure_p2p_stats_tip": "P2P murni selalu menjadi cadangan jika penyedia statistik sedang tidak berfungsi."
+  "pure_p2p_stats_tip": "P2P murni selalu menjadi cadangan jika penyedia statistik sedang tidak berfungsi.",
+  "bso_address_help_title": "Cara menggunakan alamat .bso",
+  "bso_address_registry_step": "Daftarkan nama .bso di registri nama Bitsocial atau buka nama yang sudah Anda miliki.",
+  "bso_address_record_step": "Gunakan kunci publik yang ditampilkan di sini sebagai nilai rekaman bitsocial.",
+  "bso_account_address_finish": "Masukkan nama .bso yang persis sama pada kolom alamat, pilih “Periksa”, lalu “Simpan”.",
+  "bso_community_address_finish": "Masukkan nama .bso yang persis sama pada kolom alamat, lalu simpan."
 }

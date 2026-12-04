@@ -484,5 +484,10 @@
   "stats_providers": "Provider di Statistiche",
   "stats_providers_tip": "Caricano i post recenti della pagina iniziale con una sola richiesta invece che da ogni comunità. I post vengono verificati tramite le loro firme.",
   "use_pure_p2p_stats": "Usa invece il P2P puro (lento)",
-  "pure_p2p_stats_tip": "Il P2P puro resta sempre la soluzione di riserva se i provider di statistiche smettono di funzionare."
+  "pure_p2p_stats_tip": "Il P2P puro resta sempre la soluzione di riserva se i provider di statistiche smettono di funzionare.",
+  "bso_address_help_title": "Come usare un indirizzo .bso",
+  "bso_address_registry_step": "Registra un nome .bso nel registro dei nomi di Bitsocial oppure aprine uno che possiedi già.",
+  "bso_address_record_step": "Imposta la chiave pubblica mostrata qui come valore del record bitsocial.",
+  "bso_account_address_finish": "Inserisci il nome .bso esatto nel campo dell’indirizzo, seleziona «Controlla», poi «Salva».",
+  "bso_community_address_finish": "Inserisci il nome .bso esatto nel campo dell’indirizzo e salvalo."
 }

@@ -484,5 +484,10 @@
   "stats_providers": "Mga Provider ng Estadistika",
   "stats_providers_tip": "Nilo-load nila ang mga kamakailang post ng homepage sa isang request sa halip na mula sa bawat komunidad. Sinusuri ang mga post batay sa kanilang mga lagda.",
   "use_pure_p2p_stats": "Gumamit na lang ng purong P2P (mabagal)",
-  "pure_p2p_stats_tip": "Ang purong P2P ay laging fallback kung sakaling mag-down ang mga provider ng estadistika."
+  "pure_p2p_stats_tip": "Ang purong P2P ay laging fallback kung sakaling mag-down ang mga provider ng estadistika.",
+  "bso_address_help_title": "Paano gumamit ng .bso address",
+  "bso_address_registry_step": "Magrehistro ng .bso na pangalan sa rehistro ng mga pangalan ng Bitsocial o buksan ang pangalan na pagmamay-ari mo na.",
+  "bso_address_record_step": "Ilagay ang pampublikong key na ipinapakita rito bilang halaga ng bitsocial record.",
+  "bso_account_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address, piliin ang “Suriin” at pagkatapos ay “I-save”.",
+  "bso_community_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address at i-save ito."
 }

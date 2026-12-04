@@ -6,7 +6,7 @@ import useCommunitySettings from '../../hooks/use-community-settings';
 import { useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
@@ -100,28 +100,23 @@ const AddressField = ({ isReadOnly, publicKey }: { isReadOnly: boolean; publicKe
             spellCheck={false}
             onChange={(event) => setDraft({ address: event.target.value })}
           />
-          <details className={styles.help}>
-            <summary>How to use a .bso address</summary>A <code>.bso</code> address is an ENS name you own, shown by Seedit with a <code>.bso</code> ending instead of{' '}
-            <code>.eth</code>.
-            <ol>
-              <li>
-                Register a name (e.g. <code>yourcommunity.eth</code>) at{' '}
-                <a className={settingsStyles.link} href='https://app.ens.domains/' target='_blank' rel='noopener noreferrer'>
-                  app.ens.domains
-                </a>
-                .
-              </li>
-              <li>
-                Open that name on ENS and go to <strong>Records</strong> → <strong>Edit Records</strong>.
-              </li>
-              <li>
-                Add a <strong>text record</strong> named <code>bitsocial</code> with this community&apos;s public key as its value: <code>{publicKey || address}</code>
-              </li>
-              <li>
-                Enter the matching <code>.bso</code> name (e.g. <code>yourcommunity.bso</code>) above and save.
-              </li>
-            </ol>
-          </details>
+          {publicKey && (
+            <details className={styles.help}>
+              <summary>{t('bso_address_help_title')}</summary>
+              <ol>
+                <li>
+                  {t('bso_address_registry_step')}{' '}
+                  <a className={settingsStyles.link} href={BSO_NAMES_URL} target='_blank' rel='noopener noreferrer'>
+                    chain.bitsocial.net/names
+                  </a>
+                </li>
+                <li>
+                  {t('bso_address_record_step')} <code>{publicKey}</code>
+                </li>
+                <li>{t('bso_community_address_finish')}</li>
+              </ol>
+            </details>
+          )}
         </>
       )}
     </SettingsSection>

@@ -484,5 +484,10 @@
   "stats_providers": "Poskytovatelé statistik",
   "stats_providers_tip": "Načítají nedávné příspěvky domovské stránky jedním požadavkem místo z každé komunity zvlášť. Příspěvky se ověřují podle jejich podpisů.",
   "use_pure_p2p_stats": "Použít místo toho čisté P2P (pomalé)",
-  "pure_p2p_stats_tip": "Čisté P2P je vždy záložní možností pro případ, že poskytovatelé statistik přestanou fungovat."
+  "pure_p2p_stats_tip": "Čisté P2P je vždy záložní možností pro případ, že poskytovatelé statistik přestanou fungovat.",
+  "bso_address_help_title": "Jak používat adresu .bso",
+  "bso_address_registry_step": "V registru názvů Bitsocial zaregistrujte název .bso nebo otevřete název, který už vlastníte.",
+  "bso_address_record_step": "Jako hodnotu záznamu bitsocial nastavte zde zobrazený veřejný klíč.",
+  "bso_account_address_finish": "Do pole adresy zadejte přesný název .bso, zvolte „Kontrolovat“ a poté „Uložit“.",
+  "bso_community_address_finish": "Do pole adresy zadejte přesný název .bso a uložte ho."
 }

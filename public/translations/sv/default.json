@@ -484,5 +484,10 @@
   "stats_providers": "Statistikleverantörer",
   "stats_providers_tip": "De laddar startsidans senaste inlägg i en enda begäran i stället för från varje gemenskap. Inlägg kontrolleras mot sina signaturer.",
   "use_pure_p2p_stats": "Använd rent P2P i stället (långsamt)",
-  "pure_p2p_stats_tip": "Rent P2P är alltid reservlösningen om statistikleverantörerna slutar fungera."
+  "pure_p2p_stats_tip": "Rent P2P är alltid reservlösningen om statistikleverantörerna slutar fungera.",
+  "bso_address_help_title": "Så använder du en .bso-adress",
+  "bso_address_registry_step": "Registrera ett .bso-namn i Bitsocials namnregister eller öppna ett namn som du redan äger.",
+  "bso_address_record_step": "Ange den publika nyckeln som visas här som värde för bitsocial-posten.",
+  "bso_account_address_finish": "Ange det exakta .bso-namnet i adressfältet, välj ”Kontrollera” och sedan ”Spara”.",
+  "bso_community_address_finish": "Ange det exakta .bso-namnet i adressfältet och spara det."
 }

@@ -484,5 +484,10 @@
   "stats_providers": "Nhà cung cấp Thống kê",
   "stats_providers_tip": "Các nhà cung cấp này tải bài viết gần đây của trang chủ trong một yêu cầu duy nhất thay vì tải từ từng cộng đồng. Bài viết được kiểm tra theo chữ ký của chúng.",
   "use_pure_p2p_stats": "Dùng P2P thuần túy thay thế (chậm)",
-  "pure_p2p_stats_tip": "P2P thuần túy luôn là phương án dự phòng khi các nhà cung cấp thống kê ngừng hoạt động."
+  "pure_p2p_stats_tip": "P2P thuần túy luôn là phương án dự phòng khi các nhà cung cấp thống kê ngừng hoạt động.",
+  "bso_address_help_title": "Cách dùng địa chỉ .bso",
+  "bso_address_registry_step": "Đăng ký một tên .bso trong sổ đăng ký tên của Bitsocial hoặc mở một tên bạn đã sở hữu.",
+  "bso_address_record_step": "Đặt khóa công khai hiển thị ở đây làm giá trị của bản ghi bitsocial.",
+  "bso_account_address_finish": "Nhập chính xác tên .bso vào ô địa chỉ, chọn “Kiểm tra”, sau đó chọn “Lưu”.",
+  "bso_community_address_finish": "Nhập chính xác tên .bso vào ô địa chỉ rồi lưu lại."
 }

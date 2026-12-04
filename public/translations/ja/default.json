@@ -484,5 +484,10 @@
   "stats_providers": "統計プロバイダー",
   "stats_providers_tip": "ホームページの最近の投稿を、各コミュニティからではなく1回のリクエストで読み込みます。投稿は署名で検証されます。",
   "use_pure_p2p_stats": "代わりに純粋なP2Pを使用（低速）",
-  "pure_p2p_stats_tip": "統計プロバイダーが停止した場合は、常に純粋なP2Pがフォールバックとして使われます。"
+  "pure_p2p_stats_tip": "統計プロバイダーが停止した場合は、常に純粋なP2Pがフォールバックとして使われます。",
+  "bso_address_help_title": ".bso アドレスの使い方",
+  "bso_address_registry_step": "Bitsocial の名前レジストリで .bso 名を登録するか、すでに所有している名前を開きます。",
+  "bso_address_record_step": "ここに表示されている公開鍵を bitsocial レコードの値に設定します。",
+  "bso_account_address_finish": "アドレス欄に正確な .bso 名を入力し、「チェック」、次に「保存」を選択します。",
+  "bso_community_address_finish": "アドレス欄に正確な .bso 名を入力し、保存します。"
 }
