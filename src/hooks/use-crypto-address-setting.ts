@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setAccount, useAccount, useResolvedAuthorAddress } from '@bitsocial/bitsocial-react-hooks';
-import { getDisplayAddress } from '../lib/utils/address-utils';
 
 export type CryptoAddressTone = 'error' | 'pending' | 'success' | 'neutral';
 
@@ -65,7 +64,7 @@ const useCryptoAddressSetting = () => {
   const save = async () => {
     if (!isCheckable(cryptoAddress)) {
       alert(t('enter_crypto_address'));
-    } else if (cryptoAddress === getDisplayAddress(account?.author?.address)) {
+    } else if (cryptoAddress === account?.author?.address) {
       flashSaved();
     } else if (isChecked && resolvedAddress && resolvedAddress !== signerAddress) {
       alert(t('crypto_address_not_yours'));

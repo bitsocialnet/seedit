@@ -10,9 +10,9 @@ import CrosspostPreview from './crosspost-preview';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const baseSource = {
-  author: { address: 'source-author.eth', displayName: 'Source author', nameResolved: false },
+  author: { address: 'source-author.bso', displayName: 'Source author', nameResolved: false },
   cid: 'source-cid',
-  communityAddress: 'source-community.eth',
+  communityAddress: 'source-community.bso',
   content: 'A compact source excerpt',
   downvoteCount: 2,
   isCommunityVerified: false,
@@ -87,7 +87,7 @@ describe('CrosspostPreview', () => {
     expect(container.textContent).toContain('7 points');
     expect(container.textContent).toContain('4 post_comments');
     expect(container.textContent).toContain('Source author');
-    expect(container.textContent).not.toContain('source-community.eth');
+    expect(container.textContent).not.toContain('source-community.bso');
     expect(container.textContent).toContain('•');
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
@@ -98,8 +98,8 @@ describe('CrosspostPreview', () => {
     await renderPreview();
 
     const links = Array.from(container.querySelectorAll('a'));
-    expect(container.textContent).toContain('s/source-community.eth');
-    expect(links.some((link) => link.getAttribute('href')?.includes('source-community.eth') && link.getAttribute('href')?.includes('source-cid'))).toBe(true);
+    expect(container.textContent).toContain('s/source-community.bso');
+    expect(links.some((link) => link.getAttribute('href')?.includes('source-community.bso') && link.getAttribute('href')?.includes('source-cid'))).toBe(true);
   });
 
   it('uses the derived author address instead of a signing public key', async () => {

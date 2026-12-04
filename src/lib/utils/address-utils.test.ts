@@ -3,7 +3,7 @@ import getShortAddress, { getCompactCommunityDisplayName, getDisplayAddress, get
 
 describe('getShortAddress', () => {
   it('keeps named addresses unchanged', () => {
-    expect(getShortAddress('music-posting.eth')).toBe('music-posting.eth');
+    expect(getShortAddress('music-posting.example')).toBe('music-posting.example');
     expect(getShortAddress('music-posting.bso')).toBe('music-posting.bso');
   });
 

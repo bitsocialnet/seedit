@@ -14,8 +14,8 @@ const POST_OPTION_DIRECTORY_BOARDS: ReadonlyArray<[directoryCode: string, boards
   ['tg', diceTgBoards],
 ];
 
-// 5chan treats `name.bso` and `name.eth` as the same board as `name`.
-const normalizeBoardAddress = (address: string) => address.replace(/\.(?:bso|eth)$/, '');
+// 5chan treats `name.bso` as the same board as `name`.
+const normalizeBoardAddress = (address: string) => address.replace(/\.bso$/, '');
 
 /** The 5chan directory code of a board whose posts carry fortune or dice markers, matched by address or public key. */
 export const getPostOptionsDirectoryCode = (communityAddress: string | undefined): string | undefined => {

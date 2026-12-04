@@ -89,9 +89,9 @@ describe('Markdown', () => {
   it('renders 5chan number quotes as links to identifiable quoted comments', async () => {
     testState.comments = [
       {
-        author: { address: 'alice.eth' },
+        author: { address: 'alice.bso' },
         cid: 'quoted-cid',
-        communityAddress: 'music-posting.eth',
+        communityAddress: 'music-posting.bso',
         number: 42,
       },
     ];
@@ -112,7 +112,7 @@ describe('Markdown', () => {
 
     const link = container.querySelector('a');
     expect(link?.textContent).toBe('[quoting u/alice.bso]');
-    expect(link?.getAttribute('href')).toBe('#/s/music-posting.eth/comments/quoted-cid');
+    expect(link?.getAttribute('href')).toBe('#/s/music-posting.bso/comments/quoted-cid');
     expect(container.querySelector('blockquote')).toBeNull();
     expect(container.querySelector('[data-tooltip]')).toBeNull();
   });
@@ -142,7 +142,7 @@ describe('Markdown', () => {
   });
 
   it('drops a 5chan quote that only points at the parent rendered above the reply', async () => {
-    testState.comments = [{ author: { address: 'alice.eth' }, cid: 'parent-cid', communityAddress: 'music-posting.eth', number: 88 }];
+    testState.comments = [{ author: { address: 'alice.bso' }, cid: 'parent-cid', communityAddress: 'music-posting.bso', number: 88 }];
 
     await act(() =>
       root.render(
@@ -166,7 +166,7 @@ describe('Markdown', () => {
   });
 
   it('keeps a parent quote when the parent is not rendered above the reply', async () => {
-    testState.comments = [{ author: { address: 'alice.eth' }, cid: 'parent-cid', communityAddress: 'music-posting.eth', number: 88 }];
+    testState.comments = [{ author: { address: 'alice.bso' }, cid: 'parent-cid', communityAddress: 'music-posting.bso', number: 88 }];
 
     await act(() =>
       root.render(
@@ -188,8 +188,8 @@ describe('Markdown', () => {
 
   it('keeps a parent quote that appears next to other quotes', async () => {
     testState.comments = [
-      { author: { address: 'alice.eth' }, cid: 'parent-cid', communityAddress: 'music-posting.eth', number: 88 },
-      { author: { address: 'bob.eth' }, cid: 'other-cid', communityAddress: 'music-posting.eth', number: 42 },
+      { author: { address: 'alice.bso' }, cid: 'parent-cid', communityAddress: 'music-posting.bso', number: 88 },
+      { author: { address: 'bob.bso' }, cid: 'other-cid', communityAddress: 'music-posting.bso', number: 42 },
     ];
 
     await act(() =>

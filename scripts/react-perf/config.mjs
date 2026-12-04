@@ -90,7 +90,7 @@ export default {
         },
         {
           name: 'populated-feed',
-          path: '/#/s/memes.eth',
+          path: '/#/s/memes.bso',
           async prepare({ page }) {
             await prepare({ page });
             await prepareMockFeed({ page, uiMode: 'old' });
@@ -124,7 +124,7 @@ export default {
         },
         {
           name: 'populated-modern-feed',
-          path: '/#/s/memes.eth',
+          path: '/#/s/memes.bso',
           async prepare({ page }) {
             await prepare({ page });
             await prepareMockFeed({ page, uiMode: 'modern' });
