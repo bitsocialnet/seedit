@@ -15,9 +15,9 @@ describe('getShortAddress', () => {
 });
 
 describe('getDisplayAddress', () => {
-  it('presents .eth aliases with the canonical .bso suffix', () => {
-    expect(getDisplayAddress('music-posting.eth')).toBe('music-posting.bso');
-    expect(getDisplayAddress('Music-Posting.ETH')).toBe('Music-Posting.bso');
+  it('preserves .eth spelling separately from .bso', () => {
+    expect(getDisplayAddress('music-posting.eth')).toBe('music-posting.eth');
+    expect(getDisplayAddress('Music-Posting.ETH')).toBe('Music-Posting.ETH');
   });
 
   it('leaves .bso and unrelated named addresses unchanged', () => {
@@ -33,8 +33,8 @@ describe('getDisplayAddress', () => {
 });
 
 describe('getShortDisplayAddress', () => {
-  it('canonicalizes named aliases after applying the existing shortening behavior', () => {
-    expect(getShortDisplayAddress('music-posting.eth')).toBe('music-posting.bso');
+  it('preserves both names after applying the existing shortening behavior', () => {
+    expect(getShortDisplayAddress('music-posting.eth')).toBe('music-posting.eth');
     expect(getShortDisplayAddress('music-posting.bso')).toBe('music-posting.bso');
   });
 
@@ -47,7 +47,7 @@ describe('getShortDisplayAddress', () => {
 describe('getCompactCommunityDisplayName', () => {
   it('removes the canonical .bso suffix from compact community labels', () => {
     expect(getCompactCommunityDisplayName('music-posting.bso')).toBe('music-posting');
-    expect(getCompactCommunityDisplayName('music-posting.eth')).toBe('music-posting');
+    expect(getCompactCommunityDisplayName('music-posting.eth')).toBe('music-posting.eth');
     expect(getCompactCommunityDisplayName('topic.community.bso')).toBe('topic.community');
   });
 

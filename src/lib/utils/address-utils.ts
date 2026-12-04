@@ -1,5 +1,3 @@
-import { getCanonicalCommunityAddress } from '@bitsocial/bitsocial-react-hooks/dist/lib/community-address.js';
-
 /**
  * Returns a short display-safe version of an address.
  * If the address contains a dot (e.g. "my-community.eth"), it is returned as-is.
@@ -12,7 +10,7 @@ const getShortAddress = (address?: string | null): string => {
   return address.slice(8, 20);
 };
 
-export const getDisplayAddress = (address?: string | null): string => (address ? getCanonicalCommunityAddress(address) : '');
+export const getDisplayAddress = (address?: string | null): string => address ?? '';
 
 export const getShortDisplayAddress = (address?: string | null): string => getDisplayAddress(getShortAddress(address));
 
