@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "codex/chore/pkc-171-canary": false
+    }
+  },
   "redirects": [
     { "source": "/(.*)", "has": [{ "type": "host", "value": "old.seedit.app" }], "destination": "https://seedit.app/?ui=old", "permanent": false }
   ],
