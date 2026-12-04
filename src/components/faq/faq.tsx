@@ -89,7 +89,7 @@ const FAQ = ({ footer, classes }: FAQProps) => {
           <a href='https://ipfs.tech' target='_blank' rel='noopener noreferrer'>
             IPFS
           </a>
-          . Posts and comments are not stored on a blockchain. Optional readable <code>.bso</code> addresses use ENS, as explained below.
+          . Posts and comments are not stored on a blockchain. Optional readable <code>.bso</code> addresses use the Bitsocial name registry.
         </p>
         <p>
           There is no central index of every Bitsocial community or user. Anyone can create a community and share its address privately or publicly. Seedit is free and
