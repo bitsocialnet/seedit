@@ -138,12 +138,8 @@ const FAQ = ({ footer, classes }: FAQProps) => {
         <p>
           You can set a <Link to='/settings#displayName'>display name</Link>, but your account still has an underlying address such as u/
           {getDisplayAddress(account?.author?.shortAddress || '')}. For a unique readable address, you can{' '}
-          <HashLink to='/settings#cryptoAddress'>connect an ENS name you own</HashLink>. Seedit displays the configured <code>.eth</code> name with a <code>.bso</code>{' '}
-          ending. Register and manage the underlying name through{' '}
-          <a href='https://ens.domains/' target='_blank' rel='noopener noreferrer'>
-            ENS
-          </a>
-          .
+          <HashLink to='/settings#cryptoAddress'>connect a .bso name you own</HashLink>. Seedit uses the Bitsocial name registry for <code>.bso</code> names and displays
+          addresses with their recorded suffix, including legacy <code>.eth</code> addresses.
         </p>
         <hr />
         <h3 id='analytics'>Does Seedit collect analytics?</h3>

@@ -93,12 +93,12 @@ describe('CrosspostPreview', () => {
     expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 
-  it('links to the source after its community update is loaded', async () => {
+  it('links to the verified source using its exact community address', async () => {
     testState.source = { ...testState.source, isCommunityVerified: true };
     await renderPreview();
 
     const links = Array.from(container.querySelectorAll('a'));
-    expect(container.textContent).toContain('s/source-community.bso');
+    expect(container.textContent).toContain('s/source-community.eth');
     expect(links.some((link) => link.getAttribute('href')?.includes('source-community.eth') && link.getAttribute('href')?.includes('source-cid'))).toBe(true);
   });
 
