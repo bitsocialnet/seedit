@@ -484,5 +484,10 @@
   "stats_providers": "Statisztikai szolgáltatók",
   "stats_providers_tip": "Ezek a szolgáltatók egyetlen kéréssel töltik be a kezdőlap legutóbbi bejegyzéseit, ahelyett hogy minden közösségből külön kellene lekérni őket. A bejegyzéseket az aláírásuk alapján ellenőrzi az alkalmazás.",
   "use_pure_p2p_stats": "Inkább tiszta P2P használata (lassú)",
-  "pure_p2p_stats_tip": "A tiszta P2P mindig tartalékként szolgál arra az esetre, ha a statisztikai szolgáltatók leállnak."
+  "pure_p2p_stats_tip": "A tiszta P2P mindig tartalékként szolgál arra az esetre, ha a statisztikai szolgáltatók leállnak.",
+  "bso_address_help_title": "A .bso-cím használata",
+  "bso_address_registry_step": "Regisztráljon egy .bso nevet a Bitsocial névnyilvántartásában, vagy nyisson meg egy már a tulajdonában lévő nevet.",
+  "bso_address_record_step": "Állítsd be az itt látható nyilvános kulcsot a bitsocial rekord értékeként.",
+  "bso_account_address_finish": "Írd be a pontos .bso nevet a címmezőbe, válaszd az „Ellenőriz”, majd a „Mentés” gombot.",
+  "bso_community_address_finish": "Írd be a pontos .bso nevet a címmezőbe, majd mentsd el."
 }

@@ -45,6 +45,7 @@ const pauseTyping = () =>
 describe('AddressSettings', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.account = { author: { address: 'signer-address', shortAddress: 'signer-addr' }, signer: { address: 'signer-address' } };
     vi.useFakeTimers();
     vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -106,5 +107,21 @@ describe('AddressSettings', () => {
     expect(testState.setAccount).not.toHaveBeenCalled();
     // the save started the check
     expect(container.textContent).toContain('crypto_address_yours');
+  });
+
+  it('does not treat a .bso name as already saved when the account stores a .eth address', async () => {
+    testState.account = { author: { address: 'mine.eth', shortAddress: 'mine.eth' }, signer: { address: 'signer-address' } };
+    testState.setAccount.mockResolvedValue(undefined);
+    await act(async () => root.render(createElement(AddressSettings)));
+    await typeCryptoAddress('mine.bso');
+
+    await act(async () => getButton('save').click());
+    expect(window.alert).toHaveBeenCalledWith('crypto_address_not_resolved');
+    expect(testState.setAccount).not.toHaveBeenCalled();
+    expect(isSavedShown()).toBe(false);
+
+    await act(async () => getButton('save').click());
+    expect(testState.setAccount).toHaveBeenCalledWith(expect.objectContaining({ author: expect.objectContaining({ address: 'mine.bso' }) }));
+    expect(isSavedShown()).toBe(true);
   });
 });

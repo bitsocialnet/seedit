@@ -484,5 +484,10 @@
   "stats_providers": "Statistiekproviders",
   "stats_providers_tip": "Ze laden de recente berichten van de startpagina in één verzoek in plaats van via elke community. Berichten worden gecontroleerd aan de hand van hun handtekeningen.",
   "use_pure_p2p_stats": "In plaats daarvan puur P2P gebruiken (traag)",
-  "pure_p2p_stats_tip": "Puur P2P is altijd de terugvaloptie als statistiekproviders uitvallen."
+  "pure_p2p_stats_tip": "Puur P2P is altijd de terugvaloptie als statistiekproviders uitvallen.",
+  "bso_address_help_title": "Een .bso-adres gebruiken",
+  "bso_address_registry_step": "Registreer een .bso-naam in het naamregister van Bitsocial of open een naam die al van jou is.",
+  "bso_address_record_step": "Stel de hier getoonde openbare sleutel in als waarde van het bitsocial-record.",
+  "bso_account_address_finish": "Voer de exacte .bso-naam in het adresveld in, kies ‘Controleren’ en daarna ‘Opslaan’.",
+  "bso_community_address_finish": "Voer de exacte .bso-naam in het adresveld in en sla die op."
 }

@@ -484,5 +484,10 @@
   "stats_providers": "统计提供商",
   "stats_providers_tip": "它们通过一次请求加载首页的最近帖子，而不是逐个从每个社区加载。帖子会根据其签名进行验证。",
   "use_pure_p2p_stats": "改用纯 P2P（较慢）",
-  "pure_p2p_stats_tip": "如果统计提供商宕机，始终会回退到纯 P2P。"
+  "pure_p2p_stats_tip": "如果统计提供商宕机，始终会回退到纯 P2P。",
+  "bso_address_help_title": "如何使用 .bso 地址",
+  "bso_address_registry_step": "在 Bitsocial 名称注册系统中注册一个 .bso 名称，或打开你已拥有的名称。",
+  "bso_address_record_step": "将此处显示的公钥设为 bitsocial 记录的值。",
+  "bso_account_address_finish": "在地址栏准确输入 .bso 名称，先选择“检查”，再选择“保存”。",
+  "bso_community_address_finish": "在地址栏准确输入 .bso 名称并保存。"
 }

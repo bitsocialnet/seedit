@@ -484,5 +484,10 @@
   "stats_providers": "Furnizori de Statistici",
   "stats_providers_tip": "Aceștia încarcă postările recente ale paginii principale într-o singură cerere, în loc să le preia din fiecare comunitate. Postările sunt verificate pe baza semnăturilor lor.",
   "use_pure_p2p_stats": "Folosește în schimb P2P pur (lent)",
-  "pure_p2p_stats_tip": "P2P pur rămâne mereu varianta de rezervă în cazul în care furnizorii de statistici nu mai funcționează."
+  "pure_p2p_stats_tip": "P2P pur rămâne mereu varianta de rezervă în cazul în care furnizorii de statistici nu mai funcționează.",
+  "bso_address_help_title": "Cum se folosește o adresă .bso",
+  "bso_address_registry_step": "Înregistrați un nume .bso în registrul de nume Bitsocial sau deschideți un nume pe care îl dețineți deja.",
+  "bso_address_record_step": "Setați cheia publică afișată aici ca valoare a înregistrării bitsocial.",
+  "bso_account_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă, selectați „Verificați”, apoi „Salvează”.",
+  "bso_community_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă și salvați-l."
 }

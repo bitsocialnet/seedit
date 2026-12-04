@@ -483,5 +483,10 @@
   "stats_providers": "Tilastojen palveluntarjoajat",
   "stats_providers_tip": "Ne lataavat etusivun viimeisimmät julkaisut yhdellä pyynnöllä sen sijaan, että ne haettaisiin jokaisesta yhteisöstä. Julkaisut tarkistetaan niiden allekirjoitusten avulla.",
   "use_pure_p2p_stats": "Käytä sen sijaan puhdasta P2P:tä (hidas)",
-  "pure_p2p_stats_tip": "Puhdas P2P on aina varavaihtoehto, jos tilastojen palveluntarjoajat lakkaavat toimimasta."
+  "pure_p2p_stats_tip": "Puhdas P2P on aina varavaihtoehto, jos tilastojen palveluntarjoajat lakkaavat toimimasta.",
+  "bso_address_help_title": ".bso-osoitteen käyttäminen",
+  "bso_address_registry_step": "Rekisteröi .bso-nimi Bitsocialin nimirekisterissä tai avaa jo omistamasi nimi.",
+  "bso_address_record_step": "Aseta tässä näkyvä julkinen avain bitsocial-tietueen arvoksi.",
+  "bso_account_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään, valitse Tarkista ja sitten Tallenna.",
+  "bso_community_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään ja tallenna se."
 }

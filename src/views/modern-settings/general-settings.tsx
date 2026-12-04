@@ -12,7 +12,7 @@ import useMediaHostingOptions from '../../hooks/use-media-hosting-options';
 import useTheme from '../../hooks/use-theme';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../lib/languages';
 import { STATS_PROVIDERS } from '../../lib/stats-providers';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 import { isUiMode } from '../../lib/utils/ui-mode-utils';
 import useStatsProvidersStore from '../../stores/use-stats-providers-store';
 import useUiModeStore from '../../stores/use-ui-mode-store';
@@ -174,29 +174,23 @@ const CryptoAddressSection = () => {
       <p className={`${settingsStyles.status} ${STATUS_CLASSES[status.tone]}`} role='status'>
         {status.tone !== 'neutral' && <span className={modernStyles.sentenceCase}>{status.text}</span>}
       </p>
-      <details className={styles.help}>
-        <summary>How to use a .bso address</summary>A <code>.bso</code> address is an ENS name you own, shown by Seedit with a <code>.bso</code> ending instead of{' '}
-        <code>.eth</code>. To use one as your account name:
-        <ol>
-          <li>
-            Register a name (e.g. <code>yourname.eth</code>) at{' '}
-            <a className={settingsStyles.link} href='https://app.ens.domains/' target='_blank' rel='noopener noreferrer'>
-              app.ens.domains
-            </a>
-            .
-          </li>
-          <li>
-            Open that name on ENS and go to <strong>Records</strong> → <strong>Edit Records</strong>.
-          </li>
-          <li>
-            Add a <strong>text record</strong> named <code>bitsocial</code> and paste this account&apos;s public key as its value: <code>{signerAddress}</code>
-          </li>
-          <li>
-            Come back here, type your name ending in <code>.bso</code> (e.g. <code>yourname.bso</code>) in the field above, press <strong>Check</strong> to confirm it
-            points to this account, then press <strong>Save</strong>.
-          </li>
-        </ol>
-      </details>
+      {signerAddress && (
+        <details className={styles.help}>
+          <summary>{t('bso_address_help_title')}</summary>
+          <ol>
+            <li>
+              {t('bso_address_registry_step')}{' '}
+              <a className={settingsStyles.link} href={BSO_NAMES_URL} target='_blank' rel='noopener noreferrer'>
+                chain.bitsocial.net/names
+              </a>
+            </li>
+            <li>
+              {t('bso_address_record_step')} <code>{signerAddress}</code>
+            </li>
+            <li>{t('bso_account_address_finish')}</li>
+          </ol>
+        </details>
+      )}
     </SettingsSection>
   );
 };

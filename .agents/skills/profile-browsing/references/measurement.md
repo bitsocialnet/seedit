@@ -63,7 +63,7 @@ Normal production excludes the collector and Profiler boundary. For optimized Re
 
 ### Coverage and budgets
 
-`scripts/react-perf/config.mjs` covers unsaved display-name typing/clearing, a local theme toggle, and the built-in mock community feed at `/#/s/memes.eth`. The feed scenario requires populated content, expands a post, and scrolls it. Mock protocol data and blocked external media isolate rendering from peer/CDN availability; this is not live transport performance or coverage of every pagination/comment path. No scenario saves the display-name draft or publishes content.
+`scripts/react-perf/config.mjs` covers unsaved display-name typing/clearing, a local theme toggle, and a seeded safe-for-work mock community feed. The feed scenario requires populated content, expands a post, and scrolls it. Mock protocol data and blocked external media keep these measurements independent of peer and CDN availability. No scenario saves the display-name draft or publishes content.
 
 Exact update limits model local state changes (five keystrokes, one clear, one theme change). Feed limits bound the exercised expansion/scroll work. Timing limits are generous smoke ceilings, not product latency targets. Diagnose any failing sample from its JSON/trace before changing a budget; derive tighter limits from repeated baselines with fixed inputs. The runner waits for readiness and measures explicit action windows, so startup work must not be attributed to typing.
 

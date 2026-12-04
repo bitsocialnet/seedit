@@ -22,7 +22,7 @@ export const createBsoNameResolvers = (providers = DEFAULT_ETH_RPC_URLS) =>
   providers.map(
     (provider) =>
       new BsoResolver({
-        key: `eth-${getProviderLabel(provider)}`,
+        key: `bso-${getProviderLabel(provider)}`,
         provider,
       }),
   );

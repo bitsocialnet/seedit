@@ -11,9 +11,9 @@ import {
 
 describe('challenge exclude edits', () => {
   it('splits addresses into names and public keys the way pkc-js does, dropping empty lists', () => {
-    const exclude = setExcludeAddresses({ rateLimit: 2 }, ' alice.bso, 12D3KooWKey ,, bob.eth');
-    expect(exclude).toEqual({ rateLimit: 2, names: ['alice.bso', 'bob.eth'], publicKeys: ['12D3KooWKey'] });
-    expect(getExcludeAddresses(exclude)).toEqual(['alice.bso', 'bob.eth', '12D3KooWKey']);
+    const exclude = setExcludeAddresses({ rateLimit: 2 }, ' alice.bso, 12D3KooWKey ,, bob.bso');
+    expect(exclude).toEqual({ rateLimit: 2, names: ['alice.bso', 'bob.bso'], publicKeys: ['12D3KooWKey'] });
+    expect(getExcludeAddresses(exclude)).toEqual(['alice.bso', 'bob.bso', '12D3KooWKey']);
     expect(setExcludeAddresses(exclude, 'carol.bso')).toEqual({ rateLimit: 2, names: ['carol.bso'] });
     expect(setExcludeAddresses(exclude, '')).toEqual({ rateLimit: 2 });
   });

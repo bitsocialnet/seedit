@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useCryptoAddressSetting from '../../../hooks/use-crypto-address-setting';
 import styles from './address-settings.module.css';
-import { getDisplayAddress } from '../../../lib/utils/address-utils';
+import { BSO_NAMES_URL, getDisplayAddress } from '../../../lib/utils/address-utils';
 
 const AddressSettings = () => {
   const { t } = useTranslation();
@@ -32,36 +32,34 @@ const AddressSettings = () => {
             value={getDisplayAddress(cryptoAddress)}
             onChange={(e) => setCryptoAddress(e.target.value)}
           />
-          <button className={styles.infoButton} onClick={() => setShowCryptoAddressInfo(!showCryptoAddressInfo)}>
-            {showCryptoAddressInfo ? 'x' : '?'}
-          </button>
+          {signerAddress && (
+            <button
+              className={styles.infoButton}
+              aria-label={t('bso_address_help_title')}
+              aria-expanded={showCryptoAddressInfo}
+              onClick={() => setShowCryptoAddressInfo(!showCryptoAddressInfo)}
+            >
+              {showCryptoAddressInfo ? 'x' : '?'}
+            </button>
+          )}
           <button className={styles.button} onClick={saveCryptoAddress}>
             {t('save')}
           </button>
-          {showCryptoAddressInfo && (
+          {showCryptoAddressInfo && signerAddress && (
             <div className={styles.cryptoAddressInfo}>
-              A <code>.bso</code> address is an ENS name you own, shown by Seedit with a <code>.bso</code> ending instead of <code>.eth</code>. To use one as your account
-              name:
               <ol>
                 <li>
-                  Register a name (e.g. <code>yourname.eth</code>) at{' '}
-                  <a href='https://app.ens.domains/' target='_blank' rel='noopener noreferrer'>
-                    app.ens.domains
+                  {t('bso_address_registry_step')}{' '}
+                  <a href={BSO_NAMES_URL} target='_blank' rel='noopener noreferrer'>
+                    chain.bitsocial.net/names
                   </a>
-                  .
                 </li>
                 <li>
-                  Open that name on ENS and go to <strong>Records</strong> → <strong>Edit Records</strong>.
-                </li>
-                <li>
-                  Add a <strong>text record</strong> named <code>bitsocial</code> and paste this account&apos;s public key as its value:
+                  {t('bso_address_record_step')}
                   <br />
                   <code>{signerAddress}</code>
                 </li>
-                <li>
-                  Come back here, type your name ending in <code>.bso</code> (e.g. <code>yourname.bso</code>) in the field above, press <strong>Check</strong> to confirm
-                  it points to this account, then press <strong>Save</strong>.
-                </li>
+                <li>{t('bso_account_address_finish')}</li>
               </ol>
             </div>
           )}

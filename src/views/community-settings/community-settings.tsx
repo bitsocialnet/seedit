@@ -16,7 +16,7 @@ import { FormattingHelpTable } from '../../components/reply-form';
 import styles from './community-settings.module.css';
 import startCase from 'lodash/startCase';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 
 const Title = memo(function Title({ isReadOnly = false }: { isReadOnly?: boolean }) {
   const { t } = useTranslation();
@@ -88,15 +88,13 @@ const Description = memo(function Description({ isReadOnly = false }: { isReadOn
   );
 });
 
-const Address = memo(function Address({ isReadOnly = false }: { isReadOnly?: boolean }) {
+const Address = memo(function Address({ isReadOnly = false, publicKey }: { isReadOnly?: boolean; publicKey?: string }) {
   const { t } = useTranslation();
   const address = useCommunitySettingsStore((state) => state.address);
   const setCommunitySettingsStore = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
 
   const alertCryptoAddressInfo = () => {
-    alert(
-      `A .bso community address is an ENS name you own, shown by Seedit with a .bso ending instead of .eth.\n1. Register a name (e.g. yourcommunity.eth) at app.ens.domains.\n2. Open that name on ENS and go to Records, then Edit Records.\n3. Add a text record named "bitsocial" and set its value to: ${address}\n4. Enter the matching .bso name (e.g. yourcommunity.bso) as the community address.`,
-    );
+    alert([t('bso_address_registry_step'), BSO_NAMES_URL, t('bso_address_record_step'), publicKey, t('bso_community_address_finish')].join('\n'));
   };
 
   return (
@@ -104,7 +102,7 @@ const Address = memo(function Address({ isReadOnly = false }: { isReadOnly?: boo
       <div className={styles.boxTitle}>{t('address')}</div>
       <div className={styles.boxSubtitle}>
         {t('address_setting_info')}
-        <span onClick={alertCryptoAddressInfo}>[?]</span>
+        {!isReadOnly && publicKey && <span onClick={alertCryptoAddressInfo}>[?]</span>}
       </div>
       <div className={styles.boxInput}>
         {isReadOnly ? (
@@ -371,7 +369,7 @@ const CommunitySettings = () => {
       {isChallengesReadOnly && <div className={styles.infobar}>cannot read or write challenges, community node isn't reachable.</div>}
       <Title isReadOnly={isReadOnly} />
       <Description isReadOnly={isReadOnly} />
-      {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} />}
+      {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
       <Rules isReadOnly={isReadOnly} />
       <Moderators isReadOnly={isReadOnly} />
       <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />

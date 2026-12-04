@@ -494,5 +494,10 @@
   "stats_providers": "Stats providers",
   "stats_providers_tip": "They load the home page's recent posts in one request instead of from every community. Posts are checked against their signatures.",
   "use_pure_p2p_stats": "Use pure P2P instead (slow)",
-  "pure_p2p_stats_tip": "Pure P2P is always the fallback in case stats providers go down."
+  "pure_p2p_stats_tip": "Pure P2P is always the fallback in case stats providers go down.",
+  "bso_address_help_title": "How to use a .bso address",
+  "bso_address_registry_step": "Register a .bso name or open one you own in the Bitsocial name registry.",
+  "bso_address_record_step": "Set its bitsocial record to the public key shown here.",
+  "bso_account_address_finish": "Enter the exact .bso name in the address field, select Check, then Save.",
+  "bso_community_address_finish": "Enter the exact .bso name in the address field and save."
 }

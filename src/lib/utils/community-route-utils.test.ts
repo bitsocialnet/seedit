@@ -28,7 +28,7 @@ describe('resolveCommunityRouteAddress', () => {
 
   it('leaves dotted names and public keys unchanged', () => {
     expect(resolveCommunityRouteAddress('aww.bso')).toBe('aww.bso');
-    expect(resolveCommunityRouteAddress('business.eth')).toBe('business.eth');
+    expect(resolveCommunityRouteAddress('business.example')).toBe('business.example');
     expect(resolveCommunityRouteAddress('topic.community.bso')).toBe('topic.community.bso');
     expect(resolveCommunityRouteAddress(PUBLIC_KEY)).toBe(PUBLIC_KEY);
   });
@@ -54,7 +54,7 @@ describe('getCommunityRouteSegment', () => {
   });
 
   it('leaves other dotted names, reserved routes and public keys unchanged', () => {
-    expect(getCommunityRouteSegment('business.eth')).toBe('business.eth');
+    expect(getCommunityRouteSegment('business.example')).toBe('business.example');
     expect(getCommunityRouteSegment('topic.community.bso')).toBe('topic.community.bso');
     expect(getCommunityRouteSegment('all')).toBe('all');
     expect(getCommunityRouteSegment('mod')).toBe('mod');
@@ -136,7 +136,7 @@ describe('getCanonicalCommunityRoutePathname', () => {
 
   it('does not redirect canonical, reserved, public-key or unrelated routes', () => {
     expect(getCanonicalCommunityRoutePathname('/s/aww.bso')).toBeUndefined();
-    expect(getCanonicalCommunityRoutePathname('/s/business.eth')).toBeUndefined();
+    expect(getCanonicalCommunityRoutePathname('/s/business.example')).toBeUndefined();
     expect(getCanonicalCommunityRoutePathname('/s/all')).toBeUndefined();
     expect(getCanonicalCommunityRoutePathname('/s/mod')).toBeUndefined();
     expect(getCanonicalCommunityRoutePathname(`/s/${PUBLIC_KEY}`)).toBeUndefined();

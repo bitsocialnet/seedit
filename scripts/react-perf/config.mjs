@@ -20,8 +20,9 @@ const waitForAccount = async (page) => {
     timeout: READY_TIMEOUT_MS,
   });
 };
-// The built-in protocol fixture, with remote media blocked so the rendering gate is independent of external
-// image/CDN availability, in the interface the scenario measures.
+// The mock derives board flags from the address. This seed has safeForWork enabled.
+const mockFeedPath = '/#/s/perf-feed-10.bso';
+// Run the built-in protocol fixture in the measured interface with remote media blocked.
 const prepareMockFeed = async ({ page, uiMode }) => {
   await page.addInitScript((mode) => {
     localStorage.setItem('development-debug:v1', JSON.stringify({ mockContentEnabled: true, showFeedResetButton: false }));
@@ -90,7 +91,7 @@ export default {
         },
         {
           name: 'populated-feed',
-          path: '/#/s/memes.eth',
+          path: mockFeedPath,
           async prepare({ page }) {
             await prepare({ page });
             await prepareMockFeed({ page, uiMode: 'old' });
@@ -124,7 +125,7 @@ export default {
         },
         {
           name: 'populated-modern-feed',
-          path: '/#/s/memes.eth',
+          path: mockFeedPath,
           async prepare({ page }) {
             await prepare({ page });
             await prepareMockFeed({ page, uiMode: 'modern' });

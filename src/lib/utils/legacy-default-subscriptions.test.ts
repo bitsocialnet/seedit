@@ -23,9 +23,9 @@ describe('seedit starter community snapshot', () => {
 
 describe('computeAddressCanonicalSubscriptionMigration', () => {
   it('maps only the directory codes actually present and preserves manual-address order', () => {
-    const result = computeAddressCanonicalSubscriptionMigration(['first.bso', 'memes', 'middle.eth', 'aww', 'last.bso']);
+    const result = computeAddressCanonicalSubscriptionMigration(['first.bso', 'memes', 'middle.bso', 'aww', 'last.bso']);
 
-    expect(result.next).toEqual(['first.bso', 'memes-posting.bso', 'middle.eth', 'aww-posting.bso', 'last.bso']);
+    expect(result.next).toEqual(['first.bso', 'memes-posting.bso', 'middle.bso', 'aww-posting.bso', 'last.bso']);
     expect(result.replacedDirectoryCodes).toEqual([
       { code: 'memes', address: 'memes-posting.bso', sourceIndex: 1 },
       { code: 'aww', address: 'aww-posting.bso', sourceIndex: 3 },
@@ -67,17 +67,16 @@ describe('computeAddressCanonicalSubscriptionMigration', () => {
     expect(result.provenance).toEqual([{ address: 'memes-posting.bso', source: 'directory-code', sourceValue: 'memes' }]);
   });
 
-  it('keeps every supported .eth address now that the retired cohort is no longer special-cased', () => {
-    const subscriptions = ['manual-before.bso', 'retired-default.eth', 'manual-after.bso'];
-    const result = computeAddressCanonicalSubscriptionMigration(subscriptions);
+  it('removes unsupported .eth addresses while keeping .bso subscriptions', () => {
+    const result = computeAddressCanonicalSubscriptionMigration(['manual-before.bso', 'retired-default.eth', 'manual-after.bso']);
 
-    expect(result.next).toEqual(subscriptions);
-    expect(result.removed).toEqual([]);
-    expect(result.changed).toBe(false);
+    expect(result.next).toEqual(['manual-before.bso', 'manual-after.bso']);
+    expect(result.removed).toEqual(['retired-default.eth']);
+    expect(result.changed).toBe(true);
   });
 
   it('leaves an address-only account unchanged', () => {
-    const subscriptions = ['my-community.bso', 'another.eth', '12D3KooWQmV9xN1wJ5rL8hP7dZ6cB4sT2yF3gK9aE1uR'];
+    const subscriptions = ['my-community.bso', 'another.bso', '12D3KooWQmV9xN1wJ5rL8hP7dZ6cB4sT2yF3gK9aE1uR'];
     const result = computeAddressCanonicalSubscriptionMigration(subscriptions);
 
     expect(result.next).toEqual(subscriptions);
@@ -101,7 +100,7 @@ describe('computeAddressCanonicalSubscriptionMigration', () => {
   });
 
   it('does not touch addresses that only resemble directory codes', () => {
-    const subscriptions = ['token-copy.eth', 'nottoken.eth', 'memes.bso', 'MEMES'];
+    const subscriptions = ['token-copy.bso', 'nottoken.bso', 'memes.bso', 'MEMES'];
     const result = computeAddressCanonicalSubscriptionMigration(subscriptions);
 
     expect(result.next).toEqual(subscriptions);
@@ -109,7 +108,7 @@ describe('computeAddressCanonicalSubscriptionMigration', () => {
   });
 
   it('is idempotent and keeps the compatibility export equivalent', () => {
-    const first = computeAddressCanonicalSubscriptionMigration(['token.eth', 'my-community.bso', 'memes']);
+    const first = computeAddressCanonicalSubscriptionMigration(['token.bso', 'my-community.bso', 'memes']);
     const second = computeAddressCanonicalSubscriptionMigration(first.next);
 
     expect(second).toMatchObject({ next: first.next, changed: false, added: [], removed: [], provenance: [] });
