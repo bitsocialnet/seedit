@@ -463,7 +463,15 @@
   border-right: 1px solid var(--m-border);
   background: var(--m-surface);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  /* As reddit's: a thin scrollbar, invisible until the pointer is over the navigation. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
   box-sizing: border-box;
+}
+
+.nav:hover {
+  scrollbar-color: var(--m-border-strong) transparent;
 }
 
 .navList {

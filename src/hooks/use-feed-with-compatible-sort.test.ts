@@ -1,8 +1,47 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it } from 'vitest';
-import type { Comment, Community, CommunityIdentifier, CommunityLoadStatus } from '@bitsocial/bitsocial-react-hooks';
-import { getFeedCommunityGroups, hasLoadingFeedCommunities, hasUnresolvedPostSortMetadata, mergeAndSortFeeds } from '../lib/utils/feed-sort-utils';
+import * as React from 'react';
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Comment, Community, CommunityIdentifier, CommunityLoadStatus, UseFeedOptions, UseFeedResult } from '@bitsocial/bitsocial-react-hooks';
+import { hasLoadingFeedCommunities } from '../lib/utils/feed-sort-utils';
+import useFeedWithCompatibleSort from './use-feed-with-compatible-sort';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
+
+const hookMocks = vi.hoisted(() => ({
+  communities: [] as Array<Community | undefined>,
+  communityLoadStatuses: [] as CommunityLoadStatus[],
+  feedCalls: [] as UseFeedOptions[],
+  feedResult: {
+    feed: [] as Comment[],
+    bufferedFeed: [] as Comment[],
+    updatedFeed: [] as Comment[],
+    hasMore: true,
+    loadMore: vi.fn(async () => {}),
+    expandTimeWindow: vi.fn(async () => {}),
+    reset: vi.fn(async () => {}),
+    communityKeysWithNewerPosts: [],
+    communityKeysWithMore: [],
+    communityKeysWithUnavailableSort: [],
+    state: 'fetching-ipns',
+    error: undefined,
+    errors: [],
+  } as UseFeedResult,
+}));
+
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useCommunities: () => ({
+    communities: hookMocks.communities,
+    communityLoadStatuses: hookMocks.communityLoadStatuses,
+  }),
+  useFeed: (options: UseFeedOptions = {}) => {
+    hookMocks.feedCalls.push(options);
+    return hookMocks.feedResult;
+  },
+}));
 
 const identifier = (name: string): CommunityIdentifier => ({ name });
 const community = ({ pages, pageCids = {} }: { pages: string[]; pageCids?: Record<string, string> }) =>
@@ -14,63 +53,6 @@ const community = ({ pages, pageCids = {} }: { pages: string[]; pageCids?: Recor
   }) as Community;
 
 const post = (cid: string, timestamp: number, upvoteCount: number, downvoteCount = 0): Comment => ({ cid, timestamp, upvoteCount, downvoteCount }) as Comment;
-
-describe('getFeedCommunityGroups', () => {
-  it('uses requested protocol pages when the community publishes the sort', () => {
-    const identifiers = [identifier('one.bso')];
-    expect(getFeedCommunityGroups(identifiers, [community({ pages: ['hot'], pageCids: { topAll: 'cid' } })], 'topAll')).toEqual({
-      requestedSortCommunities: identifiers,
-      preloadedSortCommunities: [],
-    });
-  });
-
-  it.each(['new', 'active', 'topAll'])('uses a complete single preloaded page as the source for the %s client sort', (sortType) => {
-    const identifiers = [identifier('one.bso')];
-    expect(getFeedCommunityGroups(identifiers, [community({ pages: ['hot'] })], sortType)).toEqual({
-      requestedSortCommunities: [],
-      preloadedSortCommunities: identifiers,
-    });
-  });
-
-  it('does not substitute preloaded data for an unavailable custom sort', () => {
-    const identifiers = [identifier('one.bso')];
-    expect(getFeedCommunityGroups(identifiers, [community({ pages: ['hot'] })], 'custom')).toEqual({
-      requestedSortCommunities: [],
-      preloadedSortCommunities: [],
-    });
-  });
-
-  it('does not substitute an incomplete preloaded page for an unavailable built-in sort', () => {
-    const identifiers = [identifier('one.bso')];
-    expect(getFeedCommunityGroups(identifiers, [community({ pages: ['hot'], pageCids: { hot: 'hot-cid' } })], 'topAll')).toEqual({
-      requestedSortCommunities: [],
-      preloadedSortCommunities: [],
-    });
-  });
-});
-
-describe('hasUnresolvedPostSortMetadata', () => {
-  it('keeps a requested sort pending until the community publishes its post page map', () => {
-    expect(hasUnresolvedPostSortMetadata([{} as Community], 'hot')).toBe(true);
-    expect(hasUnresolvedPostSortMetadata([community({ pages: ['hot'] })], 'hot')).toBe(false);
-  });
-
-  it.each(['waiting-retry', 'failed', 'stopped', 'succeeded'])('does not let %s communities block available feed data', (updatingState) => {
-    expect(hasUnresolvedPostSortMetadata([{ updatingState } as Community], 'hot')).toBe(false);
-  });
-
-  it.each(['resolving-name', 'fetching-ipns', 'fetching-ipfs'])('keeps metadata pending while a community is %s', (updatingState) => {
-    expect(hasUnresolvedPostSortMetadata([{ updatingState } as Community], 'hot')).toBe(true);
-  });
-
-  it('does not let an unresolved community block peers with published sort metadata', () => {
-    expect(hasUnresolvedPostSortMetadata([{ updatingState: 'fetching-ipns' } as Community, community({ pages: ['hot'] })], 'hot')).toBe(false);
-  });
-
-  it('does not keep an explicitly unavailable sort pending after page metadata is published', () => {
-    expect(hasUnresolvedPostSortMetadata([community({ pages: ['hot'] })], 'custom')).toBe(false);
-  });
-});
 
 describe('hasLoadingFeedCommunities', () => {
   it('keeps a feed loading while one of its communities has no entry', () => {
@@ -102,10 +84,57 @@ describe('hasLoadingFeedCommunities', () => {
   });
 });
 
-describe('mergeAndSortFeeds', () => {
-  it('deduplicates posts and applies the requested client sort to the combined feed', () => {
-    const olderPopular = post('popular', 1, 10);
-    const newer = post('newer', 2, 1);
-    expect(mergeAndSortFeeds([newer], [olderPopular, newer], 'topAll').map(({ cid }) => cid)).toEqual(['popular', 'newer']);
+describe('useFeedWithCompatibleSort', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+  let result: ReturnType<typeof useFeedWithCompatibleSort>;
+
+  const Harness = ({ options }: { options: UseFeedOptions }) => {
+    result = useFeedWithCompatibleSort(options);
+    return null;
+  };
+
+  beforeEach(() => {
+    hookMocks.communities = [];
+    hookMocks.communityLoadStatuses = [];
+    hookMocks.feedCalls = [];
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('passes all communities to a single stable useFeed call as communities resolve and preserves feed order', () => {
+    const identifiers = [identifier('one.bso'), identifier('two.bso')];
+    const firstLoaded = post('first-loaded', 100, 1);
+    const higherScoreLater = post('higher-score-later', 200, 50);
+    hookMocks.feedResult = { ...hookMocks.feedResult, feed: [firstLoaded, higherScoreLater] };
+
+    // Before either community finishes loading, useFeed still receives the full requested list.
+    hookMocks.communities = [undefined, undefined];
+    const options: UseFeedOptions = { communities: identifiers, sortType: 'hot' };
+    act(() => root.render(createElement(Harness, { options })));
+    expect(hookMocks.feedCalls).toHaveLength(1);
+    expect(hookMocks.feedCalls[0].communities).toBe(identifiers);
+    expect(result.isLoadingCommunities).toBe(true);
+    // Preserves useFeed's append-only loadedFeed order instead of re-sorting already-displayed posts.
+    expect(result.feed.map(({ cid }) => cid)).toEqual(['first-loaded', 'higher-score-later']);
+
+    // As communities resolve one by one, useFeed continues receiving the exact same full list.
+    hookMocks.communities = [community({ pages: ['hot'] }), undefined];
+    act(() => root.render(createElement(Harness, { options })));
+    expect(hookMocks.feedCalls).toHaveLength(2);
+    expect(hookMocks.feedCalls[1].communities).toBe(identifiers);
+    expect(result.isLoadingCommunities).toBe(true);
+
+    hookMocks.communities = [community({ pages: ['hot'] }), community({ pages: ['hot'] })];
+    act(() => root.render(createElement(Harness, { options })));
+    expect(hookMocks.feedCalls).toHaveLength(3);
+    expect(hookMocks.feedCalls[2].communities).toBe(identifiers);
+    expect(result.isLoadingCommunities).toBe(false);
   });
 });
