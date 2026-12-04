@@ -18,7 +18,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
   useAccountComments: () => ({ accountComments: [] }),
   useAccountVotes: () => ({ accountVotes: [] }),
-  useComment: ({ commentCid }: { commentCid: string }) => ({ cid: commentCid, communityAddress: 'community.eth' }),
+  useComment: ({ commentCid }: { commentCid: string }) => ({ cid: commentCid, communityAddress: 'community.bso' }),
 }));
 
 vi.mock('../../components/post', () => ({ default: ({ post }: { post: { cid: string } }) => <div data-testid='saved-post'>{post.cid}</div> }));

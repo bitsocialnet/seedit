@@ -57,7 +57,7 @@ describe('CommentTools', () => {
     await act(async () => {
       root.render(
         <MemoryRouter>
-          <CommentTools author={{ address: 'other-author' }} cid='comment-cid' comment={{ raw: { comment: {} } }} communityAddress='community.eth' />
+          <CommentTools author={{ address: 'other-author' }} cid='comment-cid' comment={{ raw: { comment: {} } }} communityAddress='community.bso' />
         </MemoryRouter>,
       );
     });
@@ -106,7 +106,7 @@ describe('CommentTools', () => {
       act(async () => {
         root.render(
           <MemoryRouter>
-            <CommentTools cid={undefined as unknown as string} communityAddress='community.eth' {...props} />
+            <CommentTools cid={undefined as unknown as string} communityAddress='community.bso' {...props} />
           </MemoryRouter>,
         );
       });
@@ -130,7 +130,7 @@ describe('CommentTools', () => {
             author={{ address: 'account-author' }}
             cid={undefined as unknown as string}
             comment={{ index: 2, state: 'failed' }}
-            communityAddress='community.eth'
+            communityAddress='community.bso'
             failed
             index={2}
             isReply

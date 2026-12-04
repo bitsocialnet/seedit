@@ -17,7 +17,7 @@ const VALID_SIGNATURE = '0xfc705f790e2744d8acbec610783ce999e253392b9699cef1c20b3
 const OUTDATED_SIGNATURE = `0x${'11'.repeat(64)}1b`;
 
 const savedEthWallet = { address: WALLET_ADDRESS, timestamp: 1790000000, signature: { signature: VALID_SIGNATURE, type: 'eip191' } };
-const savedSolWallet = { address: 'solwallet', timestamp: 1700000001, signature: { signature: 'solsignature', type: 'eip191' } };
+const savedBaseWallet = { address: 'basewallet', timestamp: 1700000001, signature: { signature: 'basesignature', type: 'eip191' } };
 const createAccount = (wallets: Record<string, typeof savedEthWallet>) => ({ author: { address: 'name.bso', wallets }, signer: { address: KEY_ADDRESS } });
 
 const testState = vi.hoisted(() => ({
@@ -108,7 +108,7 @@ describe('WalletSettings', () => {
   });
 
   it('removes only the chosen saved wallet and leaves unsaved edits of the others out of the write', async () => {
-    testState.account = createAccount({ eth: savedEthWallet, sol: savedSolWallet });
+    testState.account = createAccount({ eth: savedEthWallet, base: savedBaseWallet });
     testState.setAccount.mockResolvedValue(undefined);
     await act(async () => root.render(createElement(WalletSettings)));
     await clearInput(getSignatureInput());
@@ -118,7 +118,7 @@ describe('WalletSettings', () => {
     expect(testState.setAccount).toHaveBeenCalledTimes(1);
     expect(testState.setAccount.mock.calls[0][0].author.wallets).toEqual({ eth: savedEthWallet });
     expect(window.alert).not.toHaveBeenCalled();
-    expect(getInputWithValue('solwallet')).toBeUndefined();
+    expect(getInputWithValue('basewallet')).toBeUndefined();
   });
 
   it('keeps the wallet in the form when removing it fails', async () => {
@@ -132,10 +132,10 @@ describe('WalletSettings', () => {
   });
 
   it('does not save while two wallets share a chain ticker, so removing one keeps the other', async () => {
-    testState.account = createAccount({ eth: savedEthWallet, sol: savedSolWallet });
+    testState.account = createAccount({ eth: savedEthWallet, base: savedBaseWallet });
     testState.setAccount.mockResolvedValue(undefined);
     await act(async () => root.render(createElement(WalletSettings)));
-    await setInput(getInputWithValue('sol'), 'eth');
+    await setInput(getInputWithValue('base'), 'eth');
 
     await act(async () => getButton('save').click());
 
@@ -146,7 +146,7 @@ describe('WalletSettings', () => {
     await act(async () => getButtons('remove')[0].click());
 
     expect(testState.setAccount).toHaveBeenCalledTimes(1);
-    expect(testState.setAccount.mock.calls[0][0].author.wallets).toEqual({ sol: savedSolWallet });
+    expect(testState.setAccount.mock.calls[0][0].author.wallets).toEqual({ base: savedBaseWallet });
   });
 
   it('removes a wallet under the chain ticker it was last saved with', async () => {
@@ -179,7 +179,7 @@ describe('WalletSettings', () => {
   });
 
   it('does not start another wallet write before the pending one lands', async () => {
-    testState.account = createAccount({ eth: savedEthWallet, sol: savedSolWallet });
+    testState.account = createAccount({ eth: savedEthWallet, base: savedBaseWallet });
     let landWrite!: () => void;
     const writeCanLand = new Promise<void>((resolve) => {
       landWrite = resolve;

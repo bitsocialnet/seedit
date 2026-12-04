@@ -51,8 +51,8 @@ describe('imported account metadata', () => {
       processImportedAccount(
         JSON.stringify({
           account: {
-            communities: { 'business.eth': {}, 'music.bso': {} },
-            subscriptions: ['business.eth', 'technology.bso'],
+            communities: { 'business.bso': {}, 'music.bso': {} },
+            subscriptions: ['business.bso', 'technology.bso'],
           },
         }),
         false,
@@ -60,7 +60,7 @@ describe('imported account metadata', () => {
       ),
     );
 
-    expect(result.account.subscriptions).toEqual(['business.eth', 'technology.bso', 'music.bso']);
+    expect(result.account.subscriptions).toEqual(['business.bso', 'technology.bso', 'music.bso']);
   });
 
   it('tracks every imported address while maintaining the legacy latest-address key', () => {

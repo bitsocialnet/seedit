@@ -19,7 +19,7 @@ export const STARTER_COMMUNITIES_SCHEMA_VERSION = 2;
 export const STARTER_COMMUNITIES_REVISION = 2;
 export const STARTER_COMMUNITY_ADDRESSES = Object.values(LEGACY_DIRECTORY_ADDRESS_BY_CODE);
 
-const SUPPORTED_NAME_SUFFIXES = ['.eth', '.bso'] as const;
+const SUPPORTED_NAME_SUFFIXES = ['.bso'] as const;
 
 const isSupportedSubscriptionAddress = (address: string): boolean => !address.includes('.') || SUPPORTED_NAME_SUFFIXES.some((suffix) => address.endsWith(suffix));
 

@@ -4,10 +4,10 @@ import { getCommentPostOptions, getPostOptionsDirectoryCode, stripCommentPostOpt
 const TIMESTAMP = 1_800_000_000;
 
 describe('5chan post option boards', () => {
-  it("finds a board's 5chan directory by address, alias suffix, or public key", () => {
+  it("finds a board's 5chan directory by address, bare name, or public key", () => {
     expect(getPostOptionsDirectoryCode('random-nsfw.bso')).toBe('b');
     expect(getPostOptionsDirectoryCode('random-nsfw')).toBe('b');
-    expect(getPostOptionsDirectoryCode('random-nsfw.eth')).toBe('b');
+    expect(getPostOptionsDirectoryCode('random-nsfw.eth')).toBeUndefined();
     expect(getPostOptionsDirectoryCode('12D3KooWJkJYkuVbJQhapcVGpo8oNmsXsKmFRrFqc1SHezZW9fX8')).toBe('b');
     expect(getPostOptionsDirectoryCode('shit-5chan-says.bso')).toBe('s5s');
     expect(getPostOptionsDirectoryCode('quests-posting.bso')).toBe('qst');
