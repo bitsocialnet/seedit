@@ -490,5 +490,9 @@
   "bso_address_record_step": "Ange den publika nyckeln som visas här som värde för bitsocial-posten.",
   "bso_account_address_finish": "Ange det exakta .bso-namnet i adressfältet, välj ”Kontrollera” och sedan ”Spara”.",
   "bso_community_address_finish": "Ange det exakta .bso-namnet i adressfältet och spara det.",
-  "community_host_failed": "Kunde inte nå gemenskapens värd: {{error}}"
+  "community_host_failed": "Kunde inte nå gemenskapens värd: {{error}}",
+  "create_profile": "Skapa profil",
+  "public_profile": "Offentlig profil",
+  "create_profile_failed": "Kunde inte skapa profilen: {{error}}",
+  "create_profile_notice": "Skapa en offentlig profil på ditt kontos adress. Bara du kan skriva i den, och gemenskapens värd håller den online medan den här enheten är avstängd."
 }

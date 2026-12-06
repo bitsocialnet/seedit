@@ -14,6 +14,12 @@ const testState = vi.hoisted(() => ({
   votes: [] as { commentCid: string; vote: number }[],
   account: { blockedCids: {} as Record<string, boolean>, savedComments: [] as string[] },
   accountCommentsOptions: undefined as Record<string, unknown> | undefined,
+  forgeProfile: {
+    canCreate: false,
+    profile: undefined as { address: string } | undefined,
+    state: { status: 'idle' } as { status: string; error?: string },
+    create: vi.fn(),
+  },
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -39,13 +45,14 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../../hooks/use-author-profile', () => ({
   default: () => ({ address: 'me', shortAddress: 'me', postKarma: 1, commentKarma: 0, oldestCommentTimestamp: 1, moderatedCommunities: [] }),
 }));
+vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => testState.forgeProfile }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
 vi.mock('../../components/modern-layout', () => ({
   ModernColumns: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
   modernStyles: {},
 }));
 vi.mock('../../components/modern-user-profile', () => ({
-  ModernUserHeader: () => null,
+  ModernUserHeader: ({ actions }: { actions?: React.ReactNode }) => createElement('header', null, actions),
   ModernModeratorOf: () => null,
   ModernUserTabs: ({ tabs, children }: { tabs: { path: string; isActive: boolean }[]; children?: React.ReactNode }) =>
     createElement('nav', { 'data-active': tabs.find((tab) => tab.isActive)?.path }, children),
@@ -69,6 +76,7 @@ describe('ModernProfile', () => {
     localStorage.clear();
     testState.votes = [];
     testState.account = { blockedCids: {}, savedComments: [] };
+    testState.forgeProfile = { canCreate: false, profile: undefined, state: { status: 'idle' }, create: vi.fn() };
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -124,5 +132,33 @@ describe('ModernProfile', () => {
     root = createRoot(container);
     await render('/profile');
     expect(note()).toBeNull();
+  });
+
+  it('offers to create the profile on the community host, and links to it once created', async () => {
+    testState.forgeProfile.canCreate = true;
+    await render('/profile');
+    const createButton = () => [...container.querySelectorAll('button')].find((button) => button.textContent === 'create_profile');
+    expect(container.textContent).toContain('create_profile_notice');
+    await act(async () => createButton()!.click());
+    expect(testState.forgeProfile.create).toHaveBeenCalledOnce();
+
+    testState.forgeProfile = { ...testState.forgeProfile, state: { status: 'creating' } };
+    await render('/profile/');
+    const pending = [...container.querySelectorAll('button')].find((button) => button.textContent === 'loading');
+    expect(pending?.disabled).toBe(true);
+
+    testState.forgeProfile = { ...testState.forgeProfile, canCreate: false, profile: { address: '12D3KooWOwner' }, state: { status: 'idle' } };
+    // the mocked hook has no store subscription to re-render the memoized header, so mount again
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render('/profile');
+    expect(container.textContent).not.toContain('create_profile_notice');
+    expect(container.querySelector('a[href="/s/12D3KooWOwner"]')?.textContent).toBe('public_profile');
+  });
+
+  it('says why the profile could not be created', async () => {
+    testState.forgeProfile = { ...testState.forgeProfile, canCreate: true, state: { status: 'failed', error: 'limit reached' } };
+    await render('/profile');
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('create_profile_failed');
   });
 });

@@ -490,5 +490,9 @@
   "bso_address_record_step": "Ilagay ang pampublikong key na ipinapakita rito bilang halaga ng bitsocial record.",
   "bso_account_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address, piliin ang “Suriin” at pagkatapos ay “I-save”.",
   "bso_community_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address at i-save ito.",
-  "community_host_failed": "Hindi maabot ang host ng komunidad: {{error}}"
+  "community_host_failed": "Hindi maabot ang host ng komunidad: {{error}}",
+  "create_profile": "Gumawa ng profile",
+  "public_profile": "Pampublikong profile",
+  "create_profile_failed": "Hindi magawa ang profile: {{error}}",
+  "create_profile_notice": "Gumawa ng pampublikong profile sa address ng iyong account. Ikaw lang ang makakapag-post dito, at pinapanatili itong online ng host ng komunidad habang nakapatay ang device na ito."
 }

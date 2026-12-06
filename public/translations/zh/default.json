@@ -490,5 +490,9 @@
   "bso_address_record_step": "将此处显示的公钥设为 bitsocial 记录的值。",
   "bso_account_address_finish": "在地址栏准确输入 .bso 名称，先选择“检查”，再选择“保存”。",
   "bso_community_address_finish": "在地址栏准确输入 .bso 名称并保存。",
-  "community_host_failed": "无法连接社区主机：{{error}}"
+  "community_host_failed": "无法连接社区主机：{{error}}",
+  "create_profile": "创建个人主页",
+  "public_profile": "公开个人主页",
+  "create_profile_failed": "无法创建个人主页：{{error}}",
+  "create_profile_notice": "在你账户的地址上创建公开个人主页。只有你能在其中发帖，在此设备关机时，社区主机会让它保持在线。"
 }

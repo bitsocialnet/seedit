@@ -7,11 +7,13 @@ import {
   editForgeCommunity,
   getForgeRpcUrl,
   getForgeRpcUrlFor,
+  getProfileCreateOptions,
   hostCommunityOnForge,
   openForgeCommunity,
   readForgeCommunity,
   readForgeHosting,
   requestForgeCredential,
+  toError,
 } from '../lib/forge-hosting';
 import type { ForgeChallenges, ForgeCommunity, ForgeHosting, ForgePkc } from '../lib/forge-hosting';
 
@@ -190,16 +192,60 @@ export const useForgeCommunity = (communityAddress: string | undefined) => {
     setResult({ connectionKey, status: 'connected', community: readForgeCommunity(community), challenges: result.challenges });
   };
 
-  /** Deletes the community from the host and marks it deleted; the anchor key stays in the account. */
+  /** Deletes the community from the host and marks it deleted; the anchor key stays in the account. A deleted profile is forgotten. */
   const remove = async () => {
     const community = communityRef.current;
     if (!community || !accountId || !communityAddress) throw new Error('not connected to the community host');
     await deleteForgeCommunity(community);
-    await updateForgeHosting(accountId, (hosting) => {
+    await updateForgeHosting(accountId, ({ profile, ...hosting }) => {
       const hosted = hosting.communities[communityAddress];
-      return hosted ? { ...hosting, communities: { ...hosting.communities, [communityAddress]: { ...hosted, deletedAt: Date.now() } } } : hosting;
+      const communities = hosted ? { ...hosting.communities, [communityAddress]: { ...hosted, deletedAt: Date.now() } } : hosting.communities;
+      return { ...hosting, communities, ...(profile && profile.address !== communityAddress ? { profile } : {}) };
     });
   };
 
   return { state, edit, remove };
+};
+
+/**
+ * Creates the account's profile on the host: anchored at the account key, which signs the anchor record here and
+ * never reaches the host. The host's client is used for this only.
+ */
+const createProfileOnForge = async (forgeRpcUrl: string, accountId: string) => {
+  const signer = accountsStore.getState().accounts?.[accountId]?.signer;
+  if (!signer?.address || !signer.privateKey) throw new Error('account has no signing key');
+  const { pkc } = await connectWithAccountKey(forgeRpcUrl, accountId);
+  try {
+    const { address, start } = await hostCommunityOnForge(pkc, getProfileCreateOptions(signer.address), { address: signer.address, privateKey: signer.privateKey });
+    await updateForgeHosting(accountId, (hosting) => ({ ...hosting, profile: { forgeRpcUrl, address, createdAt: Date.now() } }));
+    await start();
+  } finally {
+    await pkc.destroy().catch(() => {});
+  }
+};
+
+export type ForgeProfileState = { status: 'idle' } | { status: 'creating' } | { status: 'failed'; error: string };
+
+/**
+ * The account's profile (BSIP-14) on the default host. It is created only when the user asks, so viewing a page
+ * sends the host nothing, and an account that never wants a profile never gets a host account.
+ */
+export const useForgeProfile = () => {
+  const account = useAccount();
+  const accountId: string | undefined = account?.id;
+  const profile = readForgeHosting(account).profile;
+  const createsOnDefaultHost = useCreatesOnDefaultHost();
+  const [state, setState] = useState<ForgeProfileState>({ status: 'idle' });
+
+  const create = () => {
+    const forgeRpcUrl = getForgeRpcUrl();
+    if (!forgeRpcUrl || !accountId || state.status === 'creating') return;
+    setState({ status: 'creating' });
+    createProfileOnForge(forgeRpcUrl, accountId).then(
+      () => setState({ status: 'idle' }),
+      (error: unknown) => setState({ status: 'failed', error: toError(error).message }),
+    );
+  };
+
+  return { profile, canCreate: createsOnDefaultHost && Boolean(accountId) && !profile, state, create };
 };

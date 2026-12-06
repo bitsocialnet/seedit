@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgeCredentialMessage, getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readForgeHosting, requestForgeCredential } from './forge-hosting';
+import { forgeCredentialMessage, getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readForgeHosting, requestForgeCredential, toError } from './forge-hosting';
 import type { ForgePkc } from './forge-hosting';
 
 // pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what Seedit hands it matters.
@@ -100,15 +100,25 @@ describe('forge hosting', () => {
     );
   });
 
+  it('reports the cause the host gives with a refused call, not only its error class', () => {
+    expect(toError({ code: -32003, message: 'Permission denied', data: { reason: 'Community limit reached (maxCommunities=1)' } }).message).toBe(
+      'Community limit reached (maxCommunities=1)',
+    );
+    expect(toError({ code: -32602, message: 'Invalid params' }).message).toBe('Invalid params');
+    expect(toError(new Error('socket closed')).message).toBe('socket closed');
+  });
+
   it('reads an account without hosting data as empty', () => {
     expect(readForgeHosting({})).toEqual({ authKeys: {}, communities: {} });
     expect(readForgeHosting(undefined)).toEqual({ authKeys: {}, communities: {} });
   });
 
-  it('finds the host of a community it still runs for the account', () => {
+  it('finds the host of a community or profile it still runs for the account', () => {
     const hosted = { forgeRpcUrl: 'wss://host.example', anchorPrivateKey: 'anchor-key', createdAt: 1 };
-    const account = { forgeHosting: { authKeys: {}, communities: { '12D3KooWLive': hosted, '12D3KooWGone': { ...hosted, deletedAt: 2 } } } };
+    const profile = { forgeRpcUrl: 'wss://profile-host.example', address: '12D3KooWOwner', createdAt: 1 };
+    const account = { forgeHosting: { authKeys: {}, communities: { '12D3KooWLive': hosted, '12D3KooWGone': { ...hosted, deletedAt: 2 } }, profile } };
     expect(getForgeRpcUrlFor(account, '12D3KooWLive')).toBe('wss://host.example');
+    expect(getForgeRpcUrlFor(account, '12D3KooWOwner')).toBe('wss://profile-host.example');
     expect(getForgeRpcUrlFor(account, '12D3KooWGone')).toBeUndefined();
     expect(getForgeRpcUrlFor(account, '12D3KooWOther')).toBeUndefined();
     expect(getForgeRpcUrlFor(account, undefined)).toBeUndefined();

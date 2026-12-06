@@ -22,6 +22,25 @@
   line-height: 1.4;
 }
 
+/* The create-profile infobar's button sits beside its text; an error takes the whole row. */
+.infobar button {
+  align-self: start;
+}
+
+.publicProfile {
+  margin-top: 5px;
+}
+
+.publicProfile a {
+  color: var(--text-primary);
+}
+
+.publicProfileError {
+  grid-column: 1 / -1;
+  color: var(--red);
+  font-size: 12px;
+}
+
 .infobar a {
   color: var(--text-primary);
   text-decoration: underline;

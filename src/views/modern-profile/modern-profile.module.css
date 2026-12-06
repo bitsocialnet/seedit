@@ -61,6 +61,17 @@
   text-decoration: underline;
 }
 
+/* A button in a notice, beside its text. */
+.notice .noticeAction {
+  flex: none;
+  align-self: center;
+}
+
+.notice .noticeAction:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .notice .noticeClose {
   display: inline-flex;
   flex: none;

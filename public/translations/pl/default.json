@@ -490,5 +490,9 @@
   "bso_address_record_step": "Ustaw widoczny tutaj klucz publiczny jako wartość rekordu bitsocial.",
   "bso_account_address_finish": "Wpisz dokładną nazwę .bso w polu adresu, wybierz „Sprawdź”, a potem „Zapisz”.",
   "bso_community_address_finish": "Wpisz dokładną nazwę .bso w polu adresu i zapisz ją.",
-  "community_host_failed": "Nie można połączyć się z hostem społeczności: {{error}}"
+  "community_host_failed": "Nie można połączyć się z hostem społeczności: {{error}}",
+  "create_profile": "Utwórz profil",
+  "public_profile": "Profil publiczny",
+  "create_profile_failed": "Nie można utworzyć profilu: {{error}}",
+  "create_profile_notice": "Utwórz profil publiczny pod adresem swojego konta. Tylko ty możesz w nim publikować, a host społeczności utrzymuje go online, gdy to urządzenie jest wyłączone."
 }

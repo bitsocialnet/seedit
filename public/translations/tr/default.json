@@ -490,5 +490,9 @@
   "bso_address_record_step": "Burada gösterilen açık anahtarı bitsocial kaydının değeri olarak ayarlayın.",
   "bso_account_address_finish": "Adres alanına .bso adını olduğu gibi girin, önce “Kontrol etmek”, ardından “Kaydet” düğmesini seçin.",
   "bso_community_address_finish": "Adres alanına .bso adını olduğu gibi girin ve kaydedin.",
-  "community_host_failed": "Topluluk sunucusuna ulaşılamadı: {{error}}"
+  "community_host_failed": "Topluluk sunucusuna ulaşılamadı: {{error}}",
+  "create_profile": "Profil oluştur",
+  "public_profile": "Herkese açık profil",
+  "create_profile_failed": "Profil oluşturulamadı: {{error}}",
+  "create_profile_notice": "Hesabının adresinde herkese açık bir profil oluştur. Yalnızca sen gönderi paylaşabilirsin ve bu cihaz kapalıyken topluluk sunucusu onu çevrimiçi tutar."
 }

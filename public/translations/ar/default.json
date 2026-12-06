@@ -490,5 +490,9 @@
   "bso_address_record_step": "اضبط قيمة السجل bitsocial على المفتاح العام المعروض هنا.",
   "bso_account_address_finish": "أدخل اسم .bso كما هو في حقل العنوان، ثم اختر «تحقق» وبعدها «حفظ».",
   "bso_community_address_finish": "أدخل اسم .bso كما هو في حقل العنوان واحفظه.",
-  "community_host_failed": "تعذّر الوصول إلى مضيف المجتمع: {{error}}"
+  "community_host_failed": "تعذّر الوصول إلى مضيف المجتمع: {{error}}",
+  "create_profile": "إنشاء ملف شخصي",
+  "public_profile": "الملف الشخصي العام",
+  "create_profile_failed": "تعذّر إنشاء الملف الشخصي: {{error}}",
+  "create_profile_notice": "أنشئ ملفًا شخصيًا عامًا على عنوان حسابك. أنت وحدك من يمكنه النشر فيه، ويبقيه مضيف المجتمع متاحًا عندما يكون هذا الجهاز مطفأً."
 }

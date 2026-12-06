@@ -490,5 +490,9 @@
   "bso_address_record_step": "Stel de hier getoonde openbare sleutel in als waarde van het bitsocial-record.",
   "bso_account_address_finish": "Voer de exacte .bso-naam in het adresveld in, kies ‘Controleren’ en daarna ‘Opslaan’.",
   "bso_community_address_finish": "Voer de exacte .bso-naam in het adresveld in en sla die op.",
-  "community_host_failed": "Kan de host van de community niet bereiken: {{error}}"
+  "community_host_failed": "Kan de host van de community niet bereiken: {{error}}",
+  "create_profile": "Profiel aanmaken",
+  "public_profile": "Openbaar profiel",
+  "create_profile_failed": "Kan het profiel niet aanmaken: {{error}}",
+  "create_profile_notice": "Maak een openbaar profiel aan op het adres van je account. Alleen jij kunt erin posten, en de host van de community houdt het online terwijl dit apparaat uit staat."
 }

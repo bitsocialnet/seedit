@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { HashLink } from 'react-router-hash-link';
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { useAccount, useAccountComments, useAccountVotes, useComment } from '@bitsocial/bitsocial-react-hooks';
+import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import useWindowWidth from '../../hooks/use-window-width';
 import AuthorSidebar from '../../components/author-sidebar';
 import Post from '../../components/post';
@@ -317,6 +318,42 @@ const SavedComments = () => {
   return <SavedCommentsList initialSavedCommentCids={account.savedComments ?? []} />;
 };
 
+/** A link to the account's profile (BSIP-14) on the community host, once it exists. */
+const PublicProfileLink = () => {
+  const { t } = useTranslation();
+  const { profile } = useForgeProfile();
+  if (!profile) return null;
+  return (
+    <div className={styles.publicProfile}>
+      <Link to={`/s/${profile.address}`}>{t('public_profile')}</Link>
+    </div>
+  );
+};
+
+/** Offers to create the account's profile (BSIP-14) on the community host while it can, and says why creating it failed. */
+const CreateProfileInfobar = () => {
+  const { t } = useTranslation();
+  const { canCreate, state, create } = useForgeProfile();
+  if (!canCreate && state.status !== 'failed') return null;
+  return (
+    <div className={styles.infobar}>
+      {canCreate && (
+        <>
+          <div className={styles.infoContent}>{t('create_profile_notice')}</div>
+          <button type='button' disabled={state.status === 'creating'} onClick={create}>
+            {state.status === 'creating' ? t('loading') : t('create_profile')}
+          </button>
+        </>
+      )}
+      {state.status === 'failed' && (
+        <div className={styles.publicProfileError} role='alert'>
+          {t('create_profile_failed', { error: state.error })}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const Profile = () => {
   const { t } = useTranslation();
   const account = useAccount();
@@ -368,8 +405,9 @@ const Profile = () => {
     <div className={styles.content}>
       {isMobile && infobar}
       <div className={isMobile ? styles.sidebarMobile : styles.sidebarDesktop}>
-        <AuthorSidebar />
+        <AuthorSidebar links={<PublicProfileLink />} />
         {!isMobile && infobar}
+        <CreateProfileInfobar />
       </div>
       <Outlet />
     </div>

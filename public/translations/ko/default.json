@@ -490,5 +490,9 @@
   "bso_address_record_step": "여기에 표시된 공개 키를 bitsocial 레코드의 값으로 설정하세요.",
   "bso_account_address_finish": "주소 입력란에 정확한 .bso 이름을 입력한 뒤 ‘확인’, ‘저장’ 순으로 선택하세요.",
   "bso_community_address_finish": "주소 입력란에 정확한 .bso 이름을 입력한 뒤 저장하세요.",
-  "community_host_failed": "커뮤니티 호스트에 연결할 수 없습니다: {{error}}"
+  "community_host_failed": "커뮤니티 호스트에 연결할 수 없습니다: {{error}}",
+  "create_profile": "프로필 만들기",
+  "public_profile": "공개 프로필",
+  "create_profile_failed": "프로필을 만들 수 없습니다: {{error}}",
+  "create_profile_notice": "계정 주소에 공개 프로필을 만듭니다. 나만 게시할 수 있으며, 이 기기가 꺼져 있는 동안에도 커뮤니티 호스트가 온라인 상태로 유지합니다."
 }

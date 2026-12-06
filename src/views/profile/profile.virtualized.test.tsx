@@ -40,6 +40,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useComment: () => undefined,
 }));
 vi.mock('react-i18next', () => ({ Trans: () => null, useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => ({ canCreate: false, state: { status: 'idle' }, create: () => {} }) }));
 vi.mock('../../components/author-sidebar', () => ({ default: () => null }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
 vi.mock('../../components/post', () => ({ default: ({ post }: { post: CommentFixture }) => <RowProbe comment={post} /> }));

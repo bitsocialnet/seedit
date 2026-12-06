@@ -500,5 +500,9 @@
   "bso_address_record_step": "Set its bitsocial record to the public key shown here.",
   "bso_account_address_finish": "Enter the exact .bso name in the address field, select Check, then Save.",
   "bso_community_address_finish": "Enter the exact .bso name in the address field and save.",
-  "community_host_failed": "Could not reach the community host: {{error}}"
+  "community_host_failed": "Could not reach the community host: {{error}}",
+  "create_profile": "Create profile",
+  "public_profile": "Public profile",
+  "create_profile_failed": "Could not create the profile: {{error}}",
+  "create_profile_notice": "Create a public profile at your account's address. Only you can post to it, and the community host keeps it online while this device is off."
 }

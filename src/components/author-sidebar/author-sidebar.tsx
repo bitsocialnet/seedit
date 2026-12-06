@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './author-sidebar.module.css';
@@ -27,7 +27,8 @@ const AuthorModeratingList = ({ communityAddresses }: { communityAddresses: stri
   );
 };
 
-const AuthorSidebar = () => {
+/** `links` are extra lines for the author box, such as the account's own public profile. */
+const AuthorSidebar = ({ links }: { links?: ReactNode }) => {
   const { t } = useTranslation();
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const { address, displayName, postKarma, commentKarma, oldestCommentTimestamp, moderatedCommunities, isInProfileView, isOtherAuthor, blocked, block, unblock } =
@@ -79,6 +80,7 @@ const AuthorSidebar = () => {
         <div>
           <span className={styles.karma}>{commentKarma}</span> {t('comment_karma')}
         </div>
+        {links}
         <div className={styles.bottom}>
           {isOtherAuthor &&
             (showBlockConfirm ? (

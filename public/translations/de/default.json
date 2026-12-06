@@ -490,5 +490,9 @@
   "bso_address_record_step": "Trage den hier angezeigten öffentlichen Schlüssel als Wert des bitsocial-Eintrags ein.",
   "bso_account_address_finish": "Gib den .bso-Namen genau so ins Adressfeld ein und wähle zuerst „Überprüfen“, dann „Speichern“.",
   "bso_community_address_finish": "Gib den .bso-Namen genau so ins Adressfeld ein und speichere ihn.",
-  "community_host_failed": "Der Community-Host ist nicht erreichbar: {{error}}"
+  "community_host_failed": "Der Community-Host ist nicht erreichbar: {{error}}",
+  "create_profile": "Profil erstellen",
+  "public_profile": "Öffentliches Profil",
+  "create_profile_failed": "Das Profil konnte nicht erstellt werden: {{error}}",
+  "create_profile_notice": "Erstelle ein öffentliches Profil unter der Adresse deines Kontos. Nur du kannst dort posten, und der Community-Host hält es online, während dieses Gerät aus ist."
 }

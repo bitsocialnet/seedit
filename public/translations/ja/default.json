@@ -490,5 +490,9 @@
   "bso_address_record_step": "ここに表示されている公開鍵を bitsocial レコードの値に設定します。",
   "bso_account_address_finish": "アドレス欄に正確な .bso 名を入力し、「チェック」、次に「保存」を選択します。",
   "bso_community_address_finish": "アドレス欄に正確な .bso 名を入力し、保存します。",
-  "community_host_failed": "コミュニティのホストに接続できませんでした: {{error}}"
+  "community_host_failed": "コミュニティのホストに接続できませんでした: {{error}}",
+  "create_profile": "プロフィールを作成",
+  "public_profile": "公開プロフィール",
+  "create_profile_failed": "プロフィールを作成できませんでした: {{error}}",
+  "create_profile_notice": "アカウントのアドレスに公開プロフィールを作成します。投稿できるのはあなただけで、このデバイスがオフの間もコミュニティのホストがオンラインに保ちます。"
 }

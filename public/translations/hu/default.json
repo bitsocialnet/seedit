@@ -490,5 +490,9 @@
   "bso_address_record_step": "Állítsd be az itt látható nyilvános kulcsot a bitsocial rekord értékeként.",
   "bso_account_address_finish": "Írd be a pontos .bso nevet a címmezőbe, válaszd az „Ellenőriz”, majd a „Mentés” gombot.",
   "bso_community_address_finish": "Írd be a pontos .bso nevet a címmezőbe, majd mentsd el.",
-  "community_host_failed": "Nem sikerült elérni a közösség kiszolgálóját: {{error}}"
+  "community_host_failed": "Nem sikerült elérni a közösség kiszolgálóját: {{error}}",
+  "create_profile": "Profil létrehozása",
+  "public_profile": "Nyilvános profil",
+  "create_profile_failed": "Nem sikerült létrehozni a profilt: {{error}}",
+  "create_profile_notice": "Hozz létre nyilvános profilt a fiókod címén. Csak te tudsz bele posztolni, és a közösség kiszolgálója akkor is elérhetővé teszi, amikor ez az eszköz ki van kapcsolva."
 }

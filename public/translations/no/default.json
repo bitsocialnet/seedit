@@ -490,5 +490,9 @@
   "bso_address_record_step": "Angi den offentlige nøkkelen som vises her, som verdien til bitsocial-posten.",
   "bso_account_address_finish": "Skriv inn det nøyaktige .bso-navnet i adressefeltet. Velg «Sjekk» og deretter «Lagre».",
   "bso_community_address_finish": "Skriv inn det nøyaktige .bso-navnet i adressefeltet og lagre det.",
-  "community_host_failed": "Fikk ikke kontakt med fellesskapets vert: {{error}}"
+  "community_host_failed": "Fikk ikke kontakt med fellesskapets vert: {{error}}",
+  "create_profile": "Opprett profil",
+  "public_profile": "Offentlig profil",
+  "create_profile_failed": "Kunne ikke opprette profilen: {{error}}",
+  "create_profile_notice": "Opprett en offentlig profil på kontoens adresse. Bare du kan publisere i den, og fellesskapets vert holder den på nett mens denne enheten er av."
 }

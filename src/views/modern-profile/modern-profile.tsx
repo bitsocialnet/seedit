@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useAccount, useAccountComments, useAccountVotes } from '@bitsocial/bitsocial-react-hooks';
 import useAuthorProfile from '../../hooks/use-author-profile';
+import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import { getAccountHistoryOrder, isAccountPost, isAccountReply } from '../../lib/utils/account-history-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import ErrorDisplay from '../../components/error-display';
@@ -113,6 +114,48 @@ const GeneratedAccountNotice = () => {
   );
 };
 
+/** Offers to create the account's profile (BSIP-14) on the community host while it can, and says why creating it failed. */
+const CreateProfileNotice = () => {
+  const { t } = useTranslation();
+  const { canCreate, state, create } = useForgeProfile();
+  return (
+    <>
+      {canCreate && (
+        <div className={styles.notice} role='note'>
+          <InfoIcon size={18} />
+          <p className={styles.noticeText}>{t('create_profile_notice')}</p>
+          <button type='button' className={`${modernStyles.primaryButton} ${styles.noticeAction}`} disabled={state.status === 'creating'} onClick={create}>
+            <span className={modernStyles.sentenceCase}>{state.status === 'creating' ? t('loading') : t('create_profile')}</span>
+          </button>
+        </div>
+      )}
+      {state.status === 'failed' && (
+        <div className={styles.error} role='alert'>
+          {t('create_profile_failed', { error: state.error })}
+        </div>
+      )}
+    </>
+  );
+};
+
+/** The header's actions: the account's public profile once created, and editing the display name. */
+const ProfileHeaderActions = () => {
+  const { t } = useTranslation();
+  const { profile } = useForgeProfile();
+  return (
+    <>
+      {profile && (
+        <Link to={`/s/${profile.address}`} className={modernStyles.secondaryButton}>
+          <span className={modernStyles.sentenceCase}>{t('public_profile')}</span>
+        </Link>
+      )}
+      <Link to='/settings#displayName' className={modernStyles.secondaryButton} aria-label={`${t('edit')} ${t('display_name')}`}>
+        <span className={modernStyles.sentenceCase}>{t('edit')}</span>
+      </Link>
+    </>
+  );
+};
+
 const ModernProfile = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -143,6 +186,7 @@ const ModernProfile = () => {
   return (
     <ModernColumns rail={profile.moderatedCommunities.length > 0 && <ModernModeratorOf communityAddresses={profile.moderatedCommunities} />}>
       <GeneratedAccountNotice />
+      <CreateProfileNotice />
       <ModernUserHeader
         address={profile.address}
         shortAddress={profile.shortAddress}
@@ -150,11 +194,7 @@ const ModernProfile = () => {
         postKarma={profile.postKarma}
         commentKarma={profile.commentKarma}
         oldestCommentTimestamp={profile.oldestCommentTimestamp}
-        actions={
-          <Link to='/settings#displayName' className={modernStyles.secondaryButton} aria-label={`${t('edit')} ${t('display_name')}`}>
-            <span className={modernStyles.sentenceCase}>{t('edit')}</span>
-          </Link>
-        }
+        actions={<ProfileHeaderActions />}
       />
       <ModernUserTabs tabs={tabs} label={profileTitle}>
         {isSortable && <SortSelect sortType={sortType} onChange={setSortType} />}

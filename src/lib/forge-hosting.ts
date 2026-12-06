@@ -19,21 +19,47 @@ export type ForgeChallenges = NonNullable<ForgeRpcSettings['challenges']>;
 /** `deletedAt` marks a community deleted from the host; its anchor key is kept, since it still owns the address. */
 export type ForgeHostedCommunity = { forgeRpcUrl: string; anchorPrivateKey: string; createdAt: number; deletedAt?: number };
 
+/**
+ * The account's profile (BSIP-14): a community anchored at the account's own signing key, so its address is the
+ * account's key address and there is no other key to keep.
+ */
+export type ForgeProfile = { forgeRpcUrl: string; address: string; createdAt: number };
+
 /** Kept on the account, so account export backs up the anchor keys. */
-export type ForgeHosting = { authKeys: Record<string, string>; communities: Record<string, ForgeHostedCommunity> };
+export type ForgeHosting = { authKeys: Record<string, string>; communities: Record<string, ForgeHostedCommunity>; profile?: ForgeProfile };
 
 export const getForgeRpcUrl = (): string | undefined => import.meta.env.VITE_FORGE_RPC_URL?.trim().replace(/\/+$/, '') || undefined;
 
 export const readForgeHosting = (account: object | undefined): ForgeHosting => {
   const stored = account && 'forgeHosting' in account ? (account.forgeHosting as Partial<ForgeHosting> | undefined) : undefined;
-  return { authKeys: stored?.authKeys ?? {}, communities: stored?.communities ?? {} };
+  return { authKeys: stored?.authKeys ?? {}, communities: stored?.communities ?? {}, ...(stored?.profile ? { profile: stored.profile } : {}) };
 };
 
-/** The host running `communityAddress` for this account, if it does. */
+/** The host running `communityAddress` for this account, if it does: one of its communities, or its profile. */
 export const getForgeRpcUrlFor = (account: object | undefined, communityAddress: string | undefined): string | undefined => {
-  const hosted = communityAddress ? readForgeHosting(account).communities[communityAddress] : undefined;
-  return hosted && !hosted.deletedAt ? hosted.forgeRpcUrl : undefined;
+  if (!communityAddress) return undefined;
+  const { communities, profile } = readForgeHosting(account);
+  const hosted = communities[communityAddress];
+  if (hosted && !hosted.deletedAt) return hosted.forgeRpcUrl;
+  return profile?.address === communityAddress ? profile.forgeRpcUrl : undefined;
 };
+
+const PROFILE_OWNER_ONLY_ERROR = 'Only the owner can post to this profile.';
+
+/**
+ * A profile as BSIP-14 configures one for an owner who reaches its node only over pubsub: the challenge exchange
+ * stays on, every publisher but the owner fails the owner-only challenge, and only the owner's posts get a page.
+ * The host has no other path for the owner to publish on, so the feed-only flavor that turns the exchange off is
+ * not available there.
+ */
+export const getProfileCreateOptions = (ownerAddress: string) => ({
+  roles: { [ownerAddress]: { role: 'owner' } },
+  suggested: { uiType: 'author' },
+  settings: {
+    challenges: [{ name: 'fail', options: { error: PROFILE_OWNER_ONLY_ERROR }, publicOptions: ['error'], exclude: [{ roles: ['owner'] }] }],
+    pages: { posts: [{ name: 'new', preloaded: true }], replies: [] },
+  },
+});
 
 /** The text the host's /auth/key-credential expects the account key to sign. */
 export const forgeCredentialMessage = (service: string, challenge: string) => `forge-rpc-credential-v1\nservice: ${service}\nchallenge: ${challenge}`;
@@ -120,8 +146,13 @@ export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
   }
 };
 
-/** pkc-js rejects RPC calls with the plain JSON-RPC error object, not an Error. */
+/**
+ * pkc-js rejects RPC calls with the plain JSON-RPC error object, not an Error. The host's message is only its error
+ * class ("Permission denied"); the cause, such as a reached community limit, is in `data.reason`.
+ */
 export const toError = (error: unknown) => {
+  const reason: unknown = error && typeof error === 'object' && 'data' in error ? Reflect.get(Object(error.data), 'reason') : undefined;
+  if (typeof reason === 'string' && reason) return new Error(reason);
   if (error instanceof Error) return error;
   const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string' ? error.message : String(error);
   return new Error(message);

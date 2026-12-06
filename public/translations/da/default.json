@@ -490,5 +490,9 @@
   "bso_address_record_step": "Angiv den offentlige nøgle, der vises her, som værdien for bitsocial-posten.",
   "bso_account_address_finish": "Indtast det nøjagtige .bso-navn i adressefeltet, vælg »Check« og derefter »Gem«.",
   "bso_community_address_finish": "Indtast det nøjagtige .bso-navn i adressefeltet, og gem det.",
-  "community_host_failed": "Kunne ikke nå fællesskabets vært: {{error}}"
+  "community_host_failed": "Kunne ikke nå fællesskabets vært: {{error}}",
+  "create_profile": "Opret profil",
+  "public_profile": "Offentlig profil",
+  "create_profile_failed": "Kunne ikke oprette profilen: {{error}}",
+  "create_profile_notice": "Opret en offentlig profil på din kontos adresse. Kun du kan skrive i den, og fællesskabets vært holder den online, mens denne enhed er slukket."
 }

@@ -490,5 +490,9 @@
   "bso_address_record_step": "Establece la clave pública que se muestra aquí como valor del registro bitsocial.",
   "bso_account_address_finish": "Introduce el nombre .bso exacto en el campo de dirección, selecciona «Verificar» y luego «Guardar».",
   "bso_community_address_finish": "Introduce el nombre .bso exacto en el campo de dirección y guárdalo.",
-  "community_host_failed": "No se pudo contactar con el host de la comunidad: {{error}}"
+  "community_host_failed": "No se pudo contactar con el host de la comunidad: {{error}}",
+  "create_profile": "Crear perfil",
+  "public_profile": "Perfil público",
+  "create_profile_failed": "No se pudo crear el perfil: {{error}}",
+  "create_profile_notice": "Crea un perfil público en la dirección de tu cuenta. Solo tú puedes publicar en él, y el host de la comunidad lo mantiene en línea mientras este dispositivo está apagado."
 }

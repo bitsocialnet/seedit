@@ -34,7 +34,8 @@ vi.mock('../lib/forge-hosting', async () => ({
   requestForgeCredential: testState.requestForgeCredential,
 }));
 
-import { useForgeCommunity, useForgeHosting } from './use-forge-hosting';
+import { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
+import { useForgeCommunity, useForgeHosting, useForgeProfile } from './use-forge-hosting';
 
 let root: Root;
 let container: HTMLDivElement;
@@ -181,6 +182,22 @@ describe('useForgeCommunity', () => {
     const communities = (testState.account.forgeHosting as { communities: Record<string, Record<string, unknown>> }).communities;
     expect(communities['12D3KooWBoard']).toMatchObject({ anchorPrivateKey: 'anchor-key', deletedAt: expect.any(Number) });
   });
+
+  it('opens the account profile on its host, and forgets the profile once deleted', async () => {
+    testState.account.forgeHosting = {
+      authKeys: { 'wss://host.example': 'saved-key' },
+      communities: {},
+      profile: { forgeRpcUrl: 'wss://host.example', address: '12D3KooWOwner', createdAt: 1 },
+    };
+    const hosted = { address: '12D3KooWOwner', delete: vi.fn(async () => {}) };
+    const createCommunity = vi.fn().mockResolvedValue(hosted);
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
+    await renderBoard('12D3KooWOwner');
+    expect(createCommunity).toHaveBeenCalledWith({ address: '12D3KooWOwner' });
+
+    await act(async () => board.remove());
+    expect(testState.account.forgeHosting).toEqual({ authKeys: { 'wss://host.example': 'saved-key' }, communities: {} });
+  });
 });
 
 describe('useForgeHosting createCommunity', () => {
@@ -224,5 +241,86 @@ describe('useForgeHosting createCommunity', () => {
     const created = await latestHosting.createCommunity({ title: 'New' });
     expect(created.address).toBe('12D3KooWAnchor');
     expect(createCommunity).toHaveBeenCalledOnce();
+  });
+});
+
+describe('useForgeProfile', () => {
+  let forgeProfile: ReturnType<typeof useForgeProfile>;
+  const ProfileProbe = () => {
+    forgeProfile = useForgeProfile();
+    return null;
+  };
+
+  beforeEach(() => {
+    testState.connectToForge.mockReset();
+    testState.destroy.mockReset();
+    testState.destroy.mockResolvedValue(undefined);
+    vi.mocked(createAnchorIpnsRecord).mockClear();
+    testState.account.signer = { address: '12D3KooWOwner', privateKey: 'account-key' };
+    testState.account.forgeHosting = { authKeys: { 'wss://host.example': 'saved-key' }, communities: {} };
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('creates the profile at the account key only when asked, signing its anchor record here', async () => {
+    const start = vi.fn(async () => {});
+    const publishAnchorRecord = vi.fn(async () => ({}));
+    const createCommunity = vi.fn(async (_options: Record<string, unknown>) => ({
+      address: '12D3KooWOwner',
+      signer: { address: '12D3KooWMinter' },
+      publishAnchorRecord,
+      start,
+      delete: vi.fn(),
+    }));
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
+    await act(async () => {
+      root.render(createElement(ProfileProbe));
+    });
+    expect(forgeProfile).toMatchObject({ canCreate: true, profile: undefined, state: { status: 'idle' } });
+    expect(testState.connectToForge).not.toHaveBeenCalled();
+
+    await act(async () => forgeProfile.create());
+    expect(createCommunity).toHaveBeenCalledWith({
+      roles: { '12D3KooWOwner': { role: 'owner' } },
+      suggested: { uiType: 'author' },
+      settings: {
+        challenges: [{ name: 'fail', options: { error: 'Only the owner can post to this profile.' }, publicOptions: ['error'], exclude: [{ roles: ['owner'] }] }],
+        pages: { posts: [{ name: 'new', preloaded: true }], replies: [] },
+        fetchThumbnailUrls: false,
+      },
+      anchor: { publicKey: '12D3KooWOwner' },
+    });
+    // the account key signs the anchor record; only its public address reaches the host
+    expect(createAnchorIpnsRecord).toHaveBeenCalledWith({
+      anchorSigner: { address: '12D3KooWOwner', privateKey: 'account-key' },
+      minterIpnsName: '12D3KooWMinter',
+      sequence: 0,
+    });
+    expect(JSON.stringify(createCommunity.mock.calls)).not.toContain('account-key');
+    expect(start).toHaveBeenCalledOnce();
+    expect(testState.destroy).toHaveBeenCalledOnce();
+    expect(forgeProfile).toMatchObject({
+      canCreate: false,
+      profile: { forgeRpcUrl: 'wss://host.example', address: '12D3KooWOwner', createdAt: expect.any(Number) },
+      state: { status: 'idle' },
+    });
+  });
+
+  it('reports why the profile could not be created and keeps offering it', async () => {
+    const createCommunity = vi.fn().mockRejectedValue({ message: 'Community limit reached' });
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
+    await act(async () => {
+      root.render(createElement(ProfileProbe));
+    });
+
+    await act(async () => forgeProfile.create());
+    expect(forgeProfile).toMatchObject({ canCreate: true, profile: undefined, state: { status: 'failed', error: 'Community limit reached' } });
+    expect(testState.destroy).toHaveBeenCalledOnce();
   });
 });

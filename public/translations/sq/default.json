@@ -490,5 +490,9 @@
   "bso_address_record_step": "Vendos çelësin publik të shfaqur këtu si vlerën e rekordit bitsocial.",
   "bso_account_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës, zgjidh «Kontrollo», pastaj «Ruaj».",
   "bso_community_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës dhe ruaje.",
-  "community_host_failed": "Nuk u arrit të lidhej me hostin e komunitetit: {{error}}"
+  "community_host_failed": "Nuk u arrit të lidhej me hostin e komunitetit: {{error}}",
+  "create_profile": "Krijo profil",
+  "public_profile": "Profil publik",
+  "create_profile_failed": "Profili nuk mund të krijohej: {{error}}",
+  "create_profile_notice": "Krijo një profil publik në adresën e llogarisë tënde. Vetëm ti mund të postosh në të, dhe hosti i komunitetit e mban online ndërsa kjo pajisje është e fikur."
 }

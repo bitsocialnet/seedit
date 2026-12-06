@@ -490,5 +490,9 @@
   "bso_address_record_step": "Setați cheia publică afișată aici ca valoare a înregistrării bitsocial.",
   "bso_account_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă, selectați „Verificați”, apoi „Salvează”.",
   "bso_community_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă și salvați-l.",
-  "community_host_failed": "Nu s-a putut contacta gazda comunității: {{error}}"
+  "community_host_failed": "Nu s-a putut contacta gazda comunității: {{error}}",
+  "create_profile": "Creează profil",
+  "public_profile": "Profil public",
+  "create_profile_failed": "Profilul nu a putut fi creat: {{error}}",
+  "create_profile_notice": "Creează un profil public la adresa contului tău. Doar tu poți posta în el, iar gazda comunității îl ține online cât timp acest dispozitiv este oprit."
 }
