@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Bitsocial ad kayıt sisteminde bir .bso adı kaydedin veya zaten sahip olduğunuz bir adı açın.",
   "bso_address_record_step": "Burada gösterilen açık anahtarı bitsocial kaydının değeri olarak ayarlayın.",
   "bso_account_address_finish": "Adres alanına .bso adını olduğu gibi girin, önce “Kontrol etmek”, ardından “Kaydet” düğmesini seçin.",
-  "bso_community_address_finish": "Adres alanına .bso adını olduğu gibi girin ve kaydedin."
+  "bso_community_address_finish": "Adres alanına .bso adını olduğu gibi girin ve kaydedin.",
+  "forge_check_site_not_allowed": "Forge Images bot kontrolü bu sitenin adresinde çalışmıyor. seedit.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır.",
+  "forge_check_blocked": "Cloudflare bot kontrolü yüklenemedi. Bir reklam engelleyici, tarayıcı uzantısı veya ağ filtresi challenges.cloudflare.com adresini engelliyor olabilir.",
+  "forge_check_failed": "Cloudflare bot kontrolü bu tarayıcıyı doğrulayamadı. Tekrar dene. Başarısız olmaya devam ederse bu cihazın tarih ve saatini kontrol et ve VPN veya tarayıcı uzantıları olmadan dene.",
+  "media_hosting_unavailable_on_site": "Bu sitenin adresinde dosya yükleme kullanılamıyor. seedit.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır."
 }

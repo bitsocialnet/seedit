@@ -85,6 +85,7 @@ async function uploadViaProvider(provider: ProviderId, file: File, onPhaseChange
 interface PluginRejectionMeta {
   stage?: UploadAttemptStage;
   matchedSelectors?: string[];
+  reasonKey?: string;
 }
 
 /**
@@ -113,6 +114,7 @@ export async function orchestrateUpload(file: File, providerOrder: ProviderId[],
         stage: meta?.stage ?? parsed.stage,
         elapsedMs,
         matchedSelectors: meta?.matchedSelectors ?? parsed.matchedSelectors,
+        ...(meta?.reasonKey ? { reasonKey: meta.reasonKey } : {}),
       });
     }
   }

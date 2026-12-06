@@ -243,7 +243,9 @@ describe('useMediaUpload', () => {
     );
 
     await upload(fileMedia('a.png', 'image/png'));
-    expect(alertMock).toHaveBeenCalledWith(expect.stringMatching(/^upload_failed\. upload_failed_all_providers: forge: rate limited .*; catbox: Network error/));
+    expect(alertMock).toHaveBeenCalledWith(
+      expect.stringMatching(/^upload_failed\. upload_failed_all_providers:\n- Forge Images: rate limited.*\n- Catbox: Network error/),
+    );
   });
 
   it('returns the link of a file still in review and says it will start working once approved', async () => {
@@ -335,8 +337,9 @@ describe('useMediaUpload', () => {
 
       await expect(upload(pickedMedia)).resolves.toBeNull();
       const message = alertMock.mock.calls[0][0] as string;
-      expect(message).toContain('forge: forge down');
-      expect(message).toContain('catbox: catbox down (stage=timeout)');
+      expect(message).toContain('- Forge Images: forge down');
+      expect(message).toContain('- Catbox: catbox down');
+      expect(message).not.toContain('stage=');
     });
   });
 });

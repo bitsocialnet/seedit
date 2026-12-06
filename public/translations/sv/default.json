@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Registrera ett .bso-namn i Bitsocials namnregister eller öppna ett namn som du redan äger.",
   "bso_address_record_step": "Ange den publika nyckeln som visas här som värde för bitsocial-posten.",
   "bso_account_address_finish": "Ange det exakta .bso-namnet i adressfältet, välj ”Kontrollera” och sedan ”Spara”.",
-  "bso_community_address_finish": "Ange det exakta .bso-namnet i adressfältet och spara det."
+  "bso_community_address_finish": "Ange det exakta .bso-namnet i adressfältet och spara det.",
+  "forge_check_site_not_allowed": "Forge Images robotkontroll fungerar inte på den här webbplatsens adress. Ladda upp från seedit.app eller klistra in en länk till en fil som ligger någon annanstans.",
+  "forge_check_blocked": "Cloudflares robotkontroll kunde inte läsas in. En annonsblockerare, ett webbläsartillägg eller ett nätverksfilter kanske blockerar challenges.cloudflare.com.",
+  "forge_check_failed": "Cloudflares robotkontroll kunde inte verifiera den här webbläsaren. Försök igen. Om det fortsätter att misslyckas, kontrollera datum och tid på den här enheten och försök utan VPN eller webbläsartillägg.",
+  "media_hosting_unavailable_on_site": "Filuppladdning är inte tillgänglig på den här webbplatsens adress. Ladda upp från seedit.app eller klistra in en länk till en fil som ligger någon annanstans."
 }

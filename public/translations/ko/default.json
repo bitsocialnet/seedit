@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Bitsocial 이름 등록소에서 .bso 이름을 등록하거나 이미 소유한 이름을 엽니다.",
   "bso_address_record_step": "여기에 표시된 공개 키를 bitsocial 레코드의 값으로 설정하세요.",
   "bso_account_address_finish": "주소 입력란에 정확한 .bso 이름을 입력한 뒤 ‘확인’, ‘저장’ 순으로 선택하세요.",
-  "bso_community_address_finish": "주소 입력란에 정확한 .bso 이름을 입력한 뒤 저장하세요."
+  "bso_community_address_finish": "주소 입력란에 정확한 .bso 이름을 입력한 뒤 저장하세요.",
+  "forge_check_site_not_allowed": "Forge Images의 봇 확인은 이 사이트 주소에서 작동하지 않습니다. seedit.app에서 업로드하거나 다른 곳에 호스팅된 파일의 링크를 붙여넣으세요.",
+  "forge_check_blocked": "Cloudflare의 봇 확인을 불러오지 못했습니다. 광고 차단기, 브라우저 확장 프로그램 또는 네트워크 필터가 challenges.cloudflare.com을 차단하고 있을 수 있습니다.",
+  "forge_check_failed": "Cloudflare의 봇 확인에서 이 브라우저를 검증하지 못했습니다. 다시 시도하세요. 계속 실패하면 이 기기의 날짜와 시간을 확인하고, VPN이나 브라우저 확장 프로그램 없이 시도해 보세요.",
+  "media_hosting_unavailable_on_site": "이 사이트 주소에서는 파일 업로드를 사용할 수 없습니다. seedit.app에서 업로드하거나 다른 곳에 호스팅된 파일의 링크를 붙여넣으세요."
 }

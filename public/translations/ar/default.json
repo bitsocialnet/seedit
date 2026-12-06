@@ -489,5 +489,9 @@
   "bso_address_registry_step": "سجّل اسم .bso أو افتح اسمًا تملكه في سجل أسماء Bitsocial.",
   "bso_address_record_step": "اضبط قيمة السجل bitsocial على المفتاح العام المعروض هنا.",
   "bso_account_address_finish": "أدخل اسم .bso كما هو في حقل العنوان، ثم اختر «تحقق» وبعدها «حفظ».",
-  "bso_community_address_finish": "أدخل اسم .bso كما هو في حقل العنوان واحفظه."
+  "bso_community_address_finish": "أدخل اسم .bso كما هو في حقل العنوان واحفظه.",
+  "forge_check_site_not_allowed": "لا يعمل فحص مكافحة الروبوتات من Forge Images على عنوان هذا الموقع. ارفع الملف من seedit.app، أو ألصق رابطًا لملف مستضاف في مكان آخر.",
+  "forge_check_blocked": "تعذّر تحميل فحص مكافحة الروبوتات من Cloudflare. ربما يحظر مانع الإعلانات أو إحدى إضافات المتصفح أو مرشّح الشبكة النطاق challenges.cloudflare.com.",
+  "forge_check_failed": "تعذّر على فحص مكافحة الروبوتات من Cloudflare التحقق من هذا المتصفح. حاول مرة أخرى. إذا استمر الفشل، فتحقق من تاريخ هذا الجهاز ووقته، وجرّب بدون VPN أو إضافات المتصفح.",
+  "media_hosting_unavailable_on_site": "رفع الملفات غير متاح على عنوان هذا الموقع. ارفع الملف من seedit.app، أو ألصق رابطًا لملف مستضاف في مكان آخر."
 }

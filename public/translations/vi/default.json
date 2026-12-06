@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Đăng ký một tên .bso trong sổ đăng ký tên của Bitsocial hoặc mở một tên bạn đã sở hữu.",
   "bso_address_record_step": "Đặt khóa công khai hiển thị ở đây làm giá trị của bản ghi bitsocial.",
   "bso_account_address_finish": "Nhập chính xác tên .bso vào ô địa chỉ, chọn “Kiểm tra”, sau đó chọn “Lưu”.",
-  "bso_community_address_finish": "Nhập chính xác tên .bso vào ô địa chỉ rồi lưu lại."
+  "bso_community_address_finish": "Nhập chính xác tên .bso vào ô địa chỉ rồi lưu lại.",
+  "forge_check_site_not_allowed": "Kiểm tra chống bot của Forge Images không hoạt động trên địa chỉ của trang web này. Hãy tải lên từ seedit.app, hoặc dán liên kết tới tệp được lưu ở nơi khác.",
+  "forge_check_blocked": "Không thể tải kiểm tra chống bot của Cloudflare. Trình chặn quảng cáo, tiện ích mở rộng trình duyệt hoặc bộ lọc mạng có thể đang chặn challenges.cloudflare.com.",
+  "forge_check_failed": "Kiểm tra chống bot của Cloudflare không thể xác minh trình duyệt này. Hãy thử lại. Nếu vẫn tiếp tục thất bại, hãy kiểm tra ngày giờ của thiết bị này và thử lại mà không dùng VPN hoặc tiện ích mở rộng trình duyệt.",
+  "media_hosting_unavailable_on_site": "Tính năng tải tệp lên không khả dụng trên địa chỉ của trang web này. Hãy tải lên từ seedit.app, hoặc dán liên kết tới tệp được lưu ở nơi khác."
 }

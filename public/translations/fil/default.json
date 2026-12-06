@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Magrehistro ng .bso na pangalan sa rehistro ng mga pangalan ng Bitsocial o buksan ang pangalan na pagmamay-ari mo na.",
   "bso_address_record_step": "Ilagay ang pampublikong key na ipinapakita rito bilang halaga ng bitsocial record.",
   "bso_account_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address, piliin ang “Suriin” at pagkatapos ay “I-save”.",
-  "bso_community_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address at i-save ito."
+  "bso_community_address_finish": "Ilagay ang eksaktong .bso na pangalan sa field ng address at i-save ito.",
+  "forge_check_site_not_allowed": "Hindi gumagana ang bot check ng Forge Images sa address ng site na ito. Mag-upload mula sa seedit.app, o mag-paste ng link sa file na naka-host sa ibang lugar.",
+  "forge_check_blocked": "Hindi ma-load ang bot check ng Cloudflare. Maaaring hinaharangan ng ad blocker, browser extension o network filter ang challenges.cloudflare.com.",
+  "forge_check_failed": "Hindi ma-verify ng bot check ng Cloudflare ang browser na ito. Subukang muli. Kung patuloy pa ring nabibigo, tingnan ang petsa at oras ng device na ito, at subukan nang walang VPN o mga browser extension.",
+  "media_hosting_unavailable_on_site": "Hindi available ang pag-upload ng file sa address ng site na ito. Mag-upload mula sa seedit.app, o mag-paste ng link sa file na naka-host sa ibang lugar."
 }

@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMediaHostingRuntime, getProviderAvailabilitySnapshot, subscribeProviderAvailability } from '../../../lib/media-hosting';
+import { isForgeImagesHostname } from '../../../lib/media-hosting/forge-images-config';
 import useMediaHostingStore from '../../../stores/use-media-hosting-store';
 import MediaHostingSettings from './media-hosting-settings';
 
@@ -23,6 +24,11 @@ vi.mock('../../../lib/media-hosting', async (importOriginal) => ({
   subscribeProviderAvailability: vi.fn(() => () => {}),
 }));
 
+vi.mock('../../../lib/media-hosting/forge-images-config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../lib/media-hosting/forge-images-config')>()),
+  isForgeImagesHostname: vi.fn(() => true),
+}));
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -35,6 +41,7 @@ describe('MediaHostingSettings', () => {
     vi.clearAllMocks();
     vi.mocked(getMediaHostingRuntime).mockReturnValue('web');
     vi.mocked(getProviderAvailabilitySnapshot).mockReturnValue({});
+    vi.mocked(isForgeImagesHostname).mockReturnValue(true);
     useMediaHostingStore.setState({ uploadMode: 'preferred', preferredProvider: 'forge' });
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -54,6 +61,15 @@ describe('MediaHostingSettings', () => {
     expect(container.textContent).toContain('images.bitsocialforge.com');
     expect(container.textContent).toContain('media_hosting_more_providers_in_apps');
     expect(subscribeProviderAvailability).toHaveBeenCalledWith(expect.any(Function), 'web');
+  });
+
+  it('shows uploads as off, and why, on a web host Forge Images does not accept', () => {
+    vi.mocked(isForgeImagesHostname).mockReturnValue(false);
+    render();
+
+    expect(radioValues()).toEqual(['none']);
+    expect(radio('none')?.checked).toBe(true);
+    expect(container.textContent).toContain('media_hosting_unavailable_on_site');
   });
 
   it('turns uploads off', () => {
