@@ -13,8 +13,9 @@ export function getRandomOrder(providers: readonly ProviderId[], rng: () => numb
 }
 
 /**
- * Maps stored settings to what the runtime can honor: Random needs at least two providers,
- * and a preferred provider the runtime cannot use falls back to the first one it can.
+ * Maps stored settings to what the runtime can honor: with no provider (a web host Forge Images
+ * does not accept) uploads are off, Random needs at least two providers, and a preferred provider
+ * the runtime cannot use falls back to the first one it can.
  */
 export function resolveUploadSettings(options: { mode: UploadMode; preferredProvider: ProviderId; runtime: MediaHostingRuntime }): {
   mode: UploadMode;
@@ -22,7 +23,7 @@ export function resolveUploadSettings(options: { mode: UploadMode; preferredProv
 } {
   const providers = getRuntimeProviders(options.runtime).map((provider) => provider.id);
   return {
-    mode: options.mode === 'random' && providers.length < 2 ? 'preferred' : options.mode,
+    mode: providers.length === 0 ? 'none' : options.mode === 'random' && providers.length < 2 ? 'preferred' : options.mode,
     preferredProvider: providers.includes(options.preferredProvider) ? options.preferredProvider : (providers[0] ?? options.preferredProvider),
   };
 }
