@@ -358,6 +358,8 @@ describe('uploadToForge', () => {
     ['Turnstile error 200500', 'forge_check_blocked'],
     ['Turnstile script failed to load', 'forge_check_blocked'],
     ['Turnstile script load timed out', 'forge_check_blocked'],
+    // A blocker can swap the script for an empty stub that loads but defines no API.
+    ['Turnstile script loaded without its API', 'forge_check_blocked'],
     ['Turnstile error 110600', 'forge_check_failed'],
     ['Turnstile error 200100', 'forge_check_failed'],
     ['Turnstile error 600010', 'forge_check_failed'],

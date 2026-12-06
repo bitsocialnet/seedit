@@ -36,7 +36,7 @@ export class ForgeUploadError extends Error {
 export function getTurnstileFailureReasonKey(message: string): string {
   const code = /Turnstile error (\d+)/.exec(message)?.[1];
   if (code === '110200') return 'forge_check_site_not_allowed';
-  if (code === '200500' || /script (failed to load|load timed out)/.test(message)) return 'forge_check_blocked';
+  if (code === '200500' || /script (failed to load|load timed out|loaded without its API)/.test(message)) return 'forge_check_blocked';
   return 'forge_check_failed';
 }
 
