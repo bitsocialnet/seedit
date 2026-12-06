@@ -489,5 +489,6 @@
   "bso_address_registry_step": "在 Bitsocial 名称注册系统中注册一个 .bso 名称，或打开你已拥有的名称。",
   "bso_address_record_step": "将此处显示的公钥设为 bitsocial 记录的值。",
   "bso_account_address_finish": "在地址栏准确输入 .bso 名称，先选择“检查”，再选择“保存”。",
-  "bso_community_address_finish": "在地址栏准确输入 .bso 名称并保存。"
+  "bso_community_address_finish": "在地址栏准确输入 .bso 名称并保存。",
+  "community_host_failed": "无法连接社区主机：{{error}}"
 }

@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Bitsocial の名前レジストリで .bso 名を登録するか、すでに所有している名前を開きます。",
   "bso_address_record_step": "ここに表示されている公開鍵を bitsocial レコードの値に設定します。",
   "bso_account_address_finish": "アドレス欄に正確な .bso 名を入力し、「チェック」、次に「保存」を選択します。",
-  "bso_community_address_finish": "アドレス欄に正確な .bso 名を入力し、保存します。"
+  "bso_community_address_finish": "アドレス欄に正確な .bso 名を入力し、保存します。",
+  "community_host_failed": "コミュニティのホストに接続できませんでした: {{error}}"
 }

@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Regisztráljon egy .bso nevet a Bitsocial névnyilvántartásában, vagy nyisson meg egy már a tulajdonában lévő nevet.",
   "bso_address_record_step": "Állítsd be az itt látható nyilvános kulcsot a bitsocial rekord értékeként.",
   "bso_account_address_finish": "Írd be a pontos .bso nevet a címmezőbe, válaszd az „Ellenőriz”, majd a „Mentés” gombot.",
-  "bso_community_address_finish": "Írd be a pontos .bso nevet a címmezőbe, majd mentsd el."
+  "bso_community_address_finish": "Írd be a pontos .bso nevet a címmezőbe, majd mentsd el.",
+  "community_host_failed": "Nem sikerült elérni a közösség kiszolgálóját: {{error}}"
 }

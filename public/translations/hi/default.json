@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Bitsocial नाम रजिस्ट्री में कोई .bso नाम रजिस्टर करें या अपना मौजूदा नाम खोलें।",
   "bso_address_record_step": "यहाँ दिखाई गई सार्वजनिक कुंजी को bitsocial रिकॉर्ड का मान बनाएँ।",
   "bso_account_address_finish": ".bso नाम को पता फ़ील्ड में ठीक उसी तरह दर्ज करें, फिर ‘जाँच करें’ और उसके बाद ‘सहेजें’ चुनें।",
-  "bso_community_address_finish": ".bso नाम को पता फ़ील्ड में ठीक उसी तरह दर्ज करें और सहेजें।"
+  "bso_community_address_finish": ".bso नाम को पता फ़ील्ड में ठीक उसी तरह दर्ज करें और सहेजें।",
+  "community_host_failed": "कम्युनिटी होस्ट तक नहीं पहुँचा जा सका: {{error}}"
 }

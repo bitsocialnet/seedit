@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Bitsocial کی ناموں کی رجسٹری میں ایک .bso نام رجسٹر کریں یا پہلے سے اپنی ملکیت والا نام کھولیں۔",
   "bso_address_record_step": "یہاں دکھائی گئی عوامی کلید کو bitsocial ریکارڈ کی قدر کے طور پر مقرر کریں۔",
   "bso_account_address_finish": "پتے کے خانے میں .bso نام بالکل ویسا ہی درج کریں، پھر «چیک کریں» اور اس کے بعد «محفوظ کریں» منتخب کریں۔",
-  "bso_community_address_finish": "پتے کے خانے میں .bso نام بالکل ویسا ہی درج کریں اور محفوظ کریں۔"
+  "bso_community_address_finish": "پتے کے خانے میں .bso نام بالکل ویسا ہی درج کریں اور محفوظ کریں۔",
+  "community_host_failed": "کمیونٹی ہوسٹ تک رسائی نہیں ہو سکی: {{error}}"
 }

@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Bitsocial নামের রেজিস্ট্রিতে একটি .bso নাম নিবন্ধন করুন অথবা আপনার মালিকানাধীন একটি নাম খুলুন।",
   "bso_address_record_step": "এখানে দেখানো সর্বজনীন কীটি bitsocial রেকর্ডের মান হিসেবে দিন।",
   "bso_account_address_finish": "ঠিকানা ঘরে .bso নামটি হুবহু লিখুন, তারপর ‘চেক’ এবং এরপর ‘সংরক্ষণ’ নির্বাচন করুন।",
-  "bso_community_address_finish": "ঠিকানা ঘরে .bso নামটি হুবহু লিখে সংরক্ষণ করুন।"
+  "bso_community_address_finish": "ঠিকানা ঘরে .bso নামটি হুবহু লিখে সংরক্ষণ করুন।",
+  "community_host_failed": "কমিউনিটি হোস্টে পৌঁছানো যায়নি: {{error}}"
 }

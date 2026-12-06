@@ -489,5 +489,6 @@
   "bso_address_registry_step": "จดทะเบียนชื่อ .bso ในระบบทะเบียนชื่อของ Bitsocial หรือเปิดชื่อที่คุณเป็นเจ้าของอยู่แล้ว",
   "bso_address_record_step": "ตั้งค่าคีย์สาธารณะที่แสดงที่นี่เป็นค่าของระเบียน bitsocial",
   "bso_account_address_finish": "กรอกชื่อ .bso ให้ตรงทุกตัวในช่องที่อยู่ จากนั้นเลือก “ตรวจสอบ” แล้วเลือก “บันทึก”",
-  "bso_community_address_finish": "กรอกชื่อ .bso ให้ตรงทุกตัวในช่องที่อยู่แล้วบันทึก"
+  "bso_community_address_finish": "กรอกชื่อ .bso ให้ตรงทุกตัวในช่องที่อยู่แล้วบันทึก",
+  "community_host_failed": "ไม่สามารถเชื่อมต่อโฮสต์ของชุมชนได้: {{error}}"
 }

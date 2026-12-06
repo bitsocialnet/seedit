@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Зареєструйте ім’я .bso в реєстрі імен Bitsocial або відкрийте ім’я, яким уже володієте.",
   "bso_address_record_step": "Укажіть показаний тут відкритий ключ як значення запису bitsocial.",
   "bso_account_address_finish": "Введіть точну назву .bso в полі адреси, виберіть «Перевірити», а потім «Зберегти».",
-  "bso_community_address_finish": "Введіть точну назву .bso в полі адреси та збережіть її."
+  "bso_community_address_finish": "Введіть точну назву .bso в полі адреси та збережіть її.",
+  "community_host_failed": "Не вдалося зв’язатися з хостом спільноти: {{error}}"
 }

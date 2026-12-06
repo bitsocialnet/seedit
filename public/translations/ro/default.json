@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Înregistrați un nume .bso în registrul de nume Bitsocial sau deschideți un nume pe care îl dețineți deja.",
   "bso_address_record_step": "Setați cheia publică afișată aici ca valoare a înregistrării bitsocial.",
   "bso_account_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă, selectați „Verificați”, apoi „Salvează”.",
-  "bso_community_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă și salvați-l."
+  "bso_community_address_finish": "Introduceți numele .bso exact în câmpul pentru adresă și salvați-l.",
+  "community_host_failed": "Nu s-a putut contacta gazda comunității: {{error}}"
 }

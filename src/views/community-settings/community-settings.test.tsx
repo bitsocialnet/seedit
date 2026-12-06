@@ -37,6 +37,14 @@ const testState = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('../../hooks/use-forge-hosting', () => {
+  const off = { status: 'off' };
+  return {
+    useCreatesOnDefaultHost: () => false,
+    useForgeHosting: () => ({ state: off, createCommunity: vi.fn() }),
+    useForgeCommunity: () => ({ state: off, edit: vi.fn(), remove: vi.fn() }),
+  };
+});
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteCommunity: (...args: unknown[]) => testState.deleteCommunity(...args),
   useAccount: () => testState.account,

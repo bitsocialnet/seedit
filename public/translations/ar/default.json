@@ -489,5 +489,6 @@
   "bso_address_registry_step": "سجّل اسم .bso أو افتح اسمًا تملكه في سجل أسماء Bitsocial.",
   "bso_address_record_step": "اضبط قيمة السجل bitsocial على المفتاح العام المعروض هنا.",
   "bso_account_address_finish": "أدخل اسم .bso كما هو في حقل العنوان، ثم اختر «تحقق» وبعدها «حفظ».",
-  "bso_community_address_finish": "أدخل اسم .bso كما هو في حقل العنوان واحفظه."
+  "bso_community_address_finish": "أدخل اسم .bso كما هو في حقل العنوان واحفظه.",
+  "community_host_failed": "تعذّر الوصول إلى مضيف المجتمع: {{error}}"
 }

@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Registrer et .bso-navn i Bitsocials navneregister, eller åbn et navn, du allerede ejer.",
   "bso_address_record_step": "Angiv den offentlige nøgle, der vises her, som værdien for bitsocial-posten.",
   "bso_account_address_finish": "Indtast det nøjagtige .bso-navn i adressefeltet, vælg »Check« og derefter »Gem«.",
-  "bso_community_address_finish": "Indtast det nøjagtige .bso-navn i adressefeltet, og gem det."
+  "bso_community_address_finish": "Indtast det nøjagtige .bso-navn i adressefeltet, og gem det.",
+  "community_host_failed": "Kunne ikke nå fællesskabets vært: {{error}}"
 }

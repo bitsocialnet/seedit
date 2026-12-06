@@ -11,22 +11,67 @@ import {
   useSubscribe,
 } from '@bitsocial/bitsocial-react-hooks';
 import { getDisplayAddress } from '../lib/utils/address-utils';
-import { DEFAULT_CHALLENGE_NAME } from '../lib/utils/challenge-settings-utils';
+import { getChallengesOptions, getDefaultChallengeName } from '../lib/utils/challenge-settings-utils';
 import { getCommunityLoadError } from '../lib/utils/community-load-utils';
 import { getCommunityPath } from '../lib/utils/community-route-utils';
 import { isUserOwnerOrAdmin, type Roles } from '../lib/utils/user-utils';
 import { isCommunitySettingsView, isCreateCommunityView } from '../lib/utils/view-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
-import useChallengesOptions from './use-challenges-options';
 import { getCommunityIdentifier } from './use-community-identifier';
+import { useCreatesOnDefaultHost, useForgeCommunity, useForgeHosting } from './use-forge-hosting';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 
 const toError = (caught: unknown) => (caught instanceof Error ? caught : new Error(String(caught)));
+
+/** Whether a new community can be created: on the account's node, or on the default host once it is reached. */
+export type CreateStatus = 'ready' | 'connecting' | 'failed' | 'unavailable';
+
+/** The draft as a community edit for the hosting node; the address is sent only when the owner changed it. */
+const toHostEdit = ({ communityAddress, address, ...edit }: Record<string, unknown>) => (address && address !== communityAddress ? { ...edit, address } : edit);
+
+type HostState = { status: string; error?: string };
+const getCreateStatus = (defaultHostStatus: string, isConnectedToRpc: boolean): CreateStatus => {
+  if (defaultHostStatus === 'off') return isConnectedToRpc ? 'ready' : 'unavailable';
+  return defaultHostStatus === 'connected' ? 'ready' : (defaultHostStatus as CreateStatus);
+};
+
+/**
+ * The node the page creates the community on or reads its private settings from: the default host when it creates the
+ * community or runs it for the account, otherwise the account's own node.
+ */
+const useSettingsHost = ({ isCreating, isEditing, communityAddress }: { isCreating: boolean; isEditing: boolean; communityAddress: string | undefined }) => {
+  const { pkcRpcSettings, state: rpcState } = usePkcRpcSettings();
+  const isConnectedToRpc = rpcState === 'connected';
+  const createsOnDefaultHost = useCreatesOnDefaultHost();
+  const defaultHost = useForgeHosting(isCreating && createsOnDefaultHost);
+  const hostedCommunity = useForgeCommunity(isEditing ? communityAddress : undefined);
+  const hosted = hostedCommunity.state.status === 'connected' ? hostedCommunity.state : undefined;
+  const createsOnDefaultHostNow = defaultHost.state.status !== 'off';
+  const defaultHostChallenges = defaultHost.state.status === 'connected' ? defaultHost.state.challenges : undefined;
+  const failed = [defaultHost.state, hostedCommunity.state].find((state: HostState) => state.status === 'failed') as HostState | undefined;
+
+  return {
+    isConnectedToRpc,
+    defaultHost,
+    createsOnDefaultHost: createsOnDefaultHostNow,
+    hostedCommunity,
+    hosted,
+    isWaitingForHostedCommunity: hostedCommunity.state.status === 'connecting',
+    createStatus: getCreateStatus(defaultHost.state.status, isConnectedToRpc),
+    /** The challenges the node offers. */
+    challengesSettings: createsOnDefaultHostNow ? defaultHostChallenges : (hosted?.challenges ?? pkcRpcSettings?.challenges),
+    /** Why the default host could not be reached, for creating or for editing a community it runs. */
+    hostError: failed?.error,
+  };
+};
 
 /**
  * A community's settings draft, kept in the community settings store, and the actions that save, create or delete it; both
  * interfaces' community settings and creation pages use it. On /communities/create the draft is a new community owned by
  * the account; elsewhere it is the route's community, loaded once it arrives.
+ *
+ * Without a node of the account's own, a new community is created on the default host, and a community the default host
+ * runs for the account is read and edited there, the only node with its private settings.
  */
 const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => void } = {}) => {
   const { t } = useTranslation();
@@ -38,21 +83,20 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
 
   const { communityAddress } = useResolvedCommunityRoute();
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress) } : undefined);
-  const { address, challenges, createdAt, description, rules, settings, suggested, roles, title } = community || {};
-  const hasLoaded = Boolean(createdAt);
+  const { isConnectedToRpc, defaultHost, createsOnDefaultHost, hostedCommunity, hosted, isWaitingForHostedCommunity, createStatus, challengesSettings, hostError } =
+    useSettingsHost({ isCreating, isEditing, communityAddress });
+  // The hosting node's copy carries the private settings, and is current before the community reaches the network.
+  const { address, challenges, createdAt, description, rules, settings, suggested, roles, title } = hosted?.community ?? community ?? {};
+  const hasLoaded = Boolean(createdAt) && !isWaitingForHostedCommunity;
 
   const account = useAccount();
-  const { pkcRpcSettings, state: rpcState } = usePkcRpcSettings();
-  const challengesSettings = pkcRpcSettings?.challenges;
   const challengeNames = Object.keys(challengesSettings ?? {});
-  const challengeOptions = useChallengesOptions();
-  const isConnectedToRpc = rpcState === 'connected';
 
   const isOwnerOrAdmin = isUserOwnerOrAdmin(roles, account?.author?.address);
   // Settings are readable only on the node that runs the community; owners and admins can still edit the public fields.
-  const isReadOnly = (!settings && isEditing && !isOwnerOrAdmin) || (!isConnectedToRpc && isCreating && !isOwnerOrAdmin);
+  const isReadOnly = (!settings && isEditing && !isOwnerOrAdmin) || (isCreating && createStatus !== 'ready');
   // Challenges live in the private settings, which only the community's own node can read or write.
-  const isChallengesReadOnly = (!isConnectedToRpc || !settings) && !isCreating;
+  const isChallengesReadOnly = !isCreating && !(settings && (isConnectedToRpc || hosted));
 
   const publishOptions = useCommunitySettingsStore((state) => state.publishCommunityEditOptions);
   const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
@@ -79,11 +123,11 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     }
     const draftSettings = useCommunitySettingsStore.getState().settings;
     if (hasSetDefaultChallenge.current || !challengesSettings || draftSettings?.challenges?.length) return;
-    const name = challengesSettings[DEFAULT_CHALLENGE_NAME] ? DEFAULT_CHALLENGE_NAME : challengeNames[0] || Object.keys(challengeOptions)[0];
-    if (!name) return;
-    setDraft({ settings: { ...draftSettings, challenges: [{ name, options: challengeOptions[name] || {} }] } });
+    const name = getDefaultChallengeName(challengesSettings);
+    if (!challengesSettings[name]) return;
+    setDraft({ settings: { ...draftSettings, challenges: [{ name, options: getChallengesOptions(challengesSettings)[name] || {} }] } });
     hasSetDefaultChallenge.current = true;
-  }, [isCreating, account, challengesSettings, challengeNames, challengeOptions, resetDraft, setDraft]);
+  }, [isCreating, account, challengesSettings, resetDraft, setDraft]);
 
   // An existing community's draft starts from its loaded settings, and is kept while the same community stays open.
   useEffect(() => {
@@ -113,6 +157,8 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   };
   const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit(actionOptions);
   const { error: createError, createdCommunity, createCommunity } = useCreateCommunity(actionOptions);
+  const [hostCreatedAddress, setHostCreatedAddress] = useState<string>();
+  const createdAddress = createdCommunity?.address ?? hostCreatedAddress;
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<Error | undefined>(publishError || createError);
@@ -129,8 +175,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
+    const publish = hosted ? () => hostedCommunity.edit(toHostEdit(publishOptions)) : publishCommunityEdit;
     try {
-      await publishCommunityEdit();
+      await publish();
     } catch (caught) {
       actionErrorRef.current = toError(caught);
     }
@@ -141,13 +188,22 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     return saveError;
   };
 
-  /** Creates the draft as a new community on the connected node; the new community then opens. */
+  const createOnDefaultHost = async () => {
+    const { communityAddress: _target, address: _address, ...createOptions } = publishOptions as Record<string, unknown>;
+    const created = await defaultHost.createCommunity(createOptions);
+    // The community exists once created, so a failed start must not hide it; it shows as unreachable until it runs.
+    await created.start().catch((startError: unknown) => console.warn('Failed to start the new community:', startError));
+    setHostCreatedAddress(created.address);
+  };
+
+  /** Creates the draft as a new community on the default host or the connected node; the new community then opens. */
   const create = async (): Promise<Error | undefined> => {
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
+    const createHere = createsOnDefaultHost ? createOnDefaultHost : createCommunity;
     try {
-      await createCommunity();
+      await createHere();
     } catch (caught) {
       actionErrorRef.current = toError(caught);
     }
@@ -158,16 +214,16 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     return createError;
   };
 
-  const { subscribe } = useSubscribe({ communityAddress: createdCommunity?.address });
-  const openCreatedCommunity = useEffectEvent((createdAddress: string) => {
-    onCreated?.(createdAddress);
+  const { subscribe } = useSubscribe({ communityAddress: createdAddress });
+  const openCreatedCommunity = useEffectEvent((newAddress: string) => {
+    onCreated?.(newAddress);
     if (account) void subscribe();
     resetDraft();
-    navigate(getCommunityPath(createdAddress));
+    navigate(getCommunityPath(newAddress));
   });
   useEffect(() => {
-    if (createdCommunity?.address) openCreatedCommunity(createdCommunity.address);
-  }, [createdCommunity]);
+    if (createdAddress) openCreatedCommunity(createdAddress);
+  }, [createdAddress]);
 
   /** Deletes the community from the node after two confirmations; resolves whether it is gone, and why not if it failed. */
   const remove = async (): Promise<{ deleted: boolean; error?: Error }> => {
@@ -177,8 +233,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     setIsDeleting(true);
     setError(undefined);
     let result: { deleted: boolean; error?: Error } = { deleted: true };
+    const deleteHere = hosted ? hostedCommunity.remove : () => deleteCommunity(communityAddress);
     try {
-      await deleteCommunity(communityAddress);
+      await deleteHere();
     } catch (caught) {
       result = { deleted: false, error: toError(caught) };
       setError(result.error);
@@ -197,8 +254,10 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     hasFailedToLoad: community?.state === 'failed',
     isCreating,
     isConnectedToRpc,
+    createStatus,
+    hostError,
     /** The account's node runs this community, so its private settings are readable. */
-    isHostedHere: Boolean(settings),
+    isHostedHere: Boolean(community?.settings),
     isOwnerOrAdmin,
     isReadOnly,
     isChallengesReadOnly,

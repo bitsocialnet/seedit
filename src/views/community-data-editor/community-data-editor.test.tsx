@@ -19,6 +19,11 @@ const testState = vi.hoisted(() => ({
   publishCommunityEdit: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('../../hooks/use-forge-hosting', () => ({
+  useCreatesOnDefaultHost: () => false,
+  useForgeHosting: () => ({ state: { status: 'off' }, createCommunity: vi.fn() }),
+  useForgeCommunity: () => ({ state: { status: 'off' }, edit: vi.fn(), remove: vi.fn() }),
+}));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteCommunity: vi.fn(),
   useAccount: () => ({ author: { address: 'owner.bso' } }),

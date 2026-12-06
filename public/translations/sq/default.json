@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Regjistroni një emër .bso në regjistrin e emrave të Bitsocial ose hapni një emër që e zotëroni tashmë.",
   "bso_address_record_step": "Vendos çelësin publik të shfaqur këtu si vlerën e rekordit bitsocial.",
   "bso_account_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës, zgjidh «Kontrollo», pastaj «Ruaj».",
-  "bso_community_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës dhe ruaje."
+  "bso_community_address_finish": "Shkruaj emrin e saktë .bso në fushën e adresës dhe ruaje.",
+  "community_host_failed": "Nuk u arrit të lidhej me hostin e komunitetit: {{error}}"
 }

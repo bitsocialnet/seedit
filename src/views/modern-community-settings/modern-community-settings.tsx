@@ -289,7 +289,8 @@ const ModernCommunitySettings = () => {
     loadError,
     hasFailedToLoad,
     isCreating,
-    isConnectedToRpc,
+    createStatus,
+    hostError,
     isHostedHere,
     isOwnerOrAdmin,
     isReadOnly,
@@ -331,11 +332,19 @@ const ModernCommunitySettings = () => {
     </header>
   );
 
-  if (isCreating && !isConnectedToRpc) {
+  const hostErrorMessage = hostError && t('community_host_failed', { error: hostError, interpolation: { escapeValue: false } });
+
+  if (isCreating && createStatus !== 'ready') {
     return (
       <ModernColumns>
         {header}
-        <CreateNeedsFullNode />
+        {createStatus === 'unavailable' ? (
+          <CreateNeedsFullNode />
+        ) : (
+          <p className={`${settingsStyles.status} ${styles.loading}`} role='status'>
+            {createStatus === 'failed' ? <span className={settingsStyles.statusError}>{hostErrorMessage}</span> : `${t('loading')}…`}
+          </p>
+        )}
       </ModernColumns>
     );
   }
@@ -376,6 +385,7 @@ const ModernCommunitySettings = () => {
       {header}
       {isReadOnly && !isOwnerOrAdmin && <p className={settingsStyles.notice}>{t('owner_settings_notice')}</p>}
       {!isCreating && isOffline && <p className={settingsStyles.notice}>{offlineTitle}</p>}
+      {!isCreating && hostErrorMessage && <p className={settingsStyles.notice}>{hostErrorMessage}</p>}
       {!isCreating && <CommunityReachabilityAlert className={settingsStyles.notice} isHostedHere={isHostedHere} />}
       <form className={settingsStyles.sections} onSubmit={handleSubmit}>
         <TitleField isReadOnly={isReadOnly} />

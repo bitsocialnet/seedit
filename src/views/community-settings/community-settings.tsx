@@ -278,7 +278,8 @@ const CommunitySettings = () => {
     loadError,
     hasFailedToLoad,
     isCreating: isInCreateCommunityView,
-    isConnectedToRpc,
+    createStatus,
+    hostError,
     isHostedHere,
     isOwnerOrAdmin: userIsOwnerOrAdmin,
     isReadOnly,
@@ -295,10 +296,10 @@ const CommunitySettings = () => {
   const isInCommunitySettingsView = !isInCreateCommunityView;
 
   useEffect(() => {
-    if (isInCreateCommunityView && !isConnectedToRpc) {
+    if (isInCreateCommunityView && createStatus === 'unavailable') {
       navigate('/', { replace: true });
     }
-  }, [isInCreateCommunityView, isConnectedToRpc, navigate]);
+  }, [isInCreateCommunityView, createStatus, navigate]);
 
   const { isOffline, offlineTitle } = useIsCommunityOffline(community || {});
 
@@ -343,6 +344,16 @@ const CommunitySettings = () => {
 
   const loadingStateString = useStateString(community);
 
+  const hostErrorMessage = hostError && t('community_host_failed', { error: hostError, interpolation: { escapeValue: false } });
+
+  if (isInCreateCommunityView && createStatus !== 'ready') {
+    return (
+      <div className={styles.loading}>
+        {createStatus === 'failed' ? <div className={styles.error}>{hostErrorMessage}</div> : <LoadingEllipsis string={t('loading')} />}
+      </div>
+    );
+  }
+
   if (!hasLoaded && !isInCreateCommunityView) {
     return (
       <>
@@ -365,6 +376,7 @@ const CommunitySettings = () => {
       )}
       {isReadOnly && !userIsOwnerOrAdmin && <div className={styles.infobar}>{t('owner_settings_notice')}</div>}
       {isOffline && <div className={styles.infobar}>{offlineTitle}</div>}
+      {!isInCreateCommunityView && hostErrorMessage && <div className={styles.infobar}>{hostErrorMessage}</div>}
       <CommunityReachabilityAlert className={`${styles.infobar} ${styles.infobarKeepCase}`} isHostedHere={isHostedHere} />
       {isChallengesReadOnly && <div className={styles.infobar}>cannot read or write challenges, community node isn't reachable.</div>}
       <Title isReadOnly={isReadOnly} />

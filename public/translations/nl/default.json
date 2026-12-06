@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Registreer een .bso-naam in het naamregister van Bitsocial of open een naam die al van jou is.",
   "bso_address_record_step": "Stel de hier getoonde openbare sleutel in als waarde van het bitsocial-record.",
   "bso_account_address_finish": "Voer de exacte .bso-naam in het adresveld in, kies ‘Controleren’ en daarna ‘Opslaan’.",
-  "bso_community_address_finish": "Voer de exacte .bso-naam in het adresveld in en sla die op."
+  "bso_community_address_finish": "Voer de exacte .bso-naam in het adresveld in en sla die op.",
+  "community_host_failed": "Kan de host van de community niet bereiken: {{error}}"
 }

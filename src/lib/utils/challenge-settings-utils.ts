@@ -1,5 +1,24 @@
-/** The challenge a new challenge slot starts as. */
+/** The challenge a new challenge slot starts as, where the node offers it. */
 export const DEFAULT_CHALLENGE_NAME = 'captcha-canvas-v3';
+
+/** Bitsocial's anti-spam service, which the default community host offers with the settings Bitsocial's own communities use. */
+export const SPAM_BLOCKER_CHALLENGE_NAME = '@bitsocial/spam-blocker-challenge';
+
+/** The challenges a node offers, as its RPC settings list them. */
+export type OfferedChallenges = Record<string, { optionInputs?: { option: string; default?: string }[] }> | undefined;
+
+/** Each challenge a node offers, mapped to its options' default values. */
+export const getChallengesOptions = (challenges: OfferedChallenges): Record<string, Record<string, string>> =>
+  Object.fromEntries(
+    Object.entries(challenges ?? {}).map(([name, challenge]) => [
+      name,
+      Object.fromEntries((challenge.optionInputs ?? []).map((input) => [input.option, input.default || ''])),
+    ]),
+  );
+
+/** The challenge a new challenge slot starts as on a node: the default where offered, then Spam Blocker, then the node's first. */
+export const getDefaultChallengeName = (challenges: OfferedChallenges): string =>
+  [DEFAULT_CHALLENGE_NAME, SPAM_BLOCKER_CHALLENGE_NAME].find((name) => challenges?.[name]) ?? Object.keys(challenges ?? {})[0] ?? DEFAULT_CHALLENGE_NAME;
 
 /** The roles and publication types an exclude group can name. */
 export const EXCLUDE_ROLES = ['moderator', 'admin', 'owner'] as const;

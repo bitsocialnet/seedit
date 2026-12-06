@@ -488,5 +488,6 @@
   "bso_address_registry_step": "Rekisteröi .bso-nimi Bitsocialin nimirekisterissä tai avaa jo omistamasi nimi.",
   "bso_address_record_step": "Aseta tässä näkyvä julkinen avain bitsocial-tietueen arvoksi.",
   "bso_account_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään, valitse Tarkista ja sitten Tallenna.",
-  "bso_community_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään ja tallenna se."
+  "bso_community_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään ja tallenna se.",
+  "community_host_failed": "Yhteisön isäntään ei saatu yhteyttä: {{error}}"
 }

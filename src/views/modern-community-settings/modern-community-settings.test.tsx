@@ -33,6 +33,12 @@ const testState = vi.hoisted(() => ({
     },
   },
   disconnectedRpc: { state: 'disconnected', pkcRpcSettings: undefined },
+  createsOnDefaultHost: false,
+  defaultHostState: { status: 'off' } as Record<string, any>,
+  hostedState: { status: 'off' } as Record<string, any>,
+  hostCreate: vi.fn(),
+  hostEdit: vi.fn().mockResolvedValue(undefined),
+  hostRemove: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -49,6 +55,15 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     return { createCommunity: testState.createCommunity, createdCommunity: testState.createdCommunity };
   },
   useSubscribe: () => ({ subscribe: testState.subscribe }),
+}));
+vi.mock('../../hooks/use-forge-hosting', () => ({
+  useCreatesOnDefaultHost: () => testState.createsOnDefaultHost,
+  useForgeHosting: (enabled: boolean) => ({ state: enabled ? testState.defaultHostState : { status: 'off' }, createCommunity: testState.hostCreate }),
+  useForgeCommunity: (address: string | undefined) => ({
+    state: address ? testState.hostedState : { status: 'off' },
+    edit: testState.hostEdit,
+    remove: testState.hostRemove,
+  }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
@@ -100,6 +115,9 @@ describe('ModernCommunitySettings', () => {
     testState.pathname = '/s/example.bso/settings';
     testState.rpcState = 'connected';
     testState.createdCommunity = undefined;
+    testState.createsOnDefaultHost = false;
+    testState.defaultHostState = { status: 'off' };
+    testState.hostedState = { status: 'off' };
     testState.community = {
       address: 'example.bso',
       createdAt: 1,
@@ -227,5 +245,84 @@ describe('ModernCommunitySettings', () => {
     expect(testState.subscribe).toHaveBeenCalledOnce();
     expect(testState.navigate).toHaveBeenCalledWith('/s/new.bso');
     expect(useCommunitySettingsStore.getState().title).toBeUndefined();
+  });
+
+  describe('on the default host', () => {
+    const spamBlocker = '@bitsocial/spam-blocker-challenge';
+    const hostChallenges = {
+      [spamBlocker]: { type: 'url/iframe', description: 'Spam Blocker' },
+      question: { type: 'text/plain', description: 'Question challenge', optionInputs: [{ option: 'answer', label: 'Answer', default: '' }] },
+    };
+
+    it('creates a community there when the account runs no node, guarded by Spam Blocker, then opens it', async () => {
+      testState.pathname = '/communities/create';
+      testState.rpcState = 'disconnected';
+      testState.community = {};
+      testState.createsOnDefaultHost = true;
+      testState.defaultHostState = { status: 'connected', challenges: hostChallenges };
+      const start = vi.fn().mockResolvedValue(undefined);
+      testState.hostCreate.mockResolvedValue({ address: '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy', start });
+      await render();
+
+      await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'New community');
+      await act(async () => container.querySelector('form')!.requestSubmit());
+
+      expect(testState.createCommunity).not.toHaveBeenCalled();
+      expect(testState.hostCreate).toHaveBeenCalledOnce();
+      const createOptions = testState.hostCreate.mock.calls[0][0];
+      expect(createOptions).toMatchObject({
+        title: 'New community',
+        roles: { 'owner.bso': { role: 'owner' } },
+        settings: { challenges: [{ name: spamBlocker, options: {} }] },
+      });
+      expect(createOptions).not.toHaveProperty('address');
+      expect(createOptions).not.toHaveProperty('communityAddress');
+      expect(start).toHaveBeenCalledOnce();
+      expect(testState.subscribe).toHaveBeenCalledOnce();
+      expect(testState.navigate).toHaveBeenCalledWith('/s/12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy');
+    });
+
+    it('waits for the default host, and says when it cannot be reached', async () => {
+      testState.pathname = '/communities/create';
+      testState.rpcState = 'disconnected';
+      testState.community = {};
+      testState.createsOnDefaultHost = true;
+      testState.defaultHostState = { status: 'connecting' };
+      await render();
+      expect(container.querySelector('form')).toBeNull();
+      expect(container.querySelector('[role="status"]')?.textContent).toBe('loading…');
+
+      testState.defaultHostState = { status: 'failed', error: 'timed out' };
+      await render();
+      expect(container.querySelector('form')).toBeNull();
+      expect(container.querySelector('[role="status"]')?.textContent).toBe('community_host_failed');
+    });
+
+    it('edits a community it runs for the account there, challenges included', async () => {
+      testState.rpcState = 'disconnected';
+      const hostedCommunity = { ...testState.community, settings: { challenges: [{ name: spamBlocker }] } };
+      testState.community = { ...testState.community, settings: undefined };
+      testState.hostedState = { status: 'connected', community: hostedCommunity, challenges: hostChallenges };
+      await render();
+
+      await act(async () => getButton('add_a_challenge').click());
+      await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'Edited title');
+      await act(async () => container.querySelector('form')!.requestSubmit());
+
+      expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+      expect(testState.hostEdit).toHaveBeenCalledOnce();
+      const edit = testState.hostEdit.mock.calls[0][0];
+      expect(edit).toMatchObject({ title: 'Edited title', settings: { challenges: [{ name: spamBlocker }, { name: spamBlocker, options: {} }] } });
+      expect(edit).not.toHaveProperty('address');
+      expect(edit).not.toHaveProperty('communityAddress');
+      expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
+    });
+
+    it('waits for the community it runs before starting the draft', async () => {
+      testState.rpcState = 'disconnected';
+      testState.hostedState = { status: 'connecting' };
+      await render();
+      expect(container.querySelector('form')).toBeNull();
+    });
   });
 });

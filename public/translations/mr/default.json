@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Bitsocial च्या नाव नोंदणी सेवेत .bso नाव नोंदवा किंवा आधीपासून तुमच्या मालकीचे नाव उघडा.",
   "bso_address_record_step": "इथे दाखवलेली सार्वजनिक किल्ली bitsocial रेकॉर्डचे मूल्य म्हणून सेट करा.",
   "bso_account_address_finish": "पत्त्याच्या रकान्यात .bso नाव जसेच्या तसे टाका, नंतर ‘तपासा’ आणि त्यानंतर ‘जतन करा’ निवडा.",
-  "bso_community_address_finish": "पत्त्याच्या रकान्यात .bso नाव जसेच्या तसे टाका आणि जतन करा."
+  "bso_community_address_finish": "पत्त्याच्या रकान्यात .bso नाव जसेच्या तसे टाका आणि जतन करा.",
+  "community_host_failed": "समुदाय होस्टपर्यंत पोहोचता आले नाही: {{error}}"
 }

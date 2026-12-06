@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Registre un nombre .bso en el registro de nombres de Bitsocial o abra uno que ya le pertenezca.",
   "bso_address_record_step": "Establece la clave pública que se muestra aquí como valor del registro bitsocial.",
   "bso_account_address_finish": "Introduce el nombre .bso exacto en el campo de dirección, selecciona «Verificar» y luego «Guardar».",
-  "bso_community_address_finish": "Introduce el nombre .bso exacto en el campo de dirección y guárdalo."
+  "bso_community_address_finish": "Introduce el nombre .bso exacto en el campo de dirección y guárdalo.",
+  "community_host_failed": "No se pudo contactar con el host de la comunidad: {{error}}"
 }

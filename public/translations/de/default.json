@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Registrieren Sie einen .bso-Namen im Namensregister von Bitsocial oder öffnen Sie einen Namen, der Ihnen bereits gehört.",
   "bso_address_record_step": "Trage den hier angezeigten öffentlichen Schlüssel als Wert des bitsocial-Eintrags ein.",
   "bso_account_address_finish": "Gib den .bso-Namen genau so ins Adressfeld ein und wähle zuerst „Überprüfen“, dann „Speichern“.",
-  "bso_community_address_finish": "Gib den .bso-Namen genau so ins Adressfeld ein und speichere ihn."
+  "bso_community_address_finish": "Gib den .bso-Namen genau so ins Adressfeld ein und speichere ihn.",
+  "community_host_failed": "Der Community-Host ist nicht erreichbar: {{error}}"
 }

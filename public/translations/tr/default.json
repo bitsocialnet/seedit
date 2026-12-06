@@ -489,5 +489,6 @@
   "bso_address_registry_step": "Bitsocial ad kayıt sisteminde bir .bso adı kaydedin veya zaten sahip olduğunuz bir adı açın.",
   "bso_address_record_step": "Burada gösterilen açık anahtarı bitsocial kaydının değeri olarak ayarlayın.",
   "bso_account_address_finish": "Adres alanına .bso adını olduğu gibi girin, önce “Kontrol etmek”, ardından “Kaydet” düğmesini seçin.",
-  "bso_community_address_finish": "Adres alanına .bso adını olduğu gibi girin ve kaydedin."
+  "bso_community_address_finish": "Adres alanına .bso adını olduğu gibi girin ve kaydedin.",
+  "community_host_failed": "Topluluk sunucusuna ulaşılamadı: {{error}}"
 }
