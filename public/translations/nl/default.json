@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Registreer een .bso-naam in het naamregister van Bitsocial of open een naam die al van jou is.",
   "bso_address_record_step": "Stel de hier getoonde openbare sleutel in als waarde van het bitsocial-record.",
   "bso_account_address_finish": "Voer de exacte .bso-naam in het adresveld in, kies ‘Controleren’ en daarna ‘Opslaan’.",
-  "bso_community_address_finish": "Voer de exacte .bso-naam in het adresveld in en sla die op."
+  "bso_community_address_finish": "Voer de exacte .bso-naam in het adresveld in en sla die op.",
+  "forge_check_site_not_allowed": "De botcontrole van Forge Images werkt niet op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt.",
+  "forge_check_blocked": "De botcontrole van Cloudflare kon niet worden geladen. Mogelijk blokkeert een adblocker, browserextensie of netwerkfilter challenges.cloudflare.com.",
+  "forge_check_failed": "De botcontrole van Cloudflare kon deze browser niet verifiëren. Probeer het opnieuw. Blijft het mislukken, controleer dan de datum en tijd van dit apparaat en probeer het zonder VPN of browserextensies.",
+  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt."
 }

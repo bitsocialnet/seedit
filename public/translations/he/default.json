@@ -489,5 +489,9 @@
   "bso_address_registry_step": "במרשם השמות של Bitsocial, רשמו שם .bso או פתחו שם שכבר בבעלותכם.",
   "bso_address_record_step": "הגדירו את המפתח הציבורי שמוצג כאן כערך של רשומת bitsocial.",
   "bso_account_address_finish": "הזינו את שם ה־.bso המדויק בשדה הכתובת, בחרו ״בדוק״ ואז ״שמור״.",
-  "bso_community_address_finish": "הזינו את שם ה־.bso המדויק בשדה הכתובת ושמרו אותו."
+  "bso_community_address_finish": "הזינו את שם ה־.bso המדויק בשדה הכתובת ושמרו אותו.",
+  "forge_check_site_not_allowed": "בדיקת האנטי-בוט של Forge Images לא עובדת בכתובת של האתר הזה. העלה את הקובץ דרך seedit.app, או הדבק קישור לקובץ שמאוחסן במקום אחר.",
+  "forge_check_blocked": "לא ניתן היה לטעון את בדיקת האנטי-בוט של Cloudflare. ייתכן ש-challenges.cloudflare.com נחסם על ידי חוסם פרסומות, תוסף דפדפן או מסנן רשת.",
+  "forge_check_failed": "בדיקת האנטי-בוט של Cloudflare לא הצליחה לאמת את הדפדפן הזה. נסה שוב. אם זה ממשיך להיכשל, בדוק את התאריך והשעה במכשיר הזה, ונסה בלי VPN או תוספי דפדפן.",
+  "media_hosting_unavailable_on_site": "העלאת קבצים לא זמינה בכתובת של האתר הזה. העלה את הקובץ דרך seedit.app, או הדבק קישור לקובץ שמאוחסן במקום אחר."
 }

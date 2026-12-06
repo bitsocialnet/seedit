@@ -1,4 +1,4 @@
-import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN } from './forge-images-config';
+import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN, isForgeImagesHostname } from './forge-images-config';
 import type { MediaFileKind, MediaHostingRuntime, ProviderId } from './types';
 
 interface ProviderDefinition {
@@ -13,6 +13,8 @@ interface ProviderDefinition {
   fileKinds: readonly MediaFileKind[];
   /** The only formats it takes (MIME type to extensions), for a provider that rejects some formats of its kinds. */
   formats?: Readonly<Record<string, readonly string[]>>;
+  /** On web, whether the page's hostname can use this provider; absent means every hostname. */
+  supportsWebHostname?: (hostname: string) => boolean;
 }
 
 /** All media hosting providers with metadata. Array order is the settings display order. */
@@ -28,6 +30,9 @@ export const MEDIA_HOSTING_PROVIDERS: readonly ProviderDefinition[] = [
     // A direct upload everywhere. Electron gets its Turnstile token from a main-process
     // window (electron/forge-turnstile.js); Android uploads from the WebView, not the plugin.
     supportedRuntimes: ['web', 'electron', 'android'],
+    // Turnstile only issues tokens on the widget's hostnames, so a fork or an unlisted mirror
+    // gets no Forge option instead of an upload that always fails with error 110200.
+    supportsWebHostname: isForgeImagesHostname,
     fileKinds: ['image', 'video'],
     // The API rejects every other image and video format (HEIC, AVIF, MOV and so on).
     formats: { 'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/webp': ['webp'], 'image/gif': ['gif'], 'video/mp4': ['mp4'], 'video/webm': ['webm'] },
@@ -63,9 +68,13 @@ export const MEDIA_HOSTING_PROVIDERS: readonly ProviderDefinition[] = [
 
 const providerById = new Map(MEDIA_HOSTING_PROVIDERS.map((provider) => [provider.id, provider]));
 
-/** Providers with automated upload support on the given runtime, in settings display order. */
+const getPageHostname = () => (typeof window === 'undefined' ? '' : window.location.hostname);
+
+/** Providers with automated upload support on the given runtime (and, on web, this page's hostname), in settings display order. */
 export function getRuntimeProviders(runtime: MediaHostingRuntime): readonly ProviderDefinition[] {
-  return MEDIA_HOSTING_PROVIDERS.filter((provider) => provider.supportedRuntimes.includes(runtime));
+  return MEDIA_HOSTING_PROVIDERS.filter(
+    (provider) => provider.supportedRuntimes.includes(runtime) && (runtime !== 'web' || !provider.supportsWebHostname || provider.supportsWebHostname(getPageHostname())),
+  );
 }
 
 export function getProviderLabel(provider: ProviderId): string {

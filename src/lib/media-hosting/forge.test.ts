@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN, FORGE_IMAGES_TURNSTILE_SITEKEY } from './forge-images-config';
-import { ForgeUploadError, uploadToForge } from './forge';
+import { ForgeUploadError, getTurnstileFailureReasonKey, uploadToForge } from './forge';
 import { postFormData } from './upload-request';
 import type { UploadedMedia } from './types';
 
@@ -309,8 +309,9 @@ describe('uploadToForge', () => {
     expect(getToken).toHaveBeenCalledOnce();
     const [url, body] = vi.mocked(postFormData).mock.calls[0];
     expect(url).toBe(`${FORGE_IMAGES_API_ORIGIN}/api/upload`);
-    expect(Array.from(body.keys())).toEqual(['turnstile', 'file']);
+    expect(Array.from(body.keys())).toEqual(['turnstile', 'turnstile_sitekey', 'file']);
     expect(body.get('turnstile')).toBe('turnstile-token');
+    expect(body.get('turnstile_sitekey')).toBe(FORGE_IMAGES_TURNSTILE_SITEKEY);
     expect((body.get('file') as File).name).toBe('photo.png');
   });
 
@@ -348,7 +349,21 @@ describe('uploadToForge', () => {
 
     expect(error.stage).toBe('blocked');
     expect(error.message).toBe('Turnstile check failed: Turnstile error 300030');
+    expect(error.reasonKey).toBe('forge_check_failed');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Turnstile error 110200', 'forge_check_site_not_allowed'],
+    ['Turnstile error 200500', 'forge_check_blocked'],
+    ['Turnstile script failed to load', 'forge_check_blocked'],
+    ['Turnstile script load timed out', 'forge_check_blocked'],
+    ['Turnstile error 110600', 'forge_check_failed'],
+    ['Turnstile error 200100', 'forge_check_failed'],
+    ['Turnstile error 600010', 'forge_check_failed'],
+    ['Turnstile check timed out', 'forge_check_failed'],
+  ])('maps "%s" to %s', (message, reasonKey) => {
+    expect(getTurnstileFailureReasonKey(message)).toBe(reasonKey);
   });
 
   it.each([

@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Bitsocial の名前レジストリで .bso 名を登録するか、すでに所有している名前を開きます。",
   "bso_address_record_step": "ここに表示されている公開鍵を bitsocial レコードの値に設定します。",
   "bso_account_address_finish": "アドレス欄に正確な .bso 名を入力し、「チェック」、次に「保存」を選択します。",
-  "bso_community_address_finish": "アドレス欄に正確な .bso 名を入力し、保存します。"
+  "bso_community_address_finish": "アドレス欄に正確な .bso 名を入力し、保存します。",
+  "forge_check_site_not_allowed": "Forge Imagesのボット確認は、このサイトのアドレスでは動作しません。seedit.appからアップロードするか、別の場所にあるファイルへのリンクを貼り付けてください。",
+  "forge_check_blocked": "Cloudflareのボット確認を読み込めませんでした。広告ブロッカー、ブラウザ拡張機能、またはネットワークフィルターがchallenges.cloudflare.comをブロックしている可能性があります。",
+  "forge_check_failed": "Cloudflareのボット確認でこのブラウザを検証できませんでした。もう一度お試しください。それでも失敗する場合は、このデバイスの日付と時刻を確認し、VPNやブラウザ拡張機能を使わずにお試しください。",
+  "media_hosting_unavailable_on_site": "このサイトのアドレスではファイルのアップロードを利用できません。seedit.appからアップロードするか、別の場所にあるファイルへのリンクを貼り付けてください。"
 }

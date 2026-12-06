@@ -42,6 +42,8 @@ export interface ProviderAttempt {
   elapsedMs?: number;
   /** Selectors tried (e.g. when file input / submit not found); from plugin or parsed from error */
   matchedSelectors?: string[];
+  /** Translation key explaining the failure in plain words; `error` then stays as the technical detail. */
+  reasonKey?: string;
 }
 
 /** Media chosen for upload. */

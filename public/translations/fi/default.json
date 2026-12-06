@@ -488,5 +488,9 @@
   "bso_address_registry_step": "Rekisteröi .bso-nimi Bitsocialin nimirekisterissä tai avaa jo omistamasi nimi.",
   "bso_address_record_step": "Aseta tässä näkyvä julkinen avain bitsocial-tietueen arvoksi.",
   "bso_account_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään, valitse Tarkista ja sitten Tallenna.",
-  "bso_community_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään ja tallenna se."
+  "bso_community_address_finish": "Kirjoita .bso-nimi täsmälleen sellaisenaan osoitekenttään ja tallenna se.",
+  "forge_check_site_not_allowed": "Forge Imagesin bottitarkistus ei toimi tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon.",
+  "forge_check_blocked": "Cloudflaren bottitarkistusta ei voitu ladata. Mainosten esto, selainlaajennus tai verkkosuodatin saattaa estää osoitteen challenges.cloudflare.com.",
+  "forge_check_failed": "Cloudflaren bottitarkistus ei pystynyt vahvistamaan tätä selainta. Yritä uudelleen. Jos ongelma jatkuu, tarkista tämän laitteen päivämäärä ja kellonaika ja kokeile ilman VPN:ää tai selainlaajennuksia.",
+  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon."
 }

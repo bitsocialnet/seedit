@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Zarejestruj nazwę .bso w rejestrze nazw Bitsocial lub otwórz nazwę, którą już posiadasz.",
   "bso_address_record_step": "Ustaw widoczny tutaj klucz publiczny jako wartość rekordu bitsocial.",
   "bso_account_address_finish": "Wpisz dokładną nazwę .bso w polu adresu, wybierz „Sprawdź”, a potem „Zapisz”.",
-  "bso_community_address_finish": "Wpisz dokładną nazwę .bso w polu adresu i zapisz ją."
+  "bso_community_address_finish": "Wpisz dokładną nazwę .bso w polu adresu i zapisz ją.",
+  "forge_check_site_not_allowed": "Zabezpieczenie antybotowe Forge Images nie działa pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej.",
+  "forge_check_blocked": "Nie udało się załadować zabezpieczenia antybotowego Cloudflare. Bloker reklam, rozszerzenie przeglądarki lub filtr sieciowy może blokować challenges.cloudflare.com.",
+  "forge_check_failed": "Zabezpieczenie antybotowe Cloudflare nie mogło zweryfikować tej przeglądarki. Spróbuj ponownie. Jeśli problem się powtarza, sprawdź datę i godzinę na tym urządzeniu i spróbuj bez VPN lub rozszerzeń przeglądarki.",
+  "media_hosting_unavailable_on_site": "Przesyłanie plików nie jest dostępne pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej."
 }

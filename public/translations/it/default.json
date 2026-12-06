@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Registra un nome .bso nel registro dei nomi di Bitsocial oppure aprine uno che possiedi già.",
   "bso_address_record_step": "Imposta la chiave pubblica mostrata qui come valore del record bitsocial.",
   "bso_account_address_finish": "Inserisci il nome .bso esatto nel campo dell’indirizzo, seleziona «Controlla», poi «Salva».",
-  "bso_community_address_finish": "Inserisci il nome .bso esatto nel campo dell’indirizzo e salvalo."
+  "bso_community_address_finish": "Inserisci il nome .bso esatto nel campo dell’indirizzo e salvalo.",
+  "forge_check_site_not_allowed": "La verifica anti-bot di Forge Images non funziona all'indirizzo di questo sito. Carica il file da seedit.app oppure incolla un link a un file ospitato altrove.",
+  "forge_check_blocked": "Non è stato possibile caricare la verifica anti-bot di Cloudflare. Un ad blocker, un'estensione del browser o un filtro di rete potrebbe bloccare challenges.cloudflare.com.",
+  "forge_check_failed": "La verifica anti-bot di Cloudflare non è riuscita a convalidare questo browser. Riprova. Se il problema persiste, controlla data e ora di questo dispositivo e riprova senza VPN né estensioni del browser.",
+  "media_hosting_unavailable_on_site": "Il caricamento dei file non è disponibile all'indirizzo di questo sito. Carica il file da seedit.app oppure incolla un link a un file ospitato altrove."
 }

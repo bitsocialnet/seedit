@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Daftarkan nama .bso di registri nama Bitsocial atau buka nama yang sudah Anda miliki.",
   "bso_address_record_step": "Gunakan kunci publik yang ditampilkan di sini sebagai nilai rekaman bitsocial.",
   "bso_account_address_finish": "Masukkan nama .bso yang persis sama pada kolom alamat, pilih “Periksa”, lalu “Simpan”.",
-  "bso_community_address_finish": "Masukkan nama .bso yang persis sama pada kolom alamat, lalu simpan."
+  "bso_community_address_finish": "Masukkan nama .bso yang persis sama pada kolom alamat, lalu simpan.",
+  "forge_check_site_not_allowed": "Pemeriksaan bot Forge Images tidak berfungsi di alamat situs ini. Unggah dari seedit.app, atau tempel tautan ke file yang dihosting di tempat lain.",
+  "forge_check_blocked": "Pemeriksaan bot Cloudflare tidak dapat dimuat. Pemblokir iklan, ekstensi browser, atau filter jaringan mungkin memblokir challenges.cloudflare.com.",
+  "forge_check_failed": "Pemeriksaan bot Cloudflare tidak dapat memverifikasi browser ini. Coba lagi. Jika terus gagal, periksa tanggal dan waktu perangkat ini, lalu coba tanpa VPN atau ekstensi browser.",
+  "media_hosting_unavailable_on_site": "Unggah file tidak tersedia di alamat situs ini. Unggah dari seedit.app, atau tempel tautan ke file yang dihosting di tempat lain."
 }

@@ -5,7 +5,9 @@ import {
   MEDIA_HOSTING_PROVIDERS,
   ensureProviderAvailability,
   filterProvidersForFile,
+  describeAttemptError,
   formatAggregatedError,
+  formatAttemptDiagnostics,
   formatPreferredModeError,
   getEnabledProviders,
   getMediaHostingRuntime,
@@ -261,11 +263,13 @@ export function useMediaUpload() {
   const alertUploadError = (error: unknown, media: AttachedMedia) => {
     const { attempts } = normalizeAndroidRejection(error);
     if (attempts && attempts.length > 1) {
+      console.warn(`Upload failed: ${formatAttemptDiagnostics(attempts)}`);
       window.alert(formatAggregatedError(attempts, t));
       return;
     }
     // A single attempt reads as a plain error; the orchestrator wraps even one provider's failure.
-    const errorMessage = attempts?.[0]?.error ?? (error instanceof Error ? error.message : String(error));
+    const attempt = attempts?.[0];
+    const errorMessage = attempt?.error !== undefined ? describeAttemptError(attempt, t) : error instanceof Error ? error.message : String(error);
     // Suggest switching only when another provider can host this file (only Catbox takes audio and PDF).
     const enabled = getEnabledProviders({ mode: uploadMode, preferredProvider, runtime });
     const otherProviders = getRuntimeProviders(runtime)

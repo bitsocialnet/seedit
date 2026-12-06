@@ -489,5 +489,9 @@
   "bso_address_registry_step": "Regisztráljon egy .bso nevet a Bitsocial névnyilvántartásában, vagy nyisson meg egy már a tulajdonában lévő nevet.",
   "bso_address_record_step": "Állítsd be az itt látható nyilvános kulcsot a bitsocial rekord értékeként.",
   "bso_account_address_finish": "Írd be a pontos .bso nevet a címmezőbe, válaszd az „Ellenőriz”, majd a „Mentés” gombot.",
-  "bso_community_address_finish": "Írd be a pontos .bso nevet a címmezőbe, majd mentsd el."
+  "bso_community_address_finish": "Írd be a pontos .bso nevet a címmezőbe, majd mentsd el.",
+  "forge_check_site_not_allowed": "A Forge Images botellenőrzése nem működik ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket.",
+  "forge_check_blocked": "A Cloudflare botellenőrzését nem sikerült betölteni. Lehet, hogy egy reklámblokkoló, böngészőbővítmény vagy hálózati szűrő blokkolja a challenges.cloudflare.com címet.",
+  "forge_check_failed": "A Cloudflare botellenőrzése nem tudta hitelesíteni ezt a böngészőt. Próbáld újra. Ha továbbra is sikertelen, nézd meg az eszköz dátumát és idejét, és próbáld VPN és böngészőbővítmények nélkül.",
+  "media_hosting_unavailable_on_site": "A fájlfeltöltés nem érhető el ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket."
 }

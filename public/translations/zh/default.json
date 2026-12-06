@@ -489,5 +489,9 @@
   "bso_address_registry_step": "在 Bitsocial 名称注册系统中注册一个 .bso 名称，或打开你已拥有的名称。",
   "bso_address_record_step": "将此处显示的公钥设为 bitsocial 记录的值。",
   "bso_account_address_finish": "在地址栏准确输入 .bso 名称，先选择“检查”，再选择“保存”。",
-  "bso_community_address_finish": "在地址栏准确输入 .bso 名称并保存。"
+  "bso_community_address_finish": "在地址栏准确输入 .bso 名称并保存。",
+  "forge_check_site_not_allowed": "Forge Images 的人机验证无法在此网站地址上使用。请从 seedit.app 上传，或粘贴托管在其他地方的文件链接。",
+  "forge_check_blocked": "Cloudflare 的人机验证无法加载。广告拦截器、浏览器扩展或网络过滤器可能拦截了 challenges.cloudflare.com。",
+  "forge_check_failed": "Cloudflare 的人机验证无法确认此浏览器。请重试。如果仍然失败，请检查此设备的日期和时间，并在不使用 VPN 或浏览器扩展的情况下再试一次。",
+  "media_hosting_unavailable_on_site": "此网站地址不支持文件上传。请从 seedit.app 上传，或粘贴托管在其他地方的文件链接。"
 }
