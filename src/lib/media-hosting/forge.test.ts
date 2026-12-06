@@ -367,15 +367,16 @@ describe('uploadToForge', () => {
   });
 
   it.each([
-    ['turnstile_failed', 'missing or invalid Turnstile token'],
-    ['banned', 'this IP or key is banned'],
-  ])('maps 403 %s to the blocked stage', async (code, message) => {
+    ['turnstile_failed', 'missing or invalid Turnstile token', 'forge_check_failed'],
+    ['banned', 'this IP or key is banned', undefined],
+  ])('maps 403 %s to the blocked stage', async (code, message, reasonKey) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(apiError(403, code, message)));
 
     const error = await uploadError();
 
     expect(error.stage).toBe('blocked');
     expect(error.message).toBe(message);
+    expect(error.reasonKey).toBe(reasonKey);
   });
 
   it.each([

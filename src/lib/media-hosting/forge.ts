@@ -226,8 +226,10 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     if (!response.ok) {
       const errorBody: unknown = await response.json().catch(() => null);
       const detail = getApiErrorMessage(errorBody) ?? `Upload failed: ${response.status} ${response.statusText}`.trim();
-      // 403 is turnstile_failed or banned: an abuse-control block, not a bad file.
-      throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error');
+      const code = (errorBody as { error?: { code?: unknown } } | null)?.error?.code;
+      // 403 is turnstile_failed or banned: an abuse-control block, not a bad file. Only a token
+      // Forge refused gets the bot-check explanation; a ban keeps its own message.
+      throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error', code === 'turnstile_failed' ? 'forge_check_failed' : undefined);
     }
     body = (await response.json().catch(() => null)) as ForgeUploadResponse | null;
     if (controller.signal.aborted) throw timeoutError();
