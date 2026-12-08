@@ -46,11 +46,21 @@ const getExemptionServerUrl = (challenge: unknown): string | undefined => {
 export const getUploadExemptionServerUrl = (challenges: unknown): string | undefined =>
   Array.isArray(challenges) ? challenges.map(getExemptionServerUrl).find(Boolean) : undefined;
 
+/**
+ * The WebView's own fetch, which Capacitor saves before CapacitorHttp patches it. The patched one sends a POST through the
+ * native bridge, which decodes a binary body as UTF-8 text (corrupting the signed CBOR) and ignores the abort signal.
+ * The spam blocker answers CORS for any origin.
+ */
+const webFetch: typeof fetch = (input, init) => {
+  const saved = (globalThis as { CapacitorWebFetch?: typeof fetch }).CapacitorWebFetch;
+  return saved ? saved.call(globalThis, input, init) : fetch(input, init);
+};
+
 const postSignedRequest = async (url: string, body: Uint8Array<ArrayBuffer>): Promise<{ ok: boolean; status: number; body: unknown }> => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(url, {
+    const response = await webFetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/cbor' },
       body,
@@ -84,20 +94,21 @@ export const createForgeUploadAuthorizer =
     privateKey: string;
   }): ForgeUploadAuthorizer =>
   async (file) => {
-    // Loaded on the first upload to such a community, so the signing code stays out of the startup bundle.
-    const { createSignedExemptionRequest, createSignedUploadAuthorizationRequest } = await import('./forge-upload-signature');
+    let signing: typeof import('./forge-upload-signature') | undefined;
     let exempt = false;
     try {
+      // Loaded on the first upload to such a community, so the signing code stays out of the startup bundle.
+      signing = await import('./forge-upload-signature');
       const { ok, body } = await postSignedRequest(
         `${serverUrl}/precheck/exemption`,
-        createSignedExemptionRequest({ privateKey, communityAddress, authorAddress, authorName }),
+        signing.createSignedExemptionRequest({ privateKey, communityAddress, authorAddress, authorName }),
       );
       exempt = ok && isRecord(body) && body.exempt === true;
     } catch (error) {
       // Forge then judges the upload by its connection, as it does for every author who is not exempt.
       console.warn('Could not check the upload exemption', error);
     }
-    if (!exempt) return undefined;
+    if (!exempt || !signing) return undefined;
 
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
     const upload = {
@@ -109,7 +120,7 @@ export const createForgeUploadAuthorizer =
     try {
       result = await postSignedRequest(
         `${serverUrl}/upload/authorize`,
-        createSignedUploadAuthorizationRequest({ privateKey, communityAddress, authorAddress, authorName, upload }),
+        signing.createSignedUploadAuthorizationRequest({ privateKey, communityAddress, authorAddress, authorName, upload }),
       );
     } catch {
       throw new Error(`The spam blocker (${new URL(serverUrl).host}) is unreachable, so the upload could not be authorized. Try again later.`);

@@ -128,6 +128,43 @@ describe('createForgeUploadAuthorizer', () => {
     await expect(createForgeUploadAuthorizer(options)(file)).rejects.toThrow(message);
   });
 
+  it("sends through the WebView's own fetch under CapacitorHttp, whose patched fetch would send the CBOR as text", async () => {
+    const patchedFetch = vi.fn();
+    const webFetch = vi
+      .fn()
+      .mockResolvedValueOnce(json(200, { exempt: true }))
+      .mockResolvedValueOnce(json(200, { token: 'single-use-token' }));
+    vi.stubGlobal('fetch', patchedFetch);
+    vi.stubGlobal('CapacitorWebFetch', webFetch);
+
+    await expect(createForgeUploadAuthorizer(options)(file)).resolves.toBeTypeOf('string');
+
+    expect(patchedFetch).not.toHaveBeenCalled();
+    expect(webFetch).toHaveBeenCalledTimes(2);
+    expect(webFetch.mock.calls[0][1].body).toBeInstanceOf(Uint8Array);
+    expect(webFetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+    expect(verifies(requestBody(webFetch, 1))).toBe(true);
+  });
+
+  it('uploads without authorization when the signing code cannot load', async () => {
+    vi.resetModules();
+    vi.doMock('./forge-upload-signature', () => {
+      throw new Error('Failed to fetch dynamically imported module');
+    });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { createForgeUploadAuthorizer: createWithMissingChunk } = await import('./forge-upload-authorization');
+
+      await expect(createWithMissingChunk(options)(file)).resolves.toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.doUnmock('./forge-upload-signature');
+      vi.resetModules();
+    }
+  });
+
   it('fails when the spam blocker cannot be reached for the authorization', async () => {
     vi.stubGlobal(
       'fetch',
