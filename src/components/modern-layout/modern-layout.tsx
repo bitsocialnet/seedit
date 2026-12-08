@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import SignInModal from '../sign-in-modal';
 import ModernHeader from './modern-header';
 import ModernNav from './modern-nav';
 import styles from './modern-layout.module.css';
@@ -30,6 +31,8 @@ const ModernLayout = () => {
           <Outlet />
         </main>
       </div>
+      {/* inside the shell, so the dialog reads the modern tokens */}
+      <SignInModal variant='modern' />
     </div>
   );
 };

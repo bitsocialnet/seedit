@@ -16,7 +16,7 @@
   padding-bottom: 10px;
 }
 
-.accountAddress a, .exportAccountOptionsButton {
+.accountAddress a, .exportAccountOptionsButton, .logOutButton {
   text-transform: lowercase;
   cursor: pointer;
   font-size: 10px;
@@ -24,7 +24,7 @@
   margin-left: 5px;
 }
 
-.accountAddress a:hover, .exportAccountOptionsButton:hover {
+.accountAddress a:hover, .exportAccountOptionsButton:hover, .logOutButton:hover, .linkButton:hover {
   text-decoration: underline;
 }
 
@@ -90,4 +90,25 @@
 
 .editAccountButton {
   padding-top: 10px;
+}
+
+/* Buttons drawn as the section's links. */
+.logOutButton, .linkButton {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  filter: none;
+}
+
+.linkButton {
+  color: var(--link-primary);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.backupNotice {
+  max-width: 600px;
+  padding-bottom: 5px;
 }

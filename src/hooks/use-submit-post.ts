@@ -9,6 +9,7 @@ import { getCommunityIdentifier } from './use-community-identifier';
 import useIsCommunityOffline from './use-is-community-offline';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
 import useResolvedCommunityRoute from './use-resolved-community-route';
+import { useRequireSignIn } from './use-sign-in';
 
 /**
  * Publishes the post draft in the shared submit store; both interfaces' submit pages use it.
@@ -18,6 +19,7 @@ const useSubmitPost = () => {
   const navigate = useNavigate();
   const { crosspost, content, link, nsfw, spoiler, title, communityAddress, publishCommentOptions, setPublishPostStore, resetPublishPostStore } = usePublishPostStore();
   const { communityAddress: routeCommunityAddress } = useResolvedCommunityRoute();
+  const requireSignIn = useRequireSignIn();
 
   useEffect(() => {
     setPublishPostStore({ communityAddress: routeCommunityAddress || '' } as Comment);
@@ -41,6 +43,7 @@ const useSubmitPost = () => {
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft);
 
   const submitPost = () => {
+    if (!requireSignIn()) return;
     const attempt = startPostingAnalytics({ kind: 'post' });
     if (!title) {
       attempt.finish('post_validation_failed');

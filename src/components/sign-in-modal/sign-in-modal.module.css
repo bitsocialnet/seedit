@@ -1,0 +1,301 @@
+.dialog {
+  box-sizing: border-box;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.title {
+  margin: 0;
+}
+
+.form p {
+  margin: 0;
+}
+
+.input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.linkButton {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.submit[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* Old interface: a square old.reddit box with the header bar of the other old dialogs. */
+
+.old {
+  position: fixed;
+  top: 75px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 30px);
+  padding: 2px;
+  border: 1px solid var(--border-primary);
+  background-color: var(--background);
+  color: var(--text);
+  font:
+    normal 10px verdana,
+    arial,
+    helvetica,
+    sans-serif;
+}
+
+.old::backdrop {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+.old .header {
+  position: relative;
+  padding: 5px 24px 5px 5px;
+  border-bottom: 1px solid var(--border-primary);
+  background-color: var(--background-primary);
+}
+
+.old .title {
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.old .closeButton {
+  appearance: none;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: var(--x-button);
+  background-position: center;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.old .closeButton:hover,
+.old .closeButton:focus-visible {
+  background-image: var(--x-button-hover);
+}
+
+.old .form {
+  padding: 5px 5px 8px;
+}
+
+.old .field + .field {
+  margin-top: 8px;
+}
+
+.old .label {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: bold;
+}
+
+.old .input {
+  padding: 3px;
+  font-size: 12px;
+}
+
+.old .hint {
+  margin-top: 2px;
+  color: var(--text-info);
+}
+
+.old .notice {
+  margin-top: 8px;
+}
+
+.old .error {
+  margin-top: 8px;
+  color: var(--red);
+}
+
+.old .submit {
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.old .submit[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.old .status:not(:empty) {
+  margin-top: 5px;
+  color: var(--text-info);
+}
+
+.old .switchMode {
+  margin-top: 10px;
+}
+
+.old .linkButton {
+  color: var(--link-primary);
+}
+
+/* Modern interface: a rounded card on the modern tokens, which it inherits from the layout shell it renders in. */
+
+.modern {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--m-border);
+  border-radius: 16px;
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+  color: var(--m-text);
+  font: 400 14px/1.45 var(--m-font);
+}
+
+/* The backdrop does not inherit the shell's tokens in every browser, so its color has a fallback. */
+.modern::backdrop {
+  background: var(--m-overlay, rgba(16, 24, 28, 0.45));
+}
+
+.modern .header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modern .title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.modern .closeButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -8px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--m-text-secondary);
+  cursor: pointer;
+}
+
+.modern .closeButton:hover {
+  background: var(--m-surface-hover);
+  color: var(--m-text);
+}
+
+.modern .field + .field {
+  margin-top: 14px;
+}
+
+.modern .label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.modern .input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 12px;
+  background: var(--m-surface);
+  color: var(--m-text);
+}
+
+.modern .hint {
+  margin-top: 4px;
+  color: var(--m-text-muted);
+  font-size: 12px;
+}
+
+.modern .notice {
+  margin-top: 14px;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+}
+
+.modern .error {
+  margin-top: 14px;
+  color: var(--m-danger);
+}
+
+.modern .submit {
+  width: 100%;
+  height: 44px;
+  margin-top: 20px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modern .submit:hover:not([aria-disabled='true']) {
+  background: var(--m-accent-hover);
+}
+
+.modern .submit[aria-disabled='true'] {
+  opacity: 0.7;
+}
+
+.modern .status:not(:empty) {
+  margin-top: 8px;
+  color: var(--m-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.modern .switchMode {
+  margin-top: 16px;
+  color: var(--m-text-secondary);
+  text-align: center;
+}
+
+.modern .linkButton {
+  color: var(--m-link);
+  font-weight: 600;
+}
+
+.modern .sentenceCase {
+  display: inline-block;
+}
+
+.modern .sentenceCase::first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .old {
+    top: 20px;
+    width: calc(100vw - 20px);
+  }
+
+  .modern {
+    padding: 20px 16px;
+  }
+}

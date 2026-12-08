@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
-import useCommunitySettings from '../../hooks/use-community-settings';
+import useCommunitySettings, { SignInRequiredError } from '../../hooks/use-community-settings';
 import { useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
@@ -305,6 +305,8 @@ const CommunitySettings = () => {
 
   const saveCommunity = async () => {
     const saveError = await save();
+    // the sign-up dialog is already open
+    if (saveError instanceof SignInRequiredError) return;
     alert(saveError ? saveError.message || 'Error: ' + saveError : t('settings_saved', { communityAddress }));
   };
 
@@ -321,7 +323,7 @@ const CommunitySettings = () => {
 
   const createCommunity = async () => {
     const createError = await create();
-    if (createError) alert(createError.message || 'Error: ' + createError);
+    if (createError && !(createError instanceof SignInRequiredError)) alert(createError.message || 'Error: ' + createError);
   };
 
   const documentTitle = useMemo(() => {

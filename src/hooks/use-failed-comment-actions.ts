@@ -5,6 +5,7 @@ import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
+import { useRequireSignIn } from './use-sign-in';
 
 // What the account records about the failed attempt, as opposed to what was published.
 const retryExcludedFields = new Set([
@@ -95,6 +96,7 @@ const useFailedCommentActions = (comment: Comment) => {
     [retryOptions],
   );
   const { publishComment } = usePublishCommentWithChallengeAbandon(publishOptions);
+  const requireSignIn = useRequireSignIn();
 
   const isOwnPage = index !== undefined && pathname === getPendingCommentPath(index);
   const canAbandon = comment.state === 'failed' && index !== undefined;
@@ -113,7 +115,7 @@ const useFailedCommentActions = (comment: Comment) => {
   };
 
   const retry = async () => {
-    if (index === undefined || !canRetry || isBusy) return;
+    if (index === undefined || !canRetry || isBusy || !requireSignIn()) return;
     setIsBusy(true);
     retryIndexRef.current = undefined;
     startRetry(index);

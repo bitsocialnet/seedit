@@ -25,14 +25,11 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../../hooks/use-account-backup', () => ({
   default: () => ({
     account: { id: 'account-id', name: 'Account 1', author: { shortAddress: 'short.bso' } },
-    accounts: [],
-    canImport: true,
-    switchAccount: vi.fn(),
-    importAccountFromFile: vi.fn(),
     exportAccountToFile: vi.fn(),
     deleteAccountWithConfirmation: vi.fn(),
   }),
 }));
+vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ available: false, signedIn: false, logOut: vi.fn() }) }));
 vi.mock('../../hooks/use-check-for-updates', () => ({ default: () => ({ checkForUpdates: vi.fn(), loading: false, result: undefined }) }));
 vi.mock('../../hooks/use-crypto-address-setting', () => ({
   default: () => ({

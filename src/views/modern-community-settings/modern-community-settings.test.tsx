@@ -41,6 +41,8 @@ const testState = vi.hoisted(() => ({
   hostRemove: vi.fn().mockResolvedValue(undefined),
 }));
 
+// the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteCommunity: vi.fn(),
   useAccount: () => testState.account,

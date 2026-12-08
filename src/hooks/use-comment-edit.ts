@@ -11,6 +11,7 @@ import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import challengesStore from '../stores/use-challenges-store';
 import useCommentEditDraftStore from '../stores/use-comment-edit-draft-store';
+import { useRequireSignIn } from './use-sign-in';
 
 const { addChallenge } = challengesStore.getState();
 
@@ -67,10 +68,13 @@ const useCommentEdit = (commentCid: string) => {
     },
   });
 
+  const requireSignIn = useRequireSignIn();
   const update = (changes: Partial<PublishCommentEditOptions>) => setOptions((state) => ({ ...state, ...changes }));
   const save = () => {
     update(parsedEditContent);
+    // kept before the sign-in check, so the form, which closes on save, reopens with the edit after signing up
     setDraft(commentCid, editDraft);
+    if (!requireSignIn()) return;
     publishCommentEdit();
   };
 

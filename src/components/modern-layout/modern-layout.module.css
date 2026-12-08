@@ -366,6 +366,11 @@
   color: var(--m-text);
 }
 
+/* Signed out, the log-in pill takes the account menu's place. */
+.logInButton {
+  flex: none;
+}
+
 /* Menu */
 
 .menu {
@@ -403,6 +408,29 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The account menu's first item: the avatar beside "view profile" and the name and address under it. */
+.menuProfileItem {
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.menuItemStack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.menuItemDetail {
+  overflow: hidden;
+  color: var(--m-text-muted);
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -888,6 +916,10 @@
     width: 40px;
     padding: 0;
     justify-content: center;
+  }
+
+  .logInButton {
+    padding: 0 12px;
   }
 
   .search {

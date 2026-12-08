@@ -20,8 +20,17 @@ import useCommunitySettingsStore from '../stores/use-community-settings-store';
 import { getCommunityIdentifier } from './use-community-identifier';
 import { useCreatesOnDefaultHost, useForgeCommunity, useForgeHosting } from './use-forge-hosting';
 import useResolvedCommunityRoute from './use-resolved-community-route';
+import { useRequireSignIn } from './use-sign-in';
 
 const toError = (caught: unknown) => (caught instanceof Error ? caught : new Error(String(caught)));
+
+/** What save and create resolve when the account has to sign in first: nothing was published, and sign-up is open. */
+export class SignInRequiredError extends Error {
+  constructor() {
+    super('sign up or log in to publish');
+    this.name = 'SignInRequiredError';
+  }
+}
 
 /** Whether a new community can be created: on the account's node, or on the default host once it is reached. */
 export type CreateStatus = 'ready' | 'connecting' | 'failed' | 'unavailable';
@@ -90,6 +99,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   const hasLoaded = Boolean(createdAt) && !isWaitingForHostedCommunity;
 
   const account = useAccount();
+  const requireSignIn = useRequireSignIn();
   const challengeNames = Object.keys(challengesSettings ?? {});
 
   const isOwnerOrAdmin = isUserOwnerOrAdmin(roles, account?.author?.address);
@@ -170,8 +180,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (publishError || createError) setError(publishError || createError);
   }
 
-  /** Publishes the draft as an edit of the community; resolves the error it failed with, if any. */
+  /** Publishes the draft as an edit of the community; resolves the error it failed with, if any, or SignInRequiredError. */
   const save = async (): Promise<Error | undefined> => {
+    if (!requireSignIn()) return new SignInRequiredError();
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
@@ -196,8 +207,12 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     setHostCreatedAddress(created.address);
   };
 
-  /** Creates the draft as a new community on the default host or the connected node; the new community then opens. */
+  /**
+   * Creates the draft as a new community on the default host or the connected node; the new community then opens. Resolves
+   * the error it failed with, if any, or SignInRequiredError.
+   */
   const create = async (): Promise<Error | undefined> => {
+    if (!requireSignIn()) return new SignInRequiredError();
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
@@ -227,7 +242,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
 
   /** Deletes the community from the node after two confirmations; resolves whether it is gone, and why not if it failed. */
   const remove = async (): Promise<{ deleted: boolean; error?: Error }> => {
-    if (!communityAddress) return { deleted: false };
+    if (!communityAddress || !requireSignIn()) return { deleted: false };
     const label = `s/${getDisplayAddress(community?.shortAddress || '')}`;
     if (!window.confirm(t('delete_confirm', { value: label, interpolation: { escapeValue: false } })) || !window.confirm(t('double_confirm'))) return { deleted: false };
     setIsDeleting(true);

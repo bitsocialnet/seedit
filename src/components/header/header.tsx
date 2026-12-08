@@ -58,6 +58,7 @@ import useWindowWidth from '../../hooks/use-window-width';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
+import { useRequireSignIn } from '../../hooks/use-sign-in';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import styles from './header.module.css';
@@ -439,6 +440,7 @@ const Header = () => {
 
   const accountComment = useOptionalAccountComment(params?.accountCommentIndex);
   const pendingPostCommunityAddress = getCommentCommunityAddress(accountComment);
+  const requireSignIn = useRequireSignIn();
 
   const isMobile = useWindowWidth() < 640;
   const isInAllAboutView = isAllAboutView(location.pathname);
@@ -540,7 +542,14 @@ const Header = () => {
           {(isInHomeView || isInHomeAboutView || isInCommunityView || isInPostPageView || isInCommunitiesDirectoryView) && <AboutButton />}
           {!isInSubmitView && !isInSettingsView && !isInCommunitiesDirectoryView && (
             <li>
-              <Link to={mobileSubmitButtonRoute} className={styles.submitButton}>
+              <Link
+                to={mobileSubmitButtonRoute}
+                className={styles.submitButton}
+                onClick={(event) => {
+                  // signed out, sign-up opens instead
+                  if (!requireSignIn()) event.preventDefault();
+                }}
+              >
                 {t('submit')}
               </Link>
             </li>

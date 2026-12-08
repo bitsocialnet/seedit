@@ -33,6 +33,7 @@ vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false }) }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [] }) }));
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true }));
 vi.mock('../community-reachability-alert', () => ({ default: () => null }));
 vi.mock('../faq', () => ({ default: () => null }));
 vi.mock('../loading-ellipsis', () => ({ default: () => null }));

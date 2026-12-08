@@ -28,6 +28,43 @@
   color: var(--text-primary);
 }
 
+/* Buttons that open the sign-in dialog or log out, drawn as the bar's links. */
+.linkButton {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  filter: none;
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.joinPrompt {
+  color: var(--text);
+}
+
+.joinPromptShort {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .joinPromptLong {
+    display: none;
+  }
+
+  .joinPromptShort {
+    display: inline;
+  }
+}
+
 .textButton:hover {
   text-decoration: underline !important;
 }

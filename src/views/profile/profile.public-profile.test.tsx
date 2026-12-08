@@ -25,6 +25,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => testState.forgeProfile }));
 vi.mock('../../hooks/use-window-width', () => ({ default: () => 1024 }));
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('../../components/author-sidebar', () => ({ default: ({ links }: { links?: React.ReactNode }) => <aside>{links}</aside> }));
 
 describe('Profile public profile', () => {

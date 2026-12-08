@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
+import { useRequireSignIn, useSignIn } from '../../hooks/use-sign-in';
 import useTheme from '../../hooks/use-theme';
 import { getCommunityPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import { InboxIcon, MenuIcon, PlusIcon } from '../modern-icons';
@@ -20,6 +21,10 @@ const ModernHeader = ({ isNavOpen, onToggleNav }: ModernHeaderProps) => {
   const { communityAddress } = useResolvedCommunityRoute();
   const account = useAccount();
   const unreadCount = account?.unreadNotificationCount || 0;
+  const { available, signedIn } = useSignIn();
+  // Signed out there is no account to receive replies, so the inbox is left out, as on reddit.com.
+  const isSignedOut = available && !signedIn;
+  const requireSignIn = useRequireSignIn();
   // Inside a community, a new post goes to that community.
   const submitPath = isResolvableCommunityAddress(communityAddress) ? `${getCommunityPath(communityAddress)}/submit` : '/submit';
 
@@ -35,18 +40,28 @@ const ModernHeader = ({ isNavOpen, onToggleNav }: ModernHeaderProps) => {
       </Link>
       <ModernSearch />
       <div className={styles.headerActions}>
-        <Link to={submitPath} className={styles.createButton} aria-label={t('create')}>
+        <Link
+          to={submitPath}
+          className={styles.createButton}
+          aria-label={t('create')}
+          onClick={(event) => {
+            // signed out, sign-up opens instead
+            if (!requireSignIn()) event.preventDefault();
+          }}
+        >
           <PlusIcon />
           <span className={styles.createLabel}>{t('create')}</span>
         </Link>
-        <Link to='/inbox' className={styles.iconButton} aria-label={unreadCount ? `${t('inbox')} (${unreadCount} ${t('unread')})` : t('inbox')}>
-          <InboxIcon />
-          {unreadCount > 0 && (
-            <span className={styles.badge} aria-hidden='true'>
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </Link>
+        {!isSignedOut && (
+          <Link to='/inbox' className={styles.iconButton} aria-label={unreadCount ? `${t('inbox')} (${unreadCount} ${t('unread')})` : t('inbox')}>
+            <InboxIcon />
+            {unreadCount > 0 && (
+              <span className={styles.badge} aria-hidden='true'>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+          </Link>
+        )}
         <ModernUserMenu />
       </div>
     </header>

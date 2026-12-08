@@ -9,11 +9,13 @@ import useCryptoWallets from '../../hooks/use-crypto-wallets';
 import useDisplayNameSetting from '../../hooks/use-display-name-setting';
 import useLocalNotificationsSetting from '../../hooks/use-local-notifications-setting';
 import useMediaHostingOptions from '../../hooks/use-media-hosting-options';
+import { useSignIn } from '../../hooks/use-sign-in';
 import useTheme from '../../hooks/use-theme';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../lib/languages';
 import { STATS_PROVIDERS } from '../../lib/stats-providers';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 import { isUiMode } from '../../lib/utils/ui-mode-utils';
+import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import useStatsProvidersStore from '../../stores/use-stats-providers-store';
 import useUiModeStore from '../../stores/use-ui-mode-store';
 import { modernStyles } from '../../components/modern-layout';
@@ -21,7 +23,7 @@ import { VersionWithCommit } from '../../components/version';
 import { SettingsRow, SettingsSection, SettingsSwitch, settingsStyles } from '../../components/modern-settings-section';
 import styles from './modern-settings.module.css';
 
-/** A sentence with one tagged part, such as "<1>import</1> account backup", read as plain text for a button label. */
+/** A sentence with one tagged part, such as "<1>download</1> account backup", read as plain text for a button label. */
 const TransLabel = ({ i18nKey }: { i18nKey: string }) => <Trans i18nKey={i18nKey} components={{ 1: <span key='part' /> }} />;
 
 const UPDATE_STATUS_CLASSES = { latest: settingsStyles.statusSuccess, update: settingsStyles.statusPending, error: settingsStyles.statusError };
@@ -417,9 +419,32 @@ const StatsProvidersSection = () => {
   );
 };
 
+/** Signed out there is no account to show, only the way to get one. */
+const SignedOutAccountSection = () => {
+  const { t } = useTranslation();
+  const openSignIn = useSignInModalStore((state) => state.open);
+  return (
+    <SettingsSection id='exportAccount' title={t('account')}>
+      <div className={settingsStyles.rows}>
+        <div className={settingsStyles.row}>
+          <div className={settingsStyles.controls}>
+            <button type='button' className={`${modernStyles.primaryButton} ${settingsStyles.button}`} onClick={() => openSignIn('signup')}>
+              <span className={modernStyles.sentenceCase}>{t('sign_up')}</span>
+            </button>
+            <button type='button' className={`${modernStyles.secondaryButton} ${settingsStyles.button}`} onClick={() => openSignIn('login')}>
+              <span className={modernStyles.sentenceCase}>{t('log_in')}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </SettingsSection>
+  );
+};
+
 const AccountSection = () => {
   const { t } = useTranslation();
-  const { account, accounts, canImport, switchAccount, importAccountFromFile, exportAccountToFile, deleteAccountWithConfirmation } = useAccountBackup();
+  const { account, exportAccountToFile, deleteAccountWithConfirmation } = useAccountBackup();
+  const { available, signedIn, email, logOut } = useSignIn();
   const [showExportOptions, setShowExportOptions] = useState(false);
   const [exportOptions, setExportOptions] = useState({ includePkcOptions: true, includePostHistory: true, includeVoteHistory: true });
   const exportOptionLabels: [keyof typeof exportOptions, string][] = [
@@ -428,28 +453,30 @@ const AccountSection = () => {
     ['includeVoteHistory', 'Include vote history'],
   ];
 
+  if (available && !signedIn) return <SignedOutAccountSection />;
+
+  const handleLogOut = () =>
+    void logOut().catch((error: unknown) => {
+      console.error(error);
+      alert(error instanceof Error ? error.message : String(error));
+    });
+
   return (
-    <SettingsSection id='exportAccount' title={t('account')}>
+    // A password cannot be reset, so a signed-in account is told why the backup matters.
+    <SettingsSection id='exportAccount' title={t('account')} description={signedIn ? t('account_backup_notice') : undefined}>
       <div className={settingsStyles.rows}>
-        <SettingsRow label={t('account')} htmlFor='modern-settings-account'>
-          <select id='modern-settings-account' className={settingsStyles.select} value={account?.name} onChange={(event) => void switchAccount(event.target.value)}>
-            {accounts.map((option) => (
-              <option key={option?.id} value={option?.name}>
-                u/{getDisplayAddress(option?.author?.shortAddress || '')}
-              </option>
-            ))}
-          </select>
+        <SettingsRow label={signedIn ? t('logged_in_as') : t('account')} hint={signedIn ? email : `u/${getDisplayAddress(account?.author?.shortAddress || '')}`}>
           <Link to='/settings/account-data' className={settingsStyles.link}>
             <span className={modernStyles.sentenceCase}>{t('edit')}</span>
           </Link>
+          {signedIn && (
+            <button type='button' className={`${modernStyles.secondaryButton} ${settingsStyles.button}`} onClick={handleLogOut}>
+              <span className={modernStyles.sentenceCase}>{t('log_out')}</span>
+            </button>
+          )}
         </SettingsRow>
         <div className={settingsStyles.row}>
           <div className={settingsStyles.controls}>
-            <button type='button' className={`${modernStyles.secondaryButton} ${settingsStyles.button}`} disabled={!canImport} onClick={importAccountFromFile}>
-              <span className={modernStyles.sentenceCase}>
-                <TransLabel i18nKey='import_account_backup' />
-              </span>
-            </button>
             <button type='button' className={`${modernStyles.secondaryButton} ${settingsStyles.button}`} onClick={() => void exportAccountToFile(exportOptions)}>
               <span className={modernStyles.sentenceCase}>
                 <TransLabel i18nKey='download_account_backup' />
@@ -475,17 +502,20 @@ const AccountSection = () => {
             </div>
           )}
         </div>
-        <div className={settingsStyles.row}>
-          <button
-            type='button'
-            className={`${modernStyles.secondaryButton} ${settingsStyles.button} ${settingsStyles.danger}`}
-            onClick={() => deleteAccountWithConfirmation(account?.name)}
-          >
-            <span className={modernStyles.sentenceCase}>
-              <TransLabel i18nKey='delete_this_account' />
-            </span>
-          </button>
-        </div>
+        {/* Deleting removes only this device's copy, so it is offered only where the account lives on this device alone. */}
+        {!signedIn && (
+          <div className={settingsStyles.row}>
+            <button
+              type='button'
+              className={`${modernStyles.secondaryButton} ${settingsStyles.button} ${settingsStyles.danger}`}
+              onClick={() => deleteAccountWithConfirmation(account?.name)}
+            >
+              <span className={modernStyles.sentenceCase}>
+                <TransLabel i18nKey='delete_this_account' />
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </SettingsSection>
   );

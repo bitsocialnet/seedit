@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ChallengeVerification, Comment, useAccountVote } from '@bitsocial/bitsocial-react-hooks';
 import usePublishVoteWithChallengeAbandon from './use-publish-vote-with-challenge-abandon';
+import { useRequireSignIn } from './use-sign-in';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 
@@ -25,8 +26,12 @@ const useUpvote = (comment: Comment): [boolean, () => void] => {
     [comment, vote],
   );
   const { publishVote } = usePublishVoteWithChallengeAbandon(publishVoteOptions, comment);
+  const requireSignIn = useRequireSignIn();
+  const upvote = () => {
+    if (requireSignIn()) publishVote();
+  };
 
-  return [vote === 1, publishVote];
+  return [vote === 1, upvote];
 };
 
 export default useUpvote;

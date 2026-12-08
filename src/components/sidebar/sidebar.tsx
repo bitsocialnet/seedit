@@ -28,6 +28,7 @@ import {
 import useCommunitySubtitles from '../../hooks/use-community-subtitles';
 import useIsMobile from '../../hooks/use-is-mobile';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
+import { useRequireSignIn } from '../../hooks/use-sign-in';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
@@ -280,7 +281,10 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
 
   const isConnectedToRpc = usePkcRpcSettings()?.state === 'connected';
   const navigate = useNavigate();
+  const requireSignIn = useRequireSignIn();
   const handleCreateCommunity = () => {
+    // signed out, sign-up opens instead
+    if (!requireSignIn()) return;
     // creating a community only works if the user is running a full node
     if (isConnectedToRpc) {
       navigate('/communities/create');
@@ -319,7 +323,13 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
       >
         {(isInPostPageView || isInPendingPostView) && <PostInfo comment={comment} />}
         {(isInCommunityView || isInHomeView || isInAllView || isInModView || isInDomainView || isInPendingPostView) && (
-          <Link to={submitRoute}>
+          <Link
+            to={submitRoute}
+            onClick={(event) => {
+              // signed out, sign-up opens instead
+              if (!requireSignIn()) event.preventDefault();
+            }}
+          >
             <div className={styles.largeButton}>
               {t('submit_post')}
               <div className={styles.nub} />

@@ -37,6 +37,8 @@ const testState = vi.hoisted(() => ({
   },
 }));
 
+// the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('../../hooks/use-forge-hosting', () => {
   const off = { status: 'off' };
   return {

@@ -2,21 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import useAccountBackup from '../../../hooks/use-account-backup';
+import { useSignIn } from '../../../hooks/use-sign-in';
+import useSignInModalStore from '../../../stores/use-sign-in-modal-store';
 import styles from './account-settings.module.css';
 import { getDisplayAddress } from '../../../lib/utils/address-utils';
-
-const ImportAccountButton = () => {
-  const { canImport, importAccountFromFile } = useAccountBackup();
-
-  return (
-    <Trans
-      i18nKey='import_account_backup'
-      components={{
-        1: <button key='importAccountButton' type='button' disabled={!canImport} onClick={importAccountFromFile} />,
-      }}
-    />
-  );
-};
 
 const ExportAccountButton = () => {
   const { exportAccountToFile } = useAccountBackup();
@@ -72,40 +61,63 @@ const ExportAccountButton = () => {
   );
 };
 
+/** Signed out there is no account to show, only the way to get one. */
+const SignedOutAccountSettings = () => {
+  const openSignIn = useSignInModalStore((state) => state.open);
+  return (
+    <span className={styles.categorySettings}>
+      <Trans
+        i18nKey='want_to_join'
+        components={{
+          1: <button key='logIn' type='button' className={styles.linkButton} onClick={() => openSignIn('login')} />,
+          2: <button key='signUp' type='button' className={styles.linkButton} onClick={() => openSignIn('signup')} />,
+        }}
+      />
+    </span>
+  );
+};
+
 const AccountSettings = () => {
   const { t } = useTranslation();
-  const { account, accounts, switchAccount, deleteAccountWithConfirmation } = useAccountBackup();
+  const { account, deleteAccountWithConfirmation } = useAccountBackup();
+  const { available, signedIn, email, logOut } = useSignIn();
 
-  const accountsOptions = accounts.map((account) => (
-    <option key={account?.id} value={account?.name}>
-      u/{getDisplayAddress(account?.author?.shortAddress || '')}
-    </option>
-  ));
+  if (available && !signedIn) return <SignedOutAccountSettings />;
+
+  const handleLogOut = () =>
+    void logOut().catch((error: unknown) => {
+      console.error(error);
+      alert(error instanceof Error ? error.message : String(error));
+    });
 
   return (
     <span className={styles.categorySettings}>
       <div className={styles.accountAddress}>
-        <select value={account?.name} onChange={(e) => switchAccount(e.target.value)}>
-          {accountsOptions}
-        </select>
+        {signedIn ? email : `u/${getDisplayAddress(account?.author?.shortAddress || '')}`}
         <Link to='/settings/account-data'>{t('edit')}</Link>
+        {signedIn && (
+          <button type='button' className={styles.logOutButton} onClick={handleLogOut}>
+            {t('log_out')}
+          </button>
+        )}
       </div>
       <div className={styles.accountData}>
+        {signedIn && <div className={styles.backupNotice}>{t('account_backup_notice')}</div>}
         <div className={styles.accountButtons}>
-          <div>
-            <ImportAccountButton />
-          </div>
           <div>
             <ExportAccountButton />
           </div>
-          <div className={styles.deleteAccountBox}>
-            <Trans
-              i18nKey='delete_this_account'
-              components={{
-                1: <button key='deleteAccountButton' onClick={() => deleteAccountWithConfirmation(account?.name)} />,
-              }}
-            />
-          </div>
+          {/* Deleting removes only this device's copy, so it is offered only where the account lives on this device alone. */}
+          {!signedIn && (
+            <div className={styles.deleteAccountBox}>
+              <Trans
+                i18nKey='delete_this_account'
+                components={{
+                  1: <button key='deleteAccountButton' onClick={() => deleteAccountWithConfirmation(account?.name)} />,
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
     </span>

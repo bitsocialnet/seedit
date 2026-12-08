@@ -18,6 +18,8 @@ const testState = vi.hoisted(() => ({
   publishCommunityEdit: vi.fn().mockResolvedValue(undefined),
 }));
 
+// the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('../../hooks/use-forge-hosting', () => ({
   useCreatesOnDefaultHost: () => false,
   useForgeHosting: () => ({ state: { status: 'off' }, createCommunity: vi.fn() }),

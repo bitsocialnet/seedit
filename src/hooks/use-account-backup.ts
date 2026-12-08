@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { exportAccount, importAccount, setActiveAccount, useAccount, useAccounts } from '@bitsocial/bitsocial-react-hooks';
-import { isElectronRuntime } from '../lib/p2p-browser-config';
+import { exportAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { getEditableAccountData } from '../lib/utils/account-data-utils';
-import { getImportedAccountActiveName, processImportedAccount, rememberImportedAccountAddress } from '../lib/utils/account-import-utils';
 import { exportFile } from '../lib/utils/file-export-utils';
 import { deleteAccountAfterStarterWrites } from '../lib/utils/starter-account-persistence';
 
@@ -21,53 +19,13 @@ const reportError = (error: unknown) => {
   }
 };
 
-/** Switching, importing, exporting, and deleting accounts; both interfaces' settings pages use it. */
+/**
+ * Exporting and deleting the account; both interfaces' settings pages use it. There is no switching or importing: the
+ * app shows one account, the signed-in one, and keeps the generated ones it browses with out of sight.
+ */
 const useAccountBackup = () => {
   const { t } = useTranslation();
   const account = useAccount();
-  const { accounts, state: accountsState } = useAccounts();
-
-  /** Asks for a backup file and imports it as a new account, which becomes the active one. */
-  const importAccountFromFile = () => {
-    const isElectron = isElectronRuntime(window);
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = '.json';
-
-    fileInput.onchange = async (event) => {
-      try {
-        const files = (event.target as HTMLInputElement).files;
-        if (!files || files.length === 0) throw new Error('No file selected.');
-
-        const reader = new FileReader();
-        reader.onload = async (loadEvent) => {
-          try {
-            const fileContent = loadEvent.target?.result ?? reader.result;
-            if (typeof fileContent !== 'string') throw new Error('File content is not a string.');
-            // Process the imported account with platform-appropriate PKC options.
-            const transformedAccountString = processImportedAccount(fileContent, isElectron);
-            const newAccount = JSON.parse(transformedAccountString);
-            const importedAccountActiveName = getImportedAccountActiveName(newAccount.account?.name, accounts);
-            await importAccount(transformedAccountString);
-
-            if (newAccount.account?.author?.address) rememberImportedAccountAddress(newAccount.account.author.address);
-
-            // Hooks suffix duplicate account names during import, so activate the same resolved name.
-            if (importedAccountActiveName) await setActiveAccount(importedAccountActiveName);
-
-            alert(`Imported ${importedAccountActiveName}`);
-          } catch (error) {
-            reportError(error);
-          }
-        };
-        reader.readAsText(files[0]);
-      } catch (error) {
-        reportError(error);
-      }
-    };
-
-    fileInput.click();
-  };
 
   const exportAccountToFile = async ({ includePkcOptions, includePostHistory, includeVoteHistory }: AccountExportOptions) => {
     try {
@@ -104,15 +62,7 @@ const useAccountBackup = () => {
     }
   };
 
-  return {
-    account,
-    accounts,
-    canImport: accountsState === 'succeeded',
-    switchAccount: (accountName: string) => setActiveAccount(accountName),
-    importAccountFromFile,
-    exportAccountToFile,
-    deleteAccountWithConfirmation,
-  };
+  return { account, exportAccountToFile, deleteAccountWithConfirmation };
 };
 
 export default useAccountBackup;

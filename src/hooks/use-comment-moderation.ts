@@ -3,6 +3,7 @@ import { type Comment, type PublishCommentModerationOptions, useComment, useEdit
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import challengesStore from '../stores/use-challenges-store';
+import { useRequireSignIn } from './use-sign-in';
 
 const { addChallenge } = challengesStore.getState();
 
@@ -81,6 +82,7 @@ const useCommentModeration = (cid: string, openedAt?: number) => {
     },
   });
 
+  const requireSignIn = useRequireSignIn();
   const updateModeration = (changes: Partial<PublishCommentModerationOptions['commentModeration']>) =>
     setOptions((state) => ({ ...state, commentModeration: { ...state.commentModeration, ...changes } }));
 
@@ -98,8 +100,9 @@ const useCommentModeration = (cid: string, openedAt?: number) => {
   };
   const setReason = (reason: string) => updateModeration({ reason: reason || '' });
 
-  /** Publishes the moderation; purging asks for confirmation first and returns false when declined. */
+  /** Publishes the moderation; purging asks for confirmation first. Returns false when declined or the account must sign in first. */
   const save = async (): Promise<boolean> => {
+    if (!requireSignIn()) return false;
     if (options.commentModeration.purged) {
       const confirmed = window.confirm(
         'You are purging this comment. Are you sure you want to continue?\n\n' +

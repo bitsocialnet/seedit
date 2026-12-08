@@ -8,6 +8,7 @@ import usePublishReply from './use-publish-reply';
 import { startPostingAnalytics } from '../lib/posting-analytics';
 import useChallengesStore from '../stores/use-challenges-store';
 import usePublishReplyStore from '../stores/use-publish-reply-store';
+import useSignInModalStore from '../stores/use-sign-in-modal-store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -16,6 +17,8 @@ const testState = vi.hoisted(() => ({
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
   lastOptions: undefined as Record<string, any> | undefined,
+  publishComment: vi.fn(),
+  signedIn: true,
 }));
 
 vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
@@ -23,7 +26,15 @@ vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   usePublishComment: (options: Record<string, any>) => {
     testState.lastOptions = options;
-    return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: vi.fn() };
+    return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: testState.publishComment };
+  },
+}));
+// the real check reads the account; signed out, it opens sign-up and refuses
+vi.mock('./use-sign-in', () => ({
+  useRequireSignIn: () => () => {
+    if (testState.signedIn) return true;
+    useSignInModalStore.getState().open('signup');
+    return false;
   },
 }));
 
@@ -40,6 +51,8 @@ describe('usePublishReply', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
+    testState.signedIn = true;
+    useSignInModalStore.getState().close();
     useChallengesStore.setState({ challenges: [] });
     usePublishReplyStore.getState().resetReplyStore('parent-cid');
     container = document.createElement('div');
@@ -88,6 +101,28 @@ describe('usePublishReply', () => {
     expect(testState.analyticsMock.mock.calls).toEqual([['post_challenge_failed', { kind: 'reply' }]]);
     // The store's alert still explains the rejection.
     expect(alert).toHaveBeenCalledOnce();
+  });
+
+  it('publishes the reply when signed in', async () => {
+    await act(async () => {
+      latestValue.setPublishReplyOptions.content('Reply body');
+    });
+    latestValue.publishReply();
+
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+    expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
+  it('opens sign-up instead of publishing when signed out, keeping the draft', async () => {
+    testState.signedIn = false;
+    await act(async () => {
+      latestValue.setPublishReplyOptions.content('Reply body');
+    });
+    latestValue.publishReply();
+
+    expect(testState.publishComment).not.toHaveBeenCalled();
+    expect(useSignInModalStore.getState().mode).toBe('signup');
+    expect(usePublishReplyStore.getState().content['parent-cid']).toBe('Reply body');
   });
 
   it('puts the published draft back in the reply form when the challenge is cancelled', async () => {
