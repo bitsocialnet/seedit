@@ -6,6 +6,7 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
 import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
+import { getProfilePath } from '../../lib/utils/view-utils';
 import Markdown from '../markdown';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { ModernRailSection, modernStyles } from '../modern-layout';
@@ -93,10 +94,9 @@ const ModernCommunityAbout = ({ community, communityAddress, showIdentity }: Mod
           <ul className={styles.moderators}>
             {moderators.map(([address, { role }]) => (
               <li key={address}>
-                {/* Author pages need a comment to open from, so a moderator is shown without a link, as in the old sidebar. */}
-                <span className={styles.moderator} title={address}>
+                <Link to={getProfilePath(address)} className={styles.moderator} title={address}>
                   u/{getDisplayAddress(address)}
-                </span>
+                </Link>
                 {role && <span className={styles.role}>{role}</span>}
               </li>
             ))}

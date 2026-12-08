@@ -11,6 +11,7 @@ import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
 import { formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
@@ -135,7 +136,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
     />
   );
   const score = formatScore(getReplyScore(upvoteCount, downvoteCount));
-  const authorPath = cid ? `/u/${author?.address}/comments/${cid}` : `/profile/${reply.index}`;
+  const authorPath = cid && author?.address ? getProfilePath(author.address) : `/profile/${reply.index}`;
   const authorAddress = `u/${getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}`;
 
   return (
@@ -148,7 +149,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
           <span className={styles.removedAuthor}>[{(removed ? t('removed') : t('deleted')).toLowerCase()}]</span>
         ) : (
           author?.address && (
-            <Link to={authorPath} className={styles.author} title={author.address}>
+            <Link to={authorPath} state={getProfileLinkState(cid)} className={styles.author} title={author.address}>
               {displayName || trip ? (
                 <>
                   <span className={styles.authorName}>

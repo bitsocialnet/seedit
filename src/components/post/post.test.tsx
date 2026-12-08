@@ -24,7 +24,8 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('react-router-dom', () => ({
-  Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement('a', { 'data-to': to }, children),
+  Link: ({ children, to, state }: { children: React.ReactNode; to: string; state?: unknown }) =>
+    createElement('a', { 'data-to': to, 'data-state': state === undefined ? undefined : JSON.stringify(state) }, children),
   useLocation: () => ({ pathname: '/s/example.bso/comments/post-cid', search: '' }),
   useParams: () => ({ communityAddress: 'example.bso', commentCid: 'post-cid' }),
 }));
@@ -105,5 +106,25 @@ describe('Post media of author-deleted posts', () => {
     expect(container.querySelector(`a[href="${imageLink}"]`)).toBeNull();
     expect(container.innerHTML).not.toContain('i.example.com');
     expect(container.textContent).toContain('Interesting photo');
+  });
+});
+
+describe('Post byline', () => {
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('links the author to their profile, carrying the post their history starts from', async () => {
+    await render(imagePost);
+    const authorLink = container.querySelector('a[data-to="/u/author.bso"]');
+    expect(authorLink).not.toBeNull();
+    expect(JSON.parse(authorLink!.getAttribute('data-state')!)).toEqual({ commentCid: 'post-cid' });
   });
 });

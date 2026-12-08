@@ -1,23 +1,34 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import { HashLink } from 'react-router-hash-link';
-import { Link, Outlet } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Link, Navigate, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
-import { useAccount, useAccountComments, useAccountVotes, useComment } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, useAccountComments, useAccountVotes, useComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
+import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import useWindowWidth from '../../hooks/use-window-width';
 import AuthorSidebar from '../../components/author-sidebar';
+import LoadingEllipsis from '../../components/loading-ellipsis';
 import Post from '../../components/post';
 import Reply from '../../components/reply';
 import styles from './profile.module.css';
 import ErrorDisplay from '../../components/error-display';
 import { getAccountHistoryOrder, getAccountHistoryPage, isAccountPost, isAccountReply } from '../../lib/utils/account-history-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { getCommunityPath } from '../../lib/utils/community-route-utils';
+import { getProfilePath, getProfileTab, PRIVATE_PROFILE_TABS } from '../../lib/utils/view-utils';
 
 const pageSize = 10;
 const sortTypes: string[] = ['new', 'old'];
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
+
+/** What the profile page tells its tabs: whose profile it is, and whether the address has a profile. */
+interface ProfileOutletContext {
+  address: string;
+  isOwnProfile: boolean;
+  profileStatus: ProfileStatus;
+}
 
 type SortDropdownProps = {
   onSortChange: (sortType: string) => void;
@@ -105,33 +116,60 @@ const CommentItem = ({ cid }: { cid: string }) => {
   return comment.parentCid ? <Reply key={comment.cid} reply={comment} isSingleReply={true} /> : <Post key={comment.cid} post={comment} />;
 };
 
-const VirtualizedCommentList = ({ comments, sortType, tab }: { comments: any[]; sortType: string; tab: string }) => {
-  const account = useAccount();
+interface FeedFooterContext {
+  hasMore: boolean;
+  loadingString: string;
+}
+
+const FeedFooter = ({ context }: { context?: FeedFooterContext }) => {
+  const { t } = useTranslation();
+  return context?.hasMore ? (
+    <span className={styles.loadingString}>
+      <LoadingEllipsis string={context.loadingString || t('loading')} />
+    </span>
+  ) : null;
+};
+
+const feedComponents = { Footer: FeedFooter };
+const renderComment = (index: number, comment: Comment | undefined) =>
+  comment?.parentCid ? <Reply index={index} isSingleReply={true} reply={comment} /> : <Post index={index} post={comment} />;
+
+interface VirtualizedCommentListProps {
+  comments: (Comment | undefined)[];
+  /** Identifies the list for restoring its scroll position. */
+  stateKey: string;
+  hasMore?: boolean;
+  loadMore?: () => void;
+  loadingString?: string;
+}
+
+const VirtualizedCommentList = ({ comments, stateKey, hasMore = false, loadMore, loadingString = '' }: VirtualizedCommentListProps) => {
   // save last virtuoso state on each scroll, keyed by the list it belongs to
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
-  const virtuosoStateKey = `${account?.author?.address}/${tab}/${sortType}`;
-  const lastVirtuosoState = lastVirtuosoStates?.[virtuosoStateKey];
+  const lastVirtuosoState = lastVirtuosoStates?.[stateKey];
   useEffect(() => {
     const setLastVirtuosoState = () =>
       virtuosoRef.current?.getState((snapshot: StateSnapshot) => {
         if (snapshot?.ranges?.length) {
-          lastVirtuosoStates[virtuosoStateKey] = snapshot;
+          lastVirtuosoStates[stateKey] = snapshot;
         }
       });
     window.addEventListener('scroll', setLastVirtuosoState);
     return () => window.removeEventListener('scroll', setLastVirtuosoState);
-  }, [virtuosoStateKey]);
+  }, [stateKey]);
+  const context = useMemo(() => ({ hasMore, loadingString }), [hasMore, loadingString]);
 
   return (
-    <Virtuoso
+    <Virtuoso<Comment | undefined, FeedFooterContext>
       increaseViewportBy={{ bottom: 1200, top: 600 }}
       data={comments}
       totalCount={comments.length}
-      computeItemKey={(index, post) => post?.cid || index}
-      itemContent={(index, post: any) =>
-        post?.parentCid ? <Reply key={post?.cid} index={index} isSingleReply={true} reply={post} /> : <Post key={post?.cid} index={index} post={post} />
-      }
+      computeItemKey={(index, comment) => comment?.cid || index}
+      itemContent={renderComment}
       useWindowScroll={true}
+      components={feedComponents}
+      context={context}
+      endReached={loadMore}
       ref={virtuosoRef}
       restoreStateFrom={lastVirtuosoState}
       initialScrollTop={lastVirtuosoState?.scrollTop}
@@ -139,11 +177,14 @@ const VirtualizedCommentList = ({ comments, sortType, tab }: { comments: any[]; 
   );
 };
 
-const Overview = () => {
+/** The account's own posts and replies, including ones still publishing. */
+const AccountHistory = ({ tab }: { tab: AuthorFeedTab }) => {
   const { t } = useTranslation();
+  const account = useAccount();
   const [sortType, setSortType] = useState('new');
-  const { error, accountComments } = useAccountComments({ order: getAccountHistoryOrder(sortType) });
-  const shouldShowErrorToUserOverview = Boolean(error?.message && accountComments.length === 0);
+  const filter = tab === 'submitted' ? isAccountPost : tab === 'comments' ? isAccountReply : undefined;
+  const { error, accountComments } = useAccountComments({ filter, order: getAccountHistoryOrder(sortType) });
+  const shouldShowErrorToUser = Boolean(error?.message && accountComments.length === 0);
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -155,7 +196,7 @@ const Overview = () => {
 
   return (
     <div>
-      {shouldShowErrorToUserOverview && (
+      {shouldShowErrorToUser && (
         <div className={styles.error}>
           <ErrorDisplay error={error} />
         </div>
@@ -164,73 +205,56 @@ const Overview = () => {
       {accountComments.length === 0 ? (
         <div className={styles.nothingFound}>{t('nothing_found')}</div>
       ) : (
-        <VirtualizedCommentList comments={accountComments} sortType={sortType} tab='overview' />
+        <VirtualizedCommentList comments={accountComments} stateKey={`${account?.author?.address}/${tab}/${sortType}`} />
       )}
     </div>
   );
 };
 
-const Comments = () => {
+/** Another author's posts and replies: their profile's posts, or their history from the comment they were opened from. */
+const AuthorHistory = ({ tab, address, profileStatus }: { tab: AuthorFeedTab; address: string; profileStatus: ProfileStatus }) => {
   const { t } = useTranslation();
-  const [sortType, setSortType] = useState('new');
-  const { error, accountComments } = useAccountComments({ filter: isAccountReply, order: getAccountHistoryOrder(sortType) });
-  const shouldShowErrorToUserComments = Boolean(error?.message && accountComments.length === 0);
+  const { source, comments, hasMore, loadMore, error, shouldShowError, isMissingProfile } = useAuthorFeed(tab, profileStatus);
 
-  const prevErrorMessageRef = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (error && error.message !== prevErrorMessageRef.current) {
-      console.log(error);
-      prevErrorMessageRef.current = error.message;
-    }
-  }, [error]);
+  if (isMissingProfile) {
+    return (
+      <div className={styles.noProfile}>
+        <div className={styles.nothingFound}>{t('no_profile_yet')}</div>
+        <p>{t('no_profile_yet_info')}</p>
+        <p className={styles.noProfileAddress}>{address}</p>
+      </div>
+    );
+  }
 
   return (
     <div>
-      {shouldShowErrorToUserComments && (
+      {shouldShowError && (
         <div className={styles.error}>
           <ErrorDisplay error={error} />
         </div>
       )}
-      <SortDropdown onSortChange={setSortType} />
-      {accountComments.length === 0 ? (
-        <div className={styles.nothingFound}>{t('nothing_found')}</div>
-      ) : (
-        <VirtualizedCommentList comments={accountComments} sortType={sortType} tab='comments' />
-      )}
+      <VirtualizedCommentList
+        comments={comments}
+        stateKey={`${address}/${source}/${tab}`}
+        hasMore={hasMore}
+        loadMore={loadMore}
+        loadingString={tab === 'comments' ? t('downloading_comments') : t('downloading_posts')}
+      />
+      {comments.length === 0 && !hasMore && <div className={styles.nothingFound}>{t('nothing_found')}</div>}
     </div>
   );
 };
 
-const Submitted = () => {
-  const { t } = useTranslation();
-  const [sortType, setSortType] = useState('new');
-  const { error, accountComments } = useAccountComments({ filter: isAccountPost, order: getAccountHistoryOrder(sortType) });
-  const shouldShowErrorToUserSubmitted = Boolean(error?.message && accountComments.length === 0);
+const useProfileOutletContext = () => useOutletContext<ProfileOutletContext>();
 
-  const prevErrorMessageRef = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (error && error.message !== prevErrorMessageRef.current) {
-      console.log(error);
-      prevErrorMessageRef.current = error.message;
-    }
-  }, [error]);
-
-  return (
-    <div>
-      {shouldShowErrorToUserSubmitted && (
-        <div className={styles.error}>
-          <ErrorDisplay error={error} />
-        </div>
-      )}
-      <SortDropdown onSortChange={setSortType} />
-      {accountComments.length === 0 ? (
-        <div className={styles.nothingFound}>{t('nothing_found')}</div>
-      ) : (
-        <VirtualizedCommentList comments={accountComments} sortType={sortType} tab='submitted' />
-      )}
-    </div>
-  );
+const HistoryTab = ({ tab }: { tab: AuthorFeedTab }) => {
+  const { address, isOwnProfile, profileStatus } = useProfileOutletContext();
+  return isOwnProfile ? <AccountHistory tab={tab} /> : <AuthorHistory tab={tab} address={address} profileStatus={profileStatus} />;
 };
+
+const Overview = () => <HistoryTab tab='overview' />;
+const Comments = () => <HistoryTab tab='comments' />;
+const Submitted = () => <HistoryTab tab='submitted' />;
 
 const VotedComments = ({ voteType }: { voteType: 1 | -1 }) => {
   const { t } = useTranslation();
@@ -318,19 +342,18 @@ const SavedComments = () => {
   return <SavedCommentsList initialSavedCommentCids={account.savedComments ?? []} />;
 };
 
-/** A link to the account's profile (BSIP-14) on the community host, once it exists. */
-const PublicProfileLink = () => {
+/** On the account's own profile: posting to it and changing it, on the profile community, once it exists. */
+const OwnProfileLinks = ({ profileAddress }: { profileAddress: string }) => {
   const { t } = useTranslation();
-  const { profile } = useForgeProfile();
-  if (!profile) return null;
   return (
-    <div className={styles.publicProfile}>
-      <Link to={`/s/${profile.address}`}>{t('public_profile')}</Link>
+    <div className={styles.ownProfileLinks}>
+      <Link to={`${getCommunityPath(profileAddress)}/submit`}>{t('submit_post')}</Link>
+      <Link to={`${getCommunityPath(profileAddress)}/settings`}>{t('customize_your_profile')}</Link>
     </div>
   );
 };
 
-/** Offers to create the account's profile (BSIP-14) on the community host while it can, and says why creating it failed. */
+/** Creating the account's profile on the community host again, after it failed at sign-up, and why it failed. */
 const CreateProfileInfobar = () => {
   const { t } = useTranslation();
   const { canCreate, state, create } = useForgeProfile();
@@ -346,7 +369,7 @@ const CreateProfileInfobar = () => {
         </>
       )}
       {state.status === 'failed' && (
-        <div className={styles.publicProfileError} role='alert'>
+        <div className={styles.createProfileError} role='alert'>
           {t('create_profile_failed', { error: state.error })}
         </div>
       )}
@@ -354,62 +377,37 @@ const CreateProfileInfobar = () => {
   );
 };
 
+/**
+ * A profile at /u/:authorAddress, as old Reddit's user page: the sidebar about it, and its tabs. The account's own
+ * also has its votes and its saved and hidden comments, which only this device keeps.
+ */
 const Profile = () => {
   const { t } = useTranslation();
   const account = useAccount();
+  const location = useLocation();
   const isMobile = useWindowWidth() < 640;
-  // Show infobar for first 3 visits if account wasn't imported
-  const [showInfobar, setShowInfobar] = useState(() => {
-    const profileVisits = parseInt(localStorage.getItem('profileVisits') || '0');
-    const importedAccountAddress = localStorage.getItem('importedAccountAddress');
-    const shouldShow = profileVisits < 4 && importedAccountAddress !== account?.author?.address;
+  const profile = useAuthorProfile();
+  const { address = '', displayName, shortAddress, isOwnProfile, ownProfileAddress, profileStatus } = profile;
+  const tab = getProfileTab(location.pathname);
 
-    if (shouldShow) {
-      localStorage.setItem('profileVisits', (profileVisits + 1).toString());
-    }
-
-    return shouldShow;
-  });
-
-  const displayAddress = getDisplayAddress(account?.author?.shortAddress || '');
-  const profileTitle = account?.author?.displayName ? `${account.author.displayName} (u/${displayAddress})` : `u/${displayAddress}`;
+  const displayAddress = getDisplayAddress(shortAddress || getShortDisplayAddress(address));
+  const profileTitle = displayName ? `${displayName} (u/${displayAddress})` : `u/${displayAddress}`;
   useEffect(() => {
     document.title = profileTitle + ' - Seedit';
-  }, [t, profileTitle]);
+  }, [profileTitle]);
 
-  const handleCloseInfobar = useCallback(() => {
-    setShowInfobar(false);
-    localStorage.setItem('profileVisits', '4');
-  }, []);
+  const outletContext = useMemo<ProfileOutletContext>(() => ({ address, isOwnProfile, profileStatus }), [address, isOwnProfile, profileStatus]);
 
-  const infobar = showInfobar && (
-    <div className={styles.infobar}>
-      <div className={styles.infoContent}>
-        <Trans
-          i18nKey='profile_info'
-          values={{ shortAddress: displayAddress }}
-          components={{
-            1: <HashLink key='displayNameLink' to='/settings#displayName' />,
-            2: <HashLink key='exportAccountLink' to='/settings#exportAccount' />,
-            3: <HashLink key='newUsersLink' to='/about#newUsers' />,
-          }}
-        />
-      </div>
-      <span className={styles.closeButton} onClick={handleCloseInfobar}>
-        ✕
-      </span>
-    </div>
-  );
+  // Only the account's own profile has private tabs; until the account loads it is not known whose profile this is.
+  if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) return <Navigate to={getProfilePath(address)} replace state={location.state} />;
 
   return (
     <div className={styles.content}>
-      {isMobile && infobar}
       <div className={isMobile ? styles.sidebarMobile : styles.sidebarDesktop}>
-        <AuthorSidebar links={<PublicProfileLink />} />
-        {!isMobile && infobar}
-        <CreateProfileInfobar />
+        <AuthorSidebar profile={profile} links={ownProfileAddress && <OwnProfileLinks profileAddress={ownProfileAddress} />} />
+        {profile.canCreateProfile && <CreateProfileInfobar />}
       </div>
-      <Outlet />
+      {account ? <Outlet context={outletContext} /> : <LoadingEllipsis string={t('loading')} />}
     </div>
   );
 };

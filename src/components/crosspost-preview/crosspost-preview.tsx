@@ -7,6 +7,7 @@ import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getCommunityPath, getCommunityPostPath } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentMediaInfo } from '../../lib/utils/media-utils';
 import { formatScore, getPostScore } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
@@ -40,7 +41,7 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
   const pointLabel = postScore === 1 ? t('point') : t('points');
   const commentLabel = validReplyCount === 1 ? t('post_comment') : t('post_comments');
   const postDate = formatLocalizedUTCTimestamp(timestamp, i18n.language);
-  const authorPath = authorAddress && cid ? `/u/${authorAddress}/comments/${cid}` : undefined;
+  const authorPath = authorAddress ? getProfilePath(authorAddress) : undefined;
 
   let mediaPreview: ReactNode;
   if (!sensitive && !mediaFailed && link && mediaInfo) {
@@ -94,7 +95,7 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
                 {' '}
                 {t('post_by')}{' '}
                 {authorPath ? (
-                  <Link className={styles.author} to={authorPath}>
+                  <Link className={styles.author} to={authorPath} state={getProfileLinkState(cid)}>
                     {authorLabel}
                   </Link>
                 ) : (

@@ -2,7 +2,7 @@
 
 import { act, useImperativeHandle, useState, type Key, type ReactNode, type Ref } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Profile from './profile';
 
@@ -20,7 +20,15 @@ interface SnapshotFixture {
   scrollTop: number;
 }
 
-const testState = vi.hoisted(() => ({ comments: [] as CommentFixture[], rowKeys: [] as Key[], restoredSnapshots: [] as (SnapshotFixture | undefined)[], scrollTop: 0 }));
+const testState = vi.hoisted(() => ({
+  comments: [] as CommentFixture[],
+  // The account comments store: rendering again publishes testState.comments to its subscribers.
+  version: 0,
+  listeners: new Set<() => void>(),
+  rowKeys: [] as Key[],
+  restoredSnapshots: [] as (SnapshotFixture | undefined)[],
+  scrollTop: 0,
+}));
 
 const RowProbe = ({ comment }: { comment: CommentFixture }) => {
   const [clicks, setClicks] = useState(0);
@@ -31,15 +39,26 @@ const RowProbe = ({ comment }: { comment: CommentFixture }) => {
   );
 };
 
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ shortAddress: 'account-address' }),
-  useAccountComments: ({ filter }: { filter?: (comment: CommentFixture) => boolean } = {}) => ({
-    accountComments: filter ? testState.comments.filter(filter) : testState.comments,
-  }),
-  useAccountVotes: () => ({ accountVotes: [] }),
-  useComment: () => undefined,
-}));
+vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
+  const { useSyncExternalStore } = await import('react');
+  const subscribe = (listener: () => void) => {
+    testState.listeners.add(listener);
+    return () => testState.listeners.delete(listener);
+  };
+  return {
+    useAccount: () => ({ shortAddress: 'account-address' }),
+    useAccountComments: ({ filter }: { filter?: (comment: CommentFixture) => boolean } = {}) => {
+      useSyncExternalStore(subscribe, () => testState.version);
+      return { accountComments: filter ? testState.comments.filter(filter) : testState.comments };
+    },
+    useAccountVotes: () => ({ accountVotes: [] }),
+    useComment: () => undefined,
+  };
+});
 vi.mock('react-i18next', () => ({ Trans: () => null, useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ available: false, signedIn: false }), useRequireSignIn: () => () => true }));
+vi.mock('../../hooks/use-author-profile', () => ({ default: () => ({}) }));
+vi.mock('../../hooks/use-author-feed', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => ({ canCreate: false, state: { status: 'idle' }, create: () => {} }) }));
 vi.mock('../../components/author-sidebar', () => ({ default: () => null }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
@@ -79,13 +98,20 @@ describe('Profile virtualized history', () => {
 
   const renderHistory = async (view: 'Overview' | 'Comments' | 'Submitted' = 'Overview') => {
     const History = Profile[view];
-    await act(async () =>
+    // The profile page tells its tabs whose profile they show.
+    await act(async () => {
       root.render(
         <MemoryRouter>
-          <History />
+          <Routes>
+            <Route element={<Outlet context={{ address: 'account-address', isOwnProfile: true, profileStatus: 'found' }} />}>
+              <Route path='*' element={<History />} />
+            </Route>
+          </Routes>
         </MemoryRouter>,
-      ),
-    );
+      );
+      testState.version++;
+      testState.listeners.forEach((listener) => listener());
+    });
   };
 
   beforeEach(() => {

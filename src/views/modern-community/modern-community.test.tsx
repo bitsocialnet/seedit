@@ -14,18 +14,23 @@ const testState = vi.hoisted(() => ({
   route: {} as Record<string, unknown>,
   feedHasMore: undefined as boolean | undefined,
   nsfw: false,
+  community: undefined as Record<string, unknown> | undefined,
+  navigatedTo: undefined as string | undefined,
   recent: { visitCommunity: vi.fn(), forgetCommunity: vi.fn() },
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
-  Navigate: () => null,
+  Navigate: ({ to }: { to: string }) => {
+    testState.navigatedTo = to;
+    return null;
+  },
   useParams: () => ({ communityAddress: 'news' }),
 }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useBlock: () => ({ blocked: false, unblock: vi.fn() }),
-  useCommunity: () => undefined,
+  useCommunity: () => testState.community,
 }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => testState.route }));
 vi.mock('../../hooks/use-feed-route', () => ({
@@ -107,5 +112,32 @@ describe('ModernCommunity recent communities', () => {
     await act(async () => root.render(createElement(ModernCommunity)));
     expect(testState.recent.visitCommunity).not.toHaveBeenCalled();
     expect(testState.recent.forgetCommunity).toHaveBeenCalledWith('music.bso');
+  });
+});
+
+describe('ModernCommunity profile', () => {
+  beforeEach(() => {
+    testState.nsfw = false;
+    testState.navigatedTo = undefined;
+    testState.route = { communityAddress: '12D3KooWAuthor', directoryCode: undefined, directoryList: null, isResolving: false, error: null };
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    testState.community = undefined;
+    await act(async () => root.unmount());
+  });
+
+  it("opens an author community as the author's profile", async () => {
+    testState.community = { address: '12D3KooWAuthor', updatedAt: 1, suggested: { uiType: 'author' } };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(testState.navigatedTo).toBe('/u/12D3KooWAuthor');
+  });
+
+  it('shows any other community as a community', async () => {
+    testState.community = { address: '12D3KooWAuthor', updatedAt: 1, suggested: {} };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(testState.navigatedTo).toBeUndefined();
   });
 });

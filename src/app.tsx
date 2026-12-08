@@ -7,17 +7,16 @@ import { useAutoSubscribe } from './hooks/use-auto-subscribe';
 import { useBrowserPureP2PAccountUpgrade } from './hooks/use-browser-pure-p2p-account-upgrade';
 import useCanonicalCommunityRoute from './hooks/use-canonical-community-route';
 import All from './views/all';
-import Author from './views/author';
 import Domain from './views/domain';
 import Home from './views/home';
 import NotFound from './views/not-found';
+import ProfileRedirect from './views/profile-redirect';
 import PostPage from './views/post';
 import Profile from './views/profile';
 import CommunityView from './views/community';
 import ModernAll from './views/modern-all';
 import ModernCommunity from './views/modern-community';
 import ModernHome from './views/modern-home';
-import ModernAuthor from './views/modern-author';
 import ModernCommunities from './views/modern-communities';
 import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
@@ -176,6 +175,16 @@ const App = () => {
 
       <Routes>
         <Route element={globalLayout}>
+          <Route path='/profile' element={<ProfileRedirect />} />
+          <Route path='/profile/submitted' element={<ProfileRedirect />} />
+          <Route path='/profile/comments' element={<ProfileRedirect />} />
+          <Route path='/profile/upvoted' element={<ProfileRedirect />} />
+          <Route path='/profile/downvoted' element={<ProfileRedirect />} />
+          <Route path='/profile/hidden' element={<ProfileRedirect />} />
+          <Route path='/profile/saved' element={<ProfileRedirect />} />
+          <Route path='/u/:authorAddress/comments/:commentCid/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
+          <Route path='/u/:authorAddress/comments/:commentCid/comments/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
+          <Route path='/u/:authorAddress/comments/:commentCid/submitted/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
           {isModern && (
             <Route element={<ModernLayout />}>
               <Route
@@ -220,16 +229,13 @@ const App = () => {
               <Route path='/communities/moderator' element={<ModernCommunities />} />
               <Route path='/communities/admin' element={<ModernCommunities />} />
               <Route path='/communities/owner' element={<ModernCommunities />} />
-              <Route path='/profile' element={<ModernProfile />} />
-              <Route path='/profile/submitted' element={<ModernProfile />} />
-              <Route path='/profile/comments' element={<ModernProfile />} />
-              <Route path='/profile/upvoted' element={<ModernProfile />} />
-              <Route path='/profile/downvoted' element={<ModernProfile />} />
-              <Route path='/profile/hidden' element={<ModernProfile />} />
-              <Route path='/profile/saved' element={<ModernProfile />} />
-              <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
-              <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
-              <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
+              <Route path='/u/:authorAddress' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/submitted' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/comments' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/upvoted' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/downvoted' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/hidden' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/saved' element={<ModernProfile />} />
               <Route
                 path='/s/:communityAddress/submit'
                 element={
@@ -428,7 +434,7 @@ const App = () => {
             {!isModern && <Route path='/profile/:accountCommentIndex' element={<PostPage />} />}
 
             {!isModern && (
-              <Route path='/profile' element={<Profile />}>
+              <Route path='/u/:authorAddress' element={<Profile />}>
                 <Route index element={<Profile.Overview />} />
                 <Route path='upvoted' element={<Profile.VotedComments voteType={1} />} />
                 <Route path='downvoted' element={<Profile.VotedComments voteType={-1} />} />
@@ -437,14 +443,6 @@ const App = () => {
                 <Route path='comments' element={<Profile.Comments />} />
                 <Route path='submitted' element={<Profile.Submitted />} />
               </Route>
-            )}
-
-            {!isModern && (
-              <>
-                <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<Author />} />
-                <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<Author />} />
-                <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<Author />} />
-              </>
             )}
 
             {!isModern && <Route path='*' element={<NotFound />} />}

@@ -7,6 +7,7 @@ import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath, getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { formatScore, getPostTitleText, getReplyScore } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
@@ -79,7 +80,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
 
       <div className={styles.reply}>
         {author?.address && (
-          <Link to={cid ? `/u/${author.address}/comments/${cid}` : `/profile/${index}`} className={styles.author} title={author.address}>
+          <Link to={cid ? getProfilePath(author.address) : `/profile/${index}`} state={getProfileLinkState(cid)} className={styles.author} title={author.address}>
             {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
           </Link>
         )}

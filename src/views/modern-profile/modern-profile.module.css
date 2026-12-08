@@ -25,7 +25,7 @@
   color: var(--m-text);
 }
 
-/* An info note above the profile: an icon, the text and a close button. */
+/* An info note above the profile: an icon, the text and an action. */
 .notice {
   display: flex;
   align-items: flex-start;
@@ -51,16 +51,6 @@
   margin: 0;
 }
 
-/* :any-link and a second class outrank the shell's resets, which inherit the text color. */
-.notice a:any-link {
-  color: var(--m-link);
-  font-weight: 600;
-}
-
-.notice a:any-link:hover {
-  text-decoration: underline;
-}
-
 /* A button in a notice, beside its text. */
 .notice .noticeAction {
   flex: none;
@@ -72,24 +62,58 @@
   cursor: default;
 }
 
-.notice .noticeClose {
-  display: inline-flex;
-  flex: none;
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin: -4px -8px -4px 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
+  gap: 8px;
+}
+
+/* Create post and the sort, above the list, as on Reddit. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 16px 12px;
+}
+
+.toolbar .createPost {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* The sort sits at the row's end, also without a create post button before it. */
+.toolbar .sort {
+  margin-left: auto;
+}
+
+/* An address without a profile: what that means, and the address in full. */
+.noProfile {
+  margin: 16px;
+  padding: 24px 16px;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
   color: var(--m-text-secondary);
-  cursor: pointer;
+  font-size: 14px;
+  text-align: center;
 }
 
-.notice .noticeClose:hover {
-  background: var(--m-surface-hover);
+.noProfile p {
+  margin: 0 0 8px;
+}
+
+.noProfile .noProfileTitle {
   color: var(--m-text);
+  font-size: 16px;
+  font-weight: 700;
 }
 
+.noProfile .noProfileAddress {
+  margin: 0;
+  color: var(--m-text-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

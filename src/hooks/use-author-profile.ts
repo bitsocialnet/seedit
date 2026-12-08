@@ -1,65 +1,155 @@
+import { useMemo } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import { useAccount, useAccountComments, useAccountCommunities, useAuthor, useAuthorComments, useBlock, useCommunities } from '@bitsocial/bitsocial-react-hooks';
-import { getOldestAccountHistoryTimestamp } from '../lib/utils/account-history-utils';
+import {
+  useAccount,
+  useAccountComments,
+  useAccountCommunities,
+  useAuthor,
+  useAuthorComments,
+  useBlock,
+  useCommunities,
+  useCommunity,
+  type Comment,
+  type Community,
+} from '@bitsocial/bitsocial-react-hooks';
+import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import { estimateAuthorKarma, findAuthorCommunities } from '../lib/utils/user-utils';
-import { isAuthorView, isProfileView } from '../lib/utils/view-utils';
-import { getCommunityIdentifiers } from './use-community-identifier';
+import type { ProfileLinkState } from '../lib/utils/view-utils';
+import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
 import { useDefaultSubscriptionAddresses } from './use-default-subscriptions';
+import { useSignIn } from './use-sign-in';
+
+/** Whether an address has a profile: `found` once its BSIP-14 author community loads, `missing` if it has none. */
+export type ProfileStatus = 'loading' | 'found' | 'missing';
+
+export const getProfileStatus = (community: Community | undefined): ProfileStatus => {
+  // A profile is the community anchored at the author's key that calls itself an author community.
+  if (community?.updatedAt) return community.suggested?.uiType === 'author' ? 'found' : 'missing';
+  // pkc-js keeps retrying an address it cannot resolve, so a failed first load is the most that will be known.
+  return community?.error || community?.firstLoadFailed ? 'missing' : 'loading';
+};
+
+/** The comment a profile link was opened from (its router state), where the author's history starts. */
+export const useProfileCommentCid = (): string | undefined => {
+  const commentCid = (useLocation().state as ProfileLinkState | null)?.commentCid;
+  return typeof commentCid === 'string' && commentCid ? commentCid : undefined;
+};
+
+const isAccountAddress = (account: ReturnType<typeof useAccount>, profileAddress: string | undefined, address: string | undefined) =>
+  Boolean(address && (address === profileAddress || address === account?.author?.address || address === account?.signer?.address));
 
 /**
- * Who a profile page shows: another author on /u/ routes, or the account on /profile routes.
- * Both interfaces' profile pages read it, so karma, age, and moderated communities agree.
+ * The address of the account's own profile: its profile's (BSIP-14), or its key's, where the profile is anchored,
+ * before it has one. Undefined while the account loads.
+ */
+export const useOwnProfileAddress = (): string | undefined => {
+  const account = useAccount();
+  const { profileAddress } = useSignIn();
+  return profileAddress || account?.author?.address;
+};
+
+/** Whether the address is the account's own profile, by its profile's address or the account's own. */
+export const useIsOwnProfile = (address: string | undefined): boolean => {
+  const account = useAccount();
+  const { profileAddress } = useSignIn();
+  return isAccountAddress(account, profileAddress, address);
+};
+
+/** The posts of a profile community's preloaded first page, which arrive with the community itself. */
+const getPreloadedPosts = (community: Community | undefined): Comment[] => {
+  const pages = community?.posts?.pages as Record<string, { comments?: Comment[] }> | undefined;
+  return pages?.new?.comments ?? Object.values(pages ?? {})[0]?.comments ?? [];
+};
+
+/**
+ * Who the profile page at /u/:authorAddress shows: the account's own, from what this device keeps, or another author's,
+ * from their profile community and, without one, from their comment history. Both interfaces read it, so the name,
+ * karma, age and moderated communities agree.
  */
 const useAuthorProfile = () => {
-  const location = useLocation();
-  const { authorAddress, commentCid } = useParams();
-  const isInAuthorView = isAuthorView(location.pathname);
-  const isInProfileView = isProfileView(location.pathname);
+  const { authorAddress } = useParams();
+  const commentCid = useProfileCommentCid();
+  const account = useAccount();
+  const { available: signInAvailable, signedIn, profileAddress: ownProfileAddress } = useSignIn();
+  const isOwnProfile = isAccountAddress(account, ownProfileAddress, authorAddress);
   const { blocked, unblock, block } = useBlock({ address: authorAddress });
 
-  const account = useAccount();
+  const profileCommunity = useCommunity(authorAddress ? { community: getCommunityIdentifier(authorAddress) } : undefined);
+  const profileStatus = getProfileStatus(profileCommunity);
+  const profile = profileStatus === 'found' ? profileCommunity : undefined;
+  const profilePosts = getPreloadedPosts(profile);
+
+  // The account's own history, which only its own profile reads.
+  const { accountComments } = useAccountComments();
   const { accountComments: oldestAccountComment } = useAccountComments({ page: 0, pageSize: 1, order: 'asc' });
   const { accountCommunities } = useAccountCommunities();
-  const profileOldestAccountTimestamp = getOldestAccountHistoryTimestamp(oldestAccountComment as { timestamp?: number }[]);
+
+  // Another author's history, followed back from the comment the link was opened from. The history loaded before stays
+  // known for the session, also when the page opens without a comment.
+  const otherAuthorAddress = isOwnProfile ? undefined : authorAddress;
+  const author = useAuthor(otherAuthorAddress && commentCid ? { authorAddress: otherAuthorAddress, commentCid } : undefined);
+  const { authorComments } = useAuthorComments({ authorAddress: otherAuthorAddress, commentCid: otherAuthorAddress ? commentCid : undefined });
 
   // An author's moderated communities are found among the communities already cached for this account.
   const defaultCommunityAddresses = useDefaultSubscriptionAddresses();
-  const subscriptionsAndDefaults = [...(account?.subscriptions || []), ...defaultCommunityAddresses];
-  const communities =
-    useCommunities({
-      communities: getCommunityIdentifiers(subscriptionsAndDefaults),
-      onlyIfCached: true,
-    }).communities?.filter(Boolean) || [];
+  const cachedCommunityIdentifiers = useMemo(
+    () => getCommunityIdentifiers([...(account?.subscriptions || []), ...defaultCommunityAddresses]),
+    [account?.subscriptions, defaultCommunityAddresses],
+  );
+  const cachedCommunities = useCommunities({ communities: cachedCommunityIdentifiers, onlyIfCached: true }).communities?.filter(Boolean) || [];
 
-  const authorAccount = useAuthor({ authorAddress, commentCid });
-  const { authorComments } = useAuthorComments({ authorAddress, commentCid });
-  const authorOldestCommentTimestamp = authorComments?.length
-    ? Math.min(...authorComments.filter((comment): comment is NonNullable<typeof comment> => comment != null).map((comment) => comment.timestamp))
-    : Date.now();
-  const authorCommunities = findAuthorCommunities(authorAddress, Object.values(communities));
+  // Known posts and replies of another author: the history from their comments and the profile's own posts, once each.
+  const knownComments = useMemo(() => {
+    const byCid = new Map<string, Comment>();
+    for (const comment of [...authorComments, ...profilePosts]) if (comment?.cid && !byCid.has(comment.cid)) byCid.set(comment.cid, comment);
+    return [...byCid.values()];
+  }, [authorComments, profilePosts]);
 
-  const address = isInAuthorView ? authorAddress : isInProfileView ? account?.author?.address : '';
-  const karma = isInAuthorView ? estimateAuthorKarma(authorComments) : isInProfileView ? account?.karma : undefined;
+  const karma = isOwnProfile ? account?.karma : estimateAuthorKarma(knownComments);
   const { postScore, replyScore } = karma || { postScore: 0, replyScore: 0 };
-  const oldestCommentTimestamp = isInAuthorView ? authorOldestCommentTimestamp : isInProfileView ? profileOldestAccountTimestamp : Date.now();
-  const displayName = stripTripcodeProof(isInAuthorView ? authorAccount?.author?.displayName : isInProfileView ? account?.author?.displayName : '');
-  const shortAddress: string | undefined = isInAuthorView ? authorAccount?.author?.shortAddress : account?.author?.shortAddress;
-  const moderatedCommunities = [...new Set(isInAuthorView ? authorCommunities : Object.keys(accountCommunities))];
+  const knownTimestamps = isOwnProfile ? [(oldestAccountComment[0] as { timestamp?: number } | undefined)?.timestamp] : knownComments.map(({ timestamp }) => timestamp);
+  // The profile's creation dates the account when nothing older is known.
+  const timestamps = [...knownTimestamps, profile?.createdAt].filter((timestamp): timestamp is number => typeof timestamp === 'number' && timestamp > 0);
+  const accountAgeTimestamp = timestamps.length ? Math.min(...timestamps) : undefined;
+
+  const ownDisplayName = stripTripcodeProof(account?.author?.displayName);
+  const profileTitle = typeof profile?.title === 'string' ? profile.title.trim() : '';
+  const otherAuthor = author?.author ?? knownComments.find((comment) => comment.author?.address === authorAddress)?.author;
+  const displayName = (isOwnProfile ? ownDisplayName || profileTitle : profileTitle || stripTripcodeProof(otherAuthor?.displayName)) || undefined;
+  const shortAddress: string | undefined =
+    (isOwnProfile ? account?.author?.shortAddress : otherAuthor?.shortAddress) || getShortDisplayAddress(authorAddress) || undefined;
+
+  // The profile is a community the account owns, which is not one it moderates.
+  const moderatedCommunities = [
+    ...new Set(isOwnProfile ? Object.keys(accountCommunities || {}) : findAuthorCommunities(authorAddress, Object.values(cachedCommunities))),
+  ].filter((address) => address !== authorAddress && address !== ownProfileAddress);
 
   return {
-    address,
+    address: authorAddress,
     shortAddress,
     displayName,
+    /** The profile's about text. */
+    description: typeof profile?.description === 'string' ? profile.description : undefined,
+    avatarUrl: typeof profile?.suggested?.avatarUrl === 'string' ? profile.suggested.avatarUrl : undefined,
+    bannerUrl: typeof profile?.suggested?.bannerUrl === 'string' ? profile.suggested.bannerUrl : undefined,
+    profileStatus,
     /** Post karma counts from 1, as on old Reddit. */
     postKarma: postScore + 1,
     commentKarma: replyScore,
-    oldestCommentTimestamp,
+    /** Posts and replies: all of the account's own, the known ones of another author. */
+    contributions: isOwnProfile ? accountComments.length : knownComments.length,
+    /** The oldest known sign of the account: its oldest comment or its profile's creation. */
+    oldestCommentTimestamp: accountAgeTimestamp,
     moderatedCommunities,
-    isInAuthorView,
-    isInProfileView,
+    commentCid,
+    isOwnProfile,
     /** Another author's page, which the account can block. */
-    isOtherAuthor: Boolean(isInAuthorView && authorAddress !== account?.author?.address),
+    isOtherAuthor: Boolean(authorAddress) && !isOwnProfile,
+    /** The account's own profile that the default host has not created yet: creating it can be retried here. */
+    canCreateProfile: isOwnProfile && signInAvailable && signedIn && !ownProfileAddress,
+    /** On the account's own profile, the profile community it posts to and edits, once it has one. */
+    ownProfileAddress: isOwnProfile ? ownProfileAddress || (profileStatus === 'found' ? authorAddress : undefined) : undefined,
     blocked,
     block,
     unblock,

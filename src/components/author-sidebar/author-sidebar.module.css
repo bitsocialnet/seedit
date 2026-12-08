@@ -38,6 +38,13 @@
   font-size: 14px;
 }
 
+.description {
+  padding-bottom: 5px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
 .karma {
   font-size: 18px;
   font-weight: bold;

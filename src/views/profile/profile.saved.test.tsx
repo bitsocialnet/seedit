@@ -21,6 +21,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useComment: ({ commentCid }: { commentCid: string }) => ({ cid: commentCid, communityAddress: 'community.bso' }),
 }));
 
+vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ available: false, signedIn: false }), useRequireSignIn: () => () => true }));
+vi.mock('../../hooks/use-author-profile', () => ({ default: () => ({}) }));
+vi.mock('../../hooks/use-author-feed', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => ({ canCreate: false, state: { status: 'idle' }, create: () => {} }) }));
 vi.mock('../../components/post', () => ({ default: ({ post }: { post: { cid: string } }) => <div data-testid='saved-post'>{post.cid}</div> }));
 vi.mock('../../components/reply', () => ({ default: () => null }));

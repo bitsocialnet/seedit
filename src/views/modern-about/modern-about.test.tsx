@@ -18,7 +18,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useCommunity: () => ({ titl
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement('a', { href: to }, children),
-  Navigate: ({ to }: { to: string }) => createElement('div', { 'data-redirect': to }),
+  Navigate: ({ to, state }: { to: string; state?: { commentCid?: string } }) => createElement('div', { 'data-redirect': to, 'data-comment-cid': state?.commentCid }),
   useLocation: () => testState.location,
   useParams: () => testState.params,
 }));
@@ -68,8 +68,10 @@ describe('ModernAbout', () => {
     await render('/profile/about', {}, '?x=1');
     expect(redirect()).toBe('/profile?x=1');
 
+    // an author's about route leads to their profile, with the comment their history starts from
     await render('/u/alice.bso/comments/cid/about', { authorAddress: 'alice.bso', commentCid: 'cid' });
-    expect(redirect()).toBe('/u/alice.bso/comments/cid');
+    expect(redirect()).toBe('/u/alice.bso');
+    expect(container.querySelector('[data-redirect]')?.getAttribute('data-comment-cid')).toBe('cid');
 
     await render('/s/example.bso/comments/cid/about', { communityAddress: 'example.bso', commentCid: 'cid' });
     expect(redirect()).toBe('/s/example.bso/about');

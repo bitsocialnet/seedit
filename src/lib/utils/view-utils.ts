@@ -29,7 +29,8 @@ export const getAboutLink = (pathname: string, params: ParamsType, directoryCode
   } else if (decodedPathname.startsWith('/profile')) {
     return '/profile/about';
   } else if (decodedPathname.startsWith('/u/')) {
-    return `/u/${params.authorAddress}/comments/${params.commentCid}/about`;
+    // a profile has no about page of its own; its sidebar is the page's
+    return params.authorAddress ? getProfilePath(params.authorAddress) : '/about';
   } else if (decodedPathname.startsWith('/s/all')) {
     return '/s/all/about';
   } else {
@@ -45,17 +46,38 @@ export const isAllAboutView = (pathname: string): boolean => {
   return pathname === '/s/all/about';
 };
 
+/** A profile page, /u/<address>[/<tab>]: the account's own or another author's. */
 export const isAuthorView = (pathname: string): boolean => {
   return pathname.startsWith('/u/');
 };
 
-export const isAuthorCommentsView = (pathname: string, params: ParamsType): boolean => {
-  return pathname === `/u/${params.authorAddress}/comments/${params.commentCid}/comments`;
+export const PROFILE_TABS = ['overview', 'submitted', 'comments', 'upvoted', 'downvoted', 'hidden', 'saved'] as const;
+export type ProfileTab = (typeof PROFILE_TABS)[number];
+
+/** The tabs only the account's own profile has, read from data kept on this device, as on Reddit. */
+export const PRIVATE_PROFILE_TABS: ReadonlySet<ProfileTab> = new Set(['upvoted', 'downvoted', 'hidden', 'saved']);
+
+export const getProfilePath = (address: string, tab: ProfileTab = 'overview'): string => (tab === 'overview' ? `/u/${address}` : `/u/${address}/${tab}`);
+
+/** The canonical link to share a profile, which opens in the web app. */
+export const getProfileUrl = (address: string): string => `https://seedit.app/#${getProfilePath(address)}`;
+
+/** The tab of /u/<address>/<tab> or /profile/<tab>; overview for the page itself. */
+export const getProfileTab = (pathname: string): ProfileTab => {
+  const [, root, ...segments] = pathname.split('/');
+  const segment = root === 'u' ? segments[1] : root === 'profile' ? segments[0] : undefined;
+  return (PROFILE_TABS as readonly string[]).includes(segment ?? '') ? (segment as ProfileTab) : 'overview';
 };
 
-export const isAuthorSubmittedView = (pathname: string, params: ParamsType): boolean => {
-  return pathname === `/u/${params.authorAddress}/comments/${params.commentCid}/submitted`;
-};
+/**
+ * Router state of a link to a profile: the comment it was opened from. An address without a profile still has a page,
+ * the author's history followed back from that comment.
+ */
+export interface ProfileLinkState {
+  commentCid?: string;
+}
+
+export const getProfileLinkState = (commentCid: string | undefined): ProfileLinkState | undefined => (commentCid ? { commentCid } : undefined);
 
 export const isChangelogView = (pathname: string): boolean => {
   return pathname === '/changelog' || pathname.startsWith('/changelog#');
@@ -175,32 +197,14 @@ export const isPostContextView = (pathname: string, params: ParamsType, search: 
   return context !== null && !isNaN(Number(context));
 };
 
+/** The /profile routes: the pending page of an account comment, and the redirects to the account's own profile. */
 export const isProfileView = (pathname: string): boolean => {
   return pathname.startsWith(`/profile`);
 };
 
-export const isProfileCommentsView = (pathname: string): boolean => {
-  return pathname.startsWith('/profile/comments');
-};
-
-export const isProfileSubmittedView = (pathname: string): boolean => {
-  return pathname.startsWith('/profile/submitted');
-};
-
-export const isProfileDownvotedView = (pathname: string): boolean => {
-  return pathname === '/profile/downvoted';
-};
-
-export const isProfileUpvotedView = (pathname: string): boolean => {
-  return pathname === '/profile/upvoted';
-};
-
+/** The account's hidden comments, which only its own profile lists. */
 export const isProfileHiddenView = (pathname: string): boolean => {
-  return pathname === '/profile/hidden';
-};
-
-export const isProfileSavedView = (pathname: string): boolean => {
-  return pathname === '/profile/saved';
+  return (isAuthorView(pathname) || isProfileView(pathname)) && getProfileTab(pathname) === 'hidden';
 };
 
 export const isSettingsView = (pathname: string): boolean => {

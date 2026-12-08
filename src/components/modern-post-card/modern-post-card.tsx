@@ -10,6 +10,7 @@ import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { type CommentMediaInfo } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
@@ -52,7 +53,12 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
         </Link>
       )}
       {author?.address && (
-        <Link to={cid ? `/u/${author.address}/comments/${cid}` : `/profile/${post.index}`} className={`${styles.raised} ${styles.author}`} title={author.address}>
+        <Link
+          to={cid ? getProfilePath(author.address) : `/profile/${post.index}`}
+          state={getProfileLinkState(cid)}
+          className={`${styles.raised} ${styles.author}`}
+          title={author.address}
+        >
           {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
         </Link>
       )}

@@ -7,6 +7,7 @@ import { getCommentMediaInfo, getHasThumbnail } from '../../lib/utils/media-util
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { useCommunityDisplayName } from '../../hooks/use-community-display-name';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import Flair from '../flair';
@@ -141,7 +142,10 @@ const SearchResultPost = ({ comment, terms }: SearchResultPostProps) => {
           </span>{' '}
           {authorAddress && (
             <span>
-              {t('post_by')} <Link to={`/u/${authorAddress}`}>{authorName}</Link>
+              {t('post_by')}{' '}
+              <Link to={getProfilePath(authorAddress)} state={getProfileLinkState(cid)}>
+                {authorName}
+              </Link>
             </span>
           )}{' '}
           {communityAddress && (

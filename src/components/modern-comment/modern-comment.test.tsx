@@ -20,7 +20,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useEditedComment: () => ({ editedComment: undefined }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
-vi.mock('react-router-dom', () => ({ Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children) }));
+vi.mock('react-router-dom', () => ({
+  Link: ({ children, to, state }: { children: React.ReactNode; to: string; state?: unknown }) =>
+    createElement('a', { href: to, 'data-state': state === undefined ? undefined : JSON.stringify(state) }, children),
+}));
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
 vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({ obscuredLabel: undefined, reveal: vi.fn() }) }));
@@ -80,5 +83,24 @@ describe('ModernComment actions', () => {
     testState.roles = { 'me.bso': { role: 'moderator' } };
     await render({ removed: true, deleted: true });
     expect(parts()).toEqual([]);
+  });
+});
+
+describe('ModernComment byline', () => {
+  beforeEach(() => {
+    testState.roles = {};
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it('links the author to their profile, carrying the reply their history starts from', async () => {
+    await render({});
+    const authorLink = container.querySelector('a[href="/u/them.bso"]');
+    expect(authorLink).not.toBeNull();
+    expect(JSON.parse(authorLink!.getAttribute('data-state')!)).toEqual({ commentCid: 'reply' });
   });
 });

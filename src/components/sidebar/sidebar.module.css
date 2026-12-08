@@ -204,7 +204,7 @@ a {
   list-style: none;
 }
 
-.modsList li, .bottom a {
+.modsList li, .modsList li a, .bottom a {
   text-decoration: none;
   color: var(--text-primary);
   cursor: pointer;

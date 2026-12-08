@@ -239,7 +239,9 @@ export const useForgeProfile = () => {
     const forgeRpcUrl = getForgeRpcUrl();
     if (!forgeRpcUrl || !accountId || state.status === 'creating') return;
     setState({ status: 'creating' });
-    createProfileOnForge(forgeRpcUrl, accountId).then(
+    // The profile's title is the name it shows, the one chosen at sign-up.
+    const displayName = typeof account?.author?.displayName === 'string' ? account.author.displayName.trim() : '';
+    createProfileOnForge(forgeRpcUrl, accountId, displayName || undefined).then(
       () => setState({ status: 'idle' }),
       (error: unknown) => setState({ status: 'failed', error: toError(error).message }),
     );

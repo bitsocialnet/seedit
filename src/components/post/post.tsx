@@ -7,7 +7,17 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
 import { getHostname } from '../../lib/utils/url-utils';
-import { isAllView, isAuthorView, isPendingPostView, isPostPageView, isProfileHiddenView, isProfileView, isCommunityView } from '../../lib/utils/view-utils';
+import {
+  getProfileLinkState,
+  getProfilePath,
+  isAllView,
+  isAuthorView,
+  isPendingPostView,
+  isPostPageView,
+  isProfileHiddenView,
+  isProfileView,
+  isCommunityView,
+} from '../../lib/utils/view-utils';
 import { usePinnedPostsStore } from '../../stores/use-pinned-posts-store';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
@@ -58,7 +68,11 @@ const PostAuthor = ({ post, authorRole }: PostAuthorProps) => {
 
   return (
     <>
-      <Link to={cid ? `/u/${authorAddress}/comments/${cid}` : `/profile/${index}`} className={`${styles.author} ${pinned && moderatorClass}`}>
+      <Link
+        to={cid && authorAddress ? getProfilePath(authorAddress) : `/profile/${index}`}
+        state={getProfileLinkState(cid)}
+        className={`${styles.author} ${pinned && moderatorClass}`}
+      >
         {displayName && (
           <>
             {' '}

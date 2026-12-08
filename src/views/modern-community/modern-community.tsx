@@ -21,6 +21,7 @@ import ModernFeed from '../../components/modern-feed';
 import { PlusIcon } from '../../components/modern-icons';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import Over18Warning from '../../components/over-18-warning';
+import { getProfilePath } from '../../lib/utils/view-utils';
 import styles from './modern-community.module.css';
 
 const ModernCommunity = () => {
@@ -69,6 +70,8 @@ const ModernCommunity = () => {
   const visibleError = directoryCode && !resolvedCommunityAddress ? directoryListError : loadError?.message && feed.length === 0 ? loadError : null;
 
   if (redirectPath) return <Navigate to={redirectPath} replace />;
+  // A profile (BSIP-14 author community) is shown as the author's profile, not as a community.
+  if (community?.suggested?.uiType === 'author') return <Navigate to={getProfilePath(communityAddress)} replace />;
   if (isHiddenNsfwCommunity) return <Over18Warning />;
 
   return (

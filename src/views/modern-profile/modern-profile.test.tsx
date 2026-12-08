@@ -9,14 +9,41 @@ import ModernProfile from './modern-profile';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
+const OWN_ADDRESS = 'alice.bso';
+const OTHER_ADDRESS = 'bob.bso';
+
+const ownProfile = () => ({
+  address: OWN_ADDRESS,
+  shortAddress: 'Owner',
+  displayName: 'Alice' as string | undefined,
+  profileStatus: 'found' as 'loading' | 'found' | 'missing',
+  isOwnProfile: true,
+  isOtherAuthor: false,
+  canCreateProfile: false,
+  ownProfileAddress: OWN_ADDRESS as string | undefined,
+  postKarma: 2,
+  commentKarma: 3,
+  contributions: 4,
+  oldestCommentTimestamp: 1 as number | undefined,
+  moderatedCommunities: [] as string[],
+  blocked: false,
+  block: vi.fn(),
+  unblock: vi.fn(),
+});
+
+const otherProfile = () => ({ ...ownProfile(), address: OTHER_ADDRESS, shortAddress: 'Other', isOwnProfile: false, isOtherAuthor: true, ownProfileAddress: undefined });
+
 const testState = vi.hoisted(() => ({
-  pathname: '/profile',
+  pathname: '/u/alice.bso',
+  locationState: undefined as unknown,
   votes: [] as { commentCid: string; vote: number }[],
-  account: { blockedCids: {} as Record<string, boolean>, savedComments: [] as string[] },
+  account: { blockedCids: {}, savedComments: [] } as { blockedCids: Record<string, boolean>; savedComments: string[] } | undefined,
   accountCommentsOptions: undefined as Record<string, unknown> | undefined,
+  profile: undefined as unknown as Record<string, unknown>,
+  authorFeedArgs: undefined as unknown[] | undefined,
+  authorFeed: { source: 'profile', comments: [] as unknown[], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false },
   forgeProfile: {
     canCreate: false,
-    profile: undefined as { address: string } | undefined,
     state: { status: 'idle' } as { status: string; error?: string },
     create: vi.fn(),
   },
@@ -34,29 +61,45 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     return { accountVotes: votes.slice(page * pageSize, page * pageSize + pageSize) };
   },
 }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
-}));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
-  Link: ({ children, to, ...props }: { children: React.ReactNode; to: string }) => createElement('a', { href: to, ...props }, children),
-  useLocation: () => ({ pathname: testState.pathname }),
+  Link: ({ children, to, state, ...props }: { children: React.ReactNode; to: string; state?: unknown }) =>
+    createElement('a', { href: to, 'data-state': state === undefined ? undefined : JSON.stringify(state), ...props }, children),
+  Navigate: ({ to, state }: { to: string; state?: unknown }) => createElement('div', { 'data-navigate': to, 'data-state': JSON.stringify(state) }),
+  useLocation: () => ({ pathname: testState.pathname, state: testState.locationState }),
 }));
-vi.mock('../../hooks/use-author-profile', () => ({
-  default: () => ({ address: 'me', shortAddress: 'me', postKarma: 1, commentKarma: 0, oldestCommentTimestamp: 1, moderatedCommunities: [] }),
+vi.mock('../../hooks/use-author-profile', () => ({ default: () => testState.profile }));
+vi.mock('../../hooks/use-author-feed', () => ({
+  default: (...args: unknown[]) => {
+    testState.authorFeedArgs = args;
+    return testState.authorFeed;
+  },
 }));
 vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => testState.forgeProfile }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
+vi.mock('../../components/modern-icons', () => ({ InfoIcon: () => null, PlusIcon: () => null }));
 vi.mock('../../components/modern-layout', () => ({
-  ModernColumns: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
+  ModernColumns: ({ children, rail }: { children: React.ReactNode; rail?: React.ReactNode }) =>
+    createElement('div', null, createElement('main', null, children), createElement('aside', null, rail)),
   modernStyles: {},
 }));
 vi.mock('../../components/modern-user-profile', () => ({
-  ModernUserHeader: ({ actions }: { actions?: React.ReactNode }) => createElement('header', null, actions),
+  ModernUserHeader: ({ displayName, children }: { displayName?: string; children?: React.ReactNode }) =>
+    createElement('header', null, createElement('h1', null, displayName), children),
+  ModernProfileStats: () => null,
+  ModernProfileShareButton: () => null,
+  ModernProfileCard: ({ displayName, actions }: { displayName?: string; actions?: React.ReactNode }) => createElement('section', { 'data-card': displayName }, actions),
+  ModernProfileSettings: ({ profileAddress }: { profileAddress: string }) => createElement('div', { 'data-settings': profileAddress }),
+  ModernBlockButton: () => createElement('button', { 'data-block': true }),
   ModernModeratorOf: () => null,
-  ModernUserTabs: ({ tabs, children }: { tabs: { path: string; isActive: boolean }[]; children?: React.ReactNode }) =>
-    createElement('nav', { 'data-active': tabs.find((tab) => tab.isActive)?.path }, children),
+  ModernUserTabs: ({ tabs, linkState }: { tabs: { path: string; isActive: boolean }[]; linkState?: unknown }) =>
+    createElement('nav', {
+      'data-active': tabs.find((tab) => tab.isActive)?.path,
+      'data-tabs': tabs.map((tab) => tab.path).join(','),
+      'data-state': JSON.stringify(linkState),
+    }),
   ModernUserFeed: ({ stateKey }: { stateKey: string }) => createElement('div', { 'data-feed': stateKey }),
+  ModernUserFeedStatus: ({ text }: { text: string }) => createElement('div', { 'data-feed-status': text }),
   ModernCidList: ({ cids, hasMore, onLoadMore }: { cids: string[]; hasMore: boolean; onLoadMore: () => void }) =>
     createElement('div', { 'data-cids': cids.join(',') }, hasMore && createElement('button', { 'data-load-more': true, onClick: onLoadMore })),
 }));
@@ -68,15 +111,20 @@ const render = async (pathname: string) => {
   testState.pathname = pathname;
   await act(async () => root.render(createElement(ModernProfile, { key: pathname })));
 };
+const nav = () => container.querySelector('nav');
 const cids = () => container.querySelector('[data-cids]')?.getAttribute('data-cids')?.split(',').filter(Boolean) ?? [];
 const loadMore = () => act(async () => container.querySelector<HTMLButtonElement>('[data-load-more]')!.click());
+const createPostLink = () => container.querySelector(`a[href="/s/${OWN_ADDRESS}/submit"]`);
 
 describe('ModernProfile', () => {
   beforeEach(() => {
-    localStorage.clear();
+    testState.locationState = undefined;
     testState.votes = [];
     testState.account = { blockedCids: {}, savedComments: [] };
-    testState.forgeProfile = { canCreate: false, profile: undefined, state: { status: 'idle' }, create: vi.fn() };
+    testState.profile = ownProfile();
+    testState.authorFeedArgs = undefined;
+    testState.authorFeed = { source: 'profile', comments: [], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false };
+    testState.forgeProfile = { canCreate: false, state: { status: 'idle' }, create: vi.fn() };
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -87,78 +135,129 @@ describe('ModernProfile', () => {
     container.remove();
   });
 
-  it('picks the tab from the route and filters the account comments to posts', async () => {
-    await render('/profile/submitted');
-    expect(container.querySelector('nav')?.getAttribute('data-active')).toBe('/profile/submitted');
-    expect(container.querySelector('[data-feed]')?.getAttribute('data-feed')).toBe('profile|submitted|new');
-    const filter = testState.accountCommentsOptions?.filter as (publication: object) => boolean;
-    expect(filter({ parentCid: undefined })).toBe(true);
-    expect(filter({ parentCid: 'parent' })).toBe(false);
+  describe('own profile', () => {
+    it('shows every tab, picks one from the route, and filters the account comments to posts', async () => {
+      await render(`/u/${OWN_ADDRESS}/submitted`);
+      expect(nav()?.getAttribute('data-tabs')?.split(',')).toEqual(
+        ['', '/submitted', '/comments', '/saved', '/hidden', '/upvoted', '/downvoted'].map((tab) => `/u/${OWN_ADDRESS}${tab}`),
+      );
+      expect(nav()?.getAttribute('data-active')).toBe(`/u/${OWN_ADDRESS}/submitted`);
+      expect(container.querySelector('[data-feed]')?.getAttribute('data-feed')).toBe('profile|submitted|new');
+      const filter = testState.accountCommentsOptions?.filter as (publication: object) => boolean;
+      expect(filter({ parentCid: undefined })).toBe(true);
+      expect(filter({ parentCid: 'parent' })).toBe(false);
 
-    await render('/profile/unknown');
-    expect(container.querySelector('nav')?.getAttribute('data-active')).toBe('/profile');
+      await render(`/u/${OWN_ADDRESS}/unknown`);
+      expect(nav()?.getAttribute('data-active')).toBe(`/u/${OWN_ADDRESS}`);
+    });
+
+    it('posts to the profile community and links to its settings', async () => {
+      await render(`/u/${OWN_ADDRESS}`);
+      expect(container.querySelector('h1')?.textContent).toBe('Alice');
+      expect(createPostLink()?.textContent).toBe('create_post');
+      expect(container.querySelector(`a[href="/s/${OWN_ADDRESS}/settings"]`)?.textContent).toBe('customize_your_profile');
+      expect(container.querySelector('[data-settings]')?.getAttribute('data-settings')).toBe(OWN_ADDRESS);
+      expect(container.querySelector('[data-block]')).toBeNull();
+      expect(testState.authorFeedArgs).toBeUndefined();
+    });
+
+    it('has no create post or settings links before the profile exists', async () => {
+      testState.profile = { ...ownProfile(), ownProfileAddress: undefined };
+      await render(`/u/${OWN_ADDRESS}`);
+      expect(createPostLink()).toBeNull();
+      expect(container.querySelector('[data-settings]')).toBeNull();
+      // the sort still shows for the account's own posts
+      expect(container.querySelector('select')).not.toBeNull();
+    });
+
+    it('pages upvoted comments ten at a time until none are left', async () => {
+      testState.votes = [...Array.from({ length: 12 }, (_, index) => ({ commentCid: `up-${index}`, vote: 1 })), { commentCid: 'down-0', vote: -1 }];
+      await render(`/u/${OWN_ADDRESS}/upvoted`);
+      expect(cids()).toHaveLength(10);
+      expect(cids()).not.toContain('down-0');
+
+      await loadMore();
+      expect(cids()).toHaveLength(12);
+      expect(container.querySelector('[data-load-more]')).toBeNull();
+    });
+
+    it('lists hidden and saved comments without a sort', async () => {
+      testState.account = { blockedCids: { hidden: true }, savedComments: ['saved'] };
+      await render(`/u/${OWN_ADDRESS}/hidden`);
+      expect(cids()).toEqual(['hidden']);
+      expect(container.querySelector('select')).toBeNull();
+
+      await render(`/u/${OWN_ADDRESS}/saved`);
+      expect(cids()).toEqual(['saved']);
+    });
+
+    it('offers to create the profile on the community host again, and says why it failed', async () => {
+      testState.profile = { ...ownProfile(), ownProfileAddress: undefined, canCreateProfile: true };
+      testState.forgeProfile.canCreate = true;
+      await render(`/u/${OWN_ADDRESS}`);
+      expect(container.textContent).toContain('create_profile_notice');
+      const createButton = [...container.querySelectorAll('button')].find((button) => button.textContent === 'create_profile');
+      await act(async () => createButton!.click());
+      expect(testState.forgeProfile.create).toHaveBeenCalledOnce();
+
+      testState.forgeProfile = { ...testState.forgeProfile, state: { status: 'creating' } };
+      await render(`/u/${OWN_ADDRESS}/`);
+      expect([...container.querySelectorAll('button')].find((button) => button.textContent === 'loading')?.disabled).toBe(true);
+
+      testState.forgeProfile = { ...testState.forgeProfile, state: { status: 'failed', error: 'limit reached' } };
+      await render(`/u/${OWN_ADDRESS}`);
+      expect(container.querySelector('[role="alert"]')?.textContent).toBe('create_profile_failed');
+    });
+
+    it('does not offer to create a profile the account already has', async () => {
+      testState.forgeProfile.canCreate = true;
+      await render(`/u/${OWN_ADDRESS}`);
+      expect(container.textContent).not.toContain('create_profile_notice');
+    });
   });
 
-  it('pages upvoted comments ten at a time until none are left', async () => {
-    testState.votes = [...Array.from({ length: 12 }, (_, index) => ({ commentCid: `up-${index}`, vote: 1 })), { commentCid: 'down-0', vote: -1 }];
-    await render('/profile/upvoted');
-    expect(cids()).toHaveLength(10);
-    expect(cids()).not.toContain('down-0');
+  describe("another author's profile", () => {
+    beforeEach(() => {
+      testState.profile = otherProfile();
+    });
 
-    await loadMore();
-    expect(cids()).toHaveLength(12);
-    expect(container.querySelector('[data-load-more]')).toBeNull();
-  });
+    it('shows only the public tabs, keeps the comment the link came from, and lists the author feed', async () => {
+      testState.locationState = { commentCid: 'cid' };
+      await render(`/u/${OTHER_ADDRESS}/comments`);
+      expect(nav()?.getAttribute('data-tabs')?.split(',')).toEqual(['', '/submitted', '/comments'].map((tab) => `/u/${OTHER_ADDRESS}${tab}`));
+      expect(JSON.parse(nav()!.getAttribute('data-state')!)).toEqual({ commentCid: 'cid' });
+      expect(testState.authorFeedArgs).toEqual(['comments', 'found']);
+      expect(container.querySelector('[data-feed]')?.getAttribute('data-feed')).toBe(`${OTHER_ADDRESS}|profile|comments`);
+      expect(container.querySelector('[data-block]')).not.toBeNull();
+      expect(createPostLink()).toBeNull();
+      expect(container.querySelector('[data-settings]')).toBeNull();
+      expect(container.querySelector('select')).toBeNull();
+    });
 
-  it('lists hidden and saved comments without a sort', async () => {
-    testState.account = { blockedCids: { hidden: true }, savedComments: ['saved'] };
-    await render('/profile/hidden');
-    expect(cids()).toEqual(['hidden']);
-    expect(container.querySelector('select')).toBeNull();
+    it('sends a private tab to the profile, with the link state', async () => {
+      testState.locationState = { commentCid: 'cid' };
+      await render(`/u/${OTHER_ADDRESS}/saved`);
+      const redirect = container.querySelector('[data-navigate]');
+      expect(redirect?.getAttribute('data-navigate')).toBe(`/u/${OTHER_ADDRESS}`);
+      expect(JSON.parse(redirect!.getAttribute('data-state')!)).toEqual({ commentCid: 'cid' });
+    });
 
-    await render('/profile/saved');
-    expect(cids()).toEqual(['saved']);
-  });
+    it('waits for the account before deciding whose private tab it is', async () => {
+      testState.account = undefined;
+      await render(`/u/${OTHER_ADDRESS}/saved`);
+      expect(container.querySelector('[data-navigate]')).toBeNull();
+      expect(container.querySelector('[data-feed-status]')?.getAttribute('data-feed-status')).toBe('loading');
+    });
 
-  it('says the account was generated on this device until the note is closed, and keeps it closed', async () => {
-    await render('/profile');
-    const note = () => container.querySelector('[role="note"]');
-    expect(note()?.textContent).toContain('generated_account_notice');
-
-    await act(async () => note()!.querySelector('button')!.click());
-    expect(note()).toBeNull();
-
-    await act(async () => root.unmount());
-    root = createRoot(container);
-    await render('/profile');
-    expect(note()).toBeNull();
-  });
-
-  it('offers to create the profile on the community host, and links to it once created', async () => {
-    testState.forgeProfile.canCreate = true;
-    await render('/profile');
-    const createButton = () => [...container.querySelectorAll('button')].find((button) => button.textContent === 'create_profile');
-    expect(container.textContent).toContain('create_profile_notice');
-    await act(async () => createButton()!.click());
-    expect(testState.forgeProfile.create).toHaveBeenCalledOnce();
-
-    testState.forgeProfile = { ...testState.forgeProfile, state: { status: 'creating' } };
-    await render('/profile/');
-    const pending = [...container.querySelectorAll('button')].find((button) => button.textContent === 'loading');
-    expect(pending?.disabled).toBe(true);
-
-    testState.forgeProfile = { ...testState.forgeProfile, canCreate: false, profile: { address: '12D3KooWOwner' }, state: { status: 'idle' } };
-    // the mocked hook has no store subscription to re-render the memoized header, so mount again
-    await act(async () => root.unmount());
-    root = createRoot(container);
-    await render('/profile');
-    expect(container.textContent).not.toContain('create_profile_notice');
-    expect(container.querySelector('a[href="/s/12D3KooWOwner"]')?.textContent).toBe('public_profile');
-  });
-
-  it('says why the profile could not be created', async () => {
-    testState.forgeProfile = { ...testState.forgeProfile, canCreate: true, state: { status: 'failed', error: 'limit reached' } };
-    await render('/profile');
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe('create_profile_failed');
+    it('says the address has no profile yet when there is nothing to show', async () => {
+      testState.profile = { ...otherProfile(), displayName: undefined, profileStatus: 'missing' };
+      testState.authorFeed = { ...testState.authorFeed, source: 'none', isMissingProfile: true };
+      await render(`/u/${OTHER_ADDRESS}`);
+      const status = container.querySelector('[role="status"]');
+      expect(status?.textContent).toContain('no_profile_yet');
+      expect(status?.textContent).toContain(OTHER_ADDRESS);
+      expect(container.querySelector('[data-feed]')).toBeNull();
+      expect(container.querySelector('[data-card]')?.getAttribute('data-card')).toBe('u/Other');
+    });
   });
 });

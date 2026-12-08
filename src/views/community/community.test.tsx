@@ -174,6 +174,22 @@ describe('Community feed updates', () => {
     container.remove();
   });
 
+  it("opens an author community as the author's profile", async () => {
+    testState.resolvedAddress = '12D3KooWAuthor';
+    testState.community = { title: 'Me', updatedAt: 1, createdAt: 1, started: true, settings: {}, suggested: { uiType: 'author' } };
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/s/12D3KooWAuthor/hot']}>
+          <Routes>
+            <Route path='/s/:communityAddress/:sortType' element={<CommunityView />} />
+            <Route path='/u/:authorAddress' element={<span>profile page</span>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+    });
+    expect(container.textContent).toBe('profile page');
+  });
+
   it('shows why a directory route has no community when its list failed to load', async () => {
     testState.resolvedAddress = undefined as unknown as string;
     testState.directoryList = null as unknown as { revision: number };

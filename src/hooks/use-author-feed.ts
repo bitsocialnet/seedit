@@ -1,58 +1,83 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useAuthorComments } from '@bitsocial/bitsocial-react-hooks';
-import { isAuthorCommentsView, isAuthorSubmittedView } from '../lib/utils/view-utils';
+import { useAuthorComments, useFeed, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { ProfileLinkState } from '../lib/utils/view-utils';
+import { useProfileCommentCid, type ProfileStatus } from './use-author-profile';
+import { getCommunityIdentifiers } from './use-community-identifier';
 
 export type AuthorFeedTab = 'overview' | 'submitted' | 'comments';
 
+const noComments: (Comment | undefined)[] = [];
+
 /**
- * An author's posts and replies for the routed tab of /u/:authorAddress/comments/:commentCid.
- * The route follows the author's latest comment, so a profile link stays current.
+ * Another author's posts and replies for a tab of their profile at /u/:authorAddress. Overview and posts list the posts
+ * made to their profile community once it loads. Their comments elsewhere, and everything while the profile loads or
+ * when the address has none, come from their history followed back from the comment the profile link was opened from
+ * (router state). Seedit does not copy an author's posts elsewhere into their profile yet.
  */
-const useAuthorFeed = () => {
+const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const params = useParams();
-  const { authorAddress, commentCid } = params;
-  const tab: AuthorFeedTab = isAuthorCommentsView(location.pathname, params) ? 'comments' : isAuthorSubmittedView(location.pathname, params) ? 'submitted' : 'overview';
+  const { authorAddress } = useParams();
+  const commentCid = useProfileCommentCid();
 
-  const { authorComments, error, lastCommentCid, hasMore, loadMore } = useAuthorComments({ commentCid, authorAddress });
+  const { authorComments, error: historyError, lastCommentCid, hasMore: historyHasMore, loadMore: loadMoreHistory } = useAuthorComments({ commentCid, authorAddress });
+  // Without a comment the history cannot start, which the hooks report as an error that says nothing to the reader.
+  const authorError = commentCid ? historyError : undefined;
+
+  const showsProfilePosts = profileStatus === 'found' && tab !== 'comments';
+  const profileCommunities = useMemo(() => (showsProfilePosts ? getCommunityIdentifiers([authorAddress]) : []), [showsProfilePosts, authorAddress]);
+  const profileFeed = useFeed({ communities: profileCommunities, sortType: 'new' });
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (error && error.message !== prevErrorMessageRef.current) {
-      console.log(error);
-      prevErrorMessageRef.current = error.message;
+    if (authorError && authorError.message !== prevErrorMessageRef.current) {
+      console.log(authorError);
+      prevErrorMessageRef.current = authorError.message;
     }
-  }, [error]);
+  }, [authorError]);
 
-  const comments = useMemo(() => {
-    if (tab === 'comments') return authorComments?.filter((comment) => comment && comment.parentCid) || [];
-    if (tab === 'submitted') return authorComments?.filter((comment) => comment && !comment.parentCid) || [];
-    return authorComments;
+  const historyComments = useMemo(() => {
+    if (tab === 'comments') return authorComments?.filter((comment) => comment && comment.parentCid) || noComments;
+    if (tab === 'submitted') return authorComments?.filter((comment) => comment && !comment.parentCid) || noComments;
+    return authorComments || noComments;
   }, [authorComments, tab]);
 
-  // always redirect to latest author cid, replacing only the cid segment of /u/:authorAddress/comments/:commentCid so the tab stays
+  // Follow the author's latest comment, so the history starts from their newest one; the URL stays the profile's.
   useEffect(() => {
     if (authorAddress && lastCommentCid && commentCid && lastCommentCid !== commentCid) {
-      const pathSegments = location.pathname.split('/');
-      pathSegments[4] = lastCommentCid;
-      navigate({ pathname: pathSegments.join('/'), search: location.search, hash: location.hash }, { replace: true });
+      navigate(
+        { pathname: location.pathname, search: location.search, hash: location.hash },
+        { replace: true, state: { ...(location.state as ProfileLinkState | null), commentCid: lastCommentCid } },
+      );
     }
-  }, [authorAddress, lastCommentCid, commentCid, navigate, location.pathname, location.search, location.hash]);
+  }, [authorAddress, lastCommentCid, commentCid, navigate, location.pathname, location.search, location.hash, location.state]);
 
+  const hasHistory = Boolean(commentCid || authorComments?.length);
+
+  if (showsProfilePosts) {
+    return {
+      source: 'profile' as const,
+      comments: profileFeed.feed as (Comment | undefined)[],
+      hasMore: profileFeed.hasMore,
+      loadMore: profileFeed.loadMore,
+      error: profileFeed.error,
+      shouldShowError: Boolean(profileFeed.error?.message && profileFeed.feed.length === 0),
+      isMissingProfile: false,
+    };
+  }
   return {
-    authorAddress,
-    commentCid,
-    tab,
-    comments,
-    /** The unfiltered feed's length, which the old interface's list counts. */
-    totalCount: authorComments?.length || 0,
-    error,
-    hasMore,
-    loadMore,
+    source: hasHistory ? ('history' as const) : ('none' as const),
+    // The history can hold places for comments that have not loaded.
+    comments: historyComments,
+    // Until the profile loads there may still be posts to show.
+    hasMore: hasHistory ? historyHasMore : profileStatus === 'loading',
+    loadMore: loadMoreHistory,
+    error: authorError,
     // only show backend errors if the user gets no data
-    shouldShowError: Boolean(error?.message && comments?.length === 0),
+    shouldShowError: Boolean(authorError?.message && historyComments.length === 0),
+    /** Neither a profile nor a comment to follow the author's history from. */
+    isMissingProfile: profileStatus === 'missing' && !hasHistory,
   };
 };
 

@@ -24,6 +24,7 @@ import {
   isCommunitiesDirectoryView,
   isCommunityView,
   isSearchView,
+  getProfilePath,
 } from '../../lib/utils/view-utils';
 import useCommunitySubtitles from '../../hooks/use-community-subtitles';
 import useIsMobile from '../../hooks/use-is-mobile';
@@ -82,9 +83,11 @@ const ModeratorsList = ({ roles }: { roles: Record<string, Role> }) => {
     <div className={styles.list}>
       <div className={styles.listTitle}>{t('moderators')}</div>
       <ul className={`${styles.listContent} ${styles.modsList}`}>
-        {rolesList.map(({ address }, index) => (
-          <li key={index} onClick={() => window.alert('Direct profile links are not supported yet.')}>
-            u/{getShortDisplayAddress(address)}
+        {rolesList.map(({ address }) => (
+          <li key={address}>
+            <Link to={getProfilePath(address)} title={address}>
+              u/{getShortDisplayAddress(address)}
+            </Link>
           </li>
         ))}
         {/* TODO: https://github.com/bitsocialnet/seedit/issues/274

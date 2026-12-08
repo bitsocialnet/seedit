@@ -58,6 +58,8 @@ const SETTINGS_SECTIONS = new Set(['advanced', 'p2p-stats', 'content-options', '
 const INBOX_TABS = new Set(['unread', 'commentreplies', 'postreplies']);
 const COMMUNITIES_TABS = new Set(['defaults', 'subscriber', 'moderator', 'admin', 'owner', 'create', 'directories']);
 const AUTHOR_TABS = new Set(['comments', 'submitted']);
+// A profile's tabs; the account's own profile also has its private ones.
+const PROFILE_TABS = new Set([...AUTHOR_TABS, 'upvoted', 'downvoted', 'hidden', 'saved']);
 
 // /s/<community>[/<sort>[/<time filter>]], /s/<community>/comments/<cid>[/about], /s/<community>/{about,submit,settings}.
 const getCommunityAnalyticsPath = ([routeSegment, ...rest]: string[]): string => {
@@ -75,13 +77,16 @@ const getCommunityAnalyticsPath = ([routeSegment, ...rest]: string[]): string =>
   return isValidFeedSegments(rest) ? `/s/${community}` : NOT_FOUND;
 };
 
-// /u/<address>/comments[/<cid>][/comments|/submitted][/<sort>[/<time filter>]] and /u/<address>/comments/<cid>/about.
+// /u/<address>[/<tab>], and the legacy /u/<address>/comments/<cid>[/comments|/submitted][/<sort>[/<time filter>]] and
+// /u/<address>/comments/<cid>/about that lead to it.
 const getAuthorAnalyticsPath = (rest: string[]): string => {
-  // A sent path (/u/author[/about|/comments|/submitted]) maps to itself; 'author' is not an author address.
-  if (rest[0] === 'author' && (rest.length === 1 || (rest.length === 2 && (rest[1] === 'about' || AUTHOR_TABS.has(rest[1]))))) {
-    return rest.length === 1 ? '/u/author' : `/u/author/${rest[1]}`;
+  if (rest.length === 1) return '/u/author';
+  if (rest.length === 2) {
+    if (PROFILE_TABS.has(rest[1])) return `/u/author/${rest[1]}`;
+    // A sent path maps to itself; 'author' is not an author address.
+    return rest[0] === 'author' && rest[1] === 'about' ? '/u/author/about' : NOT_FOUND;
   }
-  if (rest.length < 2 || rest[1] !== 'comments') return NOT_FOUND;
+  if (rest[1] !== 'comments') return NOT_FOUND;
   const tail = rest.slice(2);
   if (tail.length === 2 && tail[1] === 'about') return '/u/author/about';
   const tabIndex = tail.slice(0, 2).findIndex((segment) => AUTHOR_TABS.has(segment));
@@ -135,9 +140,11 @@ export const getAnalyticsPath = (pathname: string): string => {
       if (rest.length === 0) return '/inbox';
       return rest.length === 1 && INBOX_TABS.has(rest[0]) ? `/inbox/${rest[0]}` : NOT_FOUND;
     case 'profile':
-      if (rest.length === 0) return '/profile';
+      // /profile and its tabs redirect to the account's own profile, so the redirect is one view.
+      if (rest.length === 0) return '/u/author';
+      if (rest.length === 1 && rest[0] === 'about') return '/profile/about';
       // Any other segment is an account comment's pending page, which WebAnalytics never sends.
-      if (rest.length === 1) return PROFILE_PAGE_SEGMENTS.has(rest[0]) ? `/profile/${rest[0]}` : '/profile/pending';
+      if (rest.length === 1) return PROFILE_PAGE_SEGMENTS.has(rest[0]) ? `/u/author/${rest[0]}` : '/profile/pending';
       return NOT_FOUND;
     case 'domain':
       // The linked site's domain is removed with the sort and time filter.

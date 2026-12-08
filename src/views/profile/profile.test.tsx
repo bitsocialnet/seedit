@@ -1,0 +1,152 @@
+// @vitest-environment jsdom
+
+import { act } from 'react';
+import type * as React from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Profile from './profile';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const ownProfile = () => ({
+  address: 'alice.bso',
+  shortAddress: 'alice.bso',
+  displayName: 'Alice' as string | undefined,
+  profileStatus: 'found' as 'loading' | 'found' | 'missing',
+  isOwnProfile: true,
+  isOtherAuthor: false,
+  canCreateProfile: false,
+  ownProfileAddress: 'alice.bso' as string | undefined,
+});
+
+const otherProfile = () => ({ ...ownProfile(), address: 'bob.bso', shortAddress: 'bob.bso', isOwnProfile: false, isOtherAuthor: true, ownProfileAddress: undefined });
+
+const testState = vi.hoisted(() => ({
+  account: {} as object | undefined,
+  profile: undefined as unknown as Record<string, unknown>,
+  authorFeedArgs: undefined as unknown[] | undefined,
+  authorFeed: { source: 'none', comments: [] as unknown[], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false },
+  forgeProfile: {
+    canCreate: false,
+    state: { status: 'idle' } as { status: string; error?: string },
+    create: vi.fn(),
+  },
+}));
+
+vi.mock('react-i18next', () => ({ Trans: () => null, useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => testState.account,
+  useAccountComments: () => ({ accountComments: [] }),
+  useAccountVotes: () => ({ accountVotes: [] }),
+  useComment: () => undefined,
+}));
+vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ available: false, signedIn: false }), useRequireSignIn: () => () => true }));
+vi.mock('../../hooks/use-author-profile', () => ({ default: () => testState.profile }));
+vi.mock('../../hooks/use-author-feed', () => ({
+  default: (...args: unknown[]) => {
+    testState.authorFeedArgs = args;
+    return testState.authorFeed;
+  },
+}));
+vi.mock('../../hooks/use-forge-hosting', () => ({ useForgeProfile: () => testState.forgeProfile }));
+vi.mock('../../hooks/use-window-width', () => ({ default: () => 1024 }));
+vi.mock('../../components/author-sidebar', () => ({ default: ({ links }: { links?: React.ReactNode }) => <aside>{links}</aside> }));
+vi.mock('../../components/post', () => ({ default: () => null }));
+vi.mock('../../components/reply', () => ({ default: () => null }));
+
+const LocationProbe = () => {
+  const location = useLocation();
+  return <output data-pathname={location.pathname} data-state={JSON.stringify(location.state)} />;
+};
+
+describe('Profile', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  const render = async (path: string, state?: unknown) => {
+    await act(async () =>
+      root.render(
+        <MemoryRouter key={path} initialEntries={[{ pathname: path, state }]}>
+          <Routes>
+            <Route path='/u/:authorAddress' element={<Profile />}>
+              <Route index element={<Profile.Overview />} />
+              <Route path='comments' element={<Profile.Comments />} />
+              <Route path='saved' element={<Profile.SavedComments />} />
+            </Route>
+          </Routes>
+          <LocationProbe />
+        </MemoryRouter>,
+      ),
+    );
+  };
+  const location = () => container.querySelector('output');
+
+  beforeEach(() => {
+    testState.account = {};
+    testState.profile = ownProfile();
+    testState.authorFeedArgs = undefined;
+    testState.authorFeed = { source: 'none', comments: [], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false };
+    testState.forgeProfile = { canCreate: false, state: { status: 'idle' }, create: vi.fn() };
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it("links the account's own profile to posting to it and customizing it", async () => {
+    await render('/u/alice.bso');
+    expect(container.querySelector('a[href="/s/alice.bso/submit"]')?.textContent).toBe('submit_post');
+    expect(container.querySelector('a[href="/s/alice.bso/settings"]')?.textContent).toBe('customize_your_profile');
+    expect(testState.authorFeedArgs).toBeUndefined();
+    expect(container.textContent).toContain('nothing_found');
+  });
+
+  it('offers to create the profile on the community host again, and says why it failed', async () => {
+    testState.profile = { ...ownProfile(), ownProfileAddress: undefined, canCreateProfile: true };
+    testState.forgeProfile.canCreate = true;
+    await render('/u/alice.bso');
+    expect(container.querySelector('a[href="/s/alice.bso/submit"]')).toBeNull();
+    expect(container.textContent).toContain('create_profile_notice');
+    await act(async () => [...container.querySelectorAll('button')].find((button) => button.textContent === 'create_profile')!.click());
+    expect(testState.forgeProfile.create).toHaveBeenCalledOnce();
+
+    testState.forgeProfile = { ...testState.forgeProfile, canCreate: false, state: { status: 'failed', error: 'limit reached' } };
+    await render('/u/alice.bso/');
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('create_profile_failed');
+  });
+
+  it("lists another author's feed for the tab, without the own profile links", async () => {
+    testState.profile = otherProfile();
+    await render('/u/bob.bso/comments');
+    expect(testState.authorFeedArgs).toEqual(['comments', 'found']);
+    expect(container.querySelector('a[href="/s/bob.bso/submit"]')).toBeNull();
+  });
+
+  it('says the address has no profile yet when there is nothing to show', async () => {
+    testState.profile = { ...otherProfile(), profileStatus: 'missing' };
+    testState.authorFeed = { ...testState.authorFeed, isMissingProfile: true };
+    await render('/u/bob.bso');
+    expect(container.textContent).toContain('no_profile_yet');
+    expect(container.textContent).toContain('bob.bso');
+  });
+
+  it("sends another author's private tab to their profile, with the link state", async () => {
+    testState.profile = otherProfile();
+    await render('/u/bob.bso/saved', { commentCid: 'cid' });
+    expect(location()?.getAttribute('data-pathname')).toBe('/u/bob.bso');
+    expect(JSON.parse(location()!.getAttribute('data-state')!)).toEqual({ commentCid: 'cid' });
+  });
+
+  it('waits for the account before showing a tab', async () => {
+    testState.account = undefined;
+    testState.profile = otherProfile();
+    await render('/u/bob.bso/saved');
+    expect(location()?.getAttribute('data-pathname')).toBe('/u/bob.bso/saved');
+    expect(container.textContent).toContain('loading');
+  });
+});

@@ -126,34 +126,47 @@ const ROUTES: Record<string, Array<[input: string, sent: string]>> = {
     ['/domain/private-site.example/top/1m', '/domain'],
   ],
   '/profile/:accountCommentIndex': [['/profile/7', '/profile/pending']],
-  '/profile': [['/profile', '/profile']],
-  upvoted: [['/profile/upvoted', '/profile/upvoted']],
-  downvoted: [['/profile/downvoted', '/profile/downvoted']],
-  hidden: [['/profile/hidden', '/profile/hidden']],
-  saved: [['/profile/saved', '/profile/saved']],
-  comments: [['/profile/comments', '/profile/comments']],
-  submitted: [['/profile/submitted', '/profile/submitted']],
-  // The modern interface declares the same profile tabs as absolute paths.
-  '/profile/upvoted': [['/profile/upvoted', '/profile/upvoted']],
-  '/profile/downvoted': [['/profile/downvoted', '/profile/downvoted']],
-  '/profile/hidden': [['/profile/hidden', '/profile/hidden']],
-  '/profile/saved': [['/profile/saved', '/profile/saved']],
-  '/profile/comments': [['/profile/comments', '/profile/comments']],
-  '/profile/submitted': [['/profile/submitted', '/profile/submitted']],
-  '/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?': [
-    ['/u/private-author.bso/comments', '/u/author'],
-    ['/u/12D3KooWPrivateAuthor/comments/bafyprivatecid/new/1w', '/u/author'],
+  // /profile and its tabs redirect to the account's own profile and are sent as it.
+  '/profile': [['/profile', '/u/author']],
+  '/profile/submitted': [['/profile/submitted', '/u/author/submitted']],
+  '/profile/comments': [['/profile/comments', '/u/author/comments']],
+  '/profile/upvoted': [['/profile/upvoted', '/u/author/upvoted']],
+  '/profile/downvoted': [['/profile/downvoted', '/u/author/downvoted']],
+  '/profile/hidden': [['/profile/hidden', '/u/author/hidden']],
+  '/profile/saved': [['/profile/saved', '/u/author/saved']],
+  '/u/:authorAddress': [
+    ['/u/private-author.bso', '/u/author'],
+    ['/u/12D3KooWPrivateAuthor', '/u/author'],
   ],
-  '/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?': [
-    ['/u/private-author.bso/comments/bafyprivatecid/comments', '/u/author/comments'],
+  '/u/:authorAddress/submitted': [['/u/private-author.bso/submitted', '/u/author/submitted']],
+  '/u/:authorAddress/comments': [['/u/private-author.bso/comments', '/u/author/comments']],
+  '/u/:authorAddress/upvoted': [['/u/private-author.bso/upvoted', '/u/author/upvoted']],
+  '/u/:authorAddress/downvoted': [['/u/private-author.bso/downvoted', '/u/author/downvoted']],
+  '/u/:authorAddress/hidden': [['/u/private-author.bso/hidden', '/u/author/hidden']],
+  '/u/:authorAddress/saved': [['/u/private-author.bso/saved', '/u/author/saved']],
+  // The old interface declares the same profile tabs as relative paths.
+  upvoted: [['/u/private-author.bso/upvoted', '/u/author/upvoted']],
+  downvoted: [['/u/private-author.bso/downvoted', '/u/author/downvoted']],
+  hidden: [['/u/private-author.bso/hidden', '/u/author/hidden']],
+  saved: [['/u/private-author.bso/saved', '/u/author/saved']],
+  comments: [['/u/private-author.bso/comments', '/u/author/comments']],
+  submitted: [['/u/private-author.bso/submitted', '/u/author/submitted']],
+  // Author pages once opened at one of the author's comments; they redirect to the profile.
+  '/u/:authorAddress/comments/:commentCid/:sortType?/:timeFilterName?': [
+    ['/u/private-author.bso/comments/bafyprivatecid', '/u/author'],
+    ['/u/12D3KooWPrivateAuthor/comments/bafyprivatecid/new/1w', '/u/author'],
     ['/u/private-author.bso/comments/comments/top/all', '/u/author/comments'],
   ],
-  '/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?': [
+  '/u/:authorAddress/comments/:commentCid/comments/:sortType?/:timeFilterName?': [
+    ['/u/private-author.bso/comments/bafyprivatecid/comments', '/u/author/comments'],
+    ['/u/private-author.bso/comments/bafyprivatecid/comments/top/all', '/u/author/comments'],
+  ],
+  '/u/:authorAddress/comments/:commentCid/submitted/:sortType?/:timeFilterName?': [
     ['/u/private-author.bso/comments/bafyprivatecid/submitted/new', '/u/author/submitted'],
   ],
   '*': [
     ['/s', '/not-found'],
-    ['/u/private-author.bso', '/not-found'],
+    ['/u/private-author.bso/private-words', '/not-found'],
     ['/profile/7/private', '/not-found'],
     ['/invalid/private/path/here', '/not-found'],
     ['/%E0%A4%A', '/not-found'],

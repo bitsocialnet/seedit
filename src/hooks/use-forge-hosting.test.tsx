@@ -315,6 +315,25 @@ describe('useForgeProfile', () => {
     });
   });
 
+  it('titles a profile created again with the display name chosen at sign-up', async () => {
+    testState.account.author = { address: '12D3KooWOwner', displayName: ' Me ' };
+    const createCommunity = vi.fn(async (_options: Record<string, unknown>) => ({
+      address: '12D3KooWOwner',
+      signer: { address: '12D3KooWMinter' },
+      publishAnchorRecord: vi.fn(async () => ({})),
+      start: vi.fn(async () => {}),
+      delete: vi.fn(),
+    }));
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
+    await act(async () => {
+      root.render(createElement(ProfileProbe));
+    });
+
+    await act(async () => forgeProfile.create());
+    expect(createCommunity).toHaveBeenCalledWith(expect.objectContaining({ title: 'Me', suggested: { uiType: 'author' } }));
+    delete testState.account.author;
+  });
+
   it('reports why the profile could not be created and keeps offering it', async () => {
     const createCommunity = vi.fn().mockRejectedValue({ message: 'Community limit reached' });
     testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
