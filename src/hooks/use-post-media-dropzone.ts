@@ -20,6 +20,12 @@ const usePostMediaDropzone = () => {
   const communityAddress = usePublishPostStore((state) => state.communityAddress);
   // Only a community chosen before the file is attached can exempt its author from Forge's connection restrictions.
   const authorizeForgeUpload = useForgeUploadAuthorizer(communityAddress);
+  // The Android picker returns to the `upload` of the render that opened it. The community's record may have loaded
+  // while it was open, so the upload reads the latest authorizer.
+  const authorizeForgeUploadRef = useRef(authorizeForgeUpload);
+  useEffect(() => {
+    authorizeForgeUploadRef.current = authorizeForgeUpload;
+  }, [authorizeForgeUpload]);
   const { uploadPhase, fileKinds, accept, pickAndroidMedia, rejectMedia, uploadMedia } = useMediaUpload();
   const [isChoosingFile, setIsChoosingFile] = useState(false);
   // The post waits for this form's upload, but not once the form is gone: the hook then drops the upload's link.
@@ -37,7 +43,7 @@ const usePostMediaDropzone = () => {
     // The Android picker can return after the form is gone: its link would be dropped, and nothing would clear the flag.
     if (!mountedRef.current) return;
     setIsUploadingMedia(true);
-    const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'), authorizeForgeUpload);
+    const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'), authorizeForgeUploadRef.current);
     // An unmounted form no longer owns the flag: the form shown again may have started another upload.
     if (!mountedRef.current) return;
     if (url) setPublishPostStore({ link: url });
