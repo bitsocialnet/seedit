@@ -1395,14 +1395,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.5.0":
-  version: 0.5.0
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.5.0"
+"@bitsocial/bitsocial-react-hooks@npm:0.5.2":
+  version: 0.5.2
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.5.2"
   dependencies:
     "@bitsocial/bso-resolver": "npm:0.2.0"
     "@noble/curves": "npm:2.4.0"
     "@noble/hashes": "npm:2.4.0"
-    "@pkcprotocol/pkc-js": "npm:0.0.171"
+    "@pkcprotocol/pkc-js": "npm:0.0.174"
     "@pkcprotocol/pkc-logger": "npm:0.1.0"
     "@pkcprotocol/pkc-logger-v3": "npm:@pkcprotocol/pkc-logger@0.3.1"
     ethers: "npm:5.8.0"
@@ -1417,7 +1417,7 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/2392f31b435332df3516abef94d38b031d87363c25df55dee46c7f3511c26ed82003fd927733caa53a8488d7c3120b79e7ca8f9dbe287560cd4a10de5bb3353c
+  checksum: 10c0/310a4c335ddace4d16ddd64ab8626b676c66a2824e4606f5fc64dadae3fb1dca7c24c076d6a6464fb8f69322871bd8b1e64e6b488da656008060997d9ddb0daa
   languageName: node
   linkType: hard
 
@@ -6532,9 +6532,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pkcprotocol/pkc-js@npm:0.0.171":
-  version: 0.0.171
-  resolution: "@pkcprotocol/pkc-js@npm:0.0.171"
+"@pkcprotocol/pkc-js@npm:0.0.174":
+  version: 0.0.174
+  resolution: "@pkcprotocol/pkc-js@npm:0.0.174"
   dependencies:
     "@enhances/with-resolvers": "npm:0.0.5"
     "@helia/bitswap": "npm:4.0.20"
@@ -6597,13 +6597,12 @@ __metadata:
     tiny-typed-emitter: "npm:2.1.0"
     tinycache: "npm:1.1.2"
     ts-custom-error: "npm:3.3.1"
-    typestub-ipfs-only-hash: "npm:4.0.0"
     uint8arrays: "npm:6.1.1"
     undici: "npm:8.12.3"
     uuid: "npm:14.0.3"
     ws: "npm:8.22.0"
     zod: "npm:4.6.7"
-  checksum: 10c0/55cafc51e4cdfe54a1ea0689e50d2e01352dd257979f8b2a952aae967e7a6861730198d448eb211f3a27e095c9db328d94be1f68630b40d97944acd7261880d5
+  checksum: 10c0/3459409ee8fcb096640a61771fb094849395d20df6c46fb88f1cafc650a588390232dee73412b8f50681868a1c03f94f67a5bdd38d5127321e83ddcf6911a62f
   languageName: node
   linkType: hard
 
@@ -19801,7 +19800,7 @@ __metadata:
   resolution: "seedit@workspace:."
   dependencies:
     "@babel/core": "npm:7.29.7"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.5.0"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.5.2"
     "@bitsocial/bso-resolver": "npm:0.2.0"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"
@@ -19820,7 +19819,7 @@ __metadata:
     "@floating-ui/react": "npm:0.26.1"
     "@noble/curves": "npm:2.0.1"
     "@noble/hashes": "npm:2.0.1"
-    "@pkcprotocol/pkc-js": "npm:0.0.171"
+    "@pkcprotocol/pkc-js": "npm:0.0.174"
     "@playwright/cli": "npm:0.1.19"
     "@reforged/maker-appimage": "npm:6.0.0"
     "@rolldown/plugin-babel": "npm:0.2.4"

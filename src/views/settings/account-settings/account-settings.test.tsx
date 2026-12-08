@@ -159,7 +159,8 @@ describe('AccountSettings account import', () => {
     vi.unstubAllGlobals();
   });
 
-  it('imports, normalizes, records, and activates the next available account name without reloading', async () => {
+  it('imports, normalizes, records, and activates the copy by the name the import gave it without reloading', async () => {
+    hookMocks.importAccount.mockResolvedValue({ name: 'Account dress 3' });
     fileReaderState.result = JSON.stringify({
       account: {
         id: 'backup-id',
@@ -182,6 +183,17 @@ describe('AccountSettings account import', () => {
     expect(localStorage.getItem('importedAccountAddress')).toBe('address-dress');
     expect(alertSpy).toHaveBeenCalledWith('Imported Account dress 3');
     expect(reloadMock).not.toHaveBeenCalled();
+  });
+
+  it('activates the account the import updated when the backup is of a key already on this device', async () => {
+    hookMocks.importAccount.mockResolvedValue({ name: 'Account dress' });
+    fileReaderState.result = JSON.stringify({ account: { id: 'backup-id', name: 'Renamed elsewhere', author: { address: 'address-dress' } } });
+
+    render();
+    await selectImportFile();
+
+    expect(hookMocks.setActiveAccount).toHaveBeenCalledWith('Account dress');
+    expect(alertSpy).toHaveBeenCalledWith('Imported Account dress');
   });
 
   it('disables importing until the hooks account store is ready', () => {
