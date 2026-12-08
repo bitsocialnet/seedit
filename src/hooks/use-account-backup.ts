@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { exportAccount, importAccount, setActiveAccount, useAccount, useAccounts } from '@bitsocial/bitsocial-react-hooks';
 import { isElectronRuntime } from '../lib/p2p-browser-config';
 import { getEditableAccountData } from '../lib/utils/account-data-utils';
-import { getImportedAccountActiveName, processImportedAccount, rememberImportedAccountAddress } from '../lib/utils/account-import-utils';
+import { processImportedAccount, rememberImportedAccountAddress } from '../lib/utils/account-import-utils';
 import { exportFile } from '../lib/utils/file-export-utils';
 import { deleteAccountAfterStarterWrites } from '../lib/utils/starter-account-persistence';
 
@@ -27,7 +27,7 @@ const useAccountBackup = () => {
   const account = useAccount();
   const { accounts, state: accountsState } = useAccounts();
 
-  /** Asks for a backup file and imports it as a new account, which becomes the active one. */
+  /** Asks for a backup file and imports it, then makes the account it updated or added the active one. */
   const importAccountFromFile = () => {
     const isElectron = isElectronRuntime(window);
     const fileInput = document.createElement('input');
@@ -47,15 +47,14 @@ const useAccountBackup = () => {
             // Process the imported account with platform-appropriate PKC options.
             const transformedAccountString = processImportedAccount(fileContent, isElectron);
             const newAccount = JSON.parse(transformedAccountString);
-            const importedAccountActiveName = getImportedAccountActiveName(newAccount.account?.name, accounts);
-            await importAccount(transformedAccountString);
+            // a backup of a key already on this device updates that copy, any other key adds one
+            const importedAccount = await importAccount(transformedAccountString);
 
             if (newAccount.account?.author?.address) rememberImportedAccountAddress(newAccount.account.author.address);
 
-            // Hooks suffix duplicate account names during import, so activate the same resolved name.
-            if (importedAccountActiveName) await setActiveAccount(importedAccountActiveName);
+            await setActiveAccount(importedAccount.name);
 
-            alert(`Imported ${importedAccountActiveName}`);
+            alert(`Imported ${importedAccount.name}`);
           } catch (error) {
             reportError(error);
           }

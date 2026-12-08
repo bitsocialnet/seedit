@@ -61,23 +61,6 @@ export const rememberImportedAccountAddress = (address: string, storage: Pick<St
   }
 };
 
-export const getImportedAccountActiveName = (importedAccountName: string | undefined, accounts: Array<{ name?: string }>): string | undefined => {
-  if (!importedAccountName) {
-    return undefined;
-  }
-
-  const accountNames = new Set(accounts.map((account) => account?.name));
-  if (!accountNames.has(importedAccountName)) {
-    return importedAccountName;
-  }
-
-  let suffix = 2;
-  while (accountNames.has(`${importedAccountName} ${suffix}`)) {
-    suffix += 1;
-  }
-  return `${importedAccountName} ${suffix}`;
-};
-
 // Default configuration for web/mobile platforms
 export const getDefaultWebConfig = (): PkcOptions => ({
   ipfsGatewayUrls: ['https://ipfsgateway.xyz', 'https://gateway.plebpubsub.xyz', 'https://gateway.forumindex.com'],
