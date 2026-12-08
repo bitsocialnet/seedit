@@ -18,7 +18,6 @@ const testState = vi.hoisted(() => ({
   setAccount: vi.fn(async (account: Record<string, unknown>) => {
     testState.account = account;
   }),
-  requestForgeCredential: vi.fn(),
   destroy: vi.fn(),
 }));
 
@@ -31,7 +30,6 @@ vi.mock('../lib/forge-hosting', async () => ({
   ...(await vi.importActual<typeof import('../lib/forge-hosting')>('../lib/forge-hosting')),
   getForgeRpcUrl: () => 'wss://host.example',
   connectToForge: testState.connectToForge,
-  requestForgeCredential: testState.requestForgeCredential,
 }));
 
 import { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
@@ -55,8 +53,8 @@ const render = async (enabled: boolean) => {
 describe('useForgeHosting', () => {
   beforeEach(() => {
     testState.connectToForge.mockReset();
-    testState.requestForgeCredential.mockReset();
     testState.destroy.mockReset();
+    testState.account.forgeHosting = { authKeys: { 'wss://host.example': 'saved-key' }, communities: {} };
     testState.destroy.mockResolvedValue(undefined);
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -80,7 +78,6 @@ describe('useForgeHosting', () => {
     await render(true);
     expect(latest.state).toEqual({ status: 'connecting' });
     expect(testState.connectToForge).toHaveBeenCalledWith('wss://host.example', 'saved-key');
-    expect(testState.requestForgeCredential).not.toHaveBeenCalled();
 
     await act(async () => finish({ pkc: { destroy: testState.destroy }, challenges: { spam: {} } }));
     expect(latest.state).toEqual({ status: 'connected', challenges: { spam: {} } });
@@ -92,9 +89,15 @@ describe('useForgeHosting', () => {
 
   it('reports why it could not connect', async () => {
     testState.connectToForge.mockRejectedValue(new Error('host down'));
-    testState.requestForgeCredential.mockRejectedValue(new Error('Anti-spam check failed'));
     await render(true);
-    expect(latest.state).toEqual({ status: 'failed', error: 'Anti-spam check failed' });
+    expect(latest.state).toEqual({ status: 'failed', error: 'host down' });
+  });
+
+  it('never asks the host for a credential of its own: a signed-out account does not connect', async () => {
+    testState.account.forgeHosting = { authKeys: {}, communities: {} };
+    await render(true);
+    expect(latest.state).toEqual({ status: 'failed', error: 'log in to use the community host' });
+    expect(testState.connectToForge).not.toHaveBeenCalled();
   });
 });
 

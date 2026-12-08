@@ -12,32 +12,26 @@ import {
   openForgeCommunity,
   readForgeCommunity,
   readForgeHosting,
-  requestForgeCredential,
   toError,
 } from '../lib/forge-hosting';
 import type { ForgeChallenges, ForgeCommunity, ForgeHosting, ForgePkc } from '../lib/forge-hosting';
 
 // Writes to the latest stored account, so saving after an await cannot undo another edit.
-const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHosting) => ForgeHosting) => {
+export const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHosting) => ForgeHosting) => {
   const account = accountsStore.getState().accounts?.[accountId];
   if (!account) throw new Error('account not found');
   await setAccount({ ...account, forgeHosting: update(readForgeHosting(account)) } as Parameters<typeof setAccount>[0]);
 };
 
+/**
+ * Connects with the credential the account got when it signed up or logged in (use-sign-in). Seedit no longer asks
+ * the host for a credential on its own: only signed-in accounts reach the host, so it cannot be used to mint profiles.
+ */
 const connectWithAccountKey = async (forgeRpcUrl: string, accountId: string) => {
   const account = accountsStore.getState().accounts?.[accountId];
-  const accountPrivateKey: string | undefined = account?.signer?.privateKey;
-  if (!accountPrivateKey) throw new Error('account has no signing key');
-  const issueAuthKey = async () => {
-    const authKey = await requestForgeCredential(forgeRpcUrl, accountPrivateKey);
-    await updateForgeHosting(accountId, (hosting) => ({ ...hosting, authKeys: { ...hosting.authKeys, [forgeRpcUrl]: authKey } }));
-    return authKey;
-  };
-  const savedAuthKey = readForgeHosting(account).authKeys[forgeRpcUrl];
-  // A saved credential may have been revoked; get a new one once before giving up.
-  return savedAuthKey
-    ? connectToForge(forgeRpcUrl, savedAuthKey).catch(async () => connectToForge(forgeRpcUrl, await issueAuthKey()))
-    : connectToForge(forgeRpcUrl, await issueAuthKey());
+  const authKey = readForgeHosting(account).authKeys[forgeRpcUrl];
+  if (!authKey) throw new Error('log in to use the community host');
+  return connectToForge(forgeRpcUrl, authKey);
 };
 
 /** The node address the app itself configures (the desktop app's own node), which is not a node the user chose. */
@@ -211,12 +205,16 @@ export const useForgeCommunity = (communityAddress: string | undefined) => {
  * Creates the account's profile on the host: anchored at the account key, which signs the anchor record here and
  * never reaches the host. The host's client is used for this only.
  */
-const createProfileOnForge = async (forgeRpcUrl: string, accountId: string) => {
+export const createProfileOnForge = async (forgeRpcUrl: string, accountId: string, title?: string) => {
   const signer = accountsStore.getState().accounts?.[accountId]?.signer;
   if (!signer?.address || !signer.privateKey) throw new Error('account has no signing key');
   const { pkc } = await connectWithAccountKey(forgeRpcUrl, accountId);
   try {
-    const { address, start } = await hostCommunityOnForge(pkc, getProfileCreateOptions(signer.address), { address: signer.address, privateKey: signer.privateKey });
+    const { address, start } = await hostCommunityOnForge(
+      pkc,
+      { ...getProfileCreateOptions(signer.address), ...(title ? { title } : {}) },
+      { address: signer.address, privateKey: signer.privateKey },
+    );
     await updateForgeHosting(accountId, (hosting) => ({ ...hosting, profile: { forgeRpcUrl, address, createdAt: Date.now() } }));
     await start();
   } finally {

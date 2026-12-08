@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgeCredentialMessage, getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readForgeHosting, requestForgeCredential, toError } from './forge-hosting';
+import { getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, postToForge, readForgeHosting, signWithAccountKey, toError } from './forge-hosting';
 import type { ForgePkc } from './forge-hosting';
 
 // pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what Seedit hands it matters.
@@ -26,37 +26,20 @@ describe('forge hosting', () => {
     expect(getForgeHttpOrigin('wss://rpc.example.com/')).toBe('https://rpc.example.com');
   });
 
-  it('gets a credential by signing the service-bound challenge with the account key', async () => {
+  it('signs with the account key so its raw public key verifies the message', async () => {
     const account = await pkcAccountKey();
-    const requests: { url: string; body?: Record<string, string> }[] = [];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string, init?: RequestInit) => {
-        requests.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
-        return url.endsWith('/auth/key-challenge') ? jsonResponse(200, { challenge: 'kc.test.mac', expiresAt: 0 }) : jsonResponse(201, { authKey: 'fk_issued' });
-      }),
-    );
-
-    await expect(requestForgeCredential('ws://127.0.0.1:9876', account.privateKey)).resolves.toBe('fk_issued');
-
-    expect(requests.map(({ url }) => url)).toEqual(['http://127.0.0.1:9876/auth/key-challenge', 'http://127.0.0.1:9876/auth/key-credential']);
-    const body = requests[1].body ?? {};
-    expect(body).toMatchObject({ publicKey: account.publicKey, challenge: 'kc.test.mac', label: 'seedit' });
-    const key = await crypto.subtle.importKey('raw', Buffer.from(account.publicKey, 'base64'), { name: 'Ed25519' }, false, ['verify']);
-    const message = new TextEncoder().encode(forgeCredentialMessage('http://127.0.0.1:9876', 'kc.test.mac'));
-    expect(await crypto.subtle.verify('Ed25519', key, Buffer.from(body.signature, 'base64'), message)).toBe(true);
+    const { publicKey, signature } = await signWithAccountKey(account.privateKey, 'hello host');
+    expect(publicKey).toBe(account.publicKey);
+    const key = await crypto.subtle.importKey('raw', Buffer.from(publicKey, 'base64'), { name: 'Ed25519' }, false, ['verify']);
+    expect(await crypto.subtle.verify('Ed25519', key, Buffer.from(signature, 'base64'), new TextEncoder().encode('hello host'))).toBe(true);
   });
 
-  it("reports the host's reason when it refuses a credential", async () => {
+  it("reports the host's reason when it refuses a request", async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) =>
-        url.endsWith('/auth/key-challenge')
-          ? jsonResponse(200, { challenge: 'kc.test.mac' })
-          : jsonResponse(403, { error: 'Anti-spam check failed', code: 'antispam_failed' }),
-      ),
+      vi.fn(async () => jsonResponse(403, { error: 'Anti-spam check failed', code: 'antispam_failed' })),
     );
-    await expect(requestForgeCredential('ws://127.0.0.1:9876', (await pkcAccountKey()).privateKey)).rejects.toThrow('Anti-spam check failed');
+    await expect(postToForge('http://127.0.0.1:9876/auth/key-challenge')).rejects.toThrow('Anti-spam check failed');
   });
 
   it('creates the community under the anchor and hands the host an anchor record it signed for the minter', async () => {

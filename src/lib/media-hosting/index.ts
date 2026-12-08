@@ -15,3 +15,4 @@ export { orchestrateUpload } from './upload-orchestrator';
 export { formatAggregatedError, formatPreferredModeError } from './error-format';
 export { getMediaHostingRuntime } from './runtime';
 export { stripMediaMetadata } from './strip-media-metadata';
+export { getTurnstileToken } from './turnstile';

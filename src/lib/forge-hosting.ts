@@ -25,14 +25,27 @@ export type ForgeHostedCommunity = { forgeRpcUrl: string; anchorPrivateKey: stri
  */
 export type ForgeProfile = { forgeRpcUrl: string; address: string; createdAt: number };
 
+/** The signed-in host account on this device; without it the account cannot publish (see use-sign-in). */
+export type ForgeSignedIn = { forgeRpcUrl: string; email: string; credentialId?: string; signedInAt: number };
+
 /** Kept on the account, so account export backs up the anchor keys. */
-export type ForgeHosting = { authKeys: Record<string, string>; communities: Record<string, ForgeHostedCommunity>; profile?: ForgeProfile };
+export type ForgeHosting = {
+  authKeys: Record<string, string>;
+  communities: Record<string, ForgeHostedCommunity>;
+  profile?: ForgeProfile;
+  signedIn?: ForgeSignedIn;
+};
 
 export const getForgeRpcUrl = (): string | undefined => import.meta.env.VITE_FORGE_RPC_URL?.trim().replace(/\/+$/, '') || undefined;
 
 export const readForgeHosting = (account: object | undefined): ForgeHosting => {
   const stored = account && 'forgeHosting' in account ? (account.forgeHosting as Partial<ForgeHosting> | undefined) : undefined;
-  return { authKeys: stored?.authKeys ?? {}, communities: stored?.communities ?? {}, ...(stored?.profile ? { profile: stored.profile } : {}) };
+  return {
+    authKeys: stored?.authKeys ?? {},
+    communities: stored?.communities ?? {},
+    ...(stored?.profile ? { profile: stored.profile } : {}),
+    ...(stored?.signedIn ? { signedIn: stored.signedIn } : {}),
+  };
 };
 
 /** The host running `communityAddress` for this account, if it does: one of its communities, or its profile. */
@@ -61,9 +74,6 @@ export const getProfileCreateOptions = (ownerAddress: string) => ({
   },
 });
 
-/** The text the host's /auth/key-credential expects the account key to sign. */
-export const forgeCredentialMessage = (service: string, challenge: string) => `forge-rpc-credential-v1\nservice: ${service}\nchallenge: ${challenge}`;
-
 /** The HTTP origin of the host's RPC websocket URL, which the signed message names. */
 export const getForgeHttpOrigin = (forgeRpcUrl: string) => new URL(forgeRpcUrl.replace(/^ws(s?):/i, 'http$1:')).origin;
 
@@ -78,7 +88,7 @@ const base64UrlToBase64 = (base64Url: string) => {
 const PKCS8_ED25519_PREFIX = [0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20];
 
 /** Signs like a pkc-js signer; stored signers may lack publicKey, so it is derived from the seed. */
-const signWithAccountKey = async (privateKeyBase64: string, message: string) => {
+export const signWithAccountKey = async (privateKeyBase64: string, message: string) => {
   const seed = base64ToBytes(privateKeyBase64);
   if (seed.length !== 32) throw new Error('account key is not an ed25519 key');
   const key = await crypto.subtle.importKey('pkcs8', new Uint8Array([...PKCS8_ED25519_PREFIX, ...seed]), { name: 'Ed25519' }, true, ['sign']);
@@ -93,7 +103,7 @@ const readJsonObject = async (response: Response): Promise<Record<string, unknow
   return json && typeof json === 'object' ? (json as Record<string, unknown>) : {};
 };
 
-const postToForge = async (url: string, body?: unknown) => {
+export const postToForge = async (url: string, body?: unknown) => {
   const response = await fetch(url, {
     method: 'POST',
     ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
@@ -103,17 +113,6 @@ const postToForge = async (url: string, body?: unknown) => {
     throw new Error(typeof error === 'string' ? error : `the community host answered ${response.status}`);
   }
   return readJsonObject(response);
-};
-
-/** Gets a credential for the host by signing its challenge with the account's pkc key. */
-export const requestForgeCredential = async (forgeRpcUrl: string, accountPrivateKey: string) => {
-  const origin = getForgeHttpOrigin(forgeRpcUrl);
-  const { challenge } = await postToForge(`${origin}/auth/key-challenge`);
-  if (typeof challenge !== 'string') throw new Error('the community host sent no challenge');
-  const { publicKey, signature } = await signWithAccountKey(accountPrivateKey, forgeCredentialMessage(origin, challenge));
-  const { authKey } = await postToForge(`${origin}/auth/key-credential`, { publicKey, challenge, signature, label: 'seedit' });
-  if (typeof authKey !== 'string') throw new Error('the community host sent no credential');
-  return authKey;
 };
 
 const FORGE_CONNECT_TIMEOUT_MS = 20_000;
