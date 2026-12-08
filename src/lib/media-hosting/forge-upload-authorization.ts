@@ -110,24 +110,26 @@ export const createForgeUploadAuthorizer =
     }
     if (!exempt || !signing) return undefined;
 
-    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
-    const upload = {
-      sha256: Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join(''),
-      byteLength: file.size,
-      mimeType: file.type || 'application/octet-stream',
-    };
-    let result: Awaited<ReturnType<typeof postSignedRequest>>;
+    let refusal: string | undefined;
     try {
-      result = await postSignedRequest(
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+      const upload = {
+        sha256: Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join(''),
+        byteLength: file.size,
+        mimeType: file.type || 'application/octet-stream',
+      };
+      const { ok, status, body } = await postSignedRequest(
         `${serverUrl}/upload/authorize`,
         signing.createSignedUploadAuthorizationRequest({ privateKey, communityAddress, authorAddress, authorName, upload }),
       );
-    } catch {
-      throw new Error(`The spam blocker (${new URL(serverUrl).host}) is unreachable, so the upload could not be authorized. Try again later.`);
+      if (ok && isRecord(body) && typeof body.token === 'string') return toBase64Url(JSON.stringify({ token: body.token, ...upload }));
+      // Only a refusal of this author's connection fails the upload. Anything else (a limit, an outage, a request the
+      // server rejects) leaves Forge to judge it by its connection, which lets an unrestricted one through.
+      if (status === 403 && isRecord(body) && body.allowed === false && typeof body.message === 'string' && body.message.trim()) refusal = body.message;
+      else console.warn(`Could not authorize the upload (${status})`, body);
+    } catch (error) {
+      console.warn('Could not authorize the upload', error);
     }
-    const { body } = result;
-    if (!result.ok || !isRecord(body) || typeof body.token !== 'string') {
-      throw new Error(isRecord(body) && typeof body.message === 'string' && body.message.trim() ? body.message : 'Could not authorize the upload. Try again.');
-    }
-    return toBase64Url(JSON.stringify({ token: body.token, ...upload }));
+    if (refusal) throw new Error(refusal);
+    return undefined;
   };

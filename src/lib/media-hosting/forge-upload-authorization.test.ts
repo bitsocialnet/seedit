@@ -165,15 +165,22 @@ describe('createForgeUploadAuthorizer', () => {
     }
   });
 
-  it('fails when the spam blocker cannot be reached for the authorization', async () => {
+  it.each([
+    ['the spam blocker cannot be reached', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['it is down', () => Promise.resolve(json(503, { allowed: false, code: 'unavailable', message: 'Upload authorization is unavailable' }))],
+    ['it is rate-limited', () => Promise.resolve(json(429, { allowed: false, code: 'rate_limited', message: 'Upload authorization limit reached.' }))],
+    ['it asks for a pre-check', () => Promise.resolve(json(409, { allowed: false, code: 'precheck_required', message: "Complete this community's pre-check." }))],
+    ['it answers without a token', () => Promise.resolve(json(200, {}))],
+  ])('uploads without authorization when %s', async (_case, authorizeResponse) => {
     vi.stubGlobal(
       'fetch',
       vi
         .fn()
         .mockResolvedValueOnce(json(200, { exempt: true }))
-        .mockRejectedValueOnce(new TypeError('Failed to fetch')),
+        .mockImplementationOnce(authorizeResponse),
     );
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await expect(createForgeUploadAuthorizer(options)(file)).rejects.toThrow('The spam blocker (spamblocker.bitsocial.net) is unreachable');
+    await expect(createForgeUploadAuthorizer(options)(file)).resolves.toBeUndefined();
   });
 });
