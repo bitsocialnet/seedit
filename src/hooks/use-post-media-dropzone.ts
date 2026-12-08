@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import type { AttachedMedia } from '../lib/media-hosting';
 import { startPostingAnalytics } from '../lib/posting-analytics';
 import usePublishPostStore from '../stores/use-publish-post-store';
+import useForgeUploadAuthorizer from './use-forge-upload-authorizer';
 import { useMediaUpload } from './use-media-upload';
 
 const isAndroid = Capacitor.getPlatform() === 'android';
@@ -16,6 +17,9 @@ const isAndroid = Capacitor.getPlatform() === 'android';
 const usePostMediaDropzone = () => {
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
   const setIsUploadingMedia = usePublishPostStore((state) => state.setIsUploadingMedia);
+  const communityAddress = usePublishPostStore((state) => state.communityAddress);
+  // Only a community chosen before the file is attached can exempt its author from Forge's connection restrictions.
+  const authorizeForgeUpload = useForgeUploadAuthorizer(communityAddress);
   const { uploadPhase, fileKinds, accept, pickAndroidMedia, rejectMedia, uploadMedia } = useMediaUpload();
   const [isChoosingFile, setIsChoosingFile] = useState(false);
   // The post waits for this form's upload, but not once the form is gone: the hook then drops the upload's link.
@@ -33,7 +37,7 @@ const usePostMediaDropzone = () => {
     // The Android picker can return after the form is gone: its link would be dropped, and nothing would clear the flag.
     if (!mountedRef.current) return;
     setIsUploadingMedia(true);
-    const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'));
+    const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'), authorizeForgeUpload);
     // An unmounted form no longer owns the flag: the form shown again may have started another upload.
     if (!mountedRef.current) return;
     if (url) setPublishPostStore({ link: url });

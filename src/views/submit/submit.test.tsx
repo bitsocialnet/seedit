@@ -327,7 +327,8 @@ describe('SubmitPage', () => {
       testState.dropzoneOptions?.onDrop([file]);
     });
 
-    expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledWith({ kind: 'file', file, name: 'photo.png', mimeType: 'image/png' }, expect.any(Function));
+    // No Forge upload authorizer: the community declares no spam blocker exemptions.
+    expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledWith({ kind: 'file', file, name: 'photo.png', mimeType: 'image/png' }, expect.any(Function), undefined);
     expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/abc/photo.png');
   });
 
@@ -360,6 +361,7 @@ describe('SubmitPage', () => {
     expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledExactlyOnceWith(
       { kind: 'file', file: first, name: 'second.png', mimeType: 'image/png' },
       expect.any(Function),
+      undefined,
     );
     expect(testState.mediaUpload.rejectMedia).not.toHaveBeenCalled();
   });

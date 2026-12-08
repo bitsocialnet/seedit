@@ -340,6 +340,42 @@ describe('uploadToForge', () => {
     expect(onChecking).toHaveBeenCalledOnce();
   });
 
+  it('sends the spam blocker authorization for the exact file it uploads', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, { url: `${FORGE_IMAGES_MEDIA_ORIGIN}/abc.png`, status: 'live' })));
+    const file = new File(['x'], 'photo.png', { type: 'image/png' });
+    const authorizeUpload = vi.fn(async () => 'authorization-value');
+
+    await uploadToForge(file, { getToken, authorizeUpload });
+
+    expect(authorizeUpload).toHaveBeenCalledWith(file);
+    const [, body, options] = vi.mocked(postFormData).mock.calls[0];
+    expect(body.get('file')).toBe(file);
+    expect(options?.headers).toEqual({ 'X-Bitsocial-Upload-Authorization': 'authorization-value' });
+  });
+
+  it('sends no authorization header when the author is not exempt', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, { url: `${FORGE_IMAGES_MEDIA_ORIGIN}/abc.png`, status: 'live' })));
+
+    await uploadToForge(new File(['x'], 'photo.png', { type: 'image/png' }), { getToken, authorizeUpload: async () => undefined });
+
+    expect(vi.mocked(postFormData).mock.calls[0][2]?.headers).toBeUndefined();
+  });
+
+  it('fails at the blocked stage without uploading when the spam blocker refuses the authorization', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const authorizeUpload = vi.fn(async () => {
+      throw new Error('Your connection was detected as Tor.');
+    });
+
+    const error = await uploadToForge(new File(['x'], 'x.png', { type: 'image/png' }), { getToken, authorizeUpload }).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(ForgeUploadError);
+    expect((error as ForgeUploadError).stage).toBe('blocked');
+    expect((error as ForgeUploadError).message).toBe('Your connection was detected as Tor.');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('fails at the blocked stage without uploading when no Turnstile token is available', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);

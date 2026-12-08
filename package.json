@@ -24,6 +24,7 @@
     "@ui-sdk/react": "0.1.0-beta.6",
     "@vercel/analytics": "1.6.1",
     "ace-builds": "1.45.2",
+    "cborg": "4.5.8",
     "electron-context-menu": "3.3.0",
     "electron-is-dev": "2.0.0",
     "env-paths": "3.0.0",

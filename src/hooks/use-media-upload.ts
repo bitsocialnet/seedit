@@ -19,6 +19,7 @@ import {
   orchestrateUpload,
   stripMediaMetadata,
   type AttachedMedia,
+  type ForgeUploadAuthorizer,
   type MediaHostingRuntime,
   type ProviderAttempt,
   type ProviderId,
@@ -172,14 +173,19 @@ interface UploadedAttachment {
  * allows by CORS, and to the other providers through the native plugin, trying them in order.
  * When all fail, their attempts are merged into one error.
  */
-async function uploadOnAndroid(media: AttachedMedia, order: ProviderId[], onPhaseChange: (phase: UploadPhase) => void): Promise<UploadedAttachment> {
+async function uploadOnAndroid(
+  media: AttachedMedia,
+  order: ProviderId[],
+  onPhaseChange: (phase: UploadPhase) => void,
+  authorizeForgeUpload?: ForgeUploadAuthorizer,
+): Promise<UploadedAttachment> {
   const batches = splitAndroidProviderOrder(order);
   const attempts: ProviderAttempt[] = [];
   for (const batch of batches) {
     onPhaseChange('uploading');
     try {
       if (batch[0] === 'forge') {
-        const uploaded = await orchestrateUpload(await getAttachedFile(media), batch, onPhaseChange);
+        const uploaded = await orchestrateUpload(await getAttachedFile(media), batch, onPhaseChange, authorizeForgeUpload);
         return { url: uploaded.url, awaitingReview: uploaded.awaitingReview === true };
       }
       return { url: await uploadViaAndroidPlugin(media, batch), awaitingReview: false };
@@ -220,13 +226,18 @@ async function getAvailableProviderOrder(media: AttachedMedia, { mode, preferred
 }
 
 /** Uploads through the providers the settings enable for this file. Throws when every one failed. */
-async function uploadThroughProviders(media: AttachedMedia, settings: UploadSettings, onPhaseChange: (phase: UploadPhase) => void): Promise<UploadedAttachment> {
+async function uploadThroughProviders(
+  media: AttachedMedia,
+  settings: UploadSettings,
+  onPhaseChange: (phase: UploadPhase) => void,
+  authorizeForgeUpload?: ForgeUploadAuthorizer,
+): Promise<UploadedAttachment> {
   const order = await getAvailableProviderOrder(media, settings);
   let uploaded: UploadedAttachment;
   if (media.kind === 'picked' || settings.runtime === 'android') {
-    uploaded = await uploadOnAndroid(media, order, onPhaseChange);
+    uploaded = await uploadOnAndroid(media, order, onPhaseChange, authorizeForgeUpload);
   } else {
-    const result = await orchestrateUpload(media.file, order, onPhaseChange);
+    const result = await orchestrateUpload(media.file, order, onPhaseChange, authorizeForgeUpload);
     uploaded = { url: result.url, awaitingReview: result.awaitingReview === true };
   }
   if (!uploaded.url) {
@@ -299,10 +310,14 @@ export function useMediaUpload() {
     }
   };
 
-  /** Uploads the media and returns its link, or calls onFailed, alerts and returns null when the upload fails. */
-  const uploadMedia = async (media: AttachedMedia, onFailed?: () => void): Promise<string | null> => {
+  /**
+   * Uploads the media and returns its link, or calls onFailed, alerts and returns null when the upload fails.
+   * `authorizeForgeUpload` comes from useForgeUploadAuthorizer for the community the post goes to.
+   */
+  const uploadMedia = async (media: AttachedMedia, onFailed?: () => void, authorizeForgeUpload?: ForgeUploadAuthorizer): Promise<string | null> => {
     setUploadPhase('uploading');
-    const uploaded = await uploadThroughProviders(media, { mode: uploadMode, preferredProvider, runtime }, setUploadPhase).catch((error: unknown) => {
+    const settings = { mode: uploadMode, preferredProvider, runtime };
+    const uploaded = await uploadThroughProviders(media, settings, setUploadPhase, authorizeForgeUpload).catch((error: unknown) => {
       if (mountedRef.current) {
         onFailed?.();
         alertUploadError(error, media);

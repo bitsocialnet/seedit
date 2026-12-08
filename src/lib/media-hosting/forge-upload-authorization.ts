@@ -1,0 +1,122 @@
+/**
+ * Lets a community's exempt authors (moderators, whitelisted accounts, verified .bso names) upload to Forge Images
+ * through a connection Forge otherwise refuses: a VPN, proxy, datacenter network or Tor. Without a token, Forge judges an
+ * upload by its connection alone. A community running Bitsocial Spam Blocker with a declared exemption policy publishes
+ * `<serverUrl>/precheck?precheckExemptions=...` as that challenge's text. The spam blocker checks the author's signed
+ * identity against the community's exclusions and grants a single-use token for the exact file, which Forge redeems
+ * (spam-blocker README, "Attached files"). Seedit runs no pre-check, so an author who is not exempt uploads without one.
+ */
+
+/** Returns the `X-Bitsocial-Upload-Authorization` value for the exact bytes Forge will receive, or undefined to upload without one. */
+export type ForgeUploadAuthorizer = (file: File) => Promise<string | undefined>;
+
+const PRECHECK_PATH_SUFFIX = '/precheck';
+const CONNECTION_POLICY_FLAGS = ['blockTor', 'blockVpn', 'blockProxy', 'blockDatacenter'];
+const REQUEST_TIMEOUT_MS = 30_000;
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isLocalhost = (hostname: string) => hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+
+/** The spam blocker's API base for a challenge that declares a version 1 exemption policy, like 5chan's pre-check marker parser. */
+const getExemptionServerUrl = (challenge: unknown): string | undefined => {
+  if (!isRecord(challenge) || challenge.type !== 'url/iframe' || typeof challenge.challenge !== 'string') return undefined;
+  let url: URL;
+  try {
+    url = new URL(challenge.challenge);
+  } catch {
+    return undefined;
+  }
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocalhost(url.hostname))) return undefined;
+  if (url.hash || !url.pathname.endsWith(PRECHECK_PATH_SUFFIX)) return undefined;
+  for (const [name, value] of url.searchParams) {
+    if (name === 'precheckExemptions') continue;
+    if (!CONNECTION_POLICY_FLAGS.includes(name) || (value !== 'true' && value !== 'false')) return undefined;
+  }
+  if ([...CONNECTION_POLICY_FLAGS, 'precheckExemptions'].some((name) => url.searchParams.getAll(name).length > 1)) return undefined;
+  try {
+    const policy: unknown = JSON.parse(url.searchParams.get('precheckExemptions') ?? 'null');
+    if (!isRecord(policy) || policy.version !== 1 || !Array.isArray(policy.rules) || policy.rules.length === 0) return undefined;
+  } catch {
+    return undefined;
+  }
+  return `${url.origin}${url.pathname.slice(0, -PRECHECK_PATH_SUFFIX.length)}`;
+};
+
+/** The spam blocker that can verify an author's exemption in a community, from the community's published challenges. */
+export const getUploadExemptionServerUrl = (challenges: unknown): string | undefined =>
+  Array.isArray(challenges) ? challenges.map(getExemptionServerUrl).find(Boolean) : undefined;
+
+const postSignedRequest = async (url: string, body: Uint8Array<ArrayBuffer>): Promise<{ ok: boolean; status: number; body: unknown }> => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/cbor' },
+      body,
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal,
+    });
+    return { ok: response.ok, status: response.status, body: await response.json().catch(() => undefined) };
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+const toBase64Url = (value: string) => btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+export const createForgeUploadAuthorizer =
+  ({
+    serverUrl,
+    communityAddress,
+    authorAddress,
+    authorName,
+    privateKey,
+  }: {
+    serverUrl: string;
+    communityAddress: string;
+    /** The signer's address: the spam blocker checks it against the request's signing key. */
+    authorAddress: string;
+    /** A claimed .bso name, which the spam blocker resolves before it counts. */
+    authorName?: string;
+    privateKey: string;
+  }): ForgeUploadAuthorizer =>
+  async (file) => {
+    // Loaded on the first upload to such a community, so the signing code stays out of the startup bundle.
+    const { createSignedExemptionRequest, createSignedUploadAuthorizationRequest } = await import('./forge-upload-signature');
+    let exempt = false;
+    try {
+      const { ok, body } = await postSignedRequest(
+        `${serverUrl}/precheck/exemption`,
+        createSignedExemptionRequest({ privateKey, communityAddress, authorAddress, authorName }),
+      );
+      exempt = ok && isRecord(body) && body.exempt === true;
+    } catch (error) {
+      // Forge then judges the upload by its connection, as it does for every author who is not exempt.
+      console.warn('Could not check the upload exemption', error);
+    }
+    if (!exempt) return undefined;
+
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+    const upload = {
+      sha256: Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join(''),
+      byteLength: file.size,
+      mimeType: file.type || 'application/octet-stream',
+    };
+    let result: Awaited<ReturnType<typeof postSignedRequest>>;
+    try {
+      result = await postSignedRequest(
+        `${serverUrl}/upload/authorize`,
+        createSignedUploadAuthorizationRequest({ privateKey, communityAddress, authorAddress, authorName, upload }),
+      );
+    } catch {
+      throw new Error(`The spam blocker (${new URL(serverUrl).host}) is unreachable, so the upload could not be authorized. Try again later.`);
+    }
+    const { body } = result;
+    if (!result.ok || !isRecord(body) || typeof body.token !== 'string') {
+      throw new Error(isRecord(body) && typeof body.message === 'string' && body.message.trim() ? body.message : 'Could not authorize the upload. Try again.');
+    }
+    return toBase64Url(JSON.stringify({ token: body.token, ...upload }));
+  };
