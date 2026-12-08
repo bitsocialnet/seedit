@@ -94,9 +94,9 @@ export const signUpOnForge = async ({
   turnstileToken?: string;
 }): Promise<ForgeSignIn> => {
   const origin = getForgeHttpOrigin(forgeRpcUrl);
-  const { authSecret, wrapKey, iterations } = await deriveAccountSecrets(email, password);
+  // The password derivation takes about a second, so the challenge is fetched meanwhile.
+  const [{ authSecret, wrapKey, iterations }, { challenge }] = await Promise.all([deriveAccountSecrets(email, password), postToForge(`${origin}/auth/key-challenge`)]);
   const encryptedKey = await encryptAccountKey(wrapKey, accountPrivateKey, iterations);
-  const { challenge } = await postToForge(`${origin}/auth/key-challenge`);
   if (typeof challenge !== 'string') throw new Error('the community host sent no challenge');
   const { publicKey, signature } = await signWithAccountKey(accountPrivateKey, forgeAccountMessage(origin, challenge));
   const body = await postToForge(`${origin}/auth/account/signup`, {
