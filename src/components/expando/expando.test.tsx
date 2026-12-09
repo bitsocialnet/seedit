@@ -90,6 +90,19 @@ describe('Expando gallery', () => {
     expect(Array.from(container.querySelectorAll('video')).map((video) => video.autoplay)).toEqual([true, false]);
   });
 
+  it('replaces a gallery picture that fails to load with a link to its file', async () => {
+    const toggleExpanded = vi.fn();
+    await render({ galleryMediaInfos: [{ url: 'https://example.com/broken.png', type: 'image' }], toggleExpanded });
+    await act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+
+    expect(container.querySelector('img')).toBeNull();
+    const fileLink = container.querySelector('a')!;
+    expect(fileLink.getAttribute('href')).toBe('https://example.com/broken.png');
+    expect(fileLink.getAttribute('target')).toBe('_blank');
+  });
+
   it('shows no gallery on a removed comment', async () => {
     await render({ galleryMediaInfos, removed: true, content: '[removed]' });
     expect(mediaSources()).toEqual([]);
