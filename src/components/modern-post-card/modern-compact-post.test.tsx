@@ -143,4 +143,22 @@ describe('ModernCompactPost', () => {
     await act(async () => expandButton()!.click());
     expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.png https://example.com/two.png');
   });
+
+  it('opens a gallery of audio alone, which has no picture to preview', async () => {
+    const gallery = [{ url: 'https://example.com/one.mp3', htmlTagName: 'audio' }];
+    await render({ cid: 'audio-post', title: 'A recording', gallery });
+    expect(expandButton()?.disabled).toBe(false);
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.mp3');
+  });
+
+  it('opens an audio gallery under the text of a post that has both', async () => {
+    const gallery = [{ url: 'https://example.com/one.mp3', htmlTagName: 'audio' }];
+    await render({ cid: 'audio-text-post', title: 'A recording', content: 'Notes on it', gallery });
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="markdown"]')?.textContent).toBe('Notes on it');
+    expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.mp3');
+  });
 });

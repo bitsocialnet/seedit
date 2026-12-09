@@ -80,6 +80,15 @@ describe('PostGallery', () => {
     expect(onReveal).toHaveBeenCalledOnce();
   });
 
+  it('falls back to a link to the file when an item fails to load', async () => {
+    await render({ gallery: [gallery[0]] });
+    await act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/one.png');
+  });
+
   it('renders nothing for a comment without a gallery', async () => {
     await render({ gallery: undefined });
     expect(container.innerHTML).toBe('');

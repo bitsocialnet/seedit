@@ -182,7 +182,8 @@ export const PostGallery = ({ gallery, obscuredLabel, onReveal, compact, stacked
       // keyed by position: a gallery may repeat a URL, and its items never reorder
       key={index}
       mediaInfo={mediaInfo}
-      link={undefined}
+      // an item that fails to load falls back to a link to its file
+      link={mediaInfo.url}
       linkWidth={mediaInfo.width}
       linkHeight={mediaInfo.height}
       obscuredLabel={obscuredLabel}

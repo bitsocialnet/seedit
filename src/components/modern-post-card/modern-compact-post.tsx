@@ -99,10 +99,7 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
       </div>
     )}
     {kind !== 'text' ? (
-      <>
-        <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />
-        <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={onReveal} />
-      </>
+      <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />
     ) : (
       obscuredLabel && (
         <button type='button' className={styles.textButton} onClick={onReveal}>
@@ -110,6 +107,8 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
         </button>
       )
     )}
+    {/* whatever the row previews, the gallery opens with it */}
+    <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={onReveal} />
   </div>
 );
 
@@ -144,8 +143,11 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
   const contentText: string = isGone ? '' : (stripCommentPostOptionMarkers(content as string | undefined, post, communityAddress) ?? '');
   // A post without a title already shows its text as the title, so there is no more text to open.
   const bodyText = title ? contentText.trim() : '';
-  // A post whose link has no picture previews its first gallery picture or video.
-  const preview = isGone ? undefined : getPreview(getCoverMediaInfo(mediaInfo, getCommentGalleryMediaInfos(gallery)), link, Boolean(bodyText));
+  // A post whose link has no picture previews its first gallery picture or video. A gallery of audio alone has no
+  // picture, so its first item stands in and the row still opens.
+  const galleryMediaInfos = getCommentGalleryMediaInfos(gallery);
+  const coverMediaInfo = getCoverMediaInfo(mediaInfo, galleryMediaInfos) ?? galleryMediaInfos[0];
+  const preview = isGone ? undefined : getPreview(coverMediaInfo, link, Boolean(bodyText));
   const expandoId = `compact-expando-${cid || post.index}`;
   const score = formatScore(getPostScore(upvoteCount, downvoteCount, state));
   const commentLabel = replyCount === 1 ? t('one_comment') : `${replyCount || 0} ${t('comments')}`;
