@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getLinkMediaInfo } from './media-utils';
+import { getCommentGalleryMediaInfos, getCoverMediaInfo, getLinkMediaInfo, MAX_GALLERY_ITEMS } from './media-utils';
 
 // The thumbnail cache opens browser storage at import time.
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
@@ -20,5 +20,71 @@ describe('getLinkMediaInfo', () => {
     ['https://example.com/archive.tar.gz', 'webpage'],
   ])('classifies %s as %s', (link, type) => {
     expect(getLinkMediaInfo(link)?.type).toBe(type);
+  });
+});
+
+describe('getCommentGalleryMediaInfos', () => {
+  it('types each item by its htmlTagName, never by its URL, and keeps its dimensions and description', () => {
+    expect(
+      getCommentGalleryMediaInfos([
+        { url: 'https://example.com/cat', htmlTagName: 'img', width: 800, height: 600, alt: 'A cat' },
+        { url: 'https://example.com/anim.gif', htmlTagName: 'img' },
+        { url: 'https://www.youtube.com/watch?v=abc', htmlTagName: 'video', width: -1, height: '600' },
+        { url: 'https://example.com/song.png', htmlTagName: 'audio', alt: ' ' },
+      ]),
+    ).toEqual([
+      { url: 'https://example.com/cat', type: 'image', width: 800, height: 600, alt: 'A cat' },
+      { url: 'https://example.com/anim.gif', type: 'gif' },
+      { url: 'https://www.youtube.com/watch?v=abc', type: 'video' },
+      { url: 'https://example.com/song.png', type: 'audio' },
+    ]);
+  });
+
+  it('skips items that are not http(s) images, videos or audio', () => {
+    expect(
+      getCommentGalleryMediaInfos([
+        null,
+        'https://example.com/cat.png',
+        { url: 'javascript:alert(1)', htmlTagName: 'img' },
+        { url: 'data:image/png;base64,AAAA', htmlTagName: 'img' },
+        { url: 'https://example.com/page', htmlTagName: 'iframe' },
+        { url: 'https://example.com/cat.png' },
+        { htmlTagName: 'img' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('has no items for a comment without a gallery, or with a malformed one', () => {
+    expect(getCommentGalleryMediaInfos(undefined)).toEqual([]);
+    expect(getCommentGalleryMediaInfos([])).toEqual([]);
+    expect(getCommentGalleryMediaInfos({ url: 'https://example.com/cat.png', htmlTagName: 'img' })).toEqual([]);
+  });
+
+  it('shows at most MAX_GALLERY_ITEMS items', () => {
+    const gallery = Array.from({ length: MAX_GALLERY_ITEMS + 5 }, (_, index) => ({ url: `https://example.com/${index}.png`, htmlTagName: 'img' }));
+    expect(getCommentGalleryMediaInfos(gallery)).toHaveLength(MAX_GALLERY_ITEMS);
+  });
+});
+
+describe('getCoverMediaInfo', () => {
+  const gallery = getCommentGalleryMediaInfos([
+    { url: 'https://example.com/song.mp3', htmlTagName: 'audio' },
+    { url: 'https://example.com/cat.png', htmlTagName: 'img' },
+  ]);
+
+  it("keeps the link's media when it has a thumbnail", () => {
+    const linkMediaInfo = { url: 'https://example.com/dog.png', type: 'image' };
+    expect(getCoverMediaInfo(linkMediaInfo, gallery)).toBe(linkMediaInfo);
+  });
+
+  it('uses the first gallery item with a thumbnail when the link has none', () => {
+    expect(getCoverMediaInfo({ url: 'https://example.com/article', type: 'webpage' }, gallery)).toBe(gallery[1]);
+    expect(getCoverMediaInfo(undefined, gallery)).toBe(gallery[1]);
+  });
+
+  it("falls back to the link's media when no gallery item has a thumbnail", () => {
+    const linkMediaInfo = { url: 'https://example.com/article', type: 'webpage' };
+    expect(getCoverMediaInfo(linkMediaInfo, [gallery[0]])).toBe(linkMediaInfo);
+    expect(getCoverMediaInfo(undefined, [])).toBeUndefined();
   });
 });
