@@ -31,7 +31,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
   const { t, i18n } = useTranslation();
   const { editedComment } = useEditedComment({ comment: loadedReply });
   const reply: Comment = editedComment || loadedReply;
-  const { author, cid, content, deleted, downvoteCount, index, number, postCid, quotedCids, removed, state, timestamp, upvoteCount } = reply;
+  const { author, cid, content, deleted, downvoteCount, index, number, pendingApproval, postCid, quotedCids, removed, state, timestamp, upvoteCount } = reply;
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
@@ -64,6 +64,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         </time>
         {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
         {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+        {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
       </div>
 
       <p className={styles.parent}>
