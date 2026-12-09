@@ -8,7 +8,7 @@ import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/
 import { getPostTitleText } from '../../lib/utils/post-utils';
 import Markdown from '../../components/markdown';
 import { ModernFailedPublishNotice } from '../../components/modern-actions';
-import { ModernEditForm } from '../../components/modern-comment-menu';
+import { ModernApprovalBar, ModernEditForm } from '../../components/modern-comment-menu';
 import { modernStyles } from '../../components/modern-layout';
 import { PostActions, PostGallery, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
 import styles from './modern-post.module.css';
@@ -83,6 +83,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
       )}
 
       <ModernFailedPublishNotice comment={post} />
+      <ModernApprovalBar comment={post} />
       <PostActions post={post} onComment={onComment} canVote={canVote} onEdit={() => setIsEditing(true)} />
     </article>
   );

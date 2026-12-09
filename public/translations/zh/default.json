@@ -508,5 +508,12 @@
   "post_removed_message": "您的帖子已被版主删除。",
   "comment_removed_message": "您的评论已被版主删除。",
   "post_pending_approval_info": "该社区已将您的帖子送入审核队列，因此其他用户暂时无法看到。版主审核通过后，您将在收件箱中收到通知。",
-  "comment_pending_approval_info": "该社区已将您的评论送入审核队列，因此其他用户暂时无法看到。版主审核通过后，您将在收件箱中收到通知。"
+  "comment_pending_approval_info": "该社区已将您的评论送入审核队列，因此其他用户暂时无法看到。版主审核通过后，您将在收件箱中收到通知。",
+  "approve": "通过",
+  "reject": "拒绝",
+  "approved": "已通过",
+  "rejected": "已拒绝",
+  "reject_tell_author": "拒绝并告知作者",
+  "reject_as_spam": "垃圾内容：删除且不告知作者",
+  "mod_queue_empty": "没有待审核的内容。"
 }

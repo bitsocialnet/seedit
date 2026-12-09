@@ -508,5 +508,12 @@
   "post_removed_message": "Twój post został usunięty przez moderatorów.",
   "comment_removed_message": "Twój komentarz został usunięty przez moderatorów.",
   "post_pending_approval_info": "Ta społeczność wysłała Twój post do swojej kolejki moderacji, więc inni użytkownicy jeszcze go nie widzą. Gdy moderator go zatwierdzi, otrzymasz powiadomienie w skrzynce odbiorczej.",
-  "comment_pending_approval_info": "Ta społeczność wysłała Twój komentarz do swojej kolejki moderacji, więc inni użytkownicy jeszcze go nie widzą. Gdy moderator go zatwierdzi, otrzymasz powiadomienie w skrzynce odbiorczej."
+  "comment_pending_approval_info": "Ta społeczność wysłała Twój komentarz do swojej kolejki moderacji, więc inni użytkownicy jeszcze go nie widzą. Gdy moderator go zatwierdzi, otrzymasz powiadomienie w skrzynce odbiorczej.",
+  "approve": "zatwierdź",
+  "reject": "odrzuć",
+  "approved": "zatwierdzono",
+  "rejected": "odrzucono",
+  "reject_tell_author": "odrzuć i powiadom autora",
+  "reject_as_spam": "spam: usuń bez powiadamiania autora",
+  "mod_queue_empty": "Nic nie czeka na zatwierdzenie."
 }

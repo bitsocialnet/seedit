@@ -18,7 +18,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
-import ModernCommentMenu from '../modern-comment-menu';
+import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CommentIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -310,6 +310,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
       )}
 
       <ModernFailedPublishNotice comment={post} />
+      <ModernApprovalBar comment={post} />
       <PostActions post={post} />
     </article>
   );

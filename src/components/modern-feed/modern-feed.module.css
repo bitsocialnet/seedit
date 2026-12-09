@@ -65,6 +65,11 @@
   color: var(--m-text);
 }
 
+/* a page beside the sorts, not a sort: sentence case sets it apart, and it wraps cleanly on narrow screens */
+.extraTab {
+  text-transform: none;
+}
+
 .sortBarEnd {
   display: flex;
   align-items: center;

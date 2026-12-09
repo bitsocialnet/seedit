@@ -13,7 +13,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernShareButton, ModernVoteButtons } from '../modern-actions';
-import ModernCommentMenu from '../modern-comment-menu';
+import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { modernStyles } from '../modern-layout';
 import styles from './modern-reply-card.module.css';
@@ -100,6 +100,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         </div>
       </div>
 
+      <ModernApprovalBar comment={reply} />
       <div className={styles.actions}>
         <ModernVoteButtons comment={reply} score={formatScore(getReplyScore(upvoteCount, downvoteCount))} variant='plain' />
         <Link to={`${replyPath}${cid ? '?context=3' : ''}`} className={styles.actionButton}>

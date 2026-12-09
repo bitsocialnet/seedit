@@ -508,5 +508,12 @@
   "post_removed_message": "Tinanggal ng mga moderator ang iyong post.",
   "comment_removed_message": "Tinanggal ng mga moderator ang iyong komento.",
   "post_pending_approval_info": "Ipinadala ng komunidad na ito ang iyong post sa pila ng moderasyon nito, kaya hindi pa ito nakikita ng ibang mga user. Makakatanggap ka ng notipikasyon sa iyong inbox kapag inaprubahan ito ng isang moderator.",
-  "comment_pending_approval_info": "Ipinadala ng komunidad na ito ang iyong komento sa pila ng moderasyon nito, kaya hindi pa ito nakikita ng ibang mga user. Makakatanggap ka ng notipikasyon sa iyong inbox kapag inaprubahan ito ng isang moderator."
+  "comment_pending_approval_info": "Ipinadala ng komunidad na ito ang iyong komento sa pila ng moderasyon nito, kaya hindi pa ito nakikita ng ibang mga user. Makakatanggap ka ng notipikasyon sa iyong inbox kapag inaprubahan ito ng isang moderator.",
+  "approve": "aprubahan",
+  "reject": "tanggihan",
+  "approved": "naaprubahan",
+  "rejected": "tinanggihan",
+  "reject_tell_author": "tanggihan at sabihan ang may-akda",
+  "reject_as_spam": "spam: burahin nang hindi sinasabihan ang may-akda",
+  "mod_queue_empty": "Walang naghihintay ng pag-apruba."
 }

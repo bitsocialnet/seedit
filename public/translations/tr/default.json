@@ -508,5 +508,12 @@
   "post_removed_message": "Gönderiniz moderatörler tarafından kaldırıldı.",
   "comment_removed_message": "Yorumunuz moderatörler tarafından kaldırıldı.",
   "post_pending_approval_info": "Bu topluluk gönderinizi moderasyon kuyruğuna aldı, bu yüzden diğer kullanıcılar henüz göremiyor. Bir moderatör onayladığında gelen kutunuza bir bildirim gelecek.",
-  "comment_pending_approval_info": "Bu topluluk yorumunuzu moderasyon kuyruğuna aldı, bu yüzden diğer kullanıcılar henüz göremiyor. Bir moderatör onayladığında gelen kutunuza bir bildirim gelecek."
+  "comment_pending_approval_info": "Bu topluluk yorumunuzu moderasyon kuyruğuna aldı, bu yüzden diğer kullanıcılar henüz göremiyor. Bir moderatör onayladığında gelen kutunuza bir bildirim gelecek.",
+  "approve": "onayla",
+  "reject": "reddet",
+  "approved": "onaylandı",
+  "rejected": "reddedildi",
+  "reject_tell_author": "reddet ve yazara bildir",
+  "reject_as_spam": "spam: yazara bildirmeden sil",
+  "mod_queue_empty": "Onay bekleyen bir şey yok."
 }

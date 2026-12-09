@@ -508,5 +508,12 @@
   "post_removed_message": "Postarea ta a fost eliminată de moderatori.",
   "comment_removed_message": "Comentariul tău a fost eliminat de moderatori.",
   "post_pending_approval_info": "Această comunitate a trimis postarea ta în coada sa de moderare, așa că alți utilizatori nu o pot vedea încă. Vei primi o notificare în inbox când un moderator o va aproba.",
-  "comment_pending_approval_info": "Această comunitate a trimis comentariul tău în coada sa de moderare, așa că alți utilizatori nu îl pot vedea încă. Vei primi o notificare în inbox când un moderator îl va aproba."
+  "comment_pending_approval_info": "Această comunitate a trimis comentariul tău în coada sa de moderare, așa că alți utilizatori nu îl pot vedea încă. Vei primi o notificare în inbox când un moderator îl va aproba.",
+  "approve": "aprobă",
+  "reject": "respinge",
+  "approved": "aprobat",
+  "rejected": "respins",
+  "reject_tell_author": "respinge și anunță autorul",
+  "reject_as_spam": "spam: șterge fără a anunța autorul",
+  "mod_queue_empty": "Nimic nu așteaptă aprobarea."
 }

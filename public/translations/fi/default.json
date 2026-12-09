@@ -507,5 +507,12 @@
   "post_removed_message": "Moderaattorit poistivat viestisi.",
   "comment_removed_message": "Moderaattorit poistivat kommenttisi.",
   "post_pending_approval_info": "Tämä yhteisö lähetti viestisi moderointijonoonsa, joten muut käyttäjät eivät vielä näe sitä. Saat ilmoituksen saapuneet-kansioosi, kun moderaattori hyväksyy sen.",
-  "comment_pending_approval_info": "Tämä yhteisö lähetti kommenttisi moderointijonoonsa, joten muut käyttäjät eivät vielä näe sitä. Saat ilmoituksen saapuneet-kansioosi, kun moderaattori hyväksyy sen."
+  "comment_pending_approval_info": "Tämä yhteisö lähetti kommenttisi moderointijonoonsa, joten muut käyttäjät eivät vielä näe sitä. Saat ilmoituksen saapuneet-kansioosi, kun moderaattori hyväksyy sen.",
+  "approve": "hyväksy",
+  "reject": "hylkää",
+  "approved": "hyväksytty",
+  "rejected": "hylätty",
+  "reject_tell_author": "hylkää ja kerro kirjoittajalle",
+  "reject_as_spam": "roskaposti: poista kertomatta kirjoittajalle",
+  "mod_queue_empty": "Mikään ei odota hyväksyntää."
 }

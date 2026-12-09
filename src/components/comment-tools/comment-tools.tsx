@@ -8,7 +8,7 @@ import styles from './comment-tools.module.css';
 import EditMenu from './edit-menu';
 import HideMenu from './hide-menu';
 import Label from '../label';
-import ModMenu from './mod-menu';
+import ModMenu, { ApprovalMenu } from './mod-menu';
 import { isInboxView } from '../../lib/utils/view-utils';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { copyShareLinkToClipboard } from '../../lib/utils/url-utils';
@@ -436,6 +436,7 @@ const CommentTools = ({
             />
           </>
         )}
+        {isAccountMod && cid && comment?.pendingApproval === true && <ApprovalMenu comment={comment} />}
         <FailedPublishTools comment={comment} failed={failed} />
       </ul>
     )

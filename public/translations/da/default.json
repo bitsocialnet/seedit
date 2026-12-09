@@ -508,5 +508,12 @@
   "post_removed_message": "Dit opslag blev fjernet af moderatorerne.",
   "comment_removed_message": "Din kommentar blev fjernet af moderatorerne.",
   "post_pending_approval_info": "Dette fællesskab har sendt dit opslag til sin moderationskø, så andre brugere kan ikke se det endnu. Du får en notifikation i din indbakke, når en moderator godkender det.",
-  "comment_pending_approval_info": "Dette fællesskab har sendt din kommentar til sin moderationskø, så andre brugere kan ikke se den endnu. Du får en notifikation i din indbakke, når en moderator godkender den."
+  "comment_pending_approval_info": "Dette fællesskab har sendt din kommentar til sin moderationskø, så andre brugere kan ikke se den endnu. Du får en notifikation i din indbakke, når en moderator godkender den.",
+  "approve": "godkend",
+  "reject": "afvis",
+  "approved": "godkendt",
+  "rejected": "afvist",
+  "reject_tell_author": "afvis og giv forfatteren besked",
+  "reject_as_spam": "spam: slet uden at give forfatteren besked",
+  "mod_queue_empty": "Intet afventer godkendelse."
 }
