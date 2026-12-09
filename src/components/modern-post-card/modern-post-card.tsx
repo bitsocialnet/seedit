@@ -33,7 +33,7 @@ interface PostMetaProps {
 
 export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => {
   const { t, i18n } = useTranslation();
-  const { author, cid, edit, pinned, state, timestamp } = post;
+  const { author, cid, edit, pendingApproval, pinned, state, timestamp } = post;
   const communityAddress = getCommentCommunityAddress(post);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
@@ -75,6 +75,11 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
       )}
       {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
       {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+      {pendingApproval === true && (
+        <span className={styles.badge}>
+          <span className={modernStyles.sentenceCase}>{t('pending_approval')}</span>
+        </span>
+      )}
     </div>
   );
 };

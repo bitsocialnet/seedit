@@ -60,6 +60,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
     linkWidth,
     nsfw,
     number,
+    pendingApproval,
     pinned,
     postCid,
     quotedCids,
@@ -179,6 +180,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
         )}
         {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
         {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+        {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
         {editState === 'failed' && <span className={styles.failed}>{t('failed_edit')}</span>}
         {editState === 'pending' && <span className={styles.badge}>{t('pending_edit')}</span>}
         {nsfw && <span className={`${styles.badge} ${styles.nsfw}`}>{t('nsfw')}</span>}
