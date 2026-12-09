@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+
+import * as React from 'react';
+import { createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PostGallery } from './modern-post-card';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
+
+// The card's hooks and actions are not under test; the gallery only needs the media helpers.
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({}));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
+  default: { createInstance: () => ({ getItem: vi.fn(), setItem: vi.fn() }) },
+}));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-router-dom', () => ({ Link: () => null }));
+vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
+vi.mock('../../hooks/use-community-display-name', () => ({ useCommunityName: () => () => '' }));
+vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({}) }));
+vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
+vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
+vi.mock('../modern-comment-menu', () => ({ default: () => null }));
+vi.mock('../modern-community-avatar', () => ({ default: () => null }));
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+
+const gallery = [
+  { url: 'https://example.com/one.png', htmlTagName: 'img', width: 400, height: 200, alt: 'First picture' },
+  { url: 'https://example.com/two.mp4', htmlTagName: 'video' },
+  { url: 'https://example.com/three.mp3', htmlTagName: 'audio' },
+];
+
+let container: HTMLDivElement;
+let root: Root;
+
+const render = (props: Record<string, unknown>) => act(async () => root.render(createElement(PostGallery, { onReveal: vi.fn(), ...props } as any)));
+const mediaSources = () =>
+  Array.from(container.querySelectorAll('img, video, audio')).map((element) => `${element.tagName.toLowerCase()} ${element.getAttribute('src')}`);
+
+describe('PostGallery', () => {
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it('shows every gallery item in order, in a labelled row that scrolls from the keyboard', async () => {
+    await render({ gallery });
+
+    expect(mediaSources()).toEqual(['img https://example.com/one.png', 'video https://example.com/two.mp4', 'audio https://example.com/three.mp3']);
+    expect(container.querySelector('img')?.getAttribute('alt')).toBe('First picture');
+    const row = container.querySelector('[role="group"]');
+    expect(row?.getAttribute('aria-label')).toBe('media');
+    expect(row?.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('shows a single item, or a post page gallery, without the row', async () => {
+    await render({ gallery: gallery.slice(0, 1) });
+    expect(mediaSources()).toHaveLength(1);
+    expect(container.querySelector('[role="group"]')).toBeNull();
+
+    await render({ gallery, stacked: true });
+    expect(mediaSources()).toHaveLength(3);
+    expect(container.querySelector('[role="group"]')).toBeNull();
+  });
+
+  it('covers each picture and video until revealed', async () => {
+    const onReveal = vi.fn();
+    await render({ gallery, obscuredLabel: 'view_spoiler', onReveal });
+
+    const revealButtons = Array.from(container.querySelectorAll('button'));
+    expect(revealButtons.map((button) => button.textContent)).toEqual(['view_spoiler', 'view_spoiler']);
+    await act(async () => revealButtons[0].click());
+    expect(onReveal).toHaveBeenCalledOnce();
+  });
+
+  it('renders nothing for a comment without a gallery', async () => {
+    await render({ gallery: undefined });
+    expect(container.innerHTML).toBe('');
+  });
+});

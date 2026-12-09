@@ -20,7 +20,7 @@ import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from 
 import ModernCommentMenu, { ModernEditForm } from '../modern-comment-menu';
 import { CommentIcon, MinusIcon, PinIcon, PlusIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
-import { PostMedia } from '../modern-post-card';
+import { PostGallery, PostMedia } from '../modern-post-card';
 import ModernReplyForm from '../modern-reply-form';
 import styles from './modern-comment.module.css';
 
@@ -55,6 +55,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
     downvoteCount,
     edit,
     flair,
+    gallery,
     link,
     linkHeight,
     linkWidth,
@@ -217,6 +218,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
                     markdown
                   ))}
                 <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} compact />
+                <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} compact />
               </>
             )}
             {reason && (

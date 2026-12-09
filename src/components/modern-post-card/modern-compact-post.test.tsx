@@ -39,6 +39,8 @@ vi.mock('./modern-post-card', () => ({
   PostMeta: () => createElement('span', { 'data-part': 'meta' }),
   PostTags: () => null,
   PostMedia: ({ link }: { link?: string }) => createElement('div', { 'data-part': 'media' }, link),
+  PostGallery: ({ gallery }: { gallery?: { url: string }[] }) =>
+    gallery ? createElement('div', { 'data-part': 'gallery' }, gallery.map(({ url }) => url).join(' ')) : null,
 }));
 vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
 vi.mock('../modern-comment-menu', () => ({ default: () => null }));
@@ -127,5 +129,18 @@ describe('ModernCompactPost', () => {
     await act(async () => expandButton()!.click());
     expect(container.querySelector('[data-part="media"]')?.textContent).toBe('https://example.com/article');
     expect(container.querySelector('[data-part="markdown"]')).toBeNull();
+  });
+
+  it('previews and opens a post whose only payload is a gallery', async () => {
+    const gallery = [
+      { url: 'https://example.com/one.png', htmlTagName: 'img' },
+      { url: 'https://example.com/two.png', htmlTagName: 'img' },
+    ];
+    await render({ cid: 'gallery-post', title: 'Two pictures', gallery });
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/one.png');
+    expect(expandButton()?.disabled).toBe(false);
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.png https://example.com/two.png');
   });
 });
