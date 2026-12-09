@@ -38,10 +38,6 @@ const canEmbedHosts = new Set<string>([
 ]);
 
 export const canEmbed = (parsedUrl: URL): boolean => {
-  if (parsedUrl.pathname.toLowerCase().endsWith('.pdf')) {
-    return true;
-  }
-
   if (redditHosts.has(parsedUrl.host)) {
     // Reddit posts are not embeddable if the URL does not include '/comments/'
     return parsedUrl.pathname.includes('/comments/');

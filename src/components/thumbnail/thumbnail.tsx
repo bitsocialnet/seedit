@@ -21,7 +21,6 @@ interface ThumbnailProps {
   linkWidth?: number;
   communityAddress?: string;
   toggleExpanded?: () => void;
-  isPdf?: boolean;
 }
 
 const Thumbnail = ({
@@ -38,7 +37,6 @@ const Thumbnail = ({
   linkWidth,
   communityAddress,
   toggleExpanded,
-  isPdf = false,
 }: ThumbnailProps) => {
   const [isNotFound, setIsNotFound] = useState(false);
   const iframeThumbnail = commentMediaInfo?.patternThumbnailUrl || commentMediaInfo?.thumbnail;
@@ -60,7 +58,7 @@ const Thumbnail = ({
     hasLinkDimensions = false;
   }
 
-  if (isText || isLink || isPdf || isSpoiler || (isNsfw && !isNsfwCommunity) || isNotFound) {
+  if (isText || isLink || isSpoiler || (isNsfw && !isNsfwCommunity) || isNotFound) {
     displayWidth = '50px';
     displayHeight = '50px';
     hasLinkDimensions = true;
@@ -141,11 +139,6 @@ const Thumbnail = ({
   if (isLink) {
     mediaComponent = <span className={`${styles.iconThumbnail} ${styles.linkIcon}`} />;
     noMediaLinkIcon = 'link';
-  }
-
-  if (isPdf) {
-    mediaComponent = <span className={`${styles.iconThumbnail} ${styles.imageIcon}`} />;
-    noMediaLinkIcon = 'pdf';
   }
 
   if (isSpoiler) {

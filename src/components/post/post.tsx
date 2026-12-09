@@ -274,7 +274,6 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   linkHeight={linkHeight}
                   linkWidth={linkWidth}
                   communityAddress={communityAddress}
-                  isPdf={commentMediaInfo?.type === 'pdf'}
                 />
               )}
             </div>

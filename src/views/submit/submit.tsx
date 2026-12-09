@@ -39,8 +39,6 @@ const UrlField = memo(function UrlField() {
     mediaComponent = <audio src={url} controls />;
   } else if (mediaType === 'iframe') {
     mediaComponent = <Embed url={url || ''} />;
-  } else if (mediaType === 'pdf') {
-    mediaComponent = <Embed url={url || ''} />;
   }
 
   return (

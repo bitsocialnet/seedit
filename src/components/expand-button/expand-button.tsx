@@ -22,10 +22,6 @@ const ExpandButton = ({ commentMediaInfo, content, crosspost = false, expanded, 
     initialButtonType = 'textButton';
   }
 
-  if (commentMediaInfo?.type === 'pdf') {
-    initialButtonType = 'playButton';
-  }
-
   const buttonType = expanded ? (crosspost ? 'crosspostExpandedButton' : 'closeButton') : initialButtonType;
 
   return (

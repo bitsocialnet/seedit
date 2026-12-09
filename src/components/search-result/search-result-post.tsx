@@ -96,7 +96,6 @@ const SearchResultPost = ({ comment, terms }: SearchResultPostProps) => {
             communityAddress={communityAddress}
             isLink={!hasMedia && Boolean(link)}
             isNsfw={nsfw}
-            isPdf={commentMediaInfo?.type === 'pdf'}
             isReply={false}
             isSpoiler={spoiler}
             isText={!hasMedia && !link}

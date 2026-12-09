@@ -20,9 +20,6 @@ interface EmbedProps {
 const Embed = ({ url }: EmbedProps) => {
   const parsedUrl = new URL(url);
 
-  if (parsedUrl.pathname.toLowerCase().endsWith('.pdf')) {
-    return <PdfEmbed parsedUrl={parsedUrl} />;
-  }
   if (youtubeHosts.has(parsedUrl.host) || (parsedUrl.host.startsWith('yt.') && parsedUrl.searchParams.has('v'))) {
     return <YoutubeEmbed parsedUrl={parsedUrl} />;
   }
@@ -295,10 +292,6 @@ const SoundcloudEmbed = ({ parsedUrl }: EmbedComponentProps) => {
       src={`https://w.soundcloud.com/player/?url=${parsedUrl.href}`}
     />
   );
-};
-
-const PdfEmbed = ({ parsedUrl }: EmbedComponentProps) => {
-  return <iframe className={styles.pdfEmbed} height='100%' width='100%' referrerPolicy='origin' allowFullScreen title={parsedUrl.href} src={parsedUrl.href} />;
 };
 
 export default Embed;

@@ -34,8 +34,7 @@ export const getHasThumbnail = (commentMediaInfo: CommentMediaInfo | undefined, 
       commentMediaInfo.type === 'video' ||
       commentMediaInfo.type === 'gif' ||
       (commentMediaInfo.type === 'webpage' && commentMediaInfo.thumbnail) ||
-      (commentMediaInfo.type === 'iframe' && iframeThumbnail) ||
-      commentMediaInfo.type === 'pdf')
+      (commentMediaInfo.type === 'iframe' && iframeThumbnail))
     ? true
     : false;
 };
@@ -93,20 +92,17 @@ export const getLinkMediaInfo = memoize(
     }
 
     try {
-      if (url.pathname.toLowerCase().endsWith('.pdf')) {
-        type = 'pdf';
-      } else {
-        type = getPathMediaType(url.pathname.toLowerCase()) || type;
+      // A PDF link stays a plain link: embedding one would frame whatever page its host serves.
+      type = getPathMediaType(url.pathname.toLowerCase()) || type;
 
-        if (type === 'webpage' && !url.pathname.includes('.')) {
-          if (canEmbed(url) || url.host.startsWith('yt.')) {
-            type = 'iframe';
-            patternThumbnailUrl = getPatternThumbnailUrl(url);
-          }
-        } else if (type !== 'pdf' && (canEmbed(url) || url.host.startsWith('yt.'))) {
+      if (type === 'webpage' && !url.pathname.includes('.')) {
+        if (canEmbed(url) || url.host.startsWith('yt.')) {
           type = 'iframe';
           patternThumbnailUrl = getPatternThumbnailUrl(url);
         }
+      } else if (canEmbed(url) || url.host.startsWith('yt.')) {
+        type = 'iframe';
+        patternThumbnailUrl = getPatternThumbnailUrl(url);
       }
     } catch (e) {
       console.error(e);

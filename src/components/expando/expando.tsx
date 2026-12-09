@@ -85,8 +85,6 @@ const Expando = ({
     mediaComponent = <audio src={commentMediaInfo.url} controls />;
   } else if (commentMediaInfo?.type === 'iframe' && expanded) {
     mediaComponent = <Embed url={commentMediaInfo.url} />;
-  } else if (commentMediaInfo?.type === 'pdf' && expanded) {
-    mediaComponent = <Embed url={commentMediaInfo.url} />;
   }
 
   const pageCommunityAddress = useParams().communityAddress;

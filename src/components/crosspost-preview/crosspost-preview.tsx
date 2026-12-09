@@ -50,7 +50,7 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
       mediaPreview = <video src={`${mediaInfo.url}#t=0.001`} controls preload='metadata' onError={() => setFailedMediaUrl(mediaInfo.url)} />;
     } else if (mediaInfo.type === 'audio') {
       mediaPreview = <audio src={mediaInfo.url} controls preload='metadata' onError={() => setFailedMediaUrl(mediaInfo.url)} />;
-    } else if (mediaInfo.type === 'iframe' || mediaInfo.type === 'pdf') {
+    } else if (mediaInfo.type === 'iframe') {
       mediaPreview = (
         <div className={styles.embedPreview}>
           <Embed url={mediaInfo.url} />
