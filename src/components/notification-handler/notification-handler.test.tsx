@@ -188,7 +188,7 @@ describe('NotificationHandler', () => {
       body: 's/music.bso: my post',
       url: '/#/s/music.bso/comments/own-post',
     });
-    expect(testState.sentNotifications.get('commentApproved:own-post')).toBe(true);
+    expect(testState.sentNotifications.get('commentApproved:own-post:1700000200')).toBe(true);
   });
 
   it('includes the reason when a comment is removed', async () => {
@@ -211,6 +211,27 @@ describe('NotificationHandler', () => {
       title: 'Your comment was removed by the moderators',
       body: 's/music.bso: my reply (reason: rule 3)',
     });
+  });
+
+  it('notifies a second removal after a restore, which replaces the first in the hooks', async () => {
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('account-1', []);
+    const removal = (timestamp: number, reason: string) => ({
+      type: 'commentRemoved',
+      cid: 'own-post',
+      timestamp,
+      communityAddress: 'music.bso',
+      reason,
+      comment: { title: 'my post' },
+    });
+    await receive([removal(1_700_000_300, 'rule 1')]);
+    await receive([removal(1_700_000_500, 'rule 2')]);
+
+    expect(testState.showLocalNotification.mock.calls.map(([payload]) => (payload as { body: string }).body)).toEqual([
+      's/music.bso: my post (reason: rule 1)',
+      's/music.bso: my post (reason: rule 2)',
+    ]);
   });
 
   it('notifies each new reply even when two share a timestamp', async () => {

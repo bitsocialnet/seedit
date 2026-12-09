@@ -12,8 +12,12 @@ import { getModerationNotificationPreview, getNotificationKey, isModerationNotif
 // Create LRU storage instance for tracking sent notifications
 const sentNotificationsDb = localForageLru.createInstance({ name: 'seeditSentNotifications', size: 1000 });
 
-// Keyed by reply cid, so replies published in the same second don't suppress each other, and moderation
-// notifications by their type and the account's comment cid (see getNotificationKey).
+// Keyed by reply cid, so replies published in the same second don't suppress each other. A moderation
+// notification also needs its timestamp: the hooks keep one per type for the account's comment, so a
+// second removal after a restore replaces the first under the same type and cid.
+const getSentNotificationKey = (notification: Notification) =>
+  isModerationNotification(notification) ? `${getNotificationKey(notification)}:${notification.timestamp}` : notification.cid;
+
 const getSentNotificationStatus = async (cid: string): Promise<boolean> => {
   const sent = await sentNotificationsDb.getItem(cid);
   return sent === true;
@@ -65,19 +69,19 @@ const NotificationHandler = () => {
     // The first list for an account is its stored reply history: it becomes the baseline, nothing is notified.
     const seenReplies = seenRepliesRef.current;
     if (!seenReplies || seenReplies.accountId !== accountId) {
-      seenRepliesRef.current = { accountId, cids: new Set(notifications.map(getNotificationKey)) };
+      seenRepliesRef.current = { accountId, cids: new Set(notifications.map(getSentNotificationKey)) };
       return;
     }
 
-    const newNotifications = notifications.filter((notification) => !seenReplies.cids.has(getNotificationKey(notification)));
-    newNotifications.forEach((notification) => seenReplies.cids.add(getNotificationKey(notification)));
+    const newNotifications = notifications.filter((notification) => !seenReplies.cids.has(getSentNotificationKey(notification)));
+    newNotifications.forEach((notification) => seenReplies.cids.add(getSentNotificationKey(notification)));
 
     if (!enableLocalNotifications || location.pathname.startsWith('/inbox')) {
       return;
     }
 
     newNotifications.forEach(async (notification) => {
-      const sentNotificationKey = getNotificationKey(notification);
+      const sentNotificationKey = getSentNotificationKey(notification);
       if (!sentNotificationKey) {
         return;
       }
