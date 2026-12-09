@@ -5,7 +5,14 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FileUploader from '../plugins/file-uploader';
-import { ensureProviderAvailability, getMediaHostingRuntime, orchestrateUpload, type AttachedMedia, type MediaHostingRuntime } from '../lib/media-hosting';
+import {
+  ensureProviderAvailability,
+  getMediaHostingRuntime,
+  orchestrateUpload,
+  type AttachedMedia,
+  type ForgeUploadAuthorizer,
+  type MediaHostingRuntime,
+} from '../lib/media-hosting';
 import useMediaHostingStore from '../stores/use-media-hosting-store';
 import { useMediaUpload } from './use-media-upload';
 
@@ -54,10 +61,10 @@ const setRuntime = (runtime: MediaHostingRuntime) => {
   act(() => root.render(createElement(HookHarness)));
 };
 
-const upload = async (media: AttachedMedia) => {
+const upload = async (media: AttachedMedia, authorizeForgeUpload?: ForgeUploadAuthorizer) => {
   let url: string | null = null;
   await act(async () => {
-    url = await latestValue.uploadMedia(media);
+    url = await latestValue.uploadMedia(media, undefined, authorizeForgeUpload);
   });
   return url;
 };
@@ -88,8 +95,17 @@ describe('useMediaUpload', () => {
 
     expect(latestValue.fileKinds).toEqual(['image', 'video']);
     await expect(upload(media)).resolves.toBe('https://forgeimg.net/abc.png');
-    expect(orchestrateUpload).toHaveBeenCalledWith(media.kind === 'file' && media.file, ['forge'], expect.any(Function));
+    expect(orchestrateUpload).toHaveBeenCalledWith(media.kind === 'file' && media.file, ['forge'], expect.any(Function), undefined);
     expect(alertMock).not.toHaveBeenCalled();
+  });
+
+  it("passes the community's Forge upload authorizer to the upload", async () => {
+    vi.mocked(orchestrateUpload).mockResolvedValue({ url: 'https://forgeimg.net/abc.png' });
+    const authorizeForgeUpload = vi.fn(async () => undefined);
+
+    await upload(fileMedia('a.png', 'image/png'), authorizeForgeUpload);
+
+    expect(vi.mocked(orchestrateUpload).mock.calls[0][3]).toBe(authorizeForgeUpload);
   });
 
   it('offers nothing and refuses to upload when uploads are turned off', async () => {
@@ -303,11 +319,14 @@ describe('useMediaUpload', () => {
       vi.stubGlobal('fetch', fetchMock);
       vi.mocked(orchestrateUpload).mockResolvedValue({ url: 'https://forgeimg.net/abc.jpg' });
 
-      await expect(upload(pickedMedia)).resolves.toBe('https://forgeimg.net/abc.jpg');
+      const authorizeForgeUpload = vi.fn(async () => undefined);
+
+      await expect(upload(pickedMedia, authorizeForgeUpload)).resolves.toBe('https://forgeimg.net/abc.jpg');
       expect(fetchMock).toHaveBeenCalledWith(pickedMedia.webPath);
-      const [file, order] = vi.mocked(orchestrateUpload).mock.calls[0];
+      const [file, order, , authorizer] = vi.mocked(orchestrateUpload).mock.calls[0];
       expect(file).toMatchObject({ name: 'photo.jpg', type: 'image/jpeg' });
       expect(order).toEqual(['forge']);
+      expect(authorizer).toBe(authorizeForgeUpload);
       expect(FileUploader.uploadPickedMedia).not.toHaveBeenCalled();
     });
 

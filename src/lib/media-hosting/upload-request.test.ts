@@ -16,6 +16,7 @@ class FakeXhr {
   sentBody: unknown;
   abortCalls = 0;
   uploadListenerAtOpen = false;
+  headers: Record<string, string> = {};
 
   constructor() {
     FakeXhr.instances.push(this);
@@ -24,6 +25,11 @@ class FakeXhr {
     this.method = method;
     this.url = url;
     this.uploadListenerAtOpen = this.upload.onload !== null;
+  }
+  setRequestHeader(name: string, value: string) {
+    // Like a real XHR, which throws unless open() was called first.
+    if (!this.method) throw new Error('InvalidStateError');
+    this.headers[name] = value;
   }
   send(body: unknown) {
     this.sentBody = body;
@@ -94,6 +100,12 @@ describe('postFormData', () => {
     expect(lastXhr().upload.onload).toBeNull();
   });
 
+  it('sets the request headers after open()', () => {
+    void postFormData('https://api.example/upload', new FormData(), { headers: { 'X-Bitsocial-Upload-Authorization': 'value' } });
+
+    expect(lastXhr().headers).toEqual({ 'X-Bitsocial-Upload-Authorization': 'value' });
+  });
+
   it('rejects with a TypeError on a network failure', async () => {
     const pending = postFormData('https://api.example/upload', new FormData());
     lastXhr().onerror?.();
@@ -148,5 +160,25 @@ describe('postFormData under CapacitorHttp', () => {
     xhr.respond(200, 'OK', '{}');
 
     await expect(pending).resolves.toMatchObject({ ok: true });
+  });
+
+  it("sets headers through the WebView's own setRequestHeader, since the patched one keeps them for the native bridge", () => {
+    FakeXhr.instances = [];
+    // Capacitor patches the shared prototype, so the saved constructor builds XHRs with the patched method.
+    class XhrWithPatchedHeaders extends FakeXhr {
+      setRequestHeader() {
+        throw new Error('patched setRequestHeader');
+      }
+    }
+    vi.stubGlobal('CapacitorWebXMLHttpRequest', {
+      constructor: XhrWithPatchedHeaders,
+      open: FakeXhr.prototype.open,
+      send: FakeXhr.prototype.send,
+      setRequestHeader: FakeXhr.prototype.setRequestHeader,
+    });
+
+    void postFormData('https://api.example/upload', new FormData(), { headers: { 'X-Bitsocial-Upload-Authorization': 'value' } });
+
+    expect(lastXhr().headers).toEqual({ 'X-Bitsocial-Upload-Authorization': 'value' });
   });
 });

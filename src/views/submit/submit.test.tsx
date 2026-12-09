@@ -23,6 +23,9 @@ const testState = vi.hoisted(() => ({
   dropzoneOptions: undefined as { onDrop: (files: File[], rejections?: FileRejection[]) => void; accept: Record<string, string[]> } | undefined,
   openPicker: vi.fn(),
   platform: 'web',
+  account: { subscriptions: [] } as Record<string, unknown>,
+  communityChallenges: undefined as unknown,
+  communityListeners: new Set<() => void>(),
   mediaUpload: {
     uploadPhase: null as 'uploading' | 'checking' | null,
     fileKinds: ['image', 'video'] as string[],
@@ -41,9 +44,19 @@ vi.mock('../../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => {
     testState.communityFieldRender();
-    return { subscriptions: [] };
+    return testState.account;
   },
-  useCommunity: () => ({ rules: [], title: 'Example' }),
+  // Like the real hook, a record that arrives re-renders the components reading it.
+  useCommunity: () => {
+    const challenges = React.useSyncExternalStore(
+      (listener) => {
+        testState.communityListeners.add(listener);
+        return () => testState.communityListeners.delete(listener);
+      },
+      () => testState.communityChallenges,
+    );
+    return { rules: [], title: 'Example', challenges };
+  },
   useCrosspost: ({ crosspost }: { crosspost: { cid: string; comment: Record<string, any> } }) => {
     testState.crosspostRender();
     return { ...crosspost.comment, cid: crosspost.cid, isCommunityVerified: false };
@@ -120,6 +133,8 @@ describe('SubmitPage', () => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
     testState.platform = 'web';
+    testState.account = { subscriptions: [] };
+    testState.communityChallenges = undefined;
     testState.mediaUpload.fileKinds = ['image', 'video'];
     testState.mediaUpload.uploadPhase = null;
     useChallengesStore.setState({ challenges: [] });
@@ -327,7 +342,8 @@ describe('SubmitPage', () => {
       testState.dropzoneOptions?.onDrop([file]);
     });
 
-    expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledWith({ kind: 'file', file, name: 'photo.png', mimeType: 'image/png' }, expect.any(Function));
+    // No Forge upload authorizer: the community declares no spam blocker exemptions.
+    expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledWith({ kind: 'file', file, name: 'photo.png', mimeType: 'image/png' }, expect.any(Function), undefined);
     expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/abc/photo.png');
   });
 
@@ -360,6 +376,7 @@ describe('SubmitPage', () => {
     expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledExactlyOnceWith(
       { kind: 'file', file: first, name: 'second.png', mimeType: 'image/png' },
       expect.any(Function),
+      undefined,
     );
     expect(testState.mediaUpload.rejectMedia).not.toHaveBeenCalled();
   });
@@ -453,6 +470,31 @@ describe('SubmitPage', () => {
     await renderPage();
     const submitButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit');
     expect(submitButton?.disabled).toBe(false);
+  });
+
+  it("uploads an Android pick with the community's authorizer when its record loaded while the picker was open", async () => {
+    testState.platform = 'android';
+    testState.account = { subscriptions: [], author: { address: '12D3KooWAuthor' }, signer: { address: '12D3KooWAuthor', privateKey: 'cHJpdmF0ZQ==' } };
+    vi.resetModules();
+    const AndroidSubmitPage = (await import('./submit')).default;
+    const androidPublishPostStore = (await import('../../stores/use-publish-post-store')).default;
+    let finishPick: (media: unknown) => void = () => {};
+    testState.mediaUpload.pickAndroidMedia.mockImplementation(() => new Promise((resolve) => (finishPick = resolve)));
+    testState.mediaUpload.uploadMedia.mockResolvedValue('https://forgeimg.net/abc/photo.png');
+    const renderPage = () => act(async () => root.render(createElement(AndroidSubmitPage)));
+    await renderPage();
+    act(() => androidPublishPostStore.getState().setPublishPostStore({ communityAddress: 'music.bso' } as any));
+
+    const chooseFile = Array.from(container.querySelectorAll('label')).find((label) => label.textContent === 'choose_file');
+    await act(async () => chooseFile?.click());
+    // The community's record, with a spam blocker that verifies exemptions, arrives while the native picker is open.
+    const policy = encodeURIComponent(JSON.stringify({ version: 1, rules: [{ challengeIndex: 0, type: 'verified-author-name-suffix', suffix: '.bso' }] }));
+    testState.communityChallenges = [{ type: 'url/iframe', challenge: `https://spamblocker.bitsocial.net/api/v1/precheck?blockTor=true&precheckExemptions=${policy}` }];
+    act(() => testState.communityListeners.forEach((listener) => listener()));
+    await act(async () => finishPick({ kind: 'picked', id: 'pick-1', name: 'photo.png', mimeType: 'image/png', webPath: 'blob:photo' }));
+
+    expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledOnce();
+    expect(testState.mediaUpload.uploadMedia.mock.calls[0][2]).toBeTypeOf('function');
   });
 
   it('counts a failed upload as a failed post attempt', async () => {

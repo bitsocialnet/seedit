@@ -19839,6 +19839,7 @@ __metadata:
     bippy: "npm:0.7.3"
     boneyard-js: "npm:1.10.0"
     buffer: "npm:6.0.3"
+    cborg: "npm:4.5.8"
     concurrently: "npm:8.0.1"
     conventional-changelog-cli: "npm:4.1.0"
     cordova-res: "npm:0.15.4"
