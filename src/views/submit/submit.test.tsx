@@ -665,6 +665,36 @@ describe('SubmitPage', () => {
       expect(buttonWithText('submit')?.disabled).toBe(false);
     });
 
+    it('says why an upload is left out when the community stops taking galleries while it runs', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 2 } };
+      await renderPage();
+      await act(async () => {
+        usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/article', gallery: [{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }] });
+      });
+      let finishUpload: (url: string | null) => void = () => {};
+      testState.mediaUpload.uploadMedia.mockImplementationOnce(() => new Promise((resolve) => (finishUpload = resolve)));
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png')]));
+
+      testState.communityRecord = { updatedAt: 2, features: { maxPostGalleryItems: 0 } };
+      await renderPage();
+      await act(async () => finishUpload('https://forgeimg.net/a.png'));
+
+      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
+    });
+
+    it('offers a file for an empty link when the gallery is full', async () => {
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 1 } };
+      await renderPage();
+      await act(async () => {
+        usePublishPostStore.getState().setPublishPostStore({ gallery: [{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }] });
+      });
+
+      expect(galleryUrlField()).toBeNull();
+      expect(container.textContent).toContain('drop_here_or');
+    });
+
     it('adds and removes media URLs, refusing one that is not an https media file', async () => {
       vi.stubGlobal('alert', vi.fn());
       testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 3 } };

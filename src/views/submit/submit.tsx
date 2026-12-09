@@ -193,8 +193,8 @@ const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError 
             </>
           )
         )}
-        {/* A batch still uploading stays shown after URLs fill the gallery. */}
-        {dropzone.fileKinds.length > 0 && ((canAddItems && !galleryError && dropzone.freeSlots > 0) || dropzone.uploadPhase) && <UploadDropArea dropzone={dropzone} />}
+        {/* Shown while any file fits, an empty link included, and while a batch it started still uploads. */}
+        {dropzone.fileKinds.length > 0 && (dropzone.freeSlots > 0 || dropzone.uploadPhase) && <UploadDropArea dropzone={dropzone} />}
         <div className={styles.description}>
           {t('gallery_description')} ({itemCount}/{maxGalleryItems})
         </div>

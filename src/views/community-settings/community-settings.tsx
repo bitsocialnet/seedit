@@ -187,7 +187,8 @@ const GalleryLimit = memo(function GalleryLimit({ isReadOnly = false }: { isRead
             type='number'
             inputMode='numeric'
             min={0}
-            max={maxAllowed}
+            // a larger limit set elsewhere stays valid until it is changed
+            max={Math.max(maxAllowed, maxPostGalleryItems)}
             step={1}
             placeholder='0'
             value={maxPostGalleryItems || ''}

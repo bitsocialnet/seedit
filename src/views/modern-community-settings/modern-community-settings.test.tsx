@@ -166,6 +166,19 @@ describe('ModernCommunitySettings', () => {
     expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
   });
 
+  it('saves other settings of a community whose gallery limit is above what Seedit offers, keeping that limit', async () => {
+    testState.community = { ...testState.community, features: { maxPostGalleryItems: 25 } };
+    await render();
+    const limit = container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!;
+    expect(limit.value).toBe('25');
+    expect(limit.checkValidity()).toBe(true);
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'Edited title');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 25 });
+  });
+
   it('saves a community without features without adding them until a gallery limit is set', async () => {
     await render();
     expect(testState.lastEditOptions).not.toHaveProperty('features');

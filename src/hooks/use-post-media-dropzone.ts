@@ -99,12 +99,14 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
     for (const url of urls) {
       const galleryItem = nextLink ? getGalleryItemFromUrl(url) : undefined;
       if (!nextLink) nextLink = url;
-      else if (!galleryItem) alertKey = 'gallery_item_not_media_alert';
-      else if (nextGallery.length >= maxItems) alertKey = 'gallery_limit_alert';
+      // A limit the community lowered to 0 while the files uploaded takes no gallery at all.
+      else if (nextGallery.length >= maxItems) alertKey = maxItems > 0 ? 'gallery_limit_alert' : 'gallery_not_allowed_alert';
+      else if (!galleryItem) alertKey = alertKey || 'gallery_item_not_media_alert';
       else nextGallery.push(galleryItem);
     }
     setPublishPostStore({ link: nextLink, gallery: nextGallery });
-    if (alertKey && maxItems > 0) window.alert(t(alertKey, { max: maxItems }));
+    // Only files chosen for the gallery can be left out here, so the post always says why.
+    if (alertKey) window.alert(t(alertKey, { max: maxItems }));
   };
 
   // A failed upload is a failed post attempt of its own: the post cannot carry the file, and the files after it are not sent.

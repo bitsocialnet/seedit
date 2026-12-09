@@ -197,7 +197,8 @@ const GalleryLimitField = ({ isReadOnly }: { isReadOnly: boolean }) => {
           type='number'
           inputMode='numeric'
           min={0}
-          max={maxAllowed}
+          // a larger limit set elsewhere stays valid until it is changed, so it does not block saving other settings
+          max={Math.max(maxAllowed, maxPostGalleryItems)}
           step={1}
           placeholder='0'
           value={maxPostGalleryItems || ''}
