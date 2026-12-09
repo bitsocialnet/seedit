@@ -58,7 +58,7 @@ const Expando = ({
   const { blurNsfwThumbnails, setBlurNsfwThumbnails, autoplayVideosOnComments, muteVideosOnComments } = useContentOptionsStore();
   const [hideContent, setHideContent] = useState(!expanded || blurNsfwThumbnails);
   const [alwaysShowNsfw, setAlwaysShowNsfw] = useState(false);
-  // Gallery pictures that failed to load, by URL; each is replaced by a link to its file.
+  // Gallery files that failed to load, by URL; each is replaced by a link to its file.
   const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([]);
 
   // cover nsfw/spoiler media again whenever the expando collapses
@@ -83,16 +83,17 @@ const Expando = ({
   // A collapsed expando is only hidden, which does not stop its pictures loading, so gallery pictures wait until it
   // opens. Only the first video starts by itself, so a gallery of videos does not play them all at once.
   const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
+    // A gallery file's URL is shown nowhere else, so one that fails to load is replaced by a link to it.
+    const url = mediaInfo?.url;
+    const onError = isGalleryItem && url ? () => setFailedGalleryUrls((urls) => (urls.includes(url) ? urls : [...urls, url])) : undefined;
     if (mediaInfo?.type === 'image' || mediaInfo?.type === 'gif') {
-      if (!isGalleryItem) return <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} />;
-      const { url } = mediaInfo;
-      return expanded ? <img src={url} alt={mediaInfo.alt ?? ''} onError={() => setFailedGalleryUrls((urls) => (urls.includes(url) ? urls : [...urls, url]))} /> : null;
+      return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} onError={onError} />;
     } else if (mediaInfo?.type === 'video' && expanded) {
-      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoPlay && autoplayVideosOnComments} muted={muteVideosOnComments} />;
+      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoPlay && autoplayVideosOnComments} muted={muteVideosOnComments} onError={onError} />;
     } else if (mediaInfo?.type === 'webpage' && mediaInfo?.thumbnail) {
       return <img src={mediaInfo.thumbnail} alt='' />;
     } else if (mediaInfo?.type === 'audio' && expanded) {
-      return <audio src={mediaInfo.url} controls />;
+      return <audio src={mediaInfo.url} controls onError={onError} />;
     } else if (mediaInfo?.type === 'iframe' && expanded) {
       return <Embed url={mediaInfo.url} />;
     }
@@ -127,7 +128,7 @@ const Expando = ({
               </>
             )}
             {isGalleryItem && failedGalleryUrls.includes(href) ? (
-              // The picture cannot be shown, so the item is a plain link to its file, which opens instead of collapsing.
+              // The file cannot be shown, so the item is a plain link to its file, which opens instead of collapsing.
               <a href={href} target='_blank' rel='noopener noreferrer'>
                 {href}
               </a>

@@ -90,16 +90,20 @@ describe('Expando gallery', () => {
     expect(Array.from(container.querySelectorAll('video')).map((video) => video.autoplay)).toEqual([true, false]);
   });
 
-  it('replaces a gallery picture that fails to load with a link to its file', async () => {
-    const toggleExpanded = vi.fn();
-    await render({ galleryMediaInfos: [{ url: 'https://example.com/broken.png', type: 'image' }], toggleExpanded });
+  it.each([
+    ['picture', 'image', 'img'],
+    ['video', 'video', 'video'],
+    ['audio', 'audio', 'audio'],
+  ])('replaces a gallery %s that fails to load with a link to its file', async (_name, type, tagName) => {
+    const url = `https://example.com/broken.${type}`;
+    await render({ galleryMediaInfos: [{ url, type }], toggleExpanded: vi.fn() });
     await act(async () => {
-      container.querySelector('img')!.dispatchEvent(new Event('error'));
+      container.querySelector(tagName)!.dispatchEvent(new Event('error'));
     });
 
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector(tagName)).toBeNull();
     const fileLink = container.querySelector('a')!;
-    expect(fileLink.getAttribute('href')).toBe('https://example.com/broken.png');
+    expect(fileLink.getAttribute('href')).toBe(url);
     expect(fileLink.getAttribute('target')).toBe('_blank');
   });
 
