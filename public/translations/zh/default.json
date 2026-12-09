@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Forge Images 的人机验证无法在此网站地址上使用。请从 seedit.app 上传，或粘贴托管在其他地方的文件链接。",
   "forge_check_blocked": "Cloudflare 的人机验证无法加载。广告拦截器、浏览器扩展或网络过滤器可能拦截了 challenges.cloudflare.com。",
   "forge_check_failed": "Cloudflare 的人机验证无法确认此浏览器。请重试。如果仍然失败，请检查此设备的日期和时间，并在不使用 VPN 或浏览器扩展的情况下再试一次。",
-  "media_hosting_unavailable_on_site": "此网站地址不支持文件上传。请从 seedit.app 上传，或粘贴托管在其他地方的文件链接。"
+  "media_hosting_unavailable_on_site": "此网站地址不支持文件上传。请从 seedit.app 上传，或粘贴托管在其他地方的文件链接。",
+  "pending_approval": "待审核",
+  "post_approved": "帖子已通过审核",
+  "comment_approved": "评论已通过审核",
+  "post_not_approved": "帖子未通过审核",
+  "comment_not_approved": "评论未通过审核",
+  "post_approved_message": "您的帖子已通过版主审核，现在所有人都可以看到。",
+  "comment_approved_message": "您的评论已通过版主审核，现在所有人都可以看到。",
+  "post_not_approved_message": "您的帖子未通过版主审核，因此其他人无法看到。",
+  "comment_not_approved_message": "您的评论未通过版主审核，因此其他人无法看到。",
+  "post_removed": "帖子已删除",
+  "comment_removed": "评论已删除",
+  "post_removed_message": "您的帖子已被版主删除。",
+  "comment_removed_message": "您的评论已被版主删除。",
+  "post_pending_approval_info": "该社区已将您的帖子送入审核队列，因此其他用户暂时无法看到。版主审核通过后，您将在收件箱中收到通知。",
+  "comment_pending_approval_info": "该社区已将您的评论送入审核队列，因此其他用户暂时无法看到。版主审核通过后，您将在收件箱中收到通知。"
 }

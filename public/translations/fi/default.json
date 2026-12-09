@@ -492,5 +492,20 @@
   "forge_check_site_not_allowed": "Forge Imagesin bottitarkistus ei toimi tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon.",
   "forge_check_blocked": "Cloudflaren bottitarkistusta ei voitu ladata. Mainosten esto, selainlaajennus tai verkkosuodatin saattaa estää osoitteen challenges.cloudflare.com.",
   "forge_check_failed": "Cloudflaren bottitarkistus ei pystynyt vahvistamaan tätä selainta. Yritä uudelleen. Jos ongelma jatkuu, tarkista tämän laitteen päivämäärä ja kellonaika ja kokeile ilman VPN:ää tai selainlaajennuksia.",
-  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon."
+  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon.",
+  "pending_approval": "odottaa hyväksyntää",
+  "post_approved": "viesti hyväksytty",
+  "comment_approved": "kommentti hyväksytty",
+  "post_not_approved": "viestiä ei hyväksytty",
+  "comment_not_approved": "kommenttia ei hyväksytty",
+  "post_approved_message": "Moderaattorit hyväksyivät viestisi, ja se näkyy nyt kaikille.",
+  "comment_approved_message": "Moderaattorit hyväksyivät kommenttisi, ja se näkyy nyt kaikille.",
+  "post_not_approved_message": "Moderaattorit eivät hyväksyneet viestiäsi, joten se ei näy muille.",
+  "comment_not_approved_message": "Moderaattorit eivät hyväksyneet kommenttiasi, joten se ei näy muille.",
+  "post_removed": "viesti poistettu",
+  "comment_removed": "kommentti poistettu",
+  "post_removed_message": "Moderaattorit poistivat viestisi.",
+  "comment_removed_message": "Moderaattorit poistivat kommenttisi.",
+  "post_pending_approval_info": "Tämä yhteisö lähetti viestisi moderointijonoonsa, joten muut käyttäjät eivät vielä näe sitä. Saat ilmoituksen saapuneet-kansioosi, kun moderaattori hyväksyy sen.",
+  "comment_pending_approval_info": "Tämä yhteisö lähetti kommenttisi moderointijonoonsa, joten muut käyttäjät eivät vielä näe sitä. Saat ilmoituksen saapuneet-kansioosi, kun moderaattori hyväksyy sen."
 }

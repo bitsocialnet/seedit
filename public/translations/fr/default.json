@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "La vérification anti-bot de Forge Images ne fonctionne pas à l'adresse de ce site. Envoie le fichier depuis seedit.app ou colle un lien vers un fichier hébergé ailleurs.",
   "forge_check_blocked": "La vérification anti-bot de Cloudflare n'a pas pu se charger. Un bloqueur de publicités, une extension de navigateur ou un filtre réseau bloque peut-être challenges.cloudflare.com.",
   "forge_check_failed": "La vérification anti-bot de Cloudflare n'a pas pu valider ce navigateur. Réessaie. Si l'échec persiste, contrôle la date et l'heure de cet appareil, puis réessaie sans VPN ni extensions de navigateur.",
-  "media_hosting_unavailable_on_site": "L'envoi de fichiers n'est pas disponible à l'adresse de ce site. Envoie le fichier depuis seedit.app ou colle un lien vers un fichier hébergé ailleurs."
+  "media_hosting_unavailable_on_site": "L'envoi de fichiers n'est pas disponible à l'adresse de ce site. Envoie le fichier depuis seedit.app ou colle un lien vers un fichier hébergé ailleurs.",
+  "pending_approval": "en attente d'approbation",
+  "post_approved": "publication approuvée",
+  "comment_approved": "commentaire approuvé",
+  "post_not_approved": "publication non approuvée",
+  "comment_not_approved": "commentaire non approuvé",
+  "post_approved_message": "Votre publication a été approuvée par les modérateurs et est désormais visible par tous.",
+  "comment_approved_message": "Votre commentaire a été approuvé par les modérateurs et est désormais visible par tous.",
+  "post_not_approved_message": "Votre publication n'a pas été approuvée par les modérateurs, elle n'est donc pas visible par les autres.",
+  "comment_not_approved_message": "Votre commentaire n'a pas été approuvé par les modérateurs, il n'est donc pas visible par les autres.",
+  "post_removed": "publication supprimée",
+  "comment_removed": "commentaire supprimé",
+  "post_removed_message": "Votre publication a été supprimée par les modérateurs.",
+  "comment_removed_message": "Votre commentaire a été supprimé par les modérateurs.",
+  "post_pending_approval_info": "Cette communauté a envoyé votre publication dans sa file de modération, les autres utilisateurs ne peuvent donc pas encore la voir. Vous recevrez une notification dans votre boîte de réception lorsqu'un modérateur l'approuvera.",
+  "comment_pending_approval_info": "Cette communauté a envoyé votre commentaire dans sa file de modération, les autres utilisateurs ne peuvent donc pas encore le voir. Vous recevrez une notification dans votre boîte de réception lorsqu'un modérateur l'approuvera."
 }

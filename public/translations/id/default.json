@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Pemeriksaan bot Forge Images tidak berfungsi di alamat situs ini. Unggah dari seedit.app, atau tempel tautan ke file yang dihosting di tempat lain.",
   "forge_check_blocked": "Pemeriksaan bot Cloudflare tidak dapat dimuat. Pemblokir iklan, ekstensi browser, atau filter jaringan mungkin memblokir challenges.cloudflare.com.",
   "forge_check_failed": "Pemeriksaan bot Cloudflare tidak dapat memverifikasi browser ini. Coba lagi. Jika terus gagal, periksa tanggal dan waktu perangkat ini, lalu coba tanpa VPN atau ekstensi browser.",
-  "media_hosting_unavailable_on_site": "Unggah file tidak tersedia di alamat situs ini. Unggah dari seedit.app, atau tempel tautan ke file yang dihosting di tempat lain."
+  "media_hosting_unavailable_on_site": "Unggah file tidak tersedia di alamat situs ini. Unggah dari seedit.app, atau tempel tautan ke file yang dihosting di tempat lain.",
+  "pending_approval": "menunggu persetujuan",
+  "post_approved": "postingan disetujui",
+  "comment_approved": "komentar disetujui",
+  "post_not_approved": "postingan tidak disetujui",
+  "comment_not_approved": "komentar tidak disetujui",
+  "post_approved_message": "Postingan Anda telah disetujui oleh moderator dan kini dapat dilihat oleh semua orang.",
+  "comment_approved_message": "Komentar Anda telah disetujui oleh moderator dan kini dapat dilihat oleh semua orang.",
+  "post_not_approved_message": "Postingan Anda tidak disetujui oleh moderator, sehingga tidak dapat dilihat oleh orang lain.",
+  "comment_not_approved_message": "Komentar Anda tidak disetujui oleh moderator, sehingga tidak dapat dilihat oleh orang lain.",
+  "post_removed": "postingan dihapus",
+  "comment_removed": "komentar dihapus",
+  "post_removed_message": "Postingan Anda telah dihapus oleh moderator.",
+  "comment_removed_message": "Komentar Anda telah dihapus oleh moderator.",
+  "post_pending_approval_info": "Komunitas ini mengirim postingan Anda ke antrean moderasinya, sehingga pengguna lain belum dapat melihatnya. Anda akan menerima notifikasi di kotak masuk Anda saat moderator menyetujuinya.",
+  "comment_pending_approval_info": "Komunitas ini mengirim komentar Anda ke antrean moderasinya, sehingga pengguna lain belum dapat melihatnya. Anda akan menerima notifikasi di kotak masuk Anda saat moderator menyetujuinya."
 }

@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "A Forge Images botellenőrzése nem működik ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket.",
   "forge_check_blocked": "A Cloudflare botellenőrzését nem sikerült betölteni. Lehet, hogy egy reklámblokkoló, böngészőbővítmény vagy hálózati szűrő blokkolja a challenges.cloudflare.com címet.",
   "forge_check_failed": "A Cloudflare botellenőrzése nem tudta hitelesíteni ezt a böngészőt. Próbáld újra. Ha továbbra is sikertelen, nézd meg az eszköz dátumát és idejét, és próbáld VPN és böngészőbővítmények nélkül.",
-  "media_hosting_unavailable_on_site": "A fájlfeltöltés nem érhető el ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket."
+  "media_hosting_unavailable_on_site": "A fájlfeltöltés nem érhető el ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket.",
+  "pending_approval": "jóváhagyásra vár",
+  "post_approved": "bejegyzés jóváhagyva",
+  "comment_approved": "hozzászólás jóváhagyva",
+  "post_not_approved": "bejegyzés nincs jóváhagyva",
+  "comment_not_approved": "hozzászólás nincs jóváhagyva",
+  "post_approved_message": "A moderátorok jóváhagyták a posztodat, és most már mindenki számára látható.",
+  "comment_approved_message": "A moderátorok jóváhagyták a hozzászólásodat, és most már mindenki számára látható.",
+  "post_not_approved_message": "A moderátorok nem hagyták jóvá a posztodat, ezért mások számára nem látható.",
+  "comment_not_approved_message": "A moderátorok nem hagyták jóvá a hozzászólásodat, ezért mások számára nem látható.",
+  "post_removed": "bejegyzés eltávolítva",
+  "comment_removed": "hozzászólás eltávolítva",
+  "post_removed_message": "A moderátorok eltávolították a posztodat.",
+  "comment_removed_message": "A moderátorok eltávolították a hozzászólásodat.",
+  "post_pending_approval_info": "Ez a közösség a moderálási sorába küldte a posztodat, így más felhasználók még nem látják. Amikor egy moderátor jóváhagyja, értesítést kapsz a beérkezett üzeneteid közé.",
+  "comment_pending_approval_info": "Ez a közösség a moderálási sorába küldte a hozzászólásodat, így más felhasználók még nem látják. Amikor egy moderátor jóváhagyja, értesítést kapsz a beérkezett üzeneteid közé."
 }

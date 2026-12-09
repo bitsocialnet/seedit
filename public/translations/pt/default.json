@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "A verificação anti-bot do Forge Images não funciona no endereço deste site. Envie o arquivo pelo seedit.app ou cole um link para um arquivo hospedado em outro lugar.",
   "forge_check_blocked": "Não foi possível carregar a verificação anti-bot da Cloudflare. Um bloqueador de anúncios, uma extensão do navegador ou um filtro de rede pode estar bloqueando challenges.cloudflare.com.",
   "forge_check_failed": "A verificação anti-bot da Cloudflare não conseguiu validar este navegador. Tente novamente. Se continuar falhando, confira a data e a hora deste dispositivo e tente sem VPN ou extensões do navegador.",
-  "media_hosting_unavailable_on_site": "O envio de arquivos não está disponível no endereço deste site. Envie o arquivo pelo seedit.app ou cole um link para um arquivo hospedado em outro lugar."
+  "media_hosting_unavailable_on_site": "O envio de arquivos não está disponível no endereço deste site. Envie o arquivo pelo seedit.app ou cole um link para um arquivo hospedado em outro lugar.",
+  "pending_approval": "aguardando aprovação",
+  "post_approved": "postagem aprovada",
+  "comment_approved": "comentário aprovado",
+  "post_not_approved": "postagem não aprovada",
+  "comment_not_approved": "comentário não aprovado",
+  "post_approved_message": "Sua postagem foi aprovada pelos moderadores e agora está visível para todos.",
+  "comment_approved_message": "Seu comentário foi aprovado pelos moderadores e agora está visível para todos.",
+  "post_not_approved_message": "Sua postagem não foi aprovada pelos moderadores, por isso não está visível para os outros.",
+  "comment_not_approved_message": "Seu comentário não foi aprovado pelos moderadores, por isso não está visível para os outros.",
+  "post_removed": "postagem removida",
+  "comment_removed": "comentário removido",
+  "post_removed_message": "Sua postagem foi removida pelos moderadores.",
+  "comment_removed_message": "Seu comentário foi removido pelos moderadores.",
+  "post_pending_approval_info": "Esta comunidade enviou sua postagem para a fila de moderação, então outros usuários ainda não podem vê-la. Você receberá uma notificação na sua caixa de entrada quando um moderador a aprovar.",
+  "comment_pending_approval_info": "Esta comunidade enviou seu comentário para a fila de moderação, então outros usuários ainda não podem vê-lo. Você receberá uma notificação na sua caixa de entrada quando um moderador o aprovar."
 }

@@ -1,12 +1,14 @@
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Virtuoso } from 'react-virtuoso';
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { Notification as InboxNotification } from '@bitsocial/bitsocial-react-hooks';
 import useInbox, { type InboxTab } from '../../hooks/use-inbox';
 import ErrorDisplay from '../../components/error-display';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import ModernReplyCard from '../../components/modern-reply-card';
 import { ModernUserFeedStatus, ModernUserTabs } from '../../components/modern-user-profile';
+import { getNotificationKey, isModerationNotification } from '../../lib/utils/notification-utils';
+import ModerationNotification from './moderation-notification';
 import styles from './modern-inbox.module.css';
 
 const TABS: { tab: InboxTab; path: string; labelKey: string }[] = [
@@ -16,8 +18,15 @@ const TABS: { tab: InboxTab; path: string; labelKey: string }[] = [
   { tab: 'postreplies', path: '/inbox/postreplies', labelKey: 'post_replies' },
 ];
 
-const Notification = ({ notification }: { notification: Comment }) => {
+const Notification = ({ notification }: { notification: InboxNotification }) => {
   const { t } = useTranslation();
+  if (isModerationNotification(notification)) {
+    return (
+      <div className={styles.notification}>
+        <ModerationNotification notification={notification} />
+      </div>
+    );
+  }
   // A reply straight under the post answers the account's post; any deeper one answers its comment.
   const label = notification.parentCid === notification.postCid ? t('post_reply') : t('comment_reply');
   return (
@@ -27,7 +36,7 @@ const Notification = ({ notification }: { notification: Comment }) => {
   );
 };
 
-/** Replies to the account's posts and comments. */
+/** Replies to the account's posts and comments, and the mods' decisions on them. */
 const ModernInbox = () => {
   const { t } = useTranslation();
   const { account, tab, notifications, comments, unreadNotificationCount, markAsRead, error, shouldShowError } = useInbox();
@@ -38,7 +47,7 @@ const ModernInbox = () => {
   }, [inboxTitle]);
 
   const tabs = TABS.map(({ tab: name, path, labelKey }) => ({ path, label: t(labelKey), isActive: name === tab }));
-  const renderNotification = useCallback((_index: number, notification: Comment) => <Notification notification={notification} />, []);
+  const renderNotification = useCallback((_index: number, notification: InboxNotification) => <Notification notification={notification} />, []);
 
   return (
     <ModernColumns>
@@ -62,7 +71,7 @@ const ModernInbox = () => {
         <Virtuoso
           increaseViewportBy={{ bottom: 1200, top: 600 }}
           data={comments}
-          computeItemKey={(index, notification) => notification?.cid || index}
+          computeItemKey={(index, notification) => (notification && getNotificationKey(notification)) || index}
           itemContent={renderNotification}
           useWindowScroll={true}
         />

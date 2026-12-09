@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "La verifica anti-bot di Forge Images non funziona all'indirizzo di questo sito. Carica il file da seedit.app oppure incolla un link a un file ospitato altrove.",
   "forge_check_blocked": "Non è stato possibile caricare la verifica anti-bot di Cloudflare. Un ad blocker, un'estensione del browser o un filtro di rete potrebbe bloccare challenges.cloudflare.com.",
   "forge_check_failed": "La verifica anti-bot di Cloudflare non è riuscita a convalidare questo browser. Riprova. Se il problema persiste, controlla data e ora di questo dispositivo e riprova senza VPN né estensioni del browser.",
-  "media_hosting_unavailable_on_site": "Il caricamento dei file non è disponibile all'indirizzo di questo sito. Carica il file da seedit.app oppure incolla un link a un file ospitato altrove."
+  "media_hosting_unavailable_on_site": "Il caricamento dei file non è disponibile all'indirizzo di questo sito. Carica il file da seedit.app oppure incolla un link a un file ospitato altrove.",
+  "pending_approval": "in attesa di approvazione",
+  "post_approved": "post approvato",
+  "comment_approved": "commento approvato",
+  "post_not_approved": "post non approvato",
+  "comment_not_approved": "commento non approvato",
+  "post_approved_message": "Il tuo post è stato approvato dai moderatori ed è ora visibile a tutti.",
+  "comment_approved_message": "Il tuo commento è stato approvato dai moderatori ed è ora visibile a tutti.",
+  "post_not_approved_message": "Il tuo post non è stato approvato dai moderatori, quindi non è visibile agli altri.",
+  "comment_not_approved_message": "Il tuo commento non è stato approvato dai moderatori, quindi non è visibile agli altri.",
+  "post_removed": "post rimosso",
+  "comment_removed": "commento rimosso",
+  "post_removed_message": "Il tuo post è stato rimosso dai moderatori.",
+  "comment_removed_message": "Il tuo commento è stato rimosso dai moderatori.",
+  "post_pending_approval_info": "Questa comunità ha inviato il tuo post nella sua coda di moderazione, quindi gli altri utenti non possono ancora vederlo. Riceverai una notifica nella tua posta in arrivo quando un moderatore lo approverà.",
+  "comment_pending_approval_info": "Questa comunità ha inviato il tuo commento nella sua coda di moderazione, quindi gli altri utenti non possono ancora vederlo. Riceverai una notifica nella tua posta in arrivo quando un moderatore lo approverà."
 }
