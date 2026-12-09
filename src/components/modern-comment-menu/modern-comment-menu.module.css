@@ -140,24 +140,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
+  gap: 8px;
   margin-top: 10px;
-  padding: 8px 8px 8px 14px;
-  border: 1px solid var(--m-border-strong);
-  border-radius: 12px;
 }
 
-.approvalLabel,
 .approvalDecision {
   color: var(--m-text-secondary);
   font-size: 13px;
   font-weight: 600;
-}
-
-.approvalActions {
-  display: flex;
-  gap: 8px;
 }
 
 .approvalButton {

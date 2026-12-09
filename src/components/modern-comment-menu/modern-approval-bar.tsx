@@ -67,17 +67,17 @@ const ApprovalControls = ({ comment, cid }: { comment: Comment; cid: string }) =
   const [isRejecting, setIsRejecting] = useState(false);
 
   return (
-    <div className={styles.approvalBar}>
-      <span className={`${styles.approvalLabel} ${modernStyles.sentenceCase}`}>{t('pending_approval')}</span>
+    // the card's pending approval badge says why these controls are here, so the group names it only for assistive technology
+    <div className={styles.approvalBar} role='group' aria-label={t('pending_approval')}>
       {approval.approved === undefined ? (
-        <div className={styles.approvalActions}>
+        <>
           <button type='button' className={`${modernStyles.primaryButton} ${styles.approvalButton}`} onClick={() => void approval.approve()}>
             <span className={modernStyles.sentenceCase}>{t('approve')}</span>
           </button>
           <button type='button' className={`${modernStyles.secondaryButton} ${styles.approvalButton}`} onClick={() => setIsRejecting(true)}>
             <span className={modernStyles.sentenceCase}>{t('reject')}</span>
           </button>
-        </div>
+        </>
       ) : (
         <span className={`${styles.approvalDecision} ${modernStyles.sentenceCase}`} role='status'>
           {approval.approved ? t('approved') : t('rejected')}
