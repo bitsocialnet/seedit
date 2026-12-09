@@ -13,7 +13,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernShareButton, ModernVoteButtons } from '../modern-actions';
-import ModernCommentMenu from '../modern-comment-menu';
+import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { modernStyles } from '../modern-layout';
 import styles from './modern-reply-card.module.css';
@@ -31,7 +31,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
   const { t, i18n } = useTranslation();
   const { editedComment } = useEditedComment({ comment: loadedReply });
   const reply: Comment = editedComment || loadedReply;
-  const { author, cid, content, deleted, downvoteCount, index, number, postCid, quotedCids, removed, state, timestamp, upvoteCount } = reply;
+  const { author, cid, content, deleted, downvoteCount, index, number, pendingApproval, postCid, quotedCids, removed, state, timestamp, upvoteCount } = reply;
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
@@ -64,6 +64,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         </time>
         {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
         {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+        {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
       </div>
 
       <p className={styles.parent}>
@@ -99,6 +100,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         </div>
       </div>
 
+      <ModernApprovalBar comment={reply} />
       <div className={styles.actions}>
         <ModernVoteButtons comment={reply} score={formatScore(getReplyScore(upvoteCount, downvoteCount))} variant='plain' />
         <Link to={`${replyPath}${cid ? '?context=3' : ''}`} className={styles.actionButton}>

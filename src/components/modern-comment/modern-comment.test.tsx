@@ -32,7 +32,7 @@ vi.mock('../modern-actions', () => ({
   ModernShareButton: () => createElement('span', { 'data-part': 'share' }),
   ModernVoteButtons: () => createElement('span', { 'data-part': 'votes' }),
 }));
-vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernEditForm: () => null }));
+vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernApprovalBar: () => null, ModernEditForm: () => null }));
 vi.mock('../markdown', () => ({ default: () => null }));
 vi.mock('../modern-icons', () => ({ CommentIcon: () => null, MinusIcon: () => null, PinIcon: () => null, PlusIcon: () => null }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));

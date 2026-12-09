@@ -70,14 +70,25 @@ const FeedViewMenu = () => {
   );
 };
 
+/** A page next to a feed's sorts, such as the s/mod queue of posts held for approval. */
+export interface ModernFeedTab {
+  to: string;
+  label: string;
+  isActive: boolean;
+}
+
 interface SortBarProps {
   basePath: string;
+  /** The selected sort; none is selected on a page of `extraTab`. */
   sortType: string;
   timeFilterName: string | undefined;
   sessionKey: string | null;
+  extraTab?: ModernFeedTab;
+  /** False on a page that does not offer the card and compact views. */
+  showViewMenu?: boolean;
 }
 
-const SortBar = ({ basePath, sortType, timeFilterName, sessionKey }: SortBarProps) => {
+export const ModernSortBar = ({ basePath, sortType, timeFilterName, sessionKey, extraTab, showViewMenu = true }: SortBarProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -98,6 +109,15 @@ const SortBar = ({ basePath, sortType, timeFilterName, sessionKey }: SortBarProp
             {t(type)}
           </Link>
         ))}
+        {extraTab && (
+          <Link
+            to={extraTab.to}
+            className={`${styles.sortTab} ${styles.extraTab} ${extraTab.isActive ? styles.sortTabActive : ''}`}
+            aria-current={extraTab.isActive ? 'page' : undefined}
+          >
+            <span className={modernStyles.sentenceCase}>{extraTab.label}</span>
+          </Link>
+        )}
       </nav>
       <div className={styles.sortBarEnd}>
         {sortType === 'top' && (
@@ -117,7 +137,7 @@ const SortBar = ({ basePath, sortType, timeFilterName, sessionKey }: SortBarProp
             ))}
           </select>
         )}
-        <FeedViewMenu />
+        {showViewMenu && <FeedViewMenu />}
       </div>
     </div>
   );
@@ -216,9 +236,22 @@ interface ModernFeedProps {
   showCommunity?: boolean;
   sortType: string;
   timeFilterName: string | undefined;
+  extraTab?: ModernFeedTab;
 }
 
-const ModernFeed = ({ basePath, communityAddresses, feed, hasMore, loadMore, reset, sessionKey, showCommunity = true, sortType, timeFilterName }: ModernFeedProps) => {
+const ModernFeed = ({
+  basePath,
+  communityAddresses,
+  extraTab,
+  feed,
+  hasMore,
+  loadMore,
+  reset,
+  sessionKey,
+  showCommunity = true,
+  sortType,
+  timeFilterName,
+}: ModernFeedProps) => {
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
   const feedView = useModernFeedViewStore((state) => state.feedView);
   // a scroll position measured with cards does not fit rows, so each view keeps its own
@@ -245,7 +278,7 @@ const ModernFeed = ({ basePath, communityAddresses, feed, hasMore, loadMore, res
   return (
     // the layout widens the column for compact rows (see .columns in modern-layout.module.css)
     <div className={styles.feed} data-feed-view={feedView}>
-      <SortBar basePath={basePath} sortType={sortType} timeFilterName={timeFilterName} sessionKey={sessionKey} />
+      <ModernSortBar basePath={basePath} sortType={sortType} timeFilterName={timeFilterName} sessionKey={sessionKey} extraTab={extraTab} />
       <DevelopmentFeedResetButton onReset={reset} />
       <Virtuoso<Comment, FeedFooterContext>
         increaseViewportBy={{ bottom: 1200, top: 600 }}

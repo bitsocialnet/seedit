@@ -1,0 +1,18 @@
+.footer {
+  padding-left: 5px;
+  padding-bottom: 40px;
+  padding-top: 5px;
+  font-size: 12px;
+  text-transform: lowercase;
+}
+
+@media (min-width: 640px) {
+  .footer {
+    margin-right: 310px;
+  }
+}
+
+.notModerator {
+  color: var(--red);
+  font-size: 13px;
+}

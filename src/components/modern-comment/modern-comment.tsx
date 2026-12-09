@@ -17,7 +17,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
-import ModernCommentMenu, { ModernEditForm } from '../modern-comment-menu';
+import ModernCommentMenu, { ModernApprovalBar, ModernEditForm } from '../modern-comment-menu';
 import { CommentIcon, MinusIcon, PinIcon, PlusIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
 import { PostGallery, PostMedia } from '../modern-post-card';
@@ -61,6 +61,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
     linkWidth,
     nsfw,
     number,
+    pendingApproval,
     pinned,
     postCid,
     quotedCids,
@@ -180,6 +181,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
         )}
         {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
         {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+        {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
         {editState === 'failed' && <span className={styles.failed}>{t('failed_edit')}</span>}
         {editState === 'pending' && <span className={styles.badge}>{t('pending_edit')}</span>}
         {nsfw && <span className={`${styles.badge} ${styles.nsfw}`}>{t('nsfw')}</span>}
@@ -234,6 +236,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             )}
             {state === 'pending' && stateString && stateString !== 'Failed' && <p className={styles.stateString}>{stateString}</p>}
             <ModernFailedPublishNotice comment={reply} />
+            <ModernApprovalBar comment={reply} />
           </div>
 
           {/* Communities reject votes and replies under a removed or deleted comment, as the old interface reflects by hiding them;
