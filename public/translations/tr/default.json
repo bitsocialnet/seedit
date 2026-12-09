@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Forge Images bot kontrolü bu sitenin adresinde çalışmıyor. seedit.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır.",
   "forge_check_blocked": "Cloudflare bot kontrolü yüklenemedi. Bir reklam engelleyici, tarayıcı uzantısı veya ağ filtresi challenges.cloudflare.com adresini engelliyor olabilir.",
   "forge_check_failed": "Cloudflare bot kontrolü bu tarayıcıyı doğrulayamadı. Tekrar dene. Başarısız olmaya devam ederse bu cihazın tarih ve saatini kontrol et ve VPN veya tarayıcı uzantıları olmadan dene.",
-  "media_hosting_unavailable_on_site": "Bu sitenin adresinde dosya yükleme kullanılamıyor. seedit.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır."
+  "media_hosting_unavailable_on_site": "Bu sitenin adresinde dosya yükleme kullanılamıyor. seedit.app üzerinden yükle veya başka bir yerde barındırılan bir dosyanın bağlantısını yapıştır.",
+  "pending_approval": "onay bekliyor",
+  "post_approved": "gönderi onaylandı",
+  "comment_approved": "yorum onaylandı",
+  "post_not_approved": "gönderi onaylanmadı",
+  "comment_not_approved": "yorum onaylanmadı",
+  "post_approved_message": "Gönderiniz moderatörler tarafından onaylandı ve artık herkese görünür.",
+  "comment_approved_message": "Yorumunuz moderatörler tarafından onaylandı ve artık herkese görünür.",
+  "post_not_approved_message": "Gönderiniz moderatörler tarafından onaylanmadı, bu nedenle başkalarına görünmez.",
+  "comment_not_approved_message": "Yorumunuz moderatörler tarafından onaylanmadı, bu nedenle başkalarına görünmez.",
+  "post_removed": "gönderi kaldırıldı",
+  "comment_removed": "yorum kaldırıldı",
+  "post_removed_message": "Gönderiniz moderatörler tarafından kaldırıldı.",
+  "comment_removed_message": "Yorumunuz moderatörler tarafından kaldırıldı.",
+  "post_pending_approval_info": "Bu topluluk gönderinizi moderasyon kuyruğuna aldı, bu yüzden diğer kullanıcılar henüz göremiyor. Bir moderatör onayladığında gelen kutunuza bir bildirim gelecek.",
+  "comment_pending_approval_info": "Bu topluluk yorumunuzu moderasyon kuyruğuna aldı, bu yüzden diğer kullanıcılar henüz göremiyor. Bir moderatör onayladığında gelen kutunuza bir bildirim gelecek."
 }

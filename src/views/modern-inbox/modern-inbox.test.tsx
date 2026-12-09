@@ -33,6 +33,10 @@ vi.mock('../../components/modern-user-profile', () => ({
   ModernUserTabs: () => null,
   ModernUserFeedStatus: ({ text }: { text: string }) => createElement('p', { 'data-status': true }, text),
 }));
+vi.mock('./moderation-notification', () => ({
+  default: ({ notification }: { notification: { type: string; cid: string; markedAsRead: boolean } }) =>
+    createElement('aside', { 'data-type': notification.type, 'data-cid': notification.cid, 'data-unread': String(!notification.markedAsRead) }),
+}));
 vi.mock('../../components/modern-reply-card', () => ({
   default: ({ reply, label, unread }: { reply: { cid: string }; label: string; unread: boolean }) =>
     createElement('article', { 'data-cid': reply.cid, 'data-label': label, 'data-unread': String(unread) }),
@@ -75,6 +79,18 @@ describe('ModernInbox', () => {
 
     await act(async () => markAllRead()!.click());
     expect(testState.markAsRead).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows moderation notifications as moderation cards, not as replies', async () => {
+    const notifications = [
+      { type: 'commentRemoved', cid: 'own-post', markedAsRead: false },
+      { type: 'reply', cid: 'own-post', parentCid: 'own-post', postCid: 'own-post', markedAsRead: false },
+    ];
+    await render({ notifications, comments: notifications, unreadNotificationCount: 2 });
+
+    const moderationCards = Array.from(container.querySelectorAll('aside')).map((card) => [card.dataset.type, card.dataset.cid, card.dataset.unread]);
+    expect(moderationCards).toEqual([['commentRemoved', 'own-post', 'true']]);
+    expect(Array.from(container.querySelectorAll('article')).map((card) => card.dataset.label)).toEqual(['post_reply']);
   });
 
   it('disables mark all read without unread notifications and shows an empty tab', async () => {

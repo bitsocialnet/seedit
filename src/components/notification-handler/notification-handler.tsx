@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAccount, useNotifications } from '@bitsocial/bitsocial-react-hooks';
+import { type Notification, useAccount, useNotifications } from '@bitsocial/bitsocial-react-hooks';
 import localForageLru from '@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { showLocalNotification } from '../../lib/push';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
+import { getModerationNotificationPreview, getNotificationKey, isModerationNotification } from '../../lib/utils/notification-utils';
 
 // Create LRU storage instance for tracking sent notifications
 const sentNotificationsDb = localForageLru.createInstance({ name: 'seeditSentNotifications', size: 1000 });
 
-// Keyed by reply cid: replies published in the same second must not suppress each other.
+// Keyed by reply cid, so replies published in the same second don't suppress each other, and moderation
+// notifications by their type and the account's comment cid (see getNotificationKey).
 const getSentNotificationStatus = async (cid: string): Promise<boolean> => {
   const sent = await sentNotificationsDb.getItem(cid);
   return sent === true;
@@ -19,6 +21,24 @@ const getSentNotificationStatus = async (cid: string): Promise<boolean> => {
 
 const setSentNotificationStatus = async (cid: string): Promise<void> => {
   await sentNotificationsDb.setItem(cid, true);
+};
+
+const moderationNotificationTitles: Record<string, string> = {
+  commentApproved: 'was approved by the moderators',
+  commentDisapproved: 'was not approved by the moderators',
+  commentRemoved: 'was removed by the moderators',
+};
+
+const getModerationNotificationPayload = (notification: Notification) => {
+  const preview = getModerationNotificationPreview(notification, 100);
+  const reason = notification.type !== 'commentApproved' && notification.reason ? ` (reason: ${notification.reason})` : '';
+  return {
+    id: notification.timestamp,
+    icon: '/icon.png',
+    title: `Your ${notification.parentCid ? 'comment' : 'post'} ${moderationNotificationTitles[notification.type]}`,
+    body: `s/${getShortDisplayAddress(notification.communityAddress)}${preview ? `: ${preview}` : ''}${reason}`,
+    url: `/#${getCommunityPostPath(notification.communityAddress, notification.cid)}`,
+  };
 };
 
 /**
@@ -32,9 +52,9 @@ const NotificationHandler = () => {
   const { notifications } = useNotifications();
 
   const location = useLocation();
-  // Every reply observed for the active account, notified or not, so enabling notifications,
-  // leaving the inbox or switching accounts never replays the replies already stored for the account.
-  const seenRepliesRef = useRef<{ accountId: string; cids: Set<string> } | undefined>(undefined);
+  // Every notification observed for the active account, notified or not, so enabling notifications,
+  // leaving the inbox or switching accounts never replays the notifications already stored for the account.
+  const seenRepliesRef = useRef<{ accountId: string; cids: Set<string | undefined> } | undefined>(undefined);
 
   useEffect(() => {
     // useNotifications returns [] until the account is loaded
@@ -45,24 +65,33 @@ const NotificationHandler = () => {
     // The first list for an account is its stored reply history: it becomes the baseline, nothing is notified.
     const seenReplies = seenRepliesRef.current;
     if (!seenReplies || seenReplies.accountId !== accountId) {
-      seenRepliesRef.current = { accountId, cids: new Set(notifications.map((notification) => notification.cid)) };
+      seenRepliesRef.current = { accountId, cids: new Set(notifications.map(getNotificationKey)) };
       return;
     }
 
-    const newNotifications = notifications.filter((notification) => !seenReplies.cids.has(notification.cid));
-    newNotifications.forEach((notification) => seenReplies.cids.add(notification.cid));
+    const newNotifications = notifications.filter((notification) => !seenReplies.cids.has(getNotificationKey(notification)));
+    newNotifications.forEach((notification) => seenReplies.cids.add(getNotificationKey(notification)));
 
     if (!enableLocalNotifications || location.pathname.startsWith('/inbox')) {
       return;
     }
 
     newNotifications.forEach(async (notification) => {
-      const alreadySent = await getSentNotificationStatus(notification.cid);
+      const sentNotificationKey = getNotificationKey(notification);
+      if (!sentNotificationKey) {
+        return;
+      }
+      const alreadySent = await getSentNotificationStatus(sentNotificationKey);
       if (alreadySent) {
         return;
       }
 
-      // useNotifications only supports replies at the moment
+      if (isModerationNotification(notification)) {
+        showLocalNotification(getModerationNotificationPayload(notification));
+        await setSentNotificationStatus(sentNotificationKey);
+        return;
+      }
+
       const content = stripCommentPostOptionMarkers(notification.content, notification, notification.communityAddress);
       const payload = {
         id: notification.timestamp,
@@ -81,7 +110,7 @@ const NotificationHandler = () => {
       showLocalNotification(payload);
 
       // Mark this notification as sent in persistent storage
-      await setSentNotificationStatus(notification.cid);
+      await setSentNotificationStatus(sentNotificationKey);
     });
 
     // Rerun when the account, notifications, setting, or location changes

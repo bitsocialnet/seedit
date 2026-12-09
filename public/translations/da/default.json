@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Forge Images' botkontrol virker ikke på dette websteds adresse. Upload fra seedit.app eller indsæt et link til en fil, der ligger et andet sted.",
   "forge_check_blocked": "Cloudflares botkontrol kunne ikke indlæses. En adblocker, en browserudvidelse eller et netværksfilter blokerer muligvis challenges.cloudflare.com.",
   "forge_check_failed": "Cloudflares botkontrol kunne ikke bekræfte denne browser. Prøv igen. Hvis det bliver ved med at mislykkes, så tjek dato og klokkeslæt på denne enhed, og prøv uden VPN eller browserudvidelser.",
-  "media_hosting_unavailable_on_site": "Filupload er ikke tilgængelig på dette websteds adresse. Upload fra seedit.app eller indsæt et link til en fil, der ligger et andet sted."
+  "media_hosting_unavailable_on_site": "Filupload er ikke tilgængelig på dette websteds adresse. Upload fra seedit.app eller indsæt et link til en fil, der ligger et andet sted.",
+  "pending_approval": "afventer godkendelse",
+  "post_approved": "indlæg godkendt",
+  "comment_approved": "kommentar godkendt",
+  "post_not_approved": "indlæg ikke godkendt",
+  "comment_not_approved": "kommentar ikke godkendt",
+  "post_approved_message": "Dit opslag blev godkendt af moderatorerne og er nu synligt for alle.",
+  "comment_approved_message": "Din kommentar blev godkendt af moderatorerne og er nu synlig for alle.",
+  "post_not_approved_message": "Dit opslag blev ikke godkendt af moderatorerne, så det er ikke synligt for andre.",
+  "comment_not_approved_message": "Din kommentar blev ikke godkendt af moderatorerne, så den er ikke synlig for andre.",
+  "post_removed": "indlæg fjernet",
+  "comment_removed": "kommentar fjernet",
+  "post_removed_message": "Dit opslag blev fjernet af moderatorerne.",
+  "comment_removed_message": "Din kommentar blev fjernet af moderatorerne.",
+  "post_pending_approval_info": "Dette fællesskab har sendt dit opslag til sin moderationskø, så andre brugere kan ikke se det endnu. Du får en notifikation i din indbakke, når en moderator godkender det.",
+  "comment_pending_approval_info": "Dette fællesskab har sendt din kommentar til sin moderationskø, så andre brugere kan ikke se den endnu. Du får en notifikation i din indbakke, når en moderator godkender den."
 }

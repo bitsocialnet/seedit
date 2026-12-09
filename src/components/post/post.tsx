@@ -129,6 +129,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     linkHeight: postLinkHeight,
     linkWidth: postLinkWidth,
     number,
+    pendingApproval,
     pinned,
     quotedCids,
     reason,
@@ -363,6 +364,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   editState={editState}
                   index={post?.index}
                   nsfw={nsfw}
+                  pendingApproval={pendingApproval === true}
                   removed={removed}
                   replyCount={replyCount}
                   showCommentEditForm={showCommentEditForm}

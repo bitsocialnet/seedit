@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Kontrola proti botům od Forge Images na adrese tohoto webu nefunguje. Nahraj soubor přes seedit.app nebo vlož odkaz na soubor uložený jinde.",
   "forge_check_blocked": "Kontrolu proti botům od Cloudflare se nepodařilo načíst. Doménu challenges.cloudflare.com možná blokuje blokátor reklam, rozšíření prohlížeče nebo síťový filtr.",
   "forge_check_failed": "Kontrola proti botům od Cloudflare nedokázala ověřit tento prohlížeč. Zkus to znovu. Pokud to bude dál selhávat, zkontroluj datum a čas na tomto zařízení a zkus to bez VPN nebo rozšíření prohlížeče.",
-  "media_hosting_unavailable_on_site": "Nahrávání souborů není na adrese tohoto webu k dispozici. Nahraj soubor přes seedit.app nebo vlož odkaz na soubor uložený jinde."
+  "media_hosting_unavailable_on_site": "Nahrávání souborů není na adrese tohoto webu k dispozici. Nahraj soubor přes seedit.app nebo vlož odkaz na soubor uložený jinde.",
+  "pending_approval": "čeká na schválení",
+  "post_approved": "příspěvek schválen",
+  "comment_approved": "komentář schválen",
+  "post_not_approved": "příspěvek neschválen",
+  "comment_not_approved": "komentář neschválen",
+  "post_approved_message": "Váš příspěvek byl schválen moderátory a nyní je viditelný pro všechny.",
+  "comment_approved_message": "Váš komentář byl schválen moderátory a nyní je viditelný pro všechny.",
+  "post_not_approved_message": "Váš příspěvek nebyl schválen moderátory, takže není viditelný pro ostatní.",
+  "comment_not_approved_message": "Váš komentář nebyl schválen moderátory, takže není viditelný pro ostatní.",
+  "post_removed": "příspěvek odstraněn",
+  "comment_removed": "komentář odstraněn",
+  "post_removed_message": "Váš příspěvek byl odstraněn moderátory.",
+  "comment_removed_message": "Váš komentář byl odstraněn moderátory.",
+  "post_pending_approval_info": "Tato komunita poslala váš příspěvek do fronty moderování, takže ho ostatní uživatelé zatím nevidí. Až ho moderátor schválí, dostanete upozornění do doručené pošty.",
+  "comment_pending_approval_info": "Tato komunita poslala váš komentář do fronty moderování, takže ho ostatní uživatelé zatím nevidí. Až ho moderátor schválí, dostanete upozornění do doručené pošty."
 }

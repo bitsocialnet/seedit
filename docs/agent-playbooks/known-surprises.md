@@ -118,3 +118,13 @@ If uncertain, ask the developer before adding an entry.
 - **Impact:** a routine release step silently reverts the rebrand in a file the app ships at `/changelog`, and publishes old-brand wording in the release notes.
 - **Mitigation:** keep the `changelog` script on `--release-count 1` so it only prepends the new section, and keep `scripts/release-body.js` reading the top section of the committed `CHANGELOG.md` rather than regenerating it. After running `yarn changelog`, confirm the diff is insertions only and apply the established mapping to new entries: subplebbit(s) to community/communities, plebbit options to pkc options, plebbit rpc to pkc rpc, plebbit-react-hooks to bitsocial-react-hooks. Breaking-change notes that name what is no longer migrated (`.plebbit` data dirs, `plebbitOptions`) keep the old name on purpose.
 - **Status:** confirmed
+
+### `yarn link` of bitsocial-react-hooks breaks every community load
+
+- **Date:** 2026-09-29
+- **Observed by:** Tommaso + Claude
+- **Context:** testing a local bitsocial-react-hooks build in a seedit worktree through `yarn link <hooks-checkout>`
+- **What was surprising:** Yarn 4's `yarn link` writes a `portal:` resolution, which hoists the linked hooks' own dependencies into seedit's `node_modules`. The hooks' `multiformats@13.4.2` took the top-level slot, so the `multiformats@14` that pkc-js's `@helia/unixfs` and `ipfs-unixfs-exporter` share on master was duplicated under each of them. The exporter only accepts CIDs from its own `CID` class, so every IPFS fetch failed with `ERR_FAILED_TO_FETCH_IPFS_CID_VIA_IPFS_P2P` / "Path must be string or CID" and every community stayed on "waiting retry".
+- **Impact:** all communities look offline in the linked build, which reads like a network or feature regression while master works fine.
+- **Mitigation:** link the hooks with `"@bitsocial/bitsocial-react-hooks": "link:/absolute/path/to/hooks"` in the `resolutions` of `package.json` (not `yarn link`), run `corepack yarn install`, and add a local-only `resolve.dedupe: ['react', 'react-dom', 'zustand', '@pkcprotocol/pkc-js', 'vite-plugin-node-polyfills']` to `vite.config.js`. Before testing, confirm `node_modules/multiformats` and its nested copies match the master checkout. Do not dedupe `multiformats` or `uint8arrays`: pkc-js needs its own nested versions and the Vite optimizer fails. Never commit the link resolution, `yarn.lock` change, or dedupe.
+- **Status:** confirmed

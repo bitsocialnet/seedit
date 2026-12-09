@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "De botcontrole van Forge Images werkt niet op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt.",
   "forge_check_blocked": "De botcontrole van Cloudflare kon niet worden geladen. Mogelijk blokkeert een adblocker, browserextensie of netwerkfilter challenges.cloudflare.com.",
   "forge_check_failed": "De botcontrole van Cloudflare kon deze browser niet verifiëren. Probeer het opnieuw. Blijft het mislukken, controleer dan de datum en tijd van dit apparaat en probeer het zonder VPN of browserextensies.",
-  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt."
+  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt.",
+  "pending_approval": "wacht op goedkeuring",
+  "post_approved": "bericht goedgekeurd",
+  "comment_approved": "reactie goedgekeurd",
+  "post_not_approved": "bericht niet goedgekeurd",
+  "comment_not_approved": "reactie niet goedgekeurd",
+  "post_approved_message": "Je bericht is goedgekeurd door de moderators en is nu voor iedereen zichtbaar.",
+  "comment_approved_message": "Je reactie is goedgekeurd door de moderators en is nu voor iedereen zichtbaar.",
+  "post_not_approved_message": "Je bericht is niet goedgekeurd door de moderators en is daarom niet zichtbaar voor anderen.",
+  "comment_not_approved_message": "Je reactie is niet goedgekeurd door de moderators en is daarom niet zichtbaar voor anderen.",
+  "post_removed": "bericht verwijderd",
+  "comment_removed": "reactie verwijderd",
+  "post_removed_message": "Je bericht is verwijderd door de moderators.",
+  "comment_removed_message": "Je reactie is verwijderd door de moderators.",
+  "post_pending_approval_info": "Deze community heeft je bericht naar de moderatiewachtrij gestuurd, dus andere gebruikers kunnen het nog niet zien. Je krijgt een melding in je inbox zodra een moderator het goedkeurt.",
+  "comment_pending_approval_info": "Deze community heeft je reactie naar de moderatiewachtrij gestuurd, dus andere gebruikers kunnen hem nog niet zien. Je krijgt een melding in je inbox zodra een moderator hem goedkeurt."
 }

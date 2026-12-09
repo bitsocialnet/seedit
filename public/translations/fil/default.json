@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Hindi gumagana ang bot check ng Forge Images sa address ng site na ito. Mag-upload mula sa seedit.app, o mag-paste ng link sa file na naka-host sa ibang lugar.",
   "forge_check_blocked": "Hindi ma-load ang bot check ng Cloudflare. Maaaring hinaharangan ng ad blocker, browser extension o network filter ang challenges.cloudflare.com.",
   "forge_check_failed": "Hindi ma-verify ng bot check ng Cloudflare ang browser na ito. Subukang muli. Kung patuloy pa ring nabibigo, tingnan ang petsa at oras ng device na ito, at subukan nang walang VPN o mga browser extension.",
-  "media_hosting_unavailable_on_site": "Hindi available ang pag-upload ng file sa address ng site na ito. Mag-upload mula sa seedit.app, o mag-paste ng link sa file na naka-host sa ibang lugar."
+  "media_hosting_unavailable_on_site": "Hindi available ang pag-upload ng file sa address ng site na ito. Mag-upload mula sa seedit.app, o mag-paste ng link sa file na naka-host sa ibang lugar.",
+  "pending_approval": "naghihintay ng pag-apruba",
+  "post_approved": "naaprubahan ang post",
+  "comment_approved": "naaprubahan ang komento",
+  "post_not_approved": "hindi naaprubahan ang post",
+  "comment_not_approved": "hindi naaprubahan ang komento",
+  "post_approved_message": "Inaprubahan ng mga moderator ang iyong post at makikita na ito ng lahat.",
+  "comment_approved_message": "Inaprubahan ng mga moderator ang iyong komento at makikita na ito ng lahat.",
+  "post_not_approved_message": "Hindi inaprubahan ng mga moderator ang iyong post, kaya hindi ito makikita ng iba.",
+  "comment_not_approved_message": "Hindi inaprubahan ng mga moderator ang iyong komento, kaya hindi ito makikita ng iba.",
+  "post_removed": "tinanggal ang post",
+  "comment_removed": "tinanggal ang komento",
+  "post_removed_message": "Tinanggal ng mga moderator ang iyong post.",
+  "comment_removed_message": "Tinanggal ng mga moderator ang iyong komento.",
+  "post_pending_approval_info": "Ipinadala ng komunidad na ito ang iyong post sa pila ng moderasyon nito, kaya hindi pa ito nakikita ng ibang mga user. Makakatanggap ka ng notipikasyon sa iyong inbox kapag inaprubahan ito ng isang moderator.",
+  "comment_pending_approval_info": "Ipinadala ng komunidad na ito ang iyong komento sa pila ng moderasyon nito, kaya hindi pa ito nakikita ng ibang mga user. Makakatanggap ka ng notipikasyon sa iyong inbox kapag inaprubahan ito ng isang moderator."
 }

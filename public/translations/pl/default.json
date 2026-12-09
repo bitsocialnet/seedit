@@ -493,5 +493,20 @@
   "forge_check_site_not_allowed": "Zabezpieczenie antybotowe Forge Images nie działa pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej.",
   "forge_check_blocked": "Nie udało się załadować zabezpieczenia antybotowego Cloudflare. Bloker reklam, rozszerzenie przeglądarki lub filtr sieciowy może blokować challenges.cloudflare.com.",
   "forge_check_failed": "Zabezpieczenie antybotowe Cloudflare nie mogło zweryfikować tej przeglądarki. Spróbuj ponownie. Jeśli problem się powtarza, sprawdź datę i godzinę na tym urządzeniu i spróbuj bez VPN lub rozszerzeń przeglądarki.",
-  "media_hosting_unavailable_on_site": "Przesyłanie plików nie jest dostępne pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej."
+  "media_hosting_unavailable_on_site": "Przesyłanie plików nie jest dostępne pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej.",
+  "pending_approval": "oczekuje na zatwierdzenie",
+  "post_approved": "post zatwierdzony",
+  "comment_approved": "komentarz zatwierdzony",
+  "post_not_approved": "post niezatwierdzony",
+  "comment_not_approved": "komentarz niezatwierdzony",
+  "post_approved_message": "Twój post został zatwierdzony przez moderatorów i jest teraz widoczny dla wszystkich.",
+  "comment_approved_message": "Twój komentarz został zatwierdzony przez moderatorów i jest teraz widoczny dla wszystkich.",
+  "post_not_approved_message": "Twój post nie został zatwierdzony przez moderatorów, więc nie jest widoczny dla innych.",
+  "comment_not_approved_message": "Twój komentarz nie został zatwierdzony przez moderatorów, więc nie jest widoczny dla innych.",
+  "post_removed": "post usunięty",
+  "comment_removed": "komentarz usunięty",
+  "post_removed_message": "Twój post został usunięty przez moderatorów.",
+  "comment_removed_message": "Twój komentarz został usunięty przez moderatorów.",
+  "post_pending_approval_info": "Ta społeczność wysłała Twój post do swojej kolejki moderacji, więc inni użytkownicy jeszcze go nie widzą. Gdy moderator go zatwierdzi, otrzymasz powiadomienie w skrzynce odbiorczej.",
+  "comment_pending_approval_info": "Ta społeczność wysłała Twój komentarz do swojej kolejki moderacji, więc inni użytkownicy jeszcze go nie widzą. Gdy moderator go zatwierdzi, otrzymasz powiadomienie w skrzynce odbiorczej."
 }
