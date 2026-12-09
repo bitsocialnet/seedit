@@ -3,8 +3,8 @@ import { getCommentCommunityAddress } from './comment-utils';
 
 export const getAccountHistoryOrder = (sortType: string): 'asc' | 'desc' => (sortType === 'new' ? 'desc' : 'asc');
 
-/** Account publications that are posts. */
-export const isAccountPost: AccountPublicationsFilter = (publication) => ('parentCid' in publication ? !publication.parentCid : false);
+/** Account comments that are posts. A post has no parentCid at all, so the check cannot depend on the key being there. */
+export const isAccountPost: AccountPublicationsFilter = (publication) => !(publication as Comment).parentCid;
 
 /** Account publications that are replies. */
 export const isAccountReply: AccountPublicationsFilter = (publication) => ('parentCid' in publication ? Boolean(publication.parentCid) : false);
