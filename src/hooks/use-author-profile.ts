@@ -106,8 +106,21 @@ const useAuthorProfile = () => {
     return [...byCid.values()];
   }, [authorComments, profilePosts]);
 
-  const karma = isOwnProfile ? account?.karma : estimateAuthorKarma(knownComments);
-  const { postScore, replyScore } = karma || { postScore: 0, replyScore: 0 };
+  // On the account's own profile, the profile's posts that this device's history does not hold, made on another device.
+  const otherDevicePosts = useMemo(() => {
+    if (!isOwnProfile) return [];
+    const deviceCids = new Set(accountComments.map((comment) => comment?.cid).filter(Boolean));
+    return profilePosts.filter((post) => post?.cid && !deviceCids.has(post.cid));
+  }, [isOwnProfile, accountComments, profilePosts]);
+
+  const otherDeviceKarma = estimateAuthorKarma(otherDevicePosts);
+  const karma = isOwnProfile
+    ? {
+        postScore: (account?.karma?.postScore ?? 0) + otherDeviceKarma.postScore,
+        replyScore: (account?.karma?.replyScore ?? 0) + otherDeviceKarma.replyScore,
+      }
+    : estimateAuthorKarma(knownComments);
+  const { postScore, replyScore } = karma;
   const knownTimestamps = isOwnProfile ? [(oldestAccountComment[0] as { timestamp?: number } | undefined)?.timestamp] : knownComments.map(({ timestamp }) => timestamp);
   // The profile's creation dates the account when nothing older is known.
   const timestamps = [...knownTimestamps, profile?.createdAt].filter((timestamp): timestamp is number => typeof timestamp === 'number' && timestamp > 0);
@@ -137,8 +150,8 @@ const useAuthorProfile = () => {
     /** Post karma counts from 1, as on old Reddit. */
     postKarma: postScore + 1,
     commentKarma: replyScore,
-    /** Posts and replies: all of the account's own, the known ones of another author. */
-    contributions: isOwnProfile ? accountComments.length : knownComments.length,
+    /** Posts and replies: the account's own from this device and its profile's posts from others, the known ones of another author. */
+    contributions: isOwnProfile ? accountComments.length + otherDevicePosts.length : knownComments.length,
     /** The oldest known sign of the account: its oldest comment or its profile's creation. */
     oldestCommentTimestamp: accountAgeTimestamp,
     moderatedCommunities,
