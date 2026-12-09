@@ -81,7 +81,8 @@ vi.mock('react-dropzone', () => ({
   ErrorCode: { FileInvalidType: 'file-invalid-type', TooManyFiles: 'too-many-files' },
   useDropzone: (options: { onDrop: (files: File[], rejections?: FileRejection[]) => void; accept: Record<string, string[]> }) => {
     testState.uploadRender();
-    testState.dropzoneOptions = options;
+    // react-dropzone always passes the rejected files, an empty list when there are none
+    testState.dropzoneOptions = { ...options, onDrop: (files, rejections = []) => options.onDrop(files, rejections) };
     return { getInputProps: () => ({}), getRootProps: () => ({}), isDragActive: false, open: testState.openPicker };
   },
 }));
@@ -600,6 +601,23 @@ describe('SubmitPage', () => {
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
       expect(testState.lastOptions).not.toHaveProperty('gallery');
       expect(container.textContent).not.toContain('gallery_description');
+    });
+
+    it('says which file of a gallery drop no provider hosts, and uploads the others', async () => {
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 3 } };
+      testState.mediaUpload.uploadMedia.mockResolvedValueOnce('https://forgeimg.net/a.png').mockResolvedValueOnce('https://forgeimg.net/c.png');
+      await renderPage();
+      const unsupported = new File(['mov'], 'b.mov', { type: 'video/quicktime' });
+      await act(async () =>
+        testState.dropzoneOptions?.onDrop(
+          [png('a.png'), png('c.png')],
+          [{ file: unsupported, errors: [{ code: 'file-invalid-type', message: 'File type must be image/png' }] }],
+        ),
+      );
+
+      expect(testState.mediaUpload.rejectMedia).toHaveBeenCalledExactlyOnceWith({ kind: 'file', file: unsupported, name: 'b.mov', mimeType: 'video/quicktime' });
+      expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/a.png');
+      expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://forgeimg.net/c.png', htmlTagName: 'img' }]);
     });
 
     it('takes a gallery file by its extension when the OS reports no type for it', async () => {
