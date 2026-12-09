@@ -48,6 +48,8 @@ describe('getCommentGalleryMediaInfos', () => {
         { url: 'javascript:alert(1)', htmlTagName: 'img' },
         { url: 'data:image/png;base64,AAAA', htmlTagName: 'img' },
         { url: 'https://example.com/page', htmlTagName: 'iframe' },
+        { url: 'https://example.com/cat.png', htmlTagName: 'constructor' },
+        { url: 'https://example.com/cat.png', htmlTagName: '__proto__' },
         { url: 'https://example.com/cat.png' },
         { htmlTagName: 'img' },
       ]),

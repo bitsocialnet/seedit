@@ -138,7 +138,12 @@ export interface GalleryMediaInfo extends CommentMediaInfo {
   alt?: string;
 }
 
-const GALLERY_MEDIA_TYPES: Record<string, string> = { img: 'image', video: 'video', audio: 'audio' };
+// A Map, so a tag name a peer sends that names an inherited object key ("constructor") matches nothing.
+const GALLERY_MEDIA_TYPES = new Map([
+  ['img', 'image'],
+  ['video', 'video'],
+  ['audio', 'audio'],
+]);
 const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
 // The protocol sets no maximum and communities check theirs only on publish, so one comment could otherwise make
 // every reader load hundreds of files.
@@ -165,7 +170,7 @@ export const getCommentGalleryMediaInfos = (gallery: unknown): GalleryMediaInfo[
   for (const item of gallery.slice(0, MAX_GALLERY_ITEMS) as unknown[]) {
     if (!item || typeof item !== 'object') continue;
     const { alt, height, htmlTagName, url, width } = item as Record<string, unknown>;
-    const type = typeof htmlTagName === 'string' ? GALLERY_MEDIA_TYPES[htmlTagName] : undefined;
+    const type = typeof htmlTagName === 'string' ? GALLERY_MEDIA_TYPES.get(htmlTagName) : undefined;
     if (!type || typeof url !== 'string' || !isHttpUrl(url)) continue;
     mediaInfos.push({
       url,
