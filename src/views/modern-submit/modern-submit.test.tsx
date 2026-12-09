@@ -14,6 +14,9 @@ const testState = vi.hoisted(() => ({
   submitPost: vi.fn(),
   maxGalleryItems: 0,
   galleryError: undefined as string | undefined,
+  uploadPhase: null as 'uploading' | null,
+  // upload boxes taken off the page, each ending the batch of uploads it owned
+  dropzoneUnmounts: 0,
   subscriptions: ['first.bso', 'second.bso'] as string[] | undefined,
 }));
 
@@ -36,17 +39,29 @@ vi.mock('../../hooks/use-submit-post', async () => {
   });
   return { default: useSubmitPostMock };
 });
-vi.mock('../../hooks/use-post-media-dropzone', () => ({
-  default: () => ({
-    fileKinds: ['image'],
-    uploadPhase: null,
-    freeSlots: 1,
-    getRootProps: () => ({}),
-    getInputProps: () => ({}),
-    isDragActive: false,
-    chooseFile: vi.fn(),
-  }),
-}));
+vi.mock('../../hooks/use-post-media-dropzone', async () => {
+  const { useEffect } = await import('react');
+  const usePostMediaDropzoneMock = () => {
+    // The compiler would cache the result, which reads testState, from the first render.
+    'use no memo';
+    useEffect(
+      () => () => {
+        testState.dropzoneUnmounts++;
+      },
+      [],
+    );
+    return {
+      fileKinds: ['image'],
+      uploadPhase: testState.uploadPhase,
+      freeSlots: 1,
+      getRootProps: () => ({}),
+      getInputProps: () => ({}),
+      isDragActive: false,
+      chooseFile: vi.fn(),
+    };
+  };
+  return { default: usePostMediaDropzoneMock };
+});
 vi.mock('../../hooks/use-default-subscriptions', () => ({ useDefaultSubscriptionAddresses: () => ['default.bso'] }));
 vi.mock('../../components/crosspost-preview', () => ({ default: () => null }));
 vi.mock('../../components/markdown', () => ({ default: ({ content }: { content: string }) => createElement('div', { 'data-preview': true }, content) }));
@@ -78,6 +93,8 @@ describe('ModernSubmit', () => {
     testState.subscriptions = ['first.bso', 'second.bso'];
     testState.maxGalleryItems = 0;
     testState.galleryError = undefined;
+    testState.uploadPhase = null;
+    testState.dropzoneUnmounts = 0;
     usePublishPostStore.getState().resetPublishPostStore();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -165,6 +182,27 @@ describe('ModernSubmit', () => {
     expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.mp4', htmlTagName: 'video' }]);
     expect(container.querySelector('li video')?.getAttribute('src')).toBe('https://example.com/b.mp4');
     expect(container.textContent).toContain('1/2');
+  });
+
+  it('keeps a gallery upload mounted and shown after URLs fill the gallery', async () => {
+    testState.maxGalleryItems = 1;
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => root.render(createElement(ModernSubmit)));
+    await type(container.querySelector<HTMLInputElement>('#modern-submit-link')!, 'https://example.com/article');
+    const unmountsBefore = testState.dropzoneUnmounts;
+
+    testState.uploadPhase = 'uploading';
+    await type(container.querySelector<HTMLInputElement>('#modern-submit-gallery-url')!, 'https://example.com/b.jpg');
+    await act(async () =>
+      Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+        .find((button) => button.textContent === 'add')!
+        .click(),
+    );
+
+    expect(container.querySelector('#modern-submit-gallery-url')).toBeNull();
+    expect(testState.dropzoneUnmounts).toBe(unmountsBefore);
+    expect(Array.from(container.querySelectorAll('[role="status"]')).some((status) => status.textContent?.includes('uploading'))).toBe(true);
   });
 
   it('keeps a gallery the community does not take from publishing', async () => {

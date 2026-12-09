@@ -151,11 +151,12 @@ const BodyField = () => {
   );
 };
 
-const UploadBox = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
+// `canAdd` false hides the box, but not an upload it started: it stays mounted to own that batch until it ends.
+const UploadBox = ({ maxGalleryItems, canAdd = true }: { maxGalleryItems: number; canAdd?: boolean }) => {
   const { t } = useTranslation();
   const { fileKinds, uploadPhase, freeSlots, getRootProps, getInputProps, isDragActive, chooseFile } = usePostMediaDropzone(maxGalleryItems);
   // Uploads are turned off in the preferences, or the draft takes no more files.
-  if (fileKinds.length === 0 || (freeSlots === 0 && !uploadPhase)) return null;
+  if (fileKinds.length === 0 || ((!canAdd || freeSlots === 0) && !uploadPhase)) return null;
 
   if (uploadPhase) {
     return (
@@ -258,10 +259,10 @@ const GalleryField = ({ maxGalleryItems, galleryError }: { maxGalleryItems: numb
                 {t('add')}
               </button>
             </div>
-            <UploadBox maxGalleryItems={maxGalleryItems} />
           </>
         )
       )}
+      <UploadBox maxGalleryItems={maxGalleryItems} canAdd={canAddItems && !galleryError} />
       <p id='modern-submit-gallery-hint' className={`${styles.hint} ${urlError ? styles.error : ''}`}>
         {urlError ?? <span className={modernStyles.sentenceCase}>{t('gallery_description')}</span>}
       </p>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorCode, useDropzone, type FileRejection } from 'react-dropzone';
 import { Capacitor } from '@capacitor/core';
-import type { AttachedMedia } from '../lib/media-hosting';
+import { getMediaFileKind, type AttachedMedia } from '../lib/media-hosting';
 import { startPostingAnalytics } from '../lib/posting-analytics';
 import { getGalleryItemFromUrl } from '../lib/utils/media-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
@@ -11,7 +11,11 @@ import { useMediaUpload } from './use-media-upload';
 
 const isAndroid = Capacitor.getPlatform() === 'android';
 
-const isGalleryMimeType = (mimeType: string) => /^(image|video|audio)\//.test(mimeType);
+// By MIME type, or by extension when the OS reports none or a generic one, as the hosting providers decide it.
+const isGalleryMedia = ({ mimeType, name }: AttachedMedia) => {
+  const fileKind = getMediaFileKind(mimeType, name);
+  return fileKind !== null && fileKind !== 'pdf';
+};
 
 /**
  * Drop or pick files for the post draft: each uploads to the media hosting provider set in the
@@ -32,6 +36,11 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
   useEffect(() => {
     authorizeForgeUploadRef.current = authorizeForgeUpload;
   }, [authorizeForgeUpload]);
+  // Likewise the gallery limit, which the community's record can change while a picker is open or a batch uploads.
+  const maxGalleryItemsRef = useRef(maxGalleryItems);
+  useEffect(() => {
+    maxGalleryItemsRef.current = maxGalleryItems;
+  }, [maxGalleryItems]);
   const { uploadPhase: fileUploadPhase, fileKinds, accept, pickAndroidMedia, rejectMedia, uploadMedia } = useMediaUpload();
   // Files upload one at a time, so the form shows the upload between them too.
   const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
@@ -56,8 +65,9 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
   // must be an image, video or audio file, which the community checks.
   const selectMedia = (medias: AttachedMedia[]): AttachedMedia[] => {
     const { link, gallery } = usePublishPostStore.getState();
+    const maxItems = maxGalleryItemsRef.current;
     let isLinkFree = !link;
-    let galleryRoom = Math.max(maxGalleryItems - (gallery?.length ?? 0), 0);
+    let galleryRoom = Math.max(maxItems - (gallery?.length ?? 0), 0);
     const selected: AttachedMedia[] = [];
     let alertKey: string | undefined;
     for (const media of medias) {
@@ -66,7 +76,7 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
         selected.push(media);
       } else if (galleryRoom === 0) {
         alertKey = 'gallery_limit_alert';
-      } else if (!isGalleryMimeType(media.mimeType)) {
+      } else if (!isGalleryMedia(media)) {
         alertKey = alertKey || 'gallery_item_not_media_alert';
       } else {
         galleryRoom--;
@@ -74,7 +84,7 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
       }
     }
     // Without a gallery the post takes one file, as before galleries: the first one.
-    if (alertKey && maxGalleryItems > 0) window.alert(t(alertKey, { max: maxGalleryItems }));
+    if (alertKey && maxItems > 0) window.alert(t(alertKey, { max: maxItems }));
     return selected;
   };
 
@@ -82,6 +92,7 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
   // link stays empty, so the form that took the files stays shown and owns them.
   const addUploadedUrls = (urls: string[]) => {
     const { link, gallery } = usePublishPostStore.getState();
+    const maxItems = maxGalleryItemsRef.current;
     let nextLink = link;
     const nextGallery = [...(gallery ?? [])];
     let alertKey: string | undefined;
@@ -89,11 +100,11 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
       const galleryItem = nextLink ? getGalleryItemFromUrl(url) : undefined;
       if (!nextLink) nextLink = url;
       else if (!galleryItem) alertKey = 'gallery_item_not_media_alert';
-      else if (nextGallery.length >= maxGalleryItems) alertKey = 'gallery_limit_alert';
+      else if (nextGallery.length >= maxItems) alertKey = 'gallery_limit_alert';
       else nextGallery.push(galleryItem);
     }
     setPublishPostStore({ link: nextLink, gallery: nextGallery });
-    if (alertKey && maxGalleryItems > 0) window.alert(t(alertKey, { max: maxGalleryItems }));
+    if (alertKey && maxItems > 0) window.alert(t(alertKey, { max: maxItems }));
   };
 
   // A failed upload is a failed post attempt of its own: the post cannot carry the file, and the files after it are not sent.

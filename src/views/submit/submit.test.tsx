@@ -602,6 +602,69 @@ describe('SubmitPage', () => {
       expect(container.textContent).not.toContain('gallery_description');
     });
 
+    it('takes a gallery file by its extension when the OS reports no type for it', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 2 } };
+      await renderPage();
+      testState.mediaUpload.uploadMedia.mockResolvedValueOnce('https://forgeimg.net/a.png').mockResolvedValueOnce('https://forgeimg.net/clip.webm');
+
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png'), new File(['webm'], 'clip.webm', { type: '' })]));
+
+      expect(alert).not.toHaveBeenCalled();
+      expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://forgeimg.net/clip.webm', htmlTagName: 'video' }]);
+    });
+
+    it('fills the gallery up to the limit the community has when the uploads end', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 1 } };
+      await renderPage();
+      await act(async () => {
+        usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/article' });
+      });
+      let finishUpload: (url: string | null) => void = () => {};
+      testState.mediaUpload.uploadMedia.mockImplementationOnce(() => new Promise((resolve) => (finishUpload = resolve)));
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png')]));
+
+      // The community's record raises the limit while the file uploads, and a URL fills the slot the file was going to take.
+      testState.communityRecord = { updatedAt: 2, features: { maxPostGalleryItems: 2 } };
+      await renderPage();
+      await typeInto(galleryUrlField()!, 'https://example.com/b.jpg');
+      await act(async () => buttonWithText('add')?.click());
+      await act(async () => finishUpload('https://forgeimg.net/a.png'));
+
+      expect(alert).not.toHaveBeenCalled();
+      expect(usePublishPostStore.getState().gallery).toEqual([
+        { url: 'https://example.com/b.jpg', htmlTagName: 'img' },
+        { url: 'https://forgeimg.net/a.png', htmlTagName: 'img' },
+      ]);
+    });
+
+    it('keeps showing a gallery upload after URLs fill the gallery, then explains the file that no longer fits', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 1 } };
+      await renderPage();
+      await act(async () => {
+        usePublishPostStore.getState().setPublishPostStore({ title: 'Gallery post', link: 'https://example.com/article' });
+      });
+      let finishUpload: (url: string | null) => void = () => {};
+      testState.mediaUpload.uploadMedia.mockImplementationOnce(() => new Promise((resolve) => (finishUpload = resolve)));
+      testState.mediaUpload.uploadPhase = 'uploading';
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png')]));
+
+      await typeInto(galleryUrlField()!, 'https://example.com/b.jpg');
+      testState.translate.mockClear();
+      await act(async () => buttonWithText('add')?.click());
+      expect(galleryUrlField()).toBeNull();
+      expect(testState.translate).toHaveBeenCalledWith('uploading');
+      expect(buttonWithText('submit')?.disabled).toBe(true);
+
+      testState.mediaUpload.uploadPhase = null;
+      await act(async () => finishUpload('https://forgeimg.net/a.png'));
+      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
+      expect(buttonWithText('submit')?.disabled).toBe(false);
+    });
+
     it('adds and removes media URLs, refusing one that is not an https media file', async () => {
       vi.stubGlobal('alert', vi.fn());
       testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 3 } };
