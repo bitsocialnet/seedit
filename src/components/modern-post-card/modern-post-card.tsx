@@ -11,7 +11,7 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
-import { type CommentMediaInfo } from '../../lib/utils/media-utils';
+import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
@@ -110,9 +110,11 @@ interface PostMediaProps {
   onReveal: () => void;
   /** Comments show media smaller than posts do. */
   compact?: boolean;
+  /** The author's description of a gallery picture. */
+  alt?: string;
 }
 
-export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabel, onReveal, compact }: PostMediaProps) => {
+export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabel, onReveal, compact, alt = '' }: PostMediaProps) => {
   // Media that fails to load falls back to its link, instead of leaving an empty frame.
   const [failedUrl, setFailedUrl] = useState<string>();
   const type = mediaInfo?.url && mediaInfo.url === failedUrl ? 'failed' : mediaInfo?.type;
@@ -122,11 +124,17 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
   let media: React.ReactNode;
 
   if (mediaInfo && (type === 'image' || type === 'gif')) {
-    media = <img className={styles.mediaElement} src={mediaInfo.url} alt='' loading='lazy' decoding='async' style={{ aspectRatio }} onError={handleError} />;
+    media = <img className={styles.mediaElement} src={mediaInfo.url} alt={alt} loading='lazy' decoding='async' style={{ aspectRatio }} onError={handleError} />;
   } else if (mediaInfo && type === 'video') {
     media = <video className={styles.mediaElement} src={mediaInfo.url} controls preload='metadata' playsInline style={{ aspectRatio }} onError={handleError} />;
   } else if (mediaInfo && type === 'audio') {
-    return <audio className={styles.audio} src={mediaInfo.url} controls preload='none' />;
+    if (!obscuredLabel) return <audio className={styles.audio} src={mediaInfo.url} controls preload='none' onError={handleError} />;
+    // Covered audio cannot be played, and has no frame to put the reveal button over, so the button stands in for it.
+    return (
+      <button type='button' className={styles.textButton} onClick={onReveal}>
+        {obscuredLabel}
+      </button>
+    );
   } else if (link) {
     const thumbnail = mediaInfo?.patternThumbnailUrl || mediaInfo?.thumbnail;
     const hostname = getHostname(link);
@@ -154,6 +162,48 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
           <span className={modernStyles.sentenceCase}>{obscuredLabel}</span>
         </button>
       )}
+    </div>
+  );
+};
+
+interface PostGalleryProps {
+  /** The comment's gallery field, as published. */
+  gallery: unknown;
+  obscuredLabel?: string;
+  onReveal: () => void;
+  /** Comments show media smaller than posts do. */
+  compact?: boolean;
+  /** A post page shows every item at full size, one under the other, instead of in a row to scroll through. */
+  stacked?: boolean;
+}
+
+/** A comment's gallery items (BSIP-2), shown after its link's media. */
+export const PostGallery = ({ gallery, obscuredLabel, onReveal, compact, stacked }: PostGalleryProps) => {
+  const { t } = useTranslation();
+  const mediaInfos = getCommentGalleryMediaInfos(gallery);
+  if (mediaInfos.length === 0) return null;
+
+  const items = mediaInfos.map((mediaInfo, index) => (
+    <PostMedia
+      // keyed by position: a gallery may repeat a URL, and its items never reorder
+      key={index}
+      mediaInfo={mediaInfo}
+      // an item that fails to load falls back to a link to its file
+      link={mediaInfo.url}
+      linkWidth={mediaInfo.width}
+      linkHeight={mediaInfo.height}
+      obscuredLabel={obscuredLabel}
+      onReveal={onReveal}
+      compact={compact}
+      alt={mediaInfo.alt}
+    />
+  ));
+  if (stacked || mediaInfos.length === 1) return <>{items}</>;
+
+  return (
+    // focusable, so the row also scrolls from the keyboard
+    <div className={`${styles.gallery} ${compact ? styles.compact : ''}`} role='group' aria-label={t('media')} tabIndex={0}>
+      {items}
     </div>
   );
 };
@@ -207,7 +257,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
   // A pending mod or author edit replaces what the feed has.
   const { editedComment } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
-  const { cid, content, deleted, link, linkHeight, linkWidth, removed, title } = post;
+  const { cid, content, deleted, gallery, link, linkHeight, linkWidth, removed, title } = post;
 
   const communityAddress = getCommentCommunityAddress(post);
   const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
@@ -249,6 +299,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
           {previewText && <p className={`${styles.preview} ${obscuredLabel ? styles.previewObscured : ''}`}>{previewText}</p>}
           <div className={styles.raised}>
             <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
+            <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} />
           </div>
         </>
       )}

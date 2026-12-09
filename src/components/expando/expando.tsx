@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CommentMediaInfo } from '../../lib/utils/media-utils';
+import type { CommentMediaInfo, GalleryMediaInfo } from '../../lib/utils/media-utils';
 import type { PostOptionResultsInput } from '../../lib/utils/post-option-results';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
@@ -17,6 +17,8 @@ interface ExpandoProps {
   content?: string;
   deleted?: boolean;
   expanded: boolean;
+  /** The comment's gallery items, shown after its link's media. */
+  galleryMediaInfos?: GalleryMediaInfo[];
   isReply?: boolean;
   link?: string;
   modEditReason?: string;
@@ -30,6 +32,9 @@ interface ExpandoProps {
   toggleExpanded?: () => void;
 }
 
+const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
+const getGalleryItemKey = ({ type, url }: GalleryMediaInfo) => `${type} ${url}`;
+
 const Expando = ({
   authorBanned,
   authorEditReason,
@@ -37,6 +42,7 @@ const Expando = ({
   content,
   deleted,
   expanded,
+  galleryMediaInfos = NO_GALLERY_MEDIA,
   isReply,
   link,
   modEditReason,
@@ -53,6 +59,9 @@ const Expando = ({
   const { blurNsfwThumbnails, setBlurNsfwThumbnails, autoplayVideosOnComments, muteVideosOnComments } = useContentOptionsStore();
   const [hideContent, setHideContent] = useState(!expanded || blurNsfwThumbnails);
   const [alwaysShowNsfw, setAlwaysShowNsfw] = useState(false);
+  // Gallery items that failed to load, each replaced by a link to its file. Keyed by kind and URL: a gallery may list
+  // one file as both a picture and a video, and only the kind that cannot show it failed.
+  const [failedGalleryItems, setFailedGalleryItems] = useState<string[]>([]);
 
   // cover nsfw/spoiler media again whenever the expando collapses
   const [prevExpanded, setPrevExpanded] = useState(expanded);
@@ -73,51 +82,73 @@ const Expando = ({
     setAlwaysShowNsfw(false);
   };
 
-  let mediaComponent = null;
+  // A collapsed expando is only hidden, which does not stop its pictures loading, so gallery pictures wait until it
+  // opens. Only the first video starts by itself, so a gallery of videos does not play them all at once.
+  const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
+    // A gallery file's URL is shown nowhere else, so one that fails to load is replaced by a link to it.
+    const failureKey = isGalleryItem && mediaInfo ? getGalleryItemKey(mediaInfo) : undefined;
+    const onError = failureKey ? () => setFailedGalleryItems((keys) => (keys.includes(failureKey) ? keys : [...keys, failureKey])) : undefined;
+    if (mediaInfo?.type === 'image' || mediaInfo?.type === 'gif') {
+      return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} onError={onError} />;
+    } else if (mediaInfo?.type === 'video' && expanded) {
+      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoPlay && autoplayVideosOnComments} muted={muteVideosOnComments} onError={onError} />;
+    } else if (mediaInfo?.type === 'webpage' && mediaInfo?.thumbnail) {
+      return <img src={mediaInfo.thumbnail} alt='' />;
+    } else if (mediaInfo?.type === 'audio' && expanded) {
+      return <audio src={mediaInfo.url} controls onError={onError} />;
+    } else if (mediaInfo?.type === 'iframe' && expanded) {
+      return <Embed url={mediaInfo.url} />;
+    }
+    return null;
+  };
 
-  if (commentMediaInfo?.type === 'image' || commentMediaInfo?.type === 'gif') {
-    mediaComponent = <img src={commentMediaInfo.url} alt='' />;
-  } else if (commentMediaInfo?.type === 'video' && expanded) {
-    mediaComponent = <video src={`${commentMediaInfo.url}#t=0.001`} controls autoPlay={autoplayVideosOnComments} muted={muteVideosOnComments} />;
-  } else if (commentMediaInfo?.type === 'webpage' && commentMediaInfo?.thumbnail) {
-    mediaComponent = <img src={commentMediaInfo.thumbnail} alt='' />;
-  } else if (commentMediaInfo?.type === 'audio' && expanded) {
-    mediaComponent = <audio src={commentMediaInfo.url} controls />;
-  } else if (commentMediaInfo?.type === 'iframe' && expanded) {
-    mediaComponent = <Embed url={commentMediaInfo.url} />;
-  }
+  // The link's media comes first, then the gallery items (BSIP-2).
+  const mediaItems: { href: string; isGalleryItem: boolean; mediaInfo: GalleryMediaInfo | undefined }[] = [
+    ...(link && commentMediaInfo?.type !== 'webpage' ? [{ href: link, isGalleryItem: false, mediaInfo: commentMediaInfo }] : []),
+    ...galleryMediaInfos.map((mediaInfo) => ({ href: mediaInfo.url, isGalleryItem: true, mediaInfo })),
+  ];
+  const firstVideoIndex = mediaItems.findIndex(({ mediaInfo }) => mediaInfo?.type === 'video');
 
   const pageCommunityAddress = useParams().communityAddress;
   const isNsfwCommunity = useIsNsfwCommunity(pageCommunityAddress || '');
 
   return (
     <div className={expanded ? styles.expando : styles.expandoHidden}>
-      {link && !removed && commentMediaInfo?.type !== 'webpage' && (
-        <div className={`${styles.mediaPreview} ${isReply ? styles.mediaPreviewReply : ''}`} onClick={() => setHideContent(false)}>
-          {((nsfw && blurNsfwThumbnails && !isNsfwCommunity) || spoiler) && hideContent && link && commentMediaInfo?.type !== 'webpage' && !(deleted || removed) && (
-            <>
-              <div className={styles.blurContent} />
-              <span className={styles.unblurButton}>{nsfw && spoiler ? t('see_nsfw_spoiler') : spoiler ? t('view_spoiler') : nsfw ? t('see_nsfw') : ''}</span>
-              {nsfw && (
-                <span className={styles.alwaysShowNsfwButton} onClick={handleAlwaysShowNsfw}>
-                  {t('always_show_nsfw')}
-                </span>
-              )}
-            </>
-          )}
-          <Link
-            to={link}
-            onClick={(e) => {
-              if (e.button === 0) {
-                e.preventDefault();
-                if (toggleExpanded) toggleExpanded();
-              }
-            }}
-          >
-            {mediaComponent}
-          </Link>
-        </div>
-      )}
+      {!removed &&
+        mediaItems.map(({ href, isGalleryItem, mediaInfo }, index) => (
+          // keyed by position: a gallery may repeat a URL, and its items never reorder
+          <div key={index} className={`${styles.mediaPreview} ${isReply ? styles.mediaPreviewReply : ''}`} onClick={() => setHideContent(false)}>
+            {((nsfw && blurNsfwThumbnails && !isNsfwCommunity) || spoiler) && hideContent && !deleted && (
+              <>
+                <div className={styles.blurContent} />
+                <span className={styles.unblurButton}>{nsfw && spoiler ? t('see_nsfw_spoiler') : spoiler ? t('view_spoiler') : nsfw ? t('see_nsfw') : ''}</span>
+                {nsfw && (
+                  <span className={styles.alwaysShowNsfwButton} onClick={handleAlwaysShowNsfw}>
+                    {t('always_show_nsfw')}
+                  </span>
+                )}
+              </>
+            )}
+            {isGalleryItem && mediaInfo && failedGalleryItems.includes(getGalleryItemKey(mediaInfo)) ? (
+              // The file cannot be shown, so the item is a plain link to its file, which opens instead of collapsing.
+              <a href={href} target='_blank' rel='noopener noreferrer'>
+                {href}
+              </a>
+            ) : (
+              <Link
+                to={href}
+                onClick={(e) => {
+                  if (e.button === 0) {
+                    e.preventDefault();
+                    if (toggleExpanded) toggleExpanded();
+                  }
+                }}
+              >
+                {getMediaComponent(mediaInfo, { isGalleryItem, autoPlay: index === firstVideoIndex })}
+              </Link>
+            )}
+          </div>
+        ))}
       {alwaysShowNsfw && (
         <div className={styles.alwaysShowNsfwContainer}>
           <div className={styles.alwaysShowNsfwNotice}>

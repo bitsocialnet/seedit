@@ -36,7 +36,10 @@ vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
 vi.mock('../../hooks/use-upvote', () => ({ default: () => [false, vi.fn()] }));
 vi.mock('../../hooks/use-downvote', () => ({ default: () => [false, vi.fn()] }));
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => testState.mediaInfo }));
-vi.mock('../../lib/utils/media-utils', () => ({ getHasThumbnail: () => false }));
+vi.mock('../../lib/utils/media-utils', () => ({
+  getCommentGalleryMediaInfos: (gallery?: unknown[]) => gallery ?? [],
+  getHasThumbnail: (mediaInfo?: { type: string }) => mediaInfo?.type === 'image',
+}));
 vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '', getFormattedTimeAgo: () => '' }));
 vi.mock('../comment-edit-form', () => ({ default: () => null }));
 vi.mock('../loading-ellipsis', () => ({ default: () => null }));
@@ -44,12 +47,17 @@ vi.mock('../markdown', () => ({ default: ({ content }: { content: string }) => c
 vi.mock('../expand-button', () => ({
   default: ({ toggleExpanded }: { toggleExpanded: () => void }) => createElement('span', { 'data-expand-button': '', onClick: toggleExpanded }),
 }));
-vi.mock('../expando', () => ({ default: () => createElement('div', { 'data-expando': '' }) }));
+vi.mock('../expando', () => ({
+  default: ({ galleryMediaInfos = [] }: { galleryMediaInfos?: { url: string }[] }) =>
+    createElement('div', { 'data-expando': galleryMediaInfos.map(({ url }) => url).join(' ') }),
+}));
 vi.mock('../flair', () => ({
   default: ({ flair, author }: { flair: { text: string }; author?: boolean }) => (author ? createElement('span', { 'data-author-flair': '' }, flair.text) : null),
 }));
 vi.mock('../label', () => ({ default: ({ text }: { text: string }) => createElement('span', { 'data-label': text }, text) }));
-vi.mock('../thumbnail', () => ({ default: () => null }));
+vi.mock('../thumbnail', () => ({
+  default: ({ link, toggleExpanded }: { link: string; toggleExpanded: () => void }) => createElement('span', { 'data-thumbnail': link, onClick: toggleExpanded }),
+}));
 vi.mock('../comment-tools', () => ({
   default: ({ cid, failed, showReplyForm }: { cid?: string; failed?: boolean; showReplyForm: () => void }) =>
     createElement('button', { 'data-reply-button': cid, 'data-failed': String(failed), onClick: showReplyForm }, cid),
@@ -233,6 +241,40 @@ describe('Nested Reply identity', () => {
     expect(container.querySelector('[data-expando]')).toBeNull();
     await act(async () => expandButton?.click());
     expect(container.querySelector('[data-expando]')).not.toBeNull();
+  });
+
+  it('shows a thumbnail for each gallery picture of a reply without a link, and opens the gallery from one', async () => {
+    testState.repliesByCid = {};
+    // the media-utils mock passes the gallery through, so these are already media infos
+    const gallery = [
+      { type: 'image', url: 'https://example.com/one.png' },
+      { type: 'image', url: 'https://example.com/two.png' },
+    ];
+    await act(async () => root.render(createElement(Reply, { reply: { ...parent, gallery } as any })));
+
+    const thumbnails = Array.from(container.querySelectorAll<HTMLSpanElement>('[data-thumbnail]'));
+    expect(thumbnails.map((thumbnail) => thumbnail.getAttribute('data-thumbnail'))).toEqual(gallery.map(({ url }) => url));
+    expect(container.querySelector('[data-expand-button]')).toBeNull();
+    await act(async () => thumbnails[1].click());
+    expect(container.querySelector('[data-expando]')?.getAttribute('data-expando')).toBe('https://example.com/one.png https://example.com/two.png');
+  });
+
+  it('opens gallery audio, which has no thumbnail, from the expand button', async () => {
+    testState.repliesByCid = {};
+    const gallery = [{ type: 'audio', url: 'https://example.com/song.mp3' }];
+    await act(async () => root.render(createElement(Reply, { reply: { ...parent, gallery } as any })));
+
+    expect(container.querySelector('[data-thumbnail]')).toBeNull();
+    await act(async () => container.querySelector<HTMLSpanElement>('[data-expand-button]')?.click());
+    expect(container.querySelector('[data-expando]')?.getAttribute('data-expando')).toBe('https://example.com/song.mp3');
+  });
+
+  it('shows no gallery on a removed reply', async () => {
+    testState.repliesByCid = {};
+    const gallery = [{ type: 'image', url: 'https://example.com/one.png' }];
+    await act(async () => root.render(createElement(Reply, { reply: { ...parent, gallery, removed: true } as any })));
+
+    expect(container.querySelector('[data-thumbnail]')).toBeNull();
   });
 
   it('renders author flairs in the inbox byline', async () => {

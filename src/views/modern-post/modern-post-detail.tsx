@@ -10,7 +10,7 @@ import Markdown from '../../components/markdown';
 import { ModernFailedPublishNotice } from '../../components/modern-actions';
 import { ModernEditForm } from '../../components/modern-comment-menu';
 import { modernStyles } from '../../components/modern-layout';
-import { PostActions, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
+import { PostActions, PostGallery, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
 import styles from './modern-post.module.css';
 
 interface ModernPostDetailProps {
@@ -26,7 +26,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
   // A pending mod or author edit replaces what the network has.
   const { editedComment } = useEditedComment({ comment: loadedPost });
   const post: Comment = editedComment || loadedPost;
-  const { content, deleted, edit, link, linkHeight, linkWidth, number, quotedCids, reason, removed, title } = post;
+  const { content, deleted, edit, gallery, link, linkHeight, linkWidth, number, quotedCids, reason, removed, title } = post;
   const communityAddress = getCommentCommunityAddress(post);
   const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
   const mediaInfo = useCommentMediaInfo(post);
@@ -67,6 +67,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
             </div>
           )}
           <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
+          <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} stacked />
         </>
       )}
       {reason && (

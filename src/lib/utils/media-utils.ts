@@ -131,6 +131,68 @@ export const getCommentMediaInfo = (comment: Comment): CommentMediaInfo | undefi
   return;
 };
 
+export interface GalleryMediaInfo extends CommentMediaInfo {
+  width?: number;
+  height?: number;
+  /** The author's text description of the item. */
+  alt?: string;
+}
+
+// A Map, so a tag name a peer sends that names an inherited object key ("constructor") matches nothing.
+const GALLERY_MEDIA_TYPES = new Map([
+  ['img', 'image'],
+  ['video', 'video'],
+  ['audio', 'audio'],
+]);
+const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
+// The protocol sets no maximum and communities check theirs only on publish, so one comment could otherwise make
+// every reader load hundreds of files.
+export const MAX_GALLERY_ITEMS = 20;
+
+const getGalleryDimension = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
+
+const isHttpUrl = (url: string): boolean => {
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The comment.gallery items (BSIP-2) shown after the comment's link. Each type comes from the item's htmlTagName,
+ * never from its URL, so an item cannot become an embed or a webpage preview. An item that is not an http(s) image,
+ * video or audio file is skipped.
+ */
+export const getCommentGalleryMediaInfos = (gallery: unknown): GalleryMediaInfo[] => {
+  if (!Array.isArray(gallery) || gallery.length === 0) return NO_GALLERY_MEDIA;
+  const mediaInfos: GalleryMediaInfo[] = [];
+  for (const item of gallery.slice(0, MAX_GALLERY_ITEMS) as unknown[]) {
+    if (!item || typeof item !== 'object') continue;
+    const { alt, height, htmlTagName, url, width } = item as Record<string, unknown>;
+    const type = typeof htmlTagName === 'string' ? GALLERY_MEDIA_TYPES.get(htmlTagName) : undefined;
+    if (!type || typeof url !== 'string' || !isHttpUrl(url)) continue;
+    mediaInfos.push({
+      url,
+      // A GIF keeps its own type, so feeds show it as they show a linked GIF.
+      type: type === 'image' && getLinkMediaInfo(url)?.type === 'gif' ? 'gif' : type,
+      width: getGalleryDimension(width),
+      height: getGalleryDimension(height),
+      alt: typeof alt === 'string' && alt.trim() ? alt : undefined,
+    });
+  }
+  return mediaInfos.length > 0 ? mediaInfos : NO_GALLERY_MEDIA;
+};
+
+/**
+ * The media a surface with one thumbnail per post shows: the link's when it has a thumbnail, else the first gallery
+ * item that has one, so a gallery is not hidden behind a link without a preview.
+ */
+export const getCoverMediaInfo = (linkMediaInfo: CommentMediaInfo | undefined, galleryMediaInfos: GalleryMediaInfo[]): GalleryMediaInfo | undefined =>
+  linkMediaInfo && getHasThumbnail(linkMediaInfo, linkMediaInfo.url)
+    ? linkMediaInfo
+    : (galleryMediaInfos.find((mediaInfo) => getHasThumbnail(mediaInfo, mediaInfo.url)) ?? linkMediaInfo);
+
 const fetchWebpageThumbnail = async (url: string): Promise<string | undefined> => {
   try {
     let html: string;

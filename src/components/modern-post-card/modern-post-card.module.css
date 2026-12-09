@@ -583,6 +583,60 @@
   overflow-wrap: anywhere;
 }
 
+/* A gallery in a feed or under a comment is a row to scroll sideways, every item in a frame of the same size,
+   so the next item shows at the edge and nothing moves while the media loads. */
+.gallery {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  border-radius: 16px;
+}
+
+.compactExpando .gallery {
+  width: 100%;
+  margin-top: 0;
+}
+
+.gallery .media,
+.gallery .audio {
+  flex: 0 0 auto;
+  width: min(86%, 420px);
+  max-width: none;
+  margin-top: 0;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+}
+
+.gallery .media {
+  height: 320px;
+}
+
+.gallery .audio {
+  align-self: center;
+}
+
+.gallery .media > div {
+  width: 100%;
+  height: 100%;
+}
+
+.gallery .mediaElement {
+  height: 100%;
+  max-height: none;
+}
+
+.gallery.compact .media,
+.gallery.compact .audio {
+  width: min(86%, 280px);
+}
+
+.gallery.compact .media {
+  height: 200px;
+}
+
 @media (max-width: 639px) {
   .card {
     border-radius: 0;
