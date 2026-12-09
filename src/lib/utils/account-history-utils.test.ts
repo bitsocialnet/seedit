@@ -5,6 +5,8 @@ import {
   getAccountHistoryOrder,
   getAccountHistoryPage,
   getOldestAccountHistoryTimestamp,
+  isAccountPost,
+  isAccountReply,
   mergeRepliesWithPendingAccountReplies,
 } from './account-history-utils';
 
@@ -57,5 +59,14 @@ describe('account-history-utils', () => {
       { cid: 'keep-legacy', postCid: 'keep-legacy', state: 'succeeded', timestamp: 9_500, communityAddress: 'cats' },
       { cid: 'keep-newer', postCid: 'keep-newer', state: 'succeeded', timestamp: 9_700, communityAddress: 'cats' },
     ]);
+  });
+
+  it('tells posts, which have no parentCid key, from replies', () => {
+    const post = { cid: 'post', timestamp: 1 } as Comment;
+    const reply = { cid: 'reply', parentCid: 'post', timestamp: 2 } as Comment;
+    expect(isAccountPost(post)).toBe(true);
+    expect(isAccountPost(reply)).toBe(false);
+    expect(isAccountReply(post)).toBe(false);
+    expect(isAccountReply(reply)).toBe(true);
   });
 });
