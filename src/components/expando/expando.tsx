@@ -33,6 +33,7 @@ interface ExpandoProps {
 }
 
 const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
+const getGalleryItemKey = ({ type, url }: GalleryMediaInfo) => `${type} ${url}`;
 
 const Expando = ({
   authorBanned,
@@ -58,8 +59,9 @@ const Expando = ({
   const { blurNsfwThumbnails, setBlurNsfwThumbnails, autoplayVideosOnComments, muteVideosOnComments } = useContentOptionsStore();
   const [hideContent, setHideContent] = useState(!expanded || blurNsfwThumbnails);
   const [alwaysShowNsfw, setAlwaysShowNsfw] = useState(false);
-  // Gallery files that failed to load, by URL; each is replaced by a link to its file.
-  const [failedGalleryUrls, setFailedGalleryUrls] = useState<string[]>([]);
+  // Gallery items that failed to load, each replaced by a link to its file. Keyed by kind and URL: a gallery may list
+  // one file as both a picture and a video, and only the kind that cannot show it failed.
+  const [failedGalleryItems, setFailedGalleryItems] = useState<string[]>([]);
 
   // cover nsfw/spoiler media again whenever the expando collapses
   const [prevExpanded, setPrevExpanded] = useState(expanded);
@@ -84,8 +86,8 @@ const Expando = ({
   // opens. Only the first video starts by itself, so a gallery of videos does not play them all at once.
   const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
     // A gallery file's URL is shown nowhere else, so one that fails to load is replaced by a link to it.
-    const url = mediaInfo?.url;
-    const onError = isGalleryItem && url ? () => setFailedGalleryUrls((urls) => (urls.includes(url) ? urls : [...urls, url])) : undefined;
+    const failureKey = isGalleryItem && mediaInfo ? getGalleryItemKey(mediaInfo) : undefined;
+    const onError = failureKey ? () => setFailedGalleryItems((keys) => (keys.includes(failureKey) ? keys : [...keys, failureKey])) : undefined;
     if (mediaInfo?.type === 'image' || mediaInfo?.type === 'gif') {
       return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} onError={onError} />;
     } else if (mediaInfo?.type === 'video' && expanded) {
@@ -127,7 +129,7 @@ const Expando = ({
                 )}
               </>
             )}
-            {isGalleryItem && failedGalleryUrls.includes(href) ? (
+            {isGalleryItem && mediaInfo && failedGalleryItems.includes(getGalleryItemKey(mediaInfo)) ? (
               // The file cannot be shown, so the item is a plain link to its file, which opens instead of collapsing.
               <a href={href} target='_blank' rel='noopener noreferrer'>
                 {href}

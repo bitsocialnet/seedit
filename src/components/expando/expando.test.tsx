@@ -107,6 +107,22 @@ describe('Expando gallery', () => {
     expect(fileLink.getAttribute('target')).toBe('_blank');
   });
 
+  it('keeps a playable video when the same file fails as a picture', async () => {
+    const url = 'https://example.com/clip.mp4';
+    await render({
+      galleryMediaInfos: [
+        { url, type: 'image' },
+        { url, type: 'video' },
+      ],
+    });
+    await act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('video')).not.toBeNull();
+  });
+
   it('shows no gallery on a removed comment', async () => {
     await render({ galleryMediaInfos, removed: true, content: '[removed]' });
     expect(mediaSources()).toEqual([]);
