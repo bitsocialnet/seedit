@@ -169,9 +169,9 @@ const Rules = memo(function Rules({ isReadOnly = false }: { isReadOnly?: boolean
   );
 });
 
-const GalleryLimit = memo(function GalleryLimit({ isReadOnly = false }: { isReadOnly?: boolean }) {
+const GalleryLimit = memo(function GalleryLimit({ features, isReadOnly = false }: { features: Record<string, unknown> | undefined; isReadOnly?: boolean }) {
   const { t } = useTranslation();
-  const { maxPostGalleryItems, maxAllowed, setMaxPostGalleryItems } = useCommunityGalleryLimitDraft();
+  const { maxPostGalleryItems, maxAllowed, setMaxPostGalleryItems } = useCommunityGalleryLimitDraft(features);
 
   return (
     <div className={`${styles.box} ${isReadOnly && !maxPostGalleryItems ? styles.hidden : styles.visible}`}>
@@ -402,7 +402,7 @@ const CommunitySettings = () => {
       <Description isReadOnly={isReadOnly} />
       {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
       <Rules isReadOnly={isReadOnly} />
-      <GalleryLimit isReadOnly={isReadOnly} />
+      <GalleryLimit features={community?.features} isReadOnly={isReadOnly} />
       <Moderators isReadOnly={isReadOnly} />
       <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
       {!isInCreateCommunityView && <JSONSettings communityAddress={communityAddress} />}

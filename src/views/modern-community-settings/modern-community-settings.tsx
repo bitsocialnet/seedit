@@ -181,9 +181,9 @@ const RulesEditor = ({ isReadOnly }: { isReadOnly: boolean }) => {
   );
 };
 
-const GalleryLimitField = ({ isReadOnly }: { isReadOnly: boolean }) => {
+const GalleryLimitField = ({ features, isReadOnly }: { features: Record<string, unknown> | undefined; isReadOnly: boolean }) => {
   const { t } = useTranslation();
-  const { maxPostGalleryItems, maxAllowed, setMaxPostGalleryItems } = useCommunityGalleryLimitDraft();
+  const { maxPostGalleryItems, maxAllowed, setMaxPostGalleryItems } = useCommunityGalleryLimitDraft(features);
   if (isReadOnly && !maxPostGalleryItems) return null;
 
   return (
@@ -410,7 +410,7 @@ const ModernCommunitySettings = () => {
         <DescriptionField isReadOnly={isReadOnly} />
         {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
         <RulesEditor isReadOnly={isReadOnly} />
-        <GalleryLimitField isReadOnly={isReadOnly} />
+        <GalleryLimitField features={community?.features} isReadOnly={isReadOnly} />
         <ModeratorsEditor isReadOnly={isReadOnly} />
         <ChallengeEditor
           publishedChallenges={community?.challenges}

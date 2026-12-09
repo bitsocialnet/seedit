@@ -43,7 +43,7 @@ vi.mock('../../hooks/use-post-media-dropzone', async () => {
   const { default: useStore } = await import('../../stores/use-publish-post-store');
   // Like the real hook, it shows an upload while the draft waits for one.
   const usePostMediaDropzoneMock = () => {
-    const isUploadingMedia = useStore((state) => state.isUploadingMedia);
+    const isUploadingMedia = useStore((state) => state.mediaUpload !== undefined);
     useEffect(
       () => () => {
         testState.dropzoneUnmounts++;
@@ -96,7 +96,7 @@ describe('ModernSubmit', () => {
     testState.dropzoneUnmounts = 0;
     usePublishPostStore.getState().resetPublishPostStore();
     // the reset leaves the upload flag to the form that owns it
-    usePublishPostStore.getState().setIsUploadingMedia(false);
+    usePublishPostStore.getState().setMediaUpload(undefined);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -193,7 +193,7 @@ describe('ModernSubmit', () => {
     await type(container.querySelector<HTMLInputElement>('#modern-submit-link')!, 'https://example.com/article');
     const unmountsBefore = testState.dropzoneUnmounts;
 
-    await act(async () => usePublishPostStore.getState().setIsUploadingMedia(true));
+    await act(async () => usePublishPostStore.getState().setMediaUpload('gallery'));
     await type(container.querySelector<HTMLInputElement>('#modern-submit-gallery-url')!, 'https://example.com/b.jpg');
     await act(async () =>
       Array.from(container.querySelectorAll<HTMLButtonElement>('button'))

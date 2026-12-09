@@ -470,7 +470,7 @@ describe('SubmitPage', () => {
     act(() => root.unmount());
     await act(async () => finishPick({ kind: 'picked', id: 'pick-1', name: 'photo.png', mimeType: 'image/png', webPath: 'blob:photo' }));
     expect(testState.mediaUpload.uploadMedia).not.toHaveBeenCalled();
-    expect(androidPublishPostStore.getState().isUploadingMedia).toBe(false);
+    expect(androidPublishPostStore.getState().mediaUpload).toBeUndefined();
 
     root = createRoot(container);
     await renderPage();
@@ -682,6 +682,58 @@ describe('SubmitPage', () => {
 
       expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
+    });
+
+    // Starts a one-file upload into the gallery of a post with a link and no gallery yet; resolves it with the returned callback.
+    const startGalleryUpload = async () => {
+      await act(async () => usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/article' }));
+      let finishUpload: (url: string | null) => void = () => {};
+      testState.mediaUpload.uploadMedia.mockImplementationOnce(() => new Promise((resolve) => (finishUpload = resolve)));
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png')]));
+      return (url: string) => act(async () => finishUpload(url));
+    };
+
+    it('keeps a gallery upload when the link is cleared while it runs, the file then taking the link', async () => {
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 5 } };
+      await renderPage();
+      const finishUpload = await startGalleryUpload();
+
+      await act(async () => usePublishPostStore.getState().setPublishPostStore({ link: '' }));
+      expect(galleryUrlField()).not.toBeNull();
+      expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')?.disabled).toBe(true);
+      await finishUpload('https://forgeimg.net/a.png');
+
+      expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/a.png');
+      expect(usePublishPostStore.getState().mediaUpload).toBeUndefined();
+    });
+
+    it('says why a gallery upload is left out when galleries end before the gallery has items', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 2 } };
+      await renderPage();
+      const finishUpload = await startGalleryUpload();
+
+      testState.communityRecord = { updatedAt: 2, features: { maxPostGalleryItems: 0 } };
+      await renderPage();
+      await finishUpload('https://forgeimg.net/a.png');
+
+      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(usePublishPostStore.getState().gallery).toBeUndefined();
+    });
+
+    it('keeps the last known gallery limit while a community chosen during an upload loads', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 2 } };
+      await renderPage();
+      const finishUpload = await startGalleryUpload();
+
+      // the record of the community chosen meanwhile has not arrived
+      testState.communityRecord = {};
+      await renderPage();
+      await finishUpload('https://forgeimg.net/a.png');
+
+      expect(alert).not.toHaveBeenCalled();
+      expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://forgeimg.net/a.png', htmlTagName: 'img' }]);
     });
 
     it('offers a file for an empty link when the gallery is full', async () => {

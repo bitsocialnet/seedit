@@ -21,6 +21,14 @@ import useChallengesOptions from './use-challenges-options';
 import { getCommunityIdentifier } from './use-community-identifier';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 
+/** The community's features with its post gallery limit set; 0 removes the key, which pkc-js reads as galleries off. */
+const withMaxPostGalleryItems = (features: Record<string, unknown> | undefined, limit: number) => {
+  const nextFeatures = { ...features };
+  if (limit > 0) nextFeatures.maxPostGalleryItems = limit;
+  else delete nextFeatures.maxPostGalleryItems;
+  return nextFeatures;
+};
+
 const toError = (caught: unknown) => (caught instanceof Error ? caught : new Error(String(caught)));
 
 /**
@@ -98,16 +106,18 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       roles: roles ?? {},
       settings: settings ?? {},
       challenges: challenges ?? [],
-      features,
       communityAddress,
     });
-  }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, features, resetDraft, setDraft]);
+  }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
 
   // the hooks catch save and create errors and report them only through onError and a later render, so the actions
   // read the outcome of the call they awaited from this ref
   const actionErrorRef = useRef<Error | undefined>(undefined);
+  const draftGalleryLimit = useCommunitySettingsStore((state) => state.maxPostGalleryItems);
   const actionOptions = {
     ...publishOptions,
+    // An edit that carries features replaces all of them, so a changed gallery limit goes in with the community's current ones.
+    ...(draftGalleryLimit !== undefined && { features: withMaxPostGalleryItems(features, draftGalleryLimit) }),
     onError: (actionError: Error) => {
       actionErrorRef.current = actionError;
     },

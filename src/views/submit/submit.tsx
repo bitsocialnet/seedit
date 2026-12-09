@@ -468,7 +468,9 @@ const SubmitPage = () => {
   const crosspost = usePublishPostStore((state) => state.crosspost);
   const link = usePublishPostStore((state) => state.link);
   const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
-  const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
+  const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
+  // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
+  const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
   const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost } = useSubmitPost();
   const { rules, title: communityTitle } = community;
 
@@ -509,8 +511,8 @@ const SubmitPage = () => {
             <>
               <UrlField />
               {/* One upload form at a time: the gallery's takes files for an empty link too. */}
-              {!link && !hasGallery && <UploadMediaForm maxGalleryItems={maxGalleryItems} />}
-              {(hasGallery || (link && maxGalleryItems > 0)) && <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />}
+              {!link && !hasGallery && !isUploadingGallery && <UploadMediaForm maxGalleryItems={maxGalleryItems} />}
+              {(hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />}
             </>
           )}
           <TitleField />

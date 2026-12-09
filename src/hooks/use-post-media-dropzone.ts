@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorCode, useDropzone, type FileRejection } from 'react-dropzone';
 import { Capacitor } from '@capacitor/core';
+import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getMediaFileKind, type AttachedMedia } from '../lib/media-hosting';
 import { startPostingAnalytics } from '../lib/posting-analytics';
 import { getGalleryItemFromUrl } from '../lib/utils/media-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
+import { getCommunityIdentifier } from './use-community-identifier';
 import useForgeUploadAuthorizer from './use-forge-upload-authorizer';
 import { useMediaUpload } from './use-media-upload';
 
@@ -20,13 +22,13 @@ const isGalleryMedia = ({ mimeType, name }: AttachedMedia) => {
 /**
  * Drop or pick files for the post draft: each uploads to the media hosting provider set in the
  * preferences (Forge Images by default) and fills in the draft's link, then, when the community takes
- * `maxGalleryItems`, its gallery, in the order chosen. The draft's isUploadingMedia holds the post
+ * `maxGalleryItems`, its gallery, in the order chosen. The draft's mediaUpload holds the post
  * until the uploads finish.
  */
 const usePostMediaDropzone = (maxGalleryItems = 0) => {
   const { t } = useTranslation();
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
-  const setIsUploadingMedia = usePublishPostStore((state) => state.setIsUploadingMedia);
+  const setMediaUpload = usePublishPostStore((state) => state.setMediaUpload);
   const communityAddress = usePublishPostStore((state) => state.communityAddress);
   // Only a community chosen before the file is attached can exempt its author from Forge's connection restrictions.
   const authorizeForgeUpload = useForgeUploadAuthorizer(communityAddress);
@@ -36,14 +38,17 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
   useEffect(() => {
     authorizeForgeUploadRef.current = authorizeForgeUpload;
   }, [authorizeForgeUpload]);
-  // Likewise the gallery limit, which the community's record can change while a picker is open or a batch uploads.
+  // Likewise the gallery limit, which the community's record can change while a picker is open or a batch uploads. A
+  // community chosen meanwhile reads as taking no gallery until its record loads, so the last known limit stands until then.
+  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
+  const isGalleryLimitKnown = Boolean(community?.updatedAt);
   const maxGalleryItemsRef = useRef(maxGalleryItems);
   useEffect(() => {
-    maxGalleryItemsRef.current = maxGalleryItems;
-  }, [maxGalleryItems]);
+    if (isGalleryLimitKnown) maxGalleryItemsRef.current = maxGalleryItems;
+  }, [isGalleryLimitKnown, maxGalleryItems]);
   const { uploadPhase: fileUploadPhase, fileKinds, accept, pickAndroidMedia, rejectMedia, uploadMedia } = useMediaUpload();
   // Files upload one at a time, so the form shows the upload between them too.
-  const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
+  const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
   const uploadPhase = fileUploadPhase ?? (isUploadingMedia ? 'uploading' : null);
   const [isChoosingFile, setIsChoosingFile] = useState(false);
   // The post waits for this form's upload, but not once the form is gone: the hook then drops the upload's link.
@@ -52,9 +57,9 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      setIsUploadingMedia(false);
+      setMediaUpload(undefined);
     };
-  }, [setIsUploadingMedia]);
+  }, [setMediaUpload]);
 
   const hasLink = usePublishPostStore((state) => Boolean(state.link));
   const galleryLength = usePublishPostStore((state) => state.gallery?.length ?? 0);
@@ -113,7 +118,9 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
   const upload = async (medias: AttachedMedia[]) => {
     // The Android picker can return after the form is gone: its link would be dropped, and nothing would clear the flag.
     if (!mountedRef.current || medias.length === 0) return;
-    setIsUploadingMedia(true);
+    const { link, gallery } = usePublishPostStore.getState();
+    // Files added to a draft that has media keep the gallery field, which owns them, shown until they finish.
+    setMediaUpload(link || gallery ? 'gallery' : 'link');
     const urls: string[] = [];
     for (const media of medias) {
       const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'), authorizeForgeUploadRef.current);
@@ -123,7 +130,7 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
       urls.push(url);
     }
     if (urls.length > 0) addUploadedUrls(urls);
-    setIsUploadingMedia(false);
+    setMediaUpload(undefined);
   };
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({

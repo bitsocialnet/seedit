@@ -76,24 +76,21 @@ export const useCommunityChallengesDraft = (publishedChallenges?: ChallengeSetti
 };
 
 /**
- * How many gallery items a post may add after its link, from the draft's features; 0 means galleries are off. A limit is
- * kept to the items Seedit shows, and an edit carries every feature, so the others are kept.
+ * How many gallery items a post may add after its link: the draft's limit once it is changed, else the one in
+ * `communityFeatures`, the community's current features; 0 means galleries are off. A changed limit is kept to the items
+ * Seedit shows.
  */
-export const useCommunityGalleryLimitDraft = () => {
-  const features = useCommunitySettingsStore((state) => state.features);
+export const useCommunityGalleryLimitDraft = (communityFeatures: Record<string, unknown> | undefined) => {
+  const draftLimit = useCommunitySettingsStore((state) => state.maxPostGalleryItems);
   const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
-  const maxPostGalleryItems = typeof features?.maxPostGalleryItems === 'number' ? features.maxPostGalleryItems : 0;
+  const savedLimit = typeof communityFeatures?.maxPostGalleryItems === 'number' ? communityFeatures.maxPostGalleryItems : 0;
 
   return {
-    maxPostGalleryItems,
+    maxPostGalleryItems: draftLimit ?? savedLimit,
     maxAllowed: MAX_GALLERY_ITEMS,
-    /** Takes the input's `valueAsNumber`; an empty (NaN) or zero limit removes the key, which pkc-js reads as galleries off. */
+    /** Takes the input's `valueAsNumber`; an empty (NaN) or zero limit turns galleries off. */
     setMaxPostGalleryItems: (value: number) => {
-      const limit = Number.isFinite(value) ? Math.min(Math.max(Math.trunc(value), 0), MAX_GALLERY_ITEMS) : 0;
-      const nextFeatures = { ...features };
-      if (limit > 0) nextFeatures.maxPostGalleryItems = limit;
-      else delete nextFeatures.maxPostGalleryItems;
-      setDraft({ features: nextFeatures });
+      setDraft({ maxPostGalleryItems: Number.isFinite(value) ? Math.min(Math.max(Math.trunc(value), 0), MAX_GALLERY_ITEMS) : 0 });
     },
   };
 };

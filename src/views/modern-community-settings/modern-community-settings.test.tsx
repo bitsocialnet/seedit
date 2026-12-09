@@ -176,7 +176,20 @@ describe('ModernCommunitySettings', () => {
     await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'Edited title');
     await act(async () => container.querySelector('form')!.requestSubmit());
     expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
-    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 25 });
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+  });
+
+  it("sends a changed gallery limit with the community's current features, and leaves them alone otherwise", async () => {
+    await render();
+    // a newer record arrives after the draft started
+    testState.community = { ...testState.community, features: { requirePostLink: true } };
+    await render();
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'Edited title');
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!, '3');
+    expect(testState.lastEditOptions?.features).toEqual({ requirePostLink: true, maxPostGalleryItems: 3 });
   });
 
   it('saves a community without features without adding them until a gallery limit is set', async () => {

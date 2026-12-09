@@ -275,6 +275,7 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
   const { t } = useTranslation();
   const link = usePublishPostStore((state) => state.link);
   const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
+  const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
   const crosspost = usePublishPostStore((state) => state.crosspost);
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
   const isInvalidLink = Boolean(link && !isValidURL(link));
@@ -330,8 +331,8 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
           <PostMedia key={link} mediaInfo={getLinkMediaInfo(link)} link={link} onReveal={() => {}} />
         </div>
       ) : (
-        // One upload box at a time: the gallery's takes files for an empty link too.
-        !link && !hasGallery && <UploadBox maxGalleryItems={maxGalleryItems} />
+        // One upload box at a time: the gallery's takes files for an empty link too, and keeps the files it took.
+        !link && !hasGallery && !isUploadingGallery && <UploadBox maxGalleryItems={maxGalleryItems} />
       )}
     </div>
   );
@@ -372,7 +373,9 @@ const ModernSubmit = () => {
   const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
   const crosspost = usePublishPostStore((state) => state.crosspost);
   // the post waits for a media upload to finish and fill in its link
-  const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
+  const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
+  // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
+  const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
   const canSubmit = Boolean(title?.trim() && communityAddress && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError);
 
   const documentTitle = t('submit_to_string', { string: community?.title || shortAddress || 'Seedit', interpolation: { escapeValue: false } });
@@ -396,7 +399,9 @@ const ModernSubmit = () => {
         <TitleField />
         <BodyField />
         <MediaField maxGalleryItems={maxGalleryItems} />
-        {!crosspost && (hasGallery || (link && maxGalleryItems > 0)) && <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />}
+        {!crosspost && (hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && (
+          <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />
+        )}
         <OptionsField />
         <p className={`${styles.hint} ${modernStyles.sentenceCase}`}>{t('submit_notice')}</p>
         <div className={styles.footer}>
