@@ -12,6 +12,8 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   submitPost: vi.fn(),
+  maxGalleryItems: 0,
+  galleryError: undefined as string | undefined,
   subscriptions: ['first.bso', 'second.bso'] as string[] | undefined,
 }));
 
@@ -28,12 +30,22 @@ vi.mock('../../hooks/use-submit-post', async () => {
     shortAddress: undefined,
     isOffline: false,
     offlineTitle: '',
+    maxGalleryItems: testState.maxGalleryItems,
+    galleryError: testState.galleryError,
     submitPost: testState.submitPost,
   });
   return { default: useSubmitPostMock };
 });
 vi.mock('../../hooks/use-post-media-dropzone', () => ({
-  default: () => ({ fileKinds: ['image'], uploadPhase: null, getRootProps: () => ({}), getInputProps: () => ({}), isDragActive: false, chooseFile: vi.fn() }),
+  default: () => ({
+    fileKinds: ['image'],
+    uploadPhase: null,
+    freeSlots: 1,
+    getRootProps: () => ({}),
+    getInputProps: () => ({}),
+    isDragActive: false,
+    chooseFile: vi.fn(),
+  }),
 }));
 vi.mock('../../hooks/use-default-subscriptions', () => ({ useDefaultSubscriptionAddresses: () => ['default.bso'] }));
 vi.mock('../../components/crosspost-preview', () => ({ default: () => null }));
@@ -64,6 +76,8 @@ describe('ModernSubmit', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     testState.subscriptions = ['first.bso', 'second.bso'];
+    testState.maxGalleryItems = 0;
+    testState.galleryError = undefined;
     usePublishPostStore.getState().resetPublishPostStore();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -125,5 +139,47 @@ describe('ModernSubmit', () => {
 
     await act(async () => toggle('spoiler').click());
     expect(usePublishPostStore.getState().spoiler).toBeUndefined();
+  });
+
+  it('offers a gallery after the link only when the community takes one, and adds media URLs to it', async () => {
+    const remount = async () => {
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await act(async () => root.render(createElement(ModernSubmit)));
+    };
+    await type(container.querySelector<HTMLInputElement>('#modern-submit-link')!, 'https://example.com/a.png');
+    expect(container.querySelector('#modern-submit-gallery-url')).toBeNull();
+
+    testState.maxGalleryItems = 2;
+    await remount();
+    const galleryUrl = () => container.querySelector<HTMLInputElement>('#modern-submit-gallery-url')!;
+    const addButton = () => Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((button) => button.textContent === 'add')!;
+
+    await type(galleryUrl(), 'https://example.com/page');
+    await act(async () => addButton().click());
+    expect(galleryUrl().getAttribute('aria-invalid')).toBe('true');
+    expect(container.textContent).toContain('gallery_item_not_media_alert');
+
+    await type(galleryUrl(), 'https://example.com/b.mp4');
+    await act(async () => addButton().click());
+    expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.mp4', htmlTagName: 'video' }]);
+    expect(container.querySelector('li video')?.getAttribute('src')).toBe('https://example.com/b.mp4');
+    expect(container.textContent).toContain('1/2');
+  });
+
+  it('keeps a gallery the community does not take from publishing', async () => {
+    testState.galleryError = 'gallery_not_allowed_alert';
+    await act(async () => {
+      usePublishPostStore
+        .getState()
+        .setPublishPostStore({ communityAddress: 'first.bso', title: 'A title', gallery: [{ url: 'https://example.com/b.png', htmlTagName: 'img' }] });
+    });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => root.render(createElement(ModernSubmit)));
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('gallery_not_allowed_alert');
+    expect(container.querySelector('button[aria-label="remove"]')).not.toBeNull();
+    expect(postButton().disabled).toBe(true);
   });
 });

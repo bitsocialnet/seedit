@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "De botcontrole van Forge Images werkt niet op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt.",
   "forge_check_blocked": "De botcontrole van Cloudflare kon niet worden geladen. Mogelijk blokkeert een adblocker, browserextensie of netwerkfilter challenges.cloudflare.com.",
   "forge_check_failed": "De botcontrole van Cloudflare kon deze browser niet verifiëren. Probeer het opnieuw. Blijft het mislukken, controleer dan de datum en tijd van dit apparaat en probeer het zonder VPN of browserextensies.",
-  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt."
+  "media_hosting_unavailable_on_site": "Bestanden uploaden is niet beschikbaar op het adres van deze site. Upload via seedit.app of plak een link naar een bestand dat ergens anders gehost wordt.",
+  "gallery": "galerij",
+  "gallery_description": "Afbeeldingen, video's of audio die na de link worden getoond",
+  "gallery_item_not_media_alert": "Een galerij-item moet een https-link naar een afbeelding-, video- of audiobestand zijn.",
+  "gallery_limit_alert": "Te veel galerij-items. Deze gemeenschap accepteert er maximaal {{max}}.",
+  "gallery_not_allowed_alert": "Deze gemeenschap accepteert geen galerijen. Verwijder de galerij-items om hier te posten."
 }

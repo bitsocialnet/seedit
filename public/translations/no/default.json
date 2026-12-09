@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Botkontrollen til Forge Images fungerer ikke på adressen til dette nettstedet. Last opp fra seedit.app eller lim inn en lenke til en fil som ligger et annet sted.",
   "forge_check_blocked": "Botkontrollen til Cloudflare kunne ikke lastes inn. En annonseblokkerer, en nettleserutvidelse eller et nettverksfilter blokkerer kanskje challenges.cloudflare.com.",
   "forge_check_failed": "Botkontrollen til Cloudflare kunne ikke bekrefte denne nettleseren. Prøv igjen. Hvis det fortsetter å mislykkes, sjekk dato og klokkeslett på denne enheten, og prøv uten VPN eller nettleserutvidelser.",
-  "media_hosting_unavailable_on_site": "Filopplasting er ikke tilgjengelig på adressen til dette nettstedet. Last opp fra seedit.app eller lim inn en lenke til en fil som ligger et annet sted."
+  "media_hosting_unavailable_on_site": "Filopplasting er ikke tilgjengelig på adressen til dette nettstedet. Last opp fra seedit.app eller lim inn en lenke til en fil som ligger et annet sted.",
+  "gallery": "galleri",
+  "gallery_description": "Bilder, videoer eller lyd som vises etter lenken",
+  "gallery_item_not_media_alert": "Et gallerielement må være en https-lenke til en bilde-, video- eller lydfil.",
+  "gallery_limit_alert": "For mange gallerielementer. Dette samfunnet tar maks {{max}}.",
+  "gallery_not_allowed_alert": "Dette samfunnet tar ikke imot gallerier. Fjern gallerielementene for å poste her."
 }

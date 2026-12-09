@@ -1,20 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ErrorCode, useDropzone, type FileRejection } from 'react-dropzone';
 import { Capacitor } from '@capacitor/core';
 import type { AttachedMedia } from '../lib/media-hosting';
 import { startPostingAnalytics } from '../lib/posting-analytics';
+import { getGalleryItemFromUrl } from '../lib/utils/media-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
 import useForgeUploadAuthorizer from './use-forge-upload-authorizer';
 import { useMediaUpload } from './use-media-upload';
 
 const isAndroid = Capacitor.getPlatform() === 'android';
 
+const isGalleryMimeType = (mimeType: string) => /^(image|video|audio)\//.test(mimeType);
+
 /**
- * Drop or pick a file for the post draft: it uploads to the media hosting provider set in the
- * preferences (Forge Images by default) and fills in the draft's link. The draft's isUploadingMedia holds the post
- * until the upload finishes.
+ * Drop or pick files for the post draft: each uploads to the media hosting provider set in the
+ * preferences (Forge Images by default) and fills in the draft's link, then, when the community takes
+ * `maxGalleryItems`, its gallery, in the order chosen. The draft's isUploadingMedia holds the post
+ * until the uploads finish.
  */
-const usePostMediaDropzone = () => {
+const usePostMediaDropzone = (maxGalleryItems = 0) => {
+  const { t } = useTranslation();
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
   const setIsUploadingMedia = usePublishPostStore((state) => state.setIsUploadingMedia);
   const communityAddress = usePublishPostStore((state) => state.communityAddress);
@@ -26,7 +32,10 @@ const usePostMediaDropzone = () => {
   useEffect(() => {
     authorizeForgeUploadRef.current = authorizeForgeUpload;
   }, [authorizeForgeUpload]);
-  const { uploadPhase, fileKinds, accept, pickAndroidMedia, rejectMedia, uploadMedia } = useMediaUpload();
+  const { uploadPhase: fileUploadPhase, fileKinds, accept, pickAndroidMedia, rejectMedia, uploadMedia } = useMediaUpload();
+  // Files upload one at a time, so the form shows the upload between them too.
+  const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
+  const uploadPhase = fileUploadPhase ?? (isUploadingMedia ? 'uploading' : null);
   const [isChoosingFile, setIsChoosingFile] = useState(false);
   // The post waits for this form's upload, but not once the form is gone: the hook then drops the upload's link.
   const mountedRef = useRef(false);
@@ -38,24 +47,81 @@ const usePostMediaDropzone = () => {
     };
   }, [setIsUploadingMedia]);
 
-  // A failed upload is a failed post attempt of its own: the post cannot carry the file.
-  const upload = async (media: AttachedMedia) => {
+  const hasLink = usePublishPostStore((state) => Boolean(state.link));
+  const galleryLength = usePublishPostStore((state) => state.gallery?.length ?? 0);
+  const freeGallerySlots = Math.max(maxGalleryItems - galleryLength, 0);
+  const freeSlots = (hasLink ? 0 : 1) + freeGallerySlots;
+
+  // The files that fit the draft, in order. The link takes any file the providers host; a gallery item
+  // must be an image, video or audio file, which the community checks.
+  const selectMedia = (medias: AttachedMedia[]): AttachedMedia[] => {
+    const { link, gallery } = usePublishPostStore.getState();
+    let isLinkFree = !link;
+    let galleryRoom = Math.max(maxGalleryItems - (gallery?.length ?? 0), 0);
+    const selected: AttachedMedia[] = [];
+    let alertKey: string | undefined;
+    for (const media of medias) {
+      if (isLinkFree) {
+        isLinkFree = false;
+        selected.push(media);
+      } else if (galleryRoom === 0) {
+        alertKey = 'gallery_limit_alert';
+      } else if (!isGalleryMimeType(media.mimeType)) {
+        alertKey = alertKey || 'gallery_item_not_media_alert';
+      } else {
+        galleryRoom--;
+        selected.push(media);
+      }
+    }
+    // Without a gallery the post takes one file, as before galleries: the first one.
+    if (alertKey && maxGalleryItems > 0) window.alert(t(alertKey, { max: maxGalleryItems }));
+    return selected;
+  };
+
+  // The uploaded files go in together, the first into an empty link and the rest into the gallery. Until then the
+  // link stays empty, so the form that took the files stays shown and owns them.
+  const addUploadedUrls = (urls: string[]) => {
+    const { link, gallery } = usePublishPostStore.getState();
+    let nextLink = link;
+    const nextGallery = [...(gallery ?? [])];
+    let alertKey: string | undefined;
+    for (const url of urls) {
+      const galleryItem = nextLink ? getGalleryItemFromUrl(url) : undefined;
+      if (!nextLink) nextLink = url;
+      else if (!galleryItem) alertKey = 'gallery_item_not_media_alert';
+      else if (nextGallery.length >= maxGalleryItems) alertKey = 'gallery_limit_alert';
+      else nextGallery.push(galleryItem);
+    }
+    setPublishPostStore({ link: nextLink, gallery: nextGallery });
+    if (alertKey && maxGalleryItems > 0) window.alert(t(alertKey, { max: maxGalleryItems }));
+  };
+
+  // A failed upload is a failed post attempt of its own: the post cannot carry the file, and the files after it are not sent.
+  const upload = async (medias: AttachedMedia[]) => {
     // The Android picker can return after the form is gone: its link would be dropped, and nothing would clear the flag.
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || medias.length === 0) return;
     setIsUploadingMedia(true);
-    const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'), authorizeForgeUploadRef.current);
-    // An unmounted form no longer owns the flag: the form shown again may have started another upload.
-    if (!mountedRef.current) return;
-    if (url) setPublishPostStore({ link: url });
+    const urls: string[] = [];
+    for (const media of medias) {
+      const url = await uploadMedia(media, () => startPostingAnalytics({ kind: 'post' }).finish('post_upload_failed'), authorizeForgeUploadRef.current);
+      // An unmounted form no longer owns the flag: the form shown again may have started another upload.
+      if (!mountedRef.current) return;
+      if (!url) break;
+      urls.push(url);
+    }
+    if (urls.length > 0) addUploadedUrls(urls);
     setIsUploadingMedia(false);
   };
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop: (acceptedFiles: File[], fileRejections: FileRejection[]) => {
-      // A drop of several files rejects them all as too many; the first supported one still uploads.
-      const file = acceptedFiles[0] ?? fileRejections.find(({ errors }) => errors.every((error) => error.code === ErrorCode.TooManyFiles))?.file;
-      if (file) {
-        void upload({ kind: 'file', file, name: file.name, mimeType: file.type });
+      // A single-file drop of several files rejects them all as too many; the first supported one still uploads.
+      const files =
+        acceptedFiles.length > 0
+          ? acceptedFiles
+          : fileRejections.filter(({ errors }) => errors.every((error) => error.code === ErrorCode.TooManyFiles)).map(({ file }) => file);
+      if (files.length > 0) {
+        void upload(selectMedia(files.map((file) => ({ kind: 'file', file, name: file.name, mimeType: file.type }))));
         return;
       }
       // A format no enabled provider takes: say so rather than ignore the drop.
@@ -63,7 +129,7 @@ const usePostMediaDropzone = () => {
       if (rejected) rejectMedia({ kind: 'file', file: rejected, name: rejected.name, mimeType: rejected.type });
     },
     noClick: true,
-    multiple: false,
+    multiple: freeSlots > 1,
     disabled: uploadPhase !== null,
     // Only the formats the enabled providers host.
     accept,
@@ -79,11 +145,11 @@ const usePostMediaDropzone = () => {
     setIsChoosingFile(true);
     const media = await pickAndroidMedia();
     setIsChoosingFile(false);
-    if (media) await upload(media);
+    if (media) await upload(selectMedia([media]));
   };
 
-  // fileKinds is empty when uploads are turned off in the preferences.
-  return { fileKinds, uploadPhase, getRootProps, getInputProps, isDragActive, chooseFile };
+  // fileKinds is empty when uploads are turned off in the preferences. freeSlots is how many more files the draft takes.
+  return { fileKinds, uploadPhase, freeSlots, getRootProps, getInputProps, isDragActive, chooseFile };
 };
 
 export default usePostMediaDropzone;

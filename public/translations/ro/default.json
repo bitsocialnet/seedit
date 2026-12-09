@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Verificarea anti-bot de la Forge Images nu funcționează la adresa acestui site. Încarcă fișierul de pe seedit.app sau lipește un link către un fișier găzduit în altă parte.",
   "forge_check_blocked": "Verificarea anti-bot de la Cloudflare nu s-a putut încărca. Un blocator de reclame, o extensie de browser sau un filtru de rețea ar putea bloca challenges.cloudflare.com.",
   "forge_check_failed": "Verificarea anti-bot de la Cloudflare nu a putut valida acest browser. Încearcă din nou. Dacă eșuează în continuare, verifică data și ora acestui dispozitiv și încearcă fără VPN sau extensii de browser.",
-  "media_hosting_unavailable_on_site": "Încărcarea fișierelor nu este disponibilă la adresa acestui site. Încarcă fișierul de pe seedit.app sau lipește un link către un fișier găzduit în altă parte."
+  "media_hosting_unavailable_on_site": "Încărcarea fișierelor nu este disponibilă la adresa acestui site. Încarcă fișierul de pe seedit.app sau lipește un link către un fișier găzduit în altă parte.",
+  "gallery": "galerie",
+  "gallery_description": "Imagini, videoclipuri sau audio afișate după link",
+  "gallery_item_not_media_alert": "Un element din galerie trebuie să fie un link https către un fișier imagine, video sau audio.",
+  "gallery_limit_alert": "Prea multe elemente în galerie. Această comunitate acceptă cel mult {{max}}.",
+  "gallery_not_allowed_alert": "Această comunitate nu acceptă galerii. Elimină elementele din galerie pentru a posta aici."
 }

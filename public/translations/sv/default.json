@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Forge Images robotkontroll fungerar inte på den här webbplatsens adress. Ladda upp från seedit.app eller klistra in en länk till en fil som ligger någon annanstans.",
   "forge_check_blocked": "Cloudflares robotkontroll kunde inte läsas in. En annonsblockerare, ett webbläsartillägg eller ett nätverksfilter kanske blockerar challenges.cloudflare.com.",
   "forge_check_failed": "Cloudflares robotkontroll kunde inte verifiera den här webbläsaren. Försök igen. Om det fortsätter att misslyckas, kontrollera datum och tid på den här enheten och försök utan VPN eller webbläsartillägg.",
-  "media_hosting_unavailable_on_site": "Filuppladdning är inte tillgänglig på den här webbplatsens adress. Ladda upp från seedit.app eller klistra in en länk till en fil som ligger någon annanstans."
+  "media_hosting_unavailable_on_site": "Filuppladdning är inte tillgänglig på den här webbplatsens adress. Ladda upp från seedit.app eller klistra in en länk till en fil som ligger någon annanstans.",
+  "gallery": "galleri",
+  "gallery_description": "Bilder, videor eller ljud som visas efter länken",
+  "gallery_item_not_media_alert": "Ett galleriobjekt måste vara en https-länk till en bild-, video- eller ljudfil.",
+  "gallery_limit_alert": "För många galleriobjekt. Den här gemenskapen tar högst {{max}}.",
+  "gallery_not_allowed_alert": "Den här gemenskapen tar inte emot gallerier. Ta bort galleriobjekten för att posta här."
 }

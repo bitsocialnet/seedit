@@ -25,6 +25,7 @@ const testState = vi.hoisted(() => ({
   platform: 'web',
   account: { subscriptions: [] } as Record<string, unknown>,
   communityChallenges: undefined as unknown,
+  communityRecord: {} as Record<string, unknown>,
   communityListeners: new Set<() => void>(),
   mediaUpload: {
     uploadPhase: null as 'uploading' | 'checking' | null,
@@ -55,7 +56,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
       },
       () => testState.communityChallenges,
     );
-    return { rules: [], title: 'Example', challenges };
+    return { rules: [], title: 'Example', challenges, ...testState.communityRecord };
   },
   useCrosspost: ({ crosspost }: { crosspost: { cid: string; comment: Record<string, any> } }) => {
     testState.crosspostRender();
@@ -108,7 +109,11 @@ vi.mock('../../hooks/use-resolved-community-route', () => ({
   default: () => ({ communityAddress: 'example.bso' }),
 }));
 
-vi.mock('../../lib/utils/media-utils', () => ({ getCommentMediaInfo: () => undefined, getLinkMediaInfo: () => undefined }));
+vi.mock('../../lib/utils/media-utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/utils/media-utils')>()),
+  getCommentMediaInfo: () => undefined,
+  getLinkMediaInfo: () => undefined,
+}));
 vi.mock('../../components/info-tooltip', () => ({
   default: () => {
     testState.urlRender();
@@ -135,6 +140,7 @@ describe('SubmitPage', () => {
     testState.platform = 'web';
     testState.account = { subscriptions: [] };
     testState.communityChallenges = undefined;
+    testState.communityRecord = {};
     testState.mediaUpload.fileKinds = ['image', 'video'];
     testState.mediaUpload.uploadPhase = null;
     useChallengesStore.setState({ challenges: [] });
@@ -545,5 +551,97 @@ describe('SubmitPage', () => {
     });
 
     expect(container.textContent).not.toContain('choose_file');
+  });
+
+  describe('gallery', () => {
+    const renderPage = () => act(async () => root.render(createElement(SubmitPage)));
+    const png = (name: string) => new File(['png'], name, { type: 'image/png' });
+    const galleryUrlField = () => container.querySelector<HTMLInputElement>('input[aria-label="media_url"]');
+    const buttonWithText = (text: string) => Array.from(container.querySelectorAll('button')).find((button) => button.textContent === text);
+    const typeInto = (field: HTMLInputElement, value: string) =>
+      act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, value);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
+    it('fills the link and then the gallery from several dropped files when the community takes galleries', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 2 } };
+      await renderPage();
+      testState.mediaUpload.uploadMedia
+        .mockResolvedValueOnce('https://forgeimg.net/a.png')
+        .mockResolvedValueOnce('https://forgeimg.net/b.mp4')
+        .mockResolvedValueOnce('https://forgeimg.net/c.png');
+      expect(testState.dropzoneOptions).toMatchObject({ multiple: true });
+
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png'), new File(['mp4'], 'b.mp4', { type: 'video/mp4' }), png('c.png'), png('d.png')]));
+
+      // Only the files that fit are sent, and the one left over is explained.
+      expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledTimes(3);
+      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/a.png');
+      expect(usePublishPostStore.getState().gallery).toEqual([
+        { url: 'https://forgeimg.net/b.mp4', htmlTagName: 'video' },
+        { url: 'https://forgeimg.net/c.png', htmlTagName: 'img' },
+      ]);
+      expect(testState.lastOptions?.gallery).toEqual(usePublishPostStore.getState().gallery);
+      expect(container.textContent).toContain('(2/2)');
+    });
+
+    it('keeps the earlier one-file upload when the community takes no gallery', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.mediaUpload.uploadMedia.mockResolvedValue('https://forgeimg.net/a.png');
+      expect(testState.dropzoneOptions).toMatchObject({ multiple: false });
+
+      await act(async () => testState.dropzoneOptions?.onDrop([png('a.png'), png('b.png')]));
+
+      expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledOnce();
+      expect(alert).not.toHaveBeenCalled();
+      expect(usePublishPostStore.getState().gallery).toBeUndefined();
+      expect(testState.lastOptions).not.toHaveProperty('gallery');
+      expect(container.textContent).not.toContain('gallery_description');
+    });
+
+    it('adds and removes media URLs, refusing one that is not an https media file', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1, features: { maxPostGalleryItems: 3 } };
+      await renderPage();
+      await act(async () => {
+        usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/article' });
+      });
+
+      await typeInto(galleryUrlField()!, 'https://example.com/page');
+      await act(async () => buttonWithText('add')?.click());
+      expect(alert).toHaveBeenCalledWith('gallery_item_not_media_alert');
+      expect(usePublishPostStore.getState().gallery).toBeUndefined();
+
+      await typeInto(galleryUrlField()!, 'https://example.com/photo.jpg');
+      await act(async () => buttonWithText('add')?.click());
+      expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/photo.jpg', htmlTagName: 'img' }]);
+      expect(galleryUrlField()?.value).toBe('');
+
+      await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="remove"]')?.click());
+      expect(usePublishPostStore.getState().gallery).toBeUndefined();
+    });
+
+    it('does not publish a gallery to a community that takes none', async () => {
+      vi.stubGlobal('alert', vi.fn());
+      testState.communityRecord = { updatedAt: 1 };
+      await renderPage();
+      await act(async () => {
+        usePublishPostStore.getState().setPublishPostStore({
+          title: 'Photos',
+          link: 'https://example.com/a.png',
+          gallery: [{ url: 'https://example.com/b.png', htmlTagName: 'img' }],
+        });
+      });
+
+      // The items stay visible so they can be removed.
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
+      expect(container.querySelector('button[aria-label="remove"]')).not.toBeNull();
+      await act(async () => buttonWithText('submit')?.click());
+      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(testState.publishComment).not.toHaveBeenCalled();
+    });
   });
 });

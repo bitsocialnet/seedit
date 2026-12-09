@@ -2,12 +2,13 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
-import { getLinkMediaInfo } from '../../lib/utils/media-utils';
+import { getLinkMediaInfo, type GalleryMediaInfo } from '../../lib/utils/media-utils';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { isValidURL } from '../../lib/utils/url-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import usePublishPostStore from '../../stores/use-publish-post-store';
 import { useDefaultSubscriptionAddresses } from '../../hooks/use-default-subscriptions';
+import usePostGalleryDraft from '../../hooks/use-post-gallery-draft';
 import usePostMediaDropzone from '../../hooks/use-post-media-dropzone';
 import useSubmitPost from '../../hooks/use-submit-post';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -84,32 +85,118 @@ const UrlField = memo(function UrlField() {
   );
 });
 
-const UploadMediaForm = memo(function UploadMediaForm() {
+type UploadDropzone = ReturnType<typeof usePostMediaDropzone>;
+
+const UploadDropArea = ({ dropzone }: { dropzone: UploadDropzone }) => {
   const { t } = useTranslation();
-  const { fileKinds, uploadPhase, getRootProps, getInputProps, isDragActive, chooseFile } = usePostMediaDropzone();
+  const { uploadPhase, getRootProps, getInputProps, isDragActive, chooseFile } = dropzone;
+
+  return uploadPhase ? (
+    <div className={styles.uploading}>
+      <LoadingEllipsis string={uploadPhase === 'checking' ? t('running_automated_checks') : t('uploading')} />
+    </div>
+  ) : (
+    <div {...getRootProps()} className={`${styles.uploadBox} ${isDragActive ? styles.dragging : ''}`}>
+      <input {...getInputProps()} />
+      <div className={styles.cameraIcon} />
+      <div className={styles.dropText}>{t('drop_here_or')}</div>
+      <label onClick={chooseFile}>
+        <div className={styles.fileUploadIcon} />
+        {t('choose_file')}
+      </label>
+    </div>
+  );
+};
+
+const UploadMediaForm = memo(function UploadMediaForm({ maxGalleryItems }: { maxGalleryItems: number }) {
+  const dropzone = usePostMediaDropzone(maxGalleryItems);
 
   // Uploads are turned off in the preferences.
-  if (fileKinds.length === 0) return null;
+  if (dropzone.fileKinds.length === 0) return null;
 
   return (
     <div className={styles.box}>
-      <span className={styles.boxTitleOptional}>{fileKinds.join('/')}</span>
+      <span className={styles.boxTitleOptional}>{dropzone.fileKinds.join('/')}</span>
       <div className={styles.boxContent}>
-        {uploadPhase ? (
-          <div className={styles.uploading}>
-            <LoadingEllipsis string={uploadPhase === 'checking' ? t('running_automated_checks') : t('uploading')} />
-          </div>
-        ) : (
-          <div {...getRootProps()} className={`${styles.uploadBox} ${isDragActive ? styles.dragging : ''}`}>
-            <input {...getInputProps()} />
-            <div className={styles.cameraIcon} />
-            <div className={styles.dropText}>{t('drop_here_or')}</div>
-            <label onClick={chooseFile}>
-              <div className={styles.fileUploadIcon} />
-              {t('choose_file')}
-            </label>
-          </div>
+        <UploadDropArea dropzone={dropzone} />
+      </div>
+    </div>
+  );
+});
+
+const GalleryThumbnail = ({ mediaInfo }: { mediaInfo: GalleryMediaInfo }) => {
+  if (mediaInfo.type === 'video') return <video src={mediaInfo.url} muted preload='metadata' />;
+  if (mediaInfo.type === 'audio') return <span className={styles.galleryAudio}>♪</span>;
+  return <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} loading='lazy' />;
+};
+
+/** The post's media after its link, shown when the community takes a gallery or the draft already has one. */
+const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError }: { maxGalleryItems: number; galleryError: string | undefined }) {
+  const { t } = useTranslation();
+  const { mediaInfos, itemCount, canAddItems, addUrl, removeItem } = usePostGalleryDraft(maxGalleryItems);
+  const dropzone = usePostMediaDropzone(maxGalleryItems);
+  const [url, setUrl] = useState('');
+
+  const addItem = () => {
+    if (!url.trim()) return;
+    const error = addUrl(url);
+    if (error) alert(error);
+    else setUrl('');
+  };
+
+  return (
+    <div className={styles.box}>
+      <span className={styles.boxTitleOptional}>{t('gallery')}</span>
+      <span className={styles.optional}> ({t('optional')})</span>
+      <div className={styles.boxContent}>
+        {mediaInfos.length > 0 && (
+          <ul className={styles.galleryItems}>
+            {mediaInfos.map((mediaInfo, index) => (
+              // A gallery can repeat a URL, and its items never reorder.
+              <li key={index} className={styles.galleryItem}>
+                <GalleryThumbnail mediaInfo={mediaInfo} />
+                <button type='button' className={styles.galleryRemoveButton} aria-label={t('remove')} title={t('remove')} onClick={() => removeItem(index)}>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
+        {galleryError ? (
+          <div className={styles.galleryError}>{galleryError}</div>
+        ) : (
+          canAddItems && (
+            <>
+              <div className={styles.galleryUrlRow}>
+                <input
+                  className={`${styles.input} ${styles.galleryUrlInput}`}
+                  type='text'
+                  value={url}
+                  placeholder='https://'
+                  aria-label={t('media_url')}
+                  autoCorrect='off'
+                  autoComplete='off'
+                  spellCheck='false'
+                  onChange={(e) => setUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Not while an input method is composing, where Enter picks a candidate.
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      addItem();
+                    }
+                  }}
+                />
+                <button type='button' className={styles.galleryAddButton} disabled={!url.trim()} onClick={addItem}>
+                  {t('add')}
+                </button>
+              </div>
+              {dropzone.fileKinds.length > 0 && (dropzone.freeSlots > 0 || dropzone.uploadPhase) && <UploadDropArea dropzone={dropzone} />}
+            </>
+          )
+        )}
+        <div className={styles.description}>
+          {t('gallery_description')} ({itemCount}/{maxGalleryItems})
+        </div>
       </div>
     </div>
   );
@@ -379,8 +466,9 @@ const SubmitPage = () => {
   const { t } = useTranslation();
   const crosspost = usePublishPostStore((state) => state.crosspost);
   const link = usePublishPostStore((state) => state.link);
+  const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
   const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
-  const { communityAddress, community, shortAddress, isOffline, offlineTitle, submitPost } = useSubmitPost();
+  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost } = useSubmitPost();
   const { rules, title: communityTitle } = community;
 
   const documentTitle = t('submit_to_string', {
@@ -419,7 +507,9 @@ const SubmitPage = () => {
           ) : (
             <>
               <UrlField />
-              {!link && <UploadMediaForm />}
+              {/* One upload form at a time: the gallery's takes files for an empty link too. */}
+              {!link && !hasGallery && <UploadMediaForm maxGalleryItems={maxGalleryItems} />}
+              {(hasGallery || (link && maxGalleryItems > 0)) && <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />}
             </>
           )}
           <TitleField />

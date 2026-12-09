@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Forge Images의 봇 확인은 이 사이트 주소에서 작동하지 않습니다. seedit.app에서 업로드하거나 다른 곳에 호스팅된 파일의 링크를 붙여넣으세요.",
   "forge_check_blocked": "Cloudflare의 봇 확인을 불러오지 못했습니다. 광고 차단기, 브라우저 확장 프로그램 또는 네트워크 필터가 challenges.cloudflare.com을 차단하고 있을 수 있습니다.",
   "forge_check_failed": "Cloudflare의 봇 확인에서 이 브라우저를 검증하지 못했습니다. 다시 시도하세요. 계속 실패하면 이 기기의 날짜와 시간을 확인하고, VPN이나 브라우저 확장 프로그램 없이 시도해 보세요.",
-  "media_hosting_unavailable_on_site": "이 사이트 주소에서는 파일 업로드를 사용할 수 없습니다. seedit.app에서 업로드하거나 다른 곳에 호스팅된 파일의 링크를 붙여넣으세요."
+  "media_hosting_unavailable_on_site": "이 사이트 주소에서는 파일 업로드를 사용할 수 없습니다. seedit.app에서 업로드하거나 다른 곳에 호스팅된 파일의 링크를 붙여넣으세요.",
+  "gallery": "갤러리",
+  "gallery_description": "링크 다음에 표시되는 이미지, 동영상 또는 오디오",
+  "gallery_item_not_media_alert": "갤러리 항목은 이미지, 동영상 또는 오디오 파일의 https 링크여야 합니다.",
+  "gallery_limit_alert": "갤러리 항목이 너무 많습니다. 이 커뮤니티는 최대 {{max}}개까지 허용합니다.",
+  "gallery_not_allowed_alert": "이 커뮤니티는 갤러리를 허용하지 않습니다. 여기에 게시하려면 갤러리 항목을 삭제하세요."
 }

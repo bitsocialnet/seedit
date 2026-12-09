@@ -492,5 +492,10 @@
   "forge_check_site_not_allowed": "Forge Imagesin bottitarkistus ei toimi tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon.",
   "forge_check_blocked": "Cloudflaren bottitarkistusta ei voitu ladata. Mainosten esto, selainlaajennus tai verkkosuodatin saattaa estää osoitteen challenges.cloudflare.com.",
   "forge_check_failed": "Cloudflaren bottitarkistus ei pystynyt vahvistamaan tätä selainta. Yritä uudelleen. Jos ongelma jatkuu, tarkista tämän laitteen päivämäärä ja kellonaika ja kokeile ilman VPN:ää tai selainlaajennuksia.",
-  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon."
+  "media_hosting_unavailable_on_site": "Tiedostojen lataus ei ole käytettävissä tämän sivuston osoitteessa. Lataa tiedosto osoitteessa seedit.app tai liitä linkki muualla säilytettyyn tiedostoon.",
+  "gallery": "galleria",
+  "gallery_description": "Linkin jälkeen näytettävät kuvat, videot tai äänet",
+  "gallery_item_not_media_alert": "Gallerian kohteen on oltava https-linkki kuva-, video- tai äänitiedostoon.",
+  "gallery_limit_alert": "Liian monta galleriakohdetta. Tämä yhteisö hyväksyy enintään {{max}}.",
+  "gallery_not_allowed_alert": "Tämä yhteisö ei hyväksy gallerioita. Poista galleriakohteet julkaistaksesi täällä."
 }

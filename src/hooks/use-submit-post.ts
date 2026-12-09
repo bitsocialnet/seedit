@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { type Comment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { startPostingAnalytics } from '../lib/posting-analytics';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
+import { getMaxPostGalleryItems } from '../lib/utils/media-utils';
 import { isValidURL } from '../lib/utils/url-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
 import { getCommunityIdentifier } from './use-community-identifier';
@@ -15,8 +17,10 @@ import useResolvedCommunityRoute from './use-resolved-community-route';
  * The draft starts in the routed community, and a published post opens on its pending page.
  */
 const useSubmitPost = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const { crosspost, content, link, nsfw, spoiler, title, communityAddress, publishCommentOptions, setPublishPostStore, resetPublishPostStore } = usePublishPostStore();
+  const { crosspost, content, gallery, link, nsfw, spoiler, title, communityAddress, publishCommentOptions, setPublishPostStore, resetPublishPostStore } =
+    usePublishPostStore();
   const { communityAddress: routeCommunityAddress } = useResolvedCommunityRoute();
 
   useEffect(() => {
@@ -26,6 +30,14 @@ const useSubmitPost = () => {
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress) } : undefined);
   const shortAddress = communityAddress ? getShortDisplayAddress(communityAddress) : undefined;
   const { isOffline, offlineTitle } = useIsCommunityOffline(community);
+  const maxGalleryItems = getMaxPostGalleryItems(community?.features);
+  // The limit is known only once the community's record loads; until then the community decides on publish.
+  const galleryError =
+    gallery && community?.updatedAt && gallery.length > maxGalleryItems
+      ? maxGalleryItems > 0
+        ? t('gallery_limit_alert', { max: maxGalleryItems })
+        : t('gallery_not_allowed_alert')
+      : undefined;
 
   // the store is cleared when the pending post is created, so the published draft is kept aside to
   // put back in the form when the user abandons the challenge instead of publishing
@@ -57,8 +69,13 @@ const useSubmitPost = () => {
       alert(`Missing community address`);
       return;
     }
+    if (galleryError) {
+      attempt.finish('post_validation_failed');
+      alert(galleryError);
+      return;
+    }
 
-    publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost } as Comment;
+    publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery } as Comment;
     publishComment(attempt);
   };
 
@@ -74,7 +91,7 @@ const useSubmitPost = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  return { communityAddress, community, shortAddress, isOffline, offlineTitle, submitPost };
+  return { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost };
 };
 
 export default useSubmitPost;

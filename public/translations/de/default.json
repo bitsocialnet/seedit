@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Die Bot-Prüfung von Forge Images funktioniert unter der Adresse dieser Website nicht. Lade die Datei über seedit.app hoch oder füge einen Link zu einer anderswo gehosteten Datei ein.",
   "forge_check_blocked": "Die Bot-Prüfung von Cloudflare konnte nicht geladen werden. Möglicherweise blockiert ein Werbeblocker, eine Browsererweiterung oder ein Netzwerkfilter challenges.cloudflare.com.",
   "forge_check_failed": "Die Bot-Prüfung von Cloudflare konnte diesen Browser nicht verifizieren. Versuche es erneut. Wenn es weiterhin fehlschlägt, prüfe Datum und Uhrzeit dieses Geräts und versuche es ohne VPN oder Browsererweiterungen.",
-  "media_hosting_unavailable_on_site": "Datei-Uploads sind unter der Adresse dieser Website nicht verfügbar. Lade die Datei über seedit.app hoch oder füge einen Link zu einer anderswo gehosteten Datei ein."
+  "media_hosting_unavailable_on_site": "Datei-Uploads sind unter der Adresse dieser Website nicht verfügbar. Lade die Datei über seedit.app hoch oder füge einen Link zu einer anderswo gehosteten Datei ein.",
+  "gallery": "Galerie",
+  "gallery_description": "Bilder, Videos oder Audio, die nach dem Link angezeigt werden",
+  "gallery_item_not_media_alert": "Ein Galerie-Element muss ein https-Link zu einer Bild-, Video- oder Audiodatei sein.",
+  "gallery_limit_alert": "Zu viele Galerie-Elemente. Diese Gemeinschaft erlaubt höchstens {{max}}.",
+  "gallery_not_allowed_alert": "Diese Gemeinschaft erlaubt keine Galerien. Entferne die Galerie-Elemente, um hier zu posten."
 }

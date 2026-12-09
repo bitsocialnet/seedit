@@ -295,3 +295,60 @@
     animation-duration: 2.4s;
   }
 }
+
+.galleryItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galleryItem {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+  background: var(--m-surface-raised);
+}
+
+.galleryItem img,
+.galleryItem video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galleryAudio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+}
+
+.galleryRemoveButton {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--m-surface);
+  color: var(--m-text);
+  cursor: pointer;
+}
+
+.galleryRemoveButton:hover {
+  background: var(--m-surface-raised);
+}

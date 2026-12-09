@@ -503,5 +503,10 @@
   "forge_check_site_not_allowed": "Forge Images' bot check does not work on this site's address. Upload from seedit.app, or paste a link to a file hosted elsewhere.",
   "forge_check_blocked": "Cloudflare's bot check could not load. An ad blocker, browser extension or network filter may be blocking challenges.cloudflare.com.",
   "forge_check_failed": "Cloudflare's bot check could not verify this browser. Try again. If it keeps failing, check this device's date and time, and try without a VPN or browser extensions.",
-  "media_hosting_unavailable_on_site": "File uploads are not available on this site's address. Upload from seedit.app, or paste a link to a file hosted elsewhere."
+  "media_hosting_unavailable_on_site": "File uploads are not available on this site's address. Upload from seedit.app, or paste a link to a file hosted elsewhere.",
+  "gallery": "gallery",
+  "gallery_description": "Images, videos or audio shown after the link",
+  "gallery_item_not_media_alert": "A gallery item must be an https link to an image, video or audio file.",
+  "gallery_limit_alert": "Too many gallery items. This community takes at most {{max}}.",
+  "gallery_not_allowed_alert": "This community does not take galleries. Remove the gallery items to post here."
 }

@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "A Forge Images botellenőrzése nem működik ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket.",
   "forge_check_blocked": "A Cloudflare botellenőrzését nem sikerült betölteni. Lehet, hogy egy reklámblokkoló, böngészőbővítmény vagy hálózati szűrő blokkolja a challenges.cloudflare.com címet.",
   "forge_check_failed": "A Cloudflare botellenőrzése nem tudta hitelesíteni ezt a böngészőt. Próbáld újra. Ha továbbra is sikertelen, nézd meg az eszköz dátumát és idejét, és próbáld VPN és böngészőbővítmények nélkül.",
-  "media_hosting_unavailable_on_site": "A fájlfeltöltés nem érhető el ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket."
+  "media_hosting_unavailable_on_site": "A fájlfeltöltés nem érhető el ennek a webhelynek a címén. Töltsd fel a fájlt a seedit.app oldalon, vagy illessz be egy máshol tárolt fájlra mutató linket.",
+  "gallery": "galéria",
+  "gallery_description": "A link után megjelenő képek, videók vagy hanganyagok",
+  "gallery_item_not_media_alert": "A galéria elemének https-linknek kell lennie egy kép-, videó- vagy hangfájlra.",
+  "gallery_limit_alert": "Túl sok galériaelem. Ez a közösség legfeljebb {{max}} elemet fogad el.",
+  "gallery_not_allowed_alert": "Ez a közösség nem fogad el galériákat. Távolítsd el a galéria elemeit, hogy itt posztolhass."
 }

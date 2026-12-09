@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Zabezpieczenie antybotowe Forge Images nie działa pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej.",
   "forge_check_blocked": "Nie udało się załadować zabezpieczenia antybotowego Cloudflare. Bloker reklam, rozszerzenie przeglądarki lub filtr sieciowy może blokować challenges.cloudflare.com.",
   "forge_check_failed": "Zabezpieczenie antybotowe Cloudflare nie mogło zweryfikować tej przeglądarki. Spróbuj ponownie. Jeśli problem się powtarza, sprawdź datę i godzinę na tym urządzeniu i spróbuj bez VPN lub rozszerzeń przeglądarki.",
-  "media_hosting_unavailable_on_site": "Przesyłanie plików nie jest dostępne pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej."
+  "media_hosting_unavailable_on_site": "Przesyłanie plików nie jest dostępne pod adresem tej strony. Prześlij plik przez seedit.app albo wklej link do pliku hostowanego gdzie indziej.",
+  "gallery": "galeria",
+  "gallery_description": "Obrazy, filmy lub dźwięk wyświetlane po linku",
+  "gallery_item_not_media_alert": "Element galerii musi być linkiem https do pliku obrazu, wideo lub dźwięku.",
+  "gallery_limit_alert": "Za dużo elementów galerii. Ta społeczność przyjmuje najwyżej {{max}}.",
+  "gallery_not_allowed_alert": "Ta społeczność nie przyjmuje galerii. Usuń elementy galerii, aby opublikować tutaj."
 }

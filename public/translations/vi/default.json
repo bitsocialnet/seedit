@@ -493,5 +493,10 @@
   "forge_check_site_not_allowed": "Kiểm tra chống bot của Forge Images không hoạt động trên địa chỉ của trang web này. Hãy tải lên từ seedit.app, hoặc dán liên kết tới tệp được lưu ở nơi khác.",
   "forge_check_blocked": "Không thể tải kiểm tra chống bot của Cloudflare. Trình chặn quảng cáo, tiện ích mở rộng trình duyệt hoặc bộ lọc mạng có thể đang chặn challenges.cloudflare.com.",
   "forge_check_failed": "Kiểm tra chống bot của Cloudflare không thể xác minh trình duyệt này. Hãy thử lại. Nếu vẫn tiếp tục thất bại, hãy kiểm tra ngày giờ của thiết bị này và thử lại mà không dùng VPN hoặc tiện ích mở rộng trình duyệt.",
-  "media_hosting_unavailable_on_site": "Tính năng tải tệp lên không khả dụng trên địa chỉ của trang web này. Hãy tải lên từ seedit.app, hoặc dán liên kết tới tệp được lưu ở nơi khác."
+  "media_hosting_unavailable_on_site": "Tính năng tải tệp lên không khả dụng trên địa chỉ của trang web này. Hãy tải lên từ seedit.app, hoặc dán liên kết tới tệp được lưu ở nơi khác.",
+  "gallery": "thư viện ảnh",
+  "gallery_description": "Hình ảnh, video hoặc âm thanh hiển thị sau liên kết",
+  "gallery_item_not_media_alert": "Mục thư viện ảnh phải là liên kết https đến tệp hình ảnh, video hoặc âm thanh.",
+  "gallery_limit_alert": "Quá nhiều mục trong thư viện ảnh. Cộng đồng này chỉ nhận tối đa {{max}}.",
+  "gallery_not_allowed_alert": "Cộng đồng này không nhận thư viện ảnh. Hãy xóa các mục thư viện ảnh để đăng tại đây."
 }

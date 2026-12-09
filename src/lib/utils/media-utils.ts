@@ -1,5 +1,5 @@
 import localForageLru from '@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js';
-import { Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { Comment, CommentGalleryItem } from '@bitsocial/bitsocial-react-hooks';
 import { MEDIA_EXTENSIONS } from '../../data/media-extensions';
 import { canEmbed } from './embed-utils';
 import memoize from 'memoizee';
@@ -182,6 +182,33 @@ export const getCommentGalleryMediaInfos = (gallery: unknown): GalleryMediaInfo[
     });
   }
   return mediaInfos.length > 0 ? mediaInfos : NO_GALLERY_MEDIA;
+};
+
+const GALLERY_TAG_BY_MEDIA_TYPE: Record<string, CommentGalleryItem['htmlTagName']> = { image: 'img', gif: 'img', video: 'video', audio: 'audio' };
+
+/**
+ * The comment.gallery item a URL makes, or undefined when it cannot be one. Communities take only https URLs with an
+ * image, video or audio extension and check htmlTagName against that extension, so the extension decides it here too.
+ */
+export const getGalleryItemFromUrl = (url: string): CommentGalleryItem | undefined => {
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    return;
+  }
+  if (parsedUrl.protocol !== 'https:') return;
+  const htmlTagName = GALLERY_TAG_BY_MEDIA_TYPE[getPathMediaType(parsedUrl.pathname.toLowerCase()) ?? ''];
+  return htmlTagName ? { url, htmlTagName } : undefined;
+};
+
+/**
+ * How many gallery items a post to the community may carry. Communities take none unless their owner sets
+ * features.maxPostGalleryItems, and Seedit offers no more than it shows.
+ */
+export const getMaxPostGalleryItems = (communityFeatures: unknown): number => {
+  const maxItems = communityFeatures && typeof communityFeatures === 'object' ? (communityFeatures as { maxPostGalleryItems?: unknown }).maxPostGalleryItems : undefined;
+  return typeof maxItems === 'number' && Number.isInteger(maxItems) && maxItems > 0 ? Math.min(maxItems, MAX_GALLERY_ITEMS) : 0;
 };
 
 /**
