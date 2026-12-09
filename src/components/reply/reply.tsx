@@ -202,6 +202,7 @@ const ReplyMedia = ({
               key={index}
               commentMediaInfo={mediaInfo}
               expanded={expanded}
+              isGalleryItem={true}
               isLink={false}
               isReply={true}
               isSpoiler={spoiler}
