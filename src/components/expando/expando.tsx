@@ -78,11 +78,13 @@ const Expando = ({
     setAlwaysShowNsfw(false);
   };
 
-  const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined) => {
+  // A collapsed expando is only hidden, which does not stop its pictures loading, so gallery pictures wait until it
+  // opens. Only the first video starts by itself, so a gallery of videos does not play them all at once.
+  const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
     if (mediaInfo?.type === 'image' || mediaInfo?.type === 'gif') {
-      return <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} />;
+      return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} />;
     } else if (mediaInfo?.type === 'video' && expanded) {
-      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoplayVideosOnComments} muted={muteVideosOnComments} />;
+      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoPlay && autoplayVideosOnComments} muted={muteVideosOnComments} />;
     } else if (mediaInfo?.type === 'webpage' && mediaInfo?.thumbnail) {
       return <img src={mediaInfo.thumbnail} alt='' />;
     } else if (mediaInfo?.type === 'audio' && expanded) {
@@ -94,10 +96,11 @@ const Expando = ({
   };
 
   // The link's media comes first, then the gallery items (BSIP-2).
-  const mediaItems: { href: string; mediaInfo: GalleryMediaInfo | undefined }[] = [
-    ...(link && commentMediaInfo?.type !== 'webpage' ? [{ href: link, mediaInfo: commentMediaInfo }] : []),
-    ...galleryMediaInfos.map((mediaInfo) => ({ href: mediaInfo.url, mediaInfo })),
+  const mediaItems: { href: string; isGalleryItem: boolean; mediaInfo: GalleryMediaInfo | undefined }[] = [
+    ...(link && commentMediaInfo?.type !== 'webpage' ? [{ href: link, isGalleryItem: false, mediaInfo: commentMediaInfo }] : []),
+    ...galleryMediaInfos.map((mediaInfo) => ({ href: mediaInfo.url, isGalleryItem: true, mediaInfo })),
   ];
+  const firstVideoIndex = mediaItems.findIndex(({ mediaInfo }) => mediaInfo?.type === 'video');
 
   const pageCommunityAddress = useParams().communityAddress;
   const isNsfwCommunity = useIsNsfwCommunity(pageCommunityAddress || '');
@@ -105,7 +108,7 @@ const Expando = ({
   return (
     <div className={expanded ? styles.expando : styles.expandoHidden}>
       {!removed &&
-        mediaItems.map(({ href, mediaInfo }, index) => (
+        mediaItems.map(({ href, isGalleryItem, mediaInfo }, index) => (
           // keyed by position: a gallery may repeat a URL, and its items never reorder
           <div key={index} className={`${styles.mediaPreview} ${isReply ? styles.mediaPreviewReply : ''}`} onClick={() => setHideContent(false)}>
             {((nsfw && blurNsfwThumbnails && !isNsfwCommunity) || spoiler) && hideContent && !deleted && (
@@ -128,7 +131,7 @@ const Expando = ({
                 }
               }}
             >
-              {getMediaComponent(mediaInfo)}
+              {getMediaComponent(mediaInfo, { isGalleryItem, autoPlay: index === firstVideoIndex })}
             </Link>
           </div>
         ))}

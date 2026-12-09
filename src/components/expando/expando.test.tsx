@@ -15,7 +15,7 @@ vi.mock('react-router-dom', () => ({
   useParams: () => ({}),
 }));
 vi.mock('../../stores/use-content-options-store', () => ({
-  default: () => ({ blurNsfwThumbnails: true, setBlurNsfwThumbnails: vi.fn(), autoplayVideosOnComments: false, muteVideosOnComments: false }),
+  default: () => ({ blurNsfwThumbnails: true, setBlurNsfwThumbnails: vi.fn(), autoplayVideosOnComments: true, muteVideosOnComments: false }),
 }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => false }));
 vi.mock('../markdown', () => ({ default: () => null }));
@@ -74,6 +74,20 @@ describe('Expando gallery', () => {
 
     await act(async () => (container.firstElementChild!.firstElementChild as HTMLElement).click());
     expect(container.textContent).toBe('');
+  });
+
+  it('loads no gallery picture while collapsed, and starts only the first video when open', async () => {
+    const galleryMediaInfos = [
+      { url: 'https://example.com/one.png', type: 'image' },
+      { url: 'https://example.com/two.mp4', type: 'video' },
+      { url: 'https://example.com/three.mp4', type: 'video' },
+    ];
+    await render({ expanded: false, galleryMediaInfos });
+    expect(container.querySelector('img')).toBeNull();
+
+    await render({ expanded: true, galleryMediaInfos });
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/one.png');
+    expect(Array.from(container.querySelectorAll('video')).map((video) => video.autoplay)).toEqual([true, false]);
   });
 
   it('shows no gallery on a removed comment', async () => {

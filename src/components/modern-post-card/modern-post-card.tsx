@@ -128,7 +128,13 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
   } else if (mediaInfo && type === 'video') {
     media = <video className={styles.mediaElement} src={mediaInfo.url} controls preload='metadata' playsInline style={{ aspectRatio }} onError={handleError} />;
   } else if (mediaInfo && type === 'audio') {
-    return <audio className={styles.audio} src={mediaInfo.url} controls preload='none' />;
+    if (!obscuredLabel) return <audio className={styles.audio} src={mediaInfo.url} controls preload='none' />;
+    // Covered audio cannot be played, and has no frame to put the reveal button over, so the button stands in for it.
+    return (
+      <button type='button' className={styles.textButton} onClick={onReveal}>
+        {obscuredLabel}
+      </button>
+    );
   } else if (link) {
     const thumbnail = mediaInfo?.patternThumbnailUrl || mediaInfo?.thumbnail;
     const hostname = getHostname(link);

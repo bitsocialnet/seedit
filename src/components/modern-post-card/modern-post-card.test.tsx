@@ -70,13 +70,22 @@ describe('PostGallery', () => {
     expect(container.querySelector('[role="group"]')).toBeNull();
   });
 
-  it('covers each picture and video until revealed', async () => {
+  it('covers each item until revealed', async () => {
     const onReveal = vi.fn();
     await render({ gallery, obscuredLabel: 'view_spoiler', onReveal });
 
     const revealButtons = Array.from(container.querySelectorAll('button'));
-    expect(revealButtons.map((button) => button.textContent)).toEqual(['view_spoiler', 'view_spoiler']);
+    expect(revealButtons.map((button) => button.textContent)).toEqual(['view_spoiler', 'view_spoiler', 'view_spoiler']);
     await act(async () => revealButtons[0].click());
+    expect(onReveal).toHaveBeenCalledOnce();
+  });
+
+  it('replaces covered audio with a button that reveals it', async () => {
+    const onReveal = vi.fn();
+    await render({ gallery: [gallery[2]], obscuredLabel: 'view_spoiler', onReveal });
+    expect(container.querySelector('audio')).toBeNull();
+
+    await act(async () => container.querySelector('button')!.click());
     expect(onReveal).toHaveBeenCalledOnce();
   });
 
