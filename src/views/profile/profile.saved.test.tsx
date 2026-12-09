@@ -17,6 +17,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
   useAccountComments: () => ({ accountComments: [] }),
+  useFeed: () => ({ feed: [], hasMore: false, loadMore: () => {} }),
   useAccountVotes: () => ({ accountVotes: [] }),
   useComment: ({ commentCid }: { commentCid: string }) => ({ cid: commentCid, communityAddress: 'community.bso' }),
 }));

@@ -11,6 +11,26 @@ export const isAccountReply: AccountPublicationsFilter = (publication) => ('pare
 
 export const getAccountHistoryPage = (currentPage: number): number => Math.max(currentPage - 1, 0);
 
+/**
+ * The account's own profile list: the posts of its profile community, which carry what every device of the account
+ * posted there, and this device's history (posts still publishing, comments in other communities), each comment once,
+ * in the page's order. While the profile has pages left to load, this device's comments that belong after the last
+ * loaded post wait for them, so loading more only adds at the end.
+ */
+export const mergeProfilePostsWithAccountComments = (
+  profilePosts: Comment[],
+  accountComments: Comment[],
+  { order, profileHasMore }: { order: 'asc' | 'desc'; profileHasMore: boolean },
+): Comment[] => {
+  const compare = (a: Comment, b: Comment) => (order === 'desc' ? (b.timestamp ?? 0) - (a.timestamp ?? 0) : (a.timestamp ?? 0) - (b.timestamp ?? 0));
+  const profileCids = new Set(profilePosts.map((post) => post?.cid).filter(Boolean));
+  const lastProfilePost = profilePosts[profilePosts.length - 1];
+  const deviceComments = accountComments.filter(
+    (comment) => comment && !(comment.cid && profileCids.has(comment.cid)) && !(profileHasMore && lastProfilePost && compare(comment, lastProfilePost) > 0),
+  );
+  return [...profilePosts, ...deviceComments].sort(compare);
+};
+
 export const getOldestAccountHistoryTimestamp = (accountComments: { timestamp?: number }[] | undefined, fallbackTimestamp = Date.now() / 1000): number =>
   accountComments?.[0]?.timestamp ?? fallbackTimestamp;
 

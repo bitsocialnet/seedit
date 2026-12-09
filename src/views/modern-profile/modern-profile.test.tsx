@@ -39,6 +39,7 @@ const testState = vi.hoisted(() => ({
   votes: [] as { commentCid: string; vote: number }[],
   account: { blockedCids: {}, savedComments: [] } as { blockedCids: Record<string, boolean>; savedComments: string[] } | undefined,
   accountCommentsOptions: undefined as Record<string, unknown> | undefined,
+  feedOptions: undefined as Record<string, unknown> | undefined,
   profile: undefined as unknown as Record<string, unknown>,
   authorFeedArgs: undefined as unknown[] | undefined,
   authorFeed: { source: 'profile', comments: [] as unknown[], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false },
@@ -54,6 +55,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccountComments: (options: Record<string, unknown>) => {
     testState.accountCommentsOptions = options;
     return { accountComments: [] };
+  },
+  useFeed: (options: Record<string, unknown>) => {
+    testState.feedOptions = options;
+    return { feed: [], hasMore: false, loadMore: () => {} };
   },
   // Pages the matching votes the way the hooks library does.
   useAccountVotes: ({ vote, page = 0, pageSize }: { vote: number; page?: number; pageSize: number }) => {

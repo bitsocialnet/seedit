@@ -53,6 +53,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
     },
     useAccountVotes: () => ({ accountVotes: [] }),
     useComment: () => undefined,
+    useFeed: () => ({ feed: [], hasMore: false, loadMore: () => {} }),
   };
 });
 vi.mock('react-i18next', () => ({ Trans: () => null, useTranslation: () => ({ t: (key: string) => key }) }));

@@ -7,6 +7,7 @@ import {
   getOldestAccountHistoryTimestamp,
   isAccountPost,
   isAccountReply,
+  mergeProfilePostsWithAccountComments,
   mergeRepliesWithPendingAccountReplies,
 } from './account-history-utils';
 
@@ -68,5 +69,43 @@ describe('account-history-utils', () => {
     expect(isAccountPost(reply)).toBe(false);
     expect(isAccountReply(post)).toBe(false);
     expect(isAccountReply(reply)).toBe(true);
+  });
+
+  it("merges a profile's posts with this device's history once each, newest first", () => {
+    const profilePosts: Comment[] = [
+      { cid: 'from-other-device', timestamp: 300 },
+      { cid: 'from-this-device', timestamp: 200 },
+    ];
+    const accountComments: Comment[] = [
+      { index: 2, timestamp: 400 },
+      { index: 1, cid: 'from-this-device', timestamp: 200 },
+      { index: 0, cid: 'elsewhere', timestamp: 100 },
+    ];
+
+    expect(mergeProfilePostsWithAccountComments(profilePosts, accountComments, { order: 'desc', profileHasMore: false }).map((c) => c.cid ?? c.index)).toEqual([
+      2,
+      'from-other-device',
+      'from-this-device',
+      'elsewhere',
+    ]);
+    expect(mergeProfilePostsWithAccountComments(profilePosts, accountComments, { order: 'asc', profileHasMore: false }).map((c) => c.cid ?? c.index)).toEqual([
+      'elsewhere',
+      'from-this-device',
+      'from-other-device',
+      2,
+    ]);
+  });
+
+  it("holds back this device's comments past the last loaded profile post until the profile has no more pages", () => {
+    const profilePosts: Comment[] = [{ cid: 'loaded', timestamp: 300 }];
+    const accountComments: Comment[] = [
+      { index: 1, cid: 'newer', timestamp: 400 },
+      { index: 0, cid: 'older', timestamp: 100 },
+    ];
+
+    expect(mergeProfilePostsWithAccountComments(profilePosts, accountComments, { order: 'desc', profileHasMore: true }).map((c) => c.cid)).toEqual(['newer', 'loaded']);
+    expect(mergeProfilePostsWithAccountComments(profilePosts, accountComments, { order: 'asc', profileHasMore: true }).map((c) => c.cid)).toEqual(['older', 'loaded']);
+    // Before the profile's first page arrives, this device's history shows on its own.
+    expect(mergeProfilePostsWithAccountComments([], accountComments, { order: 'desc', profileHasMore: true }).map((c) => c.cid)).toEqual(['newer', 'older']);
   });
 });

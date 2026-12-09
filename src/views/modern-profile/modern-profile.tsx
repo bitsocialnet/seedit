@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
-import { useAccount, useAccountComments, useAccountVotes, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, useAccountVotes, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
+import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
-import { getAccountHistoryOrder, isAccountPost, isAccountReply } from '../../lib/utils/account-history-utils';
+import { getAccountHistoryOrder } from '../../lib/utils/account-history-utils';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { getProfilePath, getProfileTab, PRIVATE_PROFILE_TABS, type ProfileTab } from '../../lib/utils/view-utils';
@@ -51,19 +52,18 @@ const SortSelect = ({ sortType, onChange }: { sortType: SortType; onChange: (sor
   );
 };
 
-/** The account's own posts and replies, including ones still publishing. */
-const AccountCommentsList = ({ tab, sortType }: { tab: AuthorFeedTab; sortType: SortType }) => {
+/** The account's own posts and replies: its profile's posts from every device, and this device's history. */
+const AccountCommentsList = ({ tab, sortType, profileAddress }: { tab: AuthorFeedTab; sortType: SortType; profileAddress: string | undefined }) => {
   const { t } = useTranslation();
-  const filter = tab === 'submitted' ? isAccountPost : tab === 'comments' ? isAccountReply : undefined;
-  const { error, accountComments } = useAccountComments({ filter, order: getAccountHistoryOrder(sortType) });
+  const { comments, hasMore, loadMore, error } = useOwnProfileFeed(tab, sortType, profileAddress);
   return (
     <>
-      {error?.message && accountComments.length === 0 && (
+      {error?.message && comments.length === 0 && (
         <div className={styles.error}>
           <ErrorDisplay error={error} />
         </div>
       )}
-      <ModernUserFeed comments={accountComments} hasMore={false} loadingText={t('loading')} stateKey={`profile|${tab}|${sortType}`} />
+      <ModernUserFeed comments={comments} hasMore={hasMore} loadMore={loadMore} loadingText={t('loading')} stateKey={`profile|${tab}|${sortType}`} />
     </>
   );
 };
@@ -165,8 +165,8 @@ const ProfileSettingsLink = ({ profileAddress }: { profileAddress: string }) => 
 };
 
 /**
- * A profile at /u/:authorAddress, laid out as Reddit's user page. The account's own lists its posts, replies, votes,
- * and saved and hidden comments from this device; another author's lists their profile's posts.
+ * A profile at /u/:authorAddress, laid out as Reddit's user page. The account's own lists its profile's posts with its
+ * posts, replies, votes, and saved and hidden comments from this device; another author's lists their profile's posts.
  */
 const ModernProfile = () => {
   const { t } = useTranslation();
@@ -199,7 +199,7 @@ const ModernProfile = () => {
   else if (tab === 'upvoted' || tab === 'downvoted') list = <VotedList key={`${tab}|${sortType}`} vote={tab === 'upvoted' ? 1 : -1} sortType={sortType} />;
   else if (tab === 'hidden') list = <HiddenList />;
   else if (tab === 'saved') list = <SavedList savedCids={account.savedComments ?? []} />;
-  else list = <AccountCommentsList tab={tab} sortType={sortType} />;
+  else list = <AccountCommentsList tab={tab} sortType={sortType} profileAddress={ownProfileAddress} />;
 
   const stats = { karma: profile.postKarma + profile.commentKarma, contributions: profile.contributions, accountAgeTimestamp: profile.oldestCommentTimestamp };
   const blockButton = isOtherAuthor && <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />;

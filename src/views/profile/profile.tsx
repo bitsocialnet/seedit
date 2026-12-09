@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
-import { useAccount, useAccountComments, useAccountVotes, useComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, useAccountVotes, useComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
+import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import useWindowWidth from '../../hooks/use-window-width';
 import AuthorSidebar from '../../components/author-sidebar';
@@ -13,7 +14,7 @@ import Post from '../../components/post';
 import Reply from '../../components/reply';
 import styles from './profile.module.css';
 import ErrorDisplay from '../../components/error-display';
-import { getAccountHistoryOrder, getAccountHistoryPage, isAccountPost, isAccountReply } from '../../lib/utils/account-history-utils';
+import { getAccountHistoryOrder, getAccountHistoryPage } from '../../lib/utils/account-history-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
@@ -28,6 +29,8 @@ interface ProfileOutletContext {
   address: string;
   isOwnProfile: boolean;
   profileStatus: ProfileStatus;
+  /** The account's own profile community, once it has one. */
+  ownProfileAddress: string | undefined;
 }
 
 type SortDropdownProps = {
@@ -177,14 +180,13 @@ const VirtualizedCommentList = ({ comments, stateKey, hasMore = false, loadMore,
   );
 };
 
-/** The account's own posts and replies, including ones still publishing. */
-const AccountHistory = ({ tab }: { tab: AuthorFeedTab }) => {
+/** The account's own posts and replies: its profile's posts from every device, and this device's history. */
+const AccountHistory = ({ tab, profileAddress }: { tab: AuthorFeedTab; profileAddress: string | undefined }) => {
   const { t } = useTranslation();
   const account = useAccount();
-  const [sortType, setSortType] = useState('new');
-  const filter = tab === 'submitted' ? isAccountPost : tab === 'comments' ? isAccountReply : undefined;
-  const { error, accountComments } = useAccountComments({ filter, order: getAccountHistoryOrder(sortType) });
-  const shouldShowErrorToUser = Boolean(error?.message && accountComments.length === 0);
+  const [sortType, setSortType] = useState<'new' | 'old'>('new');
+  const { comments, hasMore, loadMore, error } = useOwnProfileFeed(tab, sortType, profileAddress);
+  const shouldShowErrorToUser = Boolean(error?.message && comments.length === 0);
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -201,11 +203,17 @@ const AccountHistory = ({ tab }: { tab: AuthorFeedTab }) => {
           <ErrorDisplay error={error} />
         </div>
       )}
-      <SortDropdown onSortChange={setSortType} />
-      {accountComments.length === 0 ? (
+      <SortDropdown onSortChange={(type) => setSortType(type === 'old' ? 'old' : 'new')} />
+      {comments.length === 0 && !hasMore ? (
         <div className={styles.nothingFound}>{t('nothing_found')}</div>
       ) : (
-        <VirtualizedCommentList comments={accountComments} stateKey={`${account?.author?.address}/${tab}/${sortType}`} />
+        <VirtualizedCommentList
+          comments={comments}
+          stateKey={`${account?.author?.address}/${tab}/${sortType}`}
+          hasMore={hasMore}
+          loadMore={loadMore}
+          loadingString={tab === 'comments' ? t('downloading_comments') : t('downloading_posts')}
+        />
       )}
     </div>
   );
@@ -248,8 +256,8 @@ const AuthorHistory = ({ tab, address, profileStatus }: { tab: AuthorFeedTab; ad
 const useProfileOutletContext = () => useOutletContext<ProfileOutletContext>();
 
 const HistoryTab = ({ tab }: { tab: AuthorFeedTab }) => {
-  const { address, isOwnProfile, profileStatus } = useProfileOutletContext();
-  return isOwnProfile ? <AccountHistory tab={tab} /> : <AuthorHistory tab={tab} address={address} profileStatus={profileStatus} />;
+  const { address, isOwnProfile, profileStatus, ownProfileAddress } = useProfileOutletContext();
+  return isOwnProfile ? <AccountHistory tab={tab} profileAddress={ownProfileAddress} /> : <AuthorHistory tab={tab} address={address} profileStatus={profileStatus} />;
 };
 
 const Overview = () => <HistoryTab tab='overview' />;
@@ -396,7 +404,10 @@ const Profile = () => {
     document.title = profileTitle + ' - Seedit';
   }, [profileTitle]);
 
-  const outletContext = useMemo<ProfileOutletContext>(() => ({ address, isOwnProfile, profileStatus }), [address, isOwnProfile, profileStatus]);
+  const outletContext = useMemo<ProfileOutletContext>(
+    () => ({ address, isOwnProfile, profileStatus, ownProfileAddress }),
+    [address, isOwnProfile, profileStatus, ownProfileAddress],
+  );
 
   // Only the account's own profile has private tabs; until the account loads it is not known whose profile this is.
   if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) return <Navigate to={getProfilePath(address)} replace state={location.state} />;
