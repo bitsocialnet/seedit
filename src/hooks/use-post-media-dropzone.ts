@@ -141,8 +141,9 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
           ? acceptedFiles
           : fileRejections.filter(({ errors }) => errors.every((error) => error.code === ErrorCode.TooManyFiles)).map(({ file }) => file);
       if (files.length > 0) {
-        // A drop the gallery takes several files of says which of them no enabled provider hosts, rather than post without it.
-        const unsupported = acceptedFiles.length > 0 ? fileRejections[0]?.file : undefined;
+        // A drop that takes several files says which of them no enabled provider hosts, rather than post without it. A
+        // single-slot drop keeps one file anyway, so it stays silent: react-dropzone accepts its one supported file then.
+        const unsupported = freeSlots > 1 && acceptedFiles.length > 0 ? fileRejections[0]?.file : undefined;
         if (unsupported) rejectMedia({ kind: 'file', file: unsupported, name: unsupported.name, mimeType: unsupported.type });
         void upload(selectMedia(files.map((file) => ({ kind: 'file', file, name: file.name, mimeType: file.type }))));
         return;

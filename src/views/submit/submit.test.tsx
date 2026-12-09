@@ -388,6 +388,18 @@ describe('SubmitPage', () => {
     expect(testState.mediaUpload.rejectMedia).not.toHaveBeenCalled();
   });
 
+  it('uploads the supported file of a single-slot drop without a word about the unsupported one', async () => {
+    testState.mediaUpload.uploadMedia.mockResolvedValue('https://forgeimg.net/abc/photo.jpg');
+    const photo = new File(['jpg'], 'photo.jpg', { type: 'image/jpeg' });
+    const unsupported = new File(['heic'], 'photo.heic', { type: 'image/heic' });
+    await act(async () => {
+      testState.dropzoneOptions?.onDrop([photo], [{ file: unsupported, errors: [{ code: 'file-invalid-type', message: 'File type must be image/jpeg' }] }]);
+    });
+
+    expect(testState.mediaUpload.rejectMedia).not.toHaveBeenCalled();
+    expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/abc/photo.jpg');
+  });
+
   it('opens the file picker from choose file and leaves the link empty when an upload fails', async () => {
     testState.mediaUpload.uploadMedia.mockResolvedValue(null);
     const chooseFile = Array.from(container.querySelectorAll('label')).find((label) => label.textContent === 'choose_file');
