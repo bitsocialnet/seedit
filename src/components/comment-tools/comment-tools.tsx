@@ -34,6 +34,7 @@ interface CommentToolsProps {
   isSingleReply?: boolean;
   nsfw?: boolean;
   parentCid?: string;
+  pendingApproval?: boolean;
   postCid?: string;
   removed?: boolean;
   replyCount?: number;
@@ -303,7 +304,7 @@ const SingleReplyTools = ({
   );
 };
 
-const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, nsfw, removed, spoiler }: CommentToolsProps) => {
+const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, nsfw, pendingApproval, removed, spoiler }: CommentToolsProps) => {
   const { t } = useTranslation();
   // only the account's own post, which carries its index, is pending publication; a post without a CID that is still
   // loading or failed to load is not
@@ -315,6 +316,7 @@ const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, ns
     { show: nsfw, color: 'nsfw-red', text: t('nsfw') },
     { show: spoiler, color: 'black', text: t('spoiler') },
     { show: pending, color: 'yellow', text: t('pending') },
+    { show: pendingApproval, color: 'yellow', text: t('pending_approval') },
     { show: failed, color: 'red', text: t('failed') },
     { show: deleted, color: 'red', text: t('deleted') },
     { show: removed, color: 'red', text: t('removed') },
@@ -347,6 +349,7 @@ const CommentTools = ({
   isSingleReply,
   nsfw,
   parentCid,
+  pendingApproval,
   postCid,
   removed,
   replyCount,
@@ -411,6 +414,7 @@ const CommentTools = ({
               index={index}
               isReply={isReply}
               nsfw={nsfw}
+              pendingApproval={pendingApproval}
               removed={removed}
               spoiler={spoiler}
               communityAddress={communityAddress}

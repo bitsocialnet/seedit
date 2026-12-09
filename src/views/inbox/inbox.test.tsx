@@ -9,8 +9,12 @@ import Inbox from './inbox';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 interface NotificationFixture {
+  type?: string;
   cid?: string;
+  comment?: { title?: string; content?: string };
+  communityAddress?: string;
   content?: string;
+  reason?: string;
   parentCid?: string;
   postCid?: string;
   markedAsRead?: boolean;
@@ -35,7 +39,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
   useNotifications: () => ({ notifications: testState.notifications, markAsRead: testState.markAsRead }),
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
 vi.mock('../../components/reply', () => ({
   default: function ReplyProbe({ reply }: { reply: NotificationFixture }) {
@@ -139,6 +143,60 @@ describe('Inbox virtualized updates', () => {
     await renderInbox();
     await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/inbox/unread"]')?.click());
     expect([...container.querySelectorAll('[data-row]')].map((row) => row.getAttribute('data-row'))).toEqual(['second-reply']);
+  });
+
+  it('renders moderation notifications as messages, only outside the reply tabs', async () => {
+    testState.notifications = [
+      {
+        type: 'commentApproved',
+        cid: 'own-post',
+        communityAddress: 'community.bso',
+        comment: { title: 'my pending post' },
+        markedAsRead: false,
+        timestamp: 3,
+      },
+      {
+        type: 'commentRemoved',
+        cid: 'own-removed-post',
+        communityAddress: 'community.bso',
+        comment: { title: 'my removed post' },
+        reason: 'rule 1',
+        markedAsRead: false,
+        timestamp: 2.5,
+      },
+      {
+        type: 'commentDisapproved',
+        cid: 'own-reply',
+        parentCid: 'post',
+        postCid: 'post',
+        communityAddress: 'community.bso',
+        comment: { content: 'my pending reply' },
+        reason: 'off topic',
+        markedAsRead: true,
+        timestamp: 2,
+      },
+      ...testState.notifications,
+    ];
+    await renderInbox();
+    const text = container.textContent;
+    expect(text).toContain('post_approved');
+    expect(text).toContain('post_approved_message');
+    expect(text).toContain('comment_not_approved');
+    expect(text).toContain('comment_not_approved_message');
+    expect(text).toContain('reason: off topic');
+    expect(text).toContain('post_removed');
+    expect(text).toContain('post_removed_message');
+    expect(text).toContain('reason: rule 1');
+    expect(container.querySelector('a[href="/s/community.bso/comments/own-post"]')?.textContent).toBe('my pending post');
+    expect(testState.rowKeys.slice(0, 3)).toEqual(['commentApproved:own-post', 'commentRemoved:own-removed-post', 'commentDisapproved:own-reply']);
+
+    await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/inbox/postreplies"]')?.click());
+    expect(container.textContent).not.toContain('comment_not_approved');
+    expect([...container.querySelectorAll('[data-row]')].map((row) => row.getAttribute('data-row'))).toEqual(['second-reply']);
+
+    await act(async () => container.querySelector<HTMLAnchorElement>('a[href="/inbox/unread"]')?.click());
+    expect(container.textContent).toContain('post_approved');
+    expect(container.textContent).not.toContain('comment_not_approved');
   });
 
   it('keeps CID-less notifications distinct with positional fallback when timestamps match', async () => {

@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import styles from './inbox.module.css';
 import Reply from '../../components/reply';
+import { getNotificationKey, isModerationNotification } from '../../lib/utils/notification-utils';
+import ModerationNotification from './moderation-notification';
 import useInbox from '../../hooks/use-inbox';
 import { isInboxCommentRepliesView, isInboxPostRepliesView, isInboxUnreadView } from '../../lib/utils/view-utils';
 import { useTranslation } from 'react-i18next';
@@ -101,10 +103,14 @@ const Inbox = () => {
         increaseViewportBy={{ bottom: 1200, top: 600 }}
         totalCount={notifications?.length || 0}
         data={comments}
-        computeItemKey={(index, notification) => notification?.cid || index}
+        computeItemKey={(index, notification) => (notification && getNotificationKey(notification)) || index}
         itemContent={(index, notification) => (
           <div className={styles.notification}>
-            <Reply index={index} isSingleReply={true} reply={notification} isNotification={true} />
+            {isModerationNotification(notification) ? (
+              <ModerationNotification notification={notification} />
+            ) : (
+              <Reply index={index} isSingleReply={true} reply={notification} isNotification={true} />
+            )}
           </div>
         )}
         useWindowScroll={true}

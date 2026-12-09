@@ -12,10 +12,14 @@ import NotificationHandler from './notification-handler';
 type ReplyFixture = {
   cid: string;
   timestamp: number;
-  content: string;
+  content?: string;
   communityAddress: string;
-  shortCommunityAddress: string;
-  author: { shortAddress: string };
+  shortCommunityAddress?: string;
+  author?: { shortAddress: string };
+  type?: string;
+  parentCid?: string;
+  reason?: string;
+  comment?: { title?: string; content?: string };
 };
 
 const testState = vi.hoisted(() => ({
@@ -162,6 +166,72 @@ describe('NotificationHandler', () => {
 
     await receive([reply('b-3'), reply('b-2'), reply('b-1')]);
     expect(notifiedCids()).toEqual(['b-3']);
+  });
+
+  it('notifies a moderation decision once, even when a reply has the same cid', async () => {
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('account-1', [reply('own-post')]);
+    const approval = {
+      type: 'commentApproved',
+      cid: 'own-post',
+      timestamp: 1_700_000_200,
+      communityAddress: 'music.bso',
+      comment: { title: 'my post' },
+    };
+    await receive([approval, reply('own-post')]);
+    await receive([approval, reply('own-post')]);
+
+    expect(testState.showLocalNotification).toHaveBeenCalledTimes(1);
+    expect(testState.showLocalNotification.mock.calls[0][0]).toMatchObject({
+      title: 'Your post was approved by the moderators',
+      body: 's/music.bso: my post',
+      url: '/#/s/music.bso/comments/own-post',
+    });
+    expect(testState.sentNotifications.get('commentApproved:own-post:1700000200')).toBe(true);
+  });
+
+  it('includes the reason when a comment is removed', async () => {
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('account-1', []);
+    await receive([
+      {
+        type: 'commentRemoved',
+        cid: 'own-reply',
+        parentCid: 'post',
+        timestamp: 1_700_000_300,
+        communityAddress: 'music.bso',
+        reason: 'rule 3',
+        comment: { content: 'my reply' },
+      },
+    ]);
+
+    expect(testState.showLocalNotification.mock.calls[0][0]).toMatchObject({
+      title: 'Your comment was removed by the moderators',
+      body: 's/music.bso: my reply (reason: rule 3)',
+    });
+  });
+
+  it('notifies a second removal after a restore, which replaces the first in the hooks', async () => {
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('account-1', []);
+    const removal = (timestamp: number, reason: string) => ({
+      type: 'commentRemoved',
+      cid: 'own-post',
+      timestamp,
+      communityAddress: 'music.bso',
+      reason,
+      comment: { title: 'my post' },
+    });
+    await receive([removal(1_700_000_300, 'rule 1')]);
+    await receive([removal(1_700_000_500, 'rule 2')]);
+
+    expect(testState.showLocalNotification.mock.calls.map(([payload]) => (payload as { body: string }).body)).toEqual([
+      's/music.bso: my post (reason: rule 1)',
+      's/music.bso: my post (reason: rule 2)',
+    ]);
   });
 
   it('notifies each new reply even when two share a timestamp', async () => {

@@ -411,6 +411,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
     linkWidth,
     markedAsRead,
     number,
+    pendingApproval,
     pinned,
     parentCid,
     postCid,
@@ -501,6 +502,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
     <span className={styles.stateLabel}>
       {publicationFailed && <Label color='red' text={t('failed')} />}
       {publicationPending && <Label color='yellow' text={t('pending')} />}
+      {pendingApproval === true && <Label color='yellow' text={t('pending_approval')} />}
       {editState === 'failed' && <Label color='red' text={t('failed_edit')} />}
       {editState === 'pending' && <Label color='yellow' text={t('pending_edit')} />}
       {spoiler && <Label color='black' text={t('spoiler')} />}

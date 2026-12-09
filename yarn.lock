@@ -1395,9 +1395,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.5.2":
-  version: 0.5.2
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.5.2"
+"@bitsocial/bitsocial-react-hooks@npm:0.6.0":
+  version: 0.6.0
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.6.0"
   dependencies:
     "@bitsocial/bso-resolver": "npm:0.2.0"
     "@noble/curves": "npm:2.4.0"
@@ -1417,7 +1417,7 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/310a4c335ddace4d16ddd64ab8626b676c66a2824e4606f5fc64dadae3fb1dca7c24c076d6a6464fb8f69322871bd8b1e64e6b488da656008060997d9ddb0daa
+  checksum: 10c0/bada705cf49583337d51e10321e1c8e5186b4810242759361766396c8e247cfbe463524e91a12a131285000fcfc9948e2e6b37f00e16f465a5872f331efb6a89
   languageName: node
   linkType: hard
 
@@ -19800,7 +19800,7 @@ __metadata:
   resolution: "seedit@workspace:."
   dependencies:
     "@babel/core": "npm:7.29.7"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.5.2"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.6.0"
     "@bitsocial/bso-resolver": "npm:0.2.0"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"

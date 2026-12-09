@@ -81,13 +81,23 @@ const PostLoadFailure = ({ post }: { post: Comment }) => {
   return <div className={styles.postLoadFailure}>{post.error?.message ? <ErrorDisplay error={post.error} /> : t('failed')}</div>;
 };
 
+// shown to the author while the community holds their post or comment in its moderation queue
+const PendingApprovalInfobar = ({ isReply }: { isReply: boolean }) => {
+  const { t } = useTranslation();
+  return (
+    <div className={`${styles.lockedInfobar} ${styles.pendingApprovalInfobar}`}>
+      <div className={styles.lockedInfobarText}>{t(isReply ? 'comment_pending_approval_info' : 'post_pending_approval_info')}</div>
+    </div>
+  );
+};
+
 const Post = ({ post }: { post: Comment }) => {
   const { t } = useTranslation();
   const location = useLocation();
   const params = useParams();
   const isInPostContextView = isPostContextView(location.pathname, params, location.search);
 
-  const { cid, deleted, depth, locked, removed, postCid, replyCount, state, timestamp } = post || {};
+  const { cid, deleted, depth, locked, pendingApproval, removed, postCid, replyCount, state, timestamp } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
 
   const [sortBy, setSortBy] = useState<ThreadReplySort>('best');
@@ -109,6 +119,7 @@ const Post = ({ post }: { post: Comment }) => {
           <div className={styles.lockedInfobarText}>{t('post_locked_info', { state: lowerCase(lockedState) })}</div>
         </div>
       )}
+      {pendingApproval === true && <PendingApprovalInfobar isReply={isSingleComment} />}
       {isSingleComment ? (
         <>
           <PostComponent post={postComment} />
@@ -179,7 +190,7 @@ const Post = ({ post }: { post: Comment }) => {
 const PostWithContext = ({ post }: { post: Comment }) => {
   const { t } = useTranslation();
   const params = useParams();
-  const { deleted, locked, postCid, removed, state } = post || {};
+  const { deleted, locked, pendingApproval, postCid, removed, state } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
   const postComment = useComment({ commentCid: postCid });
   const topParentCid = findTopParentCidOfReply(post.cid, postComment);
@@ -193,6 +204,7 @@ const PostWithContext = ({ post }: { post: Comment }) => {
           <div className={styles.lockedInfobarText}>{t('post_locked_info', { state: deleted ? t('deleted') : locked ? t('locked') : removed ? t('removed') : '' })}</div>
         </div>
       )}
+      {pendingApproval === true && <PendingApprovalInfobar isReply={true} />}
       <PostComponent post={postComment} />
       <PostLoadFailure post={postComment} />
       <div className={styles.replyArea}>
