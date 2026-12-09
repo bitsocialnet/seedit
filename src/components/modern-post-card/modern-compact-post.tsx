@@ -98,15 +98,14 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
         <Markdown content={bodyText} />
       </div>
     )}
-    {kind !== 'text' ? (
-      <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />
-    ) : (
-      obscuredLabel && (
-        <button type='button' className={styles.textButton} onClick={onReveal}>
-          {obscuredLabel}
-        </button>
-      )
+    {/* Covered text has its own reveal button, whatever the row previews: a link shows none, and media that fails to
+        load falls back to a link without one. */}
+    {bodyText && obscuredLabel && (
+      <button type='button' className={styles.textButton} onClick={onReveal}>
+        {obscuredLabel}
+      </button>
     )}
+    {kind !== 'text' && <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />}
     {/* whatever the row previews, the gallery opens with it */}
     <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={onReveal} />
   </div>

@@ -104,6 +104,21 @@ describe('ModernCompactPost', () => {
     expect(testState.reveal).toHaveBeenCalled();
   });
 
+  // The mocked media and gallery show no reveal button, as a link, or a picture that failed to load, shows none.
+  it.each([
+    { kind: 'picture', post: { cid: 'gallery-text-post', gallery: [{ url: 'https://example.com/one.png', htmlTagName: 'img' }] } },
+    { kind: 'link', post: { cid: 'link-text-post', link: 'https://example.com/article' }, mediaInfo: { url: 'https://example.com/article', type: 'webpage' } },
+  ])('gives covered text its own reveal button when the row previews a $kind', async ({ post, mediaInfo }) => {
+    testState.obscuredLabel = 'view_spoiler';
+    testState.mediaInfo = mediaInfo;
+    await render({ ...post, title: 'A spoiler', content: 'What happens' });
+    await act(async () => expandButton()!.click());
+
+    expect(container.querySelector('[data-part="markdown"]')?.parentElement?.hasAttribute('inert')).toBe(true);
+    await act(async () => button('view_spoiler').click());
+    expect(testState.reveal).toHaveBeenCalled();
+  });
+
   it('has nothing to open for a post that is only a title', async () => {
     await render({ cid: 'title-post', title: 'Just a title' });
     expect(expandButton()?.disabled).toBe(true);
