@@ -518,5 +518,12 @@
   "post_removed": "post removed",
   "comment_removed": "comment removed",
   "post_removed_message": "Your post was removed by the moderators.",
-  "comment_removed_message": "Your comment was removed by the moderators."
+  "comment_removed_message": "Your comment was removed by the moderators.",
+  "approve": "approve",
+  "reject": "reject",
+  "approved": "approved",
+  "rejected": "rejected",
+  "reject_tell_author": "reject and tell the author",
+  "reject_as_spam": "spam: delete it without telling the author",
+  "mod_queue_empty": "Nothing is waiting for approval."
 }

@@ -508,5 +508,12 @@
   "post_removed_message": "Postimi juaj u hoq nga moderatorët.",
   "comment_removed_message": "Komenti juaj u hoq nga moderatorët.",
   "post_pending_approval_info": "Ky komunitet e dërgoi postimin tuaj në radhën e tij të moderimit, prandaj përdoruesit e tjerë nuk mund ta shohin ende. Do të merrni një njoftim në inbox kur një moderator ta miratojë.",
-  "comment_pending_approval_info": "Ky komunitet e dërgoi komentin tuaj në radhën e tij të moderimit, prandaj përdoruesit e tjerë nuk mund ta shohin ende. Do të merrni një njoftim në inbox kur një moderator ta miratojë."
+  "comment_pending_approval_info": "Ky komunitet e dërgoi komentin tuaj në radhën e tij të moderimit, prandaj përdoruesit e tjerë nuk mund ta shohin ende. Do të merrni një njoftim në inbox kur një moderator ta miratojë.",
+  "approve": "mirato",
+  "reject": "refuzo",
+  "approved": "u miratua",
+  "rejected": "u refuzua",
+  "reject_tell_author": "refuzo dhe njofto autorin",
+  "reject_as_spam": "spam: fshije pa njoftuar autorin",
+  "mod_queue_empty": "Asgjë nuk është në pritje të miratimit."
 }

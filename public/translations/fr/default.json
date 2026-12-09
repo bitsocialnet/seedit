@@ -508,5 +508,12 @@
   "post_removed_message": "Votre publication a été supprimée par les modérateurs.",
   "comment_removed_message": "Votre commentaire a été supprimé par les modérateurs.",
   "post_pending_approval_info": "Cette communauté a envoyé votre publication dans sa file de modération, les autres utilisateurs ne peuvent donc pas encore la voir. Vous recevrez une notification dans votre boîte de réception lorsqu'un modérateur l'approuvera.",
-  "comment_pending_approval_info": "Cette communauté a envoyé votre commentaire dans sa file de modération, les autres utilisateurs ne peuvent donc pas encore le voir. Vous recevrez une notification dans votre boîte de réception lorsqu'un modérateur l'approuvera."
+  "comment_pending_approval_info": "Cette communauté a envoyé votre commentaire dans sa file de modération, les autres utilisateurs ne peuvent donc pas encore le voir. Vous recevrez une notification dans votre boîte de réception lorsqu'un modérateur l'approuvera.",
+  "approve": "approuver",
+  "reject": "rejeter",
+  "approved": "approuvé",
+  "rejected": "rejeté",
+  "reject_tell_author": "rejeter et prévenir l'auteur",
+  "reject_as_spam": "spam : supprimer sans prévenir l'auteur",
+  "mod_queue_empty": "Rien n'est en attente d'approbation."
 }

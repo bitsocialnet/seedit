@@ -17,7 +17,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
-import ModernCommentMenu, { ModernEditForm } from '../modern-comment-menu';
+import ModernCommentMenu, { ModernApprovalBar, ModernEditForm } from '../modern-comment-menu';
 import { CommentIcon, MinusIcon, PinIcon, PlusIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
 import { PostMedia } from '../modern-post-card';
@@ -232,6 +232,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             )}
             {state === 'pending' && stateString && stateString !== 'Failed' && <p className={styles.stateString}>{stateString}</p>}
             <ModernFailedPublishNotice comment={reply} />
+            <ModernApprovalBar comment={reply} />
           </div>
 
           {/* Communities reject votes and replies under a removed or deleted comment, as the old interface reflects by hiding them;

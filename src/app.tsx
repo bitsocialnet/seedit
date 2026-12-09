@@ -39,6 +39,7 @@ import StickyHeader from './components/sticky-header';
 import TopBar from './components/topbar';
 import ValidFeedRoute from './components/valid-feed-route';
 import { DIRECTORY_INDEX_PATH } from './lib/utils/community-route-utils';
+import { MOD_QUEUE_PATH } from './lib/utils/view-utils';
 import useUiModeStore from './stores/use-ui-mode-store';
 import styles from './app.module.css';
 
@@ -74,6 +75,7 @@ const DirectoryAboutView = lazyView(() => import('./views/about').then((module) 
 const Gold = lazyView(() => import('./views/gold'));
 const Inbox = lazyView(() => import('./views/inbox'));
 const Mod = lazyView(() => import('./views/mod'));
+const ModQueue = lazyView(() => import('./views/mod-queue'));
 const Search = lazyView(() => import('./views/search'));
 const Settings = lazyView(() => import('./views/settings'));
 // Modern pages show a skeleton of their heading and sections while their code loads.
@@ -88,6 +90,7 @@ const ModernCommunityDataEditor = lazyView(() => import('./views/modern-communit
 const ModernDirectories = lazyView(() => import('./views/modern-directories'), <ModernPageSkeleton />);
 const ModernStarterSubscriptions = lazyView(() => import('./views/modern-starter-subscriptions'), <ModernPageSkeleton />);
 const ModernMod = lazyView(() => import('./views/modern-mod'), <ModernPageSkeleton />);
+const ModernModQueue = lazyView(() => import('./views/modern-mod-queue'), <ModernPageSkeleton />);
 const ModernDomain = lazyView(() => import('./views/modern-domain'), <ModernPageSkeleton />);
 const ModernAbout = lazyView(() => import('./views/modern-about'), <ModernPageSkeleton />);
 const ModernChangelog = lazyView(() => import('./views/modern-changelog'), <ModernPageSkeleton />);
@@ -256,6 +259,7 @@ const App = () => {
               />
               <Route path='/communities/create' element={<ModernCommunitySettings />} />
               <Route path='/communities/defaults' element={<ModernStarterSubscriptions />} />
+              <Route path={MOD_QUEUE_PATH} element={<ModernModQueue />} />
               <Route
                 path='/s/mod/:sortType?/:timeFilterName?'
                 element={
@@ -392,6 +396,7 @@ const App = () => {
                 />
               </>
             )}
+            {!isModern && <Route path={MOD_QUEUE_PATH} element={<ModQueue />} />}
             {!isModern && (
               <Route
                 path='/s/mod/:sortType?/:timeFilterName?'

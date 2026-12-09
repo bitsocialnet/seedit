@@ -38,7 +38,8 @@
   cursor: pointer;
 }
 
-.check input[type='checkbox'] {
+.check input[type='checkbox'],
+.check input[type='radio'] {
   width: 18px;
   height: 18px;
   margin: 0;
@@ -126,4 +127,41 @@
 
 .editOptions .field {
   flex: 1 1 220px;
+}
+
+.indentedField {
+  padding-left: 26px;
+}
+
+/* Raised above a post card's full-card title link, like the card's other controls. */
+.approvalBar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 12px;
+}
+
+.approvalLabel,
+.approvalDecision {
+  color: var(--m-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.approvalActions {
+  display: flex;
+  gap: 8px;
+}
+
+.approvalButton {
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
 }

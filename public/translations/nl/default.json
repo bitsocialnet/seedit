@@ -508,5 +508,12 @@
   "post_removed_message": "Je bericht is verwijderd door de moderators.",
   "comment_removed_message": "Je reactie is verwijderd door de moderators.",
   "post_pending_approval_info": "Deze community heeft je bericht naar de moderatiewachtrij gestuurd, dus andere gebruikers kunnen het nog niet zien. Je krijgt een melding in je inbox zodra een moderator het goedkeurt.",
-  "comment_pending_approval_info": "Deze community heeft je reactie naar de moderatiewachtrij gestuurd, dus andere gebruikers kunnen hem nog niet zien. Je krijgt een melding in je inbox zodra een moderator hem goedkeurt."
+  "comment_pending_approval_info": "Deze community heeft je reactie naar de moderatiewachtrij gestuurd, dus andere gebruikers kunnen hem nog niet zien. Je krijgt een melding in je inbox zodra een moderator hem goedkeurt.",
+  "approve": "goedkeuren",
+  "reject": "afwijzen",
+  "approved": "goedgekeurd",
+  "rejected": "afgewezen",
+  "reject_tell_author": "afwijzen en de auteur laten weten",
+  "reject_as_spam": "spam: verwijderen zonder de auteur te laten weten",
+  "mod_queue_empty": "Er wacht niets op goedkeuring."
 }

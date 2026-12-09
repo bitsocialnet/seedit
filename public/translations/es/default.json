@@ -508,5 +508,12 @@
   "post_removed_message": "Tu publicación fue eliminada por los moderadores.",
   "comment_removed_message": "Tu comentario fue eliminado por los moderadores.",
   "post_pending_approval_info": "Esta comunidad envió tu publicación a su cola de moderación, así que otros usuarios aún no pueden verla. Recibirás una notificación en tu bandeja de entrada cuando un moderador la apruebe.",
-  "comment_pending_approval_info": "Esta comunidad envió tu comentario a su cola de moderación, así que otros usuarios aún no pueden verlo. Recibirás una notificación en tu bandeja de entrada cuando un moderador lo apruebe."
+  "comment_pending_approval_info": "Esta comunidad envió tu comentario a su cola de moderación, así que otros usuarios aún no pueden verlo. Recibirás una notificación en tu bandeja de entrada cuando un moderador lo apruebe.",
+  "approve": "aprobar",
+  "reject": "rechazar",
+  "approved": "aprobado",
+  "rejected": "rechazado",
+  "reject_tell_author": "rechazar e informar al autor",
+  "reject_as_spam": "spam: eliminar sin informar al autor",
+  "mod_queue_empty": "No hay nada pendiente de aprobación."
 }

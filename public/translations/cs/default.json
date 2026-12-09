@@ -508,5 +508,12 @@
   "post_removed_message": "Váš příspěvek byl odstraněn moderátory.",
   "comment_removed_message": "Váš komentář byl odstraněn moderátory.",
   "post_pending_approval_info": "Tato komunita poslala váš příspěvek do fronty moderování, takže ho ostatní uživatelé zatím nevidí. Až ho moderátor schválí, dostanete upozornění do doručené pošty.",
-  "comment_pending_approval_info": "Tato komunita poslala váš komentář do fronty moderování, takže ho ostatní uživatelé zatím nevidí. Až ho moderátor schválí, dostanete upozornění do doručené pošty."
+  "comment_pending_approval_info": "Tato komunita poslala váš komentář do fronty moderování, takže ho ostatní uživatelé zatím nevidí. Až ho moderátor schválí, dostanete upozornění do doručené pošty.",
+  "approve": "schválit",
+  "reject": "zamítnout",
+  "approved": "schváleno",
+  "rejected": "zamítnuto",
+  "reject_tell_author": "zamítnout a informovat autora",
+  "reject_as_spam": "spam: smazat bez informování autora",
+  "mod_queue_empty": "Nic nečeká na schválení."
 }

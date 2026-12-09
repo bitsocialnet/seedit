@@ -1,1 +1,1 @@
-export { default, ModernFeedHeader } from './modern-feed';
+export { default, ModernFeedHeader, ModernSortBar, type ModernFeedTab } from './modern-feed';

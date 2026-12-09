@@ -508,5 +508,12 @@
   "post_removed_message": "A moderátorok eltávolították a posztodat.",
   "comment_removed_message": "A moderátorok eltávolították a hozzászólásodat.",
   "post_pending_approval_info": "Ez a közösség a moderálási sorába küldte a posztodat, így más felhasználók még nem látják. Amikor egy moderátor jóváhagyja, értesítést kapsz a beérkezett üzeneteid közé.",
-  "comment_pending_approval_info": "Ez a közösség a moderálási sorába küldte a hozzászólásodat, így más felhasználók még nem látják. Amikor egy moderátor jóváhagyja, értesítést kapsz a beérkezett üzeneteid közé."
+  "comment_pending_approval_info": "Ez a közösség a moderálási sorába küldte a hozzászólásodat, így más felhasználók még nem látják. Amikor egy moderátor jóváhagyja, értesítést kapsz a beérkezett üzeneteid közé.",
+  "approve": "jóváhagyás",
+  "reject": "elutasítás",
+  "approved": "jóváhagyva",
+  "rejected": "elutasítva",
+  "reject_tell_author": "elutasítás és a szerző értesítése",
+  "reject_as_spam": "spam: törlés a szerző értesítése nélkül",
+  "mod_queue_empty": "Semmi sem vár jóváhagyásra."
 }

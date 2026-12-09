@@ -508,5 +508,12 @@
   "post_removed_message": "Sua postagem foi removida pelos moderadores.",
   "comment_removed_message": "Seu comentário foi removido pelos moderadores.",
   "post_pending_approval_info": "Esta comunidade enviou sua postagem para a fila de moderação, então outros usuários ainda não podem vê-la. Você receberá uma notificação na sua caixa de entrada quando um moderador a aprovar.",
-  "comment_pending_approval_info": "Esta comunidade enviou seu comentário para a fila de moderação, então outros usuários ainda não podem vê-lo. Você receberá uma notificação na sua caixa de entrada quando um moderador o aprovar."
+  "comment_pending_approval_info": "Esta comunidade enviou seu comentário para a fila de moderação, então outros usuários ainda não podem vê-lo. Você receberá uma notificação na sua caixa de entrada quando um moderador o aprovar.",
+  "approve": "aprovar",
+  "reject": "rejeitar",
+  "approved": "aprovado",
+  "rejected": "rejeitado",
+  "reject_tell_author": "rejeitar e avisar o autor",
+  "reject_as_spam": "spam: excluir sem avisar o autor",
+  "mod_queue_empty": "Nada aguardando aprovação."
 }

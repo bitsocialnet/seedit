@@ -508,5 +508,12 @@
   "post_removed_message": "Dein Beitrag wurde von den Moderatoren entfernt.",
   "comment_removed_message": "Dein Kommentar wurde von den Moderatoren entfernt.",
   "post_pending_approval_info": "Diese Community hat deinen Beitrag in ihre Moderationswarteschlange geschickt, daher können andere Nutzer ihn noch nicht sehen. Du erhältst eine Benachrichtigung in deinem Posteingang, sobald ein Moderator ihn genehmigt.",
-  "comment_pending_approval_info": "Diese Community hat deinen Kommentar in ihre Moderationswarteschlange geschickt, daher können andere Nutzer ihn noch nicht sehen. Du erhältst eine Benachrichtigung in deinem Posteingang, sobald ein Moderator ihn genehmigt."
+  "comment_pending_approval_info": "Diese Community hat deinen Kommentar in ihre Moderationswarteschlange geschickt, daher können andere Nutzer ihn noch nicht sehen. Du erhältst eine Benachrichtigung in deinem Posteingang, sobald ein Moderator ihn genehmigt.",
+  "approve": "genehmigen",
+  "reject": "ablehnen",
+  "approved": "genehmigt",
+  "rejected": "abgelehnt",
+  "reject_tell_author": "ablehnen und den Autor informieren",
+  "reject_as_spam": "Spam: löschen, ohne den Autor zu informieren",
+  "mod_queue_empty": "Nichts wartet auf Genehmigung."
 }
