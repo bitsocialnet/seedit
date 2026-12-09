@@ -498,5 +498,6 @@
   "gallery_description": "显示在链接之后的图片、视频或音频",
   "gallery_item_not_media_alert": "图库项目必须是指向图片、视频或音频文件的 https 链接。",
   "gallery_limit_alert": "图库项目过多。此社区最多接受 {{max}} 个。",
-  "gallery_not_allowed_alert": "此社区不接受图库。请移除图库项目后再在此发布。"
+  "gallery_not_allowed_alert": "此社区不接受图库。请移除图库项目后再在此发布。",
+  "gallery_setting_info": "帖子在链接之后最多可添加的图片、视频或音频文件数量，上限 {{max}}。设为 0 即关闭图库。"
 }

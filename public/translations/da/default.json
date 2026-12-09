@@ -498,5 +498,6 @@
   "gallery_description": "Billeder, videoer eller lyd vist efter linket",
   "gallery_item_not_media_alert": "Et galleri-element skal være et https-link til en billed-, video- eller lydfil.",
   "gallery_limit_alert": "For mange galleri-elementer. Dette fællesskab tager højst {{max}}.",
-  "gallery_not_allowed_alert": "Dette fællesskab tager ikke imod gallerier. Fjern galleri-elementerne for at poste her."
+  "gallery_not_allowed_alert": "Dette fællesskab tager ikke imod gallerier. Fjern galleri-elementerne for at poste her.",
+  "gallery_setting_info": "Hvor mange billeder, videoer eller lydfiler et opslag kan tilføje efter sit link, højst {{max}}. 0 slår gallerier fra."
 }

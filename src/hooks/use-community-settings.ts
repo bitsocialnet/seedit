@@ -38,7 +38,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
 
   const { communityAddress } = useResolvedCommunityRoute();
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress) } : undefined);
-  const { address, challenges, createdAt, description, rules, settings, suggested, roles, title } = community || {};
+  const { address, challenges, createdAt, description, features, rules, settings, suggested, roles, title } = community || {};
   const hasLoaded = Boolean(createdAt);
 
   const account = useAccount();
@@ -98,9 +98,10 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       roles: roles ?? {},
       settings: settings ?? {},
       challenges: challenges ?? [],
+      features,
       communityAddress,
     });
-  }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
+  }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, features, resetDraft, setDraft]);
 
   // the hooks catch save and create errors and report them only through onError and a later render, so the actions
   // read the outcome of the call they awaited from this ref

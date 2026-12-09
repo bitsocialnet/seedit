@@ -11,6 +11,8 @@ export type CommunitySettingsState = {
   rules: string[] | undefined;
   roles: Roles | undefined;
   settings: any | undefined;
+  /** The community's features, edited whole: an edit that carries features replaces all of them. */
+  features: Record<string, unknown> | undefined;
   communityAddress: string | undefined;
   // true once the create view initialized the draft, so leaving and reopening it keeps the draft
   isCreateDraft: boolean;
@@ -28,6 +30,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
   rules: undefined,
   roles: undefined,
   settings: undefined,
+  features: undefined,
   communityAddress: undefined,
   isCreateDraft: false,
   publishCommunityEditOptions: {},
@@ -47,6 +50,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
       if (nextState.rules !== undefined) editOptions.rules = nextState.rules;
       if (nextState.roles !== undefined) editOptions.roles = nextState.roles;
       if (nextState.settings !== undefined) editOptions.settings = nextState.settings;
+      if (nextState.features !== undefined) editOptions.features = nextState.features;
       if (nextState.communityAddress !== undefined) editOptions.communityAddress = nextState.communityAddress?.trim() === '' ? undefined : nextState.communityAddress;
       nextState.publishCommunityEditOptions = editOptions;
       return nextState;
@@ -62,6 +66,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
         rules: undefined,
         roles: undefined,
         settings: undefined,
+        features: undefined,
         communityAddress: undefined,
         isCreateDraft: false,
         publishCommunityEditOptions: {},

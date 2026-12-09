@@ -29,6 +29,11 @@
   width: 100%;
 }
 
+.galleryLimit {
+  flex: none;
+  width: 96px;
+}
+
 .fitContent {
   width: fit-content;
 }

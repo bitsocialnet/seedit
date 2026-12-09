@@ -148,6 +148,32 @@ describe('ModernCommunitySettings', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('');
   });
 
+  it('sets the post gallery limit within what Seedit shows, keeping the other features, and clears it to turn galleries off', async () => {
+    testState.community = { ...testState.community, features: { noSpoilers: true, maxPostGalleryItems: 4 } };
+    await render();
+    const limit = container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!;
+    expect(limit.value).toBe('4');
+
+    await type(limit, '30');
+    expect(limit.value).toBe('20');
+    expect(testState.lastEditOptions?.features).toEqual({ noSpoilers: true, maxPostGalleryItems: 20 });
+
+    await type(limit, '');
+    expect(limit.value).toBe('');
+    expect(testState.lastEditOptions?.features).toEqual({ noSpoilers: true });
+
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+  });
+
+  it('saves a community without features without adding them until a gallery limit is set', async () => {
+    await render();
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!, '6');
+    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 6 });
+  });
+
   it('renumbers the challenges exclude groups name when one is removed', async () => {
     await render();
     await act(async () => getByLabel('Remove challenge 1').click());

@@ -498,5 +498,6 @@
   "gallery_description": "A link után megjelenő képek, videók vagy hanganyagok",
   "gallery_item_not_media_alert": "A galéria elemének https-linknek kell lennie egy kép-, videó- vagy hangfájlra.",
   "gallery_limit_alert": "Túl sok galériaelem. Ez a közösség legfeljebb {{max}} elemet fogad el.",
-  "gallery_not_allowed_alert": "Ez a közösség nem fogad el galériákat. Távolítsd el a galéria elemeit, hogy itt posztolhass."
+  "gallery_not_allowed_alert": "Ez a közösség nem fogad el galériákat. Távolítsd el a galéria elemeit, hogy itt posztolhass.",
+  "gallery_setting_info": "Hány képet, videót vagy hangfájlt adhat hozzá egy bejegyzés a linkje után, legfeljebb {{max}} elemet. A 0 kikapcsolja a galériákat."
 }

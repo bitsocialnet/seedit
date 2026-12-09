@@ -1,5 +1,6 @@
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import { DEFAULT_CHALLENGE_NAME, removeChallengeAt, type ChallengeExclude, type ChallengeSetting } from '../lib/utils/challenge-settings-utils';
+import { MAX_GALLERY_ITEMS } from '../lib/utils/media-utils';
 import type { Roles } from '../lib/utils/user-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
 import useChallengesOptions from './use-challenges-options';
@@ -71,5 +72,28 @@ export const useCommunityChallengesDraft = (publishedChallenges?: ChallengeSetti
     /** Applies an edit from challenge-settings-utils to one exclude group. */
     updateExcludeGroup: (index: number, groupIndex: number, update: (exclude: ChallengeExclude) => ChallengeExclude) =>
       updateExcludeGroups(index, (groups) => groups.map((group, currentIndex) => (currentIndex === groupIndex ? update(group) : group))),
+  };
+};
+
+/**
+ * How many gallery items a post may add after its link, from the draft's features; 0 means galleries are off. A limit is
+ * kept to the items Seedit shows, and an edit carries every feature, so the others are kept.
+ */
+export const useCommunityGalleryLimitDraft = () => {
+  const features = useCommunitySettingsStore((state) => state.features);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  const maxPostGalleryItems = typeof features?.maxPostGalleryItems === 'number' ? features.maxPostGalleryItems : 0;
+
+  return {
+    maxPostGalleryItems,
+    maxAllowed: MAX_GALLERY_ITEMS,
+    /** Takes the input's `valueAsNumber`; an empty (NaN) or zero limit removes the key, which pkc-js reads as galleries off. */
+    setMaxPostGalleryItems: (value: number) => {
+      const limit = Number.isFinite(value) ? Math.min(Math.max(Math.trunc(value), 0), MAX_GALLERY_ITEMS) : 0;
+      const nextFeatures = { ...features };
+      if (limit > 0) nextFeatures.maxPostGalleryItems = limit;
+      else delete nextFeatures.maxPostGalleryItems;
+      setDraft({ features: nextFeatures });
+    },
   };
 };

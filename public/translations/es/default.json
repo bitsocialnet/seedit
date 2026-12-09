@@ -498,5 +498,6 @@
   "gallery_description": "Imágenes, videos o audio que se muestran después del enlace",
   "gallery_item_not_media_alert": "Un elemento de la galería debe ser un enlace https a un archivo de imagen, video o audio.",
   "gallery_limit_alert": "Demasiados elementos en la galería. Esta comunidad acepta como máximo {{max}}.",
-  "gallery_not_allowed_alert": "Esta comunidad no acepta galerías. Quita los elementos de la galería para publicar aquí."
+  "gallery_not_allowed_alert": "Esta comunidad no acepta galerías. Quita los elementos de la galería para publicar aquí.",
+  "gallery_setting_info": "Cuántas imágenes, vídeos o archivos de audio puede añadir una publicación después de su enlace, hasta {{max}}. 0 desactiva las galerías."
 }

@@ -68,6 +68,10 @@
   box-shadow: var(--box-shadow-input);
 }
 
+.boxInput .galleryLimitInput {
+  width: 80px;
+}
+
 .boxInput textarea {
   box-shadow: var(--box-shadow-input);
   width: 100%;
