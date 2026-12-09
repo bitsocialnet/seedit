@@ -12,6 +12,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   thumbnailProps: undefined as Record<string, any> | undefined,
   expandoProps: undefined as Record<string, any> | undefined,
+  expandButtonProps: undefined as Record<string, any> | undefined,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -39,7 +40,12 @@ vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () =
 vi.mock('../comment-edit-form', () => ({ default: () => null }));
 vi.mock('../comment-tools', () => ({ default: () => null }));
 vi.mock('../crosspost-preview', () => ({ default: () => null }));
-vi.mock('../expand-button', () => ({ default: () => null }));
+vi.mock('../expand-button', () => ({
+  default: (props: Record<string, any>) => {
+    testState.expandButtonProps = props;
+    return null;
+  },
+}));
 vi.mock('../flair', () => ({ default: () => null }));
 vi.mock('../markdown', () => ({ loadMarkdown: () => Promise.resolve() }));
 vi.mock('../thumbnail', () => ({
@@ -79,6 +85,7 @@ describe('Post media of author-deleted posts', () => {
   beforeEach(() => {
     testState.thumbnailProps = undefined;
     testState.expandoProps = undefined;
+    testState.expandButtonProps = undefined;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -105,5 +112,44 @@ describe('Post media of author-deleted posts', () => {
     expect(container.querySelector(`a[href="${imageLink}"]`)).toBeNull();
     expect(container.innerHTML).not.toContain('i.example.com');
     expect(container.textContent).toContain('Interesting photo');
+  });
+
+  it('shows the gallery of a post, after its link', async () => {
+    const gallery = [
+      { url: 'https://i.example.com/one.png', htmlTagName: 'img', width: 400, height: 200 },
+      { url: 'https://i.example.com/two.mp4', htmlTagName: 'video' },
+    ];
+    await render({ ...imagePost, gallery });
+
+    // the link stays the post's thumbnail and first media
+    expect(testState.thumbnailProps).toMatchObject({ link: imageLink, commentMediaInfo: { type: 'image', url: imageLink } });
+    expect(testState.expandoProps).toMatchObject({
+      link: imageLink,
+      galleryMediaInfos: [
+        { type: 'image', url: gallery[0].url },
+        { type: 'video', url: gallery[1].url },
+      ],
+    });
+  });
+
+  it('shows a post whose only payload is a gallery', async () => {
+    const gallery = [{ url: 'https://i.example.com/one.png', htmlTagName: 'img', width: 400, height: 200 }];
+    await render({ ...imagePost, content: undefined, link: undefined, linkWidth: undefined, linkHeight: undefined, gallery });
+
+    expect(testState.thumbnailProps).toMatchObject({
+      commentMediaInfo: { type: 'image', url: gallery[0].url },
+      isText: false,
+      linkWidth: 400,
+      linkHeight: 200,
+    });
+    expect(testState.expandButtonProps).toMatchObject({ hasGallery: true });
+    expect(testState.expandoProps).toMatchObject({ galleryMediaInfos: [{ type: 'image', url: gallery[0].url }] });
+  });
+
+  it('hides the gallery once the author deletes the post', async () => {
+    await render({ ...imagePost, deleted: true, gallery: [{ url: 'https://i.example.com/one.png', htmlTagName: 'img' }] });
+
+    expect(testState.thumbnailProps).toMatchObject({ commentMediaInfo: undefined, isText: true });
+    expect(testState.expandoProps?.galleryMediaInfos ?? []).toEqual([]);
   });
 });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity, useSubscribe } from '@bitsocial/bitsocial-react-hooks';
-import { getHasThumbnail } from '../../lib/utils/media-utils';
+import { getCommentGalleryMediaInfos, getCoverMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
@@ -145,6 +145,8 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
   const link = deleted ? undefined : postLink;
   const linkHeight = deleted ? undefined : postLinkHeight;
   const linkWidth = deleted ? undefined : postLinkWidth;
+  const galleryMediaInfos = getCommentGalleryMediaInfos(deleted ? undefined : post?.gallery);
+  const hasGallery = galleryMediaInfos.length > 0;
 
   // Check if the community is NSFW based on its tags
   const isNsfwCommunity = useIsNsfwCommunity(communityAddress || '');
@@ -203,10 +205,15 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
   const finalTitle = cleanedTitle || '-';
 
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
+  // A post whose link has no thumbnail shows its first gallery picture or video as its thumbnail.
+  const coverMediaInfo = getCoverMediaInfo(commentMediaInfo, galleryMediaInfos);
+  const isGalleryCover = Boolean(coverMediaInfo) && coverMediaInfo !== commentMediaInfo;
+  const hasCover = hasThumbnail || isGalleryCover;
   const hostname = getHostname(link);
   const linkClass = `${isInPostPageView ? (link ? styles.externalLink : styles.internalLink) : styles.link} ${pinned ? styles.pinnedLink : ''}`;
   const canExpandPost =
     Boolean(crosspost) ||
+    hasGallery ||
     Boolean(
       (commentMediaInfo?.type !== 'webpage' || (commentMediaInfo?.type === 'webpage' && content?.trim().length > 0)) &&
       !(isInPostPageView && !link && content?.trim().length > 0),
@@ -264,15 +271,15 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
               {thumbnailDisplayOption === 'show' && (
                 <Thumbnail
                   cid={cid}
-                  commentMediaInfo={commentMediaInfo}
+                  commentMediaInfo={coverMediaInfo}
                   isReply={false}
-                  isLink={!hasThumbnail && link}
+                  isLink={!hasCover && link}
                   isNsfw={nsfw}
                   isSpoiler={spoiler}
-                  isText={!hasThumbnail && !link}
+                  isText={!hasCover && !link}
                   link={link}
-                  linkHeight={linkHeight}
-                  linkWidth={linkWidth}
+                  linkHeight={isGalleryCover ? coverMediaInfo?.height : linkHeight}
+                  linkWidth={isGalleryCover ? coverMediaInfo?.width : linkWidth}
                   communityAddress={communityAddress}
                 />
               )}
@@ -317,6 +324,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                     content={content}
                     crosspost={Boolean(crosspost)}
                     expanded={isExpanded}
+                    hasGallery={hasGallery}
                     hasThumbnail={hasThumbnail}
                     link={link}
                     toggleExpanded={toggleExpanded}
@@ -371,7 +379,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                 />
                 {crosspost && !deleted && !removed && isExpanded && <CrosspostPreview crosspost={crosspost} />}
               </div>
-              {!(windowWidth < 770) && !(!content && !link) && (
+              {!(windowWidth < 770) && !(!content && !link && !hasGallery) && (
                 <>
                   {isEditing ? (
                     <CommentEditForm commentCid={cid} hideCommentEditForm={hideCommentEditForm} />
@@ -382,6 +390,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                       commentMediaInfo={commentMediaInfo}
                       content={removed ? `[${lowerCase(t('removed'))}]` : deleted ? `[${lowerCase(t('deleted'))}]` : content}
                       expanded={isExpanded}
+                      galleryMediaInfos={galleryMediaInfos}
                       link={link}
                       modEditReason={reason}
                       nsfw={nsfw}
@@ -391,14 +400,14 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                       deleted={deleted}
                       removed={removed}
                       showContent={true}
-                      spoiler={spoiler && (content || link)}
+                      spoiler={spoiler && (content || link || hasGallery)}
                     />
                   )}
                 </>
               )}
             </div>
           </div>
-          {windowWidth < 770 && !(!content && !link) && (
+          {windowWidth < 770 && !(!content && !link && !hasGallery) && (
             <>
               {isEditing ? (
                 <CommentEditForm commentCid={cid} hideCommentEditForm={hideCommentEditForm} />
@@ -409,6 +418,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   commentMediaInfo={commentMediaInfo}
                   content={removed ? `[${lowerCase(t('removed'))}]` : deleted ? `[${lowerCase(t('deleted'))}]` : content}
                   expanded={isExpanded}
+                  galleryMediaInfos={galleryMediaInfos}
                   link={link}
                   modEditReason={reason}
                   nsfw={nsfw}
@@ -418,7 +428,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   deleted={deleted}
                   removed={removed}
                   showContent={true}
-                  spoiler={spoiler && (content || link)}
+                  spoiler={spoiler && (content || link || hasGallery)}
                 />
               )}
             </>

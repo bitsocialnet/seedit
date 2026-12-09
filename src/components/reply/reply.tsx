@@ -14,7 +14,7 @@ import useOptionalAccountComment from '../../hooks/use-account-comment';
 import { getHostname } from '../../lib/utils/url-utils';
 import { formatScore, getReplyScore } from '../../lib/utils/post-utils';
 import { flattenCommentsPages } from '@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js';
-import { CommentMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
+import { type CommentMediaInfo, type GalleryMediaInfo, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
@@ -147,9 +147,10 @@ const ReplyAuthor = ({
 };
 
 interface ReplyMediaProps {
-  commentMediaInfo: CommentMediaInfo;
+  commentMediaInfo: CommentMediaInfo | undefined;
   content: string;
   expanded: boolean;
+  galleryMediaInfos: GalleryMediaInfo[];
   hasThumbnail: boolean;
   link: string;
   linkHeight: number;
@@ -159,8 +160,22 @@ interface ReplyMediaProps {
   toggleExpanded: () => void;
 }
 
-const ReplyMedia = ({ commentMediaInfo, content, expanded, hasThumbnail, link, linkHeight, linkWidth, nsfw, spoiler, toggleExpanded }: ReplyMediaProps) => {
+const ReplyMedia = ({
+  commentMediaInfo,
+  content,
+  expanded,
+  galleryMediaInfos,
+  hasThumbnail,
+  link,
+  linkHeight,
+  linkWidth,
+  nsfw,
+  spoiler,
+  toggleExpanded,
+}: ReplyMediaProps) => {
   const { type } = commentMediaInfo || {};
+  // audio has no thumbnail to click, so it opens from the expand button
+  const hasGalleryAudio = galleryMediaInfos.some((mediaInfo) => mediaInfo.type === 'audio');
   return (
     <>
       {hasThumbnail && (
@@ -178,8 +193,37 @@ const ReplyMedia = ({ commentMediaInfo, content, expanded, hasThumbnail, link, l
           toggleExpanded={toggleExpanded}
         />
       )}
-      {(type === 'iframe' || type === 'audio') && (
-        <ExpandButton commentMediaInfo={commentMediaInfo} content={content} expanded={expanded} hasThumbnail={hasThumbnail} link={link} toggleExpanded={toggleExpanded} />
+      {/* each gallery picture or video gets its own thumbnail, after the link's */}
+      {galleryMediaInfos.map(
+        (mediaInfo, index) =>
+          getHasThumbnail(mediaInfo, mediaInfo.url) && (
+            <Thumbnail
+              // keyed by position: a gallery may repeat a URL, and its items never reorder
+              key={index}
+              commentMediaInfo={mediaInfo}
+              expanded={expanded}
+              isLink={false}
+              isReply={true}
+              isSpoiler={spoiler}
+              isNsfw={nsfw}
+              isText={false}
+              link={mediaInfo.url}
+              linkHeight={mediaInfo.height}
+              linkWidth={mediaInfo.width}
+              toggleExpanded={toggleExpanded}
+            />
+          ),
+      )}
+      {(type === 'iframe' || type === 'audio' || hasGalleryAudio) && (
+        <ExpandButton
+          commentMediaInfo={commentMediaInfo}
+          content={content}
+          expanded={expanded}
+          hasGallery={galleryMediaInfos.length > 0}
+          hasThumbnail={hasThumbnail}
+          link={link}
+          toggleExpanded={toggleExpanded}
+        />
       )}
       {link && (type === 'iframe' || type === 'webpage' || type === 'audio') && (
         <>
@@ -190,11 +234,12 @@ const ReplyMedia = ({ commentMediaInfo, content, expanded, hasThumbnail, link, l
           <br />
         </>
       )}
-      {expanded && link && (
+      {expanded && (link || galleryMediaInfos.length > 0) && (
         <Expando
           commentMediaInfo={commentMediaInfo}
           content={content}
           expanded={expanded}
+          galleryMediaInfos={galleryMediaInfos}
           link={link}
           showContent={false}
           toggleExpanded={toggleExpanded}
@@ -408,6 +453,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
 
   const commentMediaInfo = useCommentMediaInfo(reply);
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
+  const galleryMediaInfos = getCommentGalleryMediaInfos(reply?.gallery);
 
   const { t, i18n } = useTranslation();
   const { language } = i18n;
@@ -559,13 +605,14 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
             {!collapsed && (
               <div
                 ref={replyContextContentRef}
-                className={`${styles.usertext} ${cid && commentMediaInfo && (isSingleComment || cidOfReplyWithContext === cid) ? styles.highlightMedia : ''}`}
+                className={`${styles.usertext} ${cid && (commentMediaInfo || galleryMediaInfos.length > 0) && (isSingleComment || cidOfReplyWithContext === cid) ? styles.highlightMedia : ''}`}
               >
-                {commentMediaInfo && !(removed || deleted) && (
+                {(commentMediaInfo || galleryMediaInfos.length > 0) && !(removed || deleted) && (
                   <ReplyMedia
                     commentMediaInfo={commentMediaInfo}
                     content={content}
                     expanded={expanded}
+                    galleryMediaInfos={galleryMediaInfos}
                     hasThumbnail={hasThumbnail}
                     link={link}
                     linkHeight={linkHeight}

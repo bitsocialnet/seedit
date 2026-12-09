@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CommentMediaInfo } from '../../lib/utils/media-utils';
+import type { CommentMediaInfo, GalleryMediaInfo } from '../../lib/utils/media-utils';
 import type { PostOptionResultsInput } from '../../lib/utils/post-option-results';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
@@ -17,6 +17,8 @@ interface ExpandoProps {
   content?: string;
   deleted?: boolean;
   expanded: boolean;
+  /** The comment's gallery items, shown after its link's media. */
+  galleryMediaInfos?: GalleryMediaInfo[];
   isReply?: boolean;
   link?: string;
   modEditReason?: string;
@@ -30,6 +32,8 @@ interface ExpandoProps {
   toggleExpanded?: () => void;
 }
 
+const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
+
 const Expando = ({
   authorBanned,
   authorEditReason,
@@ -37,6 +41,7 @@ const Expando = ({
   content,
   deleted,
   expanded,
+  galleryMediaInfos = NO_GALLERY_MEDIA,
   isReply,
   link,
   modEditReason,
@@ -73,51 +78,60 @@ const Expando = ({
     setAlwaysShowNsfw(false);
   };
 
-  let mediaComponent = null;
+  const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined) => {
+    if (mediaInfo?.type === 'image' || mediaInfo?.type === 'gif') {
+      return <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} />;
+    } else if (mediaInfo?.type === 'video' && expanded) {
+      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoplayVideosOnComments} muted={muteVideosOnComments} />;
+    } else if (mediaInfo?.type === 'webpage' && mediaInfo?.thumbnail) {
+      return <img src={mediaInfo.thumbnail} alt='' />;
+    } else if (mediaInfo?.type === 'audio' && expanded) {
+      return <audio src={mediaInfo.url} controls />;
+    } else if (mediaInfo?.type === 'iframe' && expanded) {
+      return <Embed url={mediaInfo.url} />;
+    }
+    return null;
+  };
 
-  if (commentMediaInfo?.type === 'image' || commentMediaInfo?.type === 'gif') {
-    mediaComponent = <img src={commentMediaInfo.url} alt='' />;
-  } else if (commentMediaInfo?.type === 'video' && expanded) {
-    mediaComponent = <video src={`${commentMediaInfo.url}#t=0.001`} controls autoPlay={autoplayVideosOnComments} muted={muteVideosOnComments} />;
-  } else if (commentMediaInfo?.type === 'webpage' && commentMediaInfo?.thumbnail) {
-    mediaComponent = <img src={commentMediaInfo.thumbnail} alt='' />;
-  } else if (commentMediaInfo?.type === 'audio' && expanded) {
-    mediaComponent = <audio src={commentMediaInfo.url} controls />;
-  } else if (commentMediaInfo?.type === 'iframe' && expanded) {
-    mediaComponent = <Embed url={commentMediaInfo.url} />;
-  }
+  // The link's media comes first, then the gallery items (BSIP-2).
+  const mediaItems: { href: string; mediaInfo: GalleryMediaInfo | undefined }[] = [
+    ...(link && commentMediaInfo?.type !== 'webpage' ? [{ href: link, mediaInfo: commentMediaInfo }] : []),
+    ...galleryMediaInfos.map((mediaInfo) => ({ href: mediaInfo.url, mediaInfo })),
+  ];
 
   const pageCommunityAddress = useParams().communityAddress;
   const isNsfwCommunity = useIsNsfwCommunity(pageCommunityAddress || '');
 
   return (
     <div className={expanded ? styles.expando : styles.expandoHidden}>
-      {link && !removed && commentMediaInfo?.type !== 'webpage' && (
-        <div className={`${styles.mediaPreview} ${isReply ? styles.mediaPreviewReply : ''}`} onClick={() => setHideContent(false)}>
-          {((nsfw && blurNsfwThumbnails && !isNsfwCommunity) || spoiler) && hideContent && link && commentMediaInfo?.type !== 'webpage' && !(deleted || removed) && (
-            <>
-              <div className={styles.blurContent} />
-              <span className={styles.unblurButton}>{nsfw && spoiler ? t('see_nsfw_spoiler') : spoiler ? t('view_spoiler') : nsfw ? t('see_nsfw') : ''}</span>
-              {nsfw && (
-                <span className={styles.alwaysShowNsfwButton} onClick={handleAlwaysShowNsfw}>
-                  {t('always_show_nsfw')}
-                </span>
-              )}
-            </>
-          )}
-          <Link
-            to={link}
-            onClick={(e) => {
-              if (e.button === 0) {
-                e.preventDefault();
-                if (toggleExpanded) toggleExpanded();
-              }
-            }}
-          >
-            {mediaComponent}
-          </Link>
-        </div>
-      )}
+      {!removed &&
+        mediaItems.map(({ href, mediaInfo }, index) => (
+          // keyed by position: a gallery may repeat a URL, and its items never reorder
+          <div key={index} className={`${styles.mediaPreview} ${isReply ? styles.mediaPreviewReply : ''}`} onClick={() => setHideContent(false)}>
+            {((nsfw && blurNsfwThumbnails && !isNsfwCommunity) || spoiler) && hideContent && !deleted && (
+              <>
+                <div className={styles.blurContent} />
+                <span className={styles.unblurButton}>{nsfw && spoiler ? t('see_nsfw_spoiler') : spoiler ? t('view_spoiler') : nsfw ? t('see_nsfw') : ''}</span>
+                {nsfw && (
+                  <span className={styles.alwaysShowNsfwButton} onClick={handleAlwaysShowNsfw}>
+                    {t('always_show_nsfw')}
+                  </span>
+                )}
+              </>
+            )}
+            <Link
+              to={href}
+              onClick={(e) => {
+                if (e.button === 0) {
+                  e.preventDefault();
+                  if (toggleExpanded) toggleExpanded();
+                }
+              }}
+            >
+              {getMediaComponent(mediaInfo)}
+            </Link>
+          </div>
+        ))}
       {alwaysShowNsfw && (
         <div className={styles.alwaysShowNsfwContainer}>
           <div className={styles.alwaysShowNsfwNotice}>
