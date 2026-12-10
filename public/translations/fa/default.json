@@ -510,12 +510,15 @@
   "no_profile_yet": "هنوز نمایه‌ای وجود ندارد",
   "no_profile_yet_info": "برای دیدن سابقه این نویسنده، او را از یکی از پست‌ها یا نظراتش باز کنید.",
   "password_cannot_be_reset": "رمز عبور شما از حساب شما هم محافظت می‌کند و قابل بازنشانی نیست. اگر آن را فراموش کنید، حساب از دست می‌رود.",
-  "already_have_account": "قبلاً حساب دارید؟ <1>ورود</1>",
-  "new_to_seedit": "تازه به Seedit آمده‌اید؟ <1>ثبت‌نام</1>",
+  "already_have_account": "قبلاً حساب Bitsocial دارید؟ <1>ورود</1>",
   "want_to_join": "می‌خواهید بپیوندید؟ در چند ثانیه <1>وارد شوید</1> یا <2>ثبت‌نام کنید</2>.",
   "log_in_or_sign_up": "<1>ورود</1> یا <2>ثبت‌نام</2>",
   "account_backup_notice": "یک نسخه پشتیبان از کلید حساب خود دانلود کنید و آن را خصوصی نگه دارید: رمز عبور قابل بازنشانی نیست و هر کسی که فایل را داشته باشد می‌تواند از حساب شما استفاده کند.",
   "settings": "تنظیمات",
   "view_profile": "مشاهده نمایه",
-  "logged_in_as": "واردشده با نام"
+  "logged_in_as": "واردشده با نام",
+  "create_bitsocial_account": "ساخت حساب Bitsocial",
+  "log_in_bitsocial_account": "ورود با حساب Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit یکی از اپ‌های Bitsocial است.",
+  "no_bitsocial_account": "حساب Bitsocial ندارید؟ <1>ثبت‌نام</1>"
 }

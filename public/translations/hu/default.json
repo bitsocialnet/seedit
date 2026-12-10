@@ -510,12 +510,15 @@
   "no_profile_yet": "még nincs profil",
   "no_profile_yet_info": "Az előzmények megtekintéséhez nyisd meg ezt a szerzőt valamelyik posztjából vagy hozzászólásából.",
   "password_cannot_be_reset": "A jelszavad a fiókodat is védi, és nem állítható vissza. Ha elfelejted, a fiók elvész.",
-  "already_have_account": "Már van fiókod? <1>Jelentkezz be</1>",
-  "new_to_seedit": "Új vagy a Seediten? <1>Regisztrálj</1>",
+  "already_have_account": "Már van Bitsocial-fiókod? <1>Jelentkezz be</1>",
   "want_to_join": "csatlakoznál? <1>jelentkezz be</1> vagy <2>regisztrálj</2> pár másodperc alatt.",
   "log_in_or_sign_up": "<1>bejelentkezés</1> vagy <2>regisztráció</2>",
   "account_backup_notice": "Töltsd le a fiókkulcsod biztonsági másolatát, és tartsd titokban: a jelszavad nem állítható vissza, és bárki használhatja a fiókodat, akinél megvan a fájl.",
   "settings": "beállítások",
   "view_profile": "profil megtekintése",
-  "logged_in_as": "bejelentkezve mint"
+  "logged_in_as": "bejelentkezve mint",
+  "create_bitsocial_account": "Bitsocial-fiók létrehozása",
+  "log_in_bitsocial_account": "bejelentkezés Bitsocial-fiókkal",
+  "seedit_is_bitsocial_app": "A Seedit egy Bitsocial-alkalmazás.",
+  "no_bitsocial_account": "Még nincs Bitsocial-fiókod? <1>Regisztrálj</1>"
 }

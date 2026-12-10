@@ -510,12 +510,15 @@
   "no_profile_yet": "niciun profil încă",
   "no_profile_yet_info": "Deschide acest autor dintr-una dintre postările sau comentariile sale pentru a-i vedea istoricul.",
   "password_cannot_be_reset": "Parola ta îți protejează și contul și nu poate fi resetată. Dacă o uiți, contul este pierdut.",
-  "already_have_account": "Ai deja un cont? <1>Autentifică-te</1>",
-  "new_to_seedit": "Nou pe Seedit? <1>Înregistrează-te</1>",
+  "already_have_account": "Ai deja un cont Bitsocial? <1>Autentifică-te</1>",
   "want_to_join": "vrei să te alături? <1>autentifică-te</1> sau <2>înregistrează-te</2> în câteva secunde.",
   "log_in_or_sign_up": "<1>autentifică-te</1> sau <2>înregistrează-te</2>",
   "account_backup_notice": "Descarcă o copie de rezervă a cheii contului tău și păstrează-o privată: parola nu poate fi resetată, iar oricine are fișierul îți poate folosi contul.",
   "settings": "setări",
   "view_profile": "vezi profilul",
-  "logged_in_as": "autentificat ca"
+  "logged_in_as": "autentificat ca",
+  "create_bitsocial_account": "creează un cont Bitsocial",
+  "log_in_bitsocial_account": "autentifică-te cu contul tău Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit este o aplicație Bitsocial.",
+  "no_bitsocial_account": "Nu ai un cont Bitsocial? <1>Înregistrează-te</1>"
 }

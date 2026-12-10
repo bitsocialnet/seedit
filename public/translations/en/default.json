@@ -523,9 +523,12 @@
   "display_name_required": "Enter a display name.",
   "password_min_length": "At least {{count}} characters.",
   "password_cannot_be_reset": "Your password also protects your account and can't be reset. If you forget it, the account is lost.",
-  "already_have_account": "Already have an account? <1>Log in</1>",
-  "new_to_seedit": "New to Seedit? <1>Sign up</1>",
+  "already_have_account": "Already have a Bitsocial account? <1>Log in</1>",
   "want_to_join": "want to join? <1>log in</1> or <2>sign up</2> in seconds.",
   "log_in_or_sign_up": "<1>log in</1> or <2>sign up</2>",
-  "account_backup_notice": "Download a backup of your account key and keep it private: your password can't be reset, and anyone with the file can use your account."
+  "account_backup_notice": "Download a backup of your account key and keep it private: your password can't be reset, and anyone with the file can use your account.",
+  "create_bitsocial_account": "create a Bitsocial account",
+  "log_in_bitsocial_account": "log in with your Bitsocial account",
+  "seedit_is_bitsocial_app": "Seedit is a Bitsocial app.",
+  "no_bitsocial_account": "Don't have a Bitsocial account? <1>Sign up</1>"
 }

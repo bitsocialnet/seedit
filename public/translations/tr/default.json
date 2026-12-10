@@ -510,12 +510,15 @@
   "no_profile_yet": "henüz profil yok",
   "no_profile_yet_info": "Geçmişini görmek için bu yazarı gönderilerinden veya yorumlarından birinden açın.",
   "password_cannot_be_reset": "Parolanız hesabınızı da korur ve sıfırlanamaz. Unutursanız hesap kaybolur.",
-  "already_have_account": "Zaten hesabınız var mı? <1>Giriş yapın</1>",
-  "new_to_seedit": "Seedit'te yeni misiniz? <1>Kaydolun</1>",
+  "already_have_account": "Zaten bir Bitsocial hesabınız var mı? <1>Giriş yapın</1>",
   "want_to_join": "katılmak ister misiniz? saniyeler içinde <1>giriş yapın</1> veya <2>kaydolun</2>.",
   "log_in_or_sign_up": "<1>giriş yap</1> veya <2>kaydol</2>",
   "account_backup_notice": "Hesap anahtarınızın yedeğini indirin ve gizli tutun: parolanız sıfırlanamaz ve dosyaya sahip olan herkes hesabınızı kullanabilir.",
   "settings": "ayarlar",
   "view_profile": "profili görüntüle",
-  "logged_in_as": "giriş yapılan hesap"
+  "logged_in_as": "giriş yapılan hesap",
+  "create_bitsocial_account": "Bitsocial hesabı oluştur",
+  "log_in_bitsocial_account": "Bitsocial hesabıyla giriş yap",
+  "seedit_is_bitsocial_app": "Seedit bir Bitsocial uygulamasıdır.",
+  "no_bitsocial_account": "Bitsocial hesabınız yok mu? <1>Kaydolun</1>"
 }

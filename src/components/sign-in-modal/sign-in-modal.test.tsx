@@ -89,6 +89,10 @@ describe('SignInModal', () => {
     await render('signup');
     const dialog = query<HTMLDialogElement>('dialog');
     expect(dialog?.getAttribute('aria-labelledby')).toBe(query('h2')?.id);
+    // the account is a Bitsocial account, so it is named that way rather than as a Seedit one
+    expect(query('h2')?.textContent).toBe('create_bitsocial_account');
+    expect(dialog?.textContent).toContain('seedit_is_bitsocial_app');
+    expect(query('button[type="submit"]')?.textContent).toBe('sign_up');
     expect(document.activeElement).toBe(getInput('email'));
     expect(getInput('email').autocomplete).toBe('email');
     expect(getInput('password').autocomplete).toBe('new-password');
@@ -162,6 +166,9 @@ describe('SignInModal', () => {
     await act(async () => switchButton?.click());
 
     expect(useSignInModalStore.getState().mode).toBe('login');
+    expect(query('h2')?.textContent).toBe('log_in_bitsocial_account');
+    expect(query('button[type="submit"]')?.textContent).toBe('log_in');
+    expect([...container.querySelectorAll('button')].some((button) => button.textContent === 'no_bitsocial_account')).toBe(true);
     expect(query('input[name="displayName"]')).toBeNull();
     expect(getInput('email').value).toBe('me@example.com');
     expect(getInput('password').autocomplete).toBe('current-password');

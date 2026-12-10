@@ -510,12 +510,15 @@
   "no_profile_yet": "אין פרופיל עדיין",
   "no_profile_yet_info": "פתחו את המחבר הזה מאחד הפוסטים או התגובות שלו כדי לראות את ההיסטוריה שלו.",
   "password_cannot_be_reset": "הסיסמה שלך מגנה גם על החשבון שלך ואי אפשר לאפס אותה. אם תשכח אותה, החשבון יאבד.",
-  "already_have_account": "כבר יש לך חשבון? <1>התחבר</1>",
-  "new_to_seedit": "חדש ב-Seedit? <1>הירשם</1>",
+  "already_have_account": "כבר יש לך חשבון Bitsocial? <1>התחבר</1>",
   "want_to_join": "רוצה להצטרף? <1>התחבר</1> או <2>הירשם</2> תוך שניות.",
   "log_in_or_sign_up": "<1>התחבר</1> או <2>הירשם</2>",
   "account_backup_notice": "הורד גיבוי של מפתח החשבון שלך ושמור אותו פרטי: אי אפשר לאפס את הסיסמה שלך, וכל מי שיש לו את הקובץ יכול להשתמש בחשבון שלך.",
   "settings": "הגדרות",
   "view_profile": "הצג פרופיל",
-  "logged_in_as": "מחובר בתור"
+  "logged_in_as": "מחובר בתור",
+  "create_bitsocial_account": "יצירת חשבון Bitsocial",
+  "log_in_bitsocial_account": "התחברות עם חשבון Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit היא אפליקציה של Bitsocial.",
+  "no_bitsocial_account": "אין לך חשבון Bitsocial? <1>הירשם</1>"
 }

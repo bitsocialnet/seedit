@@ -510,12 +510,15 @@
   "no_profile_yet": "لا يوجد ملف شخصي بعد",
   "no_profile_yet_info": "افتح هذا المؤلف من أحد منشوراته أو تعليقاته لعرض سجله.",
   "password_cannot_be_reset": "كلمة المرور تحمي حسابك أيضًا ولا يمكن إعادة تعيينها. إذا نسيتها، يضيع الحساب.",
-  "already_have_account": "لديك حساب بالفعل؟ <1>تسجيل الدخول</1>",
-  "new_to_seedit": "جديد في Seedit؟ <1>إنشاء حساب</1>",
+  "already_have_account": "لديك حساب Bitsocial بالفعل؟ <1>تسجيل الدخول</1>",
   "want_to_join": "تريد الانضمام؟ <1>سجّل الدخول</1> أو <2>أنشئ حسابًا</2> في ثوانٍ.",
   "log_in_or_sign_up": "<1>تسجيل الدخول</1> أو <2>إنشاء حساب</2>",
   "account_backup_notice": "نزّل نسخة احتياطية من مفتاح حسابك واحتفظ بها سرية: لا يمكن إعادة تعيين كلمة المرور، ويمكن لأي شخص يملك الملف استخدام حسابك.",
   "settings": "الإعدادات",
   "view_profile": "عرض الملف الشخصي",
-  "logged_in_as": "تم تسجيل الدخول باسم"
+  "logged_in_as": "تم تسجيل الدخول باسم",
+  "create_bitsocial_account": "إنشاء حساب Bitsocial",
+  "log_in_bitsocial_account": "تسجيل الدخول بحساب Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit هو أحد تطبيقات Bitsocial.",
+  "no_bitsocial_account": "ليس لديك حساب Bitsocial؟ <1>إنشاء حساب</1>"
 }

@@ -510,12 +510,15 @@
   "no_profile_yet": "プロフィールはまだありません",
   "no_profile_yet_info": "履歴を見るには、この投稿者の投稿またはコメントから開いてください。",
   "password_cannot_be_reset": "パスワードはアカウントの保護にも使われ、リセットできません。忘れるとアカウントは失われます。",
-  "already_have_account": "すでにアカウントをお持ちですか? <1>ログイン</1>",
-  "new_to_seedit": "Seeditは初めてですか? <1>新規登録</1>",
+  "already_have_account": "すでにBitsocialアカウントをお持ちですか? <1>ログイン</1>",
   "want_to_join": "参加したい? 数秒で<1>ログイン</1>または<2>新規登録</2>。",
   "log_in_or_sign_up": "<1>ログイン</1>または<2>新規登録</2>",
   "account_backup_notice": "アカウントキーのバックアップをダウンロードして、非公開で保管してください。パスワードはリセットできず、このファイルを持つ人は誰でもあなたのアカウントを使用できます。",
   "settings": "設定",
   "view_profile": "プロフィールを表示",
-  "logged_in_as": "ログイン中"
+  "logged_in_as": "ログイン中",
+  "create_bitsocial_account": "Bitsocialアカウントを作成",
+  "log_in_bitsocial_account": "Bitsocialアカウントでログイン",
+  "seedit_is_bitsocial_app": "SeeditはBitsocialのアプリです。",
+  "no_bitsocial_account": "Bitsocialアカウントをお持ちでないですか? <1>新規登録</1>"
 }

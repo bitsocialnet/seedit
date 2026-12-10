@@ -4,7 +4,8 @@
   overflow-y: auto;
 }
 
-.title {
+.title,
+.subtitle {
   margin: 0;
 }
 
@@ -95,6 +96,11 @@
   background-image: var(--x-button-hover);
 }
 
+.old .subtitle {
+  padding: 5px 5px 0;
+  color: var(--text-info);
+}
+
 .old .form {
   padding: 5px 5px 8px;
 }
@@ -183,6 +189,11 @@
   font-size: 24px;
   font-weight: 700;
   line-height: 1.25;
+}
+
+.modern .subtitle {
+  margin: -10px 0 16px;
+  color: var(--m-text-secondary);
 }
 
 .modern .closeButton {

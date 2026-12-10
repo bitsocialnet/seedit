@@ -510,12 +510,15 @@
   "no_profile_yet": "zatím žádný profil",
   "no_profile_yet_info": "Otevřete tohoto autora z jednoho z jeho příspěvků nebo komentářů, abyste viděli jeho historii.",
   "password_cannot_be_reset": "Vaše heslo také chrání váš účet a nelze ho obnovit. Pokud ho zapomenete, účet bude ztracen.",
-  "already_have_account": "Už máte účet? <1>Přihlaste se</1>",
-  "new_to_seedit": "Poprvé na Seedit? <1>Zaregistrujte se</1>",
+  "already_have_account": "Už máte účet Bitsocial? <1>Přihlaste se</1>",
   "want_to_join": "chcete se přidat? <1>přihlaste se</1> nebo <2>zaregistrujte</2> během pár sekund.",
   "log_in_or_sign_up": "<1>přihlásit se</1> nebo <2>registrovat se</2>",
   "account_backup_notice": "Stáhněte si zálohu klíče účtu a uchovejte ji v soukromí: heslo nelze obnovit a kdokoli se souborem může váš účet používat.",
   "settings": "nastavení",
   "view_profile": "zobrazit profil",
-  "logged_in_as": "přihlášen jako"
+  "logged_in_as": "přihlášen jako",
+  "create_bitsocial_account": "vytvořit účet Bitsocial",
+  "log_in_bitsocial_account": "přihlásit se účtem Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit je aplikace Bitsocial.",
+  "no_bitsocial_account": "Nemáte účet Bitsocial? <1>Zaregistrujte se</1>"
 }

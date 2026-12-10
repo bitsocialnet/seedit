@@ -510,12 +510,15 @@
   "no_profile_yet": "belum ada profil",
   "no_profile_yet_info": "Buka penulis ini dari salah satu postingan atau komentarnya untuk melihat riwayatnya.",
   "password_cannot_be_reset": "Kata sandi Anda juga melindungi akun Anda dan tidak dapat diatur ulang. Jika Anda melupakannya, akun akan hilang.",
-  "already_have_account": "Sudah punya akun? <1>Masuk</1>",
-  "new_to_seedit": "Baru di Seedit? <1>Daftar</1>",
+  "already_have_account": "Sudah punya akun Bitsocial? <1>Masuk</1>",
   "want_to_join": "mau bergabung? <1>masuk</1> atau <2>daftar</2> dalam hitungan detik.",
   "log_in_or_sign_up": "<1>masuk</1> atau <2>daftar</2>",
   "account_backup_notice": "Unduh cadangan kunci akun Anda dan jaga kerahasiaannya: kata sandi Anda tidak dapat diatur ulang, dan siapa pun yang memiliki file ini dapat menggunakan akun Anda.",
   "settings": "pengaturan",
   "view_profile": "lihat profil",
-  "logged_in_as": "masuk sebagai"
+  "logged_in_as": "masuk sebagai",
+  "create_bitsocial_account": "buat akun Bitsocial",
+  "log_in_bitsocial_account": "masuk dengan akun Bitsocial Anda",
+  "seedit_is_bitsocial_app": "Seedit adalah aplikasi Bitsocial.",
+  "no_bitsocial_account": "Belum punya akun Bitsocial? <1>Daftar</1>"
 }

@@ -510,12 +510,15 @@
   "no_profile_yet": "ingen profil ennå",
   "no_profile_yet_info": "Åpne denne forfatteren fra et av innleggene eller kommentarene vedkommende har skrevet, for å se historikken.",
   "password_cannot_be_reset": "Passordet ditt beskytter også kontoen din og kan ikke tilbakestilles. Hvis du glemmer det, går kontoen tapt.",
-  "already_have_account": "Har du allerede en konto? <1>Logg inn</1>",
-  "new_to_seedit": "Ny på Seedit? <1>Registrer deg</1>",
+  "already_have_account": "Har du allerede en Bitsocial-konto? <1>Logg inn</1>",
   "want_to_join": "vil du være med? <1>logg inn</1> eller <2>registrer deg</2> på sekunder.",
   "log_in_or_sign_up": "<1>logg inn</1> eller <2>registrer deg</2>",
   "account_backup_notice": "Last ned en sikkerhetskopi av kontonøkkelen din og hold den privat: passordet ditt kan ikke tilbakestilles, og alle som har filen kan bruke kontoen din.",
   "settings": "innstillinger",
   "view_profile": "vis profil",
-  "logged_in_as": "logget inn som"
+  "logged_in_as": "logget inn som",
+  "create_bitsocial_account": "opprett en Bitsocial-konto",
+  "log_in_bitsocial_account": "logg inn med Bitsocial-kontoen din",
+  "seedit_is_bitsocial_app": "Seedit er en Bitsocial-app.",
+  "no_bitsocial_account": "Har du ikke en Bitsocial-konto? <1>Registrer deg</1>"
 }

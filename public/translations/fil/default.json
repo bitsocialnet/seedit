@@ -510,12 +510,15 @@
   "no_profile_yet": "wala pang profile",
   "no_profile_yet_info": "Buksan ang may-akdang ito mula sa isa sa kanilang mga post o komento upang makita ang kanilang kasaysayan.",
   "password_cannot_be_reset": "Pinoprotektahan din ng iyong password ang iyong account at hindi ito maaaring i-reset. Kung makalimutan mo ito, mawawala ang account.",
-  "already_have_account": "May account ka na? <1>Mag-log in</1>",
-  "new_to_seedit": "Bago sa Seedit? <1>Mag-sign up</1>",
+  "already_have_account": "May Bitsocial account ka na? <1>Mag-log in</1>",
   "want_to_join": "gusto mong sumali? <1>mag-log in</1> o <2>mag-sign up</2> sa loob ng ilang segundo.",
   "log_in_or_sign_up": "<1>mag-log in</1> o <2>mag-sign up</2>",
   "account_backup_notice": "I-download ang backup ng iyong account key at panatilihin itong pribado: hindi maaaring i-reset ang iyong password, at magagamit ng sinumang may file ang iyong account.",
   "settings": "mga setting",
   "view_profile": "tingnan ang profile",
-  "logged_in_as": "naka-log in bilang"
+  "logged_in_as": "naka-log in bilang",
+  "create_bitsocial_account": "gumawa ng Bitsocial account",
+  "log_in_bitsocial_account": "mag-log in gamit ang iyong Bitsocial account",
+  "seedit_is_bitsocial_app": "Ang Seedit ay isang Bitsocial app.",
+  "no_bitsocial_account": "Wala ka pang Bitsocial account? <1>Mag-sign up</1>"
 }

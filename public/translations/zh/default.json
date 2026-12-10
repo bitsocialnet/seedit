@@ -510,12 +510,15 @@
   "no_profile_yet": "暂无个人资料",
   "no_profile_yet_info": "从该作者的帖子或评论中打开该作者，即可查看其历史记录。",
   "password_cannot_be_reset": "密码同时保护您的账户，且无法重置。如果忘记密码，账户将丢失。",
-  "already_have_account": "已有账户？<1>登录</1>",
-  "new_to_seedit": "初次使用 Seedit？<1>注册</1>",
+  "already_have_account": "已有 Bitsocial 账户？<1>登录</1>",
   "want_to_join": "想加入？几秒钟即可<1>登录</1>或<2>注册</2>。",
   "log_in_or_sign_up": "<1>登录</1>或<2>注册</2>",
   "account_backup_notice": "请下载账户密钥的备份并妥善保密：密码无法重置，任何拥有该文件的人都可以使用您的账户。",
   "settings": "设置",
   "view_profile": "查看个人资料",
-  "logged_in_as": "已登录为"
+  "logged_in_as": "已登录为",
+  "create_bitsocial_account": "创建 Bitsocial 账户",
+  "log_in_bitsocial_account": "使用 Bitsocial 账户登录",
+  "seedit_is_bitsocial_app": "Seedit 是一款 Bitsocial 应用。",
+  "no_bitsocial_account": "还没有 Bitsocial 账户？<1>注册</1>"
 }

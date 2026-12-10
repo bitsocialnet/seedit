@@ -510,12 +510,15 @@
   "no_profile_yet": "ende pa profil",
   "no_profile_yet_info": "Hap këtë autor nga një nga postimet ose komentet e tij për të parë historikun e tij.",
   "password_cannot_be_reset": "Fjalëkalimi juaj mbron edhe llogarinë tuaj dhe nuk mund të rivendoset. Nëse e harroni, llogaria humbet.",
-  "already_have_account": "Keni tashmë një llogari? <1>Hyni</1>",
-  "new_to_seedit": "I ri në Seedit? <1>Regjistrohuni</1>",
+  "already_have_account": "Keni tashmë një llogari Bitsocial? <1>Hyni</1>",
   "want_to_join": "doni t'i bashkoheni? <1>hyni</1> ose <2>regjistrohuni</2> brenda pak sekondash.",
   "log_in_or_sign_up": "<1>hyr</1> ose <2>regjistrohu</2>",
   "account_backup_notice": "Shkarkoni një kopje rezervë të çelësit të llogarisë suaj dhe mbajeni private: fjalëkalimi nuk mund të rivendoset dhe kushdo që ka skedarin mund ta përdorë llogarinë tuaj.",
   "settings": "cilësimet",
   "view_profile": "shiko profilin",
-  "logged_in_as": "i identifikuar si"
+  "logged_in_as": "i identifikuar si",
+  "create_bitsocial_account": "krijo një llogari Bitsocial",
+  "log_in_bitsocial_account": "hyr me llogarinë Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit është një aplikacion Bitsocial.",
+  "no_bitsocial_account": "Nuk keni llogari Bitsocial? <1>Regjistrohuni</1>"
 }

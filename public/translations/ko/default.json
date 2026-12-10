@@ -510,12 +510,15 @@
   "no_profile_yet": "아직 프로필이 없습니다",
   "no_profile_yet_info": "이 작성자의 기록을 보려면 작성자의 게시물이나 댓글에서 열어 주세요.",
   "password_cannot_be_reset": "비밀번호는 계정도 보호하며 재설정할 수 없습니다. 비밀번호를 잊어버리면 계정을 잃게 됩니다.",
-  "already_have_account": "이미 계정이 있으신가요? <1>로그인</1>",
-  "new_to_seedit": "Seedit이 처음이신가요? <1>회원가입</1>",
+  "already_have_account": "이미 Bitsocial 계정이 있으신가요? <1>로그인</1>",
   "want_to_join": "참여하고 싶으세요? 몇 초 만에 <1>로그인</1> 또는 <2>회원가입</2> 하세요.",
   "log_in_or_sign_up": "<1>로그인</1> 또는 <2>회원가입</2>",
   "account_backup_notice": "계정 키 백업을 다운로드하여 비공개로 보관하세요. 비밀번호는 재설정할 수 없으며 이 파일을 가진 사람은 누구나 계정을 사용할 수 있습니다.",
   "settings": "설정",
   "view_profile": "프로필 보기",
-  "logged_in_as": "로그인 계정"
+  "logged_in_as": "로그인 계정",
+  "create_bitsocial_account": "Bitsocial 계정 만들기",
+  "log_in_bitsocial_account": "Bitsocial 계정으로 로그인",
+  "seedit_is_bitsocial_app": "Seedit은 Bitsocial 앱입니다.",
+  "no_bitsocial_account": "Bitsocial 계정이 없으신가요? <1>회원가입</1>"
 }

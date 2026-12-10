@@ -77,7 +77,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   };
 
   const isModern = variant === 'modern';
-  const title = isSignUp ? t('sign_up') : t('log_in');
+  const title = isSignUp ? t('create_bitsocial_account') : t('log_in_bitsocial_account');
   const passwordHintId = `${id}-password-hint`;
   const noticeId = `${id}-notice`;
 
@@ -100,6 +100,8 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
           {isModern && <CloseIcon />}
         </button>
       </div>
+      {/* The account belongs to Bitsocial, not to Seedit, so other Bitsocial apps can use it too. */}
+      <p className={styles.subtitle}>{t('seedit_is_bitsocial_app')}</p>
       <form className={styles.form} onSubmit={submit}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor={`${id}-email`}>
@@ -173,14 +175,14 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
           </p>
         )}
         <button type='submit' className={styles.submit} aria-disabled={isBusy || undefined}>
-          <span className={styles.sentenceCase}>{title}</span>
+          <span className={styles.sentenceCase}>{isSignUp ? t('sign_up') : t('log_in')}</span>
         </button>
         <p className={styles.status} role='status'>
           {isBusy ? t(isSignUp ? 'signing_up' : 'logging_in') : ''}
         </p>
         <p className={styles.switchMode}>
           <Trans
-            i18nKey={isSignUp ? 'already_have_account' : 'new_to_seedit'}
+            i18nKey={isSignUp ? 'already_have_account' : 'no_bitsocial_account'}
             components={{
               1: <button key='switchMode' type='button' className={styles.linkButton} onClick={() => switchMode(isSignUp ? 'login' : 'signup')} />,
             }}

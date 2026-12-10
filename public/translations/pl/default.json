@@ -510,12 +510,15 @@
   "no_profile_yet": "brak profilu",
   "no_profile_yet_info": "Otwórz tego autora z jednego z jego postów lub komentarzy, aby zobaczyć jego historię.",
   "password_cannot_be_reset": "Twoje hasło chroni też Twoje konto i nie można go zresetować. Jeśli je zapomnisz, konto przepadnie.",
-  "already_have_account": "Masz już konto? <1>Zaloguj się</1>",
-  "new_to_seedit": "Nowy w Seedit? <1>Zarejestruj się</1>",
+  "already_have_account": "Masz już konto Bitsocial? <1>Zaloguj się</1>",
   "want_to_join": "chcesz dołączyć? <1>zaloguj się</1> lub <2>zarejestruj się</2> w kilka sekund.",
   "log_in_or_sign_up": "<1>zaloguj się</1> lub <2>zarejestruj się</2>",
   "account_backup_notice": "Pobierz kopię zapasową klucza konta i zachowaj ją w tajemnicy: hasła nie można zresetować, a każdy, kto ma ten plik, może używać Twojego konta.",
   "settings": "ustawienia",
   "view_profile": "zobacz profil",
-  "logged_in_as": "zalogowano jako"
+  "logged_in_as": "zalogowano jako",
+  "create_bitsocial_account": "utwórz konto Bitsocial",
+  "log_in_bitsocial_account": "zaloguj się kontem Bitsocial",
+  "seedit_is_bitsocial_app": "Seedit to aplikacja Bitsocial.",
+  "no_bitsocial_account": "Nie masz konta Bitsocial? <1>Zarejestruj się</1>"
 }

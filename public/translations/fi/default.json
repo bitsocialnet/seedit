@@ -509,12 +509,15 @@
   "no_profile_yet": "ei vielä profiilia",
   "no_profile_yet_info": "Avaa tämä kirjoittaja jostakin hänen viestistään tai kommentistaan nähdäksesi hänen historiansa.",
   "password_cannot_be_reset": "Salasanasi suojaa myös tiliäsi, eikä sitä voi palauttaa. Jos unohdat sen, tili menetetään.",
-  "already_have_account": "Onko sinulla jo tili? <1>Kirjaudu sisään</1>",
-  "new_to_seedit": "Uusi Seeditissä? <1>Rekisteröidy</1>",
+  "already_have_account": "Onko sinulla jo Bitsocial-tili? <1>Kirjaudu sisään</1>",
   "want_to_join": "haluatko mukaan? <1>kirjaudu sisään</1> tai <2>rekisteröidy</2> sekunneissa.",
   "log_in_or_sign_up": "<1>kirjaudu sisään</1> tai <2>rekisteröidy</2>",
   "account_backup_notice": "Lataa varmuuskopio tilisi avaimesta ja pidä se yksityisenä: salasanaa ei voi palauttaa, ja kuka tahansa tiedoston haltija voi käyttää tiliäsi.",
   "settings": "asetukset",
   "view_profile": "näytä profiili",
-  "logged_in_as": "kirjautunut nimellä"
+  "logged_in_as": "kirjautunut nimellä",
+  "create_bitsocial_account": "luo Bitsocial-tili",
+  "log_in_bitsocial_account": "kirjaudu sisään Bitsocial-tililläsi",
+  "seedit_is_bitsocial_app": "Seedit on Bitsocial-sovellus.",
+  "no_bitsocial_account": "Eikö sinulla ole Bitsocial-tiliä? <1>Rekisteröidy</1>"
 }
