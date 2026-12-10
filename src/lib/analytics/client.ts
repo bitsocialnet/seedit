@@ -109,10 +109,10 @@ const getCommunitiesAnalyticsPath = (rest: string[]): string => {
 
 /** Reduces an app route to its page type, keeping only directory codes. Every result maps to itself. */
 export const getAnalyticsPath = (pathname: string): string => {
+  const path = pathname.split(/[?#]/, 1)[0];
   let parts: string[];
   try {
-    parts = pathname
-      .split(/[?#]/, 1)[0]
+    parts = path
       .split('/')
       .filter(Boolean)
       .map((part) => decodeURIComponent(part));
@@ -124,8 +124,9 @@ export const getAnalyticsPath = (pathname: string): string => {
   if (STATIC_PAGES.has(first)) return rest.length === 0 ? `/${first}` : NOT_FOUND;
   switch (first) {
     case 's':
-      // The approval queue names no community; as an s/mod feed, 'pending' would be an invalid sort.
-      if (isModQueueView(`/${parts.join('/')}`)) return MOD_QUEUE_PATH;
+      // The approval queue names no community. Matched on the raw path, as the router does: parts drop
+      // empty segments, and /s/mod//pending renders the s/mod feed's not found, not the queue.
+      if (isModQueueView(path.replace(/\/+$/, ''))) return MOD_QUEUE_PATH;
       return getCommunityAnalyticsPath(rest);
     case 'u':
       return getAuthorAnalyticsPath(rest);

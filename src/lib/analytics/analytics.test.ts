@@ -109,7 +109,11 @@ const ROUTES: Record<string, Array<[input: string, sent: string]>> = {
     ['/s/all', '/s/all'],
     ['/s/all/new/24h', '/s/all'],
   ],
-  '/s/mod/:sortType?/:timeFilterName?': [['/s/mod/active', '/s/mod']],
+  '/s/mod/:sortType?/:timeFilterName?': [
+    ['/s/mod/active', '/s/mod'],
+    // The router matches this to the feed, with 'pending' as an invalid time filter, not to the queue.
+    ['/s/mod//pending', '/not-found'],
+  ],
   MOD_QUEUE_PATH: [
     ['/s/mod/pending', '/s/mod/pending'],
     ['/s/mod/pending/', '/s/mod/pending'],
