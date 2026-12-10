@@ -4,7 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PostGallery } from './modern-post-card';
+import { PostGallery, PostMedia } from './modern-post-card';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -111,5 +111,40 @@ describe('PostGallery', () => {
   it('renders nothing for a comment without a gallery', async () => {
     await render({ gallery: undefined });
     expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('PostMedia', () => {
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  const renderLink = (link: string) => act(async () => root.render(createElement(PostMedia, { mediaInfo: { url: link, type: 'iframe' }, link, onReveal: vi.fn() })));
+
+  it('plays a YouTube link in place, as Reddit does', async () => {
+    for (const [link, src] of [
+      ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+      ['https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+      ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+    ]) {
+      await renderLink(link);
+      expect(container.querySelector('iframe')?.getAttribute('src')).toBe(src);
+      expect(container.querySelector('a')).toBeNull();
+    }
+  });
+
+  it('keeps a link preview for YouTube links that name no video, and for other embeddable sites', async () => {
+    for (const link of ['https://www.youtube.com/@channel', 'https://x.com/user/status/1']) {
+      await renderLink(link);
+      expect(container.querySelector('iframe')).toBeNull();
+      expect(container.querySelector('a')?.getAttribute('href')).toBe(link);
+    }
   });
 });
