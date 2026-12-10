@@ -68,3 +68,42 @@ describe('Thumbnail gif rendering', () => {
     expect(container.querySelector('span[class*="imageIcon"]')).not.toBeNull();
   });
 });
+
+describe('Thumbnail clicks in replies', () => {
+  const imageUrl = 'https://example.com/picture.png';
+  const clickThumbnail = async () => {
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    await act(async () => {
+      container.querySelector('a')!.dispatchEvent(click);
+    });
+    return click;
+  };
+  const failToLoad = () =>
+    act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+
+  it('opens the expando from a picture, instead of following its link', async () => {
+    const toggleExpanded = vi.fn();
+    await renderThumbnail({ commentMediaInfo: { url: imageUrl, type: 'image' }, isReply: true, link: imageUrl, toggleExpanded });
+    expect((await clickThumbnail()).defaultPrevented).toBe(true);
+    expect(toggleExpanded).toHaveBeenCalledTimes(1);
+  });
+
+  it('still opens the expando from a gallery picture that failed to load, where its file is linked', async () => {
+    const toggleExpanded = vi.fn();
+    await renderThumbnail({ commentMediaInfo: { url: imageUrl, type: 'image' }, isGalleryItem: true, isReply: true, link: imageUrl, toggleExpanded });
+    await failToLoad();
+    expect(container.querySelector('span[class*="linkIcon"]')).not.toBeNull();
+    expect((await clickThumbnail()).defaultPrevented).toBe(true);
+    expect(toggleExpanded).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not open the expando from a link picture that failed to load, which it would show broken', async () => {
+    const toggleExpanded = vi.fn();
+    await renderThumbnail({ commentMediaInfo: { url: imageUrl, type: 'image' }, isReply: true, link: imageUrl, toggleExpanded });
+    await failToLoad();
+    await clickThumbnail();
+    expect(toggleExpanded).not.toHaveBeenCalled();
+  });
+});

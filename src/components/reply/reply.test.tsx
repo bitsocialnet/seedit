@@ -56,7 +56,8 @@ vi.mock('../flair', () => ({
 }));
 vi.mock('../label', () => ({ default: ({ text }: { text: string }) => createElement('span', { 'data-label': text }, text) }));
 vi.mock('../thumbnail', () => ({
-  default: ({ link, toggleExpanded }: { link: string; toggleExpanded: () => void }) => createElement('span', { 'data-thumbnail': link, onClick: toggleExpanded }),
+  default: ({ isGalleryItem, link, toggleExpanded }: { isGalleryItem?: boolean; link: string; toggleExpanded: () => void }) =>
+    createElement('span', { 'data-thumbnail': link, 'data-gallery-item': String(Boolean(isGalleryItem)), onClick: toggleExpanded }),
 }));
 vi.mock('../comment-tools', () => ({
   default: ({ cid, failed, showReplyForm }: { cid?: string; failed?: boolean; showReplyForm: () => void }) =>
@@ -257,6 +258,19 @@ describe('Nested Reply identity', () => {
     expect(container.querySelector('[data-expand-button]')).toBeNull();
     await act(async () => thumbnails[1].click());
     expect(container.querySelector('[data-expando]')?.getAttribute('data-expando')).toBe('https://example.com/one.png https://example.com/two.png');
+  });
+
+  it("marks the gallery's thumbnails as gallery items, which open even when they fail to load, but not the link's", async () => {
+    testState.repliesByCid = {};
+    testState.mediaInfo = { type: 'image', url: 'https://example.com/link.png' };
+    const gallery = [{ type: 'image', url: 'https://example.com/one.png' }];
+    await act(async () => root.render(createElement(Reply, { reply: { ...parent, link: 'https://example.com/link.png', gallery } as any })));
+
+    const thumbnails = Array.from(container.querySelectorAll<HTMLSpanElement>('[data-thumbnail]'));
+    expect(thumbnails.map((thumbnail) => [thumbnail.getAttribute('data-thumbnail'), thumbnail.getAttribute('data-gallery-item')])).toEqual([
+      ['https://example.com/link.png', 'false'],
+      ['https://example.com/one.png', 'true'],
+    ]);
   });
 
   it('opens gallery audio, which has no thumbnail, from the expand button', async () => {
