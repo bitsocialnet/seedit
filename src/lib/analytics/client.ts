@@ -4,7 +4,7 @@ import { resolveCommunityRouteAddress } from '../utils/community-route-utils';
 import { isDirectoryCode } from '../utils/directory-codes';
 import type { DirectoryList } from '../utils/directory-list-utils';
 import { vendoredDirectoryLists } from '../utils/vendored-directory-lists';
-import { PROFILE_PAGE_SEGMENTS } from '../utils/view-utils';
+import { isModQueueView, MOD_QUEUE_PATH, PROFILE_PAGE_SEGMENTS } from '../utils/view-utils';
 import { isAnalyticsEnabled, type PageViewOptions, type PostingAnalyticsEvent, type PostingAnalyticsKind } from './shared';
 
 // Only directory codes from the bundled public directory lists may leave the client. Other community
@@ -124,6 +124,8 @@ export const getAnalyticsPath = (pathname: string): string => {
   if (STATIC_PAGES.has(first)) return rest.length === 0 ? `/${first}` : NOT_FOUND;
   switch (first) {
     case 's':
+      // The approval queue names no community; as an s/mod feed, 'pending' would be an invalid sort.
+      if (isModQueueView(`/${parts.join('/')}`)) return MOD_QUEUE_PATH;
       return getCommunityAnalyticsPath(rest);
     case 'u':
       return getAuthorAnalyticsPath(rest);
