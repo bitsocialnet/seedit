@@ -4,9 +4,9 @@
 // scripts/static-shell/render.mjs renders the real App (src/static-shell.tsx) in jsdom for each
 // theme and layout breakpoint. Each result goes into a <template>; a small inline script inserts
 // the one matching the visitor before first paint, and React replaces it on its first commit.
-// The script only inserts a shell when that commit will render the same frame: the home route,
-// an English UI, a known theme, and default content options. Everyone else sees exactly what they
-// saw before.
+// The script applies the body theme even when it skips the shell. It only inserts a shell when the
+// first commit will render the same frame: the home route, an English UI, a known theme, and default
+// content options.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +24,8 @@ export const STATIC_SHELL_VARIANTS = {
 
 // Mirrors the startup state the shell was rendered for: src/stores/use-theme-store.ts reads
 // localStorage "theme" before falling back to the system color scheme. i18next-browser-languagedetector
-// checks ?lng=, the i18next cookie, then cached i18nextLng values before the browser languages. The persisted content options store
-// ("content-options", written only once a user changes an option) filters the top bar's links.
+// checks ?lng=, the i18next cookie, then cached i18nextLng values before the browser languages.
+// The persisted "content-options" store filters the top bar's links.
 // src/stores/use-ui-mode-store.ts reads ?ui= and then localStorage "uiMode"; the shell shows the
 // interface it was rendered with, which is the default one for visitors who never chose. The shell's
 // modern navigation is expanded and its feed shows cards, as src/stores/use-modern-nav-store.ts and
@@ -33,12 +33,13 @@ export const STATIC_SHELL_VARIANTS = {
 // "modernFeedView" says otherwise.
 const getInsertShellScript = (uiMode) => `(function () {
   try {
+    var theme = localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    if (theme !== 'light' && theme !== 'dark') return;
+    if (document.body) document.body.classList.add(theme);
     if (location.hash && location.hash !== '#' && location.hash !== '#/') return;
     if (/[?&]ui=/.test(location.search)) return;
     var uiMode = localStorage.getItem('uiMode');
     if (uiMode !== null && uiMode !== ${JSON.stringify(uiMode)}) return;
-    var theme = localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    if (theme !== 'light' && theme !== 'dark') return;
     if (localStorage.getItem('content-options') !== null) return;
     ${uiMode === 'modern' ? "if (localStorage.getItem('modernNavCollapsed') === 'true' || localStorage.getItem('modernFeedView') === 'compact') return;" : ''}
     var cookie = document.cookie.match(/(?:^|;\\s*)i18next=([^;]*)/);
@@ -56,9 +57,8 @@ const getInsertShellScript = (uiMode) => `(function () {
     if (!root || !template || root.firstChild) return;
     root.appendChild(template.content.cloneNode(true));
     root.firstElementChild.setAttribute('${STATIC_SHELL_ATTRIBUTE}', '');
-    document.body.classList.add(theme);
   } catch (error) {
-    // Without the shell the page loads exactly as it did before.
+    // React still renders the page if startup setup fails.
   }
 })();`;
 

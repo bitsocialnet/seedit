@@ -43,7 +43,7 @@ test('adds the shell templates and insertion script after an empty root', () => 
 
 const variants = { 'desktop-light': 'desktop light', 'desktop-dark': 'desktop dark', 'mobile-light': 'mobile light', 'mobile-dark': 'mobile dark' };
 
-const loadWithShell = ({ search = '', hash = '', storage = {}, languages = ['en-US'], width = 1280, uiMode = 'modern', systemDark } = {}) => {
+const loadFirstPaint = ({ search = '', hash = '', storage = {}, languages = ['en-US'], width = 1280, uiMode = 'modern', systemDark } = {}) => {
   const markup = Object.fromEntries(Object.entries(variants).map(([name, text]) => [name, `<div class="app">${text}</div>`]));
   const html = injectStaticShell('<!doctype html><html><body><div id="root"></div></body></html>', markup, uiMode);
   const dom = new JSDOM(html, { url: `https://seedit.test/${search}${hash}`, runScripts: 'outside-only' });
@@ -56,7 +56,15 @@ const loadWithShell = ({ search = '', hash = '', storage = {}, languages = ['en-
   // Run the inline script as the parser would, now that storage and the viewport are set.
   dom.window.eval(dom.window.document.querySelector('body > script').textContent);
   const shell = dom.window.document.getElementById('root').firstElementChild;
-  return shell?.hasAttribute(STATIC_SHELL_ATTRIBUTE) ? `${shell.textContent} / body ${dom.window.document.body.className}` : 'no shell';
+  return {
+    shell: shell?.hasAttribute(STATIC_SHELL_ATTRIBUTE) ? shell.textContent : null,
+    bodyTheme: dom.window.document.body.className,
+  };
+};
+
+const loadWithShell = (options) => {
+  const { shell, bodyTheme } = loadFirstPaint(options);
+  return shell ? `${shell} / body ${bodyTheme}` : 'no shell';
 };
 
 test('shows the shell variant matching the visitor on the home page', () => {
@@ -76,6 +84,12 @@ test('follows the system theme unless a theme was saved', () => {
   assert.equal(loadWithShell({ systemDark: false }), 'desktop light / body light');
   assert.equal(loadWithShell({ systemDark: true, storage: { theme: 'light' } }), 'desktop light / body light');
   assert.equal(loadWithShell({ systemDark: false, storage: { theme: 'dark' } }), 'desktop dark / body dark');
+});
+
+test('applies the theme before React even when the shell is skipped', () => {
+  assert.deepEqual(loadFirstPaint({ storage: { uiMode: 'old' }, systemDark: true }), { shell: null, bodyTheme: 'dark' });
+  assert.deepEqual(loadFirstPaint({ search: '?ui=old', storage: { theme: 'light' }, systemDark: true }), { shell: null, bodyTheme: 'light' });
+  assert.deepEqual(loadFirstPaint({ hash: '#/settings', storage: { theme: 'dark' }, systemDark: false }), { shell: null, bodyTheme: 'dark' });
 });
 
 test('skips the shell when the first frame would differ', () => {
