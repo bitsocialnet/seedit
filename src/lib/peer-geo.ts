@@ -155,23 +155,14 @@ const resolveOwnPublicEndpointLocation = async (endpoint: PublicEndpoint, signal
 // libp2p only advertises local/private listen addresses (common in browser nodes
 // and VPN setups). This only asks about the current browser's public endpoint;
 // connected peer geolocation uses fetchPeerMapLocation below.
-export const fetchOwnPublicEndpoint = async (signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
+export const fetchOwnPublicEndpoint = async (signal?: AbortSignal, onAddress?: (endpoint: PublicEndpoint) => void): Promise<PublicEndpoint | undefined> => {
   if (cachedOwnPublicEndpoint && Date.now() < cachedOwnPublicEndpoint.expiresAt) return cachedOwnPublicEndpoint.value;
 
-  const ipv4Endpoint = await fetchPublicEndpoint(PUBLIC_IPV4_LOOKUP_URL, signal);
-  if (ipv4Endpoint) {
-    const value = await resolveOwnPublicEndpointLocation(ipv4Endpoint, signal);
-    // Don't cache a result computed from an aborted run (e.g. an effect re-run
-    // cancelled the country lookups mid-flight): the country code would be
-    // missing or a coarse guess, and caching it would show a wrong flag for the
-    // next 60s of refreshes even though the real lookups succeed.
-    if (!signal?.aborted) cachedOwnPublicEndpoint = { expiresAt: Date.now() + 60_000, value };
-    return value;
-  }
-
-  const endpoint = await fetchPublicEndpoint(COUNTRY_LOOKUP_URL, signal);
+  const endpoint = (await fetchPublicEndpoint(PUBLIC_IPV4_LOOKUP_URL, signal)) ?? (await fetchPublicEndpoint(COUNTRY_LOOKUP_URL, signal));
   if (endpoint) {
+    onAddress?.(endpoint);
     const value = await resolveOwnPublicEndpointLocation(endpoint, signal);
+    // A cancelled country lookup must not cache an incomplete or approximate flag.
     if (!signal?.aborted) cachedOwnPublicEndpoint = { expiresAt: Date.now() + 60_000, value };
     return value;
   }

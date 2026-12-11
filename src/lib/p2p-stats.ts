@@ -22,6 +22,7 @@ type AccountShape = Record<string, any>;
 type TextStatRow = {
   name: string;
   type?: 'text';
+  pendingWhileConnecting?: boolean;
   value: string;
 };
 
@@ -71,6 +72,8 @@ type StatRow = ConnectedPeersStatRow | NodeEndpointStatRow | TextStatRow;
 type Libp2pClientShape = {
   _helia?: {
     libp2p?: {
+      addEventListener?: EventTarget['addEventListener'];
+      removeEventListener?: EventTarget['removeEventListener'];
       getConnections?: () => unknown[] | Promise<unknown[]>;
       getPeers?: () => unknown[] | Promise<unknown[]>;
       peerId?: { toString: () => string };
@@ -599,22 +602,6 @@ const getHostnameFromUrl = (url: string) => {
   }
 };
 
-const resolveEndpointFromIp = async (ip: string, signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
-  if (!isLikelyPublicIp(ip)) return undefined;
-  const location = await fetchIpMapLocation(ip, signal);
-  return {
-    countryCode: location?.countryCode ?? getApproximateCountryCode(getEndpointAddress(ip)),
-    ip,
-    location,
-  };
-};
-
-const resolveEndpointFromHost = async (hostname: string, signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
-  const normalizedHostname = hostname.trim().toLowerCase();
-  if (!normalizedHostname || normalizedHostname === 'localhost') return undefined;
-  return isLikelyPublicIp(normalizedHostname) ? resolveEndpointFromIp(normalizedHostname, signal) : undefined;
-};
-
 const getTransportLabel = (address: string) => {
   const normalizedAddress = address.toLowerCase();
   let transport = 'Unknown transport';
@@ -786,35 +773,15 @@ const getConnectedPeersRowFromRecords = (peers: unknown): ConnectedPeersStatRow 
   };
 };
 
-const resolveConnectedPeerLocations = async (row: ConnectedPeersStatRow, signal?: AbortSignal): Promise<ConnectedPeersStatRow> => {
-  if (!row.entries.length) return row;
-  const lookups = new Map<string, Promise<PeerMapLocation | undefined>>();
-  const entries = await Promise.all(
-    row.entries.map(async (entry) => {
-      const lookupAddress = entry.locationAddress ?? entry.address;
-      let lookup = lookups.get(lookupAddress);
-      if (!lookup) {
-        lookup = fetchPeerMapLocation(lookupAddress, signal);
-        lookups.set(lookupAddress, lookup);
-      }
-      const location = await lookup;
-      if (!location) return entry;
-      return {
-        ...entry,
-        countryCode: location.countryCode ?? entry.countryCode,
-        location,
-      };
-    }),
-  );
-  return { ...row, entries };
-};
+type OnNodeAddress = (endpoint: PublicEndpoint) => void;
 
 // Resolves node-owned listen addresses for full-node and Kubo fallback paths.
 // Browser libp2p observed addresses can be WebRTC relay/CDN endpoints, so browser
 // mode uses fetchOwnPublicEndpoint instead.
-const resolveOwnEndpoint = async (addresses: unknown[], signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
+const resolveOwnEndpoint = async (addresses: unknown[], onAddress: OnNodeAddress, signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
   const ip = getFirstPublicIpFromAddresses(addresses);
   if (ip) {
+    onAddress({ ip });
     const [countryCode, location] = await Promise.all([fetchOwnIpCountryCode(ip, signal), fetchIpMapLocation(ip, signal)]);
     const resolvedCountryCode = countryCode ?? location?.countryCode ?? getApproximateCountryCode(getEndpointAddress(ip));
     return {
@@ -823,14 +790,14 @@ const resolveOwnEndpoint = async (addresses: unknown[], signal?: AbortSignal): P
       location: getCountryConsistentLocation(resolvedCountryCode, location),
     };
   }
-  return fetchOwnPublicEndpoint(signal);
+  return fetchOwnPublicEndpoint(signal, onAddress);
 };
 
-const resolveKuboOwnEndpoint = async (addresses: unknown[], signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
-  const endpoint = await fetchOwnPublicEndpoint(signal);
+const resolveKuboOwnEndpoint = async (addresses: unknown[], onAddress: OnNodeAddress, signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
+  const endpoint = await fetchOwnPublicEndpoint(signal, onAddress);
   if (endpoint) return endpoint;
   const directAddresses = addresses.filter((address) => !getStringValue(address, '').toLowerCase().includes('/p2p-circuit'));
-  return resolveOwnEndpoint(directAddresses.length ? directAddresses : addresses, signal);
+  return resolveOwnEndpoint(directAddresses.length ? directAddresses : addresses, onAddress, signal);
 };
 
 const getOwnMapEntry = (endpoint: PublicEndpoint | undefined, mode: string): PeerMapEntry[] => {
@@ -855,8 +822,6 @@ const getPeerMapEntries = (row: ConnectedPeersStatRow): PeerMapEntry[] =>
     role: entry.role ?? 'seeder',
   }));
 
-const getElectronConnectedPeersRow = (peers: unknown): ConnectedPeersStatRow => getConnectedPeersRowFromRecords(peers);
-
 const getAddressListFromRecord = (record: unknown) =>
   [
     ...getAddressValues(getRecordField(record, ['Addresses', 'addresses'])),
@@ -864,43 +829,54 @@ const getAddressListFromRecord = (record: unknown) =>
     ...getAddressValues(getRecordField(record, ['multiaddr', 'multiaddrs', 'Multiaddrs'])),
   ].filter(Boolean);
 
-const getBrowserLibp2pStats = async (account?: AccountShape, signal?: AbortSignal): Promise<StatRow[]> => {
-  const client = getFirstObjectValue(account?.pkc?.clients?.libp2pJsClients) as Libp2pClientShape | undefined;
-  const libp2p = client?._helia?.libp2p;
-  const [peers, connections] = await Promise.all([getSafeArray(() => libp2p?.getPeers?.()), getSafeArray(() => libp2p?.getConnections?.())]);
-  const mode = getBrowserMode(client);
-  const [transferStats, nodeEndpoint, locationAddresses] = await Promise.all([
-    getBrowserTransferStats(client, connections),
-    fetchOwnPublicEndpoint(signal),
-    Promise.all(connections.map((connection) => getPeerLocationAddress(libp2p, connection))),
-  ]);
-  const connectedPeersRow = getBrowserConnectedPeersRow(peers, connections, transferStats.peers, locationAddresses);
-  const connectedPeers = await resolveConnectedPeerLocations(connectedPeersRow, signal);
-  const connectedPeersWithMapEntries = {
-    ...connectedPeers,
-    mapEntries: [...getOwnMapEntry(nodeEndpoint, mode), ...getPeerMapEntries(connectedPeers)],
-  };
-
-  return [
-    { name: 'Mode', value: mode },
-    { name: 'Peer ID', value: libp2p?.peerId?.toString() ?? 'unknown' },
-    nodeEndpoint ? { countryCode: nodeEndpoint.countryCode, ip: nodeEndpoint.ip, name: 'Your IP', type: 'nodeEndpoint' } : { name: 'Your IP', value: 'unavailable' },
-    { name: 'Data received', value: transferStats.totals.downloadedBytes === undefined ? 'unknown' : formatBytes(transferStats.totals.downloadedBytes) },
-    { name: 'Data sent', value: transferStats.totals.uploadedBytes === undefined ? 'unknown' : formatBytes(transferStats.totals.uploadedBytes) },
-    connectedPeersWithMapEntries,
-  ];
+type NodeStats = {
+  mode: string;
+  identity: TextStatRow[];
+  details: TextStatRow[];
+  peers: ConnectedPeersStatRow;
+  endpointKey: string;
+  locateEndpoint: (onAddress: OnNodeAddress) => Promise<PublicEndpoint | undefined>;
 };
 
-const getFullNodeRpcEndpoint = async (account?: AccountShape, signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
+const getBrowserLibp2pClient = (account?: AccountShape) => getFirstObjectValue(account?.pkc?.clients?.libp2pJsClients) as Libp2pClientShape | undefined;
+
+const browserTransferRow = (name: string, bytes: number | undefined): TextStatRow => ({
+  name,
+  value: formatOptionalBytes(bytes),
+  pendingWhileConnecting: !bytes,
+});
+
+const getBrowserLibp2pStats = async (account?: AccountShape, signal?: AbortSignal): Promise<NodeStats> => {
+  const client = getBrowserLibp2pClient(account);
+  const libp2p = client?._helia?.libp2p;
+  const [peers, connections] = await Promise.all([getSafeArray(() => libp2p?.getPeers?.()), getSafeArray(() => libp2p?.getConnections?.())]);
+  const [transferStats, locationAddresses] = await Promise.all([
+    getBrowserTransferStats(client, connections),
+    Promise.all(connections.map((connection) => getPeerLocationAddress(libp2p, connection))),
+  ]);
+  return {
+    mode: getBrowserMode(client),
+    identity: [{ name: 'Peer ID', value: libp2p?.peerId?.toString() ?? 'unknown' }],
+    details: [browserTransferRow('Data received', transferStats.totals.downloadedBytes), browserTransferRow('Data sent', transferStats.totals.uploadedBytes)],
+    peers: getBrowserConnectedPeersRow(peers, connections, transferStats.peers, locationAddresses),
+    endpointKey: 'browser',
+    locateEndpoint: (onAddress) => fetchOwnPublicEndpoint(signal, onAddress),
+  };
+};
+
+const getFullNodeRpcEndpoint = async (account: AccountShape | undefined, onAddress: OnNodeAddress, signal?: AbortSignal): Promise<PublicEndpoint | undefined> => {
   const hostnames = getPkcRpcUrls(account).flatMap((rpcUrl) => {
     const hostname = getHostnameFromUrl(rpcUrl);
     return hostname ? [hostname] : [];
   });
   const hasRemoteHost = hostnames.some((hostname) => hostname !== 'localhost' && hostname !== '127.0.0.1' && hostname !== '::1');
-  const endpoints = await Promise.all(hostnames.map((hostname) => resolveEndpointFromHost(hostname, signal)));
-  const endpoint = endpoints.find(Boolean);
-  if (endpoint) return endpoint;
-  return hasRemoteHost ? undefined : fetchOwnPublicEndpoint(signal);
+  const ip = hostnames.find(isLikelyPublicIp);
+  if (ip) {
+    onAddress({ ip });
+    const location = await fetchIpMapLocation(ip, signal);
+    return { ip, countryCode: location?.countryCode ?? getApproximateCountryCode(getEndpointAddress(ip)), location };
+  }
+  return hasRemoteHost ? undefined : fetchOwnPublicEndpoint(signal, onAddress);
 };
 
 const isImplementedRpcMethod = (method: unknown): method is () => unknown | Promise<unknown> => {
@@ -933,18 +909,12 @@ const getRpcAgent = (stats: unknown) => {
 
 const getRpcBandwidthValue = (stats: unknown, fields: string[][]) => getFirstNestedValue(stats, fields);
 
-const getFullNodeRpcStats = async (account?: AccountShape, rpcState?: string, signal?: AbortSignal): Promise<StatRow[]> => {
+const getFullNodeRpcStats = async (account?: AccountShape, rpcState?: string, signal?: AbortSignal): Promise<NodeStats> => {
   const rpcClient = getFirstPkcRpcClient(account);
   const [stats, rpcPeers] = await Promise.all([callPkcRpcMethod(rpcClient, 'getStats'), callPkcRpcMethod(rpcClient, 'getPeers')]);
   const identity = getRpcIdentity(stats);
   const statsAddresses = [...getAddressListFromRecord(identity), ...getAddressListFromRecord(stats)];
   const peerRecords = rpcPeers ?? getFirstNestedValue(stats, [['peers'], ['Peers'], ['connectedPeers'], ['connections']]);
-  const connectedPeers = await resolveConnectedPeerLocations(getConnectedPeersRowFromRecords(peerRecords), signal);
-  const nodeEndpoint = statsAddresses.length ? await resolveOwnEndpoint(statsAddresses, signal) : await getFullNodeRpcEndpoint(account, signal);
-  const connectedPeersWithMapEntries = {
-    ...connectedPeers,
-    mapEntries: [...getOwnMapEntry(nodeEndpoint, 'Seeding'), ...getPeerMapEntries(connectedPeers)],
-  };
   const bandwidthIn = getRpcBandwidthValue(stats, [
     ['bandwidth', 'TotalIn'],
     ['bandwidth', 'totalIn'],
@@ -962,16 +932,21 @@ const getFullNodeRpcStats = async (account?: AccountShape, rpcState?: string, si
     ['uploadedBytes'],
   ]);
 
-  return [
-    { name: 'Mode', value: 'Seeding' },
-    { name: 'PKC RPC', value: rpcClient?.state ?? rpcState ?? 'unknown' },
-    { name: 'Peer ID', value: getRpcPeerId(stats) },
-    nodeEndpoint ? { countryCode: nodeEndpoint.countryCode, ip: nodeEndpoint.ip, name: 'Your IP', type: 'nodeEndpoint' } : { name: 'Your IP', value: 'unavailable' },
-    ...(getRpcAgent(stats) !== 'unknown' ? [{ name: 'Agent', value: getRpcAgent(stats) } satisfies TextStatRow] : []),
-    { name: 'Data received', value: formatOptionalBytes(bandwidthIn) },
-    { name: 'Data sent', value: formatOptionalBytes(bandwidthOut) },
-    connectedPeersWithMapEntries,
-  ];
+  return {
+    mode: 'Seeding',
+    identity: [
+      { name: 'PKC RPC', value: rpcClient?.state ?? rpcState ?? 'unknown' },
+      { name: 'Peer ID', value: getRpcPeerId(stats) },
+    ],
+    details: [
+      ...(getRpcAgent(stats) !== 'unknown' ? [{ name: 'Agent', value: getRpcAgent(stats) }] : []),
+      { name: 'Data received', value: formatOptionalBytes(bandwidthIn) },
+      { name: 'Data sent', value: formatOptionalBytes(bandwidthOut) },
+    ],
+    peers: getConnectedPeersRowFromRecords(peerRecords),
+    endpointKey: JSON.stringify(statsAddresses.length ? ['identity', getFirstPublicIpFromAddresses(statsAddresses)] : getPkcRpcUrls(account)),
+    locateEndpoint: (onAddress) => (statsAddresses.length ? resolveOwnEndpoint(statsAddresses, onAddress, signal) : getFullNodeRpcEndpoint(account, onAddress, signal)),
+  };
 };
 
 const kuboPostJson = async (path: string, params?: Record<string, string | boolean>, signal?: AbortSignal) => {
@@ -988,37 +963,116 @@ const kuboPostJson = async (path: string, params?: Record<string, string | boole
   return firstJsonLine ? JSON.parse(firstJsonLine) : {};
 };
 
-const getElectronKuboStats = async (signal?: AbortSignal): Promise<StatRow[]> => {
+const getElectronKuboStats = async (signal?: AbortSignal): Promise<NodeStats> => {
   const [identity, peers, bandwidth] = await Promise.all([
     kuboPostJson('id', undefined, signal),
     kuboPostJson('swarm/peers', { direction: true, latency: true, streams: true }, signal),
     kuboPostJson('stats/bw', undefined, signal),
   ]);
   const peerId = getStringValue(identity.ID, 'unknown');
-  const [nodeEndpoint, connectedPeers] = await Promise.all([
-    resolveKuboOwnEndpoint(getAddressListFromRecord(identity), signal),
-    resolveConnectedPeerLocations(getElectronConnectedPeersRow(peers), signal),
-  ]);
-  const connectedPeersWithMapEntries = {
-    ...connectedPeers,
-    mapEntries: [...getOwnMapEntry(nodeEndpoint, 'Seeding'), ...getPeerMapEntries(connectedPeers)],
+  return {
+    mode: 'Seeding',
+    identity: [
+      { name: 'Kubo RPC', value: KUBO_API_URL },
+      { name: 'Peer ID', value: peerId },
+    ],
+    details: [
+      { name: 'Data received', value: formatOptionalBytes(bandwidth.TotalIn) },
+      { name: 'Data sent', value: formatOptionalBytes(bandwidth.TotalOut) },
+    ],
+    peers: getConnectedPeersRowFromRecords(peers),
+    endpointKey: peerId,
+    locateEndpoint: (onAddress) => resolveKuboOwnEndpoint(getAddressListFromRecord(identity), onAddress, signal),
   };
-
-  return [
-    { name: 'Mode', value: 'Seeding' },
-    { name: 'Kubo RPC', value: KUBO_API_URL },
-    { name: 'Peer ID', value: peerId },
-    nodeEndpoint ? { countryCode: nodeEndpoint.countryCode, ip: nodeEndpoint.ip, name: 'Your IP', type: 'nodeEndpoint' } : { name: 'Your IP', value: 'unavailable' },
-    { name: 'Data received', value: formatOptionalBytes(bandwidth.TotalIn) },
-    { name: 'Data sent', value: formatOptionalBytes(bandwidth.TotalOut) },
-    connectedPeersWithMapEntries,
-  ];
 };
 
-const getP2PStats = async (mode: P2PRuntimeMode, account?: AccountShape, rpcState?: string, signal?: AbortSignal) => {
+const readNodeStats = async (mode: P2PRuntimeMode, account?: AccountShape, rpcState?: string, signal?: AbortSignal) => {
   if (mode === 'browser-libp2p') return getBrowserLibp2pStats(account, signal);
   if (mode === 'full-node-rpc') return getFullNodeRpcStats(account, rpcState, signal);
   return getElectronKuboStats(signal);
+};
+
+// Keep the last location visible during a refresh and share an unfinished lookup across polls.
+// The GeoIP helpers own expiry and fallback rules. This state lives only while the panel is open.
+type LocationLookup<T> = { value?: T; settled: boolean; pending: boolean };
+
+const refreshLocation = <T>(previous: LocationLookup<T> | undefined, load: (onPartial: (value: T) => void) => Promise<T | undefined>, onChange: () => void) => {
+  const lookup = previous ?? { settled: false, pending: false, value: undefined };
+  if (lookup.pending) return lookup;
+  lookup.pending = true;
+  const finish = (value: T | undefined) => {
+    const changed = !lookup.settled || lookup.value !== value;
+    lookup.pending = false;
+    lookup.settled = true;
+    lookup.value = value;
+    if (changed) onChange();
+  };
+  void load((value) => {
+    if (lookup.value === undefined) {
+      lookup.value = value;
+      onChange();
+    }
+  }).then(finish, () => finish(undefined));
+  return lookup;
+};
+
+const createP2PStatsReader = (signal: AbortSignal, onRows: (rows: StatRow[], timestamp: number) => void) => {
+  let endpointKey: string | undefined;
+  let endpoint: LocationLookup<PublicEndpoint> | undefined;
+  let peerLocations = new Map<string, LocationLookup<PeerMapLocation>>();
+  let publish: (() => void) | undefined;
+  let queued = false;
+  const locationChanged = () => {
+    if (signal.aborted || queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      if (!signal.aborted) publish?.();
+    });
+  };
+
+  return async (mode: P2PRuntimeMode, account?: AccountShape, rpcState?: string) => {
+    // An older location response must not clear an error from a newer node read.
+    publish = undefined;
+    const stats = await readNodeStats(mode, account, rpcState, signal);
+    if (signal.aborted) return;
+    const timestamp = Date.now();
+    endpoint = refreshLocation(endpointKey === stats.endpointKey ? endpoint : undefined, stats.locateEndpoint, locationChanged);
+    endpointKey = stats.endpointKey;
+    const nextLocations = new Map<string, LocationLookup<PeerMapLocation>>();
+    for (const peer of stats.peers.entries) {
+      const address = peer.locationAddress ?? peer.address;
+      if (!nextLocations.has(address)) {
+        nextLocations.set(
+          address,
+          refreshLocation(peerLocations.get(address), () => fetchPeerMapLocation(address, signal), locationChanged),
+        );
+      }
+    }
+    peerLocations = nextLocations;
+
+    publish = () => {
+      const node = endpoint?.value;
+      const entries = stats.peers.entries.map((peer) => {
+        const location = peerLocations.get(peer.locationAddress ?? peer.address)?.value;
+        return location ? { ...peer, location, countryCode: location.countryCode ?? peer.countryCode } : peer;
+      });
+      const peers = { ...stats.peers, entries };
+      onRows(
+        [
+          { name: 'Mode', value: stats.mode },
+          ...stats.identity,
+          node
+            ? { name: 'Your IP', type: 'nodeEndpoint', ip: node.ip, countryCode: node.countryCode }
+            : { name: 'Your IP', value: endpoint?.settled ? 'unavailable' : 'Looking up…' },
+          ...stats.details,
+          { ...peers, mapEntries: [...getOwnMapEntry(node, stats.mode), ...getPeerMapEntries(peers)] },
+        ],
+        timestamp,
+      );
+    };
+    publish();
+  };
 };
 
 export {
@@ -1027,8 +1081,9 @@ export {
   formatBytes,
   formatCount,
   formatPeerTransferBytes,
+  getBrowserLibp2pClient,
   getConnectedPeersRowFromRecords,
-  getP2PStats,
+  createP2PStatsReader,
   getTransferStatsFromMetricSnapshot,
   getTransportLabel,
   isLikelyPublicIp,
