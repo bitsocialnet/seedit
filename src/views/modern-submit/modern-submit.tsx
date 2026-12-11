@@ -290,7 +290,7 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
           </button>
         </div>
         <div className={styles.crosspost}>
-          <CrosspostPreview crosspost={crosspost} />
+          <CrosspostPreview crosspost={crosspost} modern />
         </div>
       </div>
     );

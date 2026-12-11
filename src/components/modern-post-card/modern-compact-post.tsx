@@ -15,7 +15,7 @@ import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from 
 import ModernCommentMenu from '../modern-comment-menu';
 import { CollapseIcon, CommentIcon, ExpandIcon, ImageIcon, LinkIcon, PlayIcon, TextPostIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
-import { PostGallery, PostMedia, PostMeta, PostTags } from './modern-post-card';
+import { PostCrosspost, PostGallery, PostMedia, PostMeta, PostTags } from './modern-post-card';
 import styles from './modern-post-card.module.css';
 
 // Rows unmount once they scroll far out of view; a post opened in place is still open when its row comes back.
@@ -85,12 +85,13 @@ interface CompactExpandoProps {
   linkWidth?: number;
   linkHeight?: number;
   gallery: unknown;
+  crosspost: Comment['crosspost'];
   obscuredLabel: string | undefined;
   onReveal: () => void;
 }
 
-/** What the expand button opens under the row: the post's text, then its media or link, then its gallery. */
-const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHeight, gallery, obscuredLabel, onReveal }: CompactExpandoProps) => (
+/** What the expand button opens under the row: the post's text, then its media or link, then its gallery and the post it crossposts. */
+const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHeight, gallery, crosspost, obscuredLabel, onReveal }: CompactExpandoProps) => (
   <div id={id} className={`${styles.compactExpando} ${styles.raised}`}>
     {bodyText && (
       // covered text stays out of reach, as covered media does
@@ -108,6 +109,7 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
     {kind !== 'text' && <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />}
     {/* whatever the row previews, the gallery opens with it */}
     <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={onReveal} />
+    <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} onReveal={onReveal} />
   </div>
 );
 
@@ -127,7 +129,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
   const { t } = useTranslation();
   const { editedComment } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
-  const { cid, content, deleted, downvoteCount, gallery, link, linkHeight, linkWidth, removed, replyCount, state, title, upvoteCount } = post;
+  const { cid, content, crosspost, deleted, downvoteCount, gallery, link, linkHeight, linkWidth, removed, replyCount, state, title, upvoteCount } = post;
 
   const communityAddress = getCommentCommunityAddress(post);
   const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
@@ -146,7 +148,8 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
   // picture, so its first item stands in and the row still opens.
   const galleryMediaInfos = getCommentGalleryMediaInfos(gallery);
   const coverMediaInfo = getCoverMediaInfo(mediaInfo, galleryMediaInfos) ?? galleryMediaInfos[0];
-  const preview = isGone ? undefined : getPreview(coverMediaInfo, link, Boolean(bodyText));
+  // a crosspost opens like a text post, showing the post it shares
+  const preview = isGone ? undefined : getPreview(coverMediaInfo, link, Boolean(bodyText || crosspost));
   const expandoId = `compact-expando-${cid || post.index}`;
   const score = formatScore(getPostScore(upvoteCount, downvoteCount, state));
   const commentLabel = replyCount === 1 ? t('one_comment') : `${replyCount || 0} ${t('comments')}`;
@@ -244,6 +247,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
           linkWidth={linkWidth}
           linkHeight={linkHeight}
           gallery={gallery}
+          crosspost={crosspost}
           obscuredLabel={obscuredLabel}
           onReveal={reveal}
         />

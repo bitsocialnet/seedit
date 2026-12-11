@@ -189,6 +189,12 @@
   object-fit: contain;
 }
 
+.crosspost {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
 .obscured {
   width: 100%;
   filter: blur(40px);

@@ -10,7 +10,7 @@ import Markdown from '../../components/markdown';
 import { ModernFailedPublishNotice } from '../../components/modern-actions';
 import { ModernApprovalBar, ModernEditForm } from '../../components/modern-comment-menu';
 import { modernStyles } from '../../components/modern-layout';
-import { PostActions, PostGallery, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
+import { PostActions, PostCrosspost, PostGallery, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
 import styles from './modern-post.module.css';
 
 interface ModernPostDetailProps {
@@ -68,6 +68,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
           )}
           <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
           <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} stacked />
+          <PostCrosspost crosspost={post.crosspost} obscuredLabel={obscuredLabel} onReveal={reveal} />
         </>
       )}
       {reason && (

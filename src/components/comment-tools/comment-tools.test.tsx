@@ -57,7 +57,7 @@ describe('CommentTools', () => {
     await act(async () => {
       root.render(
         <MemoryRouter>
-          <CommentTools author={{ address: 'other-author' }} cid='comment-cid' comment={{ raw: { comment: {} } }} communityAddress='community.bso' />
+          <CommentTools author={{ address: 'other-author' }} cid='comment-cid' comment={{ cid: 'comment-cid', raw: { comment: {} } }} communityAddress='community.bso' />
         </MemoryRouter>,
       );
     });

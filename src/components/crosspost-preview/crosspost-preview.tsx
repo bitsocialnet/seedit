@@ -16,9 +16,11 @@ import styles from './crosspost-preview.module.css';
 
 interface CrosspostPreviewProps {
   crosspost: Crosspost;
+  /** Styles it for the modern interface, which renders it inside the modern shell. */
+  modern?: boolean;
 }
 
-const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
+const CrosspostPreview = ({ crosspost, modern = false }: CrosspostPreviewProps) => {
   const { t, i18n } = useTranslation();
   const source = useCrosspost({ crosspost });
   const { author, cid, content, downvoteCount, isCommunityVerified, link, nsfw, number, quotedCids, replyCount, spoiler, state, timestamp, title, upvoteCount } = source;
@@ -60,7 +62,7 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
   }
 
   return (
-    <section className={styles.preview} aria-label={t('crosspost')}>
+    <section className={`${styles.preview} ${modern ? styles.modern : ''}`} aria-label={t('crosspost')}>
       <div className={styles.header}>
         {sourcePath && <Link className={styles.contentLink} to={sourcePath} aria-label={displayTitle} />}
         <div className={styles.textContent}>
