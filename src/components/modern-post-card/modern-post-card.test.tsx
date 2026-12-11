@@ -149,6 +149,8 @@ describe('PostMedia', () => {
       'https://m.youtube.com/@channel',
       'https://m.youtube.com/channel/UC123456789',
       'https://yewtu.be/channel/UC123456789',
+      'https://yewtu.be/trending',
+      'https://yewtu.be/search?q=foo',
       'https://x.com/user/status/1',
     ]) {
       await renderLink(link);

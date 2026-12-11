@@ -35,7 +35,8 @@ export const getYoutubeEmbedSrc = (parsedUrl: URL): string => {
       videoId = segments[1];
     } else if (!canonicalYoutubeHosts.has(parsedUrl.host)) {
       // Invidious serves a video at /ID, /embed/ID and /v/ID; other paths, such as /channel/ID, are not videos.
-      if (segments.length === 1 && segments[0] !== 'watch') {
+      // A bare /ID must have a video ID's 11 characters, so pages such as /trending or /search are not taken for videos.
+      if (segments.length === 1 && /^[A-Za-z0-9_-]{11}$/.test(segments[0])) {
         videoId = segments[0];
       } else if (segments.length === 2 && (segments[0] === 'embed' || segments[0] === 'v')) {
         videoId = segments[1];

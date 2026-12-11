@@ -194,7 +194,8 @@
   width: 100%;
 }
 
-.embedMedia.compact {
+/* more specific than .media.compact, whose fit-content would shrink the player to the iframe's default 300px */
+.media.embedMedia.compact {
   width: 420px;
 }
 
