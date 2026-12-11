@@ -1032,9 +1032,11 @@ const createP2PStatsReader = (signal: AbortSignal, onRows: (rows: StatRow[], tim
   };
 
   return async (mode: P2PRuntimeMode, account?: AccountShape, rpcState?: string) => {
-    // An older location response must not clear an error from a newer node read.
-    publish = undefined;
-    const stats = await readNodeStats(mode, account, rpcState, signal);
+    const stats = await readNodeStats(mode, account, rpcState, signal).catch((error) => {
+      // Late locations must not clear a failed node read.
+      publish = undefined;
+      throw error;
+    });
     if (signal.aborted) return;
     const timestamp = Date.now();
     endpoint = refreshLocation(endpointKey === stats.endpointKey ? endpoint : undefined, stats.locateEndpoint, locationChanged);
