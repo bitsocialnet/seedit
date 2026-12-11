@@ -49,7 +49,7 @@ const isAccountAddress = (account: ReturnType<typeof useAccount>, profileAddress
 export const useOwnProfileAddress = (): string | undefined => {
   const account = useAccount();
   const { profileAddress } = useSignIn();
-  return profileAddress || account?.author?.address;
+  return profileAddress || account?.signer?.address || account?.author?.address;
 };
 
 /** Whether the address is the account's own profile, by its profile's address or the account's own. */

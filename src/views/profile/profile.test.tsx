@@ -155,6 +155,30 @@ describe('Profile', () => {
     expect(testState.commentCids).toContain('secret');
   });
 
+  it('redirects a terminal missing name from a private tab to the public missing profile', async () => {
+    testState.account = { savedComments: ['secret'] };
+    testState.profile = {
+      ...otherProfile(),
+      address: 'missing.bso',
+      profileStatus: 'missing',
+      profileResolution: { address: undefined, state: 'succeeded', error: undefined },
+    };
+    testState.authorFeed.isMissingProfile = true;
+    await render('/u/missing.bso/saved');
+    expect(location()?.getAttribute('data-pathname')).toBe('/u/missing.bso');
+    expect(container.textContent).toContain('no_profile_yet');
+    expect(testState.commentCids).toEqual([]);
+  });
+
+  it('shows a failed name lookup on a private tab without reading saved data', async () => {
+    testState.account = { savedComments: ['secret'] };
+    testState.profile = { ...otherProfile(), address: 'offline.bso', profileResolution: { address: undefined, state: 'failed', error: new Error('resolver offline') } };
+    await render('/u/offline.bso/saved');
+    expect(location()?.getAttribute('data-pathname')).toBe('/u/offline.bso/saved');
+    expect(container.textContent).toContain('resolver offline');
+    expect(testState.commentCids).toEqual([]);
+  });
+
   it("sends another author's private tab to their profile, with the link state", async () => {
     testState.profile = otherProfile();
     await render('/u/bob.bso/saved', { commentCid: 'cid' });

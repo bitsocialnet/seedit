@@ -253,6 +253,28 @@ describe('ModernProfile', () => {
       expect(cids()).toEqual(['secret']);
     });
 
+    it('redirects a terminal missing name to its public profile instead of waiting forever', async () => {
+      testState.account!.savedComments = ['secret'];
+      testState.profile = {
+        ...otherProfile(),
+        address: 'missing.bso',
+        profileStatus: 'missing',
+        profileResolution: { address: undefined, state: 'succeeded', error: undefined },
+      };
+      await render('/u/missing.bso/saved');
+      expect(container.querySelector('[data-navigate]')?.getAttribute('data-navigate')).toBe('/u/missing.bso');
+      expect(cids()).toEqual([]);
+    });
+
+    it('shows a failed named lookup on a private route without exposing private data', async () => {
+      testState.account!.savedComments = ['secret'];
+      testState.profile = { ...otherProfile(), address: 'offline.bso', profileResolution: { address: undefined, state: 'failed', error: new Error('resolver offline') } };
+      await render('/u/offline.bso/saved');
+      expect(container.querySelector('[data-navigate]')).toBeNull();
+      expect(container.querySelector('[data-feed-status]')?.getAttribute('data-feed-status')).toBe('resolver offline');
+      expect(cids()).toEqual([]);
+    });
+
     it('sends a private tab to the profile, with the link state', async () => {
       testState.locationState = { commentCid: 'cid' };
       await render(`/u/${OTHER_ADDRESS}/saved`);

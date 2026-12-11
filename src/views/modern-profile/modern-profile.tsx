@@ -196,7 +196,7 @@ const ModernProfile = () => {
 
   // Only the account's own profile has private tabs; until the account loads it is not known whose profile this is.
   if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) {
-    if (!profile.profileResolution?.address) {
+    if (!profile.profileResolution?.address && (profile.profileResolution?.error || profile.profileResolution?.state !== 'succeeded')) {
       return (
         <ModernColumns>
           <ModernUserFeedStatus text={profile.profileResolution?.error?.message || t('loading')} isLoading={!profile.profileResolution?.error} />
