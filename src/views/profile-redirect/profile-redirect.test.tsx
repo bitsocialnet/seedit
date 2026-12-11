@@ -16,8 +16,10 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
-vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => testState.signIn }));
-vi.mock('../../hooks/use-author-profile', () => ({ useOwnProfileAddress: () => testState.ownProfileAddress }));
+vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ ...testState.signIn, profileAddress: testState.ownProfileAddress }) }));
+vi.mock('../../hooks/use-author-profile', async (importOriginal) => ({
+  useOwnProfileAddress: (await importOriginal<typeof import('../../hooks/use-author-profile')>()).useOwnProfileAddress,
+}));
 
 const LocationProbe = () => {
   const location = useLocation();
@@ -69,6 +71,14 @@ describe('ProfileRedirect', () => {
 
       await render('/profile/saved?page=2#top');
       expect(location()).toBe('/u/alice.bso/saved?page=2#top');
+    });
+
+    it('uses the signer key for internal self navigation when the account carries an unverified name', async () => {
+      const key = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+      testState.account = { author: { address: 'offline.bso' }, signer: { address: key } };
+      testState.ownProfileAddress = undefined;
+      await render('/profile/saved?page=2#top');
+      expect(location()).toBe(`/u/${key}/saved?page=2#top`);
     });
 
     it('waits for the account', async () => {

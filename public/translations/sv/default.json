@@ -517,5 +517,6 @@
   "account_backup_notice": "Ladda ner en säkerhetskopia av din kontonyckel och håll den privat: ditt lösenord kan inte återställas och alla som har filen kan använda ditt konto.",
   "settings": "inställningar",
   "view_profile": "visa profil",
-  "logged_in_as": "inloggad som"
+  "logged_in_as": "inloggad som",
+  "avatar_url": "URL till profilbilden"
 }

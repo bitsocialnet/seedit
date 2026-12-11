@@ -37,12 +37,21 @@
   overflow-wrap: anywhere;
 }
 
+.author > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .community:hover .communityName,
 .author:hover {
   text-decoration: underline;
 }
 
 .author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   color: var(--m-text-secondary);
 }
 

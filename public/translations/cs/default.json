@@ -517,5 +517,6 @@
   "account_backup_notice": "Stáhněte si zálohu klíče účtu a uchovejte ji v soukromí: heslo nelze obnovit a kdokoli se souborem může váš účet používat.",
   "settings": "nastavení",
   "view_profile": "zobrazit profil",
-  "logged_in_as": "přihlášen jako"
+  "logged_in_as": "přihlášen jako",
+  "avatar_url": "URL profilového obrázku"
 }

@@ -517,5 +517,6 @@
   "account_backup_notice": "Scarica un backup della chiave del tuo account e tienilo privato: la password non può essere reimpostata e chiunque abbia il file può usare il tuo account.",
   "settings": "impostazioni",
   "view_profile": "vedi profilo",
-  "logged_in_as": "accesso effettuato come"
+  "logged_in_as": "accesso effettuato come",
+  "avatar_url": "URL dell’immagine del profilo"
 }

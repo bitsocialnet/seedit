@@ -517,5 +517,6 @@
   "account_backup_notice": "Download een back-up van je accountsleutel en houd die privé: je wachtwoord kan niet worden gereset, en iedereen met het bestand kan je account gebruiken.",
   "settings": "instellingen",
   "view_profile": "profiel bekijken",
-  "logged_in_as": "ingelogd als"
+  "logged_in_as": "ingelogd als",
+  "avatar_url": "URL van de profielfoto"
 }

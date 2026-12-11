@@ -517,5 +517,6 @@
   "account_backup_notice": "Baixe um backup da chave da sua conta e mantenha-o privado: sua senha não pode ser redefinida, e qualquer pessoa com o arquivo pode usar sua conta.",
   "settings": "configurações",
   "view_profile": "ver perfil",
-  "logged_in_as": "conectado como"
+  "logged_in_as": "conectado como",
+  "avatar_url": "URL da foto de perfil"
 }

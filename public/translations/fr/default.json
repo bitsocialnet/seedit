@@ -517,5 +517,6 @@
   "account_backup_notice": "Téléchargez une sauvegarde de la clé de votre compte et gardez-la privée : votre mot de passe ne peut pas être réinitialisé, et toute personne disposant du fichier peut utiliser votre compte.",
   "settings": "paramètres",
   "view_profile": "voir le profil",
-  "logged_in_as": "connecté en tant que"
+  "logged_in_as": "connecté en tant que",
+  "avatar_url": "URL de la photo de profil"
 }

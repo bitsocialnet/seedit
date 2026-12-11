@@ -516,5 +516,6 @@
   "account_backup_notice": "Lataa varmuuskopio tilisi avaimesta ja pidä se yksityisenä: salasanaa ei voi palauttaa, ja kuka tahansa tiedoston haltija voi käyttää tiliäsi.",
   "settings": "asetukset",
   "view_profile": "näytä profiili",
-  "logged_in_as": "kirjautunut nimellä"
+  "logged_in_as": "kirjautunut nimellä",
+  "avatar_url": "Profiilikuvan URL-osoite"
 }

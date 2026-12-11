@@ -517,5 +517,6 @@
   "account_backup_notice": "Tải xuống bản sao lưu khóa tài khoản của bạn và giữ riêng tư: mật khẩu không thể đặt lại, và bất kỳ ai có tệp này đều có thể dùng tài khoản của bạn.",
   "settings": "cài đặt",
   "view_profile": "xem hồ sơ",
-  "logged_in_as": "đăng nhập với tư cách"
+  "logged_in_as": "đăng nhập với tư cách",
+  "avatar_url": "URL ảnh đại diện"
 }

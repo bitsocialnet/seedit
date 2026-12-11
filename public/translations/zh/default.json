@@ -517,5 +517,6 @@
   "account_backup_notice": "请下载账户密钥的备份并妥善保密：密码无法重置，任何拥有该文件的人都可以使用您的账户。",
   "settings": "设置",
   "view_profile": "查看个人资料",
-  "logged_in_as": "已登录为"
+  "logged_in_as": "已登录为",
+  "avatar_url": "头像 URL"
 }
