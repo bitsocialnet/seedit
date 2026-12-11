@@ -517,5 +517,6 @@
   "account_backup_notice": "Unduh cadangan kunci akun Anda dan jaga kerahasiaannya: kata sandi Anda tidak dapat diatur ulang, dan siapa pun yang memiliki file ini dapat menggunakan akun Anda.",
   "settings": "pengaturan",
   "view_profile": "lihat profil",
-  "logged_in_as": "masuk sebagai"
+  "logged_in_as": "masuk sebagai",
+  "avatar_url": "URL foto profil"
 }

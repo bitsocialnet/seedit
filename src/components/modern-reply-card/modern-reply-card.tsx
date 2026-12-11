@@ -15,6 +15,7 @@ import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernCommentMenu from '../modern-comment-menu';
+import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { modernStyles } from '../modern-layout';
 import styles from './modern-reply-card.module.css';
@@ -36,7 +37,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
-  const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
+  const { authorAddress: verifiedAuthorAddress, shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
 
   const post = useComment({ commentCid: postCid });
@@ -79,9 +80,12 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
       </p>
 
       <div className={styles.reply}>
-        {author?.address && (
-          <Link to={cid ? getProfilePath(author.address) : `/profile/${index}`} state={getProfileLinkState(cid)} className={styles.author} title={author.address}>
-            {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
+        {author?.address && verifiedAuthorAddress && (
+          <Link to={cid ? getProfilePath(verifiedAuthorAddress) : `/profile/${index}`} state={getProfileLinkState(cid)} className={styles.author} title={author.address}>
+            {!isRemovedOrDeleted && <ModernAuthorAvatar comment={reply} />}
+            <span>
+              {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
+            </span>
           </Link>
         )}
         <div className={styles.content}>

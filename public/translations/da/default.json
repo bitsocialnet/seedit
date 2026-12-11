@@ -517,5 +517,6 @@
   "account_backup_notice": "Download en sikkerhedskopi af din kontonøgle og hold den privat: din adgangskode kan ikke nulstilles, og enhver med filen kan bruge din konto.",
   "settings": "indstillinger",
   "view_profile": "vis profil",
-  "logged_in_as": "logget ind som"
+  "logged_in_as": "logget ind som",
+  "avatar_url": "URL til profilbillede"
 }

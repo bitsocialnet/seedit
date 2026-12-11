@@ -517,5 +517,6 @@
   "account_backup_notice": "Descarga una copia de seguridad de la clave de tu cuenta y mantenla privada: tu contraseña no se puede restablecer y cualquiera que tenga el archivo puede usar tu cuenta.",
   "settings": "configuración",
   "view_profile": "ver perfil",
-  "logged_in_as": "sesión iniciada como"
+  "logged_in_as": "sesión iniciada como",
+  "avatar_url": "URL de la foto de perfil"
 }

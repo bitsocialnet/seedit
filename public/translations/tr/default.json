@@ -517,5 +517,6 @@
   "account_backup_notice": "Hesap anahtarınızın yedeğini indirin ve gizli tutun: parolanız sıfırlanamaz ve dosyaya sahip olan herkes hesabınızı kullanabilir.",
   "settings": "ayarlar",
   "view_profile": "profili görüntüle",
-  "logged_in_as": "giriş yapılan hesap"
+  "logged_in_as": "giriş yapılan hesap",
+  "avatar_url": "Profil resmi URL’si"
 }

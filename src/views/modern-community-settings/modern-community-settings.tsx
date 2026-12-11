@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import useCommunitySettings from '../../hooks/use-community-settings';
-import { useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
+import { useCommunityModeratorsDraft, useCommunityRulesDraft, useProfileAvatarDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
@@ -42,6 +42,37 @@ const TitleField = ({ isReadOnly }: { isReadOnly: boolean }) => {
           maxLength={100}
           onChange={(event) => setDraft({ title: event.target.value })}
         />
+      )}
+    </SettingsSection>
+  );
+};
+
+const ProfileAvatarField = ({ isReadOnly }: { isReadOnly: boolean }) => {
+  const { t } = useTranslation();
+  const { avatarUrl, setAvatarUrl } = useProfileAvatarDraft();
+  if (isReadOnly && !avatarUrl) return null;
+  return (
+    <SettingsSection id='avatar-url' title={t('avatar_url')}>
+      {isReadOnly ? (
+        <p className={styles.value}>{avatarUrl}</p>
+      ) : (
+        <div className={settingsStyles.controls}>
+          <input
+            className={settingsStyles.input}
+            id='profile-avatar-url'
+            name='avatarUrl'
+            aria-labelledby='avatar-url-title'
+            type='url'
+            value={avatarUrl}
+            autoCapitalize='none'
+            autoCorrect='off'
+            spellCheck={false}
+            onChange={(event) => setAvatarUrl(event.target.value)}
+          />
+          <button type='button' className={modernStyles.secondaryButton} disabled={!avatarUrl} onClick={() => setAvatarUrl('')}>
+            <span className={modernStyles.sentenceCase}>{t('remove')}</span>
+          </button>
+        </div>
       )}
     </SettingsSection>
   );
@@ -289,6 +320,7 @@ const ModernCommunitySettings = () => {
     loadError,
     hasFailedToLoad,
     isCreating,
+    isAuthorProfile,
     createStatus,
     hostError,
     isHostedHere,
@@ -389,6 +421,7 @@ const ModernCommunitySettings = () => {
       {!isCreating && <CommunityReachabilityAlert className={settingsStyles.notice} isHostedHere={isHostedHere} />}
       <form className={settingsStyles.sections} onSubmit={handleSubmit}>
         <TitleField isReadOnly={isReadOnly} />
+        {isAuthorProfile && <ProfileAvatarField isReadOnly={isReadOnly} />}
         <DescriptionField isReadOnly={isReadOnly} />
         {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
         <RulesEditor isReadOnly={isReadOnly} />

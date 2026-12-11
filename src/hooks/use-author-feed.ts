@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuthorComments, useFeed, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
 import { useProfileCommentCid, type ProfileStatus } from './use-author-profile';
+import { useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifiers } from './use-community-identifier';
 
 export type AuthorFeedTab = 'overview' | 'submitted' | 'comments';
@@ -20,13 +21,15 @@ const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus) => {
   const navigate = useNavigate();
   const { authorAddress } = useParams();
   const commentCid = useProfileCommentCid();
+  const profileResolution = useAuthorProfileAddress(authorAddress);
+  const profileAddress = profileResolution.address;
 
   const { authorComments, error: historyError, lastCommentCid, hasMore: historyHasMore, loadMore: loadMoreHistory } = useAuthorComments({ commentCid, authorAddress });
   // Without a comment the history cannot start, which the hooks report as an error that says nothing to the reader.
-  const authorError = commentCid ? historyError : undefined;
+  const authorError = (commentCid ? historyError : undefined) || profileResolution.error;
 
   const showsProfilePosts = profileStatus === 'found' && tab !== 'comments';
-  const profileCommunities = useMemo(() => (showsProfilePosts ? getCommunityIdentifiers([authorAddress]) : []), [showsProfilePosts, authorAddress]);
+  const profileCommunities = useMemo(() => (showsProfilePosts ? getCommunityIdentifiers([profileAddress]) : []), [showsProfilePosts, profileAddress]);
   const profileFeed = useFeed({ communities: profileCommunities, sortType: 'new' });
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);

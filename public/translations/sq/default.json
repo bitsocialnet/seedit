@@ -517,5 +517,6 @@
   "account_backup_notice": "Shkarkoni një kopje rezervë të çelësit të llogarisë suaj dhe mbajeni private: fjalëkalimi nuk mund të rivendoset dhe kushdo që ka skedarin mund ta përdorë llogarinë tuaj.",
   "settings": "cilësimet",
   "view_profile": "shiko profilin",
-  "logged_in_as": "i identifikuar si"
+  "logged_in_as": "i identifikuar si",
+  "avatar_url": "URL-ja e fotos së profilit"
 }

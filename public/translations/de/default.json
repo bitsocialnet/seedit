@@ -517,5 +517,6 @@
   "account_backup_notice": "Laden Sie eine Sicherung Ihres Kontoschlüssels herunter und halten Sie sie privat: Ihr Passwort kann nicht zurückgesetzt werden, und jeder mit der Datei kann Ihr Konto verwenden.",
   "settings": "Einstellungen",
   "view_profile": "Profil anzeigen",
-  "logged_in_as": "angemeldet als"
+  "logged_in_as": "angemeldet als",
+  "avatar_url": "URL des Profilbilds"
 }

@@ -517,5 +517,6 @@
   "account_backup_notice": "Töltsd le a fiókkulcsod biztonsági másolatát, és tartsd titokban: a jelszavad nem állítható vissza, és bárki használhatja a fiókodat, akinél megvan a fájl.",
   "settings": "beállítások",
   "view_profile": "profil megtekintése",
-  "logged_in_as": "bejelentkezve mint"
+  "logged_in_as": "bejelentkezve mint",
+  "avatar_url": "A profilkép URL-címe"
 }

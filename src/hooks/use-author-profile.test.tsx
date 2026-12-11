@@ -19,6 +19,10 @@ interface CommentFixture {
 
 const testState = vi.hoisted(() => ({
   authorAddress: '',
+  resolvedAddress: undefined as string | undefined,
+  resolutionState: 'initializing',
+  resolutionError: undefined as Error | undefined,
+  communityOptions: undefined as unknown,
   accountComments: [] as CommentFixture[],
   profilePosts: [] as CommentFixture[],
   karma: { postScore: 0, replyScore: 0 },
@@ -38,12 +42,18 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAuthorComments: () => ({ authorComments: [] }),
   useBlock: () => ({ blocked: false, block: () => {}, unblock: () => {} }),
   useCommunities: () => ({ communities: [] }),
-  useCommunity: () => ({
-    updatedAt: 1,
-    createdAt: 50,
-    suggested: { uiType: 'author' },
-    posts: { pages: { new: { comments: testState.profilePosts } } },
-  }),
+  useResolvedAuthorAddress: () => ({ resolvedAddress: testState.resolvedAddress, state: testState.resolutionState, error: testState.resolutionError }),
+  useCommunity: (options: unknown) => {
+    testState.communityOptions = options;
+    return options
+      ? {
+          updatedAt: 1,
+          createdAt: 50,
+          suggested: { uiType: 'author', avatarUrl: 'https://example.com/profile.png' },
+          posts: { pages: { new: { comments: testState.profilePosts } } },
+        }
+      : {};
+  },
 }));
 vi.mock('./use-sign-in', () => ({ useSignIn: () => ({ available: true, signedIn: true, profileAddress: PROFILE }) }));
 vi.mock('./use-default-subscriptions', () => ({ useDefaultSubscriptionAddresses: () => [] }));
@@ -64,6 +74,9 @@ describe('useAuthorProfile', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     testState.authorAddress = PROFILE;
+    testState.resolvedAddress = undefined;
+    testState.resolutionState = 'initializing';
+    testState.resolutionError = undefined;
     // This device posted one of the profile's posts and replied elsewhere; the other profile post came from another device.
     testState.accountComments = [
       { cid: 'from-this-device', timestamp: 200, upvoteCount: 3 },
@@ -103,5 +116,33 @@ describe('useAuthorProfile', () => {
     expect(result.isOwnProfile).toBe(false);
     expect(result.contributions).toBe(2);
     expect(result.postKarma).toBe(1 + 4 + 3);
+  });
+  it('resolves an author name to its key before loading its avatar and profile', async () => {
+    testState.authorAddress = 'askwise.bso';
+    testState.resolvedAddress = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+    testState.resolutionState = 'succeeded';
+    await render();
+    expect(testState.communityOptions).toEqual({ community: { publicKey: testState.resolvedAddress } });
+    expect(result.avatarUrl).toBe('https://example.com/profile.png');
+  });
+
+  it('does not load a name as a community while unresolved, absent, invalid, or unsupported', async () => {
+    testState.authorAddress = 'askwise.bso';
+    await render();
+    expect(testState.communityOptions).toBeUndefined();
+    expect(result.profileStatus).toBe('loading');
+    testState.resolutionState = 'succeeded';
+    await render();
+    expect(result.profileStatus).toBe('missing');
+    testState.resolvedAddress = 'invalid-key';
+    await render();
+    expect(result.profileStatus).toBe('unavailable');
+    expect(testState.communityOptions).toBeUndefined();
+    testState.resolvedAddress = undefined;
+    testState.resolutionState = 'failed';
+    testState.resolutionError = new Error('crypto domain type unsupported');
+    await render();
+    expect(result.profileStatus).toBe('unavailable');
+    expect(result.avatarUrl).toBeUndefined();
   });
 });

@@ -517,5 +517,6 @@
   "account_backup_notice": "Pobierz kopię zapasową klucza konta i zachowaj ją w tajemnicy: hasła nie można zresetować, a każdy, kto ma ten plik, może używać Twojego konta.",
   "settings": "ustawienia",
   "view_profile": "zobacz profil",
-  "logged_in_as": "zalogowano jako"
+  "logged_in_as": "zalogowano jako",
+  "avatar_url": "Adres URL zdjęcia profilowego"
 }

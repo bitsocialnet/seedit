@@ -16,12 +16,13 @@ import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import { estimateAuthorKarma, findAuthorCommunities } from '../lib/utils/user-utils';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
+import { useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
 import { useDefaultSubscriptionAddresses } from './use-default-subscriptions';
 import { useSignIn } from './use-sign-in';
 
 /** Whether an address has a profile: `found` once its BSIP-14 author community loads, `missing` if it has none. */
-export type ProfileStatus = 'loading' | 'found' | 'missing';
+export type ProfileStatus = 'loading' | 'found' | 'missing' | 'unavailable';
 
 export const getProfileStatus = (community: Community | undefined): ProfileStatus => {
   // A profile is the community anchored at the author's key that calls itself an author community.
@@ -72,11 +73,17 @@ const useAuthorProfile = () => {
   const commentCid = useProfileCommentCid();
   const account = useAccount();
   const { available: signInAvailable, signedIn, profileAddress: ownProfileAddress } = useSignIn();
-  const isOwnProfile = isAccountAddress(account, ownProfileAddress, authorAddress);
+  const profileAddress = useAuthorProfileAddress(authorAddress);
+  const profileKeyAddress = profileAddress.address;
+  const isOwnProfile = isAccountAddress(account, ownProfileAddress, authorAddress) || isAccountAddress(account, ownProfileAddress, profileKeyAddress);
   const { blocked, unblock, block } = useBlock({ address: authorAddress });
 
-  const profileCommunity = useCommunity(authorAddress ? { community: getCommunityIdentifier(authorAddress) } : undefined);
-  const profileStatus = getProfileStatus(profileCommunity);
+  const profileCommunity = useCommunity(profileKeyAddress ? { community: getCommunityIdentifier(profileKeyAddress) } : undefined);
+  const profileStatus: ProfileStatus = profileAddress.error
+    ? 'unavailable'
+    : !profileKeyAddress && profileAddress.state === 'succeeded'
+      ? 'missing'
+      : getProfileStatus(profileCommunity);
   const profile = profileStatus === 'found' ? profileCommunity : undefined;
   const profilePosts = getPreloadedPosts(profile);
 

@@ -268,6 +268,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     /** The community's first load failed for good. */
     hasFailedToLoad: community?.state === 'failed',
     isCreating,
+    isAuthorProfile: !isCreating && suggested?.uiType === 'author',
     isConnectedToRpc,
     createStatus,
     hostError,

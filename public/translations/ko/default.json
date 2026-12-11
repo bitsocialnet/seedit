@@ -517,5 +517,6 @@
   "account_backup_notice": "계정 키 백업을 다운로드하여 비공개로 보관하세요. 비밀번호는 재설정할 수 없으며 이 파일을 가진 사람은 누구나 계정을 사용할 수 있습니다.",
   "settings": "설정",
   "view_profile": "프로필 보기",
-  "logged_in_as": "로그인 계정"
+  "logged_in_as": "로그인 계정",
+  "avatar_url": "프로필 사진 URL"
 }

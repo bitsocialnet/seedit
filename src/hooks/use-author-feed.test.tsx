@@ -24,6 +24,7 @@ const testState = vi.hoisted(() => ({
   },
   historyOptions: undefined as Record<string, unknown> | undefined,
   feedOptions: undefined as Record<string, unknown> | undefined,
+  resolutionError: undefined as Error | undefined,
   feed: [] as CommentFixture[],
 }));
 
@@ -32,6 +33,11 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     testState.historyOptions = options;
     return testState.history;
   },
+  useResolvedAuthorAddress: () => ({
+    resolvedAddress: '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu',
+    state: testState.resolutionError ? 'failed' : 'succeeded',
+    error: testState.resolutionError,
+  }),
   useFeed: (options: Record<string, unknown>) => {
     testState.feedOptions = options;
     return { feed: testState.feed, hasMore: false, loadMore: () => {}, error: undefined };
@@ -66,6 +72,7 @@ describe('useAuthorFeed', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     testState.history = { authorComments: [], lastCommentCid: undefined, hasMore: false, loadMore: () => {}, error: undefined };
     testState.feed = [];
+    testState.resolutionError = undefined;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -80,7 +87,7 @@ describe('useAuthorFeed', () => {
   it("lists the posts of the author's profile once it loads", async () => {
     testState.feed = [{ cid: 'profile-post' }];
     await render('/u/alice.bso', { profileStatus: 'found' });
-    expect(testState.feedOptions).toEqual({ communities: [{ name: 'alice.bso' }], sortType: 'new' });
+    expect(testState.feedOptions).toEqual({ communities: [{ publicKey: '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu' }], sortType: 'new' });
     expect(result.source).toBe('profile');
     expect(result.comments).toEqual([{ cid: 'profile-post' }]);
   });
@@ -114,5 +121,11 @@ describe('useAuthorFeed', () => {
     expect(output().getAttribute('data-location')).toBe('/u/alice.bso/submitted?page=2');
     expect(JSON.parse(output().getAttribute('data-state')!)).toEqual({ commentCid: 'newest-cid' });
     expect(testState.historyOptions?.commentCid).toBe('newest-cid');
+  });
+  it('reports a name resolution failure without a missing-profile verdict or an endless loading state', async () => {
+    testState.resolutionError = new Error('crypto domain type unsupported');
+    await render('/u/alice.bso', { profileStatus: 'unavailable' });
+    expect(result).toMatchObject({ source: 'none', hasMore: false, isMissingProfile: false, shouldShowError: true, error: testState.resolutionError });
+    expect(testState.feedOptions?.communities).toEqual([]);
   });
 });

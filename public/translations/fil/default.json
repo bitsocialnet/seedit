@@ -517,5 +517,6 @@
   "account_backup_notice": "I-download ang backup ng iyong account key at panatilihin itong pribado: hindi maaaring i-reset ang iyong password, at magagamit ng sinumang may file ang iyong account.",
   "settings": "mga setting",
   "view_profile": "tingnan ang profile",
-  "logged_in_as": "naka-log in bilang"
+  "logged_in_as": "naka-log in bilang",
+  "avatar_url": "URL ng larawan sa profile"
 }

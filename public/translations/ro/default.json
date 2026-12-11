@@ -517,5 +517,6 @@
   "account_backup_notice": "Descarcă o copie de rezervă a cheii contului tău și păstrează-o privată: parola nu poate fi resetată, iar oricine are fișierul îți poate folosi contul.",
   "settings": "setări",
   "view_profile": "vezi profilul",
-  "logged_in_as": "autentificat ca"
+  "logged_in_as": "autentificat ca",
+  "avatar_url": "Adresa URL a imaginii de profil"
 }

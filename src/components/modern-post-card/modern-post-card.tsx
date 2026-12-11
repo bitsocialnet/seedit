@@ -20,6 +20,7 @@ import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernCommentMenu from '../modern-comment-menu';
+import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CommentIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -38,7 +39,7 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
   const communityAddress = getCommentCommunityAddress(post);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
-  const { shortAuthorAddress } = useAuthorAddress({ comment: post });
+  const { authorAddress: verifiedAuthorAddress, shortAuthorAddress } = useAuthorAddress({ comment: post });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const prefetchCommunity = usePrefetchIntent({ communityAddress });
   // as in the old interface, a link post leads to the other posts linking to its domain
@@ -52,14 +53,17 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
           <span className={styles.communityName}>s/{communityName}</span>
         </Link>
       )}
-      {author?.address && (
+      {author?.address && verifiedAuthorAddress && (
         <Link
-          to={cid ? getProfilePath(author.address) : `/profile/${post.index}`}
+          to={cid ? getProfilePath(verifiedAuthorAddress) : `/profile/${post.index}`}
           state={getProfileLinkState(cid)}
           className={`${styles.raised} ${styles.author}`}
           title={author.address}
         >
-          {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
+          {!post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
+          <span>
+            {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
+          </span>
         </Link>
       )}
       <span className={styles.dot} aria-hidden='true' data-skeleton-skip>
