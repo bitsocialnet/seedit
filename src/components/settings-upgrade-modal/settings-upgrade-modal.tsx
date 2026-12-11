@@ -25,7 +25,9 @@ const SettingsUpgradeModalContent = ({
   dismissUpgrades,
   hideUpgrades,
   modern,
+  setUpgradeSelections,
   upgradeKeys,
+  upgradeSelections,
   upgrades,
 }: {
   account: SettingsUpgradeAccount;
@@ -33,7 +35,9 @@ const SettingsUpgradeModalContent = ({
   allowPermanentHide: boolean;
   dismissUpgrades: (upgradeKeys: string[], persist: boolean) => void;
   hideUpgrades: (upgradeKeys: string[]) => void;
+  setUpgradeSelections: (update: (selections: SettingsUpgradeSelections) => SettingsUpgradeSelections) => void;
   upgradeKeys: string[];
+  upgradeSelections: SettingsUpgradeSelections;
   upgrades: ReviewableSettingsUpgrade[];
 }) => {
   const { t } = useTranslation();
@@ -42,7 +46,6 @@ const SettingsUpgradeModalContent = ({
   const label = (text: string) => (modern ? <span className={modernStyles.sentenceCase}>{text}</span> : text);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const initialFocusRef = useRef<HTMLInputElement>(null);
-  const [upgradeSelections, setUpgradeSelections] = useState<SettingsUpgradeSelections>({});
   const selectedUpgradeOptionCount = getSelectedSettingsUpgradeOptionCount(upgrades, upgradeSelections);
 
   useEffect(() => {
@@ -166,6 +169,9 @@ const SettingsUpgradeModal = ({ modern = false }: { modern?: boolean }) => {
   // One modal at a time: a pending challenge holds up its publication, so it goes first and the review opens once it
   // is answered or abandoned. Two open modals would each make the other unreachable.
   const challengePending = useChallengesStore((state) => state.challenges.length > 0);
+  // The checkbox choices live here, so a challenge that closes the review keeps them for when it reopens. They belong
+  // to the review request and the upgrades they were made for; the upgrade keys name the account.
+  const [selectionState, setSelectionState] = useState<{ scope: string; selections: SettingsUpgradeSelections }>({ scope: '', selections: {} });
 
   if (!account || pkcRpc?.state === 'connected' || challengePending) return null;
 
@@ -177,6 +183,10 @@ const SettingsUpgradeModal = ({ modern = false }: { modern?: boolean }) => {
   const upgradeKeys = settingsUpgrades.map((upgrade) => getSettingsUpgradeKey(account, upgrade));
   const reviewedUpgradeKeySet = new Set(reviewedUpgradeKeys);
   const allowPermanentHide = upgradeKeys.some((upgradeKey) => reviewedUpgradeKeySet.has(upgradeKey));
+  const selectionScope = [reviewRequestId, ...upgradeKeys].join('\n');
+  const upgradeSelections = selectionState.scope === selectionScope ? selectionState.selections : {};
+  const setUpgradeSelections = (update: (selections: SettingsUpgradeSelections) => SettingsUpgradeSelections) =>
+    setSelectionState((state) => ({ scope: selectionScope, selections: update(state.scope === selectionScope ? state.selections : {}) }));
 
   const dismissUpgrades = (nextUpgradeKeys: string[], persist: boolean) => {
     if (persist) {
@@ -198,7 +208,9 @@ const SettingsUpgradeModal = ({ modern = false }: { modern?: boolean }) => {
       dismissUpgrades={dismissUpgrades}
       hideUpgrades={hideReviewUpgradeKeys}
       modern={modern}
+      setUpgradeSelections={setUpgradeSelections}
       upgradeKeys={upgradeKeys}
+      upgradeSelections={upgradeSelections}
       upgrades={settingsUpgrades}
     />
   );
