@@ -13,17 +13,22 @@ import {
   type SettingsUpgradeSelections,
 } from '../../lib/settings-upgrades';
 import useSettingsUpgradeReviewStore from '../../stores/use-settings-upgrade-review-store';
-import styles from './settings-upgrade-modal.module.css';
+import { CloseIcon } from '../modern-icons';
+import { modernStyles } from '../modern-layout';
+import legacyStyles from './settings-upgrade-modal.module.css';
+import modernUpgradeStyles from './modern-settings-upgrade-modal.module.css';
 
 const SettingsUpgradeModalContent = ({
   account,
   allowPermanentHide,
   dismissUpgrades,
   hideUpgrades,
+  modern,
   upgradeKeys,
   upgrades,
 }: {
   account: SettingsUpgradeAccount;
+  modern: boolean;
   allowPermanentHide: boolean;
   dismissUpgrades: (upgradeKeys: string[], persist: boolean) => void;
   hideUpgrades: (upgradeKeys: string[]) => void;
@@ -31,6 +36,9 @@ const SettingsUpgradeModalContent = ({
   upgrades: ReviewableSettingsUpgrade[];
 }) => {
   const { t } = useTranslation();
+  const styles = modern ? modernUpgradeStyles : legacyStyles;
+  // the modern interface's labels are lowercase in the locale files, like the old one's, and shown in sentence case
+  const label = (text: string) => (modern ? <span className={modernStyles.sentenceCase}>{text}</span> : text);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const initialFocusRef = useRef<HTMLInputElement>(null);
   const [upgradeSelections, setUpgradeSelections] = useState<SettingsUpgradeSelections>({});
@@ -95,8 +103,10 @@ const SettingsUpgradeModalContent = ({
     >
       <div>
         <div className={styles.header}>
-          <h2 id='settings-upgrade-modal-title'>{t('advanced_settings_upgrade_available')}</h2>
-          <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} onClick={dismissForSession} />
+          <h2 id='settings-upgrade-modal-title'>{label(t('advanced_settings_upgrade_available'))}</h2>
+          <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} onClick={dismissForSession}>
+            {modern && <CloseIcon size={20} />}
+          </button>
         </div>
         <div className={styles.body}>
           <p id='settings-upgrade-modal-tip' className={styles.tip}>
@@ -104,7 +114,7 @@ const SettingsUpgradeModalContent = ({
           </p>
           {upgrades.map((upgrade, upgradeIndex) => (
             <fieldset className={styles.options} key={upgrade.id}>
-              <legend>{t(upgrade.labelKey)}</legend>
+              <legend>{label(t(upgrade.labelKey))}</legend>
               {upgrade.options.map((option, optionIndex) => (
                 <label className={styles.option} key={option.id}>
                   <input
@@ -120,17 +130,17 @@ const SettingsUpgradeModalContent = ({
             </fieldset>
           ))}
           <div className={styles.actions}>
-            <button type='button' onClick={() => dismissUpgrades(upgradeKeys, true)}>
-              {t('settings_upgrade_keep_current')}
+            <button type='button' className={modern ? modernStyles.secondaryButton : undefined} onClick={() => dismissUpgrades(upgradeKeys, true)}>
+              {label(t('settings_upgrade_keep_current'))}
             </button>
-            <button type='button' onClick={handleApplySelected} disabled={selectedUpgradeOptionCount === 0}>
-              {t('settings_upgrade_apply_selected')}
+            <button type='button' className={modern ? modernStyles.primaryButton : undefined} onClick={handleApplySelected} disabled={selectedUpgradeOptionCount === 0}>
+              {label(t('settings_upgrade_apply_selected'))}
             </button>
           </div>
           {allowPermanentHide && (
             <div className={styles.neverShowAgainAction}>
               <button type='button' onClick={() => hideUpgrades(upgradeKeys)}>
-                {t('settings_upgrade_never_show_again')}
+                {label(t('settings_upgrade_never_show_again'))}
               </button>
             </div>
           )}
@@ -140,7 +150,8 @@ const SettingsUpgradeModalContent = ({
   );
 };
 
-const SettingsUpgradeModal = () => {
+/** `modern` renders it in the modern interface's style; it must then render inside the modern shell, for its tokens. */
+const SettingsUpgradeModal = ({ modern = false }: { modern?: boolean }) => {
   const account = useAccount() as SettingsUpgradeAccount | undefined;
   const pkcRpc = usePkcRpcSettings();
   const { dismissUpgradeKeys, hiddenReviewUpgradeKeys, hideReviewUpgradeKeys, persistentDismissedUpgradeKeys, reviewedUpgradeKeys, reviewRequestId } =
@@ -180,6 +191,7 @@ const SettingsUpgradeModal = () => {
       allowPermanentHide={allowPermanentHide}
       dismissUpgrades={dismissUpgrades}
       hideUpgrades={hideReviewUpgradeKeys}
+      modern={modern}
       upgradeKeys={upgradeKeys}
       upgrades={settingsUpgrades}
     />

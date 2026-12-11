@@ -118,17 +118,29 @@ const App = () => {
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
 
+  // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens.
   const globalLayout = (
     <>
-      <ChallengeModal />
+      {!isModern && <ChallengeModal />}
       <NotificationHandler />
       <Prefetcher />
       <DirectorySubscriptionReconciler />
-      <Suspense fallback={null}>
-        <SettingsUpgradeModal />
-      </Suspense>
+      {!isModern && (
+        <Suspense fallback={null}>
+          <SettingsUpgradeModal />
+        </Suspense>
+      )}
       <Outlet />
     </>
+  );
+
+  const modernLayout = (
+    <ModernLayout>
+      <ChallengeModal modern />
+      <Suspense fallback={null}>
+        <SettingsUpgradeModal modern />
+      </Suspense>
+    </ModernLayout>
   );
 
   // old.reddit shows the same footer on every page, so both old interface layouts end with it
@@ -180,7 +192,7 @@ const App = () => {
       <Routes>
         <Route element={globalLayout}>
           {isModern && (
-            <Route element={<ModernLayout />}>
+            <Route element={modernLayout}>
               <Route
                 path='/:sortType?/:timeFilterName?'
                 element={
