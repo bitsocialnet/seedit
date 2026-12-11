@@ -12,6 +12,7 @@ import {
   type SettingsUpgradeAccount,
   type SettingsUpgradeSelections,
 } from '../../lib/settings-upgrades';
+import useChallengesStore from '../../stores/use-challenges-store';
 import useSettingsUpgradeReviewStore from '../../stores/use-settings-upgrade-review-store';
 import { CloseIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -54,7 +55,9 @@ const SettingsUpgradeModalContent = ({
 
     return () => {
       if (dialog.open) dialog.close();
-      previouslyFocusedElement?.focus();
+      // A challenge that closed it may already have taken focus; only focus left behind on the page goes back.
+      const { activeElement } = document;
+      if (!activeElement || activeElement === document.body || dialog.contains(activeElement)) previouslyFocusedElement?.focus();
     };
   }, []);
 
@@ -160,8 +163,11 @@ const SettingsUpgradeModal = ({ modern = false }: { modern?: boolean }) => {
     reviewRequestId,
     upgradeKeys: [],
   }));
+  // One modal at a time: a pending challenge holds up its publication, so it goes first and the review opens once it
+  // is answered or abandoned. Two open modals would each make the other unreachable.
+  const challengePending = useChallengesStore((state) => state.challenges.length > 0);
 
-  if (!account || pkcRpc?.state === 'connected') return null;
+  if (!account || pkcRpc?.state === 'connected' || challengePending) return null;
 
   const activeSessionDismissedUpgradeKeys = sessionDismissedUpgradeKeys.reviewRequestId === reviewRequestId ? sessionDismissedUpgradeKeys.upgradeKeys : [];
   const dismissedUpgradeKeys = new Set([...persistentDismissedUpgradeKeys, ...hiddenReviewUpgradeKeys, ...activeSessionDismissedUpgradeKeys]);

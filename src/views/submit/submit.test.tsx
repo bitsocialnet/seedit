@@ -100,6 +100,7 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('../../hooks/use-default-subscriptions', () => ({
   useDefaultSubscriptionAddresses: () => [],
+  useDefaultSubscriptions: () => [],
 }));
 
 vi.mock('../../hooks/use-is-community-offline', () => ({

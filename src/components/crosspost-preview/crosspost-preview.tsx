@@ -2,6 +2,7 @@ import { Crosspost, useCrosspost } from '@bitsocial/bitsocial-react-hooks';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
@@ -12,15 +13,19 @@ import { formatScore, getPostScore } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import Markdown from '../markdown';
 import Embed from '../embed';
+import { modernStyles } from '../modern-layout';
 import styles from './crosspost-preview.module.css';
 
 interface CrosspostPreviewProps {
   crosspost: Crosspost;
   /** Styles it for the modern interface, which renders it inside the modern shell. */
   modern?: boolean;
+  /** Modern only: the post that shares it was revealed, or covers it already, so a spoilered or NSFW source needs no
+   * cover of its own. */
+  revealed?: boolean;
 }
 
-const CrosspostPreview = ({ crosspost, modern = false }: CrosspostPreviewProps) => {
+const CrosspostPreview = ({ crosspost, modern = false, revealed = false }: CrosspostPreviewProps) => {
   const { t, i18n } = useTranslation();
   const source = useCrosspost({ crosspost });
   const { author, cid, content, downvoteCount, isCommunityVerified, link, nsfw, number, quotedCids, replyCount, spoiler, state, timestamp, title, upvoteCount } = source;
@@ -37,6 +42,10 @@ const CrosspostPreview = ({ crosspost, modern = false }: CrosspostPreviewProps) 
   const [failedMediaUrl, setFailedMediaUrl] = useState<string>();
   const mediaFailed = failedMediaUrl === mediaInfo?.url;
   const sensitive = Boolean(nsfw || spoiler);
+  // The old interface never shows a spoilered or NSFW source's media. The modern one covers the source's media and
+  // text by the rules for a post's own media, until it is revealed here or with the post that shares it.
+  const { obscuredLabel, reveal } = usePostObscuring(source);
+  const coverLabel = modern && !revealed ? obscuredLabel : undefined;
   const validReplyCount = Number.isFinite(replyCount) ? replyCount : 0;
   const postScore = getPostScore(upvoteCount, downvoteCount, state);
   const pointLabel = postScore === 1 ? t('point') : t('points');
@@ -45,7 +54,7 @@ const CrosspostPreview = ({ crosspost, modern = false }: CrosspostPreviewProps) 
   const authorPath = authorAddress && cid ? `/u/${authorAddress}/comments/${cid}` : undefined;
 
   let mediaPreview: ReactNode;
-  if (!sensitive && !mediaFailed && link && mediaInfo) {
+  if ((modern || !sensitive) && !mediaFailed && link && mediaInfo) {
     if (mediaInfo.type === 'image' || mediaInfo.type === 'gif') {
       mediaPreview = <img src={mediaInfo.url} alt='' onError={() => setFailedMediaUrl(mediaInfo.url)} />;
     } else if (mediaInfo.type === 'video') {
@@ -114,20 +123,28 @@ const CrosspostPreview = ({ crosspost, modern = false }: CrosspostPreviewProps) 
         </div>
       </div>
       {(mediaPreview || trimmedContent) && (
-        <div className={styles.previewContent}>
-          {mediaPreview && <div className={styles.mediaPreview}>{mediaPreview}</div>}
-          {trimmedContent && (
-            <>
-              <hr className={styles.selfDivider} />
-              <div className={styles.usertext}>
-                <Markdown
-                  content={trimmedContent}
-                  enableFivechanQuotes={typeof number === 'number'}
-                  postOptions={getCommentPostOptions(source, communityAddress)}
-                  quotedCids={quotedCids}
-                />
-              </div>
-            </>
+        <div className={`${styles.previewContent} ${coverLabel ? styles.covered : ''}`}>
+          {/* inert keeps covered media controls and links out of the tab order until it is revealed. */}
+          <div className={coverLabel ? styles.obscured : undefined} inert={coverLabel ? true : undefined}>
+            {mediaPreview && <div className={styles.mediaPreview}>{mediaPreview}</div>}
+            {trimmedContent && (
+              <>
+                <hr className={styles.selfDivider} />
+                <div className={styles.usertext}>
+                  <Markdown
+                    content={trimmedContent}
+                    enableFivechanQuotes={typeof number === 'number'}
+                    postOptions={getCommentPostOptions(source, communityAddress)}
+                    quotedCids={quotedCids}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+          {coverLabel && (
+            <button type='button' className={styles.revealButton} onClick={reveal}>
+              <span className={modernStyles.sentenceCase}>{coverLabel}</span>
+            </button>
           )}
         </div>
       )}

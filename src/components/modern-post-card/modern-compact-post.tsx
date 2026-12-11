@@ -87,11 +87,12 @@ interface CompactExpandoProps {
   gallery: unknown;
   crosspost: Comment['crosspost'];
   obscuredLabel: string | undefined;
+  revealed: boolean;
   onReveal: () => void;
 }
 
 /** What the expand button opens under the row: the post's text, then its media or link, then its gallery and the post it crossposts. */
-const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHeight, gallery, crosspost, obscuredLabel, onReveal }: CompactExpandoProps) => (
+const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHeight, gallery, crosspost, obscuredLabel, revealed, onReveal }: CompactExpandoProps) => (
   <div id={id} className={`${styles.compactExpando} ${styles.raised}`}>
     {bodyText && (
       // covered text stays out of reach, as covered media does
@@ -109,7 +110,7 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
     {kind !== 'text' && <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />}
     {/* whatever the row previews, the gallery opens with it */}
     <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={onReveal} />
-    <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} onReveal={onReveal} />
+    <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={onReveal} />
   </div>
 );
 
@@ -132,7 +133,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
   const { cid, content, crosspost, deleted, downvoteCount, gallery, link, linkHeight, linkWidth, removed, replyCount, state, title, upvoteCount } = post;
 
   const communityAddress = getCommentCommunityAddress(post);
-  const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
+  const { nsfw, obscuredLabel, revealed, reveal } = usePostObscuring(post);
   const mediaInfo = useCommentMediaInfo(post);
   const { blocked, block, unblock } = useBlock({ cid });
   const { saved, saveComment, unsaveComment } = useSaveComment({ commentCid: cid });
@@ -249,6 +250,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
           gallery={gallery}
           crosspost={crosspost}
           obscuredLabel={obscuredLabel}
+          revealed={revealed}
           onReveal={reveal}
         />
       )}

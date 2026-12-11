@@ -218,3 +218,29 @@
   padding: 10px 14px 12px;
   font-size: 14px;
 }
+
+/* A spoilered or NSFW source stays covered like a modern post's own media, with room for its reveal button. */
+.modern .covered {
+  position: relative;
+  min-height: 64px;
+}
+
+.modern .obscured {
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.modern .revealButton {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-overlay);
+  color: var(--m-on-overlay);
+  font-weight: 600;
+  cursor: pointer;
+}

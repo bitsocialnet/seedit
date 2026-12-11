@@ -118,18 +118,23 @@ const App = () => {
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
 
-  // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens.
+  // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens. Its routes
+  // that still render the old interface outside that shell, like the dev-only debug settings, keep the old modals.
+  const oldModals = (
+    <>
+      <ChallengeModal />
+      <Suspense fallback={null}>
+        <SettingsUpgradeModal />
+      </Suspense>
+    </>
+  );
+
   const globalLayout = (
     <>
-      {!isModern && <ChallengeModal />}
+      {!isModern && oldModals}
       <NotificationHandler />
       <Prefetcher />
       <DirectorySubscriptionReconciler />
-      {!isModern && (
-        <Suspense fallback={null}>
-          <SettingsUpgradeModal />
-        </Suspense>
-      )}
       <Outlet />
     </>
   );
@@ -348,7 +353,17 @@ const App = () => {
             {!isModern && <Route path='/settings/advanced' element={<Settings />} />}
             {!isModern && <Route path='/settings/p2p-stats' element={<Settings />} />}
             {!isModern && <Route path='/settings/content-options' element={<Settings />} />}
-            {import.meta.env.DEV && <Route path='/settings/debug' element={<Settings />} />}
+            {import.meta.env.DEV && (
+              <Route
+                path='/settings/debug'
+                element={
+                  <>
+                    {isModern && oldModals}
+                    <Settings />
+                  </>
+                }
+              />
+            )}
             {!isModern && <Route path='/settings/account-data' element={<AccountDataEditor />} />}
 
             {!isModern && <Route path='/profile/about' element={<AboutView />} />}
