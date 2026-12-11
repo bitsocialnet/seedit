@@ -27,8 +27,8 @@ const JoinExample = () => {
 const HomeNotices = memo(function HomeNotices() {
   return (
     <>
-      <DirectorySubscriptionUpdatesNotice />
-      <StarterSubscriptionsNotice />
+      <DirectorySubscriptionUpdatesNotice modern />
+      <StarterSubscriptionsNotice modern />
     </>
   );
 });

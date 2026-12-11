@@ -169,7 +169,7 @@ const ModernPost = () => {
   const accountAddress = useAccount()?.author?.address;
   const isModerator = isModeratorRole(community?.roles?.[accountAddress]?.role);
 
-  if (isNsfwGated) return <Over18Warning />;
+  if (isNsfwGated) return <Over18Warning modern />;
 
   let thread: React.ReactNode;
   if (!post?.timestamp) {

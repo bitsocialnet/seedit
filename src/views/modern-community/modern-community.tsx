@@ -69,7 +69,7 @@ const ModernCommunity = () => {
   const visibleError = directoryCode && !resolvedCommunityAddress ? directoryListError : loadError?.message && feed.length === 0 ? loadError : null;
 
   if (redirectPath) return <Navigate to={redirectPath} replace />;
-  if (isHiddenNsfwCommunity) return <Over18Warning />;
+  if (isHiddenNsfwCommunity) return <Over18Warning modern />;
 
   return (
     <>

@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { useStarterSubscriptions } from '../../hooks/use-starter-subscriptions';
 import type { StarterAccount } from '../../lib/utils/starter-account';
-import styles from './starter-subscriptions-notice.module.css';
+import legacyStyles from './starter-subscriptions-notice.module.css';
+import modernNoticeStyles from './modern-starter-subscriptions-notice.module.css';
 
-const StarterSubscriptionsNotice = () => {
+/** `modern` renders it in the modern interface's style, for its views inside the modern shell. */
+const StarterSubscriptionsNotice = ({ modern = false }: { modern?: boolean }) => {
   const { t } = useTranslation();
+  const styles = modern ? modernNoticeStyles : legacyStyles;
   const account = useAccount() as StarterAccount | undefined;
   const { hasUpdate, delta } = useStarterSubscriptions();
 
