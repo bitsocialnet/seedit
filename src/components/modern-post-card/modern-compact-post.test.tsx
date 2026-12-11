@@ -41,6 +41,7 @@ vi.mock('./modern-post-card', () => ({
   PostMedia: ({ link }: { link?: string }) => createElement('div', { 'data-part': 'media' }, link),
   PostGallery: ({ gallery }: { gallery?: { url: string }[] }) =>
     gallery ? createElement('div', { 'data-part': 'gallery' }, gallery.map(({ url }) => url).join(' ')) : null,
+  PostCrosspost: ({ crosspost }: { crosspost?: { cid: string } }) => (crosspost ? createElement('div', { 'data-part': 'crosspost' }, crosspost.cid) : null),
 }));
 vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
 vi.mock('../modern-comment-menu', () => ({ default: () => null }));
@@ -117,6 +118,14 @@ describe('ModernCompactPost', () => {
     expect(container.querySelector('[data-part="markdown"]')?.parentElement?.hasAttribute('inert')).toBe(true);
     await act(async () => button('view_spoiler').click());
     expect(testState.reveal).toHaveBeenCalled();
+  });
+
+  it('opens a crosspost that has no text of its own to the post it shares', async () => {
+    await render({ cid: 'crosspost-post', title: 'Look at this', crosspost: { cid: 'source-cid' } as Comment['crosspost'] });
+    expect(expandButton()?.disabled).toBe(false);
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="crosspost"]')?.textContent).toBe('source-cid');
   });
 
   it('has nothing to open for a post that is only a title', async () => {

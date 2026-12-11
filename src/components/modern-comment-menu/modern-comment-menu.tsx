@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { type Comment, useAccount, useBlock, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@ui-sdk/react/menu';
+import useStartCrosspost from '../../hooks/use-start-crosspost';
 import useCommentEdit from '../../hooks/use-comment-edit';
 import useCommentModeration, { type ModerationFlag } from '../../hooks/use-comment-moderation';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
@@ -211,6 +212,8 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
   const blockedCommunity = useBlock({ address: communityAddress });
   const { deleted, toggleDeleted } = useDeleteComment(cid ?? '');
   // when the moderation form opened, so it starts from the comment's ban as it was then
+  // only posts are crossposted, as in the old interface
+  const startCrosspost = useStartCrosspost(comment.parentCid ? undefined : comment);
   const [moderationOpenedAt, setModerationOpenedAt] = useState<number>();
 
   // A comment still publishing has no cid, so nothing can act on it yet.
@@ -229,6 +232,11 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
           <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => (hidden.blocked ? hidden.unblock() : hidden.block())}>
             <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{hidden.blocked ? t('unhide') : t('hide')}</span>
           </MenuItem>
+          {startCrosspost && (
+            <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={startCrosspost}>
+              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('crosspost')}</span>
+            </MenuItem>
+          )}
           {!isAuthor && author?.address && (
             <MenuItem
               className={modernStyles.menuItem}

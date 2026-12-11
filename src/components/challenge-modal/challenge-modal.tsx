@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { FloatingFocusManager, useClick, useDismiss, useFloating, useId, useInteractions, useRole } from '@floating-ui/react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ButtonHTMLAttributes } from 'react';
+import { FloatingFocusManager, FloatingOverlay, useClick, useDismiss, useFloating, useId, useInteractions, useRole } from '@floating-ui/react';
 import { Challenge as ChallengeType, useComment, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { useTranslation } from 'react-i18next';
 import useChallengesStore from '../../stores/use-challenges-store';
 import useTheme from '../../hooks/use-theme';
-import styles from './challenge-modal.module.css';
+import { modernStyles } from '../modern-layout';
+import legacyStyles from './challenge-modal.module.css';
+import modernChallengeStyles from './modern-challenge-modal.module.css';
 import { getPublicationPreview, getPublicationType, getVotePreview } from '../../lib/utils/challenge-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 
 interface ChallengeHeaderProps {
+  headingId: string;
+  modern: boolean;
   publicationType: string | null;
   votePreview: string;
   parentCid?: string;
@@ -22,12 +26,24 @@ const useParentAddress = (parentCid?: string) => {
   return parentComment?.author?.shortAddress;
 };
 
-const ChallengeHeader = ({ publicationType, votePreview, parentCid, parentAddress, publicationContent, communityShortAddress }: ChallengeHeaderProps) => {
+const ChallengeHeader = ({
+  headingId,
+  modern,
+  publicationType,
+  votePreview,
+  parentCid,
+  parentAddress,
+  publicationContent,
+  communityShortAddress,
+}: ChallengeHeaderProps) => {
   const { t } = useTranslation();
+  const styles = modern ? modernChallengeStyles : legacyStyles;
 
   return (
     <>
-      <div className={styles.title}>{t('challenge_from', { community: communityShortAddress })}</div>
+      <div id={headingId} className={styles.title}>
+        {t('challenge_from', { community: communityShortAddress })}
+      </div>
       <div className={styles.subTitle}>
         {publicationType === 'vote' && votePreview + ' '}
         {parentCid
@@ -38,10 +54,29 @@ const ChallengeHeader = ({ publicationType, votePreview, parentCid, parentAddres
   );
 };
 
-interface RegularChallengeContentProps {
+interface ChallengeButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  modern: boolean;
+  primary?: boolean;
+}
+
+// The modern interface's pill buttons, with its sentence-case labels; the old interface keeps the browser's buttons.
+const ChallengeButton = ({ modern, primary, children, ...props }: ChallengeButtonProps) =>
+  modern ? (
+    <button type='button' className={primary ? modernStyles.primaryButton : modernStyles.secondaryButton} {...props}>
+      <span className={modernStyles.sentenceCase}>{children}</span>
+    </button>
+  ) : (
+    <button type='button' {...props}>
+      {children}
+    </button>
+  );
+
+interface ChallengeContentProps {
   challenge: ChallengeType;
   closeModal: () => void;
   abandonModal: () => void;
+  headingId: string;
+  modern: boolean;
 }
 
 const TRUSTED_IFRAME_HOSTNAMES = new Set(['mintpass.org', 'spamblocker.bitsocial.net']);
@@ -86,8 +121,9 @@ const withIframeAnswers = (answers: string[], position: number, iframeAnswers: s
   return updatedAnswers;
 };
 
-const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: RegularChallengeContentProps) => {
+const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingId, modern }: ChallengeContentProps) => {
   const { t } = useTranslation();
+  const styles = modern ? modernChallengeStyles : legacyStyles;
   const account = useAccount();
   const [theme] = useTheme();
   const challenges = challenge?.[0]?.challenges;
@@ -271,6 +307,8 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: Regula
     return (
       <>
         <ChallengeHeader
+          headingId={headingId}
+          modern={modern}
           publicationType={publicationType ?? null}
           votePreview={votePreview}
           parentCid={parentCid}
@@ -292,12 +330,25 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: Regula
             </div>
             <div className={styles.challengeFooter}>
               <span className={styles.buttons}>
-                <button type='button' onClick={handleLoadIframe}>
-                  {t('open', { defaultValue: 'open' })}
-                </button>
-                <button type='button' onClick={abandonModal}>
-                  {t('cancel')}
-                </button>
+                {modern ? (
+                  <>
+                    <ChallengeButton modern onClick={abandonModal}>
+                      {t('cancel')}
+                    </ChallengeButton>
+                    <ChallengeButton modern primary onClick={handleLoadIframe}>
+                      {t('open', { defaultValue: 'open' })}
+                    </ChallengeButton>
+                  </>
+                ) : (
+                  <>
+                    <button type='button' onClick={handleLoadIframe}>
+                      {t('open', { defaultValue: 'open' })}
+                    </button>
+                    <button type='button' onClick={abandonModal}>
+                      {t('cancel')}
+                    </button>
+                  </>
+                )}
               </span>
             </div>
           </>
@@ -318,9 +369,9 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: Regula
                 {t('iframe_challenge_keep_open', { defaultValue: 'Complete the challenge in the box above. Keep this window open until done.' })}
               </div>
               <div className={styles.iframeCloseButton}>
-                <button type='button' onClick={onIframeDone}>
+                <ChallengeButton modern={modern} primary onClick={onIframeDone}>
                   {t('done', { defaultValue: 'done' })}
-                </button>
+                </ChallengeButton>
               </div>
             </div>
           </>
@@ -329,10 +380,34 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: Regula
     );
   }
 
+  const hasNextChallenge = !!challengeEntries[currentChallengeIndex + 1];
+  const submitButton = !hasNextChallenge && (
+    <ChallengeButton modern={modern} primary onClick={onSubmit} disabled={!isValidAnswer(currentChallengeIndex)}>
+      {t('submit')}
+    </ChallengeButton>
+  );
+  const cancelButton = (
+    <ChallengeButton modern={modern} onClick={abandonModal}>
+      {t('cancel')}
+    </ChallengeButton>
+  );
+  const previousButton = challengeEntries.length > 1 && (
+    <ChallengeButton modern={modern} disabled={!challengeEntries[currentChallengeIndex - 1]} onClick={() => setCurrentChallengeIndex((prev) => prev - 1)}>
+      {t('previous')}
+    </ChallengeButton>
+  );
+  const nextButton = hasNextChallenge ? (
+    <ChallengeButton modern={modern} primary={modern} onClick={() => setCurrentChallengeIndex((prev) => prev + 1)}>
+      {t('next')}
+    </ChallengeButton>
+  ) : undefined;
+
   // Render regular text/image challenges
   return (
     <>
       <ChallengeHeader
+        headingId={headingId}
+        modern={modern}
         publicationType={publicationType ?? null}
         votePreview={votePreview}
         parentCid={parentCid}
@@ -356,25 +431,24 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: Regula
         />
       </div>
       <div className={styles.challengeFooter}>
-        <div className={styles.counter}>{t('challenge_counter', { index: currentChallengeIndex + 1, total: challengeEntries.length })}</div>
+        {/* the modern interface counts only when there is more than one challenge */}
+        {(!modern || challengeEntries.length > 1) && (
+          <div className={styles.counter}>{t('challenge_counter', { index: currentChallengeIndex + 1, total: challengeEntries.length })}</div>
+        )}
         <span className={styles.buttons}>
-          {!challengeEntries[currentChallengeIndex + 1] && (
-            <button type='button' onClick={onSubmit} disabled={!isValidAnswer(currentChallengeIndex)}>
-              {t('submit')}
-            </button>
-          )}
-          <button type='button' onClick={abandonModal}>
-            {t('cancel')}
-          </button>
-          {challengeEntries.length > 1 && (
-            <button type='button' disabled={!challengeEntries[currentChallengeIndex - 1]} onClick={() => setCurrentChallengeIndex((prev) => prev - 1)}>
-              {t('previous')}
-            </button>
-          )}
-          {challengeEntries[currentChallengeIndex + 1] && (
-            <button type='button' onClick={() => setCurrentChallengeIndex((prev) => prev + 1)}>
-              {t('next')}
-            </button>
+          {modern ? (
+            <>
+              {cancelButton}
+              {previousButton}
+              {nextButton ?? submitButton}
+            </>
+          ) : (
+            <>
+              {submitButton}
+              {cancelButton}
+              {previousButton}
+              {nextButton}
+            </>
           )}
         </span>
       </div>
@@ -382,15 +456,16 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal }: Regula
   );
 };
 
-const ChallengeContent = ({ challenge, closeModal, abandonModal }: { challenge?: ChallengeType; closeModal: () => void; abandonModal: () => void }) => {
+const ChallengeContent = ({ challenge, ...props }: Omit<ChallengeContentProps, 'challenge'> & { challenge?: ChallengeType }) => {
   if (challenge) {
-    return <RegularChallengeContent challenge={challenge} closeModal={closeModal} abandonModal={abandonModal} />;
+    return <RegularChallengeContent challenge={challenge} {...props} />;
   }
 
   return null;
 };
 
-const ChallengeModal = () => {
+/** `modern` renders it in the modern interface's style; it must then render inside the modern shell, for its tokens. */
+const ChallengeModal = ({ modern = false }: { modern?: boolean }) => {
   const { challenges, removeChallenge, abandonCurrentChallenge } = useChallengesStore();
 
   const isOpen = !!challenges.length;
@@ -412,18 +487,37 @@ const ChallengeModal = () => {
   const headingId = useId();
   const { getFloatingProps } = useInteractions([click, dismiss, role]);
 
-  return (
-    <>
-      {isOpen && currentChallenge && (
-        <FloatingFocusManager context={context} modal={false}>
-          <div className={styles.modal} ref={refs.setFloating} aria-labelledby={headingId} {...getFloatingProps()}>
-            <div className={styles.container}>
-              <ChallengeContent key={currentChallenge.id} challenge={currentChallenge.challenge} closeModal={closeModal} abandonModal={abandonModal} />
-            </div>
+  if (!isOpen || !currentChallenge) return null;
+
+  const content = (
+    <ChallengeContent
+      key={currentChallenge.id}
+      challenge={currentChallenge.challenge}
+      closeModal={closeModal}
+      abandonModal={abandonModal}
+      headingId={headingId}
+      modern={modern}
+    />
+  );
+
+  if (modern) {
+    return (
+      <FloatingOverlay lockScroll className={modernChallengeStyles.overlay}>
+        <FloatingFocusManager context={context}>
+          <div className={modernChallengeStyles.modal} ref={refs.setFloating} aria-labelledby={headingId} aria-modal='true' {...getFloatingProps()}>
+            <div className={modernChallengeStyles.container}>{content}</div>
           </div>
         </FloatingFocusManager>
-      )}
-    </>
+      </FloatingOverlay>
+    );
+  }
+
+  return (
+    <FloatingFocusManager context={context} modal={false}>
+      <div className={legacyStyles.modal} ref={refs.setFloating} aria-labelledby={headingId} {...getFloatingProps()}>
+        <div className={legacyStyles.container}>{content}</div>
+      </div>
+    </FloatingFocusManager>
   );
 };
 

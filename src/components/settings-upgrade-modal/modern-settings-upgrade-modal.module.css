@@ -1,0 +1,127 @@
+/* The settings upgrade modal in the modern interface. It renders inside the modern shell, so the --m-* tokens apply. */
+
+.dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid var(--m-border);
+  border-radius: 16px;
+  background: var(--m-surface);
+  box-shadow: var(--m-shadow);
+  color: var(--m-text);
+  font: 400 14px/1.45 var(--m-font);
+}
+
+.dialog::backdrop {
+  background: var(--m-overlay);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 12px 0 20px;
+}
+
+.header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.closeButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--m-surface-raised);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 20px 20px;
+}
+
+.tip {
+  margin: 0;
+  color: var(--m-text-secondary);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+}
+
+.options legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.option input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--m-accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.actions button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.neverShowAgainAction {
+  text-align: right;
+}
+
+.neverShowAgainAction button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--m-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.neverShowAgainAction button:hover {
+  color: var(--m-text);
+  text-decoration: underline;
+}

@@ -118,17 +118,34 @@ const App = () => {
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
 
-  const globalLayout = (
+  // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens. Its routes
+  // that still render the old interface outside that shell, like the dev-only debug settings, keep the old modals.
+  const oldModals = (
     <>
       <ChallengeModal />
-      <NotificationHandler />
-      <Prefetcher />
-      <DirectorySubscriptionReconciler />
       <Suspense fallback={null}>
         <SettingsUpgradeModal />
       </Suspense>
+    </>
+  );
+
+  const globalLayout = (
+    <>
+      {!isModern && oldModals}
+      <NotificationHandler />
+      <Prefetcher />
+      <DirectorySubscriptionReconciler />
       <Outlet />
     </>
+  );
+
+  const modernLayout = (
+    <ModernLayout>
+      <ChallengeModal modern />
+      <Suspense fallback={null}>
+        <SettingsUpgradeModal modern />
+      </Suspense>
+    </ModernLayout>
   );
 
   // old.reddit shows the same footer on every page, so both old interface layouts end with it
@@ -180,7 +197,7 @@ const App = () => {
       <Routes>
         <Route element={globalLayout}>
           {isModern && (
-            <Route element={<ModernLayout />}>
+            <Route element={modernLayout}>
               <Route
                 path='/:sortType?/:timeFilterName?'
                 element={
@@ -336,7 +353,17 @@ const App = () => {
             {!isModern && <Route path='/settings/advanced' element={<Settings />} />}
             {!isModern && <Route path='/settings/p2p-stats' element={<Settings />} />}
             {!isModern && <Route path='/settings/content-options' element={<Settings />} />}
-            {import.meta.env.DEV && <Route path='/settings/debug' element={<Settings />} />}
+            {import.meta.env.DEV && (
+              <Route
+                path='/settings/debug'
+                element={
+                  <>
+                    {isModern && oldModals}
+                    <Settings />
+                  </>
+                }
+              />
+            )}
             {!isModern && <Route path='/settings/account-data' element={<AccountDataEditor />} />}
 
             {!isModern && <Route path='/profile/about' element={<AboutView />} />}

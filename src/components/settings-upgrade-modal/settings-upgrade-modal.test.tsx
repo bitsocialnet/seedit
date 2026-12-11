@@ -158,6 +158,34 @@ describe('SettingsUpgradeModal', () => {
     expect(document.activeElement).toBe(getUpgradeCheckbox('https://routerofbitsocial.xyz'));
   });
 
+  it('closes while a challenge is pending and opens again once it is gone, keeping its choices', async () => {
+    await renderModal();
+    const useChallengesStore = (await import('../../stores/use-challenges-store')).default;
+    expect(container.querySelector('dialog')?.open).toBe(true);
+    await act(async () => {
+      getUpgradeCheckbox('https://bsotracker.online')?.click();
+    });
+    expect(getUpgradeCheckbox('https://bsotracker.online')?.checked).toBe(false);
+
+    // The challenge modal takes focus as the review closes; the review must not pull it back.
+    const challengeButton = document.createElement('button');
+    document.body.appendChild(challengeButton);
+    await act(async () => {
+      useChallengesStore.setState({ challenges: [{ id: 'challenge-1' } as never] });
+      challengeButton.focus();
+    });
+    expect(container.querySelector('dialog')).toBeNull();
+    expect(document.activeElement).toBe(challengeButton);
+    challengeButton.remove();
+
+    await act(async () => {
+      useChallengesStore.setState({ challenges: [] });
+    });
+    expect(container.querySelector('dialog')?.open).toBe(true);
+    expect(getUpgradeCheckbox('https://routerofbitsocial.xyz')?.checked).toBe(true);
+    expect(getUpgradeCheckbox('https://bsotracker.online')?.checked).toBe(false);
+  });
+
   it('applies only selected HTTP tracker upgrades and reloads', async () => {
     await renderModal();
 

@@ -18,6 +18,7 @@ import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '..
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
+import CrosspostPreview from '../crosspost-preview';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
@@ -237,6 +238,34 @@ export const PostGallery = ({ gallery, obscuredLabel, onReveal, compact, stacked
   );
 };
 
+interface PostCrosspostProps {
+  /** The post's crosspost field: the post it shares. */
+  crosspost: Comment['crosspost'];
+  obscuredLabel?: string;
+  /** The reader revealed the post, so the post it shares shows uncovered too. */
+  revealed?: boolean;
+  onReveal: () => void;
+}
+
+/** The post a crosspost shares, covered like the post's own media while it is spoilered or NSFW. A spoilered or NSFW
+ * source keeps a cover of its own when the post has none. */
+export const PostCrosspost = ({ crosspost, obscuredLabel, revealed = false, onReveal }: PostCrosspostProps) => {
+  if (!crosspost) return null;
+  return (
+    <div className={styles.crosspost}>
+      <div className={obscuredLabel ? styles.obscured : undefined} inert={obscuredLabel ? true : undefined}>
+        {/* While the post's own cover is up it hides the source too, so the source needs no second one. */}
+        <CrosspostPreview crosspost={crosspost} modern revealed={revealed || Boolean(obscuredLabel)} />
+      </div>
+      {obscuredLabel && (
+        <button type='button' className={styles.revealButton} onClick={onReveal}>
+          <span className={modernStyles.sentenceCase}>{obscuredLabel}</span>
+        </button>
+      )}
+    </div>
+  );
+};
+
 interface PostActionsProps {
   post: Comment;
   /** On a post page the comment button goes to the reply form instead of opening the post. */
@@ -286,10 +315,10 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
   // A pending mod or author edit replaces what the feed has.
   const { editedComment } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
-  const { cid, content, deleted, gallery, link, linkHeight, linkWidth, removed, title } = post;
+  const { cid, content, crosspost, deleted, gallery, link, linkHeight, linkWidth, removed, title } = post;
 
   const communityAddress = getCommentCommunityAddress(post);
-  const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
+  const { nsfw, obscuredLabel, revealed, reveal } = usePostObscuring(post);
   const mediaInfo = useCommentMediaInfo(post);
   const { blocked, unblock } = useBlock({ cid });
   const prefetchPost = usePrefetchIntent({ commentCid: cid, communityAddress });
@@ -329,6 +358,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
           <div className={styles.raised}>
             <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
             <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} />
+            <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
           </div>
         </>
       )}

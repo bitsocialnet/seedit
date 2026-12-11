@@ -4,7 +4,12 @@ import ModernHeader from './modern-header';
 import ModernNav from './modern-nav';
 import styles from './modern-layout.module.css';
 
-const ModernLayout = () => {
+interface ModernLayoutProps {
+  /** Overlays such as the challenge modal. They render inside the shell so they read its tokens and control resets. */
+  children?: ReactNode;
+}
+
+const ModernLayout = ({ children }: ModernLayoutProps) => {
   const { pathname } = useLocation();
   // The drawer belongs to the page it was opened on, so any navigation closes it without an effect.
   const [navOpenPathname, setNavOpenPathname] = useState<string | null>(null);
@@ -30,6 +35,7 @@ const ModernLayout = () => {
           <Outlet />
         </main>
       </div>
+      {children}
     </div>
   );
 };

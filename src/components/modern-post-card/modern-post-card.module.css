@@ -189,6 +189,12 @@
   object-fit: contain;
 }
 
+.crosspost {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
 /* An embedded player has no width of its own, so it takes the media's full width at the video's shape. */
 .embedMedia > div {
   width: 100%;

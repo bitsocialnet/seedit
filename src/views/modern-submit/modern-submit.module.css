@@ -243,10 +243,8 @@
   min-width: 0;
 }
 
+/* The preview draws its own card. */
 .crosspost {
-  padding: 8px;
-  border: 1px solid var(--m-border);
-  border-radius: 12px;
   overflow-wrap: anywhere;
 }
 

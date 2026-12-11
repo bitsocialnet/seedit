@@ -1,0 +1,24 @@
+/* The notice in the modern interface, inside the modern shell. */
+
+.notice {
+  display: block;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+  background: var(--m-surface-raised);
+  color: var(--m-text);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* :any-link outranks the shell's link reset, which inherits the text color. */
+.notice a:any-link {
+  color: var(--m-link);
+  font-weight: 600;
+}
+
+.notice a:hover {
+  text-decoration: underline;
+}
