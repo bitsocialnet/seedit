@@ -43,13 +43,16 @@ test('adds the shell templates and insertion script after an empty root', () => 
 
 const variants = { 'desktop-light': 'desktop light', 'desktop-dark': 'desktop dark', 'mobile-light': 'mobile light', 'mobile-dark': 'mobile dark' };
 
-const loadWithShell = ({ search = '', hash = '', storage = {}, languages = ['en-US'], width = 1280, uiMode = 'modern' } = {}) => {
+const loadWithShell = ({ search = '', hash = '', storage = {}, languages = ['en-US'], width = 1280, uiMode = 'modern', systemDark } = {}) => {
   const markup = Object.fromEntries(Object.entries(variants).map(([name, text]) => [name, `<div class="app">${text}</div>`]));
   const html = injectStaticShell('<!doctype html><html><body><div id="root"></div></body></html>', markup, uiMode);
   const dom = new JSDOM(html, { url: `https://seedit.test/${search}${hash}`, runScripts: 'outside-only' });
   for (const [key, value] of Object.entries(storage)) dom.window.localStorage.setItem(key, value);
   Object.defineProperty(dom.window.navigator, 'languages', { value: languages });
   Object.defineProperty(dom.window, 'innerWidth', { value: width });
+  if (systemDark !== undefined) {
+    dom.window.matchMedia = (query) => ({ matches: query === '(prefers-color-scheme: dark)' && systemDark });
+  }
   // Run the inline script as the parser would, now that storage and the viewport are set.
   dom.window.eval(dom.window.document.querySelector('body > script').textContent);
   const shell = dom.window.document.getElementById('root').firstElementChild;
@@ -65,6 +68,14 @@ test('shows the shell variant matching the visitor on the home page', () => {
   assert.equal(loadWithShell({ uiMode: 'old', storage: { uiMode: 'old' } }), 'desktop light / body light');
   assert.equal(loadWithShell({ storage: { modernNavCollapsed: 'false', modernFeedView: 'card' } }), 'desktop light / body light');
   assert.equal(loadWithShell({ uiMode: 'old', storage: { uiMode: 'old', modernNavCollapsed: 'true', modernFeedView: 'compact' } }), 'desktop light / body light');
+});
+
+test('follows the system theme unless a theme was saved', () => {
+  assert.equal(loadWithShell({ systemDark: true }), 'desktop dark / body dark');
+  assert.equal(loadWithShell({ systemDark: true, width: 375 }), 'mobile dark / body dark');
+  assert.equal(loadWithShell({ systemDark: false }), 'desktop light / body light');
+  assert.equal(loadWithShell({ systemDark: true, storage: { theme: 'light' } }), 'desktop light / body light');
+  assert.equal(loadWithShell({ systemDark: false, storage: { theme: 'dark' } }), 'desktop dark / body dark');
 });
 
 test('skips the shell when the first frame would differ', () => {

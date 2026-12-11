@@ -23,8 +23,8 @@ export const STATIC_SHELL_VARIANTS = {
 };
 
 // Mirrors the startup state the shell was rendered for: src/stores/use-theme-store.ts reads
-// localStorage "theme", i18next-browser-languagedetector checks ?lng=, the i18next cookie, then
-// cached i18nextLng values before the browser languages, and the persisted content options store
+// localStorage "theme" before falling back to the system color scheme. i18next-browser-languagedetector
+// checks ?lng=, the i18next cookie, then cached i18nextLng values before the browser languages. The persisted content options store
 // ("content-options", written only once a user changes an option) filters the top bar's links.
 // src/stores/use-ui-mode-store.ts reads ?ui= and then localStorage "uiMode"; the shell shows the
 // interface it was rendered with, which is the default one for visitors who never chose. The shell's
@@ -37,7 +37,7 @@ const getInsertShellScript = (uiMode) => `(function () {
     if (/[?&]ui=/.test(location.search)) return;
     var uiMode = localStorage.getItem('uiMode');
     if (uiMode !== null && uiMode !== ${JSON.stringify(uiMode)}) return;
-    var theme = localStorage.getItem('theme') || 'light';
+    var theme = localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     if (theme !== 'light' && theme !== 'dark') return;
     if (localStorage.getItem('content-options') !== null) return;
     ${uiMode === 'modern' ? "if (localStorage.getItem('modernNavCollapsed') === 'true' || localStorage.getItem('modernFeedView') === 'compact') return;" : ''}
