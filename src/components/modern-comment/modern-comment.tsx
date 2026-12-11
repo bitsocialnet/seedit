@@ -18,6 +18,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
+import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommentMenu, { ModernApprovalBar, ModernEditForm } from '../modern-comment-menu';
 import { CommentIcon, MinusIcon, PinIcon, PlusIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -79,7 +80,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const accountAddress: string | undefined = useAccount()?.author?.address;
   const isAccountMod = isModeratorRole(community?.roles?.[accountAddress ?? '']?.role);
   const isSubmitter = Boolean(author?.address && author.address === submitterAddress);
-  const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
+  const { authorAddress: verifiedAuthorAddress, shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const trip = useCommentTripcode(reply);
   const stateString = useStateString(reply);
@@ -138,7 +139,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
     />
   );
   const score = formatScore(getReplyScore(upvoteCount, downvoteCount));
-  const authorPath = cid && author?.address ? getProfilePath(author.address) : `/profile/${reply.index}`;
+  const authorPath = cid && verifiedAuthorAddress ? getProfilePath(verifiedAuthorAddress) : `/profile/${reply.index}`;
   const authorAddress = `u/${getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}`;
 
   return (
@@ -150,8 +151,10 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
         {isRemovedOrDeleted ? (
           <span className={styles.removedAuthor}>[{(removed ? t('removed') : t('deleted')).toLowerCase()}]</span>
         ) : (
-          author?.address && (
+          author?.address &&
+          verifiedAuthorAddress && (
             <Link to={authorPath} state={getProfileLinkState(cid)} className={styles.author} title={author.address}>
+              <ModernAuthorAvatar comment={reply} />
               {displayName || trip ? (
                 <>
                   <span className={styles.authorName}>

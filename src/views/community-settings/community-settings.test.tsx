@@ -155,6 +155,23 @@ describe('CommunitySettings field rendering', () => {
     expect(loadingStatus()).toBe('Waiting retry');
   });
 
+  it('lets the owner set and clear an author profile picture while leaving ordinary community settings unchanged', async () => {
+    await render();
+    expect(container.querySelector('#profile-avatar-url')).toBeNull();
+    useCommunitySettingsStore.getState().resetCommunitySettingsStore();
+    testState.community.suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png' };
+    await render();
+    const input = container.querySelector<HTMLInputElement>('#profile-avatar-url')!;
+    expect(input.value).toBe('https://example.com/old.png');
+    await changeInput(input, 'https://example.com/new.png');
+    await act(async () => getButton('save_options').click());
+    expect(testState.lastEditOptions?.suggested).toEqual({ ...testState.community.suggested, avatarUrl: 'https://example.com/new.png' });
+    await changeInput(input, '');
+    await act(async () => getButton('save_options').click());
+    expect(testState.lastEditOptions?.suggested).toEqual({ uiType: 'author', bannerUrl: 'https://example.com/banner.png' });
+    expect(testState.lastEditOptions?.settings).toEqual(testState.community.settings);
+  });
+
   it('edits the title without rendering unrelated fields and keeps the complete latest save options', async () => {
     await render();
     const description = container.querySelector('textarea');

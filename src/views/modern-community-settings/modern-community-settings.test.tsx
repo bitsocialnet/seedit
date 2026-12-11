@@ -220,6 +220,42 @@ describe('ModernCommunitySettings', () => {
     expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 6 });
   });
 
+  it('shows the avatar field only for author profiles, and preserves sibling metadata when setting or clearing it', async () => {
+    await render();
+    expect(container.querySelector('#profile-avatar-url')).toBeNull();
+    useCommunitySettingsStore.getState().resetCommunitySettingsStore();
+    testState.community.suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png', primaryColor: '#123456' };
+    await render();
+    const input = container.querySelector<HTMLInputElement>('#profile-avatar-url')!;
+    expect(input.value).toBe('https://example.com/old.png');
+    await type(input, 'https://example.com/new.png');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.lastEditOptions?.suggested).toEqual({ ...testState.community.suggested, avatarUrl: 'https://example.com/new.png' });
+    await act(async () => container.querySelector<HTMLButtonElement>('#avatar-url button')!.click());
+    expect(input.value).toBe('');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.lastEditOptions?.suggested).toEqual({ uiType: 'author', bannerUrl: 'https://example.com/banner.png', primaryColor: '#123456' });
+    expect(testState.lastEditOptions?.settings).toEqual(testState.community.settings);
+  });
+
+  it('sets and clears the hosted author profile picture through the existing Forge save flow', async () => {
+    testState.rpcState = 'disconnected';
+    const suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png' };
+    const hosted: Record<string, any> = { ...testState.community, suggested };
+    testState.hostedState = { status: 'connected', community: hosted, challenges: testState.connectedRpc.pkcRpcSettings.challenges };
+    testState.community = { ...testState.community, suggested: undefined, settings: undefined };
+    await render();
+    const input = container.querySelector<HTMLInputElement>('#profile-avatar-url')!;
+    await type(input, 'https://example.com/new.png');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.hostEdit.mock.calls[0][0]).toMatchObject({ suggested: { ...suggested, avatarUrl: 'https://example.com/new.png' }, settings: hosted.settings });
+    await act(async () => container.querySelector<HTMLButtonElement>('#avatar-url button')!.click());
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.hostEdit.mock.calls[1][0].suggested).toEqual({ uiType: 'author', bannerUrl: 'https://example.com/banner.png' });
+    expect(testState.hostEdit.mock.calls[1][0]).not.toHaveProperty('communityAddress');
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+  });
+
   it('renumbers the challenges exclude groups name when one is removed', async () => {
     await render();
     await act(async () => getByLabel('Remove challenge 1').click());

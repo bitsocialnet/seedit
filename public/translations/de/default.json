@@ -552,5 +552,6 @@
   "gallery_item_not_media_alert": "Ein Galerie-Element muss ein https-Link zu einer Bild-, Video- oder Audiodatei sein.",
   "gallery_limit_alert": "Zu viele Galerie-Elemente. Diese Gemeinschaft erlaubt höchstens {{max}}.",
   "gallery_not_allowed_alert": "Diese Gemeinschaft erlaubt keine Galerien. Entferne die Galerie-Elemente, um hier zu posten.",
-  "gallery_setting_info": "Wie viele Bilder, Videos oder Audiodateien ein Beitrag nach seinem Link hinzufügen kann, höchstens {{max}}. 0 schaltet Galerien aus."
+  "gallery_setting_info": "Wie viele Bilder, Videos oder Audiodateien ein Beitrag nach seinem Link hinzufügen kann, höchstens {{max}}. 0 schaltet Galerien aus.",
+  "avatar_url": "URL des Profilbilds"
 }

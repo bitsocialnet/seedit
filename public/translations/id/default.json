@@ -552,5 +552,6 @@
   "gallery_item_not_media_alert": "Item galeri harus berupa tautan https ke file gambar, video, atau audio.",
   "gallery_limit_alert": "Terlalu banyak item galeri. Komunitas ini menerima paling banyak {{max}}.",
   "gallery_not_allowed_alert": "Komunitas ini tidak menerima galeri. Hapus item galeri untuk memposting di sini.",
-  "gallery_setting_info": "Berapa banyak gambar, video, atau file audio yang dapat ditambahkan sebuah postingan setelah tautannya, hingga {{max}}. 0 menonaktifkan galeri."
+  "gallery_setting_info": "Berapa banyak gambar, video, atau file audio yang dapat ditambahkan sebuah postingan setelah tautannya, hingga {{max}}. 0 menonaktifkan galeri.",
+  "avatar_url": "URL foto profil"
 }

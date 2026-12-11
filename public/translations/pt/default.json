@@ -552,5 +552,6 @@
   "gallery_item_not_media_alert": "Um item da galeria deve ser um link https para um arquivo de imagem, vídeo ou áudio.",
   "gallery_limit_alert": "Itens demais na galeria. Esta comunidade aceita no máximo {{max}}.",
   "gallery_not_allowed_alert": "Esta comunidade não aceita galerias. Remova os itens da galeria para publicar aqui.",
-  "gallery_setting_info": "Quantas imagens, vídeos ou arquivos de áudio uma publicação pode adicionar depois do link, até {{max}}. 0 desativa as galerias."
+  "gallery_setting_info": "Quantas imagens, vídeos ou arquivos de áudio uma publicação pode adicionar depois do link, até {{max}}. 0 desativa as galerias.",
+  "avatar_url": "URL da foto de perfil"
 }

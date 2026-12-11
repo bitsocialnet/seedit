@@ -552,5 +552,6 @@
   "gallery_item_not_media_alert": "Položka galerie musí být odkaz https na obrázek, video nebo zvukový soubor.",
   "gallery_limit_alert": "Příliš mnoho položek galerie. Tato komunita přijímá nejvýše {{max}}.",
   "gallery_not_allowed_alert": "Tato komunita nepřijímá galerie. Pro zveřejnění zde odstraňte položky galerie.",
-  "gallery_setting_info": "Kolik obrázků, videí nebo zvukových souborů může příspěvek přidat za svůj odkaz, nejvýše {{max}}. 0 galerie vypne."
+  "gallery_setting_info": "Kolik obrázků, videí nebo zvukových souborů může příspěvek přidat za svůj odkaz, nejvýše {{max}}. 0 galerie vypne.",
+  "avatar_url": "URL profilového obrázku"
 }

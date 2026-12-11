@@ -552,5 +552,6 @@
   "gallery_item_not_media_alert": "갤러리 항목은 이미지, 동영상 또는 오디오 파일의 https 링크여야 합니다.",
   "gallery_limit_alert": "갤러리 항목이 너무 많습니다. 이 커뮤니티는 최대 {{max}}개까지 허용합니다.",
   "gallery_not_allowed_alert": "이 커뮤니티는 갤러리를 허용하지 않습니다. 여기에 게시하려면 갤러리 항목을 삭제하세요.",
-  "gallery_setting_info": "게시물이 링크 뒤에 추가할 수 있는 이미지, 동영상 또는 오디오 파일의 수입니다(최대 {{max}}개). 0이면 갤러리가 꺼집니다."
+  "gallery_setting_info": "게시물이 링크 뒤에 추가할 수 있는 이미지, 동영상 또는 오디오 파일의 수입니다(최대 {{max}}개). 0이면 갤러리가 꺼집니다.",
+  "avatar_url": "프로필 사진 URL"
 }

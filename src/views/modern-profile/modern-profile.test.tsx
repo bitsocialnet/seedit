@@ -17,6 +17,7 @@ const ownProfile = () => ({
   shortAddress: 'Owner',
   displayName: 'Alice' as string | undefined,
   profileStatus: 'found' as 'loading' | 'found' | 'missing',
+  profileResolution: { address: OWN_ADDRESS, state: 'succeeded', error: undefined },
   isOwnProfile: true,
   isOtherAuthor: false,
   canCreateProfile: false,
@@ -231,12 +232,47 @@ describe('ModernProfile', () => {
       await render(`/u/${OTHER_ADDRESS}/comments`);
       expect(nav()?.getAttribute('data-tabs')?.split(',')).toEqual(['', '/submitted', '/comments'].map((tab) => `/u/${OTHER_ADDRESS}${tab}`));
       expect(JSON.parse(nav()!.getAttribute('data-state')!)).toEqual({ commentCid: 'cid' });
-      expect(testState.authorFeedArgs).toEqual(['comments', 'found']);
+      expect(testState.authorFeedArgs).toEqual(['comments', 'found', testState.profile.profileResolution]);
       expect(container.querySelector('[data-feed]')?.getAttribute('data-feed')).toBe(`${OTHER_ADDRESS}|profile|comments`);
       expect(container.querySelector('[data-block]')).not.toBeNull();
       expect(createPostLink()).toBeNull();
       expect(container.querySelector('[data-settings]')).toBeNull();
       expect(container.querySelector('select')).toBeNull();
+    });
+
+    it('keeps a private named route pending without exposing saved data or redirecting its owner', async () => {
+      testState.account!.savedComments = ['secret'];
+      testState.profile = { ...otherProfile(), address: 'alice.bso', profileResolution: { address: undefined, state: 'initializing', error: undefined } };
+      await render('/u/alice.bso/saved');
+      expect(container.querySelector('[data-navigate]')).toBeNull();
+      expect(cids()).toEqual([]);
+      expect(container.querySelector('[data-feed-status]')?.getAttribute('data-feed-status')).toBe('loading');
+      testState.profile = { ...ownProfile(), address: 'alice.bso' };
+      await render('/u/alice.bso/saved');
+      expect(container.querySelector('[data-navigate]')).toBeNull();
+      expect(cids()).toEqual(['secret']);
+    });
+
+    it('redirects a terminal missing name to its public profile instead of waiting forever', async () => {
+      testState.account!.savedComments = ['secret'];
+      testState.profile = {
+        ...otherProfile(),
+        address: 'missing.bso',
+        profileStatus: 'missing',
+        profileResolution: { address: undefined, state: 'succeeded', error: undefined },
+      };
+      await render('/u/missing.bso/saved');
+      expect(container.querySelector('[data-navigate]')?.getAttribute('data-navigate')).toBe('/u/missing.bso');
+      expect(cids()).toEqual([]);
+    });
+
+    it('shows a failed named lookup on a private route without exposing private data', async () => {
+      testState.account!.savedComments = ['secret'];
+      testState.profile = { ...otherProfile(), address: 'offline.bso', profileResolution: { address: undefined, state: 'failed', error: new Error('resolver offline') } };
+      await render('/u/offline.bso/saved');
+      expect(container.querySelector('[data-navigate]')).toBeNull();
+      expect(container.querySelector('[data-feed-status]')?.getAttribute('data-feed-status')).toBe('resolver offline');
+      expect(cids()).toEqual([]);
     });
 
     it('sends a private tab to the profile, with the link state', async () => {

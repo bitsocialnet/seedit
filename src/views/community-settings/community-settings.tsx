@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
 import useCommunitySettings, { SignInRequiredError } from '../../hooks/use-community-settings';
-import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
+import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft, useProfileAvatarDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
@@ -29,6 +29,40 @@ const Title = memo(function Title({ isReadOnly = false }: { isReadOnly?: boolean
       <div className={styles.boxSubtitle}>{t('a_short_title')}</div>
       <div className={styles.boxInput}>
         {isReadOnly ? <span>{title}</span> : <input type='text' value={title ?? ''} onChange={(e) => setCommunitySettingsStore({ title: e.target.value })} />}
+      </div>
+    </div>
+  );
+});
+
+const ProfileAvatar = memo(function ProfileAvatar({ isReadOnly = false }: { isReadOnly?: boolean }) {
+  const { t } = useTranslation();
+  const { avatarUrl, setAvatarUrl } = useProfileAvatarDraft();
+  if (isReadOnly && !avatarUrl) return null;
+  return (
+    <div className={styles.box}>
+      <div className={styles.boxTitle}>
+        <label htmlFor='profile-avatar-url'>{t('avatar_url')}</label>
+      </div>
+      <div className={styles.boxInput}>
+        {isReadOnly ? (
+          <span>{avatarUrl}</span>
+        ) : (
+          <>
+            <input
+              id='profile-avatar-url'
+              name='avatarUrl'
+              type='url'
+              value={avatarUrl}
+              autoCapitalize='none'
+              autoCorrect='off'
+              spellCheck={false}
+              onChange={(event) => setAvatarUrl(event.target.value)}
+            />
+            <button type='button' disabled={!avatarUrl} onClick={() => setAvatarUrl('')}>
+              {t('remove')}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -310,6 +344,7 @@ const CommunitySettings = () => {
     loadError,
     hasFailedToLoad,
     isCreating: isInCreateCommunityView,
+    isAuthorProfile,
     createStatus,
     hostError,
     isHostedHere,
@@ -414,6 +449,7 @@ const CommunitySettings = () => {
       <CommunityReachabilityAlert className={`${styles.infobar} ${styles.infobarKeepCase}`} isHostedHere={isHostedHere} />
       {isChallengesReadOnly && <div className={styles.infobar}>cannot read or write challenges, community node isn't reachable.</div>}
       <Title isReadOnly={isReadOnly} />
+      {isAuthorProfile && <ProfileAvatar isReadOnly={isReadOnly} />}
       <Description isReadOnly={isReadOnly} />
       {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
       <Rules isReadOnly={isReadOnly} />

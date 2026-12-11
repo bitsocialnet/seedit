@@ -11,13 +11,17 @@ import ModernComment from './modern-comment';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
-const testState = vi.hoisted(() => ({ roles: {} as Record<string, { role: string }> }));
+const testState = vi.hoisted(() => ({ roles: {} as Record<string, { role: string }>, authorAddress: 'them.bso', avatarUrl: undefined as string | undefined }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ author: { address: 'me.bso' } }),
-  useAuthorAddress: () => ({ shortAuthorAddress: 'them' }),
+  useAuthorAddress: () => ({ authorAddress: testState.authorAddress, shortAuthorAddress: 'them' }),
   useBlock: () => ({ blocked: false, unblock: vi.fn() }),
-  useCommunity: () => ({ roles: testState.roles }),
+  useCommunity: () => ({
+    roles: testState.roles,
+    updatedAt: 1,
+    raw: { communityIpfs: { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: testState.avatarUrl } } },
+  }),
   useEditedComment: () => ({ editedComment: undefined }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
@@ -60,6 +64,8 @@ const expand = () => act(async () => container.querySelector<HTMLButtonElement>(
 describe('ModernComment actions', () => {
   beforeEach(() => {
     testState.roles = {};
+    testState.authorAddress = 'them.bso';
+    testState.avatarUrl = undefined;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -123,6 +129,8 @@ describe('ModernComment actions', () => {
 describe('ModernComment byline', () => {
   beforeEach(() => {
     testState.roles = {};
+    testState.authorAddress = 'them.bso';
+    testState.avatarUrl = undefined;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -136,5 +144,13 @@ describe('ModernComment byline', () => {
     const authorLink = container.querySelector('a[href="/u/them.bso"]');
     expect(authorLink).not.toBeNull();
     expect(JSON.parse(authorLink!.getAttribute('data-state')!)).toEqual({ commentCid: 'reply' });
+  });
+  it('keeps a cached profile avatar beside the author and links to the verified signer instead of a claimed name', async () => {
+    testState.authorAddress = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+    testState.avatarUrl = 'https://example.com/profile.png';
+    await render({ author: { address: 'spoof.bso' }, signature: { type: 'ed25519', publicKey: 'K78ZChw9hQ839Qj5DcmWUP/OSd+oFi/XIQHEjCmv8Zo' } } as Partial<Comment>);
+    const authorLink = container.querySelector(`a[href="/u/${testState.authorAddress}"]`);
+    expect(authorLink?.querySelector('img')?.getAttribute('src')).toBe(testState.avatarUrl);
+    expect(container.querySelector('a[href="/u/spoof.bso"]')).toBeNull();
   });
 });

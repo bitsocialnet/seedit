@@ -13,6 +13,20 @@ import useCommunitySettingsStore from '../stores/use-community-settings-store';
 
 // Each hook reads one field of the community settings draft, so editing one field leaves the others' editors alone.
 
+/** The profile picture in the shared settings draft; pkc-js replaces suggested as one object. */
+export const useProfileAvatarDraft = () => {
+  const suggested = useCommunitySettingsStore((state) => state.suggested);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  return {
+    avatarUrl: typeof suggested?.avatarUrl === 'string' ? suggested.avatarUrl : '',
+    setAvatarUrl: (value: string) => {
+      const { avatarUrl: _previous, ...rest } = suggested ?? {};
+      const avatarUrl = value.trim();
+      setDraft({ suggested: avatarUrl ? { ...rest, avatarUrl } : rest });
+    },
+  };
+};
+
 /** The rules in the community settings draft, and edits to them. */
 export const useCommunityRulesDraft = () => {
   const rules = useCommunitySettingsStore((state) => state.rules);

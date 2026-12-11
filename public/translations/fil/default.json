@@ -552,5 +552,6 @@
   "gallery_item_not_media_alert": "Ang isang item sa gallery ay dapat https na link sa isang larawan, video o audio file.",
   "gallery_limit_alert": "Masyadong maraming item sa gallery. Hanggang {{max}} lang ang tinatanggap ng komunidad na ito.",
   "gallery_not_allowed_alert": "Hindi tumatanggap ng gallery ang komunidad na ito. Alisin ang mga item sa gallery para mag-post dito.",
-  "gallery_setting_info": "Ilang larawan, video o audio file ang maidadagdag ng isang post pagkatapos ng link nito, hanggang {{max}}. Pinapatay ng 0 ang mga gallery."
+  "gallery_setting_info": "Ilang larawan, video o audio file ang maidadagdag ng isang post pagkatapos ng link nito, hanggang {{max}}. Pinapatay ng 0 ang mga gallery.",
+  "avatar_url": "URL ng larawan sa profile"
 }
