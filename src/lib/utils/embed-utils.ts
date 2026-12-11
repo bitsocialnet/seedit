@@ -20,6 +20,14 @@ const canonicalYoutubeHosts = new Set<string>(['youtube.com', 'www.youtube.com',
 const youtubeIdPattern = /^[A-Za-z0-9_-]+$/;
 const getValidYoutubeId = (id: string | null | undefined): string => (id && youtubeIdPattern.test(id) ? id : '');
 
+// A link's t or start time, as seconds (754, 754s) or 1h2m3s, so a shared moment plays from there.
+const getYoutubeStartSeconds = (parsedUrl: URL): number => {
+  const time = parsedUrl.searchParams.get('t') || parsedUrl.searchParams.get('start') || '';
+  const match = time.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  if (!time || !match) return 0;
+  return Number(match[1] || 0) * 3600 + Number(match[2] || 0) * 60 + Number(match[3] || 0);
+};
+
 /** The youtube.com player address for a YouTube or Invidious video or playlist link, or '' when the link names neither. */
 export const getYoutubeEmbedSrc = (parsedUrl: URL): string => {
   if (parsedUrl.searchParams.has('list')) {
@@ -44,7 +52,9 @@ export const getYoutubeEmbedSrc = (parsedUrl: URL): string => {
     }
   }
   const validVideoId = getValidYoutubeId(videoId);
-  return validVideoId ? `https://www.youtube.com/embed/${validVideoId}` : '';
+  if (!validVideoId) return '';
+  const startSeconds = getYoutubeStartSeconds(parsedUrl);
+  return `https://www.youtube.com/embed/${validVideoId}${startSeconds ? `?start=${startSeconds}` : ''}`;
 };
 
 export const xHosts = new Set<string>(['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com']);

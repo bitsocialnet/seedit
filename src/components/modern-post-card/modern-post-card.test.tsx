@@ -135,6 +135,10 @@ describe('PostMedia', () => {
       ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
       ['https://m.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
       ['https://yewtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+      ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=754', 'https://www.youtube.com/embed/dQw4w9WgXcQ?start=754'],
+      ['https://youtu.be/dQw4w9WgXcQ?t=1h2m3s', 'https://www.youtube.com/embed/dQw4w9WgXcQ?start=3723'],
+      ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s', 'https://www.youtube.com/embed/dQw4w9WgXcQ?start=90'],
+      ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1%26autoplay%3D1', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
       ['https://www.youtube.com/playlist?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs', 'https://www.youtube.com/embed/videoseries?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs'],
     ]) {
       await renderLink(link);
