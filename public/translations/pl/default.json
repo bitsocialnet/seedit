@@ -515,5 +515,11 @@
   "rejected": "odrzucono",
   "reject_tell_author": "odrzuć i powiadom autora",
   "reject_as_spam": "spam: usuń bez powiadamiania autora",
-  "mod_queue_empty": "Nic nie czeka na zatwierdzenie."
+  "mod_queue_empty": "Nic nie czeka na zatwierdzenie.",
+  "gallery": "galeria",
+  "gallery_description": "Obrazy, filmy lub dźwięk wyświetlane po linku",
+  "gallery_item_not_media_alert": "Element galerii musi być linkiem https do pliku obrazu, wideo lub dźwięku.",
+  "gallery_limit_alert": "Za dużo elementów galerii. Ta społeczność przyjmuje najwyżej {{max}}.",
+  "gallery_not_allowed_alert": "Ta społeczność nie przyjmuje galerii. Usuń elementy galerii, aby opublikować tutaj.",
+  "gallery_setting_info": "Ile obrazów, filmów lub plików audio post może dodać po swoim linku, maksymalnie {{max}}. 0 wyłącza galerie."
 }

@@ -515,5 +515,11 @@
   "rejected": "đã từ chối",
   "reject_tell_author": "từ chối và báo cho tác giả",
   "reject_as_spam": "spam: xóa mà không báo cho tác giả",
-  "mod_queue_empty": "Không có gì đang chờ phê duyệt."
+  "mod_queue_empty": "Không có gì đang chờ phê duyệt.",
+  "gallery": "thư viện ảnh",
+  "gallery_description": "Hình ảnh, video hoặc âm thanh hiển thị sau liên kết",
+  "gallery_item_not_media_alert": "Mục thư viện ảnh phải là liên kết https đến tệp hình ảnh, video hoặc âm thanh.",
+  "gallery_limit_alert": "Quá nhiều mục trong thư viện ảnh. Cộng đồng này chỉ nhận tối đa {{max}}.",
+  "gallery_not_allowed_alert": "Cộng đồng này không nhận thư viện ảnh. Hãy xóa các mục thư viện ảnh để đăng tại đây.",
+  "gallery_setting_info": "Số hình ảnh, video hoặc tệp âm thanh mà một bài đăng có thể thêm sau liên kết của nó, tối đa {{max}}. 0 sẽ tắt thư viện ảnh."
 }

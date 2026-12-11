@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
 import useCommunitySettings from '../../hooks/use-community-settings';
-import { useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
+import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
@@ -164,6 +164,37 @@ const Rules = memo(function Rules({ isReadOnly = false }: { isReadOnly?: boolean
             )}
           </div>
         ))}
+      </div>
+    </div>
+  );
+});
+
+const GalleryLimit = memo(function GalleryLimit({ features, isReadOnly = false }: { features: Record<string, unknown> | undefined; isReadOnly?: boolean }) {
+  const { t } = useTranslation();
+  const { maxPostGalleryItems, maxAllowed, setMaxPostGalleryItems } = useCommunityGalleryLimitDraft(features);
+
+  return (
+    <div className={`${styles.box} ${isReadOnly && !maxPostGalleryItems ? styles.hidden : styles.visible}`}>
+      <div className={styles.boxTitle}>{t('gallery')}</div>
+      <div className={styles.boxSubtitle}>{t('gallery_setting_info', { max: maxAllowed })}</div>
+      <div className={styles.boxInput}>
+        {isReadOnly ? (
+          <span>{maxPostGalleryItems}</span>
+        ) : (
+          <input
+            className={styles.galleryLimitInput}
+            aria-label={t('gallery')}
+            type='number'
+            inputMode='numeric'
+            min={0}
+            // a larger limit set elsewhere stays valid until it is changed
+            max={Math.max(maxAllowed, maxPostGalleryItems)}
+            step={1}
+            placeholder='0'
+            value={maxPostGalleryItems || ''}
+            onChange={(e) => setMaxPostGalleryItems(e.target.valueAsNumber)}
+          />
+        )}
       </div>
     </div>
   );
@@ -371,6 +402,7 @@ const CommunitySettings = () => {
       <Description isReadOnly={isReadOnly} />
       {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
       <Rules isReadOnly={isReadOnly} />
+      <GalleryLimit features={community?.features} isReadOnly={isReadOnly} />
       <Moderators isReadOnly={isReadOnly} />
       <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
       {!isInCreateCommunityView && <JSONSettings communityAddress={communityAddress} />}

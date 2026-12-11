@@ -148,6 +148,58 @@ describe('ModernCommunitySettings', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('');
   });
 
+  it('sets the post gallery limit within what Seedit shows, keeping the other features, and clears it to turn galleries off', async () => {
+    testState.community = { ...testState.community, features: { noSpoilers: true, maxPostGalleryItems: 4 } };
+    await render();
+    const limit = container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!;
+    expect(limit.value).toBe('4');
+
+    await type(limit, '30');
+    expect(limit.value).toBe('20');
+    expect(testState.lastEditOptions?.features).toEqual({ noSpoilers: true, maxPostGalleryItems: 20 });
+
+    await type(limit, '');
+    expect(limit.value).toBe('');
+    expect(testState.lastEditOptions?.features).toEqual({ noSpoilers: true });
+
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+  });
+
+  it('saves other settings of a community whose gallery limit is above what Seedit offers, keeping that limit', async () => {
+    testState.community = { ...testState.community, features: { maxPostGalleryItems: 25 } };
+    await render();
+    const limit = container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!;
+    expect(limit.value).toBe('25');
+    expect(limit.checkValidity()).toBe(true);
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'Edited title');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+  });
+
+  it("sends a changed gallery limit with the community's current features, and leaves them alone otherwise", async () => {
+    await render();
+    // a newer record arrives after the draft started
+    testState.community = { ...testState.community, features: { requirePostLink: true } };
+    await render();
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'Edited title');
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!, '3');
+    expect(testState.lastEditOptions?.features).toEqual({ requirePostLink: true, maxPostGalleryItems: 3 });
+  });
+
+  it('saves a community without features without adding them until a gallery limit is set', async () => {
+    await render();
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="gallery-title"]')!, '6');
+    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 6 });
+  });
+
   it('renumbers the challenges exclude groups name when one is removed', async () => {
     await render();
     await act(async () => getByLabel('Remove challenge 1').click());

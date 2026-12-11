@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getCommentGalleryMediaInfos, getCoverMediaInfo, getLinkMediaInfo, MAX_GALLERY_ITEMS } from './media-utils';
+import { getCommentGalleryMediaInfos, getCoverMediaInfo, getGalleryItemFromUrl, getLinkMediaInfo, getMaxPostGalleryItems, MAX_GALLERY_ITEMS } from './media-utils';
 
 // The thumbnail cache opens browser storage at import time.
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
@@ -88,5 +88,41 @@ describe('getCoverMediaInfo', () => {
     const linkMediaInfo = { url: 'https://example.com/article', type: 'webpage' };
     expect(getCoverMediaInfo(linkMediaInfo, [gallery[0]])).toBe(linkMediaInfo);
     expect(getCoverMediaInfo(undefined, [])).toBeUndefined();
+  });
+});
+
+describe('getGalleryItemFromUrl', () => {
+  it.each([
+    ['https://example.com/photo.JPG', 'img'],
+    ['https://example.com/anim.gif?x=1', 'img'],
+    ['https://example.com/clip.mp4', 'video'],
+    ['https://example.com/song.mp3', 'audio'],
+  ])('makes %s an %s item', (url, htmlTagName) => {
+    expect(getGalleryItemFromUrl(url)).toEqual({ url, htmlTagName });
+  });
+
+  it.each([
+    'http://example.com/photo.jpg',
+    'https://example.com/article',
+    'https://www.youtube.com/watch?v=abc',
+    'https://example.com/paper.pdf',
+    'https://example.com/_next/image?url=%2Fphoto.jpg',
+    'not a url',
+  ])('refuses %s, which a community would not take', (url) => {
+    expect(getGalleryItemFromUrl(url)).toBeUndefined();
+  });
+});
+
+describe('getMaxPostGalleryItems', () => {
+  it.each([
+    [undefined, 0],
+    [{}, 0],
+    [{ maxPostGalleryItems: 0 }, 0],
+    [{ maxPostGalleryItems: 2.5 }, 0],
+    [{ maxPostGalleryItems: '4' }, 0],
+    [{ maxPostGalleryItems: 4 }, 4],
+    [{ maxPostGalleryItems: 500 }, MAX_GALLERY_ITEMS],
+  ])('reads %j as %d', (features, maxItems) => {
+    expect(getMaxPostGalleryItems(features)).toBe(maxItems);
   });
 });

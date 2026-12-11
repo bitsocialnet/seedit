@@ -515,5 +515,11 @@
   "rejected": "avvisat",
   "reject_tell_author": "avvisa och meddela författaren",
   "reject_as_spam": "skräppost: radera utan att meddela författaren",
-  "mod_queue_empty": "Inget väntar på godkännande."
+  "mod_queue_empty": "Inget väntar på godkännande.",
+  "gallery": "galleri",
+  "gallery_description": "Bilder, videor eller ljud som visas efter länken",
+  "gallery_item_not_media_alert": "Ett galleriobjekt måste vara en https-länk till en bild-, video- eller ljudfil.",
+  "gallery_limit_alert": "För många galleriobjekt. Den här gemenskapen tar högst {{max}}.",
+  "gallery_not_allowed_alert": "Den här gemenskapen tar inte emot gallerier. Ta bort galleriobjekten för att posta här.",
+  "gallery_setting_info": "Hur många bilder, videor eller ljudfiler ett inlägg kan lägga till efter sin länk, högst {{max}}. 0 stänger av gallerier."
 }

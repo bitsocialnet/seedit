@@ -515,5 +515,11 @@
   "rejected": "tinanggihan",
   "reject_tell_author": "tanggihan at sabihan ang may-akda",
   "reject_as_spam": "spam: burahin nang hindi sinasabihan ang may-akda",
-  "mod_queue_empty": "Walang naghihintay ng pag-apruba."
+  "mod_queue_empty": "Walang naghihintay ng pag-apruba.",
+  "gallery": "gallery",
+  "gallery_description": "Mga larawan, video o audio na ipinapakita pagkatapos ng link",
+  "gallery_item_not_media_alert": "Ang isang item sa gallery ay dapat https na link sa isang larawan, video o audio file.",
+  "gallery_limit_alert": "Masyadong maraming item sa gallery. Hanggang {{max}} lang ang tinatanggap ng komunidad na ito.",
+  "gallery_not_allowed_alert": "Hindi tumatanggap ng gallery ang komunidad na ito. Alisin ang mga item sa gallery para mag-post dito.",
+  "gallery_setting_info": "Ilang larawan, video o audio file ang maidadagdag ng isang post pagkatapos ng link nito, hanggang {{max}}. Pinapatay ng 0 ang mga gallery."
 }

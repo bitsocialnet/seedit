@@ -514,5 +514,11 @@
   "rejected": "hylätty",
   "reject_tell_author": "hylkää ja kerro kirjoittajalle",
   "reject_as_spam": "roskaposti: poista kertomatta kirjoittajalle",
-  "mod_queue_empty": "Mikään ei odota hyväksyntää."
+  "mod_queue_empty": "Mikään ei odota hyväksyntää.",
+  "gallery": "galleria",
+  "gallery_description": "Linkin jälkeen näytettävät kuvat, videot tai äänet",
+  "gallery_item_not_media_alert": "Gallerian kohteen on oltava https-linkki kuva-, video- tai äänitiedostoon.",
+  "gallery_limit_alert": "Liian monta galleriakohdetta. Tämä yhteisö hyväksyy enintään {{max}}.",
+  "gallery_not_allowed_alert": "Tämä yhteisö ei hyväksy gallerioita. Poista galleriakohteet julkaistaksesi täällä.",
+  "gallery_setting_info": "Kuinka monta kuvaa, videota tai äänitiedostoa julkaisu voi lisätä linkkinsä jälkeen, enintään {{max}}. 0 poistaa galleriat käytöstä."
 }

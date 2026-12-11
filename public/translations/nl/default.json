@@ -515,5 +515,11 @@
   "rejected": "afgewezen",
   "reject_tell_author": "afwijzen en de auteur laten weten",
   "reject_as_spam": "spam: verwijderen zonder de auteur te laten weten",
-  "mod_queue_empty": "Er wacht niets op goedkeuring."
+  "mod_queue_empty": "Er wacht niets op goedkeuring.",
+  "gallery": "galerij",
+  "gallery_description": "Afbeeldingen, video's of audio die na de link worden getoond",
+  "gallery_item_not_media_alert": "Een galerij-item moet een https-link naar een afbeelding-, video- of audiobestand zijn.",
+  "gallery_limit_alert": "Te veel galerij-items. Deze gemeenschap accepteert er maximaal {{max}}.",
+  "gallery_not_allowed_alert": "Deze gemeenschap accepteert geen galerijen. Verwijder de galerij-items om hier te posten.",
+  "gallery_setting_info": "Hoeveel afbeeldingen, video's of audiobestanden een bericht na de link kan toevoegen, maximaal {{max}}. 0 zet galerijen uit."
 }

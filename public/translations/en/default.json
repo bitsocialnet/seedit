@@ -525,5 +525,11 @@
   "rejected": "rejected",
   "reject_tell_author": "reject and tell the author",
   "reject_as_spam": "spam: delete it without telling the author",
-  "mod_queue_empty": "Nothing is waiting for approval."
+  "mod_queue_empty": "Nothing is waiting for approval.",
+  "gallery": "gallery",
+  "gallery_description": "Images, videos or audio shown after the link",
+  "gallery_item_not_media_alert": "A gallery item must be an https link to an image, video or audio file.",
+  "gallery_limit_alert": "Too many gallery items. This community takes at most {{max}}.",
+  "gallery_not_allowed_alert": "This community does not take galleries. Remove the gallery items to post here.",
+  "gallery_setting_info": "How many images, videos or audio files a post can add after its link, up to {{max}}. 0 turns galleries off."
 }

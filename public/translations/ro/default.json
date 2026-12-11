@@ -515,5 +515,11 @@
   "rejected": "respins",
   "reject_tell_author": "respinge și anunță autorul",
   "reject_as_spam": "spam: șterge fără a anunța autorul",
-  "mod_queue_empty": "Nimic nu așteaptă aprobarea."
+  "mod_queue_empty": "Nimic nu așteaptă aprobarea.",
+  "gallery": "galerie",
+  "gallery_description": "Imagini, videoclipuri sau audio afișate după link",
+  "gallery_item_not_media_alert": "Un element din galerie trebuie să fie un link https către un fișier imagine, video sau audio.",
+  "gallery_limit_alert": "Prea multe elemente în galerie. Această comunitate acceptă cel mult {{max}}.",
+  "gallery_not_allowed_alert": "Această comunitate nu acceptă galerii. Elimină elementele din galerie pentru a posta aici.",
+  "gallery_setting_info": "Câte imagini, videoclipuri sau fișiere audio poate adăuga o postare după linkul său, cel mult {{max}}. 0 dezactivează galeriile."
 }

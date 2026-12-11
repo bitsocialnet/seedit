@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import useCommunitySettings from '../../hooks/use-community-settings';
-import { useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
+import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
@@ -176,6 +176,34 @@ const RulesEditor = ({ isReadOnly }: { isReadOnly: boolean }) => {
             <span className={modernStyles.sentenceCase}>{t('add_rule')}</span>
           </button>
         </>
+      )}
+    </SettingsSection>
+  );
+};
+
+const GalleryLimitField = ({ features, isReadOnly }: { features: Record<string, unknown> | undefined; isReadOnly: boolean }) => {
+  const { t } = useTranslation();
+  const { maxPostGalleryItems, maxAllowed, setMaxPostGalleryItems } = useCommunityGalleryLimitDraft(features);
+  if (isReadOnly && !maxPostGalleryItems) return null;
+
+  return (
+    <SettingsSection id='gallery' title={t('gallery')} description={t('gallery_setting_info', { max: maxAllowed })}>
+      {isReadOnly ? (
+        <p className={styles.value}>{maxPostGalleryItems}</p>
+      ) : (
+        <input
+          className={`${settingsStyles.input} ${styles.galleryLimit}`}
+          aria-labelledby='gallery-title'
+          type='number'
+          inputMode='numeric'
+          min={0}
+          // a larger limit set elsewhere stays valid until it is changed, so it does not block saving other settings
+          max={Math.max(maxAllowed, maxPostGalleryItems)}
+          step={1}
+          placeholder='0'
+          value={maxPostGalleryItems || ''}
+          onChange={(event) => setMaxPostGalleryItems(event.target.valueAsNumber)}
+        />
       )}
     </SettingsSection>
   );
@@ -382,6 +410,7 @@ const ModernCommunitySettings = () => {
         <DescriptionField isReadOnly={isReadOnly} />
         {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
         <RulesEditor isReadOnly={isReadOnly} />
+        <GalleryLimitField features={community?.features} isReadOnly={isReadOnly} />
         <ModeratorsEditor isReadOnly={isReadOnly} />
         <ChallengeEditor
           publishedChallenges={community?.challenges}

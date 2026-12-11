@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { type Comment, useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { useDefaultSubscriptionAddresses } from '../../hooks/use-default-subscriptions';
+import usePostGalleryDraft from '../../hooks/use-post-gallery-draft';
 import usePostMediaDropzone from '../../hooks/use-post-media-dropzone';
 import useSubmitPost from '../../hooks/use-submit-post';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
-import { getLinkMediaInfo } from '../../lib/utils/media-utils';
+import { getLinkMediaInfo, type GalleryMediaInfo } from '../../lib/utils/media-utils';
 import { isValidURL } from '../../lib/utils/url-utils';
 import usePublishPostStore from '../../stores/use-publish-post-store';
 import CrosspostPreview from '../../components/crosspost-preview';
@@ -150,11 +151,12 @@ const BodyField = () => {
   );
 };
 
-const UploadBox = () => {
+// Stays mounted while the draft is full, so it keeps owning a batch it started until the batch ends.
+const UploadBox = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
   const { t } = useTranslation();
-  const { fileKinds, uploadPhase, getRootProps, getInputProps, isDragActive, chooseFile } = usePostMediaDropzone();
-  // Uploads are turned off in the preferences.
-  if (fileKinds.length === 0) return null;
+  const { fileKinds, uploadPhase, freeSlots, getRootProps, getInputProps, isDragActive, chooseFile } = usePostMediaDropzone(maxGalleryItems);
+  // Uploads are turned off in the preferences, or the draft takes no more files.
+  if (fileKinds.length === 0 || (freeSlots === 0 && !uploadPhase)) return null;
 
   if (uploadPhase) {
     return (
@@ -177,9 +179,103 @@ const UploadBox = () => {
   );
 };
 
-const MediaField = () => {
+const GalleryThumbnail = ({ mediaInfo }: { mediaInfo: GalleryMediaInfo }) => {
+  if (mediaInfo.type === 'video') return <video src={mediaInfo.url} muted preload='metadata' />;
+  if (mediaInfo.type === 'audio') return <span className={styles.galleryAudio}>♪</span>;
+  return <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} loading='lazy' />;
+};
+
+/** The post's media after its link, shown when the community takes a gallery or the draft already has one. */
+const GalleryField = ({ maxGalleryItems, galleryError }: { maxGalleryItems: number; galleryError: string | undefined }) => {
+  const { t } = useTranslation();
+  const { mediaInfos, itemCount, canAddItems, addUrl, removeItem } = usePostGalleryDraft(maxGalleryItems);
+  const [url, setUrl] = useState('');
+  const [urlError, setUrlError] = useState<string | undefined>();
+
+  const addItem = () => {
+    if (!url.trim()) return;
+    const error = addUrl(url);
+    setUrlError(error);
+    if (!error) setUrl('');
+  };
+
+  return (
+    <div className={styles.field}>
+      <div className={styles.labelRow}>
+        <label htmlFor='modern-submit-gallery-url' className={styles.label}>
+          <span className={modernStyles.sentenceCase}>{t('gallery')}</span> <span className={styles.optional}>({t('optional')})</span>
+        </label>
+        <span className={styles.hint}>
+          {itemCount}/{maxGalleryItems}
+        </span>
+      </div>
+      {mediaInfos.length > 0 && (
+        <ul className={styles.galleryItems}>
+          {mediaInfos.map((mediaInfo, index) => (
+            // A gallery can repeat a URL, and its items never reorder.
+            <li key={index} className={styles.galleryItem}>
+              <GalleryThumbnail mediaInfo={mediaInfo} />
+              <button type='button' className={styles.galleryRemoveButton} aria-label={t('remove')} title={t('remove')} onClick={() => removeItem(index)}>
+                <CloseIcon size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {galleryError ? (
+        <p className={`${styles.hint} ${styles.error}`} role='alert'>
+          {galleryError}
+        </p>
+      ) : (
+        canAddItems && (
+          <>
+            <div className={styles.inputWithIcon}>
+              <input
+                id='modern-submit-gallery-url'
+                className={styles.input}
+                type='url'
+                inputMode='url'
+                value={url}
+                placeholder='https://'
+                aria-invalid={Boolean(urlError)}
+                aria-describedby='modern-submit-gallery-hint'
+                autoCapitalize='off'
+                autoCorrect='off'
+                autoComplete='off'
+                spellCheck={false}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  setUrlError(undefined);
+                }}
+                onKeyDown={(event) => {
+                  // Enter adds the item instead of submitting the post, but not while an input method is composing.
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    addItem();
+                  }
+                }}
+              />
+              <button type='button' className={`${modernStyles.secondaryButton} ${styles.smallButton}`} disabled={!url.trim()} onClick={addItem}>
+                {t('add')}
+              </button>
+            </div>
+          </>
+        )
+      )}
+      {/* Files still fit an empty link when the gallery is full. */}
+      <UploadBox maxGalleryItems={maxGalleryItems} />
+      <p id='modern-submit-gallery-hint' className={`${styles.hint} ${urlError ? styles.error : ''}`}>
+        {urlError ?? <span className={modernStyles.sentenceCase}>{t('gallery_description')}</span>}
+      </p>
+    </div>
+  );
+};
+
+const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
   const { t } = useTranslation();
   const link = usePublishPostStore((state) => state.link);
+  const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
+  const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
   const crosspost = usePublishPostStore((state) => state.crosspost);
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
   const isInvalidLink = Boolean(link && !isValidURL(link));
@@ -235,7 +331,8 @@ const MediaField = () => {
           <PostMedia key={link} mediaInfo={getLinkMediaInfo(link)} link={link} onReveal={() => {}} />
         </div>
       ) : (
-        !link && <UploadBox />
+        // One upload box at a time: the gallery's takes files for an empty link too, and keeps the files it took.
+        !link && !hasGallery && !isUploadingGallery && <UploadBox maxGalleryItems={maxGalleryItems} />
       )}
     </div>
   );
@@ -270,12 +367,16 @@ const OptionsField = () => {
 
 const ModernSubmit = () => {
   const { t } = useTranslation();
-  const { communityAddress, community, shortAddress, isOffline, offlineTitle, submitPost } = useSubmitPost();
+  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost } = useSubmitPost();
   const title = usePublishPostStore((state) => state.title);
   const link = usePublishPostStore((state) => state.link);
+  const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
+  const crosspost = usePublishPostStore((state) => state.crosspost);
   // the post waits for a media upload to finish and fill in its link
-  const isUploadingMedia = usePublishPostStore((state) => state.isUploadingMedia);
-  const canSubmit = Boolean(title?.trim() && communityAddress && !(link && !isValidURL(link)) && !isUploadingMedia);
+  const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
+  // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
+  const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
+  const canSubmit = Boolean(title?.trim() && communityAddress && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError);
 
   const documentTitle = t('submit_to_string', { string: community?.title || shortAddress || 'Seedit', interpolation: { escapeValue: false } });
   useEffect(() => {
@@ -297,7 +398,10 @@ const ModernSubmit = () => {
         {isOffline && communityAddress && offlineTitle && <p className={styles.notice}>{offlineTitle}</p>}
         <TitleField />
         <BodyField />
-        <MediaField />
+        <MediaField maxGalleryItems={maxGalleryItems} />
+        {!crosspost && (hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && (
+          <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />
+        )}
         <OptionsField />
         <p className={`${styles.hint} ${modernStyles.sentenceCase}`}>{t('submit_notice')}</p>
         <div className={styles.footer}>

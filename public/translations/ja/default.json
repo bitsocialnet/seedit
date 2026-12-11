@@ -515,5 +515,11 @@
   "rejected": "却下済み",
   "reject_tell_author": "却下して投稿者に知らせる",
   "reject_as_spam": "スパム: 投稿者に知らせずに削除する",
-  "mod_queue_empty": "承認待ちのものはありません。"
+  "mod_queue_empty": "承認待ちのものはありません。",
+  "gallery": "ギャラリー",
+  "gallery_description": "リンクの後に表示される画像、動画、または音声",
+  "gallery_item_not_media_alert": "ギャラリーの項目は、画像・動画・音声ファイルへの https リンクである必要があります。",
+  "gallery_limit_alert": "ギャラリーの項目が多すぎます。このコミュニティは最大 {{max}} 件までです。",
+  "gallery_not_allowed_alert": "このコミュニティはギャラリーを受け付けていません。ここに投稿するにはギャラリーの項目を削除してください。",
+  "gallery_setting_info": "投稿がリンクの後に追加できる画像・動画・音声ファイルの数です（最大 {{max}} 件）。0 にするとギャラリーはオフになります。"
 }
