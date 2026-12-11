@@ -4,6 +4,7 @@ import { Link, Navigate, Outlet, useLocation, useOutletContext } from 'react-rou
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { useAccount, useAccountVotes, useComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
+import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
@@ -29,6 +30,7 @@ interface ProfileOutletContext {
   address: string;
   isOwnProfile: boolean;
   profileStatus: ProfileStatus;
+  profileResolution: AuthorProfileResolution;
   /** The account's own profile community, once it has one. */
   ownProfileAddress: string | undefined;
 }
@@ -220,9 +222,19 @@ const AccountHistory = ({ tab, profileAddress }: { tab: AuthorFeedTab; profileAd
 };
 
 /** Another author's posts and replies: their profile's posts, or their history from the comment they were opened from. */
-const AuthorHistory = ({ tab, address, profileStatus }: { tab: AuthorFeedTab; address: string; profileStatus: ProfileStatus }) => {
+const AuthorHistory = ({
+  tab,
+  address,
+  profileStatus,
+  profileResolution,
+}: {
+  tab: AuthorFeedTab;
+  address: string;
+  profileStatus: ProfileStatus;
+  profileResolution: AuthorProfileResolution;
+}) => {
   const { t } = useTranslation();
-  const { source, comments, hasMore, loadMore, error, shouldShowError, isMissingProfile } = useAuthorFeed(tab, profileStatus);
+  const { source, comments, hasMore, loadMore, error, shouldShowError, isMissingProfile } = useAuthorFeed(tab, profileStatus, profileResolution);
 
   if (isMissingProfile) {
     return (
@@ -256,8 +268,12 @@ const AuthorHistory = ({ tab, address, profileStatus }: { tab: AuthorFeedTab; ad
 const useProfileOutletContext = () => useOutletContext<ProfileOutletContext>();
 
 const HistoryTab = ({ tab }: { tab: AuthorFeedTab }) => {
-  const { address, isOwnProfile, profileStatus, ownProfileAddress } = useProfileOutletContext();
-  return isOwnProfile ? <AccountHistory tab={tab} profileAddress={ownProfileAddress} /> : <AuthorHistory tab={tab} address={address} profileStatus={profileStatus} />;
+  const { address, isOwnProfile, profileStatus, ownProfileAddress, profileResolution } = useProfileOutletContext();
+  return isOwnProfile ? (
+    <AccountHistory tab={tab} profileAddress={ownProfileAddress} />
+  ) : (
+    <AuthorHistory tab={tab} address={address} profileStatus={profileStatus} profileResolution={profileResolution} />
+  );
 };
 
 const Overview = () => <HistoryTab tab='overview' />;
@@ -405,12 +421,17 @@ const Profile = () => {
   }, [profileTitle]);
 
   const outletContext = useMemo<ProfileOutletContext>(
-    () => ({ address, isOwnProfile, profileStatus, ownProfileAddress }),
-    [address, isOwnProfile, profileStatus, ownProfileAddress],
+    () => ({ address, isOwnProfile, profileStatus, ownProfileAddress, profileResolution: profile.profileResolution }),
+    [address, isOwnProfile, profileStatus, ownProfileAddress, profile.profileResolution],
   );
 
   // Only the account's own profile has private tabs; until the account loads it is not known whose profile this is.
-  if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) return <Navigate to={getProfilePath(address)} replace state={location.state} />;
+  if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) {
+    if (!profile.profileResolution?.address) {
+      return profile.profileResolution?.error ? <ErrorDisplay error={profile.profileResolution.error} /> : <LoadingEllipsis string={t('loading')} />;
+    }
+    return <Navigate to={getProfilePath(address)} replace state={location.state} />;
+  }
 
   return (
     <div className={styles.content}>

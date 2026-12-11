@@ -14,6 +14,7 @@ const ownProfile = () => ({
   shortAddress: 'alice.bso',
   displayName: 'Alice' as string | undefined,
   profileStatus: 'found' as 'loading' | 'found' | 'missing',
+  profileResolution: { address: 'alice.bso', state: 'succeeded', error: undefined },
   isOwnProfile: true,
   isOtherAuthor: false,
   canCreateProfile: false,
@@ -25,6 +26,7 @@ const otherProfile = () => ({ ...ownProfile(), address: 'bob.bso', shortAddress:
 const testState = vi.hoisted(() => ({
   account: {} as object | undefined,
   profile: undefined as unknown as Record<string, unknown>,
+  commentCids: [] as string[],
   authorFeedArgs: undefined as unknown[] | undefined,
   authorFeed: { source: 'none', comments: [] as unknown[], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false },
   forgeProfile: {
@@ -40,7 +42,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccountComments: () => ({ accountComments: [] }),
   useFeed: () => ({ feed: [], hasMore: false, loadMore: () => {} }),
   useAccountVotes: () => ({ accountVotes: [] }),
-  useComment: () => undefined,
+  useComment: ({ commentCid }: { commentCid: string }) => {
+    testState.commentCids.push(commentCid);
+    return undefined;
+  },
 }));
 vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ available: false, signedIn: false }), useRequireSignIn: () => () => true }));
 vi.mock('../../hooks/use-author-profile', () => ({ default: () => testState.profile }));
@@ -85,6 +90,7 @@ describe('Profile', () => {
 
   beforeEach(() => {
     testState.account = {};
+    testState.commentCids = [];
     testState.profile = ownProfile();
     testState.authorFeedArgs = undefined;
     testState.authorFeed = { source: 'none', comments: [], hasMore: false, loadMore: () => {}, error: undefined, shouldShowError: false, isMissingProfile: false };
@@ -124,7 +130,7 @@ describe('Profile', () => {
   it("lists another author's feed for the tab, without the own profile links", async () => {
     testState.profile = otherProfile();
     await render('/u/bob.bso/comments');
-    expect(testState.authorFeedArgs).toEqual(['comments', 'found']);
+    expect(testState.authorFeedArgs).toEqual(['comments', 'found', testState.profile.profileResolution]);
     expect(container.querySelector('a[href="/s/bob.bso/submit"]')).toBeNull();
   });
 
@@ -134,6 +140,19 @@ describe('Profile', () => {
     await render('/u/bob.bso');
     expect(container.textContent).toContain('no_profile_yet');
     expect(container.textContent).toContain('bob.bso');
+  });
+
+  it('holds a private named route until ownership is known, without reading saved data', async () => {
+    testState.account = { savedComments: ['secret'] };
+    testState.profile = { ...otherProfile(), address: 'alice.bso', profileResolution: { address: undefined, state: 'initializing', error: undefined } };
+    await render('/u/alice.bso/saved');
+    expect(location()?.getAttribute('data-pathname')).toBe('/u/alice.bso/saved');
+    expect(testState.commentCids).toEqual([]);
+    expect(container.textContent).toContain('loading');
+    testState.profile = ownProfile();
+    await render('/u/alice.bso/saved');
+    expect(location()?.getAttribute('data-pathname')).toBe('/u/alice.bso/saved');
+    expect(testState.commentCids).toContain('secret');
   });
 
   it("sends another author's private tab to their profile, with the link state", async () => {

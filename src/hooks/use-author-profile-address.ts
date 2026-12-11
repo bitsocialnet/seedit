@@ -6,7 +6,7 @@ const KEY_ADDRESS = /^12D3KooW[1-9A-HJ-NP-Za-km-z]{44}$/;
 /** BSIP-14 profiles are loaded by author key, never as a community bearing the author's name. */
 export const useAuthorProfileAddress = (address: string | undefined) => {
   const isName = Boolean(address?.includes('.'));
-  const resolution = useResolvedAuthorAddress(isName ? { author: { address } } : undefined);
+  const resolution = useResolvedAuthorAddress(isName ? { author: { address }, cache: false } : undefined);
   const resolvedAddress = resolution.resolvedAddress;
   const invalidKey = Boolean(resolvedAddress && !KEY_ADDRESS.test(resolvedAddress));
   const invalidKeyError = useMemo(() => (invalidKey ? new Error('Author name did not resolve to an Ed25519 key address') : undefined), [invalidKey]);
@@ -16,3 +16,5 @@ export const useAuthorProfileAddress = (address: string | undefined) => {
     state: isName ? resolution.state : 'succeeded',
   };
 };
+
+export type AuthorProfileResolution = ReturnType<typeof useAuthorProfileAddress>;

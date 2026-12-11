@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuthorComments, useFeed, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
 import { useProfileCommentCid, type ProfileStatus } from './use-author-profile';
-import { useAuthorProfileAddress } from './use-author-profile-address';
+import type { AuthorProfileResolution } from './use-author-profile-address';
 import { getCommunityIdentifiers } from './use-community-identifier';
 
 export type AuthorFeedTab = 'overview' | 'submitted' | 'comments';
@@ -16,12 +16,11 @@ const noComments: (Comment | undefined)[] = [];
  * when the address has none, come from their history followed back from the comment the profile link was opened from
  * (router state). Seedit does not copy an author's posts elsewhere into their profile yet.
  */
-const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus) => {
+const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus, profileResolution: AuthorProfileResolution) => {
   const location = useLocation();
   const navigate = useNavigate();
   const { authorAddress } = useParams();
   const commentCid = useProfileCommentCid();
-  const profileResolution = useAuthorProfileAddress(authorAddress);
   const profileAddress = profileResolution.address;
 
   const { authorComments, error: historyError, lastCommentCid, hasMore: historyHasMore, loadMore: loadMoreHistory } = useAuthorComments({ commentCid, authorAddress });

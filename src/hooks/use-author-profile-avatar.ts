@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { type Comment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { getPublishedProfileRecord } from '../lib/utils/author-profile-utils';
 import { getPkcAddressFromPublicKey } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-address.js';
 
 /** Read a known BSIP-14 profile without probing peers for every author in a feed. */
@@ -16,7 +17,8 @@ export const useAuthorProfileAvatar = (comment: Comment) => {
     }
   }, [publicKey, pseudonymityMode]);
   const profile = useCommunity(signerAddress ? { community: { publicKey: signerAddress }, onlyIfCached: true } : undefined);
+  const published = getPublishedProfileRecord(profile);
   const avatarUrl =
-    profile?.updatedAt && profile.suggested?.uiType === 'author' && typeof profile.suggested.avatarUrl === 'string' ? profile.suggested.avatarUrl : undefined;
+    published?.updatedAt && published.suggested?.uiType === 'author' && typeof published.suggested.avatarUrl === 'string' ? published.suggested.avatarUrl : undefined;
   return { address: signerAddress || comment.author?.address, avatarUrl };
 };

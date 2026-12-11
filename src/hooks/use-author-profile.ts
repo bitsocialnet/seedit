@@ -12,6 +12,7 @@ import {
   type Comment,
   type Community,
 } from '@bitsocial/bitsocial-react-hooks';
+import { getPublishedProfileRecord } from '../lib/utils/author-profile-utils';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import { estimateAuthorKarma, findAuthorCommunities } from '../lib/utils/user-utils';
@@ -26,7 +27,8 @@ export type ProfileStatus = 'loading' | 'found' | 'missing' | 'unavailable';
 
 export const getProfileStatus = (community: Community | undefined): ProfileStatus => {
   // A profile is the community anchored at the author's key that calls itself an author community.
-  if (community?.updatedAt) return community.suggested?.uiType === 'author' ? 'found' : 'missing';
+  const published = getPublishedProfileRecord(community);
+  if (published?.updatedAt) return published.suggested?.uiType === 'author' ? 'found' : 'missing';
   // pkc-js keeps retrying an address it cannot resolve, so a failed first load is the most that will be known.
   return community?.error || community?.firstLoadFailed ? 'missing' : 'loading';
 };
@@ -75,7 +77,7 @@ const useAuthorProfile = () => {
   const { available: signInAvailable, signedIn, profileAddress: ownProfileAddress } = useSignIn();
   const profileAddress = useAuthorProfileAddress(authorAddress);
   const profileKeyAddress = profileAddress.address;
-  const isOwnProfile = isAccountAddress(account, ownProfileAddress, authorAddress) || isAccountAddress(account, ownProfileAddress, profileKeyAddress);
+  const isOwnProfile = isAccountAddress(account, ownProfileAddress, profileKeyAddress);
   const { blocked, unblock, block } = useBlock({ address: authorAddress });
 
   const profileCommunity = useCommunity(profileKeyAddress ? { community: getCommunityIdentifier(profileKeyAddress) } : undefined);
@@ -85,6 +87,7 @@ const useAuthorProfile = () => {
       ? 'missing'
       : getProfileStatus(profileCommunity);
   const profile = profileStatus === 'found' ? profileCommunity : undefined;
+  const publishedProfile = getPublishedProfileRecord(profile);
   const profilePosts = getPreloadedPosts(profile);
 
   // The account's own history, which only its own profile reads.
@@ -130,11 +133,11 @@ const useAuthorProfile = () => {
   const { postScore, replyScore } = karma;
   const knownTimestamps = isOwnProfile ? [(oldestAccountComment[0] as { timestamp?: number } | undefined)?.timestamp] : knownComments.map(({ timestamp }) => timestamp);
   // The profile's creation dates the account when nothing older is known.
-  const timestamps = [...knownTimestamps, profile?.createdAt].filter((timestamp): timestamp is number => typeof timestamp === 'number' && timestamp > 0);
+  const timestamps = [...knownTimestamps, publishedProfile?.createdAt].filter((timestamp): timestamp is number => typeof timestamp === 'number' && timestamp > 0);
   const accountAgeTimestamp = timestamps.length ? Math.min(...timestamps) : undefined;
 
   const ownDisplayName = stripTripcodeProof(account?.author?.displayName);
-  const profileTitle = typeof profile?.title === 'string' ? profile.title.trim() : '';
+  const profileTitle = typeof publishedProfile?.title === 'string' ? publishedProfile.title.trim() : '';
   const otherAuthor = author?.author ?? knownComments.find((comment) => comment.author?.address === authorAddress)?.author;
   const displayName = (isOwnProfile ? ownDisplayName || profileTitle : profileTitle || stripTripcodeProof(otherAuthor?.displayName)) || undefined;
   const shortAddress: string | undefined =
@@ -143,17 +146,18 @@ const useAuthorProfile = () => {
   // The profile is a community the account owns, which is not one it moderates.
   const moderatedCommunities = [
     ...new Set(isOwnProfile ? Object.keys(accountCommunities || {}) : findAuthorCommunities(authorAddress, Object.values(cachedCommunities))),
-  ].filter((address) => address !== authorAddress && address !== ownProfileAddress);
+  ].filter((address) => address !== authorAddress && address !== profileKeyAddress && address !== ownProfileAddress);
 
   return {
     address: authorAddress,
     shortAddress,
     displayName,
     /** The profile's about text. */
-    description: typeof profile?.description === 'string' ? profile.description : undefined,
-    avatarUrl: typeof profile?.suggested?.avatarUrl === 'string' ? profile.suggested.avatarUrl : undefined,
-    bannerUrl: typeof profile?.suggested?.bannerUrl === 'string' ? profile.suggested.bannerUrl : undefined,
+    description: typeof publishedProfile?.description === 'string' ? publishedProfile.description : undefined,
+    avatarUrl: typeof publishedProfile?.suggested?.avatarUrl === 'string' ? publishedProfile.suggested.avatarUrl : undefined,
+    bannerUrl: typeof publishedProfile?.suggested?.bannerUrl === 'string' ? publishedProfile.suggested.bannerUrl : undefined,
     profileStatus,
+    profileResolution: profileAddress,
     /** Post karma counts from 1, as on old Reddit. */
     postKarma: postScore + 1,
     commentKarma: replyScore,
@@ -169,7 +173,7 @@ const useAuthorProfile = () => {
     /** The account's own profile that the default host has not created yet: creating it can be retried here. */
     canCreateProfile: isOwnProfile && signInAvailable && signedIn && !ownProfileAddress,
     /** On the account's own profile, the profile community it posts to and edits, once it has one. */
-    ownProfileAddress: isOwnProfile ? ownProfileAddress || (profileStatus === 'found' ? authorAddress : undefined) : undefined,
+    ownProfileAddress: isOwnProfile ? ownProfileAddress || (profileStatus === 'found' ? profileKeyAddress : undefined) : undefined,
     blocked,
     block,
     unblock,

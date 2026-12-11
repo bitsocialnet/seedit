@@ -33,11 +33,6 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     testState.historyOptions = options;
     return testState.history;
   },
-  useResolvedAuthorAddress: () => ({
-    resolvedAddress: '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu',
-    state: testState.resolutionError ? 'failed' : 'succeeded',
-    error: testState.resolutionError,
-  }),
   useFeed: (options: Record<string, unknown>) => {
     testState.feedOptions = options;
     return { feed: testState.feed, hasMore: false, loadMore: () => {}, error: undefined };
@@ -47,7 +42,11 @@ vi.mock('./use-sign-in', () => ({ useSignIn: () => ({ available: false, signedIn
 
 let result: ReturnType<typeof useAuthorFeed>;
 const FeedProbe = ({ tab, profileStatus }: { tab: AuthorFeedTab; profileStatus: ProfileStatus }) => {
-  result = useAuthorFeed(tab, profileStatus);
+  result = useAuthorFeed(tab, profileStatus, {
+    address: testState.resolutionError ? undefined : '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu',
+    state: testState.resolutionError ? 'failed' : 'succeeded',
+    error: testState.resolutionError,
+  });
   const location = useLocation();
   return <output data-location={location.pathname + location.search} data-state={JSON.stringify(location.state)} />;
 };

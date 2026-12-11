@@ -16,7 +16,11 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ author: { address: 'me.bso' } }),
   useAuthorAddress: () => ({ authorAddress: testState.authorAddress, shortAuthorAddress: 'them' }),
   useBlock: () => ({ blocked: false, unblock: vi.fn() }),
-  useCommunity: () => ({ roles: testState.roles, updatedAt: 1, suggested: { uiType: 'author', avatarUrl: testState.avatarUrl } }),
+  useCommunity: () => ({
+    roles: testState.roles,
+    updatedAt: 1,
+    raw: { communityIpfs: { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: testState.avatarUrl } } },
+  }),
   useEditedComment: () => ({ editedComment: undefined }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));

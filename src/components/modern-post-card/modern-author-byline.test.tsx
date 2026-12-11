@@ -12,7 +12,9 @@ const KEY = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAuthorAddress: () => ({ authorAddress: KEY, shortAuthorAddress: 'Cm8hzun1TM8V' }),
   useCommunity: (options?: { community: { publicKey?: string } }) =>
-    options?.community.publicKey === KEY ? { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: 'https://example.com/avatar.png' } } : {},
+    options?.community.publicKey === KEY
+      ? { updatedAt: 1, raw: { communityIpfs: { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: 'https://example.com/avatar.png' } } } }
+      : {},
   useComment: () => undefined,
   useEditedComment: () => ({}),
   useBlock: () => ({}),

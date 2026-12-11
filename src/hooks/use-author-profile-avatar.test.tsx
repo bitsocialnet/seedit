@@ -28,6 +28,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 let root: Root;
 let container: HTMLDivElement;
 const comment = (extra: Partial<Comment> = {}) => ({ author: { address: 'unverified.bso' }, signature: { type: 'ed25519', publicKey: PUBLIC_KEY }, ...extra }) as Comment;
+const published = (suggested: Record<string, unknown>) => ({ updatedAt: 1, raw: { communityIpfs: { updatedAt: 1, suggested } } });
 const render = (value = comment()) => act(async () => root.render(<ModernAuthorAvatar comment={value} />));
 
 describe('BSIP-14 author avatar', () => {
@@ -52,7 +53,7 @@ describe('BSIP-14 author avatar', () => {
   });
 
   it('shows only a loaded author profile image and recovers from broken or changed URLs', async () => {
-    testState.community = { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: 'https://example.com/avatar.png' } };
+    testState.community = published({ uiType: 'author', avatarUrl: 'https://example.com/avatar.png' });
     await render();
     const image = container.querySelector('img')!;
     expect(image.getAttribute('src')).toBe('https://example.com/avatar.png');
@@ -60,16 +61,16 @@ describe('BSIP-14 author avatar', () => {
     expect(image.getAttribute('loading')).toBe('lazy');
     await act(async () => image.dispatchEvent(new Event('error')));
     expect(container.querySelector('img')).toBeNull();
-    testState.community = { updatedAt: 2, suggested: { uiType: 'author', avatarUrl: 'https://example.com/new.png' } };
+    testState.community = published({ uiType: 'author', avatarUrl: 'https://example.com/new.png' });
     await render();
     expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/new.png');
-    testState.community = { updatedAt: 2, suggested: { avatarUrl: 'https://example.com/not-a-profile.png' } };
+    testState.community = published({ avatarUrl: 'https://example.com/not-a-profile.png' });
     await render();
     expect(container.querySelector('img')).toBeNull();
   });
 
   it('does not attribute an alias profile to a pseudonymous author or probe a pending author', async () => {
-    testState.community = { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: 'https://example.com/alias.png' } };
+    testState.community = published({ uiType: 'author', avatarUrl: 'https://example.com/alias.png' });
     await render(comment({ pseudonymityMode: 'per-post' }));
     expect(testState.readKeys).not.toContain(SIGNER);
     expect(container.querySelector('img')).toBeNull();
@@ -80,6 +81,20 @@ describe('BSIP-14 author avatar', () => {
     await render(comment({ signature: { type: 'ed25519', publicKey: 'invalid' } } as Partial<Comment>));
     await render(comment({ signature: { type: 'unknown', publicKey: PUBLIC_KEY } } as Partial<Comment>));
     expect(testState.readKeys).toEqual([]);
+    expect(container.querySelector('img')).toBeNull();
+  });
+  it('ignores optimistic promotion of a board and optimistic replacement of a profile picture', async () => {
+    testState.community = { ...published({ uiType: 'community' }), suggested: { uiType: 'author', avatarUrl: 'https://example.com/optimistic.png' } };
+    await render();
+    expect(container.querySelector('img')).toBeNull();
+    testState.community = {
+      ...published({ uiType: 'author', avatarUrl: 'https://example.com/published.png' }),
+      suggested: { uiType: 'author', avatarUrl: 'https://example.com/optimistic.png' },
+    };
+    await render();
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/published.png');
+    testState.community = { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: 'https://example.com/no-record.png' } };
+    await render();
     expect(container.querySelector('img')).toBeNull();
   });
 });

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAccount, useAccountVotes, type Comment } from '@bitsocial/bitsocial-react-hooks';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
+import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
@@ -107,9 +108,19 @@ const NoProfile = ({ address }: { address: string }) => {
 };
 
 /** Another author's posts and replies: their profile's posts, or their history from the comment they were opened from. */
-const AuthorCommentsList = ({ address, tab, profileStatus }: { address: string; tab: AuthorFeedTab; profileStatus: ProfileStatus }) => {
+const AuthorCommentsList = ({
+  address,
+  tab,
+  profileStatus,
+  profileResolution,
+}: {
+  address: string;
+  tab: AuthorFeedTab;
+  profileStatus: ProfileStatus;
+  profileResolution: AuthorProfileResolution;
+}) => {
   const { t } = useTranslation();
-  const { source, comments, hasMore, loadMore, error, shouldShowError, isMissingProfile } = useAuthorFeed(tab, profileStatus);
+  const { source, comments, hasMore, loadMore, error, shouldShowError, isMissingProfile } = useAuthorFeed(tab, profileStatus, profileResolution);
   // The history can hold places for comments that have not loaded.
   const loadedComments = useMemo(() => comments.filter((comment): comment is Comment => Boolean(comment)), [comments]);
   if (isMissingProfile) return <NoProfile address={address} />;
@@ -184,7 +195,16 @@ const ModernProfile = () => {
   }, [profileTitle]);
 
   // Only the account's own profile has private tabs; until the account loads it is not known whose profile this is.
-  if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) return <Navigate to={getProfilePath(address)} replace state={location.state} />;
+  if (account && !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab)) {
+    if (!profile.profileResolution?.address) {
+      return (
+        <ModernColumns>
+          <ModernUserFeedStatus text={profile.profileResolution?.error?.message || t('loading')} isLoading={!profile.profileResolution?.error} />
+        </ModernColumns>
+      );
+    }
+    return <Navigate to={getProfilePath(address)} replace state={location.state} />;
+  }
 
   const tabs = (isOwnProfile ? OWN_PROFILE_TABS : PROFILE_TABS).map((name) => ({
     path: getProfilePath(address, name),
@@ -195,7 +215,8 @@ const ModernProfile = () => {
 
   let list: ReactNode;
   if (!account) list = <ModernUserFeedStatus text={t('loading')} isLoading />;
-  else if (!isOwnProfile) list = <AuthorCommentsList address={address} tab={tab as AuthorFeedTab} profileStatus={profileStatus} />;
+  else if (!isOwnProfile)
+    list = <AuthorCommentsList address={address} tab={tab as AuthorFeedTab} profileStatus={profileStatus} profileResolution={profile.profileResolution} />;
   else if (tab === 'upvoted' || tab === 'downvoted') list = <VotedList key={`${tab}|${sortType}`} vote={tab === 'upvoted' ? 1 : -1} sortType={sortType} />;
   else if (tab === 'hidden') list = <HiddenList />;
   else if (tab === 'saved') list = <SavedList savedCids={account.savedComments ?? []} />;
