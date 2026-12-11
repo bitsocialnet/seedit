@@ -4,7 +4,7 @@ import { act, useLayoutEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommunityLoadStatus } from '@bitsocial/bitsocial-react-hooks';
-import { getP2PStats, type AccountShape, type ConnectedPeersStatRow, type StatRow } from '../lib/p2p-stats';
+import type { AccountShape, ConnectedPeersStatRow, StatRow } from '../lib/p2p-stats';
 import type { P2PRuntimeMode } from '../lib/p2p-runtime';
 import useP2PStats, { type P2PStatsResult } from './use-p2p-stats';
 
@@ -13,7 +13,14 @@ import useP2PStats, { type P2PStatsResult } from './use-p2p-stats';
 const communitiesState = vi.hoisted(() => ({ loadStatuses: [] as Pick<CommunityLoadStatus, 'firstLoadFailed'>[] }));
 const loadCommunities = vi.hoisted(() => vi.fn());
 
-vi.mock('../lib/p2p-stats', () => ({ getP2PStats: vi.fn() }));
+const readStats = vi.hoisted(() => vi.fn<() => Promise<StatRow[]>>());
+vi.mock(import('../lib/p2p-stats'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  createP2PStatsReader: (signal: AbortSignal, publish: (rows: StatRow[], timestamp: number) => void) => async () => {
+    const rows = await readStats();
+    if (!signal.aborted) publish(rows, Date.now());
+  },
+}));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useCommunities: (options: unknown) => {
     loadCommunities(options);
@@ -21,7 +28,6 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   },
 }));
 
-const readStats = vi.mocked(getP2PStats);
 const committedStats = vi.fn<(stats: P2PStatsResult) => void>();
 
 function StatsOutput({ stats }: { stats: P2PStatsResult }) {
@@ -191,8 +197,37 @@ describe('useP2PStats while the browser node connects', () => {
     expect(getLatestStats().connecting).toBe(false);
   });
 
+  it('shows pending counters until the first peer event, including when it arrives during a read', async () => {
+    const node = new EventTarget();
+    const accountWithNode = { ...account, pkc: { clients: { libp2pJsClients: { default: { _helia: { libp2p: node } } } } } };
+    const sent = { name: 'Data sent', value: '0 B', pendingWhileConnecting: true };
+    const received = { name: 'Data received', value: '8 KB', pendingWhileConnecting: false };
+    communitiesState.loadStatuses = [];
+    readStats.mockResolvedValueOnce([peersRow(0), sent, received]);
+    await render({ account: accountWithNode });
+    expect(getLatestStats().connecting).toBe(true);
+    expect(getLatestStats().rows).toContainEqual({ ...sent, value: 'Loading…' });
+    expect(getLatestStats().rows).toContainEqual(received);
+
+    const poll = createPendingPoll();
+    readStats.mockReturnValueOnce(poll.promise).mockResolvedValueOnce([peersRow(1), sent, received]);
+    await act(async () => vi.advanceTimersByTime(5000));
+    await act(async () => {
+      node.dispatchEvent(new Event('peer:connect'));
+    });
+    expect(readStats).toHaveBeenCalledTimes(2);
+    await act(async () => poll.resolve([peersRow(0), sent, received]));
+    expect(readStats).toHaveBeenCalledTimes(3);
+    expect(getLatestStats()).toMatchObject({ connecting: false, rows: [peersRow(1), sent, received] });
+
+    readStats.mockResolvedValueOnce([peersRow(0), sent, received]);
+    await act(async () => vi.advanceTimersByTime(5000));
+    expect(getLatestStats()).toMatchObject({ connecting: false, rows: [peersRow(0), sent, received] });
+  });
+
   it('stops connecting after 30 seconds without a connection, as for cached communities that never report a failed load', async () => {
-    readStats.mockResolvedValue([peersRow(0)]);
+    const sent = { name: 'Data sent', value: '0 B', pendingWhileConnecting: true };
+    readStats.mockResolvedValue([peersRow(0), sent]);
     await render({ account });
     expect(getLatestStats().connecting).toBe(true);
 
@@ -205,7 +240,20 @@ describe('useP2PStats while the browser node connects', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(getLatestStats().connecting).toBe(false);
-    expect(getLatestStats().rows).toEqual([peersRow(0)]);
+    expect(getLatestStats().rows).toEqual([peersRow(0), sent]);
+
+    await render({ account: { ...account, id: 'another-account' } });
+    expect(getLatestStats().connecting).toBe(true);
+  });
+
+  it('waits for starter subscriptions but shows a confirmed empty account immediately', async () => {
+    communitiesState.loadStatuses = [];
+    readStats.mockResolvedValue([peersRow(0)]);
+    await render({ account: { subscriptions: [] } });
+    expect(getLatestStats().connecting).toBe(true);
+
+    await render({ account: { subscriptions: [], seeditStarterSubscriptions: { knownAddresses: [] } } });
+    expect(getLatestStats().connecting).toBe(false);
   });
 
   it('reports no peers, not connecting, once every community has failed to load', async () => {
