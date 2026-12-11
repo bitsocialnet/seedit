@@ -12,7 +12,8 @@ export { getEnabledProviders, getProviderOrder, resolveUploadSettings } from './
 export { ensureProviderAvailability, getProviderAvailabilitySnapshot, subscribeProviderAvailability } from './provider-availability';
 export type { ProviderAvailabilitySnapshot } from './provider-availability';
 export { orchestrateUpload } from './upload-orchestrator';
-export { formatAggregatedError, formatPreferredModeError } from './error-format';
+export { createForgeUploadAuthorizer, getUploadExemptionServerUrl, type ForgeUploadAuthorizer } from './forge-upload-authorization';
+export { describeAttemptError, formatAggregatedError, formatAttemptDiagnostics, formatPreferredModeError } from './error-format';
 export { getMediaHostingRuntime } from './runtime';
 export { stripMediaMetadata } from './strip-media-metadata';
 export { getTurnstileToken } from './turnstile';

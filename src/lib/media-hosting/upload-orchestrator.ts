@@ -1,3 +1,4 @@
+import type { ForgeUploadAuthorizer } from './forge-upload-authorization';
 import type { ProviderAttempt, ProviderId, UploadAttemptStage, UploadedMedia, UploadPhase } from './types';
 import { stripMediaMetadata } from './strip-media-metadata';
 import { uploadToCatbox } from './catbox';
@@ -49,8 +50,14 @@ async function fileToByteArray(file: File): Promise<number[]> {
  * Uploads a file via a single provider. Forge and catbox use their web APIs;
  * imgur/imgbb use Electron automation when available.
  */
-async function uploadViaProvider(provider: ProviderId, file: File, onPhaseChange?: (phase: UploadPhase) => void): Promise<UploadedMedia> {
-  if (provider === 'forge') return uploadToForge(await stripMediaMetadata(file), { onChecking: () => onPhaseChange?.('checking') });
+async function uploadViaProvider(
+  provider: ProviderId,
+  file: File,
+  onPhaseChange?: (phase: UploadPhase) => void,
+  authorizeForgeUpload?: ForgeUploadAuthorizer,
+): Promise<UploadedMedia> {
+  if (provider === 'forge')
+    return uploadToForge(await stripMediaMetadata(file), { onChecking: () => onPhaseChange?.('checking'), authorizeUpload: authorizeForgeUpload });
   if (provider === 'catbox') return { url: await uploadToCatbox(await stripMediaMetadata(file)) };
   if (provider === 'imgur' || provider === 'imgbb') {
     const electronApi = typeof window !== 'undefined' ? window.electronApi : undefined;
@@ -85,22 +92,29 @@ async function uploadViaProvider(provider: ProviderId, file: File, onPhaseChange
 interface PluginRejectionMeta {
   stage?: UploadAttemptStage;
   matchedSelectors?: string[];
+  reasonKey?: string;
 }
 
 /**
  * Orchestrates a web or Electron upload, or an Android forge attempt: tries each provider in order, returns the first success.
  * Collects attempt errors with deterministic metadata (provider, stage, elapsedMs, matchedSelectors).
  * Throws with attempts if all fail. `onPhaseChange` hears 'uploading' as each provider
- * starts and 'checking' once a provider that reports it has received the file.
+ * starts and 'checking' once a provider that reports it has received the file. `authorizeForgeUpload`
+ * lets an author the community exempts upload to Forge through a restricted connection.
  */
-export async function orchestrateUpload(file: File, providerOrder: ProviderId[], onPhaseChange?: (phase: UploadPhase) => void): Promise<UploadedMedia> {
+export async function orchestrateUpload(
+  file: File,
+  providerOrder: ProviderId[],
+  onPhaseChange?: (phase: UploadPhase) => void,
+  authorizeForgeUpload?: ForgeUploadAuthorizer,
+): Promise<UploadedMedia> {
   const attempts: ProviderAttempt[] = [];
 
   for (const provider of providerOrder) {
     const start = Date.now();
     onPhaseChange?.('uploading');
     try {
-      return await uploadViaProvider(provider, file, onPhaseChange);
+      return await uploadViaProvider(provider, file, onPhaseChange, authorizeForgeUpload);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       const elapsedMs = Date.now() - start;
@@ -113,6 +127,7 @@ export async function orchestrateUpload(file: File, providerOrder: ProviderId[],
         stage: meta?.stage ?? parsed.stage,
         elapsedMs,
         matchedSelectors: meta?.matchedSelectors ?? parsed.matchedSelectors,
+        ...(meta?.reasonKey ? { reasonKey: meta.reasonKey } : {}),
       });
     }
   }

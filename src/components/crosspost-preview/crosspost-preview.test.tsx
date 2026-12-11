@@ -28,6 +28,8 @@ const testState = vi.hoisted(() => ({
   source: {} as Record<string, any>,
 }));
 
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useCrosspost: () => testState.source,
 }));
@@ -50,6 +52,10 @@ vi.mock('../../lib/utils/media-utils', () => ({
   },
 }));
 
+vi.mock('../../hooks/use-is-nsfw-community', () => ({
+  useIsNsfwCommunity: () => false,
+}));
+
 vi.mock('../embed', () => ({
   default: ({ url }: { url: string }) => createElement('div', { 'data-testid': 'embed', 'data-url': url }),
 }));
@@ -70,9 +76,9 @@ describe('CrosspostPreview', () => {
     container.remove();
   });
 
-  const renderPreview = async () => {
+  const renderPreview = async (props: { modern?: boolean; revealed?: boolean } = {}) => {
     await act(async () => {
-      root.render(createElement(CrosspostPreview, { crosspost: { cid: 'source-cid', comment: {} } }));
+      root.render(createElement(CrosspostPreview, { crosspost: { cid: 'source-cid', comment: {} }, ...props }));
     });
     // Markdown loads lazily; let its module resolve so React retries the suspended selftext.
     await act(async () => {
@@ -140,5 +146,65 @@ describe('CrosspostPreview', () => {
     await renderPreview();
 
     expect(container.querySelector('[data-testid="embed"]')?.getAttribute('data-url')).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  });
+  it('keeps a spoilered source media hidden in the old interface, with no cover', async () => {
+    testState.source = { ...testState.source, link: 'https://example.com/source.jpg', spoiler: true };
+    await renderPreview();
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toContain('A compact source excerpt');
+    expect(container.querySelector('button')).toBeNull();
+  });
+
+  it('covers a spoilered source in the modern interface until it is revealed', async () => {
+    testState.source = { ...testState.source, link: 'https://example.com/source.jpg', spoiler: true };
+    await renderPreview({ modern: true });
+
+    const covered = container.querySelector('[inert]');
+    expect(covered?.querySelector('img[src="https://example.com/source.jpg"]')).toBeTruthy();
+    expect(covered?.textContent).toContain('A compact source excerpt');
+    const revealButton = container.querySelector('button');
+    expect(revealButton?.textContent).toBe('view_spoiler');
+
+    await act(async () => {
+      revealButton?.click();
+    });
+
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(container.querySelector('img[src="https://example.com/source.jpg"]')).not.toBeNull();
+  });
+
+  it('keeps an untitled covered source excerpt out of its title until it is revealed', async () => {
+    testState.source = { ...testState.source, title: undefined, spoiler: true, isCommunityVerified: true };
+    await renderPreview({ modern: true });
+
+    const header = container.querySelector('section > div');
+    expect(header?.textContent).not.toContain('A compact source excerpt');
+    expect(container.querySelector('a[aria-label="A compact source excerpt"]')).toBeNull();
+    expect(container.querySelector('[inert]')?.textContent).toContain('A compact source excerpt');
+
+    await act(async () => {
+      container.querySelector('button')?.click();
+    });
+
+    expect(container.querySelector('a[aria-label="A compact source excerpt"]')).not.toBeNull();
+  });
+
+  it('shows a spoilered source uncovered once the post that shares it is revealed', async () => {
+    testState.source = { ...testState.source, link: 'https://example.com/source.jpg', spoiler: true };
+    await renderPreview({ modern: true, revealed: true });
+
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(container.querySelector('img[src="https://example.com/source.jpg"]')).not.toBeNull();
+  });
+
+  it('shows an ordinary source in the modern interface without a cover', async () => {
+    await renderPreview({ modern: true });
+
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(container.textContent).toContain('A compact source excerpt');
   });
 });

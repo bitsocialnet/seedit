@@ -2,6 +2,7 @@ import { Crosspost, useCrosspost } from '@bitsocial/bitsocial-react-hooks';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
@@ -13,13 +14,19 @@ import { formatScore, getPostScore } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import Markdown from '../markdown';
 import Embed from '../embed';
+import { modernStyles } from '../modern-layout';
 import styles from './crosspost-preview.module.css';
 
 interface CrosspostPreviewProps {
   crosspost: Crosspost;
+  /** Styles it for the modern interface, which renders it inside the modern shell. */
+  modern?: boolean;
+  /** Modern only: the post that shares it was revealed, or covers it already, so a spoilered or NSFW source needs no
+   * cover of its own. */
+  revealed?: boolean;
 }
 
-const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
+const CrosspostPreview = ({ crosspost, modern = false, revealed = false }: CrosspostPreviewProps) => {
   const { t, i18n } = useTranslation();
   const source = useCrosspost({ crosspost });
   const { author, cid, content, downvoteCount, isCommunityVerified, link, nsfw, number, quotedCids, replyCount, spoiler, state, timestamp, title, upvoteCount } = source;
@@ -31,7 +38,12 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
   const trimmedContent = content?.trim();
   const titleContent = stripCommentPostOptionMarkers(trimmedContent, source, communityAddress)?.trim();
   const excerpt = titleContent && titleContent.length > 280 ? `${titleContent.slice(0, 280).trim()}…` : titleContent;
-  const displayTitle = title?.trim() || excerpt || getShortDisplayAddress(cid || crosspost.cid) || cid || crosspost.cid;
+  // The old interface never shows a spoilered or NSFW source's media. The modern one covers the source's media and
+  // text by the rules for a post's own media, until it is revealed here or with the post that shares it.
+  const { obscuredLabel, reveal } = usePostObscuring(source);
+  const coverLabel = modern && !revealed ? obscuredLabel : undefined;
+  // An untitled source's excerpt is its text, so a covered one goes by its address instead.
+  const displayTitle = title?.trim() || (coverLabel ? undefined : excerpt) || getShortDisplayAddress(cid || crosspost.cid) || cid || crosspost.cid;
   const mediaInfo = getCommentMediaInfo(source);
   const [failedMediaUrl, setFailedMediaUrl] = useState<string>();
   const mediaFailed = failedMediaUrl === mediaInfo?.url;
@@ -44,14 +56,14 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
   const authorPath = authorAddress ? getProfilePath(authorAddress) : undefined;
 
   let mediaPreview: ReactNode;
-  if (!sensitive && !mediaFailed && link && mediaInfo) {
+  if ((modern || !sensitive) && !mediaFailed && link && mediaInfo) {
     if (mediaInfo.type === 'image' || mediaInfo.type === 'gif') {
       mediaPreview = <img src={mediaInfo.url} alt='' onError={() => setFailedMediaUrl(mediaInfo.url)} />;
     } else if (mediaInfo.type === 'video') {
       mediaPreview = <video src={`${mediaInfo.url}#t=0.001`} controls preload='metadata' onError={() => setFailedMediaUrl(mediaInfo.url)} />;
     } else if (mediaInfo.type === 'audio') {
       mediaPreview = <audio src={mediaInfo.url} controls preload='metadata' onError={() => setFailedMediaUrl(mediaInfo.url)} />;
-    } else if (mediaInfo.type === 'iframe' || mediaInfo.type === 'pdf') {
+    } else if (mediaInfo.type === 'iframe') {
       mediaPreview = (
         <div className={styles.embedPreview}>
           <Embed url={mediaInfo.url} />
@@ -61,7 +73,7 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
   }
 
   return (
-    <section className={styles.preview} aria-label={t('crosspost')}>
+    <section className={`${styles.preview} ${modern ? styles.modern : ''}`} aria-label={t('crosspost')}>
       <div className={styles.header}>
         {sourcePath && <Link className={styles.contentLink} to={sourcePath} aria-label={displayTitle} />}
         <div className={styles.textContent}>
@@ -113,20 +125,28 @@ const CrosspostPreview = ({ crosspost }: CrosspostPreviewProps) => {
         </div>
       </div>
       {(mediaPreview || trimmedContent) && (
-        <div className={styles.previewContent}>
-          {mediaPreview && <div className={styles.mediaPreview}>{mediaPreview}</div>}
-          {trimmedContent && (
-            <>
-              <hr className={styles.selfDivider} />
-              <div className={styles.usertext}>
-                <Markdown
-                  content={trimmedContent}
-                  enableFivechanQuotes={typeof number === 'number'}
-                  postOptions={getCommentPostOptions(source, communityAddress)}
-                  quotedCids={quotedCids}
-                />
-              </div>
-            </>
+        <div className={`${styles.previewContent} ${coverLabel ? styles.covered : ''}`}>
+          {/* inert keeps covered media controls and links out of the tab order until it is revealed. */}
+          <div className={coverLabel ? styles.obscured : undefined} inert={coverLabel ? true : undefined}>
+            {mediaPreview && <div className={styles.mediaPreview}>{mediaPreview}</div>}
+            {trimmedContent && (
+              <>
+                <hr className={styles.selfDivider} />
+                <div className={styles.usertext}>
+                  <Markdown
+                    content={trimmedContent}
+                    enableFivechanQuotes={typeof number === 'number'}
+                    postOptions={getCommentPostOptions(source, communityAddress)}
+                    quotedCids={quotedCids}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+          {coverLabel && (
+            <button type='button' className={styles.revealButton} onClick={reveal}>
+              <span className={modernStyles.sentenceCase}>{coverLabel}</span>
+            </button>
           )}
         </div>
       )}

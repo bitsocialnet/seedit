@@ -32,7 +32,7 @@ export const isVendoredDirectoryCode = (value: unknown): value is VendoredDirect
 let directoryCodes: readonly SeeditDirectoryCode[] = VENDORED_DIRECTORY_CODES;
 let directoryCodesSet: ReadonlySet<string> = VENDORED_DIRECTORY_CODES_SET;
 
-/** Bundled codes first, then codes published after this build, in published order. */
+/** Published codes in index order, or the bundled codes before an index is available. */
 export const getDirectoryCodes = (): readonly SeeditDirectoryCode[] => directoryCodes;
 
 /** What a component knows about directory codes: `codes` and `settled` from useDirectoryRegistry(). */
@@ -50,12 +50,9 @@ export interface KnownDirectoryCodes {
 export const isDirectoryCode = (value: string | undefined, codes: readonly SeeditDirectoryCode[] = directoryCodes): boolean =>
   typeof value === 'string' && (codes === directoryCodes ? directoryCodesSet.has(value) : codes.includes(value));
 
-/**
- * Replace the published codes. Bundled codes always stay, because this build ships their lists.
- * Returns whether the known set changed.
- */
+/** Replace directory membership with the complete published index. */
 export const setPublishedDirectoryCodes = (publishedCodes: readonly string[]): boolean => {
-  const nextCodes = [...new Set([...VENDORED_DIRECTORY_CODES, ...publishedCodes.filter((code) => isWellFormedDirectoryCode(code))])];
+  const nextCodes = [...new Set(publishedCodes.filter(isWellFormedDirectoryCode))];
   if (nextCodes.length === directoryCodes.length && nextCodes.every((code, index) => code === directoryCodes[index])) return false;
 
   directoryCodes = nextCodes;

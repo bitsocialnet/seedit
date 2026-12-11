@@ -10,7 +10,8 @@ import {
   tiktokHosts,
   twitchHosts,
   xHosts,
-  youtubeHosts,
+  getYoutubeEmbedSrc,
+  isYoutubeUrl,
 } from '../../lib/utils/embed-utils';
 
 interface EmbedProps {
@@ -20,10 +21,7 @@ interface EmbedProps {
 const Embed = ({ url }: EmbedProps) => {
   const parsedUrl = new URL(url);
 
-  if (parsedUrl.pathname.toLowerCase().endsWith('.pdf')) {
-    return <PdfEmbed parsedUrl={parsedUrl} />;
-  }
-  if (youtubeHosts.has(parsedUrl.host) || (parsedUrl.host.startsWith('yt.') && parsedUrl.searchParams.has('v'))) {
+  if (isYoutubeUrl(parsedUrl)) {
     return <YoutubeEmbed parsedUrl={parsedUrl} />;
   }
   if (xHosts.has(parsedUrl.host)) {
@@ -63,34 +61,7 @@ interface EmbedComponentProps {
 }
 
 const YoutubeEmbed = ({ parsedUrl }: EmbedComponentProps) => {
-  let embedSrc = '';
-
-  const isInvidious = parsedUrl.host !== 'youtube.com' && parsedUrl.host !== 'www.youtube.com' && parsedUrl.host !== 'youtu.be' && parsedUrl.host !== 'www.youtu.be';
-
-  if (parsedUrl.searchParams.has('list')) {
-    const playlistId = parsedUrl.searchParams.get('list');
-    embedSrc = `https://www.youtube.com/embed/videoseries?list=${playlistId}`;
-  } else {
-    let videoId = parsedUrl.searchParams.get('v');
-
-    if (!videoId) {
-      if (parsedUrl.host.includes('youtu.be')) {
-        videoId = parsedUrl.pathname.substring(1);
-      } else if (parsedUrl.pathname.includes('/shorts/')) {
-        videoId = parsedUrl.pathname.split('/shorts/')[1];
-      } else if (isInvidious) {
-        if (parsedUrl.pathname.startsWith('/watch')) {
-          videoId = parsedUrl.searchParams.get('v');
-        } else {
-          videoId = parsedUrl.pathname.split('/').pop() || null;
-        }
-      }
-    }
-
-    if (videoId) {
-      embedSrc = `https://www.youtube.com/embed/${videoId}`;
-    }
-  }
+  const embedSrc = getYoutubeEmbedSrc(parsedUrl);
   if (embedSrc) {
     return (
       <iframe
@@ -295,10 +266,6 @@ const SoundcloudEmbed = ({ parsedUrl }: EmbedComponentProps) => {
       src={`https://w.soundcloud.com/player/?url=${parsedUrl.href}`}
     />
   );
-};
-
-const PdfEmbed = ({ parsedUrl }: EmbedComponentProps) => {
-  return <iframe className={styles.pdfEmbed} height='100%' width='100%' referrerPolicy='origin' allowFullScreen title={parsedUrl.href} src={parsedUrl.href} />;
 };
 
 export default Embed;

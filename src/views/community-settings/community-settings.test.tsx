@@ -236,6 +236,21 @@ describe('CommunitySettings field rendering', () => {
     expect(groups.some((group) => 'role' in group)).toBe(false);
   });
 
+  it('sets the post gallery limit with the community features it keeps', async () => {
+    testState.community = { ...testState.community, features: { requirePostLink: true } };
+    await render();
+    const limit = container.querySelector<HTMLInputElement>('input[aria-label="gallery"]')!;
+    expect(limit.value).toBe('');
+    expect(testState.t).toHaveBeenCalledWith('gallery_setting_info', { max: 20 });
+
+    await changeInput(limit, '5');
+    expect(limit.value).toBe('5');
+    expect(testState.lastEditOptions?.features).toEqual({ requirePostLink: true, maxPostGalleryItems: 5 });
+
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+  });
+
   it('gives the registry the community public key even after an address edit', async () => {
     const publicKey = '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy';
     testState.community.publicKey = publicKey;

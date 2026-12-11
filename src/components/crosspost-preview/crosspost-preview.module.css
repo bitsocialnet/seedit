@@ -152,3 +152,95 @@
     min-height: 240px;
   }
 }
+
+/* The modern interface: its tokens, card radius and type scale. Two classes outrank the shell's link and control
+   resets and the old rules above. */
+
+.preview.modern {
+  max-width: none;
+  margin: 10px 0 0;
+  border: 1px solid var(--m-border);
+  border-radius: 16px;
+  background: var(--m-surface);
+  color: var(--m-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.modern .header {
+  padding: 12px 14px;
+}
+
+.modern .title {
+  color: var(--m-text);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.modern .titleLink {
+  color: inherit;
+}
+
+.modern .tagline {
+  margin-top: 4px;
+  color: var(--m-text-muted);
+  font-size: 12px;
+}
+
+.modern .tagline a {
+  color: var(--m-text-secondary);
+}
+
+.modern .score,
+.modern .comments {
+  color: var(--m-text-muted) !important;
+}
+
+.modern .dot {
+  color: var(--m-text-muted);
+}
+
+.modern .author {
+  font-weight: 600;
+}
+
+.modern .mediaPreview {
+  background: var(--m-media-bg);
+}
+
+.modern .selfDivider {
+  margin: 0 14px;
+  border-top-color: var(--m-border);
+}
+
+.modern .usertext {
+  padding: 10px 14px 12px;
+  font-size: 14px;
+}
+
+/* A spoilered or NSFW source stays covered like a modern post's own media, with room for its reveal button. */
+.modern .covered {
+  position: relative;
+  min-height: 64px;
+}
+
+.modern .obscured {
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.modern .revealButton {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-overlay);
+  color: var(--m-on-overlay);
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,11 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import SignInModal from '../sign-in-modal';
 import ModernHeader from './modern-header';
 import ModernNav from './modern-nav';
 import styles from './modern-layout.module.css';
 
-const ModernLayout = () => {
+interface ModernLayoutProps {
+  /** Overlays such as the challenge modal. They render inside the shell so they read its tokens and control resets. */
+  children?: ReactNode;
+}
+
+const ModernLayout = ({ children }: ModernLayoutProps) => {
   const { pathname } = useLocation();
   // The drawer belongs to the page it was opened on, so any navigation closes it without an effect.
   const [navOpenPathname, setNavOpenPathname] = useState<string | null>(null);
@@ -31,8 +35,7 @@ const ModernLayout = () => {
           <Outlet />
         </main>
       </div>
-      {/* inside the shell, so the dialog reads the modern tokens */}
-      <SignInModal variant='modern' />
+      {children}
     </div>
   );
 };

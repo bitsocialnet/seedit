@@ -39,6 +39,9 @@ vi.mock('./modern-post-card', () => ({
   PostMeta: () => createElement('span', { 'data-part': 'meta' }),
   PostTags: () => null,
   PostMedia: ({ link }: { link?: string }) => createElement('div', { 'data-part': 'media' }, link),
+  PostGallery: ({ gallery }: { gallery?: { url: string }[] }) =>
+    gallery ? createElement('div', { 'data-part': 'gallery' }, gallery.map(({ url }) => url).join(' ')) : null,
+  PostCrosspost: ({ crosspost }: { crosspost?: { cid: string } }) => (crosspost ? createElement('div', { 'data-part': 'crosspost' }, crosspost.cid) : null),
 }));
 vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
 vi.mock('../modern-comment-menu', () => ({ default: () => null }));
@@ -102,6 +105,29 @@ describe('ModernCompactPost', () => {
     expect(testState.reveal).toHaveBeenCalled();
   });
 
+  // The mocked media and gallery show no reveal button, as a link, or a picture that failed to load, shows none.
+  it.each([
+    { kind: 'picture', post: { cid: 'gallery-text-post', gallery: [{ url: 'https://example.com/one.png', htmlTagName: 'img' }] } },
+    { kind: 'link', post: { cid: 'link-text-post', link: 'https://example.com/article' }, mediaInfo: { url: 'https://example.com/article', type: 'webpage' } },
+  ])('gives covered text its own reveal button when the row previews a $kind', async ({ post, mediaInfo }) => {
+    testState.obscuredLabel = 'view_spoiler';
+    testState.mediaInfo = mediaInfo;
+    await render({ ...post, title: 'A spoiler', content: 'What happens' });
+    await act(async () => expandButton()!.click());
+
+    expect(container.querySelector('[data-part="markdown"]')?.parentElement?.hasAttribute('inert')).toBe(true);
+    await act(async () => button('view_spoiler').click());
+    expect(testState.reveal).toHaveBeenCalled();
+  });
+
+  it('opens a crosspost that has no text of its own to the post it shares', async () => {
+    await render({ cid: 'crosspost-post', title: 'Look at this', crosspost: { cid: 'source-cid' } as Comment['crosspost'] });
+    expect(expandButton()?.disabled).toBe(false);
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="crosspost"]')?.textContent).toBe('source-cid');
+  });
+
   it('has nothing to open for a post that is only a title', async () => {
     await render({ cid: 'title-post', title: 'Just a title' });
     expect(expandButton()?.disabled).toBe(true);
@@ -127,5 +153,36 @@ describe('ModernCompactPost', () => {
     await act(async () => expandButton()!.click());
     expect(container.querySelector('[data-part="media"]')?.textContent).toBe('https://example.com/article');
     expect(container.querySelector('[data-part="markdown"]')).toBeNull();
+  });
+
+  it('previews and opens a post whose only payload is a gallery', async () => {
+    const gallery = [
+      { url: 'https://example.com/one.png', htmlTagName: 'img' },
+      { url: 'https://example.com/two.png', htmlTagName: 'img' },
+    ];
+    await render({ cid: 'gallery-post', title: 'Two pictures', gallery });
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('https://example.com/one.png');
+    expect(expandButton()?.disabled).toBe(false);
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.png https://example.com/two.png');
+  });
+
+  it('opens a gallery of audio alone, which has no picture to preview', async () => {
+    const gallery = [{ url: 'https://example.com/one.mp3', htmlTagName: 'audio' }];
+    await render({ cid: 'audio-post', title: 'A recording', gallery });
+    expect(expandButton()?.disabled).toBe(false);
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.mp3');
+  });
+
+  it('opens an audio gallery under the text of a post that has both', async () => {
+    const gallery = [{ url: 'https://example.com/one.mp3', htmlTagName: 'audio' }];
+    await render({ cid: 'audio-text-post', title: 'A recording', content: 'Notes on it', gallery });
+
+    await act(async () => expandButton()!.click());
+    expect(container.querySelector('[data-part="markdown"]')?.textContent).toBe('Notes on it');
+    expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.mp3');
   });
 });

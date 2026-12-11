@@ -1,4 +1,5 @@
 import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN, FORGE_IMAGES_TURNSTILE_SITEKEY } from './forge-images-config';
+import type { ForgeUploadAuthorizer } from './forge-upload-authorization';
 import type { UploadAttemptStage, UploadedMedia } from './types';
 import { getTurnstileToken } from './turnstile';
 import { postFormData } from './upload-request';
@@ -12,15 +13,32 @@ const PENDING_VIDEO_SERVE_WAIT_MS = 120_000;
 const PENDING_POLL_MAX_INTERVAL_MS = 8_000;
 const SERVE_PROBE_TIMEOUT_MS = 10_000;
 
-/** Upload failure carrying the attempt stage that the upload orchestrator records. */
+/** Upload failure carrying the attempt stage (and, when known, a plain-words reason) that the upload orchestrator records. */
 export class ForgeUploadError extends Error {
   readonly stage: UploadAttemptStage;
+  /** Translation key explaining the failure to the user; the message stays as the technical detail. */
+  readonly reasonKey?: string;
 
-  constructor(message: string, stage: UploadAttemptStage) {
+  constructor(message: string, stage: UploadAttemptStage, reasonKey?: string) {
     super(message);
     this.name = 'ForgeUploadError';
     this.stage = stage;
+    if (reasonKey) this.reasonKey = reasonKey;
   }
+}
+
+/**
+ * Explains a Turnstile failure from the web widget (turnstile.ts) or the Electron one
+ * (electron/forge-turnstile.js), which word their errors alike. Codes per Cloudflare's
+ * client-side error list: 110200 is a hostname not on the widget's list, and 200500 a
+ * challenge frame that could not load; anything else (timeouts, a wrong device clock,
+ * 300xxx/600xxx challenge failures) is a check this browser did not pass.
+ */
+export function getTurnstileFailureReasonKey(message: string): string {
+  const code = /Turnstile error (\d+)/.exec(message)?.[1];
+  if (code === '110200') return 'forge_check_site_not_allowed';
+  if (code === '200500' || /script (failed to load|load timed out|loaded without its API)/.test(message)) return 'forge_check_blocked';
+  return 'forge_check_failed';
 }
 
 interface ForgeUploadOptions {
@@ -34,6 +52,8 @@ interface ForgeUploadOptions {
    * checks (metadata strip, blocklist, moderation), not the transfer.
    */
   onChecking?: () => void;
+  /** Gets a spam blocker token for an author the community exempts, so Forge accepts the file through a restricted connection. */
+  authorizeUpload?: ForgeUploadAuthorizer;
 }
 
 interface ForgeUploadResponse {
@@ -179,20 +199,32 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     pendingServeWaitMs = PENDING_SERVE_WAIT_MS,
     pendingVideoServeWaitMs = PENDING_VIDEO_SERVE_WAIT_MS,
     onChecking,
+    authorizeUpload,
   } = options;
 
   let token: string;
   try {
     token = await getToken();
   } catch (error) {
-    throw new ForgeUploadError(`Turnstile check failed: ${getErrorMessage(error)}`, 'blocked');
+    const detail = getErrorMessage(error);
+    throw new ForgeUploadError(`Turnstile check failed: ${detail}`, 'blocked', getTurnstileFailureReasonKey(detail));
+  }
+
+  let authorization: string | undefined;
+  try {
+    authorization = await authorizeUpload?.(file);
+  } catch (error) {
+    throw new ForgeUploadError(getErrorMessage(error), 'blocked');
   }
 
   const formData = new FormData();
   // Text fields go before the file part so the API can reject a bad token
-  // without reading the whole body. No custom headers; the API answers the
-  // preflight that reporting the sent body can trigger.
+  // without reading the whole body. The API answers the preflight that the
+  // authorization header, or reporting the sent body, can trigger.
   formData.append('turnstile', token);
+  // Names the widget that issued the token, so Forge verifies it with Seedit's widget secret
+  // rather than its default (5chan's) one (forge-images ARCHITECTURE.md §4).
+  formData.append('turnstile_sitekey', FORGE_IMAGES_TURNSTILE_SITEKEY);
   formData.append('file', file);
 
   const controller = new AbortController();
@@ -201,12 +233,18 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
 
   let body: ForgeUploadResponse | null;
   try {
-    const response = await postFormData(`${FORGE_IMAGES_API_ORIGIN}/api/upload`, formData, { signal: controller.signal, onBodySent: onChecking });
+    const response = await postFormData(`${FORGE_IMAGES_API_ORIGIN}/api/upload`, formData, {
+      signal: controller.signal,
+      onBodySent: onChecking,
+      ...(authorization ? { headers: { 'X-Bitsocial-Upload-Authorization': authorization } } : {}),
+    });
     if (!response.ok) {
       const errorBody: unknown = await response.json().catch(() => null);
       const detail = getApiErrorMessage(errorBody) ?? `Upload failed: ${response.status} ${response.statusText}`.trim();
-      // 403 is turnstile_failed or banned: an abuse-control block, not a bad file.
-      throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error');
+      const code = (errorBody as { error?: { code?: unknown } } | null)?.error?.code;
+      // 403 is turnstile_failed or banned: an abuse-control block, not a bad file. Only a token
+      // Forge refused gets the bot-check explanation; a ban keeps its own message.
+      throw new ForgeUploadError(detail, response.status === 403 ? 'blocked' : 'provider_error', code === 'turnstile_failed' ? 'forge_check_failed' : undefined);
     }
     body = (await response.json().catch(() => null)) as ForgeUploadResponse | null;
     if (controller.signal.aborted) throw timeoutError();

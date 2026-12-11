@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type ConnectedPeersStatRow,
+  type StatRow,
   formatBytes,
   getConnectedPeersRowFromRecords,
-  getP2PStats,
+  createP2PStatsReader,
   getTransferStatsFromMetricSnapshot,
   getTransportLabel,
   isLikelyPublicIp,
@@ -72,6 +73,51 @@ describe('p2p-stats engine', () => {
       vi.unstubAllGlobals();
     });
 
+    it('keeps polling peers while the public IP and its map location arrive independently', async () => {
+      const ipResponse = Promise.withResolvers<Response>();
+      const ownLocation = Promise.withResolvers<Response>();
+      const peerLocation = Promise.withResolvers<Response>();
+      const fetcher = vi.fn((url: string) => {
+        if (url.includes('api.ipify.org')) return ipResponse.promise;
+        if (url.includes('api.country.is')) return Promise.resolve(Response.json({ ip: '8.8.8.8', country: 'US' }));
+        return url.endsWith('/8.8.8.8') ? ownLocation.promise : peerLocation.promise;
+      });
+      vi.stubGlobal('fetch', fetcher);
+      const connection = { remotePeer: 'peerB', remoteAddr: '/ip4/1.1.1.1/tcp/4001' };
+      const connections = [connection];
+      const libp2p = { peerId: 'peerA', getConnections: () => connections, getPeers: () => connections.map((peer) => peer.remotePeer) };
+      const account = { pkc: { clients: { libp2pJsClients: { default: { _helia: { libp2p } } } } } };
+      const controller = new AbortController();
+      const publish = vi.fn<(rows: StatRow[]) => void>();
+      const read = createP2PStatsReader(controller.signal, publish);
+      const latest = () => publish.mock.lastCall?.[0] ?? [];
+      const peers = () => latest().find((row): row is ConnectedPeersStatRow => row.type === 'connectedPeers');
+
+      await read('browser-libp2p', account);
+      expect(latest()).toContainEqual({ name: 'Peer ID', value: 'peerA' });
+      expect(latest()).toContainEqual({ name: 'Data sent', value: '0 B', pendingWhileConnecting: true });
+      expect(peers()?.entries[0].peerId).toBe('peerB');
+      expect(latest()).toContainEqual({ name: 'Your IP', value: 'Looking up…' });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      await read('browser-libp2p', account);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+
+      ipResponse.resolve(Response.json({ ip: '8.8.8.8' }));
+      await vi.waitFor(() => expect(latest()).toContainEqual(expect.objectContaining({ type: 'nodeEndpoint', ip: '8.8.8.8' })));
+      connections.pop();
+      await read('browser-libp2p', account);
+      expect(peers()?.connectionCount).toBe(0);
+      ownLocation.resolve(Response.json({ latitude: 37, longitude: -122, countryCode: 'US' }));
+      await vi.waitFor(() => expect(peers()?.mapEntries).toContainEqual(expect.objectContaining({ peerId: 'Your node' })));
+      expect(peers()?.entries).toHaveLength(0);
+
+      controller.abort();
+      publish.mockClear();
+      peerLocation.resolve(Response.json({ latitude: 1, longitude: 1 }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(publish).not.toHaveBeenCalled();
+    });
+
     it('locates a peer connected through a DNS name by the public IP in its peer store record', async () => {
       vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
       const multiaddr = (value: string) => ({ toString: () => value });
@@ -92,8 +138,12 @@ describe('p2p-stats engine', () => {
         },
       };
 
-      const rows = await getP2PStats('browser-libp2p', { pkc: { clients: { libp2pJsClients: { default: { _helia: { libp2p } } } } } });
-      const row = rows.find((statRow) => 'type' in statRow && statRow.type === 'connectedPeers') as ConnectedPeersStatRow;
+      const publish = vi.fn<(rows: StatRow[]) => void>();
+      const read = createP2PStatsReader(new AbortController().signal, publish);
+      await read('browser-libp2p', { pkc: { clients: { libp2pJsClients: { default: { _helia: { libp2p } } } } } });
+      const peers = () => publish.mock.lastCall?.[0].find((row): row is ConnectedPeersStatRow => row.type === 'connectedPeers');
+      await vi.waitFor(() => expect(peers()?.entries[0].location).toBeDefined());
+      const row = peers()!;
 
       // The relay circuit address carries the relay's IP, so the peer's own TCP address is used.
       expect(row.entries[0]).toMatchObject({ address: '/dns4/node.example/tcp/443/tls/ws/p2p/peerA', locationAddress: '/ip4/8.8.4.4/tcp/0' });
@@ -103,6 +153,40 @@ describe('p2p-stats engine', () => {
       expect(row.entries[1].location).toBeUndefined();
       expect(row.mapEntries?.find((entry) => entry.peerId === 'peerA')?.location).toBeDefined();
     });
+  });
+
+  it.each(['full-node-rpc', 'electron-kubo-rpc'] as const)('shows %s node data while peer geolocation is pending', async (mode) => {
+    const identity = { ID: 'seeding-node', Addresses: ['/ip4/9.9.9.9/tcp/4001'] };
+    const peers = { Peers: [{ Peer: 'connected-peer', Addr: '/ip4/8.8.4.8/tcp/4001' }] };
+    const bandwidth = { TotalIn: 128, TotalOut: 256 };
+    const peerLocation = Promise.withResolvers<Response>();
+    const controller = new AbortController();
+    const fetcher = vi.fn(async (url: string) => {
+      if (url.includes('/api/v0/id')) return Response.json(identity);
+      if (url.includes('/api/v0/swarm/peers')) return Response.json(peers);
+      if (url.includes('/api/v0/stats/bw')) return Response.json(bandwidth);
+      if (url.endsWith('/8.8.4.8')) return peerLocation.promise;
+      return Response.json({ ip: '9.9.9.9', country: 'US', latitude: 37, longitude: -122 });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    try {
+      const rpc = { getStats: async () => ({ identity, bandwidth }), getPeers: async () => peers };
+      const publish = vi.fn<(rows: StatRow[]) => void>();
+      const read = createP2PStatsReader(controller.signal, publish);
+      await read(mode, { pkc: { clients: { pkcRpcClients: { 'ws://localhost': rpc } } } });
+      const rows = publish.mock.calls[0][0];
+      expect(rows).toEqual(
+        expect.arrayContaining([
+          { name: 'Peer ID', value: 'seeding-node' },
+          { name: 'Data sent', value: '256 B' },
+          expect.objectContaining({ type: 'connectedPeers', connectionCount: 1 }),
+        ]),
+      );
+    } finally {
+      controller.abort();
+      peerLocation.resolve(Response.json({}));
+      vi.unstubAllGlobals();
+    }
   });
 
   describe('getTransportLabel', () => {

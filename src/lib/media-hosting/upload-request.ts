@@ -11,6 +11,7 @@ interface PostFormDataOptions {
   signal?: AbortSignal;
   /** Called once the whole request body has been sent, while the server is still working on it. */
   onBodySent?: () => void;
+  headers?: Record<string, string>;
 }
 
 /** The WebView's own XMLHttpRequest, which Capacitor saves before CapacitorHttp patches it. */
@@ -18,6 +19,14 @@ interface CapacitorWebXhr {
   constructor: new () => XMLHttpRequest;
   open: (this: XMLHttpRequest, method: string, url: string) => void;
   send: (this: XMLHttpRequest, body: FormData) => void;
+  setRequestHeader: (this: XMLHttpRequest, name: string, value: string) => void;
+}
+
+interface Xhr {
+  xhr: XMLHttpRequest;
+  open: (method: string, url: string) => void;
+  setRequestHeader: (name: string, value: string) => void;
+  send: (body: FormData) => void;
 }
 
 /**
@@ -25,14 +34,20 @@ interface CapacitorWebXhr {
  * XMLHttpRequest through the native bridge: it copies the whole file across as base64 and
  * fires no upload events. Calling the methods Capacitor saved skips that patch.
  */
-function createXhr(): { xhr: XMLHttpRequest; open: (method: string, url: string) => void; send: (body: FormData) => void } {
+function createXhr(): Xhr {
   const webXhr = (window as Window & { CapacitorWebXMLHttpRequest?: CapacitorWebXhr }).CapacitorWebXMLHttpRequest;
   if (webXhr) {
     const xhr = new webXhr.constructor();
-    return { xhr, open: (method, url) => webXhr.open.call(xhr, method, url), send: (body) => webXhr.send.call(xhr, body) };
+    // The patched setRequestHeader keeps headers for the native bridge, so the browser would never send them.
+    return {
+      xhr,
+      open: (method, url) => webXhr.open.call(xhr, method, url),
+      setRequestHeader: (name, value) => webXhr.setRequestHeader.call(xhr, name, value),
+      send: (body) => webXhr.send.call(xhr, body),
+    };
   }
   const xhr = new XMLHttpRequest();
-  return { xhr, open: (method, url) => xhr.open(method, url), send: (body) => xhr.send(body) };
+  return { xhr, open: (method, url) => xhr.open(method, url), setRequestHeader: (name, value) => xhr.setRequestHeader(name, value), send: (body) => xhr.send(body) };
 }
 
 /**
@@ -41,7 +56,7 @@ function createXhr(): { xhr: XMLHttpRequest; open: (method: string, url: string)
  * first (the spec requires one; Chrome skips it), so a cross-origin endpoint must answer OPTIONS.
  * Rejects with a TypeError on a network failure and an AbortError when aborted, like fetch.
  */
-export function postFormData(url: string, body: FormData, { signal, onBodySent }: PostFormDataOptions = {}): Promise<UploadResponse> {
+export function postFormData(url: string, body: FormData, { signal, onBodySent, headers }: PostFormDataOptions = {}): Promise<UploadResponse> {
   return new Promise((resolve, reject) => {
     const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
     if (signal?.aborted) {
@@ -49,7 +64,7 @@ export function postFormData(url: string, body: FormData, { signal, onBodySent }
       return;
     }
 
-    const { xhr, open, send } = createXhr();
+    const { xhr, open, setRequestHeader, send } = createXhr();
     const abort = () => xhr.abort();
     const settle = () => signal?.removeEventListener('abort', abort);
     xhr.onload = () => {
@@ -75,6 +90,7 @@ export function postFormData(url: string, body: FormData, { signal, onBodySent }
     signal?.addEventListener('abort', abort, { once: true });
 
     open('POST', url);
+    for (const [name, value] of Object.entries(headers ?? {})) setRequestHeader(name, value);
     send(body);
   });
 }

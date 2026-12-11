@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FORGE_IMAGES_API_ORIGIN, FORGE_IMAGES_MEDIA_ORIGIN, FORGE_IMAGES_TURNSTILE_SITEKEY } from './forge-images-config';
-import { ForgeUploadError, uploadToForge } from './forge';
+import { ForgeUploadError, getTurnstileFailureReasonKey, uploadToForge } from './forge';
 import { postFormData } from './upload-request';
 import type { UploadedMedia } from './types';
 
@@ -309,8 +309,9 @@ describe('uploadToForge', () => {
     expect(getToken).toHaveBeenCalledOnce();
     const [url, body] = vi.mocked(postFormData).mock.calls[0];
     expect(url).toBe(`${FORGE_IMAGES_API_ORIGIN}/api/upload`);
-    expect(Array.from(body.keys())).toEqual(['turnstile', 'file']);
+    expect(Array.from(body.keys())).toEqual(['turnstile', 'turnstile_sitekey', 'file']);
     expect(body.get('turnstile')).toBe('turnstile-token');
+    expect(body.get('turnstile_sitekey')).toBe(FORGE_IMAGES_TURNSTILE_SITEKEY);
     expect((body.get('file') as File).name).toBe('photo.png');
   });
 
@@ -339,6 +340,42 @@ describe('uploadToForge', () => {
     expect(onChecking).toHaveBeenCalledOnce();
   });
 
+  it('sends the spam blocker authorization for the exact file it uploads', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, { url: `${FORGE_IMAGES_MEDIA_ORIGIN}/abc.png`, status: 'live' })));
+    const file = new File(['x'], 'photo.png', { type: 'image/png' });
+    const authorizeUpload = vi.fn(async () => 'authorization-value');
+
+    await uploadToForge(file, { getToken, authorizeUpload });
+
+    expect(authorizeUpload).toHaveBeenCalledWith(file);
+    const [, body, options] = vi.mocked(postFormData).mock.calls[0];
+    expect(body.get('file')).toBe(file);
+    expect(options?.headers).toEqual({ 'X-Bitsocial-Upload-Authorization': 'authorization-value' });
+  });
+
+  it('sends no authorization header when the author is not exempt', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, { url: `${FORGE_IMAGES_MEDIA_ORIGIN}/abc.png`, status: 'live' })));
+
+    await uploadToForge(new File(['x'], 'photo.png', { type: 'image/png' }), { getToken, authorizeUpload: async () => undefined });
+
+    expect(vi.mocked(postFormData).mock.calls[0][2]?.headers).toBeUndefined();
+  });
+
+  it('fails at the blocked stage without uploading when the spam blocker refuses the authorization', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const authorizeUpload = vi.fn(async () => {
+      throw new Error('Your connection was detected as Tor.');
+    });
+
+    const error = await uploadToForge(new File(['x'], 'x.png', { type: 'image/png' }), { getToken, authorizeUpload }).catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(ForgeUploadError);
+    expect((error as ForgeUploadError).stage).toBe('blocked');
+    expect((error as ForgeUploadError).message).toBe('Your connection was detected as Tor.');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('fails at the blocked stage without uploading when no Turnstile token is available', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
@@ -348,19 +385,36 @@ describe('uploadToForge', () => {
 
     expect(error.stage).toBe('blocked');
     expect(error.message).toBe('Turnstile check failed: Turnstile error 300030');
+    expect(error.reasonKey).toBe('forge_check_failed');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['turnstile_failed', 'missing or invalid Turnstile token'],
-    ['banned', 'this IP or key is banned'],
-  ])('maps 403 %s to the blocked stage', async (code, message) => {
+    ['Turnstile error 110200', 'forge_check_site_not_allowed'],
+    ['Turnstile error 200500', 'forge_check_blocked'],
+    ['Turnstile script failed to load', 'forge_check_blocked'],
+    ['Turnstile script load timed out', 'forge_check_blocked'],
+    // A blocker can swap the script for an empty stub that loads but defines no API.
+    ['Turnstile script loaded without its API', 'forge_check_blocked'],
+    ['Turnstile error 110600', 'forge_check_failed'],
+    ['Turnstile error 200100', 'forge_check_failed'],
+    ['Turnstile error 600010', 'forge_check_failed'],
+    ['Turnstile check timed out', 'forge_check_failed'],
+  ])('maps "%s" to %s', (message, reasonKey) => {
+    expect(getTurnstileFailureReasonKey(message)).toBe(reasonKey);
+  });
+
+  it.each([
+    ['turnstile_failed', 'missing or invalid Turnstile token', 'forge_check_failed'],
+    ['banned', 'this IP or key is banned', undefined],
+  ])('maps 403 %s to the blocked stage', async (code, message, reasonKey) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(apiError(403, code, message)));
 
     const error = await uploadError();
 
     expect(error.stage).toBe('blocked');
     expect(error.message).toBe(message);
+    expect(error.reasonKey).toBe(reasonKey);
   });
 
   it.each([

@@ -3,6 +3,7 @@ import useP2PStats from '../../hooks/use-p2p-stats';
 import { getApproximateCountryCode } from '../../lib/peer-geo';
 import { getP2PRuntimeMode } from '../../lib/p2p-runtime';
 import { SEEDER_REPO_URL, formatCount, formatPeerTransferBytes, type AccountShape, type ConnectedPeersStatRow, type StatRow } from '../../lib/p2p-stats';
+import PeerListLoading from '../../components/peer-list-loading';
 import PeerWorldMap, { CountryFlag } from '../../components/peer-world-map';
 import { SettingsRow, SettingsSection, settingsStyles } from '../../components/modern-settings-section';
 import styles from './modern-settings.module.css';
@@ -36,50 +37,48 @@ interface ConnectedPeersProps {
   connecting: boolean;
 }
 
-const ConnectedPeers = ({ row, updatedAt, connecting }: ConnectedPeersProps) => (
-  <SettingsSection
-    title={row.name}
-    description={
-      connecting ? undefined : `${formatCount(row.peerCount, 'peer')}, ${formatCount(row.connectionCount, 'connection')}${updatedAt ? ` · Updated ${updatedAt}` : ''}`
-    }
-  >
-    <PeerWorldMap peers={row.mapEntries ?? row.entries} />
-    <ul className={styles.peerList}>
-      {connecting && (
-        <li className={settingsStyles.status} role='status'>
-          Connecting to peers…
-        </li>
-      )}
-      {!connecting && row.entries.length === 0 && <li className={settingsStyles.status}>No active peer addresses</li>}
-      {row.entries.map((entry) => (
-        <li key={entry.id} className={styles.peer}>
-          <div className={styles.peerMeta}>
-            <strong>{entry.transport}</strong>
-            {entry.transferStats && (
-              <span>
-                Received {formatPeerTransferBytes(entry.transferStats.downloadedBytes)} · Sent {formatPeerTransferBytes(entry.transferStats.uploadedBytes)}
-              </span>
-            )}
-            {entry.role && (
-              <span className={entry.role === 'leecher' ? settingsStyles.statusError : settingsStyles.statusSuccess}>
-                {entry.role === 'leecher' ? 'Leeching' : 'Seeding'}
-              </span>
-            )}
-          </div>
-          <div className={`${settingsStyles.mono} ${styles.truncate}`} title={entry.peerId}>
-            {entry.peerId}
-          </div>
-          <div className={`${settingsStyles.controls} ${styles.peerAddress}`}>
-            <CountryFlag countryCode={entry.countryCode ?? getApproximateCountryCode(entry.address)} />
-            <code className={`${styles.muted} ${styles.truncate}`} title={entry.address}>
-              {entry.address}
-            </code>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </SettingsSection>
-);
+const ConnectedPeers = ({ row, updatedAt, connecting }: ConnectedPeersProps) =>
+  connecting ? (
+    <SettingsSection title={row.name}>
+      <PeerListLoading />
+    </SettingsSection>
+  ) : (
+    <SettingsSection
+      title={row.name}
+      description={`${formatCount(row.peerCount, 'peer')}, ${formatCount(row.connectionCount, 'connection')}${updatedAt ? ` · Updated ${updatedAt}` : ''}`}
+    >
+      <PeerWorldMap peers={row.mapEntries ?? row.entries} />
+      <ul className={styles.peerList}>
+        {row.entries.length === 0 && <li className={settingsStyles.status}>No active peer addresses</li>}
+        {row.entries.map((entry) => (
+          <li key={entry.id} className={styles.peer}>
+            <div className={styles.peerMeta}>
+              <strong>{entry.transport}</strong>
+              {entry.transferStats && (
+                <span>
+                  Received {formatPeerTransferBytes(entry.transferStats.downloadedBytes)} · Sent {formatPeerTransferBytes(entry.transferStats.uploadedBytes)}
+                </span>
+              )}
+              {entry.role && (
+                <span className={entry.role === 'leecher' ? settingsStyles.statusError : settingsStyles.statusSuccess}>
+                  {entry.role === 'leecher' ? 'Leeching' : 'Seeding'}
+                </span>
+              )}
+            </div>
+            <div className={`${settingsStyles.mono} ${styles.truncate}`} title={entry.peerId}>
+              {entry.peerId}
+            </div>
+            <div className={`${settingsStyles.controls} ${styles.peerAddress}`}>
+              <CountryFlag countryCode={entry.countryCode ?? getApproximateCountryCode(entry.address)} />
+              <code className={`${styles.muted} ${styles.truncate}`} title={entry.address}>
+                {entry.address}
+              </code>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </SettingsSection>
+  );
 
 /** What the P2P client is doing: its mode, node, and connected peers. */
 const P2pStats = () => {

@@ -47,7 +47,7 @@ _Telegram group for this repo https://t.me/seeditreact_
 
 # Seedit
 
-Seedit is a serverless, adminless, decentralized and open-source (old)reddit alternative built on the [Bitsocial protocol](https://bitsocial.net). Like reddit, anyone can create a community and browse a front page of the communities they joined. Unlike reddit, **every community is independently owned and hosted by its own peer-to-peer node**, and a subscription points directly at that community's address instead of at a platform account.
+Seedit is a serverless, adminless, decentralized and open-source reddit alternative built on the [Bitsocial protocol](https://bitsocial.net), with a modern interface by default and the classic old.reddit-style interface one click away. Like reddit, anyone can create a community and browse a front page of the communities they joined. Unlike reddit, **every community is independently owned and hosted by its own peer-to-peer node**, and a subscription points directly at that community's address instead of at a platform account.
 
 ## Key Features
 
@@ -65,9 +65,19 @@ Joining from that route subscribes to the winner's **exact** community address. 
 
 The directory model is designed for decentralized voting. During bootstrap, finalized snapshots are published through [bitsocialnet/lists](https://github.com/bitsocialnet/lists). See the [directory routes architecture decision](docs/architecture/directory-routes.md) for the complete model, including snapshot rules and rejected alternatives.
 
-### The old.reddit Interaction Language
+### Two Interfaces, One App
 
-Seedit keeps the interface it is named after: dense feed rows, the familiar voting and metadata order, square legacy controls, small browser-native typography, sort tabs and time filters, a practical sidebar, and light/dark themes built from the same token set. Feeds, comment trees, the inbox, user profiles, moderation queues, and community settings all follow that vocabulary rather than a crypto dashboard. The visual system is documented in [DESIGN.md](DESIGN.md), and the product intent in [PRODUCT.md](PRODUCT.md).
+Seedit ships two interfaces from the same build. Both share your account, subscriptions, and links, so you can switch at any time from settings or the account menu, or open [seedit.app/?ui=old](https://seedit.app/?ui=old) to go straight to the old interface.
+
+**Modern** (the default) reads like a current community app: a header with search and create, your communities in a left navigation, a centered feed with a card or compact view, and a right rail for context.
+
+![Seedit's modern interface showing the home feed in compact view](docs/screenshots/modern-ui.webp)
+
+**Old** keeps the old.reddit interaction language Seedit started with: dense feed rows, the familiar voting and metadata order, square legacy controls, small browser-native typography, sort tabs and time filters, and a practical sidebar.
+
+![Seedit's old interface showing the same home feed in old.reddit style](docs/screenshots/old-ui.webp)
+
+Both have light and dark themes. The visual system is documented in [DESIGN.md](DESIGN.md), and the product intent in [PRODUCT.md](PRODUCT.md).
 
 ### Search
 
@@ -98,7 +108,7 @@ When the daemon starts, it prints a `WebUI (seedit - Similar to old reddit UI)` 
 
 A community must be created on a bitsocial node, because the node is what hosts and seeds it. There are two ways:
 
-1. **GUI** — download the [desktop version of Seedit](https://github.com/bitsocialnet/seedit/releases/latest) for Windows, macOS, or Linux. It runs its own IPFS node, so you can create a community from the familiar old.reddit-style UI and edit its settings, roles, and challenges in place. The app has to keep running for your community to stay online.
+1. **GUI** — download the [desktop version of Seedit](https://github.com/bitsocialnet/seedit/releases/latest) for Windows, macOS, or Linux. It runs its own IPFS node, so you can create a community from the app and edit its settings, roles, and challenges in place. The app has to keep running for your community to stay online.
 2. **Command line** — install [bitsocial-cli](https://github.com/bitsocialnet/bitsocial-cli) and follow its readme. The daemon prints WebUI links on first run, so you can manage the community you created with the same GUI.
 
 Once created, peers can connect to your community from any bitsocial client, such as Seedit or [5chan](https://github.com/bitsocialnet/5chan), using only the community address. That address is not stored in any central database — bitsocial is a pure peer-to-peer protocol.
@@ -668,6 +678,16 @@ If uncertain, ask the developer before adding an entry.
 - **Impact:** a routine release step silently reverts the rebrand in a file the app ships at `/changelog`, and publishes old-brand wording in the release notes.
 - **Mitigation:** keep the `changelog` script on `--release-count 1` so it only prepends the new section, and keep `scripts/release-body.js` reading the top section of the committed `CHANGELOG.md` rather than regenerating it. After running `yarn changelog`, confirm the diff is insertions only and apply the established mapping to new entries: subplebbit(s) to community/communities, plebbit options to pkc options, plebbit rpc to pkc rpc, plebbit-react-hooks to bitsocial-react-hooks. Breaking-change notes that name what is no longer migrated (`.plebbit` data dirs, `plebbitOptions`) keep the old name on purpose.
 - **Status:** confirmed
+
+### `yarn link` of bitsocial-react-hooks breaks every community load
+
+- **Date:** 2026-09-29
+- **Observed by:** Tommaso + Claude
+- **Context:** testing a local bitsocial-react-hooks build in a seedit worktree through `yarn link <hooks-checkout>`
+- **What was surprising:** Yarn 4's `yarn link` writes a `portal:` resolution, which hoists the linked hooks' own dependencies into seedit's `node_modules`. The hooks' `multiformats@13.4.2` took the top-level slot, so the `multiformats@14` that pkc-js's `@helia/unixfs` and `ipfs-unixfs-exporter` share on master was duplicated under each of them. The exporter only accepts CIDs from its own `CID` class, so every IPFS fetch failed with `ERR_FAILED_TO_FETCH_IPFS_CID_VIA_IPFS_P2P` / "Path must be string or CID" and every community stayed on "waiting retry".
+- **Impact:** all communities look offline in the linked build, which reads like a network or feature regression while master works fine.
+- **Mitigation:** link the hooks with `"@bitsocial/bitsocial-react-hooks": "link:/absolute/path/to/hooks"` in the `resolutions` of `package.json` (not `yarn link`), run `corepack yarn install`, and add a local-only `resolve.dedupe: ['react', 'react-dom', 'zustand', '@pkcprotocol/pkc-js', 'vite-plugin-node-polyfills']` to `vite.config.js`. Before testing, confirm `node_modules/multiformats` and its nested copies match the master checkout. Do not dedupe `multiformats` or `uint8arrays`: pkc-js needs its own nested versions and the Vite optimizer fails. Never commit the link resolution, `yarn.lock` change, or dedupe.
+- **Status:** confirmed
 ```
 
 ---
@@ -1048,6 +1068,17 @@ The lock coordinates invocations of this command. Other heavyweight work, such a
 Source: https://github.com/bitsocialnet/seedit/blob/master/CHANGELOG.md
 
 ```markdown
+## [0.8.2](https://github.com/bitsocialnet/seedit/compare/v0.8.1...v0.8.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **account-backup:** activate the account an import updated or added, with hooks 0.5.2 ([#911](https://github.com/bitsocialnet/seedit/issues/911)) ([eb69e65](https://github.com/bitsocialnet/seedit/commit/eb69e65cf3038b10303d7eaf662fce9ec3132fb4)), closes [pkcprotocol/pkc-js#662](https://github.com/pkcprotocol/pkc-js/issues/662)
+* **media-hosting:** let exempt authors upload to Forge through a VPN or Tor ([#912](https://github.com/bitsocialnet/seedit/issues/912)) ([0bcffe9](https://github.com/bitsocialnet/seedit/commit/0bcffe999c0548220734546bcbaf535bd95fe274))
+* **upload:** use its own Forge Images widget, offer Forge only on hosts it accepts, and explain failures ([#910](https://github.com/bitsocialnet/seedit/issues/910)) ([8fd2795](https://github.com/bitsocialnet/seedit/commit/8fd2795976939137f4a868ff6fd4eca4dd32542d))
+
+
+
 ## [0.8.1](https://github.com/bitsocialnet/seedit/compare/v0.8.0...v0.8.1) (2026-12-04)
 
 

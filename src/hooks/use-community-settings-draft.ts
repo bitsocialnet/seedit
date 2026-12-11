@@ -7,6 +7,7 @@ import {
   type ChallengeSetting,
   type OfferedChallenges,
 } from '../lib/utils/challenge-settings-utils';
+import { MAX_GALLERY_ITEMS } from '../lib/utils/media-utils';
 import type { Roles } from '../lib/utils/user-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
 
@@ -79,5 +80,25 @@ export const useCommunityChallengesDraft = (publishedChallenges: ChallengeSettin
     /** Applies an edit from challenge-settings-utils to one exclude group. */
     updateExcludeGroup: (index: number, groupIndex: number, update: (exclude: ChallengeExclude) => ChallengeExclude) =>
       updateExcludeGroups(index, (groups) => groups.map((group, currentIndex) => (currentIndex === groupIndex ? update(group) : group))),
+  };
+};
+
+/**
+ * How many gallery items a post may add after its link: the draft's limit once it is changed, else the one in
+ * `communityFeatures`, the community's current features; 0 means galleries are off. A changed limit is kept to the items
+ * Seedit shows.
+ */
+export const useCommunityGalleryLimitDraft = (communityFeatures: Record<string, unknown> | undefined) => {
+  const draftLimit = useCommunitySettingsStore((state) => state.maxPostGalleryItems);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  const savedLimit = typeof communityFeatures?.maxPostGalleryItems === 'number' ? communityFeatures.maxPostGalleryItems : 0;
+
+  return {
+    maxPostGalleryItems: draftLimit ?? savedLimit,
+    maxAllowed: MAX_GALLERY_ITEMS,
+    /** Takes the input's `valueAsNumber`; an empty (NaN) or zero limit turns galleries off. */
+    setMaxPostGalleryItems: (value: number) => {
+      setDraft({ maxPostGalleryItems: Number.isFinite(value) ? Math.min(Math.max(Math.trunc(value), 0), MAX_GALLERY_ITEMS) : 0 });
+    },
   };
 };

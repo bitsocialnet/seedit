@@ -136,6 +136,11 @@ export const isModView = (pathname: string): boolean => {
   return pathname === `/s/mod` || pathname.startsWith(`/s/mod/`);
 };
 
+/** The s/mod queue of posts and replies held for approval. */
+export const MOD_QUEUE_PATH = '/s/mod/pending';
+
+export const isModQueueView = (pathname: string): boolean => pathname === MOD_QUEUE_PATH;
+
 export const isPendingPostView = (pathname: string, params: ParamsType): boolean => {
   return pathname === `/profile/${params.accountCommentIndex}`;
 };

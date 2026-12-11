@@ -12,28 +12,40 @@ import {
   type SettingsUpgradeAccount,
   type SettingsUpgradeSelections,
 } from '../../lib/settings-upgrades';
+import useChallengesStore from '../../stores/use-challenges-store';
 import useSettingsUpgradeReviewStore from '../../stores/use-settings-upgrade-review-store';
-import styles from './settings-upgrade-modal.module.css';
+import { CloseIcon } from '../modern-icons';
+import { modernStyles } from '../modern-layout';
+import legacyStyles from './settings-upgrade-modal.module.css';
+import modernUpgradeStyles from './modern-settings-upgrade-modal.module.css';
 
 const SettingsUpgradeModalContent = ({
   account,
   allowPermanentHide,
   dismissUpgrades,
   hideUpgrades,
+  modern,
+  setUpgradeSelections,
   upgradeKeys,
+  upgradeSelections,
   upgrades,
 }: {
   account: SettingsUpgradeAccount;
+  modern: boolean;
   allowPermanentHide: boolean;
   dismissUpgrades: (upgradeKeys: string[], persist: boolean) => void;
   hideUpgrades: (upgradeKeys: string[]) => void;
+  setUpgradeSelections: (update: (selections: SettingsUpgradeSelections) => SettingsUpgradeSelections) => void;
   upgradeKeys: string[];
+  upgradeSelections: SettingsUpgradeSelections;
   upgrades: ReviewableSettingsUpgrade[];
 }) => {
   const { t } = useTranslation();
+  const styles = modern ? modernUpgradeStyles : legacyStyles;
+  // the modern interface's labels are lowercase in the locale files, like the old one's, and shown in sentence case
+  const label = (text: string) => (modern ? <span className={modernStyles.sentenceCase}>{text}</span> : text);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const initialFocusRef = useRef<HTMLInputElement>(null);
-  const [upgradeSelections, setUpgradeSelections] = useState<SettingsUpgradeSelections>({});
   const selectedUpgradeOptionCount = getSelectedSettingsUpgradeOptionCount(upgrades, upgradeSelections);
 
   useEffect(() => {
@@ -46,7 +58,9 @@ const SettingsUpgradeModalContent = ({
 
     return () => {
       if (dialog.open) dialog.close();
-      previouslyFocusedElement?.focus();
+      // A challenge that closed it may already have taken focus; only focus left behind on the page goes back.
+      const { activeElement } = document;
+      if (!activeElement || activeElement === document.body || dialog.contains(activeElement)) previouslyFocusedElement?.focus();
     };
   }, []);
 
@@ -95,8 +109,10 @@ const SettingsUpgradeModalContent = ({
     >
       <div>
         <div className={styles.header}>
-          <h2 id='settings-upgrade-modal-title'>{t('advanced_settings_upgrade_available')}</h2>
-          <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} onClick={dismissForSession} />
+          <h2 id='settings-upgrade-modal-title'>{label(t('advanced_settings_upgrade_available'))}</h2>
+          <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} onClick={dismissForSession}>
+            {modern && <CloseIcon size={20} />}
+          </button>
         </div>
         <div className={styles.body}>
           <p id='settings-upgrade-modal-tip' className={styles.tip}>
@@ -104,7 +120,7 @@ const SettingsUpgradeModalContent = ({
           </p>
           {upgrades.map((upgrade, upgradeIndex) => (
             <fieldset className={styles.options} key={upgrade.id}>
-              <legend>{t(upgrade.labelKey)}</legend>
+              <legend>{label(t(upgrade.labelKey))}</legend>
               {upgrade.options.map((option, optionIndex) => (
                 <label className={styles.option} key={option.id}>
                   <input
@@ -120,17 +136,17 @@ const SettingsUpgradeModalContent = ({
             </fieldset>
           ))}
           <div className={styles.actions}>
-            <button type='button' onClick={() => dismissUpgrades(upgradeKeys, true)}>
-              {t('settings_upgrade_keep_current')}
+            <button type='button' className={modern ? modernStyles.secondaryButton : undefined} onClick={() => dismissUpgrades(upgradeKeys, true)}>
+              {label(t('settings_upgrade_keep_current'))}
             </button>
-            <button type='button' onClick={handleApplySelected} disabled={selectedUpgradeOptionCount === 0}>
-              {t('settings_upgrade_apply_selected')}
+            <button type='button' className={modern ? modernStyles.primaryButton : undefined} onClick={handleApplySelected} disabled={selectedUpgradeOptionCount === 0}>
+              {label(t('settings_upgrade_apply_selected'))}
             </button>
           </div>
           {allowPermanentHide && (
             <div className={styles.neverShowAgainAction}>
               <button type='button' onClick={() => hideUpgrades(upgradeKeys)}>
-                {t('settings_upgrade_never_show_again')}
+                {label(t('settings_upgrade_never_show_again'))}
               </button>
             </div>
           )}
@@ -140,7 +156,8 @@ const SettingsUpgradeModalContent = ({
   );
 };
 
-const SettingsUpgradeModal = () => {
+/** `modern` renders it in the modern interface's style; it must then render inside the modern shell, for its tokens. */
+const SettingsUpgradeModal = ({ modern = false }: { modern?: boolean }) => {
   const account = useAccount() as SettingsUpgradeAccount | undefined;
   const pkcRpc = usePkcRpcSettings();
   const { dismissUpgradeKeys, hiddenReviewUpgradeKeys, hideReviewUpgradeKeys, persistentDismissedUpgradeKeys, reviewedUpgradeKeys, reviewRequestId } =
@@ -149,8 +166,14 @@ const SettingsUpgradeModal = () => {
     reviewRequestId,
     upgradeKeys: [],
   }));
+  // One modal at a time: a pending challenge holds up its publication, so it goes first and the review opens once it
+  // is answered or abandoned. Two open modals would each make the other unreachable.
+  const challengePending = useChallengesStore((state) => state.challenges.length > 0);
+  // The checkbox choices live here, so a challenge that closes the review keeps them for when it reopens. They belong
+  // to the review request and the upgrades they were made for; the upgrade keys name the account.
+  const [selectionState, setSelectionState] = useState<{ scope: string; selections: SettingsUpgradeSelections }>({ scope: '', selections: {} });
 
-  if (!account || pkcRpc?.state === 'connected') return null;
+  if (!account || pkcRpc?.state === 'connected' || challengePending) return null;
 
   const activeSessionDismissedUpgradeKeys = sessionDismissedUpgradeKeys.reviewRequestId === reviewRequestId ? sessionDismissedUpgradeKeys.upgradeKeys : [];
   const dismissedUpgradeKeys = new Set([...persistentDismissedUpgradeKeys, ...hiddenReviewUpgradeKeys, ...activeSessionDismissedUpgradeKeys]);
@@ -160,6 +183,10 @@ const SettingsUpgradeModal = () => {
   const upgradeKeys = settingsUpgrades.map((upgrade) => getSettingsUpgradeKey(account, upgrade));
   const reviewedUpgradeKeySet = new Set(reviewedUpgradeKeys);
   const allowPermanentHide = upgradeKeys.some((upgradeKey) => reviewedUpgradeKeySet.has(upgradeKey));
+  const selectionScope = [reviewRequestId, ...upgradeKeys].join('\n');
+  const upgradeSelections = selectionState.scope === selectionScope ? selectionState.selections : {};
+  const setUpgradeSelections = (update: (selections: SettingsUpgradeSelections) => SettingsUpgradeSelections) =>
+    setSelectionState((state) => ({ scope: selectionScope, selections: update(state.scope === selectionScope ? state.selections : {}) }));
 
   const dismissUpgrades = (nextUpgradeKeys: string[], persist: boolean) => {
     if (persist) {
@@ -180,7 +207,10 @@ const SettingsUpgradeModal = () => {
       allowPermanentHide={allowPermanentHide}
       dismissUpgrades={dismissUpgrades}
       hideUpgrades={hideReviewUpgradeKeys}
+      modern={modern}
+      setUpgradeSelections={setUpgradeSelections}
       upgradeKeys={upgradeKeys}
+      upgradeSelections={upgradeSelections}
       upgrades={settingsUpgrades}
     />
   );

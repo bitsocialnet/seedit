@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getDirectoryCodes, isDirectoryCode, isWellFormedDirectoryCode, setPublishedDirectoryCodes, VENDORED_DIRECTORY_CODES } from './directory-codes';
 
 afterEach(() => {
-  setPublishedDirectoryCodes([]);
+  setPublishedDirectoryCodes(VENDORED_DIRECTORY_CODES);
 });
 
 describe('Seedit directory codes', () => {
@@ -33,14 +33,13 @@ describe('Seedit directory codes', () => {
     expect(isWellFormedDirectoryCode('')).toBe(false);
   });
 
-  it('adds published codes after the bundled ones and never drops a bundled code', () => {
+  it('recognizes only the current published codes after a refresh', () => {
     expect(setPublishedDirectoryCodes(['funny', 'dogs', 'Bad.Code', 'all'])).toBe(true);
-    expect(getDirectoryCodes()).toEqual([...VENDORED_DIRECTORY_CODES, 'dogs']);
+    expect(getDirectoryCodes()).toEqual(['funny', 'dogs']);
     expect(isDirectoryCode('dogs')).toBe(true);
-    expect(setPublishedDirectoryCodes(['dogs'])).toBe(false);
+    expect(setPublishedDirectoryCodes(['funny', 'dogs'])).toBe(false);
 
     setPublishedDirectoryCodes([]);
-    expect(isDirectoryCode('dogs')).toBe(false);
-    expect(isDirectoryCode('funny')).toBe(true);
+    expect(getDirectoryCodes()).toEqual([]);
   });
 });

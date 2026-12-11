@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { type Comment, useAccount, useComment } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, useAccount, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import useStateString from '../../hooks/use-state-string';
@@ -31,6 +31,14 @@ const ClosedNotice = ({ post, canReply }: { post: Comment | undefined; canReply:
   const closedState = post?.deleted ? t('deleted') : post?.locked ? t('locked') : post?.removed ? t('removed') : undefined;
   if (!closedState || canReply) return null;
   return <p className={styles.notice}>{t('post_locked_info', { state: closedState.toLowerCase() })}</p>;
+};
+
+/** Tells the author that the community holds their post or comment in its moderation queue; moderators can open it too. */
+const PendingApprovalNotice = ({ comment }: { comment: Comment | undefined }) => {
+  const { t } = useTranslation();
+  const isOwnComment = useIsAccountComment({ comment });
+  if (comment?.pendingApproval !== true || !isOwnComment) return null;
+  return <p className={styles.notice}>{t(comment.parentCid ? 'comment_pending_approval_info' : 'post_pending_approval_info')}</p>;
 };
 
 interface ThreadProps {
@@ -69,6 +77,7 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
   return (
     <>
       <ModernPostDetail post={post} onComment={goToComments} canVote={canVote} />
+      <PendingApprovalNotice comment={post} />
       <ClosedNotice post={post} canReply={canReply} />
       <section ref={commentsRef} className={styles.comments} aria-labelledby='modern-comments-heading'>
         {canReply && cid && communityAddress && (
@@ -136,6 +145,7 @@ const CommentThread = ({ comment, showContext, isModerator }: ThreadProps & { co
           </Link>
         )}
       </div>
+      <PendingApprovalNotice comment={comment} />
       <div className={styles.branch}>
         <ModernComment
           key={root.cid}
@@ -159,7 +169,7 @@ const ModernPost = () => {
   const accountAddress = useAccount()?.author?.address;
   const isModerator = isModeratorRole(community?.roles?.[accountAddress]?.role);
 
-  if (isNsfwGated) return <Over18Warning />;
+  if (isNsfwGated) return <Over18Warning modern />;
 
   let thread: React.ReactNode;
   if (!post?.timestamp) {

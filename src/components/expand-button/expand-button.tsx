@@ -6,15 +6,17 @@ interface ExpandButtonProps {
   content?: string;
   crosspost?: boolean;
   expanded: boolean;
+  /** A gallery opens like media, even on a comment without a link. */
+  hasGallery?: boolean;
   hasThumbnail: boolean;
   link?: string;
   toggleExpanded: () => void;
 }
 
-const ExpandButton = ({ commentMediaInfo, content, crosspost = false, expanded, hasThumbnail, link, toggleExpanded }: ExpandButtonProps) => {
+const ExpandButton = ({ commentMediaInfo, content, crosspost = false, expanded, hasGallery = false, hasThumbnail, link, toggleExpanded }: ExpandButtonProps) => {
   let initialButtonType = crosspost
     ? 'crosspostButton'
-    : hasThumbnail || commentMediaInfo?.type === 'audio' || commentMediaInfo?.type === 'iframe'
+    : hasThumbnail || hasGallery || commentMediaInfo?.type === 'audio' || commentMediaInfo?.type === 'iframe'
       ? 'playButton'
       : 'textButton';
 
@@ -22,14 +24,10 @@ const ExpandButton = ({ commentMediaInfo, content, crosspost = false, expanded, 
     initialButtonType = 'textButton';
   }
 
-  if (commentMediaInfo?.type === 'pdf') {
-    initialButtonType = 'playButton';
-  }
-
   const buttonType = expanded ? (crosspost ? 'crosspostExpandedButton' : 'closeButton') : initialButtonType;
 
   return (
-    (crosspost || (content && !link) || link) && (
+    (crosspost || (content && !link) || link || hasGallery) && (
       <div className={styles.buttonWrapper} onClick={toggleExpanded}>
         <div className={`expando-button ${expanded ? 'expanded' : 'collapsed'} ${crosspost ? 'crosspost' : ''} ${styles.buttonCommon} ${styles[buttonType]}`} />
       </div>

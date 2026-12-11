@@ -35,11 +35,15 @@ vi.mock('../modern-actions', () => ({
   ModernShareButton: () => createElement('span', { 'data-part': 'share' }),
   ModernVoteButtons: () => createElement('span', { 'data-part': 'votes' }),
 }));
-vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernEditForm: () => null }));
+vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernApprovalBar: () => null, ModernEditForm: () => null }));
 vi.mock('../markdown', () => ({ default: () => null }));
 vi.mock('../modern-icons', () => ({ CommentIcon: () => null, MinusIcon: () => null, PinIcon: () => null, PlusIcon: () => null }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
-vi.mock('../modern-post-card', () => ({ PostMedia: () => null }));
+vi.mock('../modern-post-card', () => ({
+  PostMedia: () => null,
+  PostGallery: ({ gallery, compact }: { gallery?: unknown[]; compact?: boolean }) =>
+    gallery ? createElement('span', { 'data-gallery': gallery.length, 'data-compact': String(compact) }) : null,
+}));
 vi.mock('../modern-reply-form', () => ({ default: () => null }));
 
 let container: HTMLDivElement;
@@ -66,6 +70,16 @@ describe('ModernComment actions', () => {
   it('shows the votes, share and menu on a published reply', async () => {
     await render({});
     expect(parts()).toEqual(['votes', 'share', 'menu']);
+  });
+
+  it('shows the gallery of a reply at comment size, and not once the reply is removed', async () => {
+    const gallery = [{ url: 'https://example.com/one.png', htmlTagName: 'img' }];
+    await render({ gallery });
+    expect(container.querySelector('[data-gallery="1"]')?.getAttribute('data-compact')).toBe('true');
+
+    await render({ gallery, removed: true });
+    await expand();
+    expect(container.querySelector('[data-gallery]')).toBeNull();
   });
 
   it("keeps only the menu on a removed reply for the community's moderators", async () => {

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
 import useModFeed from '../../hooks/use-mod-feed';
+import { MOD_QUEUE_PATH } from '../../lib/utils/view-utils';
 import ModernFeed, { ModernFeedHeader } from '../../components/modern-feed';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import styles from './modern-mod.module.css';
@@ -32,6 +33,7 @@ const ModernMod = () => {
         <ModernFeed
           basePath='/s/mod'
           communityAddresses={communityAddresses}
+          extraTab={{ to: MOD_QUEUE_PATH, label: t('pending_approval'), isActive: false }}
           feed={feed}
           hasMore={hasMore}
           loadMore={loadMore}

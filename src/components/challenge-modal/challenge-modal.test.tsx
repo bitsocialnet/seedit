@@ -11,6 +11,8 @@ import useChallengesStore from '../../stores/use-challenges-store';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) => {
@@ -81,9 +83,9 @@ const postIframeAnswers = async (challengeAnswers: string[]) => {
   });
 };
 
-const renderModal = async () => {
+const renderModal = async (modern = false) => {
   await act(async () => {
-    root.render(createElement(ChallengeModal));
+    root.render(createElement(ChallengeModal, { modern }));
   });
 };
 
@@ -415,5 +417,63 @@ describe('ChallengeModal', () => {
     await clickButton('done');
 
     expect(publishChallengeAnswers).toHaveBeenCalledWith({ '2': '' });
+  });
+
+  describe('in the modern interface', () => {
+    it('shows a labelled modal dialog and walks the challenges to a keyed submit', async () => {
+      const publishChallengeAnswers = vi.fn();
+      useChallengesStore.getState().addChallenge(
+        createChallengeMessage(
+          {
+            '0': { challenge: 'first prompt', type: 'text/plain' },
+            '2': { challenge: 'second prompt', type: 'text/plain' },
+          },
+          publishChallengeAnswers,
+        ),
+      );
+      await renderModal(true);
+
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog?.getAttribute('aria-modal')).toBe('true');
+      expect(document.getElementById(dialog?.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('challenge_from');
+      expect(container.textContent).toContain('1/2');
+      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'previous', 'next']);
+
+      await enterAnswer('one');
+      await clickButton('next');
+      expect(container.textContent).toContain('second prompt');
+      await enterAnswer('two');
+      await clickButton('submit');
+
+      expect(publishChallengeAnswers).toHaveBeenCalledWith({ '0': 'one', '2': 'two' });
+      expect(useChallengesStore.getState().challenges).toHaveLength(0);
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+
+    it('hides the counter for a single challenge and abandons it on Cancel', async () => {
+      const onAbandon = vi.fn().mockResolvedValue(undefined);
+      useChallengesStore.getState().addChallenge(createChallenge('only prompt'), onAbandon);
+      await renderModal(true);
+
+      expect(container.textContent).not.toContain('1/1');
+      await clickButton('cancel');
+
+      expect(onAbandon).toHaveBeenCalledOnce();
+      expect(useChallengesStore.getState().challenges).toHaveLength(0);
+    });
+
+    it('opens an iframe challenge and closes it with Done', async () => {
+      const publishChallengeAnswers = vi.fn();
+      useChallengesStore.getState().addChallenge(createIframeChallenge('https://spamblocker.bitsocial.net/api/v1/iframe/session-123', publishChallengeAnswers));
+      await renderModal(true);
+
+      expect(container.textContent).toContain('spamblocker.bitsocial.net');
+      await clickButton('open');
+      expect(container.querySelector('iframe')?.getAttribute('src')).toContain('theme=light');
+      await clickButton('done');
+
+      expect(publishChallengeAnswers).toHaveBeenCalledWith({ '0': '' });
+      expect(useChallengesStore.getState().challenges).toHaveLength(0);
+    });
   });
 });

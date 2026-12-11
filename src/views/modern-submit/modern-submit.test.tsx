@@ -12,6 +12,10 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   submitPost: vi.fn(),
+  maxGalleryItems: 0,
+  galleryError: undefined as string | undefined,
+  // upload boxes taken off the page, each ending the batch of uploads it owned
+  dropzoneUnmounts: 0,
   subscriptions: ['first.bso', 'second.bso'] as string[] | undefined,
 }));
 
@@ -28,13 +32,36 @@ vi.mock('../../hooks/use-submit-post', async () => {
     shortAddress: undefined,
     isOffline: false,
     offlineTitle: '',
+    maxGalleryItems: testState.maxGalleryItems,
+    galleryError: testState.galleryError,
     submitPost: testState.submitPost,
   });
   return { default: useSubmitPostMock };
 });
-vi.mock('../../hooks/use-post-media-dropzone', () => ({
-  default: () => ({ fileKinds: ['image'], uploadPhase: null, getRootProps: () => ({}), getInputProps: () => ({}), isDragActive: false, chooseFile: vi.fn() }),
-}));
+vi.mock('../../hooks/use-post-media-dropzone', async () => {
+  const { useEffect } = await import('react');
+  const { default: useStore } = await import('../../stores/use-publish-post-store');
+  // Like the real hook, it shows an upload while the draft waits for one.
+  const usePostMediaDropzoneMock = () => {
+    const isUploadingMedia = useStore((state) => state.mediaUpload !== undefined);
+    useEffect(
+      () => () => {
+        testState.dropzoneUnmounts++;
+      },
+      [],
+    );
+    return {
+      fileKinds: ['image'],
+      uploadPhase: isUploadingMedia ? 'uploading' : null,
+      freeSlots: 1,
+      getRootProps: () => ({}),
+      getInputProps: () => ({}),
+      isDragActive: false,
+      chooseFile: vi.fn(),
+    };
+  };
+  return { default: usePostMediaDropzoneMock };
+});
 vi.mock('../../hooks/use-default-subscriptions', () => ({ useDefaultSubscriptionAddresses: () => ['default.bso'] }));
 vi.mock('../../components/crosspost-preview', () => ({ default: () => null }));
 vi.mock('../../components/markdown', () => ({ default: ({ content }: { content: string }) => createElement('div', { 'data-preview': true }, content) }));
@@ -64,7 +91,12 @@ describe('ModernSubmit', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     testState.subscriptions = ['first.bso', 'second.bso'];
+    testState.maxGalleryItems = 0;
+    testState.galleryError = undefined;
+    testState.dropzoneUnmounts = 0;
     usePublishPostStore.getState().resetPublishPostStore();
+    // the reset leaves the upload flag to the form that owns it
+    usePublishPostStore.getState().setMediaUpload(undefined);
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -125,5 +157,81 @@ describe('ModernSubmit', () => {
 
     await act(async () => toggle('spoiler').click());
     expect(usePublishPostStore.getState().spoiler).toBeUndefined();
+  });
+
+  it('offers a gallery after the link only when the community takes one, and adds media URLs to it', async () => {
+    const remount = async () => {
+      await act(async () => root.unmount());
+      root = createRoot(container);
+      await act(async () => root.render(createElement(ModernSubmit)));
+    };
+    await type(container.querySelector<HTMLInputElement>('#modern-submit-link')!, 'https://example.com/a.png');
+    expect(container.querySelector('#modern-submit-gallery-url')).toBeNull();
+
+    testState.maxGalleryItems = 2;
+    await remount();
+    const galleryUrl = () => container.querySelector<HTMLInputElement>('#modern-submit-gallery-url')!;
+    const addButton = () => Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((button) => button.textContent === 'add')!;
+
+    await type(galleryUrl(), 'https://example.com/page');
+    await act(async () => addButton().click());
+    expect(galleryUrl().getAttribute('aria-invalid')).toBe('true');
+    expect(container.textContent).toContain('gallery_item_not_media_alert');
+
+    await type(galleryUrl(), 'https://example.com/b.mp4');
+    await act(async () => addButton().click());
+    expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.mp4', htmlTagName: 'video' }]);
+    expect(container.querySelector('li video')?.getAttribute('src')).toBe('https://example.com/b.mp4');
+    expect(container.textContent).toContain('1/2');
+  });
+
+  it('keeps a gallery upload mounted and shown after URLs fill the gallery', async () => {
+    testState.maxGalleryItems = 1;
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => root.render(createElement(ModernSubmit)));
+    await type(container.querySelector<HTMLInputElement>('#modern-submit-link')!, 'https://example.com/article');
+    const unmountsBefore = testState.dropzoneUnmounts;
+
+    await act(async () => usePublishPostStore.getState().setMediaUpload('gallery'));
+    await type(container.querySelector<HTMLInputElement>('#modern-submit-gallery-url')!, 'https://example.com/b.jpg');
+    await act(async () =>
+      Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+        .find((button) => button.textContent === 'add')!
+        .click(),
+    );
+
+    expect(container.querySelector('#modern-submit-gallery-url')).toBeNull();
+    expect(testState.dropzoneUnmounts).toBe(unmountsBefore);
+    expect(Array.from(container.querySelectorAll('[role="status"]')).some((status) => status.textContent?.includes('uploading'))).toBe(true);
+  });
+
+  it('offers a file for an empty link when the gallery is full', async () => {
+    testState.maxGalleryItems = 1;
+    await act(async () => {
+      usePublishPostStore.getState().setPublishPostStore({ gallery: [{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }] });
+    });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => root.render(createElement(ModernSubmit)));
+
+    expect(container.querySelector('#modern-submit-gallery-url')).toBeNull();
+    expect(container.textContent).toContain('drop_here_or');
+  });
+
+  it('keeps a gallery the community does not take from publishing', async () => {
+    testState.galleryError = 'gallery_not_allowed_alert';
+    await act(async () => {
+      usePublishPostStore
+        .getState()
+        .setPublishPostStore({ communityAddress: 'first.bso', title: 'A title', gallery: [{ url: 'https://example.com/b.png', htmlTagName: 'img' }] });
+    });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await act(async () => root.render(createElement(ModernSubmit)));
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('gallery_not_allowed_alert');
+    expect(container.querySelector('button[aria-label="remove"]')).not.toBeNull();
+    expect(postButton().disabled).toBe(true);
   });
 });

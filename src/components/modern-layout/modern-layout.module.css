@@ -39,6 +39,8 @@
   --markdown-blockquote-border: var(--m-border-strong);
   --code-background: var(--m-surface-raised);
   --code-border: var(--m-border);
+  /* ErrorDisplay, shared with the old interface, reads --red. */
+  --red: var(--m-danger);
 
   min-height: 100vh;
   background: var(--m-bg);

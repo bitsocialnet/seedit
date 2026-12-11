@@ -1,0 +1,27 @@
+.placeholder {
+  color: inherit;
+  font-size: 0.95em;
+}
+
+.lines {
+  display: grid;
+  gap: 0.45em;
+  max-width: 26em;
+  margin-top: 0.75em;
+}
+
+.lines::before,
+.lines::after {
+  content: '';
+  height: 0.55em;
+  background: currentColor;
+  opacity: 0.14;
+}
+
+.lines::before {
+  width: 46%;
+}
+
+.lines::after {
+  width: 78%;
+}

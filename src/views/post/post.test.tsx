@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   otherComments: {} as Record<string, Record<string, any>>,
   search: '',
   account: { author: { address: 'reader.bso' } },
+  ownCids: new Set<string>(),
   replies: [] as Record<string, any>[],
   isNsfwCommunity: false,
   mount: vi.fn(),
@@ -26,6 +27,7 @@ const loadedPost = testState.post;
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
   useAccountComments: () => ({ accountComments: [] }),
+  useIsAccountComment: ({ comment }: { comment?: Record<string, any> }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
   useCommunity: () => ({ title: 'Example' }),
 }));
@@ -268,5 +270,36 @@ describe('Post NSFW gate', () => {
     await setContentOptions({ hideNsfwCommunities: false, hasAcceptedWarning: false });
     await render();
     expect(hasOver18Warning()).toBe(false);
+  });
+});
+
+describe('Post pending approval', () => {
+  beforeEach(() => {
+    testState.replies = [];
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    testState.post = loadedPost;
+    testState.ownCids = new Set();
+    vi.restoreAllMocks();
+  });
+
+  it('tells the author that their post waits in the moderation queue', async () => {
+    testState.post = { ...loadedPost, pendingApproval: true };
+    testState.ownCids = new Set(['post-cid']);
+    await render();
+    expect(container.textContent).toContain('post_pending_approval_info');
+  });
+
+  it('does not call a pending post a moderator opens theirs', async () => {
+    testState.post = { ...loadedPost, pendingApproval: true };
+    await render();
+    expect(container.textContent).not.toContain('post_pending_approval_info');
   });
 });

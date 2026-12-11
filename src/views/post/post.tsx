@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Comment, useComment } from '@bitsocial/bitsocial-react-hooks';
+import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import findTopParentCidOfReply from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed } from '../../lib/utils/comment-utils';
 import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
@@ -81,6 +81,18 @@ const PostLoadFailure = ({ post }: { post: Comment }) => {
   return <div className={styles.postLoadFailure}>{post.error?.message ? <ErrorDisplay error={post.error} /> : t('failed')}</div>;
 };
 
+// shown to the author while the community holds their post or comment in its moderation queue; moderators can open it too
+const PendingApprovalInfobar = ({ comment }: { comment: Comment }) => {
+  const { t } = useTranslation();
+  const isOwnComment = useIsAccountComment({ comment });
+  if (comment?.pendingApproval !== true || !isOwnComment) return null;
+  return (
+    <div className={`${styles.lockedInfobar} ${styles.pendingApprovalInfobar}`}>
+      <div className={styles.lockedInfobarText}>{t(comment.parentCid ? 'comment_pending_approval_info' : 'post_pending_approval_info')}</div>
+    </div>
+  );
+};
+
 const Post = ({ post }: { post: Comment }) => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -109,6 +121,7 @@ const Post = ({ post }: { post: Comment }) => {
           <div className={styles.lockedInfobarText}>{t('post_locked_info', { state: lowerCase(lockedState) })}</div>
         </div>
       )}
+      <PendingApprovalInfobar comment={post} />
       {isSingleComment ? (
         <>
           <PostComponent post={postComment} />
@@ -193,6 +206,7 @@ const PostWithContext = ({ post }: { post: Comment }) => {
           <div className={styles.lockedInfobarText}>{t('post_locked_info', { state: deleted ? t('deleted') : locked ? t('locked') : removed ? t('removed') : '' })}</div>
         </div>
       )}
+      <PendingApprovalInfobar comment={post} />
       <PostComponent post={postComment} />
       <PostLoadFailure post={postComment} />
       <div className={styles.replyArea}>

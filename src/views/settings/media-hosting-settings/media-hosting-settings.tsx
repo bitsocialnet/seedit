@@ -47,6 +47,7 @@ const MediaHostingSettings = () => {
         </label>
         <span className={styles.info}>{t('media_hosting_none_tip')}</span>
       </div>
+      {providers.length === 0 && <div className={styles.tip}>{t('media_hosting_unavailable_on_site')}</div>}
       {runtime === 'web' && <div className={styles.tip}>{t('media_hosting_more_providers_in_apps')}</div>}
     </div>
   );

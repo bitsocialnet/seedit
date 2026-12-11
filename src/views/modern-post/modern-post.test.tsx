@@ -16,10 +16,12 @@ const testState = vi.hoisted(() => ({
   comments: {} as Record<string, Record<string, any>>,
   replies: [] as Record<string, any>[],
   account: { author: { address: 'reader.bso' } },
+  ownCids: new Set<string>(),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
+  useIsAccountComment: ({ comment }: { comment?: TestComment }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid && testState.comments[commentCid]) || {},
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -67,6 +69,7 @@ describe('ModernPost', () => {
   beforeEach(() => {
     testState.page = { post: post(), community: { roles: {} }, communityAddress: 'example.bso', isInPostContextView: false, isNsfwGated: false, shouldShowError: false };
     testState.comments = {};
+    testState.ownCids = new Set();
     testState.replies = [
       { cid: 'first', postCid: 'post-cid', parentCid: 'post-cid' },
       { cid: 'second', postCid: 'post-cid', parentCid: 'post-cid' },
@@ -110,6 +113,29 @@ describe('ModernPost', () => {
     expect(container.querySelector('[data-reply-form]')).not.toBeNull();
     expect(container.textContent).not.toContain('post_locked_info');
     expect(comments().every((comment) => comment.canReply === 'true' && comment.canVote === 'false')).toBe(true);
+  });
+
+  it('tells the author that their post waits in the moderation queue', async () => {
+    testState.page.post = post({ pendingApproval: true });
+    testState.ownCids = new Set(['post-cid']);
+    await render();
+    expect(container.textContent).toContain('post_pending_approval_info');
+  });
+
+  it('does not call a pending post a moderator opens theirs', async () => {
+    testState.page.post = post({ pendingApproval: true });
+    await render();
+    expect(container.textContent).not.toContain('post_pending_approval_info');
+  });
+
+  it('tells the author that their linked comment waits in the moderation queue', async () => {
+    testState.comments['post-cid'] = post();
+    testState.ownCids = new Set(['reply-cid']);
+    testState.page.post = { cid: 'reply-cid', communityAddress: 'example.bso', timestamp: 2, postCid: 'post-cid', parentCid: 'first', pendingApproval: true };
+    await render();
+
+    expect(container.textContent).toContain('comment_pending_approval_info');
+    expect(container.textContent).not.toContain('post_pending_approval_info');
   });
 
   it('shows a linked reply as its own thread under the post, highlighted', async () => {

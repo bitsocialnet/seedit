@@ -159,12 +159,14 @@ interface ModernUserFeedProps {
   hasMore: boolean;
   loadMore?: () => void;
   loadingText: string;
+  /** What an empty list says; a profile's says nothing was found. */
+  emptyText?: string;
   /** Identifies the list for restoring its scroll position. */
   stateKey: string;
 }
 
 /** A profile's posts and replies, newest first, rendered as they scroll into view. */
-export const ModernUserFeed = ({ comments, hasMore, loadMore, loadingText, stateKey }: ModernUserFeedProps) => {
+export const ModernUserFeed = ({ comments, emptyText, hasMore, loadMore, loadingText, stateKey }: ModernUserFeedProps) => {
   const { t } = useTranslation();
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
 
@@ -182,7 +184,7 @@ export const ModernUserFeed = ({ comments, hasMore, loadMore, loadingText, state
   const context = useMemo(() => ({ hasMore, loadingText }), [hasMore, loadingText]);
   const renderItem = useCallback((_index: number, comment: Comment) => <ModernUserFeedItem comment={comment} />, []);
 
-  if (comments.length === 0 && !hasMore) return <ModernUserFeedStatus text={t('nothing_found')} />;
+  if (comments.length === 0 && !hasMore) return <ModernUserFeedStatus text={emptyText ?? t('nothing_found')} />;
 
   return (
     <Virtuoso<Comment, FeedContext>

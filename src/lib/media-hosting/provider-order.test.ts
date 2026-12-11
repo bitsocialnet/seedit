@@ -42,6 +42,18 @@ describe('provider-order', () => {
     it('keeps None', () => {
       expect(resolveUploadSettings({ mode: 'none', preferredProvider: 'forge', runtime: 'web' })).toEqual({ mode: 'none', preferredProvider: 'forge' });
     });
+
+    it('resolves to None on a web host with no provider, so settings show uploads as off', () => {
+      vi.stubGlobal('window', { location: { hostname: 'my-seedit-fork.example' } });
+      try {
+        for (const mode of ['preferred', 'random'] as const) {
+          expect(resolveUploadSettings({ mode, preferredProvider: 'forge', runtime: 'web' })).toEqual({ mode: 'none', preferredProvider: 'forge' });
+        }
+        expect(getProviderOrder({ mode: 'preferred', preferredProvider: 'forge', runtime: 'web' })).toEqual([]);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 
   describe('getProviderOrder', () => {

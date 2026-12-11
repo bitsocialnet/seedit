@@ -16,13 +16,15 @@ import {
 import { useDirectoryList } from '../../hooks/use-directory-list';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
 import useContentOptionsStore from '../../stores/use-content-options-store';
-import styles from './directory-subscription-updates-notice.module.css';
+import legacyStyles from './directory-subscription-updates-notice.module.css';
+import modernNoticeStyles from './modern-directory-subscription-updates-notice.module.css';
 
 const persistManualAction = (accountId: string, winner: AuthoritativeDirectoryWinnerSnapshot, action: ManualDirectoryWinnerAction) =>
   persistStarterAccountUpdate(accountId, (currentAccount) => applyManualDirectoryWinnerAccount(currentAccount, winner, action));
 
-const ManualDirectoryChangeNotice = ({ directoryCode }: { directoryCode: SeeditDirectoryCode }) => {
+const ManualDirectoryChangeNotice = ({ directoryCode, modern }: { directoryCode: SeeditDirectoryCode; modern: boolean }) => {
   const { t } = useTranslation();
+  const styles = modern ? modernNoticeStyles : legacyStyles;
   const account = useAccount() as StarterAccount | undefined;
   const { list } = useDirectoryList(directoryCode);
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
@@ -68,8 +70,9 @@ const ManualDirectoryChangeNotice = ({ directoryCode }: { directoryCode: SeeditD
   );
 };
 
-const AutomaticDirectoryChangeNotice = ({ directoryCode }: { directoryCode: SeeditDirectoryCode }) => {
+const AutomaticDirectoryChangeNotice = ({ directoryCode, modern }: { directoryCode: SeeditDirectoryCode; modern: boolean }) => {
   const { t } = useTranslation();
+  const styles = modern ? modernNoticeStyles : legacyStyles;
   const account = useAccount() as StarterAccount | undefined;
   const notice = account?.seeditDirectoryPreferences?.automaticChangeNotices?.[directoryCode];
 
@@ -96,7 +99,8 @@ const AutomaticDirectoryChangeNotice = ({ directoryCode }: { directoryCode: Seed
   );
 };
 
-const DirectorySubscriptionUpdatesNotice = () => {
+/** `modern` renders it in the modern interface's style, for its views inside the modern shell. */
+const DirectorySubscriptionUpdatesNotice = ({ modern = false }: { modern?: boolean }) => {
   const account = useAccount() as StarterAccount | undefined;
   const { codes } = useDirectoryRegistry();
   const preferences = account?.seeditDirectoryPreferences;
@@ -108,8 +112,8 @@ const DirectorySubscriptionUpdatesNotice = () => {
   ].filter((directoryCode) => isWellFormedDirectoryCode(directoryCode));
 
   return noticeCodes.flatMap((directoryCode) => [
-    <AutomaticDirectoryChangeNotice key={`${directoryCode}-automatic`} directoryCode={directoryCode} />,
-    ...(knownCodes.has(directoryCode) ? [<ManualDirectoryChangeNotice key={`${directoryCode}-manual`} directoryCode={directoryCode} />] : []),
+    <AutomaticDirectoryChangeNotice key={`${directoryCode}-automatic`} directoryCode={directoryCode} modern={modern} />,
+    ...(knownCodes.has(directoryCode) ? [<ManualDirectoryChangeNotice key={`${directoryCode}-manual`} directoryCode={directoryCode} modern={modern} />] : []),
   ]);
 };
 

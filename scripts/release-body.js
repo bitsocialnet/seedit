@@ -117,9 +117,7 @@ const htmlSection = section('Static HTML build', [htmlZip && `- seedit-html (zip
 
 const downloads = [macSection, winSection, linuxSection, androidSection, htmlSection].filter(Boolean).join('\n\n');
 
-const releaseBody = `This release keeps local boards working after desktop settings changes, supports plain HTTP on local networks, and uses the Bitsocial registry for readable names.
-
-If you followed a community using an .eth alias, subscribe again using its current .bso name or public key.
+const releaseBody = `This release lets moderators, whitelisted accounts and verified .bso names upload media through a VPN or Tor in communities that exempt them, explains why an upload failed, and switches to the account you import from a backup.
 
 - Web app: https://seedit.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [seedit.eth.limo](https://seedit.eth.limo), [seedit.eth.link](https://seedit.eth.link), [dweb.link/ipfs.io](https://dweb.link/ipns/seedit.eth)

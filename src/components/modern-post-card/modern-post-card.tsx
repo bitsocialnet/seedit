@@ -9,17 +9,19 @@ import usePostObscuring from '../../hooks/use-post-obscuring';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getYoutubeEmbedSrc, isYoutubeUrl } from '../../lib/utils/embed-utils';
 import { getCommunityPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
-import { type CommentMediaInfo } from '../../lib/utils/media-utils';
+import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
+import CrosspostPreview from '../crosspost-preview';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
-import ModernCommentMenu from '../modern-comment-menu';
+import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CommentIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -34,7 +36,7 @@ interface PostMetaProps {
 
 export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => {
   const { t, i18n } = useTranslation();
-  const { author, cid, edit, pinned, state, timestamp } = post;
+  const { author, cid, edit, pendingApproval, pinned, state, timestamp } = post;
   const communityAddress = getCommentCommunityAddress(post);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
@@ -81,6 +83,11 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
       )}
       {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
       {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+      {pendingApproval === true && (
+        <span className={styles.badge}>
+          <span className={modernStyles.sentenceCase}>{t('pending_approval')}</span>
+        </span>
+      )}
     </div>
   );
 };
@@ -107,6 +114,15 @@ export const PostTags = ({ post: { flair, spoiler }, nsfw }: PostTagsProps) => {
   );
 };
 
+const getYoutubeEmbedSrcFromLink = (link: string): string => {
+  try {
+    const parsedUrl = new URL(link);
+    return isYoutubeUrl(parsedUrl) ? getYoutubeEmbedSrc(parsedUrl) : '';
+  } catch {
+    return '';
+  }
+};
+
 interface PostMediaProps {
   mediaInfo: CommentMediaInfo | undefined;
   link: string | undefined;
@@ -116,23 +132,45 @@ interface PostMediaProps {
   onReveal: () => void;
   /** Comments show media smaller than posts do. */
   compact?: boolean;
+  /** The author's description of a gallery picture. */
+  alt?: string;
 }
 
-export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabel, onReveal, compact }: PostMediaProps) => {
+export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabel, onReveal, compact, alt = '' }: PostMediaProps) => {
   // Media that fails to load falls back to its link, instead of leaving an empty frame.
   const [failedUrl, setFailedUrl] = useState<string>();
   const type = mediaInfo?.url && mediaInfo.url === failedUrl ? 'failed' : mediaInfo?.type;
   const handleError = () => setFailedUrl(mediaInfo?.url);
   // Known dimensions reserve the media's space, so rows above do not move while it loads.
   const aspectRatio = linkWidth && linkHeight ? `${linkWidth} / ${linkHeight}` : undefined;
+  // As on Reddit, a YouTube link plays in place; other embeddable sites stay link previews.
+  const youtubeEmbedSrc = mediaInfo && type === 'iframe' ? getYoutubeEmbedSrcFromLink(mediaInfo.url) : '';
   let media: React.ReactNode;
 
-  if (mediaInfo && (type === 'image' || type === 'gif')) {
-    media = <img className={styles.mediaElement} src={mediaInfo.url} alt='' loading='lazy' decoding='async' style={{ aspectRatio }} onError={handleError} />;
+  if (youtubeEmbedSrc) {
+    media = (
+      <iframe
+        className={styles.embed}
+        src={youtubeEmbedSrc}
+        title={link || youtubeEmbedSrc}
+        loading='lazy'
+        referrerPolicy='origin'
+        allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        allowFullScreen
+      />
+    );
+  } else if (mediaInfo && (type === 'image' || type === 'gif')) {
+    media = <img className={styles.mediaElement} src={mediaInfo.url} alt={alt} loading='lazy' decoding='async' style={{ aspectRatio }} onError={handleError} />;
   } else if (mediaInfo && type === 'video') {
     media = <video className={styles.mediaElement} src={mediaInfo.url} controls preload='metadata' playsInline style={{ aspectRatio }} onError={handleError} />;
   } else if (mediaInfo && type === 'audio') {
-    return <audio className={styles.audio} src={mediaInfo.url} controls preload='none' />;
+    if (!obscuredLabel) return <audio className={styles.audio} src={mediaInfo.url} controls preload='none' onError={handleError} />;
+    // Covered audio cannot be played, and has no frame to put the reveal button over, so the button stands in for it.
+    return (
+      <button type='button' className={styles.textButton} onClick={onReveal}>
+        {obscuredLabel}
+      </button>
+    );
   } else if (link) {
     const thumbnail = mediaInfo?.patternThumbnailUrl || mediaInfo?.thumbnail;
     const hostname = getHostname(link);
@@ -150,10 +188,80 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
   }
 
   return (
-    <div className={`${styles.media} ${compact ? styles.compact : ''}`}>
+    <div className={`${styles.media} ${compact ? styles.compact : ''} ${youtubeEmbedSrc ? styles.embedMedia : ''}`}>
       {/* inert keeps hidden video controls out of the tab order until the media is revealed. */}
       <div className={obscuredLabel ? styles.obscured : undefined} inert={obscuredLabel ? true : undefined}>
         {media}
+      </div>
+      {obscuredLabel && (
+        <button type='button' className={styles.revealButton} onClick={onReveal}>
+          <span className={modernStyles.sentenceCase}>{obscuredLabel}</span>
+        </button>
+      )}
+    </div>
+  );
+};
+
+interface PostGalleryProps {
+  /** The comment's gallery field, as published. */
+  gallery: unknown;
+  obscuredLabel?: string;
+  onReveal: () => void;
+  /** Comments show media smaller than posts do. */
+  compact?: boolean;
+  /** A post page shows every item at full size, one under the other, instead of in a row to scroll through. */
+  stacked?: boolean;
+}
+
+/** A comment's gallery items (BSIP-2), shown after its link's media. */
+export const PostGallery = ({ gallery, obscuredLabel, onReveal, compact, stacked }: PostGalleryProps) => {
+  const { t } = useTranslation();
+  const mediaInfos = getCommentGalleryMediaInfos(gallery);
+  if (mediaInfos.length === 0) return null;
+
+  const items = mediaInfos.map((mediaInfo, index) => (
+    <PostMedia
+      // keyed by position: a gallery may repeat a URL, and its items never reorder
+      key={index}
+      mediaInfo={mediaInfo}
+      // an item that fails to load falls back to a link to its file
+      link={mediaInfo.url}
+      linkWidth={mediaInfo.width}
+      linkHeight={mediaInfo.height}
+      obscuredLabel={obscuredLabel}
+      onReveal={onReveal}
+      compact={compact}
+      alt={mediaInfo.alt}
+    />
+  ));
+  if (stacked || mediaInfos.length === 1) return <>{items}</>;
+
+  return (
+    // focusable, so the row also scrolls from the keyboard
+    <div className={`${styles.gallery} ${compact ? styles.compact : ''}`} role='group' aria-label={t('media')} tabIndex={0}>
+      {items}
+    </div>
+  );
+};
+
+interface PostCrosspostProps {
+  /** The post's crosspost field: the post it shares. */
+  crosspost: Comment['crosspost'];
+  obscuredLabel?: string;
+  /** The reader revealed the post, so the post it shares shows uncovered too. */
+  revealed?: boolean;
+  onReveal: () => void;
+}
+
+/** The post a crosspost shares, covered like the post's own media while it is spoilered or NSFW. A spoilered or NSFW
+ * source keeps a cover of its own when the post has none. */
+export const PostCrosspost = ({ crosspost, obscuredLabel, revealed = false, onReveal }: PostCrosspostProps) => {
+  if (!crosspost) return null;
+  return (
+    <div className={styles.crosspost}>
+      <div className={obscuredLabel ? styles.obscured : undefined} inert={obscuredLabel ? true : undefined}>
+        {/* While the post's own cover is up it hides the source too, so the source needs no second one. */}
+        <CrosspostPreview crosspost={crosspost} modern revealed={revealed || Boolean(obscuredLabel)} />
       </div>
       {obscuredLabel && (
         <button type='button' className={styles.revealButton} onClick={onReveal}>
@@ -213,10 +321,10 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
   // A pending mod or author edit replaces what the feed has.
   const { editedComment } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
-  const { cid, content, deleted, link, linkHeight, linkWidth, removed, title } = post;
+  const { cid, content, crosspost, deleted, gallery, link, linkHeight, linkWidth, removed, title } = post;
 
   const communityAddress = getCommentCommunityAddress(post);
-  const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
+  const { nsfw, obscuredLabel, revealed, reveal } = usePostObscuring(post);
   const mediaInfo = useCommentMediaInfo(post);
   const { blocked, unblock } = useBlock({ cid });
   const prefetchPost = usePrefetchIntent({ commentCid: cid, communityAddress });
@@ -255,11 +363,14 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
           {previewText && <p className={`${styles.preview} ${obscuredLabel ? styles.previewObscured : ''}`}>{previewText}</p>}
           <div className={styles.raised}>
             <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
+            <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} />
+            <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
           </div>
         </>
       )}
 
       <ModernFailedPublishNotice comment={post} />
+      <ModernApprovalBar comment={post} />
       <PostActions post={post} />
     </article>
   );

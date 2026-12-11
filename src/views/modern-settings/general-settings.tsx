@@ -350,6 +350,8 @@ const MediaHostingSection = () => {
   return (
     <SettingsSection id='mediaHosting' title={t('media_hosting_providers')} description={runtime === 'web' ? t('media_hosting_more_providers_in_apps') : undefined}>
       <div className={styles.optionList} role='radiogroup' aria-label={t('media_hosting_providers')}>
+        {/* A web page on a hostname Forge Images' bot check does not accept (a fork, or an unlisted mirror). */}
+        {providers.length === 0 && <p className={settingsStyles.rowHint}>{t('media_hosting_unavailable_on_site')}</p>}
         {providers.length > 1 && (
           <label className={styles.option}>
             <input type='radio' name='modern-media-hosting' checked={mode === 'random'} onChange={selectRandom} />

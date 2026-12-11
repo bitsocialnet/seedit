@@ -14,7 +14,9 @@ import {
   isHomeAboutView,
   isHomeView,
   isInboxView,
+  isModQueueView,
   isModView,
+  MOD_QUEUE_PATH,
   isPendingPostView,
   isPostPageView,
   isProfileView,
@@ -120,10 +122,11 @@ const SortItems = () => {
   const isInDomainView = isDomainView(location.pathname);
   const isInCommunityView = isCommunityView(location.pathname, params);
   const { communityAddress } = useResolvedCommunityRoute();
+  const isInModQueueView = isModQueueView(location.pathname);
   // Derive selection directly from route instead of syncing via an effect
-  const selectedSortType = isInHomeAboutView || isInCommunityAboutView || isInPostPageAboutView ? '' : params.sortType || 'hot';
+  const selectedSortType = isInHomeAboutView || isInCommunityAboutView || isInPostPageAboutView || isInModQueueView ? '' : params.sortType || 'hot';
 
-  return sortTypes.map((sortType, index) => {
+  const sortItems = sortTypes.map((sortType, index) => {
     let sortLink = isInCommunityView
       ? `${communityAddress ? getCommunityPath(communityAddress) : ''}/${sortType}`
       : isInAllView
@@ -139,6 +142,17 @@ const SortItems = () => {
       </li>
     );
   });
+
+  return (
+    <>
+      {sortItems}
+      {isInModView && (
+        <li className={isInModQueueView ? styles.selected : styles.choice}>
+          <Link to={MOD_QUEUE_PATH}>{t('pending_approval')}</Link>
+        </li>
+      )}
+    </>
+  );
 };
 
 // old Reddit's order; the account's own profile adds the tabs only this device knows
@@ -501,7 +515,7 @@ const Header = () => {
         </div>
       )}
       {isMobile && !isInCommunitySubmitView && !isHiddenNsfwCommunity && (
-        <ul className={`${styles.tabMenu} ${isInProfileView || isInAuthorView || isInSettingsView ? styles.horizontalScroll : ''}`}>
+        <ul className={`${styles.tabMenu} ${isInProfileView || isInAuthorView || isInSettingsView || isInModView ? styles.horizontalScroll : ''}`}>
           <HeaderTabs />
           {(isInHomeView || isInHomeAboutView || isInCommunityView || isInPostPageView || isInCommunitiesDirectoryView) && <AboutButton />}
           {!isInSubmitView && !isInSettingsView && !isInCommunitiesDirectoryView && (

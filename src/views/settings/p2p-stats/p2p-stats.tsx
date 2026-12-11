@@ -13,6 +13,7 @@ import {
 } from '../../../lib/p2p-stats';
 import useP2PStats from '../../../hooks/use-p2p-stats';
 import LoadingEllipsis from '../../../components/loading-ellipsis';
+import PeerListLoading from '../../../components/peer-list-loading';
 import PeerWorldMap, { CountryFlag } from '../../../components/peer-world-map';
 import styles from './p2p-stats.module.css';
 
@@ -42,56 +43,58 @@ const ConnectedPeersValue = ({ row, connecting }: { row: ConnectedPeersStatRow; 
     {/* The heading keeps the shared label/value columns, the map and peer list below sit under the value column. */}
     <div className={styles.category}>
       <span className={styles.categoryTitle}>{row.name}</span>
-      <span className={styles.categorySettings}>
+      <div className={styles.categorySettings}>
         {connecting ? (
-          <LoadingEllipsis string='connecting to peers' />
+          <PeerListLoading />
         ) : (
           <>
             {formatCount(row.peerCount, 'peer')}, {formatCount(row.connectionCount, 'connection')}
           </>
         )}
-      </span>
-    </div>
-    <div className={styles.connectedPeersPanel}>
-      <div className={styles.peerWorldMapFrame}>
-        <PeerWorldMap peers={row.mapEntries ?? row.entries} />
-      </div>
-      <div className={styles.connectedPeerList}>
-        {row.entries.length ? (
-          row.entries.map((entry) => {
-            const countryCode = entry.countryCode ?? getApproximateCountryCode(entry.address);
-            return (
-              <div className={styles.connectedPeer} key={entry.id}>
-                <div className={styles.connectedPeerMeta}>
-                  <span className={styles.connectionTransport}>{entry.transport}</span>
-                  {entry.transferStats && (
-                    <span className={styles.connectionTransferStats}>
-                      Received {formatPeerTransferBytes(entry.transferStats.downloadedBytes)} &middot; Sent {formatPeerTransferBytes(entry.transferStats.uploadedBytes)}
-                    </span>
-                  )}
-                  {entry.role && (
-                    <span className={styles.connectionRole} data-peer-role={entry.role}>
-                      {entry.role === 'leecher' ? 'Leeching' : 'Seeding'}
-                    </span>
-                  )}
-                </div>
-                <div className={styles.peerId} title={entry.peerId}>
-                  {entry.peerId}
-                </div>
-                <div className={styles.connectionAddressRow}>
-                  <CountryFlag countryCode={countryCode} />
-                  <code className={styles.connectionAddress} title={entry.address}>
-                    {entry.address}
-                  </code>
-                </div>
-              </div>
-            );
-          })
-        ) : connecting ? null : (
-          <div className={styles.connectedPeerEmpty}>No active peer addresses</div>
-        )}
       </div>
     </div>
+    {!connecting && (
+      <div className={styles.connectedPeersPanel}>
+        <div className={styles.peerWorldMapFrame}>
+          <PeerWorldMap peers={row.mapEntries ?? row.entries} />
+        </div>
+        <div className={styles.connectedPeerList}>
+          {row.entries.length ? (
+            row.entries.map((entry) => {
+              const countryCode = entry.countryCode ?? getApproximateCountryCode(entry.address);
+              return (
+                <div className={styles.connectedPeer} key={entry.id}>
+                  <div className={styles.connectedPeerMeta}>
+                    <span className={styles.connectionTransport}>{entry.transport}</span>
+                    {entry.transferStats && (
+                      <span className={styles.connectionTransferStats}>
+                        Received {formatPeerTransferBytes(entry.transferStats.downloadedBytes)} &middot; Sent {formatPeerTransferBytes(entry.transferStats.uploadedBytes)}
+                      </span>
+                    )}
+                    {entry.role && (
+                      <span className={styles.connectionRole} data-peer-role={entry.role}>
+                        {entry.role === 'leecher' ? 'Leeching' : 'Seeding'}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.peerId} title={entry.peerId}>
+                    {entry.peerId}
+                  </div>
+                  <div className={styles.connectionAddressRow}>
+                    <CountryFlag countryCode={countryCode} />
+                    <code className={styles.connectionAddress} title={entry.address}>
+                      {entry.address}
+                    </code>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className={styles.connectedPeerEmpty}>No active peer addresses</div>
+          )}
+        </div>
+      </div>
+    )}
   </div>
 );
 

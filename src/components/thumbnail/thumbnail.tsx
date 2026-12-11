@@ -11,6 +11,8 @@ interface ThumbnailProps {
   cid?: string;
   commentMediaInfo?: CommentMediaInfo;
   expanded?: boolean;
+  /** A gallery item's thumbnail, whose expando replaces a file that fails to load with a link to it. */
+  isGalleryItem?: boolean;
   isLink: boolean;
   isNsfw?: boolean;
   isReply: boolean;
@@ -21,13 +23,13 @@ interface ThumbnailProps {
   linkWidth?: number;
   communityAddress?: string;
   toggleExpanded?: () => void;
-  isPdf?: boolean;
 }
 
 const Thumbnail = ({
   cid,
   commentMediaInfo,
   expanded = false,
+  isGalleryItem = false,
   isLink = false,
   isNsfw = false,
   isReply = false,
@@ -38,7 +40,6 @@ const Thumbnail = ({
   linkWidth,
   communityAddress,
   toggleExpanded,
-  isPdf = false,
 }: ThumbnailProps) => {
   const [isNotFound, setIsNotFound] = useState(false);
   const iframeThumbnail = commentMediaInfo?.patternThumbnailUrl || commentMediaInfo?.thumbnail;
@@ -60,7 +61,7 @@ const Thumbnail = ({
     hasLinkDimensions = false;
   }
 
-  if (isText || isLink || isPdf || isSpoiler || (isNsfw && !isNsfwCommunity) || isNotFound) {
+  if (isText || isLink || isSpoiler || (isNsfw && !isNsfwCommunity) || isNotFound) {
     displayWidth = '50px';
     displayHeight = '50px';
     hasLinkDimensions = true;
@@ -143,11 +144,6 @@ const Thumbnail = ({
     noMediaLinkIcon = 'link';
   }
 
-  if (isPdf) {
-    mediaComponent = <span className={`${styles.iconThumbnail} ${styles.imageIcon}`} />;
-    noMediaLinkIcon = 'pdf';
-  }
-
   if (isSpoiler) {
     mediaComponent = <span className={`${styles.iconThumbnail} ${styles.spoilerIcon}`} />;
     noMediaLinkIcon = 'spoiler';
@@ -176,7 +172,10 @@ const Thumbnail = ({
             onClick={(e) => {
               if (e.button === 0 && isReply) {
                 e.preventDefault();
-                if (toggleExpanded && !(isReply && (noMediaLinkIcon === 'link' || noMediaLinkIcon === 'notfound'))) {
+                // A thumbnail that failed to load opens nothing, except a gallery item's: the expando replaces that file
+                // with a link to it, and a reply with only pictures has no expand button to reach it otherwise.
+                const isNotFoundLink = noMediaLinkIcon === 'notfound' && !isGalleryItem;
+                if (toggleExpanded && !(isReply && (noMediaLinkIcon === 'link' || isNotFoundLink))) {
                   toggleExpanded();
                 }
               }

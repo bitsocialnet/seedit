@@ -86,15 +86,3 @@
     width: 100% !important;
   }
 }
-
-.pdfEmbed {
-  height: 600px !important;
-  width: 700px !important;
-}
-
-@media (max-width: 640px) {
-  .pdfEmbed {
-    width: 100% !important;
-    max-height: 450px !important;
-  }
-}

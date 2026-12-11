@@ -16,6 +16,7 @@ const testState = vi.hoisted(() => ({
   setFlag: vi.fn(),
   update: vi.fn(),
   saveEdit: vi.fn(),
+  startCrosspost: vi.fn(),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -51,6 +52,9 @@ vi.mock('../../hooks/use-comment-edit', () => ({
 }));
 vi.mock('../../hooks/use-community-identifier', () => ({ getCommunityIdentifier: (address: string) => ({ name: address }) }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+vi.mock('../../hooks/use-start-crosspost', () => ({
+  default: (comment?: { cid?: string; raw?: { comment?: unknown } }) => (comment?.cid && comment.raw?.comment ? testState.startCrosspost : undefined),
+}));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -126,6 +130,19 @@ describe('ModernCommentMenu', () => {
     await act(async () => dialog.querySelector('form')!.requestSubmit());
     expect(testState.saveModeration).toHaveBeenCalledTimes(1);
     expect(container.querySelector('dialog')).toBeNull();
+  });
+
+  it('offers a published post crossposting, and a reply none', async () => {
+    const raw = { comment: {} };
+    await render(createElement(ModernCommentMenu, { comment: { cid: 'p', raw, communityAddress: 'example.bso', author: { address: 'them' } }, className: '' }));
+    expect(items().slice(0, 3)).toEqual(['save', 'hide', 'crosspost']);
+    await act(async () => item('crosspost').click());
+    expect(testState.startCrosspost).toHaveBeenCalledTimes(1);
+
+    await render(
+      createElement(ModernCommentMenu, { comment: { cid: 'r', parentCid: 'p', raw, communityAddress: 'example.bso', author: { address: 'them' } }, className: '' }),
+    );
+    expect(items()).not.toContain('crosspost');
   });
 
   it('shows nothing for a comment still publishing', async () => {

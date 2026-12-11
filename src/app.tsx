@@ -32,12 +32,14 @@ import { preloadMarkdown } from './components/markdown';
 import NotificationHandler from './components/notification-handler';
 import Prefetcher from './components/prefetcher';
 import SiteFooter from './components/site-footer';
+import SignInModal from './components/sign-in-modal';
 import DirectorySubscriptionReconciler from './components/directory-subscription-reconciler';
 import ExactCommunityActionRoute from './components/exact-community-action-route';
 import StickyHeader from './components/sticky-header';
 import TopBar from './components/topbar';
 import ValidFeedRoute from './components/valid-feed-route';
 import { DIRECTORY_INDEX_PATH } from './lib/utils/community-route-utils';
+import { MOD_QUEUE_PATH } from './lib/utils/view-utils';
 import useUiModeStore from './stores/use-ui-mode-store';
 import styles from './app.module.css';
 
@@ -73,6 +75,7 @@ const DirectoryAboutView = lazyView(() => import('./views/about').then((module) 
 const Gold = lazyView(() => import('./views/gold'));
 const Inbox = lazyView(() => import('./views/inbox'));
 const Mod = lazyView(() => import('./views/mod'));
+const ModQueue = lazyView(() => import('./views/mod-queue'));
 const Search = lazyView(() => import('./views/search'));
 const Settings = lazyView(() => import('./views/settings'));
 // Modern pages show a skeleton of their heading and sections while their code loads.
@@ -87,6 +90,7 @@ const ModernCommunityDataEditor = lazyView(() => import('./views/modern-communit
 const ModernDirectories = lazyView(() => import('./views/modern-directories'), <ModernPageSkeleton />);
 const ModernStarterSubscriptions = lazyView(() => import('./views/modern-starter-subscriptions'), <ModernPageSkeleton />);
 const ModernMod = lazyView(() => import('./views/modern-mod'), <ModernPageSkeleton />);
+const ModernModQueue = lazyView(() => import('./views/modern-mod-queue'), <ModernPageSkeleton />);
 const ModernDomain = lazyView(() => import('./views/modern-domain'), <ModernPageSkeleton />);
 const ModernAbout = lazyView(() => import('./views/modern-about'), <ModernPageSkeleton />);
 const ModernChangelog = lazyView(() => import('./views/modern-changelog'), <ModernPageSkeleton />);
@@ -114,17 +118,35 @@ const App = () => {
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
 
-  const globalLayout = (
+  // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens. Its routes
+  // that still render the old interface outside that shell, like the dev-only debug settings, keep the old modals.
+  const oldModals = (
     <>
       <ChallengeModal />
-      <NotificationHandler />
-      <Prefetcher />
-      <DirectorySubscriptionReconciler />
       <Suspense fallback={null}>
         <SettingsUpgradeModal />
       </Suspense>
+    </>
+  );
+
+  const globalLayout = (
+    <>
+      {!isModern && oldModals}
+      <NotificationHandler />
+      <Prefetcher />
+      <DirectorySubscriptionReconciler />
       <Outlet />
     </>
+  );
+
+  const modernLayout = (
+    <ModernLayout>
+      <ChallengeModal modern />
+      <Suspense fallback={null}>
+        <SettingsUpgradeModal modern />
+      </Suspense>
+      <SignInModal variant='modern' />
+    </ModernLayout>
   );
 
   // old.reddit shows the same footer on every page, so both old interface layouts end with it
@@ -186,7 +208,7 @@ const App = () => {
           <Route path='/u/:authorAddress/comments/:commentCid/comments/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
           <Route path='/u/:authorAddress/comments/:commentCid/submitted/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
           {isModern && (
-            <Route element={<ModernLayout />}>
+            <Route element={modernLayout}>
               <Route
                 path='/:sortType?/:timeFilterName?'
                 element={
@@ -262,6 +284,7 @@ const App = () => {
               />
               <Route path='/communities/create' element={<ModernCommunitySettings />} />
               <Route path='/communities/defaults' element={<ModernStarterSubscriptions />} />
+              <Route path={MOD_QUEUE_PATH} element={<ModernModQueue />} />
               <Route
                 path='/s/mod/:sortType?/:timeFilterName?'
                 element={
@@ -338,7 +361,17 @@ const App = () => {
             {!isModern && <Route path='/settings/advanced' element={<Settings />} />}
             {!isModern && <Route path='/settings/p2p-stats' element={<Settings />} />}
             {!isModern && <Route path='/settings/content-options' element={<Settings />} />}
-            {import.meta.env.DEV && <Route path='/settings/debug' element={<Settings />} />}
+            {import.meta.env.DEV && (
+              <Route
+                path='/settings/debug'
+                element={
+                  <>
+                    {isModern && oldModals}
+                    <Settings />
+                  </>
+                }
+              />
+            )}
             {!isModern && <Route path='/settings/account-data' element={<AccountDataEditor />} />}
 
             {!isModern && <Route path='/profile/about' element={<AboutView />} />}
@@ -398,6 +431,7 @@ const App = () => {
                 />
               </>
             )}
+            {!isModern && <Route path={MOD_QUEUE_PATH} element={<ModQueue />} />}
             {!isModern && (
               <Route
                 path='/s/mod/:sortType?/:timeFilterName?'

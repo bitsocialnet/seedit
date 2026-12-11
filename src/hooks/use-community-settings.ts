@@ -22,6 +22,14 @@ import { useCreatesOnDefaultHost, useForgeCommunity, useForgeHosting } from './u
 import useResolvedCommunityRoute from './use-resolved-community-route';
 import { useRequireSignIn } from './use-sign-in';
 
+/** The community's features with its post gallery limit set; 0 removes the key, which pkc-js reads as galleries off. */
+const withMaxPostGalleryItems = (features: Record<string, unknown> | undefined, limit: number) => {
+  const nextFeatures = { ...features };
+  if (limit > 0) nextFeatures.maxPostGalleryItems = limit;
+  else delete nextFeatures.maxPostGalleryItems;
+  return nextFeatures;
+};
+
 const toError = (caught: unknown) => (caught instanceof Error ? caught : new Error(String(caught)));
 
 /** What save and create resolve when the account has to sign in first: nothing was published, and sign-up is open. */
@@ -95,7 +103,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   const { isConnectedToRpc, defaultHost, createsOnDefaultHost, hostedCommunity, hosted, isWaitingForHostedCommunity, createStatus, challengesSettings, hostError } =
     useSettingsHost({ isCreating, isEditing, communityAddress });
   // The hosting node's copy carries the private settings, and is current before the community reaches the network.
-  const { address, challenges, createdAt, description, rules, settings, suggested, roles, title } = hosted?.community ?? community ?? {};
+  const { address, challenges, createdAt, description, features, rules, settings, suggested, roles, title } = hosted?.community ?? community ?? {};
   const hasLoaded = Boolean(createdAt) && !isWaitingForHostedCommunity;
 
   const account = useAccount();
@@ -159,8 +167,14 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   // the hooks catch save and create errors and report them only through onError and a later render, so the actions
   // read the outcome of the call they awaited from this ref
   const actionErrorRef = useRef<Error | undefined>(undefined);
-  const actionOptions = {
+  const draftGalleryLimit = useCommunitySettingsStore((state) => state.maxPostGalleryItems);
+  const draftOptions = {
     ...publishOptions,
+    // An edit that carries features replaces all of them, so a changed gallery limit goes in with the community's current ones.
+    ...(draftGalleryLimit !== undefined && { features: withMaxPostGalleryItems(features, draftGalleryLimit) }),
+  };
+  const actionOptions = {
+    ...draftOptions,
     onError: (actionError: Error) => {
       actionErrorRef.current = actionError;
     },
@@ -186,7 +200,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
-    const publish = hosted ? () => hostedCommunity.edit(toHostEdit(publishOptions)) : publishCommunityEdit;
+    const publish = hosted ? () => hostedCommunity.edit(toHostEdit(draftOptions)) : publishCommunityEdit;
     try {
       await publish();
     } catch (caught) {
@@ -200,7 +214,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   };
 
   const createOnDefaultHost = async () => {
-    const { communityAddress: _target, address: _address, ...createOptions } = publishOptions as Record<string, unknown>;
+    const { communityAddress: _target, address: _address, ...createOptions } = draftOptions as Record<string, unknown>;
     const created = await defaultHost.createCommunity(createOptions);
     // The community exists once created, so a failed start must not hide it; it shows as unreachable until it runs.
     await created.start().catch((startError: unknown) => console.warn('Failed to start the new community:', startError));
@@ -262,6 +276,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   return {
     community,
     communityAddress,
+    features,
     hasLoaded,
     /** Why the community has not loaded; pkc-js keeps retrying, so a failed first load reports its last retry's error. */
     loadError: getCommunityLoadError(community),

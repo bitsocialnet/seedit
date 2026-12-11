@@ -1,21 +1,20 @@
 import { useCallback, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Author, Comment, createCrosspost, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
+import { Author, Comment, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
 import styles from './comment-tools.module.css';
 import EditMenu from './edit-menu';
 import HideMenu from './hide-menu';
 import Label from '../label';
-import ModMenu from './mod-menu';
+import ModMenu, { ApprovalMenu } from './mod-menu';
 import { isInboxView } from '../../lib/utils/view-utils';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { copyShareLinkToClipboard } from '../../lib/utils/url-utils';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
-import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
-import usePublishPostStore from '../../stores/use-publish-post-store';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
+import useStartCrosspost from '../../hooks/use-start-crosspost';
 
 interface CommentToolsProps {
   author?: Author;
@@ -34,6 +33,7 @@ interface CommentToolsProps {
   isSingleReply?: boolean;
   nsfw?: boolean;
   parentCid?: string;
+  pendingApproval?: boolean;
   postCid?: string;
   removed?: boolean;
   replyCount?: number;
@@ -148,7 +148,6 @@ const PostTools = ({
   showCommentEditForm,
 }: CommentToolsProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const validReplyCount = isNaN(replyCount) ? 0 : replyCount;
   const commentCount = validReplyCount === 0 ? t('post_no_comments') : `${validReplyCount} ${validReplyCount === 1 ? t('post_comment') : t('post_comments')}`;
 
@@ -172,18 +171,7 @@ const PostTools = ({
     </Link>
   );
 
-  const handleCrosspost = () => {
-    if (!comment?.raw?.comment) return;
-
-    const sourceTitle = comment.title?.trim() || stripCommentPostOptionMarkers(comment.content, comment, communityAddress)?.trim().slice(0, 300) || t('crosspost');
-    const { resetPublishPostStore, setPublishPostStore } = usePublishPostStore.getState();
-    resetPublishPostStore();
-    setPublishPostStore({
-      title: sourceTitle,
-      crosspost: createCrosspost(comment),
-    });
-    navigate('/submit');
-  };
+  const startCrosspost = useStartCrosspost(comment);
 
   return (
     <>
@@ -193,9 +181,9 @@ const PostTools = ({
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
       <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
       <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
-      {cid && comment?.raw?.comment && !failed && (
+      {startCrosspost && !failed && (
         <li className={`${styles.button} ${styles.crosspostButton}`}>
-          <button type='button' className={styles.actionButton} onClick={handleCrosspost}>
+          <button type='button' className={styles.actionButton} onClick={startCrosspost}>
             {t('crosspost')}
           </button>
         </li>
@@ -303,7 +291,7 @@ const SingleReplyTools = ({
   );
 };
 
-const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, nsfw, removed, spoiler }: CommentToolsProps) => {
+const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, nsfw, pendingApproval, removed, spoiler }: CommentToolsProps) => {
   const { t } = useTranslation();
   // only the account's own post, which carries its index, is pending publication; a post without a CID that is still
   // loading or failed to load is not
@@ -315,6 +303,7 @@ const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, ns
     { show: nsfw, color: 'nsfw-red', text: t('nsfw') },
     { show: spoiler, color: 'black', text: t('spoiler') },
     { show: pending, color: 'yellow', text: t('pending') },
+    { show: pendingApproval, color: 'yellow', text: t('pending_approval') },
     { show: failed, color: 'red', text: t('failed') },
     { show: deleted, color: 'red', text: t('deleted') },
     { show: removed, color: 'red', text: t('removed') },
@@ -347,6 +336,7 @@ const CommentTools = ({
   isSingleReply,
   nsfw,
   parentCid,
+  pendingApproval,
   postCid,
   removed,
   replyCount,
@@ -411,6 +401,7 @@ const CommentTools = ({
               index={index}
               isReply={isReply}
               nsfw={nsfw}
+              pendingApproval={pendingApproval}
               removed={removed}
               spoiler={spoiler}
               communityAddress={communityAddress}
@@ -432,6 +423,7 @@ const CommentTools = ({
             />
           </>
         )}
+        {isAccountMod && cid && comment?.pendingApproval === true && <ApprovalMenu comment={comment} />}
         <FailedPublishTools comment={comment} failed={failed} />
       </ul>
     )

@@ -1,3 +1,14 @@
+## [0.8.2](https://github.com/bitsocialnet/seedit/compare/v0.8.1...v0.8.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **account-backup:** activate the account an import updated or added, with hooks 0.5.2 ([#911](https://github.com/bitsocialnet/seedit/issues/911)) ([eb69e65](https://github.com/bitsocialnet/seedit/commit/eb69e65cf3038b10303d7eaf662fce9ec3132fb4)), closes [pkcprotocol/pkc-js#662](https://github.com/pkcprotocol/pkc-js/issues/662)
+* **media-hosting:** let exempt authors upload to Forge through a VPN or Tor ([#912](https://github.com/bitsocialnet/seedit/issues/912)) ([0bcffe9](https://github.com/bitsocialnet/seedit/commit/0bcffe999c0548220734546bcbaf535bd95fe274))
+* **upload:** use its own Forge Images widget, offer Forge only on hosts it accepts, and explain failures ([#910](https://github.com/bitsocialnet/seedit/issues/910)) ([8fd2795](https://github.com/bitsocialnet/seedit/commit/8fd2795976939137f4a868ff6fd4eca4dd32542d))
+
+
+
 ## [0.8.1](https://github.com/bitsocialnet/seedit/compare/v0.8.0...v0.8.1) (2026-12-04)
 
 

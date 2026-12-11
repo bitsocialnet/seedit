@@ -8,14 +8,14 @@ import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
-import { type CommentMediaInfo } from '../../lib/utils/media-utils';
+import { type CommentMediaInfo, getCommentGalleryMediaInfos, getCoverMediaInfo } from '../../lib/utils/media-utils';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernCommentMenu from '../modern-comment-menu';
 import { CollapseIcon, CommentIcon, ExpandIcon, ImageIcon, LinkIcon, PlayIcon, TextPostIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
-import { PostMedia, PostMeta, PostTags } from './modern-post-card';
+import { PostCrosspost, PostGallery, PostMedia, PostMeta, PostTags } from './modern-post-card';
 import styles from './modern-post-card.module.css';
 
 // Rows unmount once they scroll far out of view; a post opened in place is still open when its row comes back.
@@ -84,12 +84,15 @@ interface CompactExpandoProps {
   link: string | undefined;
   linkWidth?: number;
   linkHeight?: number;
+  gallery: unknown;
+  crosspost: Comment['crosspost'];
   obscuredLabel: string | undefined;
+  revealed: boolean;
   onReveal: () => void;
 }
 
-/** What the expand button opens under the row: the post's text, then its media or link. */
-const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHeight, obscuredLabel, onReveal }: CompactExpandoProps) => (
+/** What the expand button opens under the row: the post's text, then its media or link, then its gallery and the post it crossposts. */
+const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHeight, gallery, crosspost, obscuredLabel, revealed, onReveal }: CompactExpandoProps) => (
   <div id={id} className={`${styles.compactExpando} ${styles.raised}`}>
     {bodyText && (
       // covered text stays out of reach, as covered media does
@@ -97,15 +100,17 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
         <Markdown content={bodyText} />
       </div>
     )}
-    {kind !== 'text' ? (
-      <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />
-    ) : (
-      obscuredLabel && (
-        <button type='button' className={styles.textButton} onClick={onReveal}>
-          {obscuredLabel}
-        </button>
-      )
+    {/* Covered text has its own reveal button, whatever the row previews: a link shows none, and media that fails to
+        load falls back to a link without one. */}
+    {bodyText && obscuredLabel && (
+      <button type='button' className={styles.textButton} onClick={onReveal}>
+        {obscuredLabel}
+      </button>
     )}
+    {kind !== 'text' && <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={onReveal} />}
+    {/* whatever the row previews, the gallery opens with it */}
+    <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={onReveal} />
+    <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={onReveal} />
   </div>
 );
 
@@ -125,10 +130,10 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
   const { t } = useTranslation();
   const { editedComment } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
-  const { cid, content, deleted, downvoteCount, link, linkHeight, linkWidth, removed, replyCount, state, title, upvoteCount } = post;
+  const { cid, content, crosspost, deleted, downvoteCount, gallery, link, linkHeight, linkWidth, removed, replyCount, state, title, upvoteCount } = post;
 
   const communityAddress = getCommentCommunityAddress(post);
-  const { nsfw, obscuredLabel, reveal } = usePostObscuring(post);
+  const { nsfw, obscuredLabel, revealed, reveal } = usePostObscuring(post);
   const mediaInfo = useCommentMediaInfo(post);
   const { blocked, block, unblock } = useBlock({ cid });
   const { saved, saveComment, unsaveComment } = useSaveComment({ commentCid: cid });
@@ -140,7 +145,12 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
   const contentText: string = isGone ? '' : (stripCommentPostOptionMarkers(content as string | undefined, post, communityAddress) ?? '');
   // A post without a title already shows its text as the title, so there is no more text to open.
   const bodyText = title ? contentText.trim() : '';
-  const preview = isGone ? undefined : getPreview(mediaInfo, link, Boolean(bodyText));
+  // A post whose link has no picture previews its first gallery picture or video. A gallery of audio alone has no
+  // picture, so its first item stands in and the row still opens.
+  const galleryMediaInfos = getCommentGalleryMediaInfos(gallery);
+  const coverMediaInfo = getCoverMediaInfo(mediaInfo, galleryMediaInfos) ?? galleryMediaInfos[0];
+  // a crosspost opens like a text post, showing the post it shares
+  const preview = isGone ? undefined : getPreview(coverMediaInfo, link, Boolean(bodyText || crosspost));
   const expandoId = `compact-expando-${cid || post.index}`;
   const score = formatScore(getPostScore(upvoteCount, downvoteCount, state));
   const commentLabel = replyCount === 1 ? t('one_comment') : `${replyCount || 0} ${t('comments')}`;
@@ -237,7 +247,10 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
           link={link}
           linkWidth={linkWidth}
           linkHeight={linkHeight}
+          gallery={gallery}
+          crosspost={crosspost}
           obscuredLabel={obscuredLabel}
+          revealed={revealed}
           onReveal={reveal}
         />
       )}

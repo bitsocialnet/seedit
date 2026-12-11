@@ -72,7 +72,7 @@ const ModernCommunity = () => {
   if (redirectPath) return <Navigate to={redirectPath} replace />;
   // A profile (BSIP-14 author community) is shown as the author's profile, not as a community.
   if (community?.suggested?.uiType === 'author') return <Navigate to={getProfilePath(communityAddress)} replace />;
-  if (isHiddenNsfwCommunity) return <Over18Warning />;
+  if (isHiddenNsfwCommunity) return <Over18Warning modern />;
 
   return (
     <>

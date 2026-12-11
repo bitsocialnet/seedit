@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Comment, Crosspost, PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import { Comment, CommentGalleryItem, Crosspost, PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 
@@ -11,11 +11,17 @@ type SubmitState = {
   spoiler: boolean | undefined;
   nsfw: boolean | undefined;
   crosspost: Crosspost | undefined;
+  /** The post's media after its link. A post has no gallery rather than an empty one. */
+  gallery: CommentGalleryItem[] | undefined;
   publishCommentOptions: PublishCommentOptions;
-  /** True while the upload form waits for the media upload that fills in the link. Not part of the draft, so a reset keeps it. */
-  isUploadingMedia: boolean;
+  /**
+   * Set while an upload form waits for the media uploads that fill in the draft: 'link' for files that start an empty
+   * draft, 'gallery' for files added to a draft that already has media, which the gallery field takes. Not part of the
+   * draft, so a reset keeps it.
+   */
+  mediaUpload: 'link' | 'gallery' | undefined;
   setPublishPostStore: (comment: Comment) => void;
-  setIsUploadingMedia: (isUploadingMedia: boolean) => void;
+  setMediaUpload: (mediaUpload: 'link' | 'gallery' | undefined) => void;
   resetPublishPostStore: () => void;
 };
 
@@ -27,8 +33,9 @@ const usePublishPostStore = create<SubmitState>((set) => ({
   spoiler: undefined,
   nsfw: undefined,
   crosspost: undefined,
+  gallery: undefined,
   publishCommentOptions: {},
-  isUploadingMedia: false,
+  mediaUpload: undefined,
   setPublishPostStore: (comment) =>
     set((state) => {
       const nextState = { ...state };
@@ -42,6 +49,7 @@ const usePublishPostStore = create<SubmitState>((set) => ({
       if (spoiler !== undefined) nextState.spoiler = spoiler || undefined;
       if (nsfw !== undefined) nextState.nsfw = nsfw || undefined;
       if ('crosspost' in comment) nextState.crosspost = crosspost;
+      if ('gallery' in comment) nextState.gallery = comment.gallery?.length ? comment.gallery : undefined;
 
       nextState.publishCommentOptions = {
         communityAddress: nextState.communityAddress,
@@ -51,6 +59,7 @@ const usePublishPostStore = create<SubmitState>((set) => ({
         spoiler: nextState.spoiler,
         nsfw: nextState.nsfw,
         crosspost: nextState.crosspost,
+        ...(nextState.gallery ? { gallery: nextState.gallery } : {}),
         onChallengeVerification: alertChallengeVerificationFailed,
         onError: (error: Error) => {
           console.error(error);
@@ -60,7 +69,7 @@ const usePublishPostStore = create<SubmitState>((set) => ({
 
       return nextState;
     }),
-  setIsUploadingMedia: (isUploadingMedia) => set({ isUploadingMedia }),
+  setMediaUpload: (mediaUpload) => set({ mediaUpload }),
   resetPublishPostStore: () =>
     set({
       communityAddress: undefined,
@@ -70,6 +79,7 @@ const usePublishPostStore = create<SubmitState>((set) => ({
       spoiler: undefined,
       nsfw: undefined,
       crosspost: undefined,
+      gallery: undefined,
       publishCommentOptions: {},
     }),
 }));

@@ -4,7 +4,7 @@ import { resolveCommunityRouteAddress } from '../utils/community-route-utils';
 import { isDirectoryCode } from '../utils/directory-codes';
 import type { DirectoryList } from '../utils/directory-list-utils';
 import { vendoredDirectoryLists } from '../utils/vendored-directory-lists';
-import { PROFILE_PAGE_SEGMENTS } from '../utils/view-utils';
+import { isModQueueView, MOD_QUEUE_PATH, PROFILE_PAGE_SEGMENTS } from '../utils/view-utils';
 import { isAnalyticsEnabled, type PageViewOptions, type PostingAnalyticsEvent, type PostingAnalyticsKind } from './shared';
 
 // Only directory codes from the bundled public directory lists may leave the client. Other community
@@ -114,10 +114,10 @@ const getCommunitiesAnalyticsPath = (rest: string[]): string => {
 
 /** Reduces an app route to its page type, keeping only directory codes. Every result maps to itself. */
 export const getAnalyticsPath = (pathname: string): string => {
+  const path = pathname.split(/[?#]/, 1)[0];
   let parts: string[];
   try {
-    parts = pathname
-      .split(/[?#]/, 1)[0]
+    parts = path
       .split('/')
       .filter(Boolean)
       .map((part) => decodeURIComponent(part));
@@ -129,6 +129,9 @@ export const getAnalyticsPath = (pathname: string): string => {
   if (STATIC_PAGES.has(first)) return rest.length === 0 ? `/${first}` : NOT_FOUND;
   switch (first) {
     case 's':
+      // The approval queue names no community. Matched on the raw path, as the router does: parts drop
+      // empty segments, and /s/mod//pending renders the s/mod feed's not found, not the queue.
+      if (isModQueueView(path.replace(/\/+$/, ''))) return MOD_QUEUE_PATH;
       return getCommunityAnalyticsPath(rest);
     case 'u':
       return getAuthorAnalyticsPath(rest);
