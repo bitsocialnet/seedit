@@ -173,6 +173,22 @@ describe('CrosspostPreview', () => {
     expect(container.querySelector('img[src="https://example.com/source.jpg"]')).not.toBeNull();
   });
 
+  it('keeps an untitled covered source excerpt out of its title until it is revealed', async () => {
+    testState.source = { ...testState.source, title: undefined, spoiler: true, isCommunityVerified: true };
+    await renderPreview({ modern: true });
+
+    const header = container.querySelector('section > div');
+    expect(header?.textContent).not.toContain('A compact source excerpt');
+    expect(container.querySelector('a[aria-label="A compact source excerpt"]')).toBeNull();
+    expect(container.querySelector('[inert]')?.textContent).toContain('A compact source excerpt');
+
+    await act(async () => {
+      container.querySelector('button')?.click();
+    });
+
+    expect(container.querySelector('a[aria-label="A compact source excerpt"]')).not.toBeNull();
+  });
+
   it('shows a spoilered source uncovered once the post that shares it is revealed', async () => {
     testState.source = { ...testState.source, link: 'https://example.com/source.jpg', spoiler: true };
     await renderPreview({ modern: true, revealed: true });

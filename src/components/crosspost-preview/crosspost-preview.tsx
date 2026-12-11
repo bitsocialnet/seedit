@@ -37,15 +37,16 @@ const CrosspostPreview = ({ crosspost, modern = false, revealed = false }: Cross
   const trimmedContent = content?.trim();
   const titleContent = stripCommentPostOptionMarkers(trimmedContent, source, communityAddress)?.trim();
   const excerpt = titleContent && titleContent.length > 280 ? `${titleContent.slice(0, 280).trim()}…` : titleContent;
-  const displayTitle = title?.trim() || excerpt || getShortDisplayAddress(cid || crosspost.cid) || cid || crosspost.cid;
-  const mediaInfo = getCommentMediaInfo(source);
-  const [failedMediaUrl, setFailedMediaUrl] = useState<string>();
-  const mediaFailed = failedMediaUrl === mediaInfo?.url;
-  const sensitive = Boolean(nsfw || spoiler);
   // The old interface never shows a spoilered or NSFW source's media. The modern one covers the source's media and
   // text by the rules for a post's own media, until it is revealed here or with the post that shares it.
   const { obscuredLabel, reveal } = usePostObscuring(source);
   const coverLabel = modern && !revealed ? obscuredLabel : undefined;
+  // An untitled source's excerpt is its text, so a covered one goes by its address instead.
+  const displayTitle = title?.trim() || (coverLabel ? undefined : excerpt) || getShortDisplayAddress(cid || crosspost.cid) || cid || crosspost.cid;
+  const mediaInfo = getCommentMediaInfo(source);
+  const [failedMediaUrl, setFailedMediaUrl] = useState<string>();
+  const mediaFailed = failedMediaUrl === mediaInfo?.url;
+  const sensitive = Boolean(nsfw || spoiler);
   const validReplyCount = Number.isFinite(replyCount) ? replyCount : 0;
   const postScore = getPostScore(upvoteCount, downvoteCount, state);
   const pointLabel = postScore === 1 ? t('point') : t('points');
