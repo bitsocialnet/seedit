@@ -47,7 +47,7 @@ _Telegram group for this repo https://t.me/seeditreact_
 
 # Seedit
 
-Seedit is a serverless, adminless, decentralized and open-source (old)reddit alternative built on the [Bitsocial protocol](https://bitsocial.net). Like reddit, anyone can create a community and browse a front page of the communities they joined. Unlike reddit, **every community is independently owned and hosted by its own peer-to-peer node**, and a subscription points directly at that community's address instead of at a platform account.
+Seedit is a serverless, adminless, decentralized and open-source reddit alternative built on the [Bitsocial protocol](https://bitsocial.net), with a modern interface by default and the classic old.reddit-style interface one click away. Like reddit, anyone can create a community and browse a front page of the communities they joined. Unlike reddit, **every community is independently owned and hosted by its own peer-to-peer node**, and a subscription points directly at that community's address instead of at a platform account.
 
 ## Key Features
 
@@ -65,9 +65,19 @@ Joining from that route subscribes to the winner's **exact** community address. 
 
 The directory model is designed for decentralized voting. During bootstrap, finalized snapshots are published through [bitsocialnet/lists](https://github.com/bitsocialnet/lists). See the [directory routes architecture decision](docs/architecture/directory-routes.md) for the complete model, including snapshot rules and rejected alternatives.
 
-### The old.reddit Interaction Language
+### Two Interfaces, One App
 
-Seedit keeps the interface it is named after: dense feed rows, the familiar voting and metadata order, square legacy controls, small browser-native typography, sort tabs and time filters, a practical sidebar, and light/dark themes built from the same token set. Feeds, comment trees, the inbox, user profiles, moderation queues, and community settings all follow that vocabulary rather than a crypto dashboard. The visual system is documented in [DESIGN.md](DESIGN.md), and the product intent in [PRODUCT.md](PRODUCT.md).
+Seedit ships two interfaces from the same build. Both share your account, subscriptions, and links, so you can switch at any time from settings or the account menu, or open [seedit.app/?ui=old](https://seedit.app/?ui=old) to go straight to the old interface.
+
+**Modern** (the default) reads like a current community app: a header with search and create, your communities in a left navigation, a centered feed with a card or compact view, and a right rail for context.
+
+![Seedit's modern interface showing the home feed in compact view](docs/screenshots/modern-ui.webp)
+
+**Old** keeps the old.reddit interaction language Seedit started with: dense feed rows, the familiar voting and metadata order, square legacy controls, small browser-native typography, sort tabs and time filters, and a practical sidebar.
+
+![Seedit's old interface showing the same home feed in old.reddit style](docs/screenshots/old-ui.webp)
+
+Both have light and dark themes. The visual system is documented in [DESIGN.md](DESIGN.md), and the product intent in [PRODUCT.md](PRODUCT.md).
 
 ### Search
 
@@ -98,7 +108,7 @@ When the daemon starts, it prints a `WebUI (seedit - Similar to old reddit UI)` 
 
 A community must be created on a bitsocial node, because the node is what hosts and seeds it. There are two ways:
 
-1. **GUI** — download the [desktop version of Seedit](https://github.com/bitsocialnet/seedit/releases/latest) for Windows, macOS, or Linux. It runs its own IPFS node, so you can create a community from the familiar old.reddit-style UI and edit its settings, roles, and challenges in place. The app has to keep running for your community to stay online.
+1. **GUI** — download the [desktop version of Seedit](https://github.com/bitsocialnet/seedit/releases/latest) for Windows, macOS, or Linux. It runs its own IPFS node, so you can create a community from the app and edit its settings, roles, and challenges in place. The app has to keep running for your community to stay online.
 2. **Command line** — install [bitsocial-cli](https://github.com/bitsocialnet/bitsocial-cli) and follow its readme. The daemon prints WebUI links on first run, so you can manage the community you created with the same GUI.
 
 Once created, peers can connect to your community from any bitsocial client, such as Seedit or [5chan](https://github.com/bitsocialnet/5chan), using only the community address. That address is not stored in any central database — bitsocial is a pure peer-to-peer protocol.
