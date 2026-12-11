@@ -9,6 +9,7 @@ import usePostObscuring from '../../hooks/use-post-obscuring';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getYoutubeEmbedSrc, isYoutubeUrl } from '../../lib/utils/embed-utils';
 import { getCommunityPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
@@ -107,6 +108,15 @@ export const PostTags = ({ post: { flair, spoiler }, nsfw }: PostTagsProps) => {
   );
 };
 
+const getYoutubeEmbedSrcFromLink = (link: string): string => {
+  try {
+    const parsedUrl = new URL(link);
+    return isYoutubeUrl(parsedUrl) ? getYoutubeEmbedSrc(parsedUrl) : '';
+  } catch {
+    return '';
+  }
+};
+
 interface PostMediaProps {
   mediaInfo: CommentMediaInfo | undefined;
   link: string | undefined;
@@ -127,9 +137,23 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
   const handleError = () => setFailedUrl(mediaInfo?.url);
   // Known dimensions reserve the media's space, so rows above do not move while it loads.
   const aspectRatio = linkWidth && linkHeight ? `${linkWidth} / ${linkHeight}` : undefined;
+  // As on Reddit, a YouTube link plays in place; other embeddable sites stay link previews.
+  const youtubeEmbedSrc = mediaInfo && type === 'iframe' ? getYoutubeEmbedSrcFromLink(mediaInfo.url) : '';
   let media: React.ReactNode;
 
-  if (mediaInfo && (type === 'image' || type === 'gif')) {
+  if (youtubeEmbedSrc) {
+    media = (
+      <iframe
+        className={styles.embed}
+        src={youtubeEmbedSrc}
+        title={link || youtubeEmbedSrc}
+        loading='lazy'
+        referrerPolicy='origin'
+        allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+        allowFullScreen
+      />
+    );
+  } else if (mediaInfo && (type === 'image' || type === 'gif')) {
     media = <img className={styles.mediaElement} src={mediaInfo.url} alt={alt} loading='lazy' decoding='async' style={{ aspectRatio }} onError={handleError} />;
   } else if (mediaInfo && type === 'video') {
     media = <video className={styles.mediaElement} src={mediaInfo.url} controls preload='metadata' playsInline style={{ aspectRatio }} onError={handleError} />;
@@ -158,7 +182,7 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
   }
 
   return (
-    <div className={`${styles.media} ${compact ? styles.compact : ''}`}>
+    <div className={`${styles.media} ${compact ? styles.compact : ''} ${youtubeEmbedSrc ? styles.embedMedia : ''}`}>
       {/* inert keeps hidden video controls out of the tab order until the media is revealed. */}
       <div className={obscuredLabel ? styles.obscured : undefined} inert={obscuredLabel ? true : undefined}>
         {media}
