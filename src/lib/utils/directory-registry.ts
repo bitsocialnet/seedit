@@ -28,26 +28,15 @@ export interface DirectoryRegistrySnapshot {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-/**
- * Keep only entries whose key names a usable directory and whose raw entry states that same code. The normalizer
- * fills a missing code from the key, so the raw entry is checked rather than the normalized one.
- */
+/** Unknown route formats are ignored. A malformed entry for a supported route invalidates the index. */
 export const normalizePublishedDirectoryDefaults = (raw: unknown): DirectoryDefaultsData | null => {
-  const rawDirectories = isRecord(raw) && isRecord(raw.directories) ? raw.directories : {};
-  const normalized = normalizeDirectoryDefaultsData(raw);
-  const directories = Object.fromEntries(
-    Object.entries(normalized.directories).filter(([code]) => {
-      const rawEntry = isWellFormedDirectoryCode(code) ? rawDirectories[code] : undefined;
-      return isRecord(rawEntry) && rawEntry.directoryCode === code;
-    }),
-  );
-  return Object.keys(directories).length > 0 ? { ...normalized, directories } : null;
+  if (!isRecord(raw) || !isRecord(raw.directories) || Array.isArray(raw.directories)) return null;
+  const entries = Object.entries(raw.directories);
+  const directories = entries.filter(([code]) => isWellFormedDirectoryCode(code));
+  if (entries.length && !directories.length) return null;
+  if (directories.some(([code, entry]) => !isRecord(entry) || entry.directoryCode !== code)) return null;
+  return normalizeDirectoryDefaultsData({ ...raw, directories: Object.fromEntries(directories) });
 };
-
-const mergeWithVendoredDefaults = (published: DirectoryDefaultsData | null): DirectoryDefaultsData =>
-  published
-    ? { ...vendoredDirectoryDefaults, ...published, directories: { ...vendoredDirectoryDefaults.directories, ...published.directories } }
-    : vendoredDirectoryDefaults;
 
 const readCachedDefaults = (): DirectoryDefaultsData | null => {
   try {
@@ -71,7 +60,7 @@ if (publishedDefaults) setPublishedDirectoryCodes(Object.keys(publishedDefaults.
 
 const createSnapshot = (status: DirectoryRegistryStatus): DirectoryRegistrySnapshot => ({
   codes: getDirectoryCodes(),
-  defaults: mergeWithVendoredDefaults(publishedDefaults),
+  defaults: publishedDefaults ?? vendoredDirectoryDefaults,
   status,
   settled: status !== 'pending',
 });

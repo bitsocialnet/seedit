@@ -51,18 +51,18 @@ describe('directory registry', () => {
     vi.stubGlobal('localStorage', storage);
     const fetchMock = vi.fn().mockResolvedValue(okJson(dogsDefaults));
     vi.stubGlobal('fetch', fetchMock);
-    const { getDirectoryRegistrySnapshot, isDirectoryCode, revalidateDirectoryRegistry, VENDORED_DIRECTORY_CODES } = await loadModules();
+    const { getDirectoryRegistrySnapshot, isDirectoryCode, revalidateDirectoryRegistry } = await loadModules();
 
     await revalidateDirectoryRegistry();
 
     expect(fetchMock).toHaveBeenCalledWith(DEFAULTS_URL, expect.objectContaining({ cache: 'no-cache' }));
     expect(isDirectoryCode('dogs')).toBe(true);
     const snapshot = getDirectoryRegistrySnapshot();
-    expect(snapshot.codes).toEqual([...VENDORED_DIRECTORY_CODES, 'dogs']);
+    expect(snapshot.codes).toEqual(['funny', 'dogs']);
     expect(snapshot.settled).toBe(true);
     expect(snapshot.defaults.directories.dogs).toMatchObject({ title: 'Dogs', description: 'Good dogs only.' });
-    // bundled metadata for directories the published file omits stays available
-    expect(snapshot.defaults.directories.cats?.title).toBe('Cats');
+    expect(isDirectoryCode('cats')).toBe(false);
+    expect(snapshot.defaults.directories.cats).toBeUndefined();
     expect(JSON.parse(storage.getItem(CACHE_KEY) ?? '{}').directories.dogs.title).toBe('Dogs');
     expect(revalidateDirectoryRegistry()).toBeNull();
   });
@@ -171,16 +171,29 @@ describe('directory registry', () => {
         dogs: { directoryCode: 'dogs' },
         all: { directoryCode: 'all' },
         'dogs.bso': { directoryCode: 'dogs.bso' },
-        birds: { directoryCode: 'parrots' },
-        // the normalizer would fill these codes from their keys
-        cows: {},
-        pigs: null,
         constructor: { directoryCode: 'constructor' },
       }),
     );
 
     expect(Object.keys(normalized?.directories ?? {})).toEqual(['dogs']);
+    expect(normalizePublishedDirectoryDefaults({ directories: { dogs: { directoryCode: 'dogs' }, birds: { directoryCode: 'parrots' } } })).toBeNull();
+    expect(normalizePublishedDirectoryDefaults({ directories: [] })).toBeNull();
     expect(normalizePublishedDirectoryDefaults({ directories: { all: { directoryCode: 'all' } } })).toBeNull();
+  });
+
+  it('keeps a published empty index across an offline reload', async () => {
+    vi.stubGlobal('localStorage', createStorage());
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson(publishedDefaults(300, {}))));
+    const online = await loadModules();
+    await online.revalidateDirectoryRegistry();
+    expect(online.getDirectoryRegistrySnapshot().codes).toEqual([]);
+
+    vi.resetModules();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    const offline = await loadModules();
+    expect(offline.getDirectoryRegistrySnapshot().codes).toEqual([]);
+    await offline.revalidateDirectoryRegistry();
+    expect(offline.getDirectoryRegistrySnapshot()).toMatchObject({ codes: [], status: 'fallback', defaults: { directories: {} } });
   });
 
   it('loads the candidate list of a directory that has no bundled copy', async () => {
@@ -207,5 +220,11 @@ describe('directory registry', () => {
       error: null,
       list: { directoryCode: 'dogs', title: 'Dogs', communities: [{ address: 'good-dogs.bso' }] },
     });
+
+    vi.resetModules();
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    const offline = await loadModules();
+    await offline.revalidateDirectoryList('dogs');
+    expect(offline.getDirectoryListSnapshot('dogs').list?.communities[0].address).toBe('good-dogs.bso');
   });
 });

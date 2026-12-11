@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { useDirectoryRegistry } from './use-directory-registry';
 import useContentOptionsStore from '../stores/use-content-options-store';
 import vendoredStarterCommunities from '../data/seedit-starter-communities.json';
 import {
@@ -107,7 +108,23 @@ const subscribe = (listener: () => void) => {
 
 const getSnapshot = () => snapshot;
 
-export const useStarterCommunityList = (): StarterCommunityListSnapshot => useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+export const useStarterCommunityList = (): StarterCommunityListSnapshot => {
+  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { codes, settled } = useDirectoryRegistry();
+  return useMemo(() => {
+    // A retired directory still names an exact starter community. Drop only its route and tracking metadata.
+    const retired = (entry: DefaultSubscription) => entry.directoryCode !== undefined && !codes.includes(entry.directoryCode);
+    // Account initialization consumes the first ready list only. Wait for both initial requests.
+    const readyState = settled || state.loading ? state : { ...state, loading: true };
+    if (!state.list.communities.some(retired)) return readyState;
+    const communities = state.list.communities.map((entry) => {
+      if (!retired(entry)) return entry;
+      const { directoryCode: _code, directoryRevision: _revision, ...community } = entry;
+      return community;
+    });
+    return { ...readyState, list: { ...state.list, communities } };
+  }, [codes, settled, state]);
+};
 
 export const useDefaultSubscriptions = (): DefaultSubscription[] => useStarterCommunityList().list.communities;
 

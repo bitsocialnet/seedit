@@ -100,6 +100,13 @@ export const revalidateDirectoryList = (directoryCode: SeeditDirectoryCode): Pro
         : normalizeDirectoryList(payload, directoryCode, defaults);
       if (!currentList && !remoteList) throw new Error(`Invalid directory list response for ${directoryCode}`);
 
+      if (remoteList) {
+        try {
+          globalThis.localStorage?.setItem(listCacheKey(directoryCode), JSON.stringify(remoteList));
+        } catch {
+          // The in-memory list remains available if storage is blocked or full.
+        }
+      }
       store.lastFetchSuccessAt = Date.now();
       setSnapshot(store, { list: remoteList ?? currentList, loading: false, error: null });
     })
@@ -119,11 +126,25 @@ export const revalidateDirectoryList = (directoryCode: SeeditDirectoryCode): Pro
   return request;
 };
 
+const listCacheKey = (directoryCode: string) => `seedit-directory-list-cache:${directoryCode}`;
+
+const getInitialList = (directoryCode: string): DirectoryList | null => {
+  const bundled = getVendoredDirectoryList(directoryCode);
+  try {
+    const cached = globalThis.localStorage?.getItem(listCacheKey(directoryCode));
+    if (!cached) return bundled;
+    const raw: unknown = JSON.parse(cached);
+    const { defaults } = getDirectoryRegistrySnapshot();
+    return bundled ? (normalizeRemoteDirectoryList(raw, directoryCode, bundled, defaults) ?? bundled) : normalizeDirectoryList(raw, directoryCode, defaults);
+  } catch {
+    return bundled;
+  }
+};
+
 const createDirectoryListStore = (directoryCode: SeeditDirectoryCode): DirectoryListStore => {
-  // Directories published after this build have no bundled list and start empty until fetched.
   const store = {
     directoryCode,
-    snapshot: { list: getVendoredDirectoryList(directoryCode), loading: true, error: null },
+    snapshot: { list: getInitialList(directoryCode), loading: true, error: null },
     listeners: new Set<() => void>(),
     inFlightFetch: null,
     revalidationTimer: null,
