@@ -650,10 +650,11 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                         />
                       ))}
                     {isAuthorBannedForComment(reply) && <p className={styles.modReason}>{t('user_banned_for_this_comment')}</p>}
-                    {reason && (
-                      <p className={styles.modReason}>
-                        {lowerCase(t('mod_edit_reason'))}: {reason}
-                      </p>
+                    {removed && reason && (
+                      <div className={styles.modReason}>
+                        <strong>{lowerCase(t('mod_edit_reason'))}</strong>
+                        <Markdown content={reason} />
+                      </div>
                     )}
                     {edit?.reason && !(removed || deleted) && (
                       <p>

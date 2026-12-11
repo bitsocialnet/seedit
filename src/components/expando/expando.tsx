@@ -162,10 +162,11 @@ const Expando = ({
           <div className={styles.markdown}>
             {content && <Markdown content={content} enableFivechanQuotes={typeof number === 'number'} postOptions={postOptions} quotedCids={quotedCids} />}
             {authorBanned && <p className={styles.modReason}>{t('user_banned_for_this_post')}</p>}
-            {modEditReason && (
-              <p className={styles.modReason}>
-                {lowerCase(t('mod_edit_reason'))}: {modEditReason}
-              </p>
+            {removed && modEditReason && (
+              <div className={styles.modReason}>
+                <strong>{lowerCase(t('mod_edit_reason'))}</strong>
+                <Markdown content={modEditReason} />
+              </div>
             )}
             {authorEditReason && !(removed || deleted) && (
               <p>

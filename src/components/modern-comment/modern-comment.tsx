@@ -224,10 +224,11 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
                 <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} compact />
               </>
             )}
-            {reason && (
-              <p className={styles.reason}>
-                {t('mod_edit_reason')}: {reason}
-              </p>
+            {removed && reason && (
+              <div className={styles.reason}>
+                <strong>{t('mod_edit_reason')}</strong>
+                <Markdown content={reason} />
+              </div>
             )}
             {isAuthorBannedForComment(reply) && <p className={styles.reason}>{t('user_banned_for_this_comment')}</p>}
             {edit?.reason && !isRemovedOrDeleted && (

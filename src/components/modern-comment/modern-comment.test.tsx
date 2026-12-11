@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { loadMarkdown } from '../markdown';
 import ModernComment from './modern-comment';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,7 +37,7 @@ vi.mock('../modern-actions', () => ({
   ModernVoteButtons: () => createElement('span', { 'data-part': 'votes' }),
 }));
 vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernApprovalBar: () => null, ModernEditForm: () => null }));
-vi.mock('../markdown', () => ({ default: () => null }));
+vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [], settled: true }) }));
 vi.mock('../modern-icons', () => ({ CommentIcon: () => null, MinusIcon: () => null, PinIcon: () => null, PlusIcon: () => null }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
 vi.mock('../modern-post-card', () => ({
@@ -70,6 +71,25 @@ describe('ModernComment actions', () => {
   it('shows the votes, share and menu on a published reply', async () => {
     await render({});
     expect(parts()).toEqual(['votes', 'share', 'menu']);
+  });
+
+  it('hides a previous moderation reason on an approved reply', async () => {
+    await loadMarkdown();
+    await render({ content: 'Visible reply', pendingApproval: false, removed: false, reason: '[AI moderation](https://example.com/moderation)' });
+
+    expect(container.textContent).not.toContain('mod_edit_reason');
+    expect(container.textContent).toContain('Visible reply');
+    expect(container.textContent).not.toContain('AI moderation');
+  });
+
+  it('renders a removal reason with clickable links', async () => {
+    await loadMarkdown();
+    await render({ removed: true, reason: '[AI moderation](https://example.com/moderation)' });
+    await expand();
+
+    const reasonLink = container.querySelector('a[href="https://example.com/moderation"]');
+    expect(container.textContent).toContain('mod_edit_reason');
+    expect(reasonLink?.textContent).toBe('AI moderation');
   });
 
   it('shows the gallery of a reply at comment size, and not once the reply is removed', async () => {
