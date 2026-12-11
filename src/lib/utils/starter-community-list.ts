@@ -1,4 +1,4 @@
-import { isDirectoryCode, type SeeditDirectoryCode } from './directory-codes';
+import { isWellFormedDirectoryCode, type SeeditDirectoryCode } from './directory-codes';
 import { isExactCommunitySubscriptionAddress } from './directory-subscriptions';
 
 const STARTER_COMMUNITIES_URL = 'https://raw.githubusercontent.com/bitsocialnet/lists/master/seedit-default-subscriptions.json';
@@ -36,7 +36,7 @@ const normalizeStringArray = (value: unknown): string[] | undefined => {
 const normalizeCommunity = (value: unknown): DefaultSubscription | null => {
   if (!isRecord(value) || !isExactCommunitySubscriptionAddress(value.address)) return null;
   const tags = normalizeStringArray(value.tags);
-  const directoryCode = typeof value.directoryCode === 'string' && isDirectoryCode(value.directoryCode) ? value.directoryCode : undefined;
+  const directoryCode = typeof value.directoryCode === 'string' && isWellFormedDirectoryCode(value.directoryCode) ? value.directoryCode : undefined;
   const directoryRevision = Number.isSafeInteger(value.directoryRevision) && (value.directoryRevision as number) >= 1 ? (value.directoryRevision as number) : undefined;
 
   return {
