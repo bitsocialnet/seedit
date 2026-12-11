@@ -133,6 +133,9 @@ describe('PostMedia', () => {
       ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
       ['https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
       ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+      ['https://m.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+      ['https://yewtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
+      ['https://www.youtube.com/playlist?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs', 'https://www.youtube.com/embed/videoseries?list=PL590L5WQmH8fJ54F369BLDSqIwcs-TCfs'],
     ]) {
       await renderLink(link);
       expect(container.querySelector('iframe')?.getAttribute('src')).toBe(src);
@@ -141,7 +144,21 @@ describe('PostMedia', () => {
   });
 
   it('keeps a link preview for YouTube links that name no video, and for other embeddable sites', async () => {
-    for (const link of ['https://www.youtube.com/@channel', 'https://x.com/user/status/1']) {
+    for (const link of [
+      'https://www.youtube.com/@channel',
+      'https://m.youtube.com/@channel',
+      'https://m.youtube.com/channel/UC123456789',
+      'https://yewtu.be/channel/UC123456789',
+      'https://x.com/user/status/1',
+    ]) {
+      await renderLink(link);
+      expect(container.querySelector('iframe')).toBeNull();
+      expect(container.querySelector('a')?.getAttribute('href')).toBe(link);
+    }
+  });
+
+  it('does not embed a link whose video or playlist ID carries extra player parameters', async () => {
+    for (const link of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ%3Fautoplay%3D1%26mute%3D1', 'https://www.youtube.com/playlist?list=PL590L5WQmH8%26autoplay%3D1']) {
       await renderLink(link);
       expect(container.querySelector('iframe')).toBeNull();
       expect(container.querySelector('a')?.getAttribute('href')).toBe(link);

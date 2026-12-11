@@ -14,23 +14,36 @@ export const youtubeHosts = new Set<string>([
 ]);
 export const isYoutubeUrl = (parsedUrl: URL): boolean => youtubeHosts.has(parsedUrl.host) || (parsedUrl.host.startsWith('yt.') && parsedUrl.searchParams.has('v'));
 
+const canonicalYoutubeHosts = new Set<string>(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be', 'www.youtu.be']);
+// Video and playlist IDs only use these characters. Checking them keeps a link from adding its own player
+// parameters (such as autoplay) to the embed address, and keeps channel handles from passing for videos.
+const youtubeIdPattern = /^[A-Za-z0-9_-]+$/;
+const getValidYoutubeId = (id: string | null | undefined): string => (id && youtubeIdPattern.test(id) ? id : '');
+
 /** The youtube.com player address for a YouTube or Invidious video or playlist link, or '' when the link names neither. */
 export const getYoutubeEmbedSrc = (parsedUrl: URL): string => {
   if (parsedUrl.searchParams.has('list')) {
-    return `https://www.youtube.com/embed/videoseries?list=${parsedUrl.searchParams.get('list')}`;
+    const playlistId = getValidYoutubeId(parsedUrl.searchParams.get('list'));
+    return playlistId ? `https://www.youtube.com/embed/videoseries?list=${playlistId}` : '';
   }
-  const isInvidious = parsedUrl.host !== 'youtube.com' && parsedUrl.host !== 'www.youtube.com' && parsedUrl.host !== 'youtu.be' && parsedUrl.host !== 'www.youtu.be';
+  const segments = parsedUrl.pathname.split('/').filter(Boolean);
   let videoId = parsedUrl.searchParams.get('v');
   if (!videoId) {
     if (parsedUrl.host.includes('youtu.be')) {
-      videoId = parsedUrl.pathname.substring(1);
-    } else if (parsedUrl.pathname.includes('/shorts/')) {
-      videoId = parsedUrl.pathname.split('/shorts/')[1];
-    } else if (isInvidious && !parsedUrl.pathname.startsWith('/watch')) {
-      videoId = parsedUrl.pathname.split('/').pop() || null;
+      videoId = segments[0];
+    } else if (segments[0] === 'shorts') {
+      videoId = segments[1];
+    } else if (!canonicalYoutubeHosts.has(parsedUrl.host)) {
+      // Invidious serves a video at /ID, /embed/ID and /v/ID; other paths, such as /channel/ID, are not videos.
+      if (segments.length === 1 && segments[0] !== 'watch') {
+        videoId = segments[0];
+      } else if (segments.length === 2 && (segments[0] === 'embed' || segments[0] === 'v')) {
+        videoId = segments[1];
+      }
     }
   }
-  return videoId ? `https://www.youtube.com/embed/${videoId}` : '';
+  const validVideoId = getValidYoutubeId(videoId);
+  return validVideoId ? `https://www.youtube.com/embed/${validVideoId}` : '';
 };
 
 export const xHosts = new Set<string>(['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com']);
