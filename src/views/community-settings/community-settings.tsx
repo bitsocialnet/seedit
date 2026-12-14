@@ -340,6 +340,7 @@ const CommunitySettings = () => {
   const {
     community,
     communityAddress,
+    forgeAddress,
     features,
     hasLoaded,
     loadError,
@@ -442,7 +443,7 @@ const CommunitySettings = () => {
   if (!hasLoaded && !isInCreateCommunityView) {
     return (
       <>
-        {communityAddress && <ForgeCommunityHosting address={communityAddress} />}
+        {communityAddress && <ForgeCommunityHosting address={forgeAddress} />}
         {loadError?.message && (
           <div className={styles.error}>
             <ErrorDisplay error={loadError} />
@@ -476,7 +477,7 @@ const CommunitySettings = () => {
           </div>
         </div>
       )}
-      {!isInCreateCommunityView && communityAddress && <ForgeCommunityHosting address={communityAddress} />}
+      {!isInCreateCommunityView && communityAddress && <ForgeCommunityHosting address={forgeAddress} />}
       <Title isReadOnly={isReadOnly} />
       {isAuthorProfile && <ProfileAvatar isReadOnly={isReadOnly} />}
       <Description isReadOnly={isReadOnly} />

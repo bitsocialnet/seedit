@@ -106,9 +106,12 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   const isEditing = isCommunitySettingsView(pathname, params);
 
   const { communityAddress } = useResolvedCommunityRoute();
-  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress) } : undefined);
+  const identifier = getCommunityIdentifier(communityAddress);
+  const community = useCommunity(identifier ? { community: identifier } : undefined);
+  // Named routes can change. Forge keeps the credential and backup under the anchor key.
+  const forgeAddress = identifier?.publicKey ?? community?.publicKey ?? communityAddress;
   const { isConnectedToRpc, defaultHost, createsOnDefaultHost, hostedCommunity, hosted, isWaitingForHostedCommunity, createStatus, challengesSettings, hostError } =
-    useSettingsHost({ isCreating, isEditing, communityAddress });
+    useSettingsHost({ isCreating, isEditing, communityAddress: forgeAddress });
   // The hosting node's copy carries the private settings, and is current before the community reaches the network.
   const { address, challenges, createdAt, description, features, rules, settings, suggested, roles, title } = hosted?.community ?? community ?? {};
   const hasLoaded = Boolean(createdAt) && !isWaitingForHostedCommunity;
@@ -310,6 +313,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   return {
     community,
     communityAddress,
+    forgeAddress,
     features,
     hasLoaded,
     /** Why the community has not loaded; pkc-js keeps retrying, so a failed first load reports its last retry's error. */

@@ -41,6 +41,7 @@ const testState = vi.hoisted(() => ({
   defaultHostState: { status: 'off' } as Record<string, any>,
   hostedState: { status: 'off' } as Record<string, any>,
   hostCreate: vi.fn(),
+  observedHost: vi.fn(),
   hostEdit: vi.fn().mockResolvedValue(undefined),
   hostRemove: vi.fn().mockResolvedValue(undefined),
 }));
@@ -79,6 +80,7 @@ vi.mock('../../hooks/use-forge-hosting', () => ({
   useCreatesOnDefaultHost: () => testState.createsOnDefaultHost,
   useForgeHosting: (enabled: boolean) => ({ state: enabled ? testState.defaultHostState : { status: 'off' }, createCommunity: testState.hostCreate }),
   useForgeCommunity: (address: string | undefined) => ({
+    observed: testState.observedHost(address),
     state: address ? testState.hostedState : { status: 'off' },
     edit: testState.hostEdit,
     remove: testState.hostRemove,
@@ -438,6 +440,17 @@ describe('ModernCommunitySettings', () => {
       expect(container.querySelector('a[href="/s/new.bso"]')).not.toBeNull();
       expect(container.querySelector('a[href="https://rpc.example.com/dashboard?account=app#community/new.bso"]')).not.toBeNull();
       expect(container.querySelector('form')).toBeNull();
+    });
+
+    it('uses the stable key for a named hosted community and its backup', async () => {
+      const publicKey = '12D3KooWCommunity';
+      testState.community.publicKey = publicKey;
+      testState.account.forgeHosting = { communities: { [publicKey]: { forgeRpcUrl: 'wss://rpc.example.com', anchorPrivateKey: 'saved-key' } } };
+      await render();
+      expect(testState.observedHost).toHaveBeenLastCalledWith(publicKey);
+      expect(container.querySelector(`a[href="https://rpc.example.com/dashboard?account=app#community/${publicKey}"]`)).not.toBeNull();
+      await act(async () => getButton('community_backup').click());
+      expect(JSON.parse(testState.exportFile.mock.calls[0][0].content)).toEqual({ address: publicKey, anchorPrivateKey: 'saved-key' });
     });
 
     it('exports only the local anchor and links to the community on Forge without credentials', async () => {

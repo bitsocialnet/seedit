@@ -345,6 +345,7 @@ const ModernCommunitySettings = () => {
   const {
     community,
     communityAddress,
+    forgeAddress,
     features,
     hasLoaded,
     loadError,
@@ -436,7 +437,7 @@ const ModernCommunitySettings = () => {
     return (
       <ModernColumns>
         {header}
-        {communityAddress && <ForgeCommunityHosting address={communityAddress} buttonClassName={modernStyles.secondaryButton} />}
+        {communityAddress && <ForgeCommunityHosting address={forgeAddress} buttonClassName={modernStyles.secondaryButton} />}
         <p className={`${settingsStyles.status} ${styles.loading}`} role='status'>
           {loadError?.message ? (
             <span className={settingsStyles.statusError}>{loadError.message}</span>
@@ -478,7 +479,7 @@ const ModernCommunitySettings = () => {
             {createsOnDefaultHost && <ForgeCommunityHosting />}
           </SettingsSection>
         )}
-        {!isCreating && communityAddress && <ForgeCommunityHosting address={communityAddress} buttonClassName={modernStyles.secondaryButton} />}
+        {!isCreating && communityAddress && <ForgeCommunityHosting address={forgeAddress} buttonClassName={modernStyles.secondaryButton} />}
         <TitleField isReadOnly={isReadOnly} />
         {isAuthorProfile && <ProfileAvatarField isReadOnly={isReadOnly} />}
         <DescriptionField isReadOnly={isReadOnly} />
