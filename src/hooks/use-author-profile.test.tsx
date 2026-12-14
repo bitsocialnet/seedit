@@ -186,9 +186,24 @@ describe('useAuthorProfile', () => {
     expect(result.commentKarma).toBe(0);
   });
 
-  it('avoids re-probing missing keys for a day without blocking a newly cached profile', async () => {
+  it('retries a failed first load on the next visit', async () => {
     testState.ownProfileAddress = undefined;
     testState.missing = true;
+    await render();
+    expect(result.profileStatus).toBe('unavailable');
+    testState.authorAddress = 'other';
+    await render();
+    testState.authorAddress = PROFILE;
+    testState.missing = false;
+    await render();
+    expect(testState.communityOptions).toEqual({ community: { publicKey: PROFILE } });
+    expect(result.profileStatus).toBe('found');
+  });
+
+  it('avoids re-probing a confirmed non-profile key for a day without blocking a newly cached profile', async () => {
+    testState.ownProfileAddress = undefined;
+    const published = testState.published;
+    testState.published = { updatedAt: 1, suggested: { uiType: 'community' } };
     await render();
     expect(testState.communityOptions).toEqual({ community: { publicKey: PROFILE } });
     testState.authorAddress = 'other';
@@ -197,7 +212,7 @@ describe('useAuthorProfile', () => {
     await render();
     expect(testState.communityOptions).toEqual({ community: { publicKey: PROFILE }, onlyIfCached: true });
     expect(result.profileStatus).toBe('missing');
-    testState.missing = false;
+    testState.published = published;
     await render();
     expect(result.profileStatus).toBe('found');
     const now = Date.now();

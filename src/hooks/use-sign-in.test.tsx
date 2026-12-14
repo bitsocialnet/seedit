@@ -13,6 +13,7 @@ type TestAccount = Record<string, any>;
 const testState = vi.hoisted(() => ({
   accounts: {} as Record<string, TestAccount>,
   activeAccountId: undefined as string | undefined,
+  rejectWriteTo: undefined as string | undefined,
   discoverAccountService: vi.fn(),
   exportFile: vi.fn(),
   forget: vi.fn(),
@@ -31,6 +32,7 @@ const testState = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => (testState.activeAccountId ? testState.accounts[testState.activeAccountId] : undefined),
   setAccount: vi.fn(async (account: TestAccount) => {
+    if (account.id === testState.rejectWriteTo) throw new Error('write failed');
     testState.accounts[account.id] = account;
   }),
   getEthWalletFromPkcPrivateKey: vi.fn(async () => ({ address: '0xrestored' })),
@@ -107,6 +109,7 @@ beforeEach(() => {
   testState.logOutOnForge.mockResolvedValue(undefined);
   testState.accounts = { 'account-1': hiddenAccount('account-1') };
   testState.activeAccountId = 'account-1';
+  testState.rejectWriteTo = undefined;
   useSignInModalStore.setState({ mode: undefined });
 });
 
@@ -389,11 +392,38 @@ describe('BSIP-26 services', () => {
     await expect(verify?.('Ab01cdEF')).rejects.toThrow('changed');
     expect(testState.verifyForgeAccount).not.toHaveBeenCalled();
   });
+  it('preserves the prior binding when the replacement session cannot be saved', async () => {
+    const old = testState.accounts['account-1'];
+    const binding = { host: service.host, email: request.email };
+    old.forgeHosting = { bindings: [binding] };
+    old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
+    testState.logInOnForge.mockResolvedValue({ authKey: 'new-session', privateKey: 'other-key' });
+    testState.rejectWriteTo = 'account-2';
+    await expect(logIn({ ...request, acceptedAccountId: old.id })).rejects.toThrow('write failed');
+    expect(testState.activeAccountId).toBe(old.id);
+    expect(testState.accounts[old.id].forgeHosting.bindings).toEqual([binding]);
+    expect(testState.logOutOnForge).toHaveBeenCalledWith(service, 'new-session');
+  });
+
+  it('keeps the saved session valid when cleaning up the stale binding fails', async () => {
+    const old = testState.accounts['account-1'];
+    old.forgeHosting = { bindings: [{ host: service.host, email: request.email }] };
+    old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
+    testState.logInOnForge.mockResolvedValue({ authKey: 'new-session', privateKey: 'other-key' });
+    testState.rejectWriteTo = old.id;
+    await logIn({ ...request, acceptedAccountId: old.id });
+    expect(testState.activeAccountId).toBe('account-2');
+    expect(testState.accounts['account-2'].forgeHosting.authKeys[HOST]).toBe('new-session');
+    expect(testState.logOutOnForge).not.toHaveBeenCalled();
+  });
+
   it('keeps the old key exportable on conflict and revokes the unaccepted login', async () => {
     const old = testState.accounts['account-1'];
     const key = 'A'.repeat(43);
     old.signer.privateKey = key + '=';
-    old.forgeHosting = { bindings: [{ host: service.host, email: request.email }] };
+    const binding = { host: service.host, email: request.email };
+    const otherHost = { host: 'second.example', email: request.email };
+    old.forgeHosting = { bindings: [binding, otherHost] };
     old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
     testState.logInOnForge.mockResolvedValue({ authKey: 'unaccepted', privateKey: 'other-key' });
     await expect(logIn(request)).rejects.toBeInstanceOf(KeyConflict);
@@ -403,11 +433,18 @@ describe('BSIP-26 services', () => {
     expect(testState.exportFile).toHaveBeenCalledWith(expect.objectContaining({ content: key }));
     await logIn({ ...request, acceptedAccountId: old.id });
     expect(testState.accounts[old.id].signer.privateKey).toBe(key + '=');
-    expect(testState.activeAccountId).not.toBe(old.id);
+    const replacement = testState.activeAccountId;
+    expect(replacement).not.toBe(old.id);
+    await logOut();
+    testState.accounts[testState.activeAccountId!].pkc = old.pkc;
+    await logIn(request);
+    expect(testState.activeAccountId).toBe(replacement);
+    expect(testState.accounts[old.id].forgeHosting.bindings).toEqual([otherHost]);
   });
   it('imports a bare key without contacting a service and uses it for recovery without sending the token to a personal RPC', async () => {
     const key = 'A'.repeat(43);
     const active = testState.accounts['account-1'];
+    active.forgeHosting = { pending: { host: service.host, email: request.email } };
     active.pkcOptions = { pkcRpcClientsOptions: ['wss://mine.example/my-node-auth-key'] };
     active.pkc = { createSigner: async () => ({ address: 'restored', privateKey: key + '=' }) };
     await importAccountKey(key);
@@ -416,6 +453,7 @@ describe('BSIP-26 services', () => {
     testState.changeForgeCredentials.mockResolvedValue({ authKey: 'new-token' });
     await changeCredentials(request);
     expect(testState.changeForgeCredentials).toHaveBeenCalledWith({ ...request, service, accountPrivateKey: key + '=' });
+    expect(testState.accounts[active.id].forgeHosting.pending).toBeUndefined();
     expect(testState.connectToForge).not.toHaveBeenCalled();
   });
 });

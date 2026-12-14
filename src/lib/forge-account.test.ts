@@ -114,8 +114,18 @@ describe('BSIP-26 compatibility', () => {
     await expect(logInOnForge(login)).rejects.toThrow('unlock_failed');
     expect(request.mock.calls[1][0]).toBe(service.api + '/logout');
   });
+  it('accepts an issuer-valid challenge even when the local clock is ahead', async () => {
+    request.mockResolvedValueOnce(reply({ challenge: first.keyProof.challenge, expiresAt: Date.now() - 60000 })).mockResolvedValueOnce(reply({}));
+    await deleteForgeAccount(service, first.accountPrivateKey);
+    expect(body(1).keyProof.challenge).toBe(first.keyProof.challenge);
+  });
+  it('rejects a malformed expiry without signing', async () => {
+    request.mockResolvedValueOnce(reply({ challenge: first.keyProof.challenge, expiresAt: 0 }));
+    await expect(deleteForgeAccount(service, first.accountPrivateKey)).rejects.toThrow('invalid_challenge');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
   it('rejects an expired challenge and sanitizes unknown errors', async () => {
-    request.mockResolvedValueOnce(reply({ challenge: 'bad', expiresAt: 1 }));
+    request.mockResolvedValueOnce(challenge()).mockResolvedValueOnce(reply({ error: 'invalid_challenge' }, 401));
     await expect(deleteForgeAccount(service, first.accountPrivateKey)).rejects.toThrow('invalid_challenge');
     expect(getForgeAccountErrorCode({ code: 'unknown' })).toBe('request_failed');
     request.mockResolvedValueOnce(reply({ error: 'unknown', message: 'private' }, 401));

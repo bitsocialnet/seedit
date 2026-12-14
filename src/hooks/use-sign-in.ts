@@ -14,7 +14,7 @@ import {
   verifyForgeAccount,
   type AccountService,
 } from '../lib/forge-account';
-import { connectToForge, getForgeRpcUrl, hasOwnNode, isAccountProfile, openForgeCommunity, readForgeHosting } from '../lib/forge-hosting';
+import { type AccountBinding, connectToForge, getForgeRpcUrl, hasOwnNode, isAccountProfile, openForgeCommunity, readForgeHosting } from '../lib/forge-hosting';
 import { deleteAccountAfterStarterWrites } from '../lib/utils/starter-account-persistence';
 import { useProfileStore } from '../stores/use-profile-store';
 import { getTurnstileToken } from '../lib/media-hosting';
@@ -132,6 +132,22 @@ const saveSession = async (account: StoredAccount, { service, email, authKey }: 
         signedIn: { service, email, signedInAt: Date.now() },
       },
     } as Parameters<typeof setAccount>[0]);
+
+    // Move only this binding after the new session is durable. Each setAccount snapshots the whole account store,
+    // so write serially. A cleanup failure may repeat the warning but must not revoke the saved session.
+    const matches = (binding?: AccountBinding) => binding?.host === service.host && binding.email === email;
+    for (const id of Object.keys(getAccounts())) {
+      if (id === account.id) continue;
+      const other = getAccounts()[id];
+      const { bindings, pending, ...hosting } = readForgeHosting(other);
+      if (!bindings?.some(matches) && !matches(pending)) continue;
+      const forgeHosting = {
+        ...hosting,
+        ...(bindings && { bindings: bindings.filter((binding) => !matches(binding)) }),
+        ...(pending && !matches(pending) && { pending }),
+      };
+      await setAccount({ ...other, forgeHosting } as Parameters<typeof setAccount>[0]).catch(() => console.warn('Could not clear an old account binding'));
+    }
   });
 
 const onOwnNode = (account: StoredAccount) =>

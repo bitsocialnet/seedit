@@ -271,13 +271,8 @@ export async function importAccountSigner(seed: string) {
 export function accountClient(label: string, sign: Sign) {
   async function proof(service: AccountService, action: Action, privateKey: string) {
     const { challenge, expiresAt } = await post(service, 'challenge', {});
-    if (
-      typeof challenge !== 'string' ||
-      !/^[!-~]{1,512}$/.test(challenge) ||
-      typeof expiresAt !== 'number' ||
-      !Number.isSafeInteger(expiresAt) ||
-      expiresAt <= Date.now()
-    )
+    // The issuer enforces expiry. A client clock ahead of the server must not reject a fresh challenge.
+    if (typeof challenge !== 'string' || !/^[!-~]{1,512}$/.test(challenge) || typeof expiresAt !== 'number' || !Number.isSafeInteger(expiresAt) || expiresAt <= 0)
       throw new AccountError('invalid_challenge');
     const signed = await sign(normalizeBareKey(privateKey), forgeAccountMessage(action, service.api, challenge));
     return { publicKey: signed.publicKey.replace(/=+$/, ''), challenge, signature: signed.signature.replace(/=+$/, '') };

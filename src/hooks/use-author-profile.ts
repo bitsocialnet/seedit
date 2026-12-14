@@ -39,8 +39,8 @@ export const getProfileStatus = (community: Community | undefined): ProfileStatu
   // A profile is the community anchored at the author's key that calls itself an author community.
   const published = getPublishedProfileRecord(community);
   if (published?.updatedAt) return published.suggested?.uiType === 'author' ? 'found' : 'missing';
-  // pkc-js keeps retrying an address it cannot resolve, so a failed first load is the most that will be known.
-  return community?.error || community?.firstLoadFailed ? 'missing' : 'loading';
+  // A temporary network failure cannot establish a missing profile. Leave the key eligible for another lookup.
+  return community?.error || community?.firstLoadFailed ? 'unavailable' : 'loading';
 };
 
 /** The comment a profile link was opened from (its router state), where the author's history starts. */
