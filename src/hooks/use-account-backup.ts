@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { exportAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
-import { getEditableAccountData } from '../lib/utils/account-data-utils';
+import { getAccountBackupData } from '../lib/utils/account-data-utils';
 import { exportFile } from '../lib/utils/file-export-utils';
 import { deleteAccountAfterStarterWrites } from '../lib/utils/starter-account-persistence';
 
@@ -34,7 +34,7 @@ const useAccountBackup = () => {
       const exportedAccount = JSON.parse(await exportAccount());
 
       // exportAccount might not include pkcOptions, so they come from useAccount()
-      const accountDataToInclude = getEditableAccountData(account);
+      const accountDataToInclude = getAccountBackupData(account);
       if (!includePkcOptions) delete accountDataToInclude.pkcOptions;
       exportedAccount.account = accountDataToInclude;
 
