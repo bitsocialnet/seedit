@@ -220,15 +220,30 @@ export const signUp = (request: Registration & { displayName: string }) => chang
 export const changeCredentials = (request: Login) => changeSession(() => register(request, false));
 
 export class KeyConflict extends Error {
-  constructor(readonly previousAccountId: string) {
+  constructor(
+    readonly previousAccountId: string,
+    readonly replacementAddress: string,
+    readonly host: string,
+    readonly email: string,
+  ) {
     super('account_key_changed');
   }
 }
 
-const activateKey = async (active: StoredAccount, privateKey: string, session?: Session, acceptedAccountId?: string) => {
+const activateKey = async (active: StoredAccount, privateKey: string, session?: Session, acceptedKeyChange?: KeyConflict) => {
   const signer = await active.pkc.createSigner({ privateKey, type: 'ed25519' });
   const existing = session && boundAccount(session.service.host, session.email);
-  if (existing && existing.signer.address !== signer.address && existing.id !== acceptedAccountId) throw new KeyConflict(existing.id);
+  if (session && existing && existing.signer.address !== signer.address) {
+    if (
+      !acceptedKeyChange ||
+      acceptedKeyChange.previousAccountId !== existing.id ||
+      acceptedKeyChange.replacementAddress !== signer.address ||
+      acceptedKeyChange.host !== session.service.host ||
+      acceptedKeyChange.email !== session.email
+    ) {
+      throw new KeyConflict(existing.id, signer.address, session.service.host, session.email);
+    }
+  }
   const findByKey = () => Object.values(getAccounts()).find((candidate) => candidate.signer?.address === signer.address);
   if (!findByKey()) {
     const eth = await getEthWalletFromPkcPrivateKey(privateKey);
@@ -268,7 +283,7 @@ export const importAccountKey = (key: string) =>
     await activateKey(active, normalizeBareKey(key.trim()));
   });
 
-export const logIn = ({ email: input, password, host, mfaCode, acceptedAccountId }: Login & { acceptedAccountId?: string }) =>
+export const logIn = ({ email: input, password, host, mfaCode, acceptedKeyChange }: Login & { acceptedKeyChange?: KeyConflict }) =>
   changeSession(async () => {
     const active = getActiveAccount();
     if (!active?.pkc) throw new Error('Missing account');
@@ -276,7 +291,7 @@ export const logIn = ({ email: input, password, host, mfaCode, acceptedAccountId
     const email = normalizeEmail(input);
     const { authKey, privateKey } = await logInOnForge({ service, email, password, ...(mfaCode && { mfaCode }) });
     try {
-      await activateKey(active, privateKey, { service, email, authKey }, acceptedAccountId);
+      await activateKey(active, privateKey, { service, email, authKey }, acceptedKeyChange);
     } catch (error) {
       await logOutOnForge(service, authKey).catch(() => {});
       throw error;

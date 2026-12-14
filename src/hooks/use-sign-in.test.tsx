@@ -399,7 +399,7 @@ describe('BSIP-26 services', () => {
     old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
     testState.logInOnForge.mockResolvedValue({ authKey: 'new-session', privateKey: 'other-key' });
     testState.rejectWriteTo = 'account-2';
-    await expect(logIn({ ...request, acceptedAccountId: old.id })).rejects.toThrow('write failed');
+    await expect(logIn({ ...request, acceptedKeyChange: new KeyConflict(old.id, 'other', service.host, request.email) })).rejects.toThrow('write failed');
     expect(testState.activeAccountId).toBe(old.id);
     expect(testState.accounts[old.id].forgeHosting.bindings).toEqual([binding]);
     expect(testState.logOutOnForge).toHaveBeenCalledWith(service, 'new-session');
@@ -411,7 +411,7 @@ describe('BSIP-26 services', () => {
     old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
     testState.logInOnForge.mockResolvedValue({ authKey: 'new-session', privateKey: 'other-key' });
     testState.rejectWriteTo = old.id;
-    await logIn({ ...request, acceptedAccountId: old.id });
+    await logIn({ ...request, acceptedKeyChange: new KeyConflict(old.id, 'other', service.host, request.email) });
     expect(testState.activeAccountId).toBe('account-2');
     expect(testState.accounts['account-2'].forgeHosting.authKeys[HOST]).toBe('new-session');
     expect(testState.logOutOnForge).not.toHaveBeenCalled();
@@ -429,9 +429,13 @@ describe('BSIP-26 services', () => {
     await expect(logIn(request)).rejects.toBeInstanceOf(KeyConflict);
     expect(testState.activeAccountId).toBe(old.id);
     expect(testState.logOutOnForge).toHaveBeenCalledWith(service, 'unaccepted');
+    old.pkc = { createSigner: async () => ({ address: 'unexpected', privateKey: 'unexpected-key' }) };
+    await expect(logIn({ ...request, acceptedKeyChange: new KeyConflict(old.id, 'other', service.host, request.email) })).rejects.toBeInstanceOf(KeyConflict);
+    expect(testState.activeAccountId).toBe(old.id);
+    old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
     await downloadAccountKey(old.id);
     expect(testState.exportFile).toHaveBeenCalledWith(expect.objectContaining({ content: key }));
-    await logIn({ ...request, acceptedAccountId: old.id });
+    await logIn({ ...request, acceptedKeyChange: new KeyConflict(old.id, 'other', service.host, request.email) });
     expect(testState.accounts[old.id].signer.privateKey).toBe(key + '=');
     const replacement = testState.activeAccountId;
     expect(replacement).not.toBe(old.id);

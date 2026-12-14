@@ -27,7 +27,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   const [displayName, setDisplayName] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [conflict, setConflict] = useState<string>();
+  const [conflict, setConflict] = useState<KeyConflict>();
   const [mfaAttempt, setMfaAttempt] = useState(0);
   const [pending, setPending] = useState<SignUpResult>();
   const isSignUp = mode === 'signup';
@@ -65,7 +65,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
 
   const handleError = (cause: unknown) => {
     if (cause instanceof KeyConflict) {
-      setConflict(cause.previousAccountId);
+      setConflict(cause);
       setMfaAttempt(0);
       setError(t('account_key_changed'));
       return;
@@ -109,7 +109,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
         return;
       } else if (editing) result = await changeCredentials(request);
       else if (isSignUp) result = await signUp({ ...request, displayName: name });
-      else await logIn({ ...request, ...(conflict && { acceptedAccountId: conflict }) });
+      else await logIn({ ...request, ...(conflict && { acceptedKeyChange: conflict }) });
       if (result?.verify) {
         if (resend) form.reset();
         setPending(result);
@@ -124,7 +124,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     }
     close();
   };
-  const download = () => void downloadAccountKey(conflict ?? device?.id).catch(() => setError(t('failed')));
+  const download = () => void downloadAccountKey(conflict?.previousAccountId ?? device?.id).catch(() => setError(t('failed')));
 
   return (
     <dialog
