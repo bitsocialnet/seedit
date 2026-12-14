@@ -4,6 +4,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { useSignIn } from '../../hooks/use-sign-in';
 import { isSettingsView } from '../../lib/utils/view-utils';
+import { hasProfileRpc } from '../../stores/use-profile-store';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import styles from './account-bar.module.css';
 import SearchBar from '../search-bar';
@@ -74,6 +75,7 @@ const AccountBar = () => {
         // old.reddit's invitation, with both actions opening the sign-in dialog; phones get the short form, which leaves
         // room for the bar's other links
         <>
+          {hasProfileRpc(account) && account?.signer?.address && !account?.forgeHosting?.profile && <Link to={`/u/${account.signer.address}`}>{t('profile_local')}</Link>}
           <span className={`${styles.joinPrompt} ${styles.joinPromptLong}`}>
             <Trans i18nKey='want_to_join' components={joinActions} />
           </span>

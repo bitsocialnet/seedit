@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { Capacitor } from '@capacitor/core';
+import { useCreatesOnDefaultHost } from '../../hooks/use-forge-hosting';
 import useIsMobile from '../../hooks/use-is-mobile';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { DIRECTORY_INDEX_PATH } from '../../lib/utils/community-route-utils';
@@ -24,6 +25,7 @@ type FAQProps = { footer?: ReactNode; classes?: FAQClasses };
 const FAQ = ({ footer, classes }: FAQProps) => {
   const account = useAccount();
   const isMobile = useIsMobile();
+  const hasDefaultHost = useCreatesOnDefaultHost();
   const { page, toc, list } = classes ?? { page: pageStyles.about, toc: isMobile ? pageStyles.tocMobile : pageStyles.toc, list: styles.gettingStartedList };
 
   return (
@@ -63,12 +65,18 @@ const FAQ = ({ footer, classes }: FAQProps) => {
         <h3 id='newUsers' style={{ marginTop: '0' }}>
           Getting started
         </h3>
-        <p>
-          Seedit created your account automatically and stores it locally on this device—
-          {window.electronApi?.isElectron ? 'in the desktop app' : isAndroid ? 'in the mobile app' : `in this web app at ${window.location.hostname}`}—rather than on a
-          central account server. <Link to='/settings#exportAccount'>Back up your account</Link> so you can restore it if you change devices or lose this app's local
-          data.
-        </p>
+        {hasDefaultHost ? (
+          <p>
+            You can browse before you sign in. To post or create a community, sign up or log in with your Bitsocial account. Your password protects an encrypted copy of
+            your account key on Forge RPC. Keep a <Link to='/settings#exportAccount'>private backup</Link> in case you forget your password.
+          </p>
+        ) : (
+          <p>
+            Seedit stores your account locally{' '}
+            {window.electronApi?.isElectron ? 'in the desktop app' : isAndroid ? 'in the mobile app' : `in this web app at ${window.location.hostname}`}.{' '}
+            <Link to='/settings#exportAccount'>Back up your account</Link> in case you change devices or lose this app's local data.
+          </p>
+        )}
         <ul className={list}>
           <li>
             Browse <Link to='/communities'>Communities</Link> or <Link to='/s/all'>All</Link>, search for posts or communities, or open any community directly at{' '}
@@ -106,16 +114,29 @@ const FAQ = ({ footer, classes }: FAQProps) => {
         </p>
         <hr />
         <h3 id='createCommunity'>How do I create a community?</h3>
+        {hasDefaultHost && (
+          <>
+            <p>
+              Open <Link to='/communities/create'>Create community</Link>. Choose a topic and enter a title. By default you can share the new community directly. To apply
+              for a short route, select a directory and review its rules. After creation, follow the link to submit your proposal on GitHub.
+            </p>
+            <p>
+              Forge RPC keeps your community online while your device is off. Hosting is free up to your account limit. More capacity and AI moderation require a paid
+              plan. In Community Settings, download the private community key on the device where you created it. Sign in to Forge RPC and choose Export to save the data.
+              Keep both files safe. To move, import your community data on another node and use the key to point the address at the new node.
+            </p>
+          </>
+        )}
         <p>
-          The simplest option is{' '}
+          {hasDefaultHost ? 'To run your own node, use ' : 'You can create communities on your own node with '}
           <a href='https://github.com/bitsocialnet/seedit/releases/latest' target='_blank' rel='noopener noreferrer'>
             Seedit desktop
-          </a>
-          , which runs a full node and provides a graphical community editor. You can also run{' '}
+          </a>{' '}
+          or{' '}
           <a href='https://github.com/bitsocialnet/bitsocial-cli' target='_blank' rel='noopener noreferrer'>
             bitsocial-cli
           </a>
-          . On the web or mobile app, creating and managing a community requires a <HashLink to='/settings/advanced#fullNodeRpc'>connection to a full node</HashLink>.
+          . <HashLink to='/settings/advanced#fullNodeRpc'>Connect Seedit to your node</HashLink> to create and manage communities on it.
         </p>
         <hr />
         <h3 id='defaultList'>How can people find my community?</h3>

@@ -6,6 +6,7 @@ import { useAccount, useAccountVotes, useComment, type Comment } from '@bitsocia
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
+import { LocalProfileAction, ProfilePreferences } from '../../components/profile-preferences';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import useWindowWidth from '../../hooks/use-window-width';
@@ -438,6 +439,8 @@ const Profile = () => {
       <div className={isMobile ? styles.sidebarMobile : styles.sidebarDesktop}>
         <AuthorSidebar profile={profile} links={ownProfileAddress && <OwnProfileLinks profileAddress={ownProfileAddress} />} />
         {profile.canCreateProfile && <CreateProfileInfobar />}
+        {profile.canCreateLocalProfile && <LocalProfileAction rotate={profile.profileStatus === 'found'} />}
+        {ownProfileAddress && <ProfilePreferences address={ownProfileAddress} started={profile.localProfileStarted} />}
       </div>
       {account ? <Outlet context={outletContext} /> : <LoadingEllipsis string={t('loading')} />}
     </div>

@@ -7,6 +7,11 @@ import useChallengesStore from '../stores/use-challenges-store';
 // unmounts or starts another publication, so its analytics attempt is looked up by that object.
 const publicationAttempts = new WeakMap<object, PostingAnalyticsAttempt>();
 
+const saveProfileCopy = async (comment: Comment) => {
+  const { backupPublishedPost } = await import('../stores/profile-backup');
+  await backupPublishedPost(comment);
+};
+
 /** onAbandon runs after the pending comment is discarded, so the caller can restore what it published. */
 const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCommentOptions, onAbandon?: () => void) => {
   const addChallenge = useChallengesStore((state) => state.addChallenge);
@@ -34,6 +39,9 @@ const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCom
       },
       onChallengeVerification: (challengeVerification: ChallengeVerification, comment: Comment) => {
         publicationAttempts.get(options)?.verify(challengeVerification);
+        if (challengeVerification.challengeSuccess && comment?.cid && !comment.parentCid) {
+          void saveProfileCopy(comment).catch(() => console.warn('Could not save the profile copy'));
+        }
         return publishCommentOptions?.onChallengeVerification?.(challengeVerification, comment);
       },
       onError: (error: Error) => {

@@ -128,7 +128,9 @@ export async function getTurnstileToken(sitekey: string): Promise<string> {
       }
     }
 
-    document.body.appendChild(container);
+    // A modal makes everything outside it inert, including a verification challenge.
+    const target = document.querySelector('dialog[open][data-account-dialog]') ?? document.body;
+    target.appendChild(container);
     try {
       widgetId = turnstile.render(container, {
         sitekey,

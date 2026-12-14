@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { createElement } from 'react';
+import { create } from 'zustand';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
@@ -21,9 +22,13 @@ if (!HTMLDialogElement.prototype.close) {
   };
 }
 
-const testState = vi.hoisted(() => ({ signUp: vi.fn(), logIn: vi.fn() }));
+const useDeviceReady = create<boolean>(() => true);
+const testState = vi.hoisted(() => ({ signUp: vi.fn(), logIn: vi.fn(), importAccountKey: vi.fn(), changeCredentials: vi.fn(), downloadAccountKey: vi.fn() }));
 
-vi.mock('../../hooks/use-sign-in', () => ({ signUp: testState.signUp, logIn: testState.logIn }));
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => (useDeviceReady() ? { signer: { privateKey: 'test-key' }, pkc: { createSigner: vi.fn() } } : undefined),
+}));
+vi.mock('../../hooks/use-sign-in', () => ({ ...testState, defaultAccountHost: () => 'accounts.example', KeyConflict: class extends Error {} }));
 vi.mock('react-i18next', async () => {
   const ReactModule = await import('react');
   return {
@@ -59,6 +64,7 @@ const getLabelText = (input: HTMLInputElement) => query<HTMLLabelElement>(`label
 
 describe('SignInModal', () => {
   beforeEach(() => {
+    useDeviceReady.setState(true);
     testState.signUp.mockReset().mockResolvedValue({});
     testState.logIn.mockReset().mockResolvedValue(undefined);
     useSignInModalStore.getState().close();
@@ -76,6 +82,23 @@ describe('SignInModal', () => {
     if (mode) useSignInModalStore.getState().open(mode);
     await act(async () => root.render(createElement(SignInModal, { variant: 'old' })));
   };
+
+  it.each(['login', 'signup'] as const)('keeps the %s form usable while the device key loads', async (mode) => {
+    useDeviceReady.setState(false);
+    await render(mode);
+    await type('email', 'test@example.org');
+    await type('password', 'test-only');
+    if (mode === 'signup') await type('displayName', 'Reader');
+    expect(query<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
+    await submit();
+    expect(testState.logIn).not.toHaveBeenCalled();
+    expect(testState.signUp).not.toHaveBeenCalled();
+    await act(async () => useDeviceReady.setState(true));
+    expect(getInput('email').value).toBe('test@example.org');
+    expect(query<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(false);
+    await submit();
+    expect(mode === 'signup' ? testState.signUp : testState.logIn).toHaveBeenCalledOnce();
+  });
 
   it('renders nothing until the store opens it', async () => {
     await render();
@@ -103,7 +126,7 @@ describe('SignInModal', () => {
     expect(getLabelText(getInput('password'))).toBe('password');
     // the warning that the password cannot be reset is read with the password field
     const describedBy = getInput('password').getAttribute('aria-describedby')?.split(' ') ?? [];
-    expect(describedBy.map((id) => document.getElementById(id)?.textContent)).toContain('password_cannot_be_reset');
+    expect(describedBy.map((id) => document.getElementById(id)?.textContent)).toContain('account_backup_notice');
 
     await type('email', 'me@example.com');
     await type('displayName', '  Tom  ');
@@ -141,8 +164,8 @@ describe('SignInModal', () => {
     await submit();
     expect(testState.signUp).toHaveBeenCalledOnce();
 
-    await act(async () => fail(new Error('this email already has an account')));
-    expect(query('[role="alert"]')?.textContent).toBe('this email already has an account');
+    await act(async () => fail(Object.assign(new Error('untrusted text'), { code: 'email_taken' })));
+    expect(query('[role="alert"]')?.textContent).toBe('email_taken');
     expect(query('[role="status"]')?.textContent).toBe('');
     expect(getInput('password').readOnly).toBe(false);
     expect(useSignInModalStore.getState().mode).toBe('signup');
@@ -189,6 +212,42 @@ describe('SignInModal', () => {
 
     await act(async () => useSignInModalStore.getState().open('login'));
     await act(async () => query<HTMLButtonElement>('button[aria-label="close"]')?.click());
+    expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
+  it('passes an explicit service hostname and handles verification before closing', async () => {
+    const verify = vi.fn(async () => ({}));
+    testState.signUp.mockResolvedValue({ verify });
+    await render('signup');
+    await type('host', 'custom.example');
+    expect(query('summary')?.textContent).toContain('custom.example');
+    await type('email', 'tom@example.org');
+    await type('displayName', 'Tom');
+    await type('password', 'strong test');
+    await submit();
+    expect(testState.signUp).toHaveBeenCalledWith({ host: 'custom.example', email: 'tom@example.org', password: 'strong test', displayName: 'Tom' });
+    expect(query('dialog')?.textContent).toContain('pending_signup');
+    expect(getInput('code').autocomplete).toBe('one-time-code');
+    await type('code', 'Ab01cDEF');
+    await submit();
+    expect(verify).toHaveBeenCalledWith('Ab01cDEF');
+    expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
+  it('imports the bare account key locally and offers an optional recovery password', async () => {
+    await render('login');
+    const link = [...container.querySelectorAll('button')].find((b) => b.textContent === 'import_account_key');
+    await act(async () => link?.click());
+    const key = 'A'.repeat(43);
+    await type('key', key);
+    await submit();
+    expect(testState.importAccountKey).toHaveBeenCalledWith(key);
+    expect(testState.changeCredentials).not.toHaveBeenCalled();
+    expect(useSignInModalStore.getState().mode).toBe('credentials');
+    await type('email', 'me@example.org');
+    await type('password', 'new password');
+    await submit();
+    expect(testState.changeCredentials).toHaveBeenCalledWith({ email: 'me@example.org', password: 'new password' });
     expect(useSignInModalStore.getState().mode).toBeUndefined();
   });
 });

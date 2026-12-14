@@ -28,6 +28,10 @@
   margin-bottom: 10px;
 }
 
+.creation {
+  padding: 5px 10px 0;
+}
+
 .boxTitle {
   color: var(--blue);
   font-size: 15px;

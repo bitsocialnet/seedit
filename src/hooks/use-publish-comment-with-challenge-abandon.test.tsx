@@ -14,10 +14,12 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
+  backup: vi.fn(),
   // Like usePublishComment, a publication keeps the options of the render whose publishComment started it.
   publishedOptions: [] as Record<string, any>[],
 }));
 
+vi.mock('../stores/profile-backup', () => ({ backupPublishedPost: testState.backup }));
 vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -75,6 +77,20 @@ describe('usePublishCommentWithChallengeAbandon analytics', () => {
     expect(testState.analyticsMock.mock.calls).toEqual([['post_challenge_failed', { kind: 'post' }]]);
     // The store's own callback still runs.
     expect(onChallengeVerification).toHaveBeenCalledTimes(2);
+    root = createRoot(container);
+  });
+
+  it('backs up only successful top-level posts after the form has unmounted', async () => {
+    await renderWith({ title: 'post' });
+    await publish(startPostingAnalytics({ kind: 'post' }));
+    const [callbacks] = testState.publishedOptions;
+    act(() => root.unmount());
+    const post = { cid: 'new-post' };
+    callbacks.onChallengeVerification({ challengeSuccess: false }, post);
+    callbacks.onChallengeVerification({ challengeSuccess: true }, { ...post, parentCid: 'parent' });
+    callbacks.onChallengeVerification({ challengeSuccess: true }, post);
+    await vi.dynamicImportSettled();
+    expect(testState.backup).toHaveBeenCalledExactlyOnceWith(post);
     root = createRoot(container);
   });
 

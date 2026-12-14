@@ -71,6 +71,17 @@ describe('account-history-utils', () => {
     expect(isAccountReply(reply)).toBe(true);
   });
 
+  it('uses the copy once, sorts by original timestamp, and respects moderation of the copy itself', () => {
+    const profileAddress = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+    const signature = { type: 'ed25519', publicKey: 'K78ZChw9hQ839Qj5DcmWUP/OSd+oFi/XIQHEjCmv8Zo' };
+    const copy = { cid: 'copy', timestamp: 300, communityAddress: profileAddress, crosspost: { cid: 'original', comment: { timestamp: 100, signature } } };
+    const options = { order: 'desc' as const, profileHasMore: false, profileAddress };
+    const recent = { cid: 'recent', timestamp: 200 };
+    expect(mergeProfilePostsWithAccountComments([copy], [recent, copy, { cid: 'original', timestamp: 100 }], options)).toEqual([recent, copy]);
+    expect(mergeProfilePostsWithAccountComments([{ ...copy, removed: true }], [recent, copy], options)).toEqual([recent]);
+    expect(mergeProfilePostsWithAccountComments([{ ...copy, edit: { deleted: true } }], [], options)).toEqual([]);
+  });
+
   it("merges a profile's posts with this device's history once each, newest first", () => {
     const profilePosts: Comment[] = [
       { cid: 'from-other-device', timestamp: 300 },

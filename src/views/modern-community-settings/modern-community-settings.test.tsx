@@ -5,13 +5,16 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
+import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import ModernCommunitySettings from './modern-community-settings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  account: { author: { address: 'owner.bso' } },
+  account: { author: { address: 'owner.bso' } } as Record<string, any>,
+  exportFile: vi.fn(),
+  directoryAvailable: true,
   community: {} as Record<string, any>,
   pathname: '/s/example.bso/settings',
   rpcState: 'connected',
@@ -34,6 +37,7 @@ const testState = vi.hoisted(() => ({
   },
   disconnectedRpc: { state: 'disconnected', pkcRpcSettings: undefined },
   createsOnDefaultHost: false,
+  signedIn: true,
   defaultHostState: { status: 'off' } as Record<string, any>,
   hostedState: { status: 'off' } as Record<string, any>,
   hostCreate: vi.fn(),
@@ -41,8 +45,21 @@ const testState = vi.hoisted(() => ({
   hostRemove: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: vi.fn() }));
+vi.mock('../../lib/utils/file-export-utils', () => ({ exportFile: testState.exportFile }));
+vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: ['cats', 'dogs'] }) }));
+vi.mock('../../hooks/use-directory-list', () => ({
+  useDirectoryList: (code: string) => ({
+    list: code && testState.directoryAvailable ? { rules: ['Show real ' + code, 'No spam'] } : null,
+    error: !testState.directoryAvailable ? new Error('offline') : null,
+  }),
+}));
+
 // the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
+vi.mock('../../hooks/use-sign-in', () => ({
+  useRequireSignIn: () => () => true,
+  useSignIn: () => ({ available: testState.createsOnDefaultHost, signedIn: testState.signedIn }),
+}));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteCommunity: vi.fn(),
   useAccount: () => testState.account,
@@ -118,6 +135,11 @@ describe('ModernCommunitySettings', () => {
     testState.rpcState = 'connected';
     testState.createdCommunity = undefined;
     testState.createsOnDefaultHost = false;
+    testState.signedIn = true;
+    testState.account = { author: { address: 'owner.bso' } };
+    testState.directoryAvailable = true;
+    useSignInModalStore.getState().close();
+    vi.stubEnv('VITE_FORGE_RPC_URL', 'wss://rpc.example.com');
     testState.defaultHostState = { status: 'off' };
     testState.hostedState = { status: 'off' };
     testState.community = {
@@ -145,6 +167,7 @@ describe('ModernCommunitySettings', () => {
     await act(async () => root.unmount());
     container.remove();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('saves an edited title with the rest of the settings, and says so until the next edit', async () => {
@@ -343,6 +366,96 @@ describe('ModernCommunitySettings', () => {
       [spamBlocker]: { type: 'url/iframe', description: 'Spam Blocker' },
       question: { type: 'text/plain', description: 'Question challenge', optionInputs: [{ option: 'answer', label: 'Answer', default: '' }] },
     };
+
+    it('offers authentication instead of a failing connection and starts a fresh draft with the signed-in owner', async () => {
+      testState.pathname = '/communities/create';
+      testState.createsOnDefaultHost = true;
+      testState.signedIn = false;
+      testState.defaultHostState = { status: 'failed', error: 'missing credential' };
+      useCommunitySettingsStore.getState().setCommunitySettingsStore({ createDraftOwner: 'former.bso', title: 'Former draft', proposedDirectory: 'dogs' });
+      await render();
+      expect(container.textContent).not.toContain('community_host_failed');
+      expect(container.querySelector('form')).toBeNull();
+      await act(async () => getButton('log_in').click());
+      expect(useSignInModalStore.getState().mode).toBe('login');
+      testState.signedIn = true;
+      testState.defaultHostState = { status: 'connected', challenges: hostChallenges };
+      await render();
+      expect(testState.lastCreateOptions?.roles).toEqual({ 'owner.bso': { role: 'owner' } });
+      expect(testState.lastCreateOptions?.title).toBeUndefined();
+      expect(container.querySelector<HTMLSelectElement>('#community-directory')?.value).toBe('');
+      expect(container.querySelector('a[href="https://rpc.example.com/dashboard?account=app#billing"]')).not.toBeNull();
+    });
+
+    it('uses only selected directory rules, preserves custom rules and proposes the created address after explicit creation', async () => {
+      testState.pathname = '/communities/create';
+      testState.createsOnDefaultHost = true;
+      testState.defaultHostState = { status: 'connected', challenges: hostChallenges };
+      const address = '12D3KooWQdQ6TkVA1Xe9zzaFP6vXBgsLeMAewpLpLwbsAYKivnQy';
+      testState.hostCreate.mockResolvedValue({ address, start: vi.fn().mockResolvedValue(undefined) });
+      await render();
+      const select = container.querySelector<HTMLSelectElement>('#community-directory')!;
+      const change = async (code: string) =>
+        act(async () => {
+          select.value = code;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      expect(select.value).toBe('');
+      await act(async () => useCommunitySettingsStore.getState().setCommunitySettingsStore({ rules: ['My rule'] }));
+      await change('cats');
+      expect(testState.lastCreateOptions?.rules).toEqual(['Show real cats', 'No spam', 'My rule']);
+      expect(container.textContent).toContain('Show real cats');
+      expect(container.querySelector('a[href*="issues/new"]')).toBeNull();
+      await change('');
+      expect(testState.lastCreateOptions?.rules).toEqual(['My rule']);
+      testState.directoryAvailable = false;
+      await change('dogs');
+      expect(container.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
+      testState.directoryAvailable = true;
+      await render();
+      await act(async () => container.querySelector('form')!.requestSubmit());
+      expect(testState.hostCreate).toHaveBeenCalledWith(expect.objectContaining({ rules: ['Show real dogs', 'No spam', 'My rule'] }));
+      expect(testState.hostCreate.mock.calls[0][0]).not.toHaveProperty('proposedDirectory');
+      expect(testState.subscribe).toHaveBeenCalledOnce();
+      expect(testState.navigate).not.toHaveBeenCalled();
+      expect(container.querySelector('a[href="/s/' + address + '"]')).not.toBeNull();
+      const proposal = new URL(container.querySelector<HTMLAnchorElement>('a[href*="issues/new"]')!.href);
+      expect(proposal.searchParams.get('title')).toContain('s/dogs: ' + address);
+      expect(proposal.searchParams.get('body')).toContain('Address: ' + address);
+      expect(container.querySelector('form')).toBeNull();
+    });
+
+    it('keeps the created address and offers the dashboard when start failed', async () => {
+      testState.pathname = '/communities/create';
+      testState.createsOnDefaultHost = true;
+      testState.defaultHostState = { status: 'connected', challenges: hostChallenges };
+      testState.account.forgeHosting = { communities: { 'new.bso': { forgeRpcUrl: 'wss://rpc.example.com' } } };
+      testState.hostCreate.mockResolvedValue({ address: 'new.bso', start: vi.fn().mockRejectedValue(new Error('start failed')) });
+      await render();
+      await act(async () => container.querySelector('form')!.requestSubmit());
+      expect(container.querySelector('[role="alert"]')?.textContent).toContain('start failed');
+      expect(container.querySelector('a[href="/s/new.bso"]')).not.toBeNull();
+      expect(container.querySelector('a[href="https://rpc.example.com/dashboard?account=app#community/new.bso"]')).not.toBeNull();
+      expect(container.querySelector('form')).toBeNull();
+    });
+
+    it('exports only the local anchor and links to the community on Forge without credentials', async () => {
+      const metadata = { forgeRpcUrl: 'wss://rpc.example.com', anchorPrivateKey: 'local-key' };
+      testState.account.forgeHosting = { authKeys: { 'wss://rpc.example.com': 'private-auth-token' }, communities: { 'example.bso': metadata } };
+      await render();
+      expect(container.innerHTML).not.toContain('private-auth-token');
+      expect(container.innerHTML).not.toContain('local-key');
+      expect(container.querySelector('a[href="https://rpc.example.com/dashboard?account=app#community/example.bso"]')).not.toBeNull();
+      await act(async () => getButton('community_backup').click());
+      expect(JSON.parse(testState.exportFile.mock.calls[0][0].content)).toEqual({ address: 'example.bso', anchorPrivateKey: 'local-key' });
+    });
+
+    it('points to the original device when login restored the community without its anchor', async () => {
+      testState.account.forgeHosting = { communities: { 'example.bso': { forgeRpcUrl: 'wss://rpc.example.com' } } };
+      await render();
+      expect(container.textContent).toContain('community_key_on_other_device');
+      expect(container.textContent).not.toContain('community_backup');
+    });
 
     it('creates a community there when the account runs no node, guarded by Spam Blocker, then opens it', async () => {
       testState.pathname = '/communities/create';

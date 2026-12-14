@@ -68,7 +68,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
           )}
           <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
           <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} stacked />
-          <PostCrosspost crosspost={post.crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
+          <PostCrosspost crosspost={post.crosspost} destination={communityAddress} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
         </>
       )}
       {removed && reason && (

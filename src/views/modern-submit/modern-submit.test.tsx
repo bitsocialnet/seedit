@@ -12,6 +12,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   submitPost: vi.fn(),
+  account: {} as Record<string, unknown>,
   maxGalleryItems: 0,
   galleryError: undefined as string | undefined,
   // upload boxes taken off the page, each ending the batch of uploads it owned
@@ -19,8 +20,10 @@ const testState = vi.hoisted(() => ({
   subscriptions: ['first.bso', 'second.bso'] as string[] | undefined,
 }));
 
+// Profile preferences can migrate a hosted profile, which these submit views never do.
+vi.mock('../../hooks/use-forge-hosting', () => ({ updateForgeHosting: vi.fn() }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ subscriptions: testState.subscriptions }),
+  useAccount: () => ({ ...testState.account, subscriptions: testState.subscriptions }),
   useCommunity: () => undefined,
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -93,6 +96,7 @@ describe('ModernSubmit', () => {
     testState.subscriptions = ['first.bso', 'second.bso'];
     testState.maxGalleryItems = 0;
     testState.galleryError = undefined;
+    testState.account = {};
     testState.dropzoneUnmounts = 0;
     usePublishPostStore.getState().resetPublishPostStore();
     // the reset leaves the upload flag to the form that owns it
@@ -106,6 +110,18 @@ describe('ModernSubmit', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it('discloses public copies and lets the author opt out before posting to another community', async () => {
+    testState.account = { signer: { address: 'author-key' }, forgeHosting: { signedIn: {}, profile: { address: 'author-key' } } };
+    await act(async () => chip('first.bso').click());
+    const checkbox = () => container.querySelector<HTMLInputElement>('input[type=checkbox]');
+    expect(checkbox()?.checked).toBe(true);
+    expect(container.textContent).toContain('profile_backup');
+    await act(async () => checkbox()!.click());
+    expect(checkbox()?.checked).toBe(false);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'author-key' }));
+    expect(checkbox()).toBeNull();
   });
 
   it('posts only once a community and a title are chosen', async () => {

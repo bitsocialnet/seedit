@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { Trans, useTranslation } from 'react-i18next';
-import { logIn, signUp } from '../../hooks/use-sign-in';
+import { changeCredentials, defaultAccountHost, downloadAccountKey, importAccountKey, KeyConflict, logIn, signUp, type SignUpResult } from '../../hooks/use-sign-in';
+import { getForgeAccountErrorCode } from '../../lib/bsip26';
 import useSignInModalStore, { type SignInModalMode } from '../../stores/use-sign-in-modal-store';
 import { CloseIcon } from '../modern-icons';
 import styles from './sign-in-modal.module.css';
@@ -8,10 +10,7 @@ import styles from './sign-in-modal.module.css';
 export const DISPLAY_NAME_MAX_LENGTH = 30;
 export const PASSWORD_MIN_LENGTH = 8;
 
-/** The modern dialog reads the modern layout's tokens, so it renders inside that shell; the old one anywhere else. */
 export type SignInModalVariant = 'modern' | 'old';
-
-const toMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignInModalVariant }) => {
   const { t } = useTranslation();
@@ -20,14 +19,27 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   const dialogRef = useRef<HTMLDialogElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [email, setEmail] = useState('');
+  const device = useAccount();
+  const bound = device?.forgeHosting?.signedIn;
+  const [host, setHost] = useState('');
+  const [email, setEmail] = useState<string>(bound?.email ?? '');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [conflict, setConflict] = useState<string>();
+  const [pending, setPending] = useState<SignUpResult>();
   const isSignUp = mode === 'signup';
+  const isImport = mode === 'import';
+  const isLogin = mode === 'login';
+  const editing = mode === 'credentials';
+  const service = bound?.service?.host || host.trim() || defaultAccountHost();
+  const ready = Boolean(isLogin || isImport ? device?.pkc?.createSigner : device?.signer?.privateKey);
+  const isModern = variant === 'modern';
+  const title = isImport ? t('import_account_key') : editing ? `${t('email')} / ${t('password')}` : t(isSignUp ? 'create_bitsocial_account' : 'log_in_bitsocial_account');
+  const passwordHintId = `${id}-password-hint`;
+  const noticeId = `${id}-notice`;
 
-  // A modal dialog sits in the top layer, above the sticky header's transform, and keeps focus inside until it closes.
   useEffect(() => {
     const dialog = dialogRef.current;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -41,16 +53,32 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   }, []);
 
   const switchMode = (nextMode: SignInModalMode) => {
-    if (isBusy) return;
     setError(undefined);
+    setConflict(undefined);
+    setPassword('');
+    setPending(undefined);
     open(nextMode);
     emailRef.current?.focus();
   };
 
-  // no finally clause: the React Compiler cannot compile one
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleError = (cause: unknown) => {
+    if (cause instanceof KeyConflict) {
+      setConflict(cause.previousAccountId);
+      setError(t('account_key_changed'));
+      return;
+    }
+    const code = getForgeAccountErrorCode(cause);
+    if (code === 'invalid_login') setError(t('invalid_login'));
+    else if (code === 'email_taken') setError(t('email_taken'));
+    else if (code === 'invalid_password' && [...password].length < PASSWORD_MIN_LENGTH) setError(t('password_min_length', { count: PASSWORD_MIN_LENGTH }));
+    else if (code === 'invalid_service') setError(t('invalid_url_alert'));
+    else if (code === 'antispam_failed') setError(t('forge_check_failed'));
+    else setError(`${t('failed')} · ${code.replaceAll('_', ' ')}`);
+  };
+
+  const submit = async (event: FormEvent<HTMLFormElement>, resend = false) => {
     event.preventDefault();
-    if (isBusy) return;
+    if (isBusy || !ready) return;
     const name = displayName.trim();
     if (isSignUp && !name) {
       setError(t('display_name_required'));
@@ -58,142 +86,249 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     }
     setError(undefined);
     setIsBusy(true);
+    const form = event.currentTarget;
     try {
-      // A profile that could not be created is offered again on the profile page, so sign-up closes either way.
-      if (isSignUp) await signUp({ email, password, displayName: name });
-      else await logIn({ email, password });
-    } catch (caught) {
-      setError(toMessage(caught));
+      const request = { email, password, ...(host.trim() && { host: host.trim() }) };
+      let result: SignUpResult | undefined;
+      if (pending?.verify && !resend) result = await pending.verify(String(new FormData(form).get('code') ?? '').trim());
+      else if (isImport) {
+        await importAccountKey(String(new FormData(form).get('key') ?? ''));
+        // Import alone restores publishing. The following credentials form is optional.
+        setIsBusy(false);
+        switchMode('credentials');
+        return;
+      } else if (editing) result = await changeCredentials(request);
+      else if (isSignUp) result = await signUp({ ...request, displayName: name });
+      else await logIn({ ...request, ...(conflict && { acceptedAccountId: conflict }) });
+      if (result?.verify) {
+        setPending(result);
+        setIsBusy(false);
+        return;
+      }
+    } catch (cause) {
+      handleError(cause);
       setIsBusy(false);
       return;
     }
     close();
   };
-
-  // A dialog the browser closed on its own (after repeated Escape presses) closes the store too; under StrictMode the
-  // first mount's close event arrives after the dialog opened again, and that one is ignored.
-  const handleClose = () => {
-    if (!dialogRef.current?.open) close();
-  };
-
-  const isModern = variant === 'modern';
-  const title = isSignUp ? t('create_bitsocial_account') : t('log_in_bitsocial_account');
-  const passwordHintId = `${id}-password-hint`;
-  const noticeId = `${id}-notice`;
+  const download = () => void downloadAccountKey(conflict ?? device?.id).catch(() => setError(t('failed')));
 
   return (
     <dialog
       ref={dialogRef}
+      data-account-dialog=''
       className={`${styles.dialog} ${isModern ? styles.modern : styles.old}`}
       aria-labelledby={`${id}-title`}
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        if (!isBusy) close();
       }}
-      onClose={handleClose}
+      onClose={() => {
+        if (!dialogRef.current?.open) close();
+      }}
     >
       <div className={styles.header}>
         <h2 id={`${id}-title`} className={styles.title}>
           <span className={styles.sentenceCase}>{title}</span>
         </h2>
-        <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} onClick={close}>
+        <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} disabled={isBusy} onClick={close}>
           {isModern && <CloseIcon />}
         </button>
       </div>
-      {/* The account belongs to Bitsocial, not to Seedit, so other Bitsocial apps can use it too. */}
       <p className={styles.subtitle}>{t('seedit_is_bitsocial_app')}</p>
-      <form className={styles.form} onSubmit={submit}>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={`${id}-email`}>
-            <span className={styles.sentenceCase}>{t('email')}</span>
-          </label>
-          <input
-            ref={emailRef}
-            id={`${id}-email`}
-            className={styles.input}
-            type='email'
-            name='email'
-            autoComplete='email'
-            autoCapitalize='none'
-            spellCheck={false}
-            required
-            readOnly={isBusy}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-        {isSignUp && (
+      <form
+        method='post'
+        className={styles.form}
+        onSubmit={(event) => void submit(event, (event.nativeEvent as SubmitEvent).submitter?.getAttribute('name') === 'resend')}
+      >
+        {pending ? (
           <div className={styles.field}>
-            <label className={styles.label} htmlFor={`${id}-display-name`}>
-              <span className={styles.sentenceCase}>{t('display_name')}</span>
+            <p role='status'>
+              {t(isSignUp ? 'pending_signup' : 'pending_credentials')} <bdi>{email}</bdi> · <bdi>{service}</bdi>
+            </p>
+            <label htmlFor={`${id}-code`} className={styles.label}>
+              {t('verification_code')}
             </label>
             <input
-              id={`${id}-display-name`}
+              id={`${id}-code`}
               className={styles.input}
+              name='code'
               type='text'
-              name='displayName'
-              autoComplete='nickname'
+              autoComplete='one-time-code'
+              autoCapitalize='none'
+              spellCheck={false}
+              pattern='[A-Za-z0-9]{8,64}'
               required
-              maxLength={DISPLAY_NAME_MAX_LENGTH}
               readOnly={isBusy}
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
+              ref={(element) => {
+                if (element && !isBusy) element.focus();
+              }}
             />
           </div>
-        )}
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={`${id}-password`}>
-            <span className={styles.sentenceCase}>{t('password')}</span>
-          </label>
-          <input
-            id={`${id}-password`}
-            className={styles.input}
-            type='password'
-            name='password'
-            autoComplete={isSignUp ? 'new-password' : 'current-password'}
-            required
-            minLength={isSignUp ? PASSWORD_MIN_LENGTH : undefined}
-            aria-describedby={isSignUp ? `${passwordHintId} ${noticeId}` : undefined}
-            readOnly={isBusy}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          {isSignUp && (
-            <p id={passwordHintId} className={styles.hint}>
-              {t('password_min_length', { count: PASSWORD_MIN_LENGTH })}
-            </p>
-          )}
-        </div>
-        {isSignUp && (
-          <p id={noticeId} className={styles.notice}>
-            {t('password_cannot_be_reset')}
-          </p>
+        ) : isImport ? (
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor={`${id}-key`}>
+              {t('import_account_key')} · BSIP-26
+            </label>
+            <input id={`${id}-key`} className={styles.input} ref={emailRef} name='key' type='password' autoComplete='off' spellCheck={false} required readOnly={isBusy} />
+          </div>
+        ) : (
+          <>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor={`${id}-email`}>
+                <span className={styles.sentenceCase}>{t('email')}</span>
+              </label>
+              <input
+                ref={emailRef}
+                id={`${id}-email`}
+                className={styles.input}
+                type='text'
+                inputMode='email'
+                name='email'
+                autoComplete='email'
+                autoCapitalize='none'
+                autoCorrect='off'
+                spellCheck={false}
+                required
+                readOnly={isBusy}
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setConflict(undefined);
+                }}
+              />
+            </div>
+            {isSignUp && (
+              <div className={styles.field}>
+                <label className={styles.label} htmlFor={`${id}-display-name`}>
+                  <span className={styles.sentenceCase}>{t('display_name')}</span>
+                </label>
+                <input
+                  id={`${id}-display-name`}
+                  className={styles.input}
+                  name='displayName'
+                  autoComplete='nickname'
+                  required
+                  maxLength={DISPLAY_NAME_MAX_LENGTH}
+                  readOnly={isBusy}
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                />
+              </div>
+            )}
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor={`${id}-password`}>
+                <span className={styles.sentenceCase}>{t(editing ? 'new_password' : 'password')}</span>
+              </label>
+              <input
+                id={`${id}-password`}
+                className={styles.input}
+                type='password'
+                name='password'
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                required
+                minLength={PASSWORD_MIN_LENGTH}
+                aria-describedby={isLogin ? undefined : `${passwordHintId} ${noticeId}`}
+                readOnly={isBusy}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+              {!isLogin && (
+                <p id={passwordHintId} className={styles.hint}>
+                  {t('password_min_length', { count: PASSWORD_MIN_LENGTH })}
+                </p>
+              )}
+            </div>
+            {editing && bound ? (
+              <p className={styles.hint}>
+                {t('account_service')} · <bdi>{service}</bdi>
+              </p>
+            ) : (
+              <details className={styles.service} open={!defaultAccountHost() || undefined}>
+                <summary>
+                  {t('account_service')} · <bdi>{service}</bdi>
+                </summary>
+                <label className={styles.label} htmlFor={`${id}-host`}>
+                  {t('account_service')}
+                </label>
+                <input
+                  id={`${id}-host`}
+                  className={styles.input}
+                  type='text'
+                  inputMode='url'
+                  name='host'
+                  value={host}
+                  readOnly={isBusy}
+                  autoCapitalize='none'
+                  autoComplete='off'
+                  spellCheck={false}
+                  placeholder={defaultAccountHost() || 'accounts.example'}
+                  onChange={(event) => {
+                    setHost(event.target.value);
+                    setConflict(undefined);
+                  }}
+                />
+              </details>
+            )}
+            {isSignUp && <p className={styles.hint}>{t('account_service_privacy')}</p>}
+            {!isLogin && (
+              <p id={noticeId} className={styles.notice}>
+                {t('account_backup_notice')}
+              </p>
+            )}
+          </>
         )}
         {error && (
           <p className={styles.error} role='alert'>
             {error}
           </p>
         )}
-        <button type='submit' className={styles.submit} aria-disabled={isBusy || undefined}>
-          <span className={styles.sentenceCase}>{isSignUp ? t('sign_up') : t('log_in')}</span>
+        {(isSignUp || conflict) && (
+          <button type='button' disabled={!ready || isBusy} className={styles.linkButton} onClick={download}>
+            {t('download_account_key')}
+          </button>
+        )}
+        <button type='submit' className={styles.submit} disabled={!ready} aria-disabled={isBusy || undefined}>
+          <span className={styles.sentenceCase}>{t(pending ? 'check' : isImport || conflict ? 'continue' : editing ? 'save' : isSignUp ? 'sign_up' : 'log_in')}</span>
         </button>
         <p className={styles.status} role='status'>
-          {isBusy ? t(isSignUp ? 'signing_up' : 'logging_in') : ''}
+          {isBusy ? t(isSignUp ? 'signing_up' : isLogin ? 'logging_in' : 'loading') : !ready ? t('loading') : ''}
         </p>
-        <p className={styles.switchMode}>
-          <Trans
-            i18nKey={isSignUp ? 'already_have_account' : 'no_bitsocial_account'}
-            components={{
-              1: <button key='switchMode' type='button' className={styles.linkButton} onClick={() => switchMode(isSignUp ? 'login' : 'signup')} />,
-            }}
-          />
-        </p>
+        {pending && (
+          <button type='submit' name='resend' formNoValidate className={styles.linkButton} disabled={isBusy}>
+            {t('resend_code')}
+          </button>
+        )}
+        {!pending && (isSignUp || isLogin) && (
+          <p className={styles.switchMode}>
+            <Trans
+              i18nKey={isSignUp ? 'already_have_account' : 'no_bitsocial_account'}
+              components={{
+                1: <button key='switchMode' type='button' disabled={isBusy} className={styles.linkButton} onClick={() => switchMode(isSignUp ? 'login' : 'signup')} />,
+              }}
+            />
+          </p>
+        )}
+        {isLogin && (
+          <p className={styles.switchMode}>
+            <button type='button' disabled={isBusy} className={styles.linkButton} onClick={() => switchMode('import')}>
+              {t('import_account_key')}
+            </button>
+          </p>
+        )}
+        {editing && !bound && (
+          <p className={styles.switchMode}>
+            <button type='button' disabled={isBusy} className={styles.linkButton} onClick={close}>
+              {t('close')}
+            </button>
+          </p>
+        )}
       </form>
     </dialog>
   );
 };
 
-/** The sign-up and log-in dialog, open while the sign-in modal store has a mode. */
 const SignInModal = ({ variant }: { variant: SignInModalVariant }) => {
   const mode = useSignInModalStore((state) => state.mode);
   return mode ? <SignInDialog mode={mode} variant={variant} /> : null;

@@ -167,6 +167,18 @@ describe('ModernProfile', () => {
       expect(testState.authorFeedArgs).toBeUndefined();
     });
 
+    it('keeps the backup opt-out for the account across tabs without showing it on other profiles', async () => {
+      await render('/u/alice.bso');
+      const checkbox = () => container.querySelector<HTMLInputElement>('input[type=checkbox]');
+      expect(checkbox()?.checked).toBe(true);
+      await act(async () => checkbox()!.click());
+      await render('/u/alice.bso/submitted');
+      expect(checkbox()?.checked).toBe(false);
+      testState.profile = otherProfile();
+      await render('/u/bob.bso');
+      expect(checkbox()).toBeNull();
+    });
+
     it('has no create post or settings links before the profile exists', async () => {
       testState.profile = { ...ownProfile(), ownProfileAddress: undefined };
       await render(`/u/${OWN_ADDRESS}`);

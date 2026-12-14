@@ -17,6 +17,7 @@ import Embed from '../../components/embed';
 import { FormattingHelpTable } from '../../components/reply-form';
 import styles from './submit.module.css';
 import InfoTooltip from '../../components/info-tooltip';
+import { SubmitProfilePreference } from '../../components/profile-preferences';
 import CrosspostPreview from '../../components/crosspost-preview';
 
 const UrlField = memo(function UrlField() {
@@ -520,6 +521,7 @@ const SubmitPage = () => {
           <CommunityAddressField />
           {rules?.length > 0 && <RulesInfo shortAddress={shortAddress || ''} rules={rules} />}
           <SubmitOptions />
+          <SubmitProfilePreference destination={communityAddress} />
           <div className={`${styles.box} ${styles.notice}`}>{t('submit_notice')}</div>
           <div>*{t('required')}</div>
           <div className={styles.submit}>

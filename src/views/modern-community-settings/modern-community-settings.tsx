@@ -9,6 +9,7 @@ import useStateString from '../../hooks/use-state-string';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
+import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting } from '../../components/community-creation';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import Markdown from '../../components/markdown';
 import { CloseIcon, ExternalLinkIcon, PlusIcon } from '../../components/modern-icons';
@@ -351,6 +352,10 @@ const ModernCommunitySettings = () => {
     isCreating,
     isAuthorProfile,
     createStatus,
+    createsOnDefaultHost,
+    creationResult,
+    directoryChoice,
+    waitingForDirectory,
     hostError,
     isHostedHere,
     isOwnerOrAdmin,
@@ -395,6 +400,23 @@ const ModernCommunitySettings = () => {
 
   const hostErrorMessage = hostError && t('community_host_failed', { error: hostError, interpolation: { escapeValue: false } });
 
+  if (isCreating && (creationResult || createStatus === 'sign-in')) {
+    return (
+      <ModernColumns>
+        {header}
+        <div className={settingsStyles.sections}>
+          <div className={settingsStyles.section}>
+            {creationResult ? (
+              <CreatedCommunityLinks result={creationResult} buttonClassName={modernStyles.secondaryButton} />
+            ) : (
+              <CommunitySignIn buttonClassName={modernStyles.secondaryButton} />
+            )}
+          </div>
+        </div>
+      </ModernColumns>
+    );
+  }
+
   if (isCreating && createStatus !== 'ready') {
     return (
       <ModernColumns>
@@ -414,6 +436,7 @@ const ModernCommunitySettings = () => {
     return (
       <ModernColumns>
         {header}
+        {communityAddress && <ForgeCommunityHosting address={communityAddress} buttonClassName={modernStyles.secondaryButton} />}
         <p className={`${settingsStyles.status} ${styles.loading}`} role='status'>
           {loadError?.message ? (
             <span className={settingsStyles.statusError}>{loadError.message}</span>
@@ -449,20 +472,29 @@ const ModernCommunitySettings = () => {
       {!isCreating && hostErrorMessage && <p className={settingsStyles.notice}>{hostErrorMessage}</p>}
       {!isCreating && <CommunityReachabilityAlert className={settingsStyles.notice} isHostedHere={isHostedHere} />}
       <form className={settingsStyles.sections} onSubmit={handleSubmit}>
+        {isCreating && (
+          <SettingsSection title={<label htmlFor='community-directory'>{t('directories')}</label>}>
+            <CommunityDirectory choice={directoryChoice} selectClassName={settingsStyles.select} />
+            {createsOnDefaultHost && <ForgeCommunityHosting />}
+          </SettingsSection>
+        )}
+        {!isCreating && communityAddress && <ForgeCommunityHosting address={communityAddress} buttonClassName={modernStyles.secondaryButton} />}
         <TitleField isReadOnly={isReadOnly} />
         {isAuthorProfile && <ProfileAvatarField isReadOnly={isReadOnly} />}
         <DescriptionField isReadOnly={isReadOnly} />
         {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
         <RulesEditor isReadOnly={isReadOnly} />
-        <GalleryLimitField features={features} isReadOnly={isReadOnly} />
-        <ModeratorsEditor isReadOnly={isReadOnly} />
-        <ChallengeEditor
-          publishedChallenges={community?.challenges}
-          challengeNames={challengeNames}
-          challengesSettings={challengesSettings}
-          isReadOnly={isChallengesReadOnly}
-          isCreating={isCreating}
-        />
+        <CreationOptions isCreating={isCreating}>
+          <GalleryLimitField features={features} isReadOnly={isReadOnly} />
+          <ModeratorsEditor isReadOnly={isReadOnly} />
+          <ChallengeEditor
+            publishedChallenges={community?.challenges}
+            challengeNames={challengeNames}
+            challengesSettings={challengesSettings}
+            isReadOnly={isChallengesReadOnly}
+            isCreating={isCreating}
+          />
+        </CreationOptions>
         {!isCreating && !isReadOnly && communityAddress && (
           <SettingsSection id='json' title={t('json_settings')} description={t('json_settings_info')}>
             <Link
@@ -496,7 +528,7 @@ const ModernCommunitySettings = () => {
                 <span className={settingsStyles.statusSuccess}>{t('settings_saved', { communityAddress: displayAddress })}</span>
               ) : null}
             </p>
-            <button type='submit' className={modernStyles.primaryButton} disabled={isSaving || isDeleting}>
+            <button type='submit' className={modernStyles.primaryButton} disabled={isSaving || isDeleting || waitingForDirectory}>
               <span className={modernStyles.sentenceCase}>{isCreating ? t('create_community') : t('save_options')}</span>
             </button>
           </div>

@@ -33,7 +33,7 @@ vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false }) }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [] }) }));
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true }));
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: true }) }));
 vi.mock('../community-reachability-alert', () => ({ default: () => null }));
 vi.mock('../faq', () => ({ default: () => null }));
 vi.mock('../loading-ellipsis', () => ({ default: () => null }));
@@ -69,6 +69,7 @@ describe('Sidebar block confirmation', () => {
           <Link to='/s/second.bso'>go to second</Link>
           <Routes>
             <Route path='/s/:communityAddress' element={<CommunityRouteSidebar />} />
+            <Route path='/communities/create' element={<div>community creation</div>} />
           </Routes>
         </MemoryRouter>,
       );
@@ -82,6 +83,13 @@ describe('Sidebar block confirmation', () => {
     testState.block.mockReset();
     testState.unblock.mockReset();
     testState.reset.mockReset();
+  });
+
+  it('opens creation in a browser with default hosting and no full node', async () => {
+    const create = [...container.querySelectorAll('div')].find((element) => element.textContent === 'create_your_community');
+    expect(create).toBeDefined();
+    await act(async () => create?.click());
+    expect(container.textContent).toContain('community creation');
   });
 
   it('blocks the community the confirmation was opened for', async () => {

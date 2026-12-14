@@ -310,3 +310,29 @@
     padding: 20px 16px;
   }
 }
+
+.service {
+  margin-block: 0.75em;
+  overflow-wrap: anywhere;
+}
+
+.service summary {
+  cursor: pointer;
+}
+
+.service[open] summary {
+  margin-block-end: 0.5em;
+}
+
+.modern .service {
+  font-size: 13px;
+  color: var(--m-text-secondary);
+}
+
+.modern .input {
+  font-size: max(1rem, 1em);
+}
+
+.form {
+  overflow-wrap: anywhere;
+}

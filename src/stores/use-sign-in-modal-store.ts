@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type SignInModalMode = 'signup' | 'login';
+export type SignInModalMode = 'signup' | 'login' | 'credentials' | 'import';
 
 type SignInModalState = {
   mode: SignInModalMode | undefined;

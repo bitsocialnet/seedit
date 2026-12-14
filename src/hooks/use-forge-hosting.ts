@@ -6,22 +6,26 @@ import {
   deleteForgeCommunity,
   editForgeCommunity,
   getForgeRpcUrl,
+  hasOwnNode,
   getForgeRpcUrlFor,
-  getProfileCreateOptions,
+  ensureHostedProfile,
   hostCommunityOnForge,
   openForgeCommunity,
   readForgeCommunity,
   readForgeHosting,
   toError,
 } from '../lib/forge-hosting';
+import { queueAccountWrite } from '../stores/forge-account-write';
+import { useHasLocalProfile } from '../stores/use-profile-store';
 import type { ForgeChallenges, ForgeCommunity, ForgeHosting, ForgePkc } from '../lib/forge-hosting';
 
 // Writes to the latest stored account, so saving after an await cannot undo another edit.
-export const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHosting) => ForgeHosting) => {
-  const account = accountsStore.getState().accounts?.[accountId];
-  if (!account) throw new Error('account not found');
-  await setAccount({ ...account, forgeHosting: update(readForgeHosting(account)) } as Parameters<typeof setAccount>[0]);
-};
+export const updateForgeHosting = async (accountId: string, update: (hosting: ForgeHosting) => ForgeHosting) =>
+  queueAccountWrite(async () => {
+    const account = accountsStore.getState().accounts?.[accountId];
+    if (!account) throw new Error('account not found');
+    await setAccount({ ...account, forgeHosting: update(readForgeHosting(account)) } as Parameters<typeof setAccount>[0]);
+  });
 
 /**
  * Connects with the credential the account got when it signed up or logged in (use-sign-in). Seedit no longer asks
@@ -29,15 +33,18 @@ export const updateForgeHosting = async (accountId: string, update: (hosting: Fo
  */
 const connectWithAccountKey = async (forgeRpcUrl: string, accountId: string) => {
   const account = accountsStore.getState().accounts?.[accountId];
-  const authKey = readForgeHosting(account).authKeys[forgeRpcUrl];
+  const { signedIn, authKeys } = readForgeHosting(account);
+  if (signedIn && signedIn.service.node !== forgeRpcUrl) throw new Error('Wrong hosting service');
+  const authKey = authKeys[forgeRpcUrl];
   if (!authKey) throw new Error('log in to use the community host');
   return connectToForge(forgeRpcUrl, authKey);
 };
 
-/** The node address the app itself configures (the desktop app's own node), which is not a node the user chose. */
-const isAppDefaultRpcUrl = (rpcUrl: string) => {
-  const appRpcUrls = window.defaultPkcOptions?.pkcRpcClientsOptions;
-  return Array.isArray(appRpcUrls) && appRpcUrls.includes(rpcUrl);
+// An account service may offer no hosting, or advertise a node unrelated to its API.
+const nodeForAccount = (account: object | undefined) => {
+  const { signedIn, imported } = readForgeHosting(account);
+  if (imported) return undefined;
+  return signedIn ? signedIn.service.node : getForgeRpcUrl();
 };
 
 /**
@@ -46,8 +53,9 @@ const isAppDefaultRpcUrl = (rpcUrl: string) => {
  * send their community elsewhere.
  */
 export const useCreatesOnDefaultHost = () => {
-  const rpcUrls: string[] = useAccount()?.pkcOptions?.pkcRpcClientsOptions ?? [];
-  return Boolean(getForgeRpcUrl()) && !rpcUrls.some((rpcUrl) => !isAppDefaultRpcUrl(rpcUrl));
+  const account = useAccount();
+  const localProfile = useHasLocalProfile(account);
+  return !localProfile && !hasOwnNode(account) && Boolean(nodeForAccount(account));
 };
 
 export type ForgeHostingState = { status: 'off' } | { status: 'connecting' } | { status: 'connected'; challenges: ForgeChallenges } | { status: 'failed'; error: string };
@@ -61,8 +69,9 @@ type ConnectionResult = { connectionKey: string } & ({ status: 'connected'; chal
 export const useForgeHosting = (enabled: boolean) => {
   const account = useAccount();
   const accountId: string | undefined = account?.id;
-  const forgeRpcUrl = getForgeRpcUrl();
-  const connectionKey = enabled && forgeRpcUrl && accountId ? `${forgeRpcUrl} ${accountId}` : undefined;
+  const forgeRpcUrl = nodeForAccount(account);
+  const session = readForgeHosting(account).signedIn?.signedInAt;
+  const connectionKey = enabled && forgeRpcUrl && accountId ? `${forgeRpcUrl} ${accountId} ${session}` : undefined;
   const [result, setResult] = useState<ConnectionResult>();
   const pkcRef = useRef<ForgePkc | undefined>(undefined);
 
@@ -102,14 +111,17 @@ export const useForgeHosting = (enabled: boolean) => {
         : { status: 'failed', error: result.error };
 
   /** Creates the community on the host under a new anchor key kept in the account; the caller starts it. */
-  const createCommunity = async (createOptions: Record<string, unknown>) => {
-    const pkc = pkcRef.current;
-    if (!pkc || !forgeRpcUrl || !accountId) throw new Error('not connected to the community host');
+  const createCommunity = async (createOptions: Record<string, unknown>, onOwnNode = false) => {
+    const pkc = onOwnNode ? account?.pkc : pkcRef.current;
+    if (!pkc || (!onOwnNode && !forgeRpcUrl) || !accountId) throw new Error('not connected to the community host');
     const anchorSigner = await pkc.createSigner();
     // Saved before the host sees the community, so the key that owns its address survives a closed tab.
     await updateForgeHosting(accountId, (hosting) => ({
       ...hosting,
-      communities: { ...hosting.communities, [anchorSigner.address]: { forgeRpcUrl, anchorPrivateKey: anchorSigner.privateKey, createdAt: Date.now() } },
+      communities: {
+        ...hosting.communities,
+        [anchorSigner.address]: { ...(!onOwnNode && { forgeRpcUrl }), anchorPrivateKey: anchorSigner.privateKey, createdAt: Date.now() },
+      },
     }));
     return hostCommunityOnForge(pkc, createOptions, anchorSigner);
   };
@@ -137,7 +149,8 @@ export const useForgeCommunity = (communityAddress: string | undefined) => {
   const account = useAccount();
   const accountId: string | undefined = account?.id;
   const forgeRpcUrl = getForgeRpcUrlFor(account, communityAddress);
-  const connectionKey = forgeRpcUrl && accountId && communityAddress ? `${forgeRpcUrl} ${accountId} ${communityAddress}` : undefined;
+  const session = readForgeHosting(account).signedIn?.signedInAt;
+  const connectionKey = forgeRpcUrl && accountId && communityAddress ? `${forgeRpcUrl} ${accountId} ${communityAddress} ${session}` : undefined;
   const [result, setResult] = useState<CommunityResult>();
   const communityRef = useRef<ForgeCommunity | undefined>(undefined);
 
@@ -208,15 +221,15 @@ export const useForgeCommunity = (communityAddress: string | undefined) => {
 export const createProfileOnForge = async (forgeRpcUrl: string, accountId: string, title?: string) => {
   const signer = accountsStore.getState().accounts?.[accountId]?.signer;
   if (!signer?.address || !signer.privateKey) throw new Error('account has no signing key');
+  const authKey = readForgeHosting(accountsStore.getState().accounts?.[accountId]).authKeys[forgeRpcUrl];
   const { pkc } = await connectWithAccountKey(forgeRpcUrl, accountId);
   try {
-    const { address, start } = await hostCommunityOnForge(
-      pkc,
-      { ...getProfileCreateOptions(signer.address), ...(title ? { title } : {}) },
-      { address: signer.address, privateKey: signer.privateKey },
-    );
-    await updateForgeHosting(accountId, (hosting) => ({ ...hosting, profile: { forgeRpcUrl, address, createdAt: Date.now() } }));
-    await start();
+    const address = signer.address;
+    await ensureHostedProfile(pkc, { address, privateKey: signer.privateKey }, title);
+    await updateForgeHosting(accountId, (hosting) => {
+      if (hosting.authKeys[forgeRpcUrl] !== authKey) return hosting;
+      return { ...hosting, profile: { forgeRpcUrl, address, createdAt: Date.now() } };
+    });
   } finally {
     await pkc.destroy().catch(() => {});
   }
@@ -236,7 +249,7 @@ export const useForgeProfile = () => {
   const [state, setState] = useState<ForgeProfileState>({ status: 'idle' });
 
   const create = () => {
-    const forgeRpcUrl = getForgeRpcUrl();
+    const forgeRpcUrl = nodeForAccount(account);
     if (!forgeRpcUrl || !accountId || state.status === 'creating') return;
     setState({ status: 'creating' });
     // The profile's title is the name it shows, the one chosen at sign-up.

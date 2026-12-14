@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
+import { AccountAccess } from '../../../components/sign-in-modal';
 import useAccountBackup from '../../../hooks/use-account-backup';
 import { useSignIn } from '../../../hooks/use-sign-in';
 import useSignInModalStore from '../../../stores/use-sign-in-modal-store';
@@ -63,6 +64,7 @@ const ExportAccountButton = () => {
 
 /** Signed out there is no account to show, only the way to get one. */
 const SignedOutAccountSettings = () => {
+  const { t } = useTranslation();
   const openSignIn = useSignInModalStore((state) => state.open);
   return (
     <span className={styles.categorySettings}>
@@ -72,7 +74,10 @@ const SignedOutAccountSettings = () => {
           1: <button key='logIn' type='button' className={styles.linkButton} onClick={() => openSignIn('login')} />,
           2: <button key='signUp' type='button' className={styles.linkButton} onClick={() => openSignIn('signup')} />,
         }}
-      />
+      />{' '}
+      <button type='button' className={styles.linkButton} onClick={() => openSignIn('import')}>
+        {t('import_account_key')}
+      </button>
     </span>
   );
 };
@@ -104,6 +109,9 @@ const AccountSettings = () => {
       <div className={styles.accountData}>
         {signedIn && <div className={styles.backupNotice}>{t('account_backup_notice')}</div>}
         <div className={styles.accountButtons}>
+          <div className={styles.accountAccess}>
+            <AccountAccess />
+          </div>
           <div>
             <ExportAccountButton />
           </div>

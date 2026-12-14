@@ -14,8 +14,10 @@ export type CommunitySettingsState = {
   /** The post gallery limit the draft sets; undefined until it is changed, so a save leaves the community's features alone. */
   maxPostGalleryItems: number | undefined;
   communityAddress: string | undefined;
-  // true once the create view initialized the draft, so leaving and reopening it keeps the draft
-  isCreateDraft: boolean;
+  // Keep a creation draft only for the account that started it.
+  createDraftOwner: string | undefined;
+  // A directory application is never a PKC community field or a subscription.
+  proposedDirectory: string;
   publishCommunityEditOptions: PublishCommunityEditOptions;
   setCommunitySettingsStore: (data: Partial<CommunitySettingsState>) => void;
   resetCommunitySettingsStore: () => void;
@@ -32,7 +34,8 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
   settings: undefined,
   maxPostGalleryItems: undefined,
   communityAddress: undefined,
-  isCreateDraft: false,
+  createDraftOwner: undefined,
+  proposedDirectory: '',
   publishCommunityEditOptions: {},
   setCommunitySettingsStore: (props) =>
     set((state) => {
@@ -67,7 +70,8 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
         settings: undefined,
         maxPostGalleryItems: undefined,
         communityAddress: undefined,
-        isCreateDraft: false,
+        createDraftOwner: undefined,
+        proposedDirectory: '',
         publishCommunityEditOptions: {},
       };
     }),

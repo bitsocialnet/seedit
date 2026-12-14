@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
+import { useProfileStore } from '../../stores/use-profile-store';
 import CommunitySettings from './community-settings';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -36,6 +37,10 @@ const testState = vi.hoisted(() => ({
     },
   },
 }));
+
+vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: vi.fn() }));
+vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: ['cats'] }) }));
+vi.mock('../../hooks/use-directory-list', () => ({ useDirectoryList: (code: string) => ({ list: code ? { rules: ['Only cats'] } : null }) }));
 
 // the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
 vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
@@ -294,6 +299,34 @@ describe('CommunitySettings field rendering', () => {
 
     await act(async () => getButton('create_community').click());
     expect(testState.createCommunity).toHaveBeenCalledOnce();
+  });
+
+  it('keeps directory proposals optional when creating locally in the old interface', async () => {
+    testState.pathname = '/communities/create';
+    testState.community = {};
+    await render();
+    const choice = container.querySelector<HTMLSelectElement>('#community-directory')!;
+    expect(choice.value).toBe('');
+    expect(testState.lastCreateOptions?.rules).toEqual([]);
+    await act(async () => {
+      choice.value = 'cats';
+      choice.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(testState.lastCreateOptions?.rules).toEqual(['Only cats']);
+    expect(testState.lastCreateOptions).not.toHaveProperty('proposedDirectory');
+  });
+
+  it('clears the local profile flag only after a successful deletion', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    testState.community.suggested = { uiType: 'author' };
+    useProfileStore.getState().update('example.bso', { local: true });
+    testState.deleteCommunity.mockRejectedValueOnce(new Error('offline'));
+    await render();
+    await act(async () => getButton('delete').click());
+    expect(useProfileStore.getState().profiles['example.bso'].local).toBe(true);
+    await act(async () => getButton('delete').click());
+    expect(useProfileStore.getState().profiles['example.bso'].local).toBe(false);
   });
 
   it('starts the create form from a blank draft after the settings of another community were open', async () => {

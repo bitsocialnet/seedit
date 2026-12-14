@@ -1,0 +1,55 @@
+.info {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.info p {
+  margin: 5px 0;
+}
+
+.info ol {
+  margin: 4px 0 0;
+  padding-inline-start: 24px;
+  list-style: decimal;
+}
+
+.info select {
+  max-width: 100%;
+}
+
+.info a {
+  color: var(--m-link, var(--link));
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions button {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  padding-block: 5px;
+}
+
+.advanced summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--m-link, var(--link));
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+
+.advanced summary::first-letter {
+  text-transform: uppercase;
+}
+
+.advanced > section {
+  margin-top: 16px;
+}

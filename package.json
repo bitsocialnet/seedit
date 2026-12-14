@@ -30,6 +30,7 @@
     "env-paths": "3.0.0",
     "fs-extra": "11.3.0",
     "gifuct-js": "2.1.2",
+    "hash-wasm": "4.13.0",
     "http-proxy": "1.18.1",
     "i18next": "25.10.9",
     "i18next-browser-languagedetector": "7.1.0",

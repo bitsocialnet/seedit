@@ -113,6 +113,16 @@ describe('Profile', () => {
     expect(container.textContent).toContain('nothing_found');
   });
 
+  it('shows local hosting only when available and shows the state of the seeded profile', async () => {
+    testState.profile = { ...ownProfile(), ownProfileAddress: undefined, canCreateLocalProfile: true };
+    await render('/u/alice.bso');
+    expect(container.querySelector('button')?.textContent).toBe('profile_local');
+    testState.profile = { ...ownProfile(), localProfileStarted: true };
+    await render('/u/alice.bso/');
+    expect(container.textContent).toContain('online');
+    expect(container.querySelector<HTMLInputElement>('input[type=checkbox]')?.checked).toBe(true);
+  });
+
   it('offers to create the profile on the community host again, and says why it failed', async () => {
     testState.profile = { ...ownProfile(), ownProfileAddress: undefined, canCreateProfile: true };
     testState.forgeProfile.canCreate = true;

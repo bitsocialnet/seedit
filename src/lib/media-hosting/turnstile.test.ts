@@ -120,3 +120,21 @@ describe('getTurnstileToken', () => {
     await expect(second).resolves.toBe('token-3');
   });
 });
+
+it('keeps the anti-spam widget interactive inside the open account dialog', async () => {
+  const dialog = document.createElement('dialog');
+  dialog.open = true;
+  dialog.dataset.accountDialog = '';
+  document.body.appendChild(dialog);
+  try {
+    const { api, getOptions } = installTurnstile();
+    const pending = getTurnstileToken('sitekey');
+    await vi.waitFor(() => expect(api.render).toHaveBeenCalledOnce());
+    expect(getContainer()?.parentElement).toBe(dialog);
+    getOptions().callback('ok');
+    await expect(pending).resolves.toBe('ok');
+  } finally {
+    dialog.remove();
+    delete turnstileWindow.turnstile;
+  }
+});

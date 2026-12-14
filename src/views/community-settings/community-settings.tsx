@@ -6,6 +6,7 @@ import useCommunitySettings, { SignInRequiredError } from '../../hooks/use-commu
 import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft, useProfileAvatarDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
+import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting } from '../../components/community-creation';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -346,6 +347,10 @@ const CommunitySettings = () => {
     isCreating: isInCreateCommunityView,
     isAuthorProfile,
     createStatus,
+    createsOnDefaultHost,
+    creationResult,
+    directoryChoice,
+    waitingForDirectory,
     hostError,
     isHostedHere,
     isOwnerOrAdmin: userIsOwnerOrAdmin,
@@ -415,6 +420,17 @@ const CommunitySettings = () => {
 
   const hostErrorMessage = hostError && t('community_host_failed', { error: hostError, interpolation: { escapeValue: false } });
 
+  if (isInCreateCommunityView && (creationResult || createStatus === 'sign-in')) {
+    return (
+      <div className={styles.content}>
+        <div className={styles.box}>
+          <div className={styles.boxTitle}>{t('create_community')}</div>
+          {creationResult ? <CreatedCommunityLinks result={creationResult} /> : <CommunitySignIn />}
+        </div>
+      </div>
+    );
+  }
+
   if (isInCreateCommunityView && createStatus !== 'ready') {
     return (
       <div className={styles.loading}>
@@ -426,6 +442,7 @@ const CommunitySettings = () => {
   if (!hasLoaded && !isInCreateCommunityView) {
     return (
       <>
+        {communityAddress && <ForgeCommunityHosting address={communityAddress} />}
         {loadError?.message && (
           <div className={styles.error}>
             <ErrorDisplay error={loadError} />
@@ -448,14 +465,28 @@ const CommunitySettings = () => {
       {!isInCreateCommunityView && hostErrorMessage && <div className={styles.infobar}>{hostErrorMessage}</div>}
       <CommunityReachabilityAlert className={`${styles.infobar} ${styles.infobarKeepCase}`} isHostedHere={isHostedHere} />
       {isChallengesReadOnly && <div className={styles.infobar}>cannot read or write challenges, community node isn't reachable.</div>}
+      {isInCreateCommunityView && (
+        <div className={styles.box}>
+          <div className={styles.boxTitle}>
+            <label htmlFor='community-directory'>{t('directories')}</label>
+          </div>
+          <div className={styles.creation}>
+            <CommunityDirectory choice={directoryChoice} />
+            {createsOnDefaultHost && <ForgeCommunityHosting />}
+          </div>
+        </div>
+      )}
+      {!isInCreateCommunityView && communityAddress && <ForgeCommunityHosting address={communityAddress} />}
       <Title isReadOnly={isReadOnly} />
       {isAuthorProfile && <ProfileAvatar isReadOnly={isReadOnly} />}
       <Description isReadOnly={isReadOnly} />
       {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
       <Rules isReadOnly={isReadOnly} />
-      <GalleryLimit features={features} isReadOnly={isReadOnly} />
-      <Moderators isReadOnly={isReadOnly} />
-      <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
+      <CreationOptions isCreating={isInCreateCommunityView}>
+        <GalleryLimit features={features} isReadOnly={isReadOnly} />
+        <Moderators isReadOnly={isReadOnly} />
+        <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
+      </CreationOptions>
       {!isInCreateCommunityView && <JSONSettings communityAddress={communityAddress} />}
       <div className={styles.saveOptions}>
         {!isInCreateCommunityView && !isReadOnly && (
@@ -473,7 +504,7 @@ const CommunitySettings = () => {
           </div>
         )}
         {!isReadOnly && (
-          <button onClick={() => (isInCreateCommunityView ? createCommunity() : saveCommunity())} disabled={showSaving || showDeleting}>
+          <button onClick={() => (isInCreateCommunityView ? createCommunity() : saveCommunity())} disabled={showSaving || showDeleting || waitingForDirectory}>
             {isInCreateCommunityView ? t('create_community') : t('save_options')}
           </button>
         )}

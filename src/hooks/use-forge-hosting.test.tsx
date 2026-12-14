@@ -87,6 +87,27 @@ describe('useForgeHosting', () => {
     root = createRoot(container);
   });
 
+  it('uses the explicit RPC client for a delegated community and saves only its new anchor key locally', async () => {
+    const anchor = { address: 'local-board', privateKey: 'private-anchor' };
+    const pkc = {
+      createSigner: vi.fn(async () => anchor),
+      createCommunity: vi.fn(async () => ({ address: anchor.address, signer: { address: 'minter' }, publishAnchorRecord: vi.fn(async () => {}) })),
+    };
+    testState.account.pkc = pkc;
+    testState.account.pkcOptions = { pkcRpcClientsOptions: ['wss://own.example/owner-key'] };
+    try {
+      await render(false);
+      await latest.createCommunity({ title: 'Here' }, true);
+      expect(testState.connectToForge).not.toHaveBeenCalled();
+      expect(pkc.createCommunity).toHaveBeenCalledWith({ title: 'Here', settings: { fetchThumbnailUrls: false }, anchor: { publicKey: anchor.address } });
+      expect(testState.account.forgeHosting).toMatchObject({ communities: { 'local-board': { anchorPrivateKey: anchor.privateKey } } });
+      expect(JSON.stringify(testState.account.forgeHosting)).not.toContain('owner-key');
+    } finally {
+      delete testState.account.pkc;
+      delete testState.account.pkcOptions;
+    }
+  });
+
   it('reports why it could not connect', async () => {
     testState.connectToForge.mockRejectedValue(new Error('host down'));
     await render(true);
@@ -274,13 +295,16 @@ describe('useForgeProfile', () => {
   it('creates the profile at the account key only when asked, signing its anchor record here', async () => {
     const start = vi.fn(async () => {});
     const publishAnchorRecord = vi.fn(async () => ({}));
-    const createCommunity = vi.fn(async (_options: Record<string, unknown>) => ({
-      address: '12D3KooWOwner',
-      signer: { address: '12D3KooWMinter' },
-      publishAnchorRecord,
-      start,
-      delete: vi.fn(),
-    }));
+    const createCommunity = vi.fn(
+      async (_options: Record<string, unknown>): Promise<Record<string, unknown>> => ({
+        address: '12D3KooWOwner',
+        signer: { address: '12D3KooWMinter' },
+        publishAnchorRecord,
+        start,
+        delete: vi.fn(),
+      }),
+    );
+    createCommunity.mockResolvedValueOnce({});
     testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
     await act(async () => {
       root.render(createElement(ProfileProbe));
@@ -317,13 +341,16 @@ describe('useForgeProfile', () => {
 
   it('titles a profile created again with the display name chosen at sign-up', async () => {
     testState.account.author = { address: '12D3KooWOwner', displayName: ' Me ' };
-    const createCommunity = vi.fn(async (_options: Record<string, unknown>) => ({
-      address: '12D3KooWOwner',
-      signer: { address: '12D3KooWMinter' },
-      publishAnchorRecord: vi.fn(async () => ({})),
-      start: vi.fn(async () => {}),
-      delete: vi.fn(),
-    }));
+    const createCommunity = vi.fn(
+      async (_options: Record<string, unknown>): Promise<Record<string, unknown>> => ({
+        address: '12D3KooWOwner',
+        signer: { address: '12D3KooWMinter' },
+        publishAnchorRecord: vi.fn(async () => ({})),
+        start: vi.fn(async () => {}),
+        delete: vi.fn(),
+      }),
+    );
+    createCommunity.mockResolvedValueOnce({});
     testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
     await act(async () => {
       root.render(createElement(ProfileProbe));
@@ -334,8 +361,33 @@ describe('useForgeProfile', () => {
     delete testState.account.author;
   });
 
+  it('retries a stopped profile without generating another minter or caching a failed start', async () => {
+    const address = '12D3KooWOwner';
+    const start = vi.fn().mockRejectedValueOnce(new Error('start failed')).mockResolvedValue(undefined);
+    const publishAnchorRecord = vi.fn();
+    const createCommunity = vi.fn(async () => ({
+      address,
+      anchor: { publicKey: address },
+      suggested: { uiType: 'author' },
+      roles: { [address]: { role: 'owner' } },
+      signer: { address: 'minter' },
+      publishAnchorRecord,
+      anchorRecordSequence: '0',
+      start,
+    }));
+    testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy } });
+    await act(async () => root.render(createElement(ProfileProbe)));
+    await act(async () => forgeProfile.create());
+    expect(forgeProfile).toMatchObject({ canCreate: true, profile: undefined, state: { status: 'failed' } });
+    await act(async () => forgeProfile.create());
+    expect(forgeProfile.profile?.address).toBe(address);
+    expect(createCommunity).toHaveBeenCalledTimes(2);
+    expect(publishAnchorRecord).not.toHaveBeenCalled();
+  });
+
   it('reports why the profile could not be created and keeps offering it', async () => {
     const createCommunity = vi.fn().mockRejectedValue({ message: 'Community limit reached' });
+    createCommunity.mockResolvedValueOnce({});
     testState.connectToForge.mockResolvedValue({ pkc: { createCommunity, destroy: testState.destroy }, challenges: {} });
     await act(async () => {
       root.render(createElement(ProfileProbe));

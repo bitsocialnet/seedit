@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useAuthorComments, useFeed, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { mergeProfilePostsWithAccountComments } from '../lib/utils/account-history-utils';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
 import { useProfileCommentCid, type ProfileStatus } from './use-author-profile';
 import type { AuthorProfileResolution } from './use-author-profile-address';
@@ -14,7 +15,7 @@ const noComments: (Comment | undefined)[] = [];
  * Another author's posts and replies for a tab of their profile at /u/:authorAddress. Overview and posts list the posts
  * made to their profile community once it loads. Their comments elsewhere, and everything while the profile loads or
  * when the address has none, come from their history followed back from the comment the profile link was opened from
- * (router state). Seedit does not copy an author's posts elsewhere into their profile yet.
+ * (router state).
  */
 const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus, profileResolution: AuthorProfileResolution) => {
   const location = useLocation();
@@ -30,6 +31,11 @@ const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus, profile
   const showsProfilePosts = profileStatus === 'found' && tab !== 'comments';
   const profileCommunities = useMemo(() => (showsProfilePosts ? getCommunityIdentifiers([profileAddress]) : []), [showsProfilePosts, profileAddress]);
   const profileFeed = useFeed({ communities: profileCommunities, sortType: 'new' });
+
+  const profilePosts = useMemo(
+    () => mergeProfilePostsWithAccountComments(profileFeed.feed, [], { order: 'desc', profileHasMore: false, profileAddress }),
+    [profileFeed.feed, profileAddress],
+  );
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -60,7 +66,7 @@ const useAuthorFeed = (tab: AuthorFeedTab, profileStatus: ProfileStatus, profile
   if (showsProfilePosts) {
     return {
       source: 'profile' as const,
-      comments: profileFeed.feed as (Comment | undefined)[],
+      comments: profilePosts as (Comment | undefined)[],
       hasMore: profileFeed.hasMore,
       loadMore: profileFeed.loadMore,
       error: profileFeed.error,

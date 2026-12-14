@@ -1,4 +1,5 @@
 import { type AccountPublicationsFilter, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { getProfileOrigins, isAuthorCopy, isHiddenProfileEntry } from './author-profile-utils';
 import { getCommentCommunityAddress } from './comment-utils';
 
 export const getAccountHistoryOrder = (sortType: string): 'asc' | 'desc' => (sortType === 'new' ? 'desc' : 'asc');
@@ -20,15 +21,24 @@ export const getAccountHistoryPage = (currentPage: number): number => Math.max(c
 export const mergeProfilePostsWithAccountComments = (
   profilePosts: Comment[],
   accountComments: Comment[],
-  { order, profileHasMore }: { order: 'asc' | 'desc'; profileHasMore: boolean },
+  { order, profileHasMore, profileAddress }: { order: 'asc' | 'desc'; profileHasMore: boolean; profileAddress?: string },
 ): Comment[] => {
-  const compare = (a: Comment, b: Comment) => (order === 'desc' ? (b.timestamp ?? 0) - (a.timestamp ?? 0) : (a.timestamp ?? 0) - (b.timestamp ?? 0));
+  const copies = new Set(getProfileOrigins(profilePosts, profileAddress));
+  const timestamp = (post: Comment) => (copies.has(post.crosspost?.cid) ? post.crosspost.comment.timestamp : undefined) ?? post.timestamp ?? 0;
+  const compare = (a: Comment, b: Comment) => (order === 'desc' ? timestamp(b) - timestamp(a) : timestamp(a) - timestamp(b));
   const profileCids = new Set(profilePosts.map((post) => post?.cid).filter(Boolean));
   const lastProfilePost = profilePosts[profilePosts.length - 1];
   const deviceComments = accountComments.filter(
-    (comment) => comment && !(comment.cid && profileCids.has(comment.cid)) && !(profileHasMore && lastProfilePost && compare(comment, lastProfilePost) > 0),
+    (comment) =>
+      comment &&
+      !(comment.cid && profileCids.has(comment.cid)) &&
+      !(comment.communityAddress === profileAddress && profileAddress && isHiddenProfileEntry(comment)) &&
+      !(profileHasMore && lastProfilePost && compare(comment, lastProfilePost) > 0),
   );
-  return [...profilePosts, ...deviceComments].sort(compare);
+  for (const post of deviceComments) {
+    if (profileAddress && post.communityAddress === profileAddress && post.cid && isAuthorCopy(post.crosspost, profileAddress)) copies.add(post.crosspost.cid);
+  }
+  return [...profilePosts.filter((post) => !isHiddenProfileEntry(post)), ...deviceComments.filter((post) => !copies.has(post.cid))].sort(compare);
 };
 
 export const getOldestAccountHistoryTimestamp = (accountComments: { timestamp?: number }[] | undefined, fallbackTimestamp = Date.now() / 1000): number =>

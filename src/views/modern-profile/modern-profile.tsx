@@ -5,6 +5,7 @@ import { useAccount, useAccountVotes, type Comment } from '@bitsocial/bitsocial-
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
+import { LocalProfileAction, ProfilePreferences } from '../../components/profile-preferences';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import { getAccountHistoryOrder } from '../../lib/utils/account-history-utils';
@@ -243,6 +244,11 @@ const ModernProfile = () => {
   return (
     <ModernColumns rail={rail}>
       {profile.canCreateProfile && <CreateProfileNotice />}
+      {profile.canCreateLocalProfile && (
+        <div className={styles.toolbar}>
+          <LocalProfileAction rotate={profile.profileStatus === 'found'} className={modernStyles.secondaryButton} />
+        </div>
+      )}
       <ModernUserHeader address={address} shortAddress={profile.shortAddress} displayName={profile.displayName} avatarUrl={profile.avatarUrl}>
         <ModernProfileStats {...stats} />
         <div className={styles.headerActions}>
@@ -260,6 +266,7 @@ const ModernProfile = () => {
               <span className={modernStyles.sentenceCase}>{t('create_post')}</span>
             </Link>
           )}
+          {ownProfileAddress && <ProfilePreferences address={ownProfileAddress} started={profile.localProfileStarted} />}
           {isSortable && <SortSelect sortType={sortType} onChange={setSortType} />}
         </div>
       )}

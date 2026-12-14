@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, postToForge, readForgeHosting, signWithAccountKey, toError } from './forge-hosting';
+import { describe, expect, it, vi } from 'vitest';
+import { getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readForgeHosting, signWithAccountKey, toError } from './forge-hosting';
 import type { ForgePkc } from './forge-hosting';
 
 // pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what Seedit hands it matters.
@@ -16,11 +16,7 @@ const pkcAccountKey = async () => {
   return { privateKey: toBase64(seed), publicKey: toBase64(await crypto.subtle.exportKey('raw', publicKey)) };
 };
 
-const jsonResponse = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-
 describe('forge hosting', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
   it('maps the RPC websocket URL to the HTTP origin the signature names', () => {
     expect(getForgeHttpOrigin('ws://127.0.0.1:9876')).toBe('http://127.0.0.1:9876');
     expect(getForgeHttpOrigin('wss://rpc.example.com/')).toBe('https://rpc.example.com');
@@ -32,14 +28,6 @@ describe('forge hosting', () => {
     expect(publicKey).toBe(account.publicKey);
     const key = await crypto.subtle.importKey('raw', Buffer.from(publicKey, 'base64'), { name: 'Ed25519' }, false, ['verify']);
     expect(await crypto.subtle.verify('Ed25519', key, Buffer.from(signature, 'base64'), new TextEncoder().encode('hello host'))).toBe(true);
-  });
-
-  it("reports the host's reason when it refuses a request", async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => jsonResponse(403, { error: 'Anti-spam check failed', code: 'antispam_failed' })),
-    );
-    await expect(postToForge('http://127.0.0.1:9876/auth/key-challenge')).rejects.toThrow('Anti-spam check failed');
   });
 
   it('creates the community under the anchor and hands the host an anchor record it signed for the minter', async () => {

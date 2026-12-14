@@ -112,3 +112,11 @@
   max-width: 600px;
   padding-bottom: 5px;
 }
+
+.accountAccess {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  overflow-wrap: anywhere;
+}

@@ -251,6 +251,7 @@ export const PostGallery = ({ gallery, obscuredLabel, onReveal, compact, stacked
 interface PostCrosspostProps {
   /** The post's crosspost field: the post it shares. */
   crosspost: Comment['crosspost'];
+  destination?: string;
   obscuredLabel?: string;
   /** The reader revealed the post, so the post it shares shows uncovered too. */
   revealed?: boolean;
@@ -259,13 +260,13 @@ interface PostCrosspostProps {
 
 /** The post a crosspost shares, covered like the post's own media while it is spoilered or NSFW. A spoilered or NSFW
  * source keeps a cover of its own when the post has none. */
-export const PostCrosspost = ({ crosspost, obscuredLabel, revealed = false, onReveal }: PostCrosspostProps) => {
+export const PostCrosspost = ({ crosspost, destination, obscuredLabel, revealed = false, onReveal }: PostCrosspostProps) => {
   if (!crosspost) return null;
   return (
     <div className={styles.crosspost}>
       <div className={obscuredLabel ? styles.obscured : undefined} inert={obscuredLabel ? true : undefined}>
         {/* While the post's own cover is up it hides the source too, so the source needs no second one. */}
-        <CrosspostPreview crosspost={crosspost} modern revealed={revealed || Boolean(obscuredLabel)} />
+        <CrosspostPreview crosspost={crosspost} destination={destination} modern revealed={revealed || Boolean(obscuredLabel)} />
       </div>
       {obscuredLabel && (
         <button type='button' className={styles.revealButton} onClick={onReveal}>
@@ -354,7 +355,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
 
       <h3 className={styles.title}>
         <Link to={getPostPagePath(post)} className={styles.titleLink} {...prefetchPost}>
-          {getPostTitleText(title, contentText)}
+          {!title && !contentText && crosspost ? t('crosspost') : getPostTitleText(title, contentText)}
         </Link>
       </h3>
 
@@ -368,7 +369,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
           <div className={styles.raised}>
             <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
             <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} />
-            <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
+            <PostCrosspost crosspost={crosspost} destination={communityAddress} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
           </div>
         </>
       )}

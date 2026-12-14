@@ -11,6 +11,7 @@ import { isResolvableCommunityAddress } from '../../lib/utils/community-route-ut
 import { getLinkMediaInfo, type GalleryMediaInfo } from '../../lib/utils/media-utils';
 import { isValidURL } from '../../lib/utils/url-utils';
 import usePublishPostStore from '../../stores/use-publish-post-store';
+import { SubmitProfilePreference } from '../../components/profile-preferences';
 import CrosspostPreview from '../../components/crosspost-preview';
 import Markdown from '../../components/markdown';
 import ModernCommunityAbout from '../../components/modern-community-about';
@@ -403,6 +404,7 @@ const ModernSubmit = () => {
           <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />
         )}
         <OptionsField />
+        <SubmitProfilePreference destination={communityAddress} />
         <p className={`${styles.hint} ${modernStyles.sentenceCase}`}>{t('submit_notice')}</p>
         <div className={styles.footer}>
           <button type='submit' className={modernStyles.primaryButton} disabled={!canSubmit}>

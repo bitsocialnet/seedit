@@ -5,6 +5,7 @@ import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigg
 import { useSignIn } from '../../hooks/use-sign-in';
 import useTheme from '../../hooks/use-theme';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { hasProfileRpc } from '../../stores/use-profile-store';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { ChevronDownIcon, InfoIcon, LogOutIcon, MoonIcon, MoreIcon, SettingsIcon, UserIcon } from '../modern-icons';
@@ -56,6 +57,7 @@ const AboutItem = () => {
 
 /** Signed out, as on reddit.com: a log-in button, and the preferences in a small menu beside it. */
 const SignedOutMenu = () => {
+  const account = useAccount();
   const { t } = useTranslation();
   const openSignIn = useSignInModalStore((state) => state.open);
   return (
@@ -68,6 +70,12 @@ const SignedOutMenu = () => {
           <MoreIcon />
         </MenuTrigger>
         <MenuContent className={styles.menu} aria-label={t('options')} align='end' sideOffset={6} collisionPadding={8}>
+          {hasProfileRpc(account) && account?.signer?.address && !account?.forgeHosting?.profile && (
+            <MenuItem className={styles.menuItem} render={<Link to={`/u/${account.signer.address}`} />}>
+              <UserIcon />
+              <span className={styles.menuItemText}>{t('profile_local')}</span>
+            </MenuItem>
+          )}
           <DarkModeItem />
           <SettingsItem />
           <MenuSeparator className={styles.menuDivider} />

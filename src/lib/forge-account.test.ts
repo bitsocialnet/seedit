@@ -1,137 +1,137 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { decryptAccountKey, deriveAccountSecrets, encryptAccountKey, forgeAccountMessage, logInOnForge, logOutOnForge, signUpOnForge } from './forge-account';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { decryptAccountKey, deriveAccountSecrets, encryptAccountKey, normalizePassword } from './bsip26';
+import {
+  changeForgeCredentials,
+  deleteForgeAccount,
+  discoverAccountService,
+  getForgeAccountErrorCode,
+  logInOnForge,
+  logOutOnForge,
+  normalizeBareKey,
+  normalizeEmail,
+  signUpOnForge,
+  verifyForgeAccount,
+} from './forge-account';
+import vectors from './bsip26-vectors.json';
 
 vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: vi.fn() }));
+const token = 'example-valid-token-0001';
+const service = { host: 'accounts.example', api: vectors.cases[0].keyProof.service };
+const first = vectors.cases[0];
+const login = { service, email: first.emailInput, password: first.passwordInput };
+const signup = { ...login, accountPrivateKey: first.accountPrivateKey };
+const reply = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status });
+const challenge = () => reply({ challenge: first.keyProof.challenge, expiresAt: Date.now() + 300000 });
+const request = vi.fn<typeof fetch>();
+const body = (index: number) => JSON.parse(String(request.mock.calls[index][1]?.body));
 
-const toBase64 = (bytes: ArrayBuffer | Uint8Array) => Buffer.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)).toString('base64');
-
-/** A pkc-js style account key: the base64 32-byte ed25519 seed, with its base64 raw public key. */
-const pkcAccountKey = async () => {
-  const { privateKey, publicKey } = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])) as CryptoKeyPair;
-  const seed = new Uint8Array(await crypto.subtle.exportKey('pkcs8', privateKey)).subarray(-32);
-  return { privateKey: toBase64(seed), publicKey: toBase64(await crypto.subtle.exportKey('raw', publicKey)) };
-};
-
-const jsonResponse = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-
-// Fewer rounds than the default keep the derivation tests fast; the default path is covered by sign-up and log-in.
-const FAST = 1_000;
-
-describe('account secrets', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('derives the same secret for the same email and password, whatever the email spelling', async () => {
-    const a = await deriveAccountSecrets(' Me@Example.com ', 'correct horse', FAST);
-    const b = await deriveAccountSecrets('me@example.com', 'correct horse', FAST);
-    expect(a.authSecret).toBe(b.authSecret);
-    expect(a.authSecret).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect((await deriveAccountSecrets('me@example.com', 'wrong horse', FAST)).authSecret).not.toBe(a.authSecret);
-    expect((await deriveAccountSecrets('you@example.com', 'correct horse', FAST)).authSecret).not.toBe(a.authSecret);
-  });
-
-  it('unlocks the account key only with the password that locked it', async () => {
-    const { privateKey } = await pkcAccountKey();
-    const { wrapKey } = await deriveAccountSecrets('me@example.com', 'correct horse', FAST);
-    const encrypted = await encryptAccountKey(wrapKey, privateKey, FAST);
-    expect(encrypted).toMatchObject({ v: 1, kdf: 'pbkdf2-sha256', iterations: FAST });
-    expect(JSON.stringify(encrypted)).not.toContain(privateKey);
-    await expect(decryptAccountKey(wrapKey, encrypted)).resolves.toBe(privateKey);
-    const other = await deriveAccountSecrets('me@example.com', 'wrong horse', FAST);
-    await expect(decryptAccountKey(other.wrapKey, encrypted)).rejects.toThrow('could not unlock the account key with this password');
-  });
+beforeEach(() => {
+  vi.stubGlobal('fetch', request);
+  vi.stubGlobal('Worker', undefined);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  request.mockReset();
 });
 
-describe('account sign-up and log-in', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it('signs up with the derived secret, the encrypted key and a proof from the account key, never the password', async () => {
-    const account = await pkcAccountKey();
-    const requests: { url: string; body?: Record<string, any> }[] = [];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string, init?: RequestInit) => {
-        requests.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
-        return url.endsWith('/auth/key-challenge')
-          ? jsonResponse(200, { challenge: 'kc.test.mac' })
-          : jsonResponse(201, { authKey: 'fk_app', credentialId: 'cred-1', userId: 'u1' });
-      }),
-    );
-
-    await expect(
-      signUpOnForge({
-        forgeRpcUrl: 'wss://rpc.example.com',
-        email: 'Me@Example.com',
-        password: 'correct horse',
-        accountPrivateKey: account.privateKey,
-        displayName: 'Me',
-      }),
-    ).resolves.toEqual({ authKey: 'fk_app', credentialId: 'cred-1' });
-
-    expect(requests.map(({ url }) => url)).toEqual(['https://rpc.example.com/auth/key-challenge', 'https://rpc.example.com/auth/account/signup']);
-    const body = requests[1].body ?? {};
-    const { authSecret, wrapKey } = await deriveAccountSecrets('me@example.com', 'correct horse');
-    expect(body).toMatchObject({
-      email: 'me@example.com',
-      authSecret,
-      displayName: 'Me',
-      label: 'seedit',
-      keyProof: { publicKey: account.publicKey, challenge: 'kc.test.mac' },
+describe('BSIP-26 compatibility', () => {
+  for (const v of vectors.emailNormalization)
+    it('checks email ' + JSON.stringify(v.input), () => {
+      if (v.valid === false) expect(() => normalizeEmail(v.input)).toThrow('invalid_email');
+      else expect(normalizeEmail(v.input)).toEqual(v.email);
     });
-    await expect(decryptAccountKey(wrapKey, body.encryptedKey)).resolves.toBe(account.privateKey);
-    const key = await crypto.subtle.importKey('raw', Buffer.from(account.publicKey, 'base64'), { name: 'Ed25519' }, false, ['verify']);
-    const message = new TextEncoder().encode(forgeAccountMessage('https://rpc.example.com', 'kc.test.mac'));
-    expect(await crypto.subtle.verify('Ed25519', key, Buffer.from(body.keyProof.signature, 'base64'), message)).toBe(true);
-    const sent = JSON.stringify(requests);
-    expect(sent).not.toContain('correct horse');
-    expect(sent).not.toContain(account.privateKey);
-  });
-
-  it("reports the host's reason when it refuses the sign-up", async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (url: string) =>
-        url.endsWith('/auth/key-challenge')
-          ? jsonResponse(200, { challenge: 'kc.test.mac' })
-          : jsonResponse(409, { error: 'Email already has an account', code: 'email_taken' }),
-      ),
-    );
-    await expect(
-      signUpOnForge({ forgeRpcUrl: 'wss://rpc.example.com', email: 'me@example.com', password: 'pw-123456', accountPrivateKey: (await pkcAccountKey()).privateKey }),
-    ).rejects.toThrow('Email already has an account');
-  });
-
-  it('logs in and unlocks the stored key, also one locked with another round count', async () => {
-    const account = await pkcAccountKey();
-    const { wrapKey } = await deriveAccountSecrets('me@example.com', 'correct horse', FAST);
-    const encryptedKey = await encryptAccountKey(wrapKey, account.privateKey, FAST);
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(200, { authKey: 'fk_app', credentialId: 'cred-2', userId: 'u1', encryptedKey }));
-    vi.stubGlobal('fetch', fetchMock);
-
-    await expect(logInOnForge({ forgeRpcUrl: 'wss://rpc.example.com', email: 'me@example.com', password: 'correct horse' })).resolves.toEqual({
-      authKey: 'fk_app',
-      credentialId: 'cred-2',
-      privateKey: account.privateKey,
+  for (const v of vectors.passwordNormalization)
+    it('checks password ' + JSON.stringify(v.input), () => {
+      if (v.valid === false) expect(() => normalizePassword(v.input)).toThrow('invalid_password');
+      else expect(Buffer.from(normalizePassword(v.input)).toString('hex')).toBe(v.nfcHex);
     });
-    expect(fetchMock.mock.calls[0][0]).toBe('https://rpc.example.com/auth/account/login');
-    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
-      email: 'me@example.com',
-      authSecret: (await deriveAccountSecrets('me@example.com', 'correct horse')).authSecret,
-      label: 'seedit',
+  it('validates UTF-8 lengths, code points and canonical base64 without trimming passwords', () => {
+    expect(() => normalizeEmail('é'.repeat(126) + '@a.b')).toThrow();
+    expect(() => normalizePassword('😀'.repeat(7))).toThrow();
+    expect(normalizePassword(' password ')).toBe(' password ');
+    expect(() => normalizeBareKey(first.accountPrivateKey.slice(0, 42) + 'F')).toThrow('invalid_key');
+  });
+  for (const v of vectors.cases)
+    it('matches the official ' + v.name + ' login, wrap and proof vectors', async () => {
+      const { authSecret, wrapKey } = await deriveAccountSecrets(v.emailInput, v.passwordInput);
+      expect(authSecret).toBe(v.authSecret);
+      expect(wrapKey.extractable).toBe(false);
+      await expect(decryptAccountKey(wrapKey, v.encryptedKey)).resolves.toBe(v.accountPrivateKey + '=');
+      const encrypted = await encryptAccountKey(wrapKey, v.accountPrivateKey);
+      expect(encrypted.iv).not.toBe(v.encryptedKey.iv);
+      await expect(decryptAccountKey(wrapKey, encrypted)).resolves.toBe(v.accountPrivateKey + '=');
+      request.mockResolvedValueOnce(reply({ challenge: v.keyProof.challenge, expiresAt: Date.now() + 300000 })).mockResolvedValueOnce(reply({ token }));
+      await expect(signUpOnForge({ service, email: v.emailInput, password: v.passwordInput, accountPrivateKey: v.accountPrivateKey })).resolves.toEqual({
+        authKey: token,
+      });
+      const payload = body(1);
+      expect(payload).toEqual({
+        email: v.email,
+        authSecret: v.authSecret,
+        label: expect.any(String),
+        encryptedKey: expect.any(Object),
+        keyProof: { challenge: v.keyProof.challenge, signature: v.keyProof.signature, publicKey: v.keyProof.publicKey },
+      });
+      await expect(decryptAccountKey(wrapKey, payload.encryptedKey)).resolves.toBe(v.accountPrivateKey + '=');
+      expect(JSON.stringify(request.mock.calls)).not.toContain(v.accountPrivateKey);
     });
+  it('discovers a service, checks Turnstile and completes pending verification', async () => {
+    const antispam = { type: 'turnstile', sitekey: 'demo' };
+    request.mockResolvedValueOnce(reply({ v: 1, api: service.api, antispam, other: true }));
+    const discovered = await discoverAccountService('accounts.example');
+    expect(request.mock.calls[0][0]).toBe('https://accounts.example/.well-known/bitsocial-account');
+    expect(discovered).toEqual({ ...service, antispam });
+    await expect(signUpOnForge({ ...signup, service: discovered })).rejects.toThrow('antispam_failed');
+    request
+      .mockResolvedValueOnce(challenge())
+      .mockResolvedValueOnce(reply({ verification: 'email' }, 202))
+      .mockResolvedValueOnce(reply({ token }));
+    await expect(signUpOnForge({ ...signup, service: discovered, turnstileToken: 'pass' })).rejects.toThrow('email_unverified');
+    expect(body(2).antispam).toEqual({ type: 'turnstile', token: 'pass' });
+    await verifyForgeAccount({ ...login, code: '12345678' });
+    expect(body(3)).toEqual({ email: first.email, authSecret: first.authSecret, code: '12345678', label: expect.any(String) });
   });
-
-  it('reports a wrong password as the host words it', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => jsonResponse(401, { error: 'Wrong email or password', code: 'invalid_login' })),
-    );
-    await expect(logInOnForge({ forgeRpcUrl: 'wss://rpc.example.com', email: 'me@example.com', password: 'nope-nope' })).rejects.toThrow('Wrong email or password');
+  it('keeps credentials on the discovered endpoints and signs distinct actions', async () => {
+    request.mockResolvedValueOnce(challenge()).mockResolvedValueOnce(reply({ token })).mockResolvedValueOnce(challenge()).mockResolvedValueOnce(reply({}));
+    await changeForgeCredentials(signup);
+    await deleteForgeAccount(service, signup.accountPrivateKey);
+    expect(body(1).keyProof.signature).not.toBe(first.keyProof.signature);
+    expect(body(3)).toEqual({ keyProof: expect.any(Object) });
+    expect(body(3).keyProof.signature).not.toBe(body(1).keyProof.signature);
+    for (const [index, method] of ['challenge', 'credentials', 'challenge', 'delete'].entries()) {
+      expect(request.mock.calls[index]).toEqual([service.api + '/' + method, expect.objectContaining({ method: 'POST', credentials: 'omit', redirect: 'error' })]);
+    }
   });
-
-  it('revokes the credential on log-out', async () => {
-    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(200, { ok: true }));
-    vi.stubGlobal('fetch', fetchMock);
-    await logOutOnForge('wss://rpc.example.com', 'fk_app');
-    expect(fetchMock).toHaveBeenCalledWith('https://rpc.example.com/auth/account/logout', { method: 'POST', headers: { authorization: 'Bearer fk_app' } });
+  it('restores a known key and logs out without sending a body', async () => {
+    request.mockResolvedValueOnce(reply({ token, encryptedKey: first.encryptedKey })).mockResolvedValueOnce(reply({}));
+    expect(await logInOnForge(login)).toEqual({ authKey: token, privateKey: first.accountPrivateKey + '=' });
+    await logOutOnForge(service, token);
+    expect(request.mock.calls[1][1]?.headers).toEqual({ authorization: 'Bearer ' + token });
+    expect(request.mock.calls[1][1]?.body).toBeUndefined();
+  });
+  it('rejects a modified envelope, revoking the token without making a replacement identity', async () => {
+    request.mockResolvedValueOnce(reply({ token, encryptedKey: { ...first.encryptedKey, iterations: 1 } })).mockResolvedValueOnce(reply({}));
+    await expect(logInOnForge(login)).rejects.toThrow('unlock_failed');
+    expect(request.mock.calls[1][0]).toBe(service.api + '/logout');
+  });
+  it('rejects an expired challenge and sanitizes unknown errors', async () => {
+    request.mockResolvedValueOnce(reply({ challenge: 'bad', expiresAt: 1 }));
+    await expect(deleteForgeAccount(service, first.accountPrivateKey)).rejects.toThrow('invalid_challenge');
+    expect(getForgeAccountErrorCode({ code: 'unknown' })).toBe('request_failed');
+    request.mockResolvedValueOnce(reply({ error: 'unknown', message: 'private' }, 401));
+    await expect(logInOnForge(login)).rejects.toThrow('request_failed');
+  });
+  it('rejects insecure discovery, credentials or fragments in endpoints, and non-bare nodes', async () => {
+    await expect(discoverAccountService('ws://other.example')).rejects.toThrow('invalid_service');
+    for (const extra of [
+      { api: 'http://other.example/api' },
+      { api: 'https://a:b@host.test/api' },
+      { api: 'https://host.test/#' },
+      { node: 'wss://host.test/path' },
+      { node: 'ws://127.0.0.1' },
+    ]) {
+      request.mockResolvedValueOnce(reply({ v: 1, api: service.api, ...extra }));
+      await expect(discoverAccountService('accounts.example')).rejects.toThrow('invalid_service');
+    }
   });
 });

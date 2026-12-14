@@ -13,6 +13,12 @@ type TestAccount = Record<string, any>;
 const testState = vi.hoisted(() => ({
   accounts: {} as Record<string, TestAccount>,
   activeAccountId: undefined as string | undefined,
+  discoverAccountService: vi.fn(),
+  exportFile: vi.fn(),
+  forget: vi.fn(),
+  changeForgeCredentials: vi.fn(),
+  deleteForgeAccount: vi.fn(),
+  verifyForgeAccount: vi.fn(),
   signUpOnForge: vi.fn(),
   logInOnForge: vi.fn(),
   logOutOnForge: vi.fn(),
@@ -26,6 +32,11 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => (testState.activeAccountId ? testState.accounts[testState.activeAccountId] : undefined),
   setAccount: vi.fn(async (account: TestAccount) => {
     testState.accounts[account.id] = account;
+  }),
+  getEthWalletFromPkcPrivateKey: vi.fn(async () => ({ address: '0xrestored' })),
+  importAccount: vi.fn(async (json: string) => {
+    const id = `account-${Object.keys(testState.accounts).length + 1}`;
+    testState.accounts[id] = { ...JSON.parse(json).account, id };
   }),
   createAccount: vi.fn(async () => {
     const id = `account-${Object.keys(testState.accounts).length + 1}`;
@@ -41,6 +52,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js
 vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: vi.fn() }));
 vi.mock('../lib/forge-account', async () => ({
   ...(await vi.importActual<typeof import('../lib/forge-account')>('../lib/forge-account')),
+  discoverAccountService: testState.discoverAccountService,
+  changeForgeCredentials: testState.changeForgeCredentials,
+  deleteForgeAccount: testState.deleteForgeAccount,
+  verifyForgeAccount: testState.verifyForgeAccount,
   signUpOnForge: testState.signUpOnForge,
   logInOnForge: testState.logInOnForge,
   logOutOnForge: testState.logOutOnForge,
@@ -51,6 +66,8 @@ vi.mock('../lib/forge-hosting', async () => ({
   connectToForge: testState.connectToForge,
   openForgeCommunity: testState.openForgeCommunity,
 }));
+vi.mock('../lib/utils/starter-account-persistence', () => ({ deleteAccountAfterStarterWrites: testState.forget }));
+vi.mock('../lib/utils/file-export-utils', () => ({ exportFile: testState.exportFile }));
 vi.mock('../lib/media-hosting', () => ({ getTurnstileToken: testState.getTurnstileToken }));
 vi.mock('./use-forge-hosting', async () => ({
   ...(await vi.importActual<typeof import('./use-forge-hosting')>('./use-forge-hosting')),
@@ -58,10 +75,23 @@ vi.mock('./use-forge-hosting', async () => ({
 }));
 
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
-import { logIn, logOut, signUp, useRequireSignIn, useSignIn } from './use-sign-in';
+import {
+  changeCredentials,
+  downloadAccountKey,
+  forgetLocalAccount,
+  importAccountKey,
+  KeyConflict,
+  logIn,
+  logOut,
+  removeServiceAccount,
+  signUp,
+  useRequireSignIn,
+  useSignIn,
+} from './use-sign-in';
 
 const HOST = 'wss://host.example';
-const signedInHosting = { authKeys: { [HOST]: 'fk_app' }, communities: {}, signedIn: { forgeRpcUrl: HOST, email: 'me@example.com', signedInAt: 1 } };
+const service = { host: 'host.example', api: 'https://host.example/bitsocial-account/v1', node: HOST };
+const signedInHosting = { authKeys: { [HOST]: 'fk_app' }, communities: {}, signedIn: { service, email: 'me@example.com', signedInAt: 1 } };
 
 const hiddenAccount = (id: string, extra: TestAccount = {}): TestAccount => ({
   id,
@@ -73,6 +103,8 @@ const hiddenAccount = (id: string, extra: TestAccount = {}): TestAccount => ({
 
 beforeEach(() => {
   for (const mock of Object.values(testState)) if (typeof mock === 'function' && 'mockReset' in mock) mock.mockReset();
+  testState.discoverAccountService.mockResolvedValue(service);
+  testState.logOutOnForge.mockResolvedValue(undefined);
   testState.accounts = { 'account-1': hiddenAccount('account-1') };
   testState.activeAccountId = 'account-1';
   useSignInModalStore.setState({ mode: undefined });
@@ -82,23 +114,23 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('signUp', () => {
   it("adopts this device's account key, keeps the credential, sets the display name and creates the profile", async () => {
-    vi.stubEnv('VITE_FORGE_RPC_TURNSTILE_SITEKEY', 'site-key');
+    const challengedService = { ...service, antispam: { type: 'turnstile', sitekey: 'site-key' } };
+    testState.discoverAccountService.mockResolvedValue(challengedService);
     testState.getTurnstileToken.mockResolvedValue('turnstile-token');
-    testState.signUpOnForge.mockResolvedValue({ authKey: 'fk_app', credentialId: 'cred-1' });
+    testState.signUpOnForge.mockResolvedValue({ authKey: 'fk_app' });
     testState.createProfileOnForge.mockResolvedValue(undefined);
 
     await expect(signUp({ email: ' Me@Example.com', password: 'correct horse', displayName: 'Me' })).resolves.toEqual({});
 
     expect(testState.signUpOnForge).toHaveBeenCalledWith({
-      forgeRpcUrl: HOST,
-      email: ' Me@Example.com',
+      service: challengedService,
+      email: 'me@example.com',
       password: 'correct horse',
       accountPrivateKey: 'account-1-key',
-      displayName: 'Me',
       turnstileToken: 'turnstile-token',
     });
     const account = testState.accounts['account-1'];
-    expect(account.forgeHosting).toMatchObject({ authKeys: { [HOST]: 'fk_app' }, signedIn: { forgeRpcUrl: HOST, email: 'me@example.com', credentialId: 'cred-1' } });
+    expect(account.forgeHosting).toMatchObject({ authKeys: { [HOST]: 'fk_app' }, signedIn: { service, email: 'me@example.com' } });
     expect(account.author.displayName).toBe('Me');
     expect(testState.createProfileOnForge).toHaveBeenCalledWith(HOST, 'account-1', 'Me');
   });
@@ -123,29 +155,41 @@ describe('logIn', () => {
   it("switches to the account's own key, saved as a new hidden account, and restores the display name from the profile", async () => {
     const signer = { address: '12D3KooWOther', privateKey: 'other-key', type: 'ed25519' };
     testState.accounts['account-1'].pkc = { createSigner: vi.fn(async () => signer) };
-    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_app', credentialId: 'cred-2', privateKey: 'other-key' });
+    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_app', privateKey: 'other-key' });
     const destroy = vi.fn(async () => {});
-    testState.connectToForge.mockResolvedValue({ pkc: { destroy }, challenges: {} });
-    testState.openForgeCommunity.mockResolvedValue({ title: ' Other ' });
+    const pkc = { destroy, communities: [{ publicKey: signer.address }, { publicKey: 'another-board' }] };
+    testState.connectToForge.mockResolvedValue({ pkc, challenges: {} });
+    testState.openForgeCommunity.mockResolvedValue({
+      title: ' Other ',
+      address: signer.address,
+      anchor: { publicKey: signer.address },
+      signer: { address: 'minter' },
+      roles: { [signer.address]: { role: 'owner' } },
+      suggested: { uiType: 'author' },
+      started: true,
+      publishAnchorRecord: vi.fn(),
+    });
 
     await logIn({ email: 'Me@Example.com', password: 'correct horse' });
 
     expect(testState.accounts['account-1'].pkc.createSigner).toHaveBeenCalledWith({ privateKey: 'other-key', type: 'ed25519' });
     expect(testState.activeAccountId).toBe('account-2');
     const account = testState.accounts['account-2'];
-    expect(account.signer).toBe(signer);
+    expect(account.signer).toEqual(signer);
+    expect(account.author.wallets.eth.address).toBe('0xrestored');
+    await vi.waitFor(() => expect(testState.accounts['account-2'].author.displayName).toBe('Other'));
+    expect(testState.accounts['account-2'].forgeHosting.communities).toEqual({ 'another-board': { forgeRpcUrl: HOST } });
     expect(account.author.address).toBe('12D3KooWOther');
-    expect(account.forgeHosting).toMatchObject({
+    expect(testState.accounts['account-2'].forgeHosting).toMatchObject({
       authKeys: { [HOST]: 'fk_app' },
-      signedIn: { forgeRpcUrl: HOST, email: 'me@example.com', credentialId: 'cred-2' },
+      signedIn: { service, email: 'me@example.com' },
       profile: { forgeRpcUrl: HOST, address: '12D3KooWOther' },
     });
     // the device's earlier account is untouched
     expect(testState.accounts['account-1'].forgeHosting).toBeUndefined();
-    await vi.waitFor(() => expect(testState.accounts['account-2'].author.displayName).toBe('Other'));
     expect(testState.connectToForge).toHaveBeenCalledWith(HOST, 'fk_app');
-    expect(testState.openForgeCommunity).toHaveBeenCalledWith({ destroy }, '12D3KooWOther');
-    expect(destroy).toHaveBeenCalledOnce();
+    expect(testState.openForgeCommunity).toHaveBeenCalledWith(pkc, '12D3KooWOther');
+    await vi.waitFor(() => expect(destroy).toHaveBeenCalledOnce());
   });
 
   it('returns to the account that logged out on this device, keeping its profile and name', async () => {
@@ -162,7 +206,41 @@ describe('logIn', () => {
     expect(Object.keys(testState.accounts)).toEqual(['account-1', 'account-2']);
     expect(testState.activeAccountId).toBe('account-2');
     expect(testState.accounts['account-2'].forgeHosting).toMatchObject({ authKeys: { [HOST]: 'fk_new' }, profile });
-    expect(testState.connectToForge).not.toHaveBeenCalled();
+    expect(testState.connectToForge).toHaveBeenCalledWith(HOST, 'fk_new');
+  });
+
+  it('clears a stopped profile marker after confirming its state so the owner can restart it', async () => {
+    const address = '12D3KooWaccount-1';
+    const account = testState.accounts['account-1'];
+    account.pkc = { createSigner: async () => account.signer };
+    account.forgeHosting = { authKeys: {}, communities: {}, profile: { address, forgeRpcUrl: HOST, createdAt: 1 } };
+    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_returning', privateKey: account.signer.privateKey });
+    const destroy = vi.fn(async () => {});
+    testState.connectToForge.mockResolvedValue({ pkc: { destroy, communities: [] } });
+    testState.openForgeCommunity.mockResolvedValue({
+      address,
+      started: false,
+      anchor: { publicKey: address },
+      suggested: { uiType: 'author' },
+      roles: { [address]: { role: 'owner' } },
+      signer: { address: 'minter' },
+      publishAnchorRecord: vi.fn(),
+    });
+    await logIn({ email: 'me@example.com', password: 'correct horse' });
+    await vi.waitFor(() => expect(destroy).toHaveBeenCalledOnce());
+    expect(testState.accounts['account-1'].forgeHosting.profile).toBeUndefined();
+  });
+
+  it('does not invent a profile after a failed signup or sign someone into a different community', async () => {
+    testState.accounts['account-1'].pkc = { createSigner: async () => ({ address: '12D3KooWOther', privateKey: 'other-key' }) };
+    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_other', privateKey: 'other-key' });
+    const destroy = vi.fn(async () => {});
+    testState.connectToForge.mockResolvedValue({ pkc: { destroy, communities: [] } });
+    testState.openForgeCommunity.mockResolvedValue({ address: '12D3KooWOther', title: 'Untrusted' });
+    await logIn({ email: 'me@example.com', password: 'correct horse' });
+    await vi.waitFor(() => expect(destroy).toHaveBeenCalledOnce());
+    expect(testState.accounts['account-2'].forgeHosting.profile).toBeUndefined();
+    expect(testState.accounts['account-2'].author.displayName).toBeUndefined();
   });
 });
 
@@ -174,9 +252,22 @@ describe('logOut', () => {
 
     await logOut();
 
-    expect(testState.logOutOnForge).toHaveBeenCalledWith(HOST, 'fk_app');
+    expect(testState.logOutOnForge).toHaveBeenCalledWith(service, 'fk_app');
     expect(testState.accounts['account-1'].forgeHosting).toEqual({ authKeys: { 'wss://other.example': 'other-key' }, communities: {} });
-    expect(testState.activeAccountId).toBe('account-2');
+    expect(testState.activeAccountId).toBe('account-3');
+  });
+
+  it('reuses a marked browsing account without selecting a previously registered key', async () => {
+    testState.accounts['account-1'].forgeHosting = signedInHosting;
+    testState.accounts['account-2'] = hiddenAccount('account-2');
+    testState.logOutOnForge.mockResolvedValue(undefined);
+    await logOut();
+    expect(testState.activeAccountId).toBe('account-3');
+    testState.activeAccountId = 'account-1';
+    testState.accounts['account-1'].forgeHosting = signedInHosting;
+    await logOut();
+    expect(testState.activeAccountId).toBe('account-3');
+    expect(Object.keys(testState.accounts)).toHaveLength(3);
   });
 
   it('logs out even when the host cannot be reached, creating a fresh hidden account if there is no other', async () => {
@@ -231,5 +322,85 @@ describe('useSignIn and useRequireSignIn', () => {
     expect(latest.signIn.available).toBe(false);
     expect(latest.requireSignIn()).toBe(true);
     expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+});
+
+describe('BSIP-26 services', () => {
+  it('forgets the local data only after switching away, with no account deletion at the service', async () => {
+    const account = testState.accounts['account-1'];
+    account.forgeHosting = signedInHosting;
+    testState.forget.mockImplementation(async () => expect(testState.activeAccountId).not.toBe(account.id));
+    await forgetLocalAccount();
+    expect(testState.forget).toHaveBeenCalledWith(account.name);
+    expect(testState.logOutOnForge).toHaveBeenCalledWith(service, 'fk_app');
+    expect(testState.deleteForgeAccount).not.toHaveBeenCalled();
+  });
+  const request = { email: 'me@example.com', password: 'eight chars' };
+  it('supports a service without hosting and keeps its token away from RPC', async () => {
+    const custom = { host: 'custom.org', api: 'https://api.custom.org/accounts' };
+    testState.discoverAccountService.mockResolvedValue(custom);
+    testState.signUpOnForge.mockResolvedValue({ authKey: 'no-rpc' });
+    await signUp({ ...request, host: 'custom.org', displayName: 'Me' });
+    expect(testState.discoverAccountService).toHaveBeenCalledWith('custom.org');
+    expect(testState.createProfileOnForge).not.toHaveBeenCalled();
+    expect(testState.accounts['account-1'].forgeHosting.signedIn.service).toEqual(custom);
+    testState.discoverAccountService.mockResolvedValue(service);
+    await logOut();
+    expect(testState.logOutOnForge).toHaveBeenCalledWith(custom, 'no-rpc');
+  });
+  it('changes credentials only after verification and deletes only the bound service account', async () => {
+    const account = testState.accounts['account-1'];
+    account.forgeHosting = signedInHosting;
+    testState.changeForgeCredentials.mockRejectedValue({ code: 'email_unverified' });
+    testState.verifyForgeAccount.mockResolvedValue({ authKey: 'new-token' });
+    const next = { email: 'new@example.com', password: 'new password' };
+    const { verify } = await changeCredentials({ ...next, host: 'other.example' });
+    expect(testState.changeForgeCredentials).toHaveBeenCalledWith({ ...next, service, accountPrivateKey: account.signer.privateKey });
+    expect(testState.accounts['account-1'].forgeHosting).toEqual(signedInHosting);
+    await verify?.('Ab01cdEF');
+    expect(testState.verifyForgeAccount).toHaveBeenCalledWith({ ...next, service, code: 'Ab01cdEF' });
+    expect(testState.accounts['account-1'].forgeHosting).toMatchObject({ signedIn: { email: next.email, service }, authKeys: { [HOST]: 'new-token' } });
+    await removeServiceAccount();
+    expect(testState.deleteForgeAccount).toHaveBeenCalledWith(service, account.signer.privateKey);
+    expect(testState.accounts['account-1'].forgeHosting.authKeys).toEqual({});
+    expect(testState.accounts['account-1'].signer).toEqual(account.signer);
+  });
+  it('persists no session or secrets before signup verification and rejects a changed active account', async () => {
+    testState.signUpOnForge.mockRejectedValue({ code: 'email_unverified' });
+    const { verify } = await signUp({ ...request, displayName: 'Test' });
+    expect(testState.accounts['account-1'].forgeHosting).toEqual({ authKeys: {}, communities: {}, pending: { host: service.host, email: request.email } });
+    expect(testState.createProfileOnForge).not.toHaveBeenCalled();
+    testState.activeAccountId = undefined;
+    await expect(verify?.('Ab01cdEF')).rejects.toThrow('changed');
+    expect(testState.verifyForgeAccount).not.toHaveBeenCalled();
+  });
+  it('keeps the old key exportable on conflict and revokes the unaccepted login', async () => {
+    const old = testState.accounts['account-1'];
+    const key = 'A'.repeat(43);
+    old.signer.privateKey = key + '=';
+    old.forgeHosting = { bindings: [{ host: service.host, email: request.email }] };
+    old.pkc = { createSigner: async () => ({ address: 'other', privateKey: 'other-key' }) };
+    testState.logInOnForge.mockResolvedValue({ authKey: 'unaccepted', privateKey: 'other-key' });
+    await expect(logIn(request)).rejects.toBeInstanceOf(KeyConflict);
+    expect(testState.activeAccountId).toBe(old.id);
+    expect(testState.logOutOnForge).toHaveBeenCalledWith(service, 'unaccepted');
+    await downloadAccountKey(old.id);
+    expect(testState.exportFile).toHaveBeenCalledWith(expect.objectContaining({ content: key }));
+    await logIn({ ...request, acceptedAccountId: old.id });
+    expect(testState.accounts[old.id].signer.privateKey).toBe(key + '=');
+    expect(testState.activeAccountId).not.toBe(old.id);
+  });
+  it('imports a bare key without contacting a service and uses it for recovery without sending the token to a personal RPC', async () => {
+    const key = 'A'.repeat(43);
+    const active = testState.accounts['account-1'];
+    active.pkcOptions = { pkcRpcClientsOptions: ['wss://mine.example/my-node-auth-key'] };
+    active.pkc = { createSigner: async () => ({ address: 'restored', privateKey: key + '=' }) };
+    await importAccountKey(key);
+    expect(testState.discoverAccountService).not.toHaveBeenCalled();
+    expect(testState.accounts['account-2'].pkcOptions).toEqual(active.pkcOptions);
+    testState.changeForgeCredentials.mockResolvedValue({ authKey: 'new-token' });
+    await changeCredentials(request);
+    expect(testState.changeForgeCredentials).toHaveBeenCalledWith({ ...request, service, accountPrivateKey: key + '=' });
+    expect(testState.connectToForge).not.toHaveBeenCalled();
   });
 });

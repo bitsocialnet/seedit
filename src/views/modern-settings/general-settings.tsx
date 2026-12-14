@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Account, useAccount } from '@bitsocial/bitsocial-react-hooks';
+import { AccountAccess } from '../../components/sign-in-modal';
 import useAccountBackup from '../../hooks/use-account-backup';
 import useCheckForUpdates, { type UpdateCheckResult } from '../../hooks/use-check-for-updates';
 import useCryptoAddressSetting from '../../hooks/use-crypto-address-setting';
@@ -436,6 +437,9 @@ const SignedOutAccountSection = () => {
             <button type='button' className={`${modernStyles.secondaryButton} ${settingsStyles.button}`} onClick={() => openSignIn('login')}>
               <span className={modernStyles.sentenceCase}>{t('log_in')}</span>
             </button>
+            <button type='button' className={settingsStyles.textButton} onClick={() => openSignIn('import')}>
+              {t('import_account_key')}
+            </button>
           </div>
         </div>
       </div>
@@ -477,6 +481,11 @@ const AccountSection = () => {
             </button>
           )}
         </SettingsRow>
+        <div className={settingsStyles.row}>
+          <div className={settingsStyles.controls}>
+            <AccountAccess className={`${settingsStyles.textButton} ${settingsStyles.link}`} />
+          </div>
+        </div>
         <div className={settingsStyles.row}>
           <div className={settingsStyles.controls}>
             <button type='button' className={`${modernStyles.secondaryButton} ${settingsStyles.button}`} onClick={() => void exportAccountToFile(exportOptions)}>

@@ -22,6 +22,10 @@ const signInState = vi.hoisted(() => ({
   signedIn: false,
   email: undefined as string | undefined,
   logOut: vi.fn(),
+  serviceName: 'accounts.example',
+  downloadAccountKey: vi.fn(async () => {}),
+  forgetLocalAccount: vi.fn(async () => {}),
+  removeServiceAccount: vi.fn(async () => {}),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -29,7 +33,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   exportAccount: hookMocks.exportAccount,
   useAccount: hookMocks.useAccount,
 }));
-vi.mock('../../../hooks/use-sign-in', () => ({ useSignIn: () => signInState }));
+vi.mock('../../../hooks/use-sign-in', () => ({ ...signInState, useSignIn: () => signInState }));
 
 vi.mock('../../../lib/utils/starter-account-persistence', () => persistenceMocks);
 
@@ -142,6 +146,34 @@ describe('AccountSettings with sign-in', () => {
     expect(useSignInModalStore.getState().mode).toBe('login');
     act(() => getButton('want_to_join 2')?.click());
     expect(useSignInModalStore.getState().mode).toBe('signup');
+  });
+
+  it('offers the key backup and credential form without changing the account service', async () => {
+    Object.assign(signInState, { available: true, signedIn: true, email: 'me@example.org' });
+    render();
+    expect(container.textContent).toContain('accounts.example');
+    await act(async () => getButton('download_account_key')?.click());
+    expect(signInState.downloadAccountKey).toHaveBeenCalledOnce();
+    act(() => getButton('edit · email / password')?.click());
+    expect(useSignInModalStore.getState().mode).toBe('credentials');
+  });
+  it('uses separate confirmations for local sign-out and deleting the remote account', async () => {
+    Object.assign(signInState, { available: true, signedIn: true, email: 'me@example.org' });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    try {
+      render();
+      confirm.mockReturnValueOnce(false);
+      await act(async () => getButton('forget_local')?.click());
+      expect(signInState.forgetLocalAccount).not.toHaveBeenCalled();
+      await act(async () => getButton('forget_local')?.click());
+      expect(signInState.forgetLocalAccount).toHaveBeenCalledOnce();
+      expect(signInState.removeServiceAccount).not.toHaveBeenCalled();
+      await act(async () => getButton('delete · account (accounts.example)')?.click());
+      expect(signInState.removeServiceAccount).toHaveBeenCalledOnce();
+      expect(confirm).toHaveBeenCalledTimes(5);
+    } finally {
+      confirm.mockRestore();
+    }
   });
 
   it('shows the email, the backup with why it matters, and log out when signed in', async () => {

@@ -7,12 +7,15 @@ import useAuthorProfile, { getProfileStatus } from './use-author-profile';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const PROFILE = '12D3KooWProfile';
+const PROFILE = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+const signature = { type: 'ed25519', publicKey: 'K78ZChw9hQ839Qj5DcmWUP/OSd+oFi/XIQHEjCmv8Zo' };
 
 interface CommentFixture {
   cid?: string;
   parentCid?: string;
   timestamp: number;
+  crosspost?: { cid: string; comment: { signature: typeof signature } };
+  removed?: boolean;
   upvoteCount?: number;
   downvoteCount?: number;
 }
@@ -31,6 +34,10 @@ const testState = vi.hoisted(() => ({
   communityOptions: undefined as unknown,
   accountComments: [] as CommentFixture[],
   profilePosts: [] as CommentFixture[],
+  origins: [] as Record<string, any>[],
+  feed: [] as CommentFixture[],
+  originRequests: [] as string[],
+  missing: false,
   karma: { postScore: 0, replyScore: 0 },
 }));
 
@@ -53,12 +60,18 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAuthorComments: () => ({ authorComments: [] }),
   useBlock: () => ({ blocked: false, block: () => {}, unblock: () => {} }),
   useCommunities: () => ({ communities: [] }),
+  useFeed: () => ({ feed: testState.feed }),
+  useComments: ({ commentCids }: { commentCids: string[] }) => {
+    testState.originRequests = commentCids;
+    return { comments: commentCids.map((cid) => testState.origins.find((entry) => entry.cid === cid)) };
+  },
   useResolvedAuthorAddress: (options: unknown) => {
     testState.resolutionOptions = options;
     return { resolvedAddress: testState.resolvedAddress, state: testState.resolutionState, error: testState.resolutionError };
   },
   useCommunity: (options: unknown) => {
     testState.communityOptions = options;
+    if (testState.missing) return { firstLoadFailed: true };
     return options
       ? {
           updatedAt: 1,
@@ -90,6 +103,10 @@ describe('useAuthorProfile', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+    localStorage.clear();
+    testState.missing = false;
+    testState.origins = [];
+    testState.feed = [];
     testState.authorAddress = PROFILE;
     testState.accountAddress = 'account-key';
     testState.signerAddress = undefined;
@@ -122,20 +139,19 @@ describe('useAuthorProfile', () => {
     container.remove();
   });
 
-  it("counts the own profile's posts from other devices in its karma and contributions, once each", async () => {
+  it('counts posts from other devices once without adding votes on the profile itself', async () => {
     await render();
     expect(result.isOwnProfile).toBe(true);
     expect(result.contributions).toBe(3);
-    // Post karma counts from 1: this device's 3 and the other device's post's 4.
-    expect(result.postKarma).toBe(8);
-    expect(result.commentKarma).toBe(1);
+    expect(result.postKarma).toBe(0);
+    expect(result.commentKarma).toBe(0);
   });
 
   it("counts only this device's history while the profile has no posts from elsewhere", async () => {
     testState.profilePosts = [{ cid: 'from-this-device', timestamp: 200, upvoteCount: 3 }];
     await render();
     expect(result.contributions).toBe(2);
-    expect(result.postKarma).toBe(4);
+    expect(result.postKarma).toBe(0);
   });
 
   it("counts another author's known posts, not this account's history", async () => {
@@ -143,8 +159,55 @@ describe('useAuthorProfile', () => {
     await render();
     expect(result.isOwnProfile).toBe(false);
     expect(result.contributions).toBe(2);
-    expect(result.postKarma).toBe(1 + 4 + 3);
+    expect(result.postKarma).toBe(0);
   });
+  it('counts only self-signed live origins, never unknown, removed, deleted, duplicate or third-party copies', async () => {
+    testState.ownProfileAddress = undefined;
+    testState.profilePosts = ['live', 'removed', 'deleted', 'unknown', 'live', 'other', 'hidden'].map((cid, i) => ({
+      cid: 'copy-' + i,
+      timestamp: i,
+      upvoteCount: 100,
+      removed: cid === 'hidden',
+      crosspost: { cid, comment: { signature: cid === 'other' ? { ...signature, publicKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' } : signature } },
+    }));
+    testState.origins = ['live', 'removed', 'deleted', 'unknown', 'other', 'hidden'].map((cid) => ({
+      cid,
+      upvoteCount: 99,
+      downvoteCount: 2,
+      raw: cid === 'unknown' ? {} : { commentUpdate: { cid, upvoteCount: 9, downvoteCount: 2, removed: cid === 'removed', edit: { deleted: cid === 'deleted' } } },
+    }));
+    await render();
+    expect(testState.originRequests).toEqual(['live', 'removed', 'deleted', 'unknown']);
+    expect(result.postKarma).toBe(7);
+    testState.feed = [{ cid: 'loaded-later', timestamp: 11, crosspost: { cid: 'another-origin', comment: { signature } } }];
+    testState.origins.push({ cid: 'another-origin', raw: { commentUpdate: { cid: 'another-origin', upvoteCount: 4, downvoteCount: 2 } } });
+    await render();
+    expect(result.postKarma).toBe(9);
+    expect(result.commentKarma).toBe(0);
+  });
+
+  it('avoids re-probing missing keys for a day without blocking a newly cached profile', async () => {
+    testState.ownProfileAddress = undefined;
+    testState.missing = true;
+    await render();
+    expect(testState.communityOptions).toEqual({ community: { publicKey: PROFILE } });
+    testState.authorAddress = 'other';
+    await render();
+    testState.authorAddress = PROFILE;
+    await render();
+    expect(testState.communityOptions).toEqual({ community: { publicKey: PROFILE }, onlyIfCached: true });
+    expect(result.profileStatus).toBe('missing');
+    testState.missing = false;
+    await render();
+    expect(result.profileStatus).toBe('found');
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 86_400_001);
+    testState.authorAddress = 'other';
+    await render();
+    expect(testState.communityOptions).toEqual({ community: { publicKey: 'other' } });
+    clock.mockRestore();
+  });
+
   it('resolves an author name to its key before loading its avatar and profile', async () => {
     testState.authorAddress = 'askwise.bso';
     testState.resolvedAddress = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';

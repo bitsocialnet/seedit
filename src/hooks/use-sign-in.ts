@@ -1,20 +1,26 @@
 import { useCallback } from 'react';
-import { createAccount, setAccount, setActiveAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
+import { createAccount, importAccount, getEthWalletFromPkcPrivateKey, setAccount, setActiveAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
-import { logInOnForge, logOutOnForge, normalizeEmail, signUpOnForge } from '../lib/forge-account';
-import { connectToForge, getForgeRpcUrl, openForgeCommunity, readForgeHosting } from '../lib/forge-hosting';
+import {
+  changeForgeCredentials,
+  deleteForgeAccount,
+  discoverAccountService,
+  getForgeAccountErrorCode,
+  logInOnForge,
+  logOutOnForge,
+  normalizeBareKey,
+  normalizeEmail,
+  signUpOnForge,
+  verifyForgeAccount,
+  type AccountService,
+} from '../lib/forge-account';
+import { connectToForge, getForgeRpcUrl, hasOwnNode, isAccountProfile, openForgeCommunity, readForgeHosting } from '../lib/forge-hosting';
+import { deleteAccountAfterStarterWrites } from '../lib/utils/starter-account-persistence';
+import { useProfileStore } from '../stores/use-profile-store';
 import { getTurnstileToken } from '../lib/media-hosting';
+import { queueAccountWrite } from '../stores/forge-account-write';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { createProfileOnForge, updateForgeHosting, useCreatesOnDefaultHost } from './use-forge-hosting';
-
-/**
- * Sign-up and log-in. Browsing needs no account, but publishing needs a signed-in one with a profile, so the default
- * host only ever hosts profiles of people who signed up. The account under the hood (the one the hooks library
- * creates on first load) is never shown: signing up adopts its key, logging in replaces it with the account's own.
- *
- * Off when the app has no default host or the user chose their own node: there is nobody to sign up with, so
- * publishing stays open as before.
- */
 
 type StoredAccount = Record<string, any>;
 
@@ -26,19 +32,38 @@ const getActiveAccount = (): StoredAccount | undefined => {
 
 export const isSignedInAccount = (account: object | undefined) => {
   const { signedIn, authKeys } = readForgeHosting(account);
-  return Boolean(signedIn && authKeys[signedIn.forgeRpcUrl]);
+  return Boolean(signedIn && authKeys[signedIn.service.node ?? signedIn.service.api]);
 };
 
-const requireForgeRpcUrl = () => {
-  const forgeRpcUrl = getForgeRpcUrl();
-  if (!forgeRpcUrl) throw new Error('sign-up is not available in this app');
-  return forgeRpcUrl;
+export const defaultAccountHost = () => {
+  const url = getForgeRpcUrl();
+  return url ? new URL(url).host : '';
 };
 
-const setDisplayName = async (accountId: string, displayName: string) => {
-  const account = getAccounts()[accountId];
-  if (!account) return;
-  await setAccount({ ...account, author: { ...account.author, displayName } } as Parameters<typeof setAccount>[0]);
+const discover = (host?: string) => discoverAccountService(host?.trim() || getForgeRpcUrl() || '');
+
+const assertActive = (account: StoredAccount) => {
+  const current = getActiveAccount();
+  if (account.id !== current?.id || current?.signer?.address !== account.signer.address) throw new Error('The active account changed.');
+};
+
+export const downloadAccountKey = async (accountId?: string) => {
+  const account = accountId ? getAccounts()[accountId] : getActiveAccount();
+  const content = normalizeBareKey(account?.signer?.privateKey ?? '').replace(/=+$/, '');
+  const { exportFile } = await import('../lib/utils/file-export-utils');
+  await exportFile({ content, fileName: `bitsocial-${account?.signer.address.slice(0, 12)}.txt`, mimeType: 'text/plain' });
+};
+
+// Prevent two dialogs from trying to switch the same device's active identity concurrently.
+let changingSession = false;
+const changeSession = async <T>(operation: () => Promise<T>): Promise<T> => {
+  if (changingSession) throw new Error('An account request is already in progress.');
+  changingSession = true;
+  try {
+    return await operation();
+  } finally {
+    changingSession = false;
+  }
 };
 
 /** Creates an account the hooks library manages and returns it; the library makes it active only if it is the only one. */
@@ -50,93 +75,245 @@ const createHiddenAccount = async () => {
   return created;
 };
 
-export type SignUpResult = { profileError?: string };
-
-export const signUp = async ({ email, password, displayName }: { email: string; password: string; displayName: string }): Promise<SignUpResult> => {
-  const forgeRpcUrl = requireForgeRpcUrl();
-  const account = getActiveAccount();
-  if (!account?.signer?.privateKey) throw new Error('this device has no account key yet; reload and try again');
-  if (isSignedInAccount(account)) throw new Error('already logged in');
-  const sitekey = import.meta.env.VITE_FORGE_RPC_TURNSTILE_SITEKEY?.trim();
-  const turnstileToken = sitekey ? await getTurnstileToken(sitekey) : undefined;
-  const { authKey, credentialId } = await signUpOnForge({ forgeRpcUrl, email, password, accountPrivateKey: account.signer.privateKey, displayName, turnstileToken });
-  await updateForgeHosting(account.id, (hosting) => ({
-    ...hosting,
-    authKeys: { ...hosting.authKeys, [forgeRpcUrl]: authKey },
-    signedIn: { forgeRpcUrl, email: normalizeEmail(email), ...(credentialId ? { credentialId } : {}), signedInAt: Date.now() },
-  }));
-  await setDisplayName(account.id, displayName);
-  if (readForgeHosting(getAccounts()[account.id]).profile) return {};
-  // The account exists either way; a profile that failed is created again from the profile page.
-  return createProfileOnForge(forgeRpcUrl, account.id, displayName).then(
-    () => ({}),
-    (error: unknown) => ({ profileError: error instanceof Error ? error.message : String(error) }),
-  );
-};
-
-/** The display name is the profile's title, which only the hosting node is sure to have; best effort. */
-const restoreDisplayName = async (forgeRpcUrl: string, accountId: string, authKey: string, profileAddress: string) => {
+/** The authenticated RPC returns this account's communities only. A second device has no board anchor backups. */
+const restoreHostedAccount = async (forgeRpcUrl: string, accountId: string, authKey: string, address: string) => {
+  const initialProfile = readForgeHosting(getAccounts()[accountId]).profile;
   const { pkc } = await connectToForge(forgeRpcUrl, authKey);
   try {
-    const profile = await openForgeCommunity(pkc, profileAddress);
-    const title = typeof profile.title === 'string' ? profile.title.trim() : '';
-    if (title && !getAccounts()[accountId]?.author?.displayName) await setDisplayName(accountId, title);
+    const candidate = await openForgeCommunity(pkc, address);
+    const profile = isAccountProfile(candidate, address) && candidate.started ? candidate : undefined;
+    await queueAccountWrite(async () => {
+      const account = getAccounts()[accountId];
+      const { profile: cached, ...hosting } = readForgeHosting(account);
+      if (account?.signer?.address !== address || hosting.authKeys[forgeRpcUrl] !== authKey || hosting.signedIn?.service.node !== forgeRpcUrl) return;
+      const communities = { ...hosting.communities };
+      for (const entry of pkc.communities) {
+        if (entry.publicKey && entry.publicKey !== address && !Object.hasOwn(communities, entry.publicKey)) communities[entry.publicKey] = { forgeRpcUrl };
+      }
+      const title = profile?.title?.trim();
+      // A successful lookup can invalidate an old marker. Keep a new creation that raced the lookup.
+      const restored = profile ? { address, forgeRpcUrl, createdAt: cached?.createdAt ?? Date.now() } : cached === initialProfile ? undefined : cached;
+      await setAccount({
+        ...account,
+        ...(title && !account.author?.displayName ? { author: { ...account.author, displayName: title } } : {}),
+        forgeHosting: { ...hosting, communities, ...(restored ? { profile: restored } : {}) },
+      } as Parameters<typeof setAccount>[0]);
+    });
   } finally {
     await pkc.destroy().catch(() => {});
   }
 };
 
-export const logIn = async ({ email, password }: { email: string; password: string }) => {
-  const forgeRpcUrl = requireForgeRpcUrl();
-  const { authKey, credentialId, privateKey } = await logInOnForge({ forgeRpcUrl, email, password });
-  const active = getActiveAccount();
-  if (!active?.pkc) throw new Error('this device has no account yet; reload and try again');
-  const signer = await active.pkc.createSigner({ privateKey, type: 'ed25519' });
-  // An account that logged out on this device kept its history; logging back in returns to it.
-  let account = Object.values(getAccounts()).find((candidate) => candidate.signer?.address === signer.address);
-  if (!account) {
-    const created = await createHiddenAccount();
-    // The generated wallets belong to the generated key, so they are dropped with it.
-    await setAccount({ ...created, signer, author: { address: signer.address } } as Parameters<typeof setAccount>[0]);
-    account = getAccounts()[created.id];
-    if (!account) throw new Error('could not save the account on this device');
+type Login = { email: string; password: string; host?: string };
+type Session = { service: AccountService; email: string; authKey: string };
+type Registration = Login & { displayName?: string };
+export type SignUpResult = { profileError?: string; verify?: (code: string) => Promise<SignUpResult> };
+
+// Keep the email/key association after logout so a second signup with a different key cannot silently replace it.
+const boundAccount = (host: string, email: string) =>
+  Object.values(getAccounts()).find((account) => {
+    const { bindings, pending } = readForgeHosting(account);
+    return [...(bindings ?? []), pending].some((binding) => binding?.host === host && binding.email === email);
+  });
+
+const saveSession = async (account: StoredAccount, { service, email, authKey }: Session, displayName?: string) =>
+  queueAccountWrite(async () => {
+    assertActive(account);
+    const current = getAccounts()[account.id];
+    const { browsingGuest: _guest, pending: _pending, imported: _imported, ...hosting } = readForgeHosting(current);
+    const bindings = [...(hosting.bindings ?? []).filter((binding) => binding.host !== service.host), { host: service.host, email }];
+    await setAccount({
+      ...current,
+      ...(displayName && { author: { ...current.author, displayName } }),
+      forgeHosting: {
+        ...hosting,
+        bindings,
+        authKeys: { ...hosting.authKeys, [service.node ?? service.api]: authKey },
+        signedIn: { service, email, signedInAt: Date.now() },
+      },
+    } as Parameters<typeof setAccount>[0]);
+  });
+
+const onOwnNode = (account: StoredAccount) =>
+  hasOwnNode(account) || Boolean(account.pkcOptions?.pkcRpcClientsOptions?.length && useProfileStore.getState().profiles[account.signer.address]?.local);
+
+const register = async ({ email: input, password, host, displayName }: Registration, signup: boolean): Promise<SignUpResult> => {
+  const account = getActiveAccount();
+  if (!account?.signer?.privateKey) throw new Error('Missing account key');
+  const { signedIn, imported } = readForgeHosting(account);
+  if (signup && signedIn) throw new Error('already logged in');
+  if (!signup && !signedIn && !imported) throw new Error('Missing recovery key');
+  const service = signedIn?.service ?? (await discover(host));
+  const email = normalizeEmail(input);
+  const existing = boundAccount(service.host, email);
+  if (signup && existing && existing.id !== account.id) throw Object.assign(new Error('email_taken'), { code: 'email_taken' });
+  const request = { service, email, password, accountPrivateKey: account.signer.privateKey };
+  const submit = async () => {
+    if (!signup) {
+      assertActive(account);
+      return changeForgeCredentials(request);
+    }
+    if (service.antispam && service.antispam.type !== 'turnstile') throw Object.assign(new Error('unsupported_antispam'), { code: 'unsupported_antispam' });
+    const turnstileToken = service.antispam ? await getTurnstileToken(service.antispam.sitekey) : undefined;
+    assertActive(account);
+    return signUpOnForge({ ...request, turnstileToken });
+  };
+  const complete = async ({ authKey }: { authKey: string }): Promise<SignUpResult> => {
+    try {
+      await saveSession(account, { service, email, authKey }, displayName);
+    } catch (error) {
+      await logOutOnForge(service, authKey).catch(() => {});
+      throw error;
+    }
+    const current = getAccounts()[account.id];
+    if (!signup) {
+      if (!signedIn && service.node && !onOwnNode(current)) void restoreHostedAccount(service.node, account.id, authKey, account.signer.address).catch(() => {});
+      return {};
+    }
+    if (readForgeHosting(current).profile) return {};
+    try {
+      if (onOwnNode(current)) {
+        const { startLocalProfile } = await import('../lib/local-profile');
+        const address = await startLocalProfile(current as Parameters<typeof startLocalProfile>[0]);
+        useProfileStore.getState().update(address, { local: true });
+      } else if (service.node) await createProfileOnForge(service.node, account.id, displayName);
+      return {};
+    } catch (error) {
+      return { profileError: error instanceof Error ? error.message : String(error) };
+    }
+  };
+  let result;
+  try {
+    result = await submit();
+  } catch (error) {
+    if (getForgeAccountErrorCode(error) !== 'email_unverified') throw error;
+    if (signup) await updateForgeHosting(account.id, (hosting) => ({ ...hosting, pending: { host: service.host, email } }));
+    // Never persist passwords or auth secrets. Verify with precisely the same service and key as the request.
+    return {
+      verify: (code: string) =>
+        changeSession(async () => {
+          assertActive(account);
+          return complete(await verifyForgeAccount({ service, email, password, code }));
+        }),
+    };
   }
-  const accountId: string = account.id;
-  await updateForgeHosting(accountId, (hosting) => ({
-    ...hosting,
-    authKeys: { ...hosting.authKeys, [forgeRpcUrl]: authKey },
-    signedIn: { forgeRpcUrl, email: normalizeEmail(email), ...(credentialId ? { credentialId } : {}), signedInAt: Date.now() },
-    // The profile is anchored at the account key, so its address is the key's.
-    profile: hosting.profile ?? { forgeRpcUrl, address: signer.address, createdAt: Date.now() },
-  }));
-  await setActiveAccount(account.name);
-  if (!account.author?.displayName) void restoreDisplayName(forgeRpcUrl, accountId, authKey, signer.address).catch(() => {});
+  return complete(result);
 };
 
-export const logOut = async () => {
+export const signUp = (request: Registration & { displayName: string }) => changeSession(() => register(request, true));
+export const changeCredentials = (request: Login) => changeSession(() => register(request, false));
+
+export class KeyConflict extends Error {
+  constructor(readonly previousAccountId: string) {
+    super('account_key_changed');
+  }
+}
+
+const activateKey = async (active: StoredAccount, privateKey: string, session?: Session, acceptedAccountId?: string) => {
+  const signer = await active.pkc.createSigner({ privateKey, type: 'ed25519' });
+  const existing = session && boundAccount(session.service.host, session.email);
+  if (existing && existing.signer.address !== signer.address && existing.id !== acceptedAccountId) throw new KeyConflict(existing.id);
+  const findByKey = () => Object.values(getAccounts()).find((candidate) => candidate.signer?.address === signer.address);
+  if (!findByKey()) {
+    const eth = await getEthWalletFromPkcPrivateKey(privateKey);
+    const account = {
+      id: crypto.randomUUID(),
+      name: `Account ${signer.shortAddress ?? signer.address}`,
+      version: active.version,
+      createdAt: Math.floor(Date.now() / 1000),
+      signer,
+      author: { address: signer.address, ...(eth ? { wallets: { eth } } : {}) },
+      ...(hasOwnNode(active) ? { pkcOptions: active.pkcOptions } : {}),
+    };
+    assertActive(active);
+    await importAccount(JSON.stringify({ account }));
+  }
+  const account = findByKey();
+  if (!account) throw new Error('The account could not be imported.');
+  assertActive(active);
+  const previous = readForgeHosting(account);
+  if (previous.signedIn) throw new Error('already logged in');
+  try {
+    await setActiveAccount(account.name);
+    if (session) await saveSession(account, session);
+    else await updateForgeHosting(account.id, ({ browsingGuest: _guest, ...hosting }) => ({ ...hosting, imported: true }));
+  } catch (error) {
+    if (getActiveAccount()?.id === account.id && active.id !== account.id) await setActiveAccount(active.name).catch(() => {});
+    throw error;
+  }
+  const node = session?.service.node;
+  if (session && node && !onOwnNode(account)) void restoreHostedAccount(node, account.id, session.authKey, signer.address).catch(() => {});
+};
+
+export const importAccountKey = (key: string) =>
+  changeSession(async () => {
+    const active = getActiveAccount();
+    if (!active?.pkc) throw new Error('Missing account');
+    await activateKey(active, normalizeBareKey(key.trim()));
+  });
+
+export const logIn = ({ email: input, password, host, acceptedAccountId }: Login & { acceptedAccountId?: string }) =>
+  changeSession(async () => {
+    const active = getActiveAccount();
+    if (!active?.pkc) throw new Error('Missing account');
+    const service = await discover(host);
+    const email = normalizeEmail(input);
+    const { authKey, privateKey } = await logInOnForge({ service, email, password });
+    try {
+      await activateKey(active, privateKey, { service, email, authKey }, acceptedAccountId);
+    } catch (error) {
+      await logOutOnForge(service, authKey).catch(() => {});
+      throw error;
+    }
+  });
+
+const leaveAccount = async (action: 'logout' | 'forget' | 'delete') => {
   const account = getActiveAccount();
   if (!account) return;
-  const { signedIn, authKeys } = readForgeHosting(account);
-  const authKey = signedIn ? authKeys[signedIn.forgeRpcUrl] : undefined;
-  if (signedIn && authKey) await logOutOnForge(signedIn.forgeRpcUrl, authKey).catch(() => {});
-  await updateForgeHosting(account.id, ({ signedIn: _signedIn, ...hosting }) => {
+  const { signedIn, authKeys, imported } = readForgeHosting(account);
+  if (!signedIn && !imported) return;
+  const previousGuest = Object.values(getAccounts()).find((candidate) => {
+    const { browsingGuest, signedIn, profile, communities, authKeys, bindings, pending, imported } = readForgeHosting(candidate);
+    return browsingGuest && !signedIn && !profile && !bindings?.length && !pending && !imported && !Object.keys(communities).length && !Object.keys(authKeys).length;
+  });
+  const guest = previousGuest ?? (await createHiddenAccount());
+  if (!previousGuest) await updateForgeHosting(guest.id, (hosting) => ({ ...hosting, browsingGuest: true }));
+  assertActive(account);
+  const service = signedIn?.service;
+  const tokenKey = service?.node ?? service?.api;
+  if (action === 'delete' && service) await deleteForgeAccount(service, account.signer.privateKey);
+  await updateForgeHosting(account.id, ({ signedIn: _signedIn, imported: _imported, ...hosting }) => {
     const remaining = { ...hosting.authKeys };
-    if (signedIn) delete remaining[signedIn.forgeRpcUrl];
+    if (tokenKey) delete remaining[tokenKey];
+    if (action === 'delete' && hosting.bindings) hosting.bindings = hosting.bindings.filter((binding) => binding.host !== service?.host);
     return { ...hosting, authKeys: remaining };
   });
-  // The device keeps browsing with an account nobody is signed in to; this one stays for the next log-in.
-  const signedOut =
-    Object.values(getAccounts()).find((candidate) => candidate.id !== account.id && !readForgeHosting(candidate).signedIn) ?? (await createHiddenAccount());
-  await setActiveAccount(signedOut.name);
+  try {
+    if (getActiveAccount()?.id === account.id) await setActiveAccount(guest.name);
+  } finally {
+    if (action !== 'delete' && service && tokenKey && authKeys[tokenKey]) await logOutOnForge(service, authKeys[tokenKey]).catch(() => {});
+  }
+  if (action === 'forget') {
+    await queueAccountWrite(async () => {
+      if (getActiveAccount()?.id === account.id || getAccounts()[account.id]?.name !== account.name) throw new Error('The active account changed.');
+      await deleteAccountAfterStarterWrites(account.name);
+    });
+  }
 };
+
+export const logOut = () => changeSession(() => leaveAccount('logout'));
+export const forgetLocalAccount = () => changeSession(() => leaveAccount('forget'));
+export const removeServiceAccount = () => changeSession(() => leaveAccount('delete'));
 
 export const useSignIn = () => {
   const account = useAccount();
-  const available = useCreatesOnDefaultHost();
   const hosting = readForgeHosting(account);
+  const available = useCreatesOnDefaultHost();
   return {
     available,
-    signedIn: available && isSignedInAccount(account),
+    signedIn: isSignedInAccount(account),
+    imported: hosting.imported,
+    serviceName: hosting.signedIn?.service.host,
     email: hosting.signedIn?.email,
     profileAddress: hosting.profile?.address,
     signUp,
@@ -145,10 +322,7 @@ export const useSignIn = () => {
   };
 };
 
-/**
- * For actions that publish: returns true when the account may publish, otherwise opens sign-up and returns false.
- * Always true where sign-in is not available.
- */
+/** Only the default hosting path needs sign-in. Local keys and user-supplied nodes work independently. */
 export const useRequireSignIn = () => {
   const account = useAccount();
   const available = useCreatesOnDefaultHost();

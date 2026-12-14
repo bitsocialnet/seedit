@@ -34,6 +34,7 @@ const testState = vi.hoisted(() => ({
 
 // the real check reads the account; signed out, it opens sign-up and refuses
 vi.mock('./use-sign-in', () => ({
+  useSignIn: () => ({ available: true, signedIn: testState.signedIn }),
   useRequireSignIn: () => () => {
     if (testState.signedIn) return true;
     useSignInModalStore.getState().open('signup');

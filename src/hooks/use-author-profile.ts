@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import {
   useAccount,
@@ -7,12 +7,22 @@ import {
   useAuthor,
   useAuthorComments,
   useBlock,
+  useComments,
   useCommunities,
   useCommunity,
+  useFeed,
   type Comment,
   type Community,
 } from '@bitsocial/bitsocial-react-hooks';
-import { getPublishedProfileRecord } from '../lib/utils/author-profile-utils';
+import { hasProfileRpc, useHasLocalProfile } from '../stores/use-profile-store';
+import {
+  cacheProfileStatus,
+  getProfileOrigins,
+  getPublishedProfileRecord,
+  getVerifiedOrigins,
+  isHiddenProfileEntry,
+  isMissingProfileCached,
+} from '../lib/utils/author-profile-utils';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import { estimateAuthorKarma, findAuthorCommunities } from '../lib/utils/user-utils';
@@ -80,15 +90,36 @@ const useAuthorProfile = () => {
   const isOwnProfile = isAccountAddress(account, ownProfileAddress, profileKeyAddress);
   const { blocked, unblock, block } = useBlock({ address: authorAddress });
 
-  const profileCommunity = useCommunity(profileKeyAddress ? { community: getCommunityIdentifier(profileKeyAddress) } : undefined);
+  const localProfile = useHasLocalProfile(account);
+  const cachedMiss = useMemo(() => Boolean(!isOwnProfile && profileKeyAddress && isMissingProfileCached(profileKeyAddress)), [isOwnProfile, profileKeyAddress]);
+  const profileCommunity = useCommunity(
+    profileKeyAddress ? { community: getCommunityIdentifier(profileKeyAddress), ...(cachedMiss ? { onlyIfCached: true } : {}) } : undefined,
+  );
   const profileStatus: ProfileStatus = profileAddress.error
     ? 'unavailable'
     : !profileKeyAddress && profileAddress.state === 'succeeded'
       ? 'missing'
-      : getProfileStatus(profileCommunity);
+      : cachedMiss && !getPublishedProfileRecord(profileCommunity)?.updatedAt
+        ? 'missing'
+        : getProfileStatus(profileCommunity);
+  useEffect(() => {
+    if (!profileKeyAddress || isOwnProfile || profileAddress.error) return;
+    if (profileStatus === 'found') cacheProfileStatus(profileKeyAddress, true);
+    if (!cachedMiss && profileStatus === 'missing') cacheProfileStatus(profileKeyAddress, false);
+  }, [cachedMiss, profileAddress.error, profileKeyAddress, isOwnProfile, profileStatus]);
   const profile = profileStatus === 'found' ? profileCommunity : undefined;
   const publishedProfile = getPublishedProfileRecord(profile);
-  const profilePosts = getPreloadedPosts(profile);
+  // Subscribe to the same pages as the profile feed. Additional pages count as the reader scrolls.
+  const profileCommunities = useMemo(() => (profileStatus === 'found' ? getCommunityIdentifiers([profileKeyAddress]) : []), [profileStatus, profileKeyAddress]);
+  const { feed } = useFeed({ communities: profileCommunities, sortType: 'new' });
+  const profilePosts = useMemo(() => {
+    const byCid = new Map<string, Comment>();
+    for (const post of [...getPreloadedPosts(profile), ...feed]) if (post?.cid) byCid.set(post.cid, post);
+    return [...byCid.values()].filter((post) => !isHiddenProfileEntry(post));
+  }, [profile, feed]);
+  const originCids = useMemo(() => getProfileOrigins(profilePosts, profileKeyAddress), [profilePosts, profileKeyAddress]);
+  // Visible crossposts load their origins. Reading the cache avoids a burst of lookups for every offscreen post.
+  const { comments: origins } = useComments({ commentCids: originCids, onlyIfCached: true });
 
   // The account's own history, which only its own profile reads.
   const { accountComments } = useAccountComments();
@@ -112,24 +143,32 @@ const useAuthorProfile = () => {
   // Known posts and replies of another author: the history from their comments and the profile's own posts, once each.
   const knownComments = useMemo(() => {
     const byCid = new Map<string, Comment>();
-    for (const comment of [...authorComments, ...profilePosts]) if (comment?.cid && !byCid.has(comment.cid)) byCid.set(comment.cid, comment);
+    const copied = new Set(originCids);
+    for (const comment of [...profilePosts, ...authorComments]) {
+      if (comment?.cid && !byCid.has(comment.cid) && !copied.has(comment.cid)) byCid.set(comment.cid, comment);
+    }
     return [...byCid.values()];
-  }, [authorComments, profilePosts]);
+  }, [authorComments, profilePosts, originCids]);
 
-  // On the account's own profile, the profile's posts that this device's history does not hold, made on another device.
-  const otherDevicePosts = useMemo(() => {
-    if (!isOwnProfile) return [];
-    const deviceCids = new Set(accountComments.map((comment) => comment?.cid).filter(Boolean));
-    return profilePosts.filter((post) => post?.cid && !deviceCids.has(post.cid));
-  }, [isOwnProfile, accountComments, profilePosts]);
+  const ownContributions = useMemo(() => {
+    if (!isOwnProfile) return 0;
+    const copied = new Set(originCids);
+    const cids = new Set(profilePosts.map((post) => post.cid));
+    let pending = 0;
+    for (const post of accountComments) {
+      if (!post.cid) pending++;
+      else if (!copied.has(post.cid)) cids.add(post.cid);
+    }
+    return cids.size + pending;
+  }, [isOwnProfile, accountComments, originCids, profilePosts]);
 
-  const otherDeviceKarma = estimateAuthorKarma(otherDevicePosts);
-  const karma = isOwnProfile
-    ? {
-        postScore: (account?.karma?.postScore ?? 0) + otherDeviceKarma.postScore,
-        replyScore: (account?.karma?.replyScore ?? 0) + otherDeviceKarma.replyScore,
-      }
-    : estimateAuthorKarma(knownComments);
+  // BSIP-14 only counts votes confirmed by the original communities. Votes on copies are unrelated.
+  const hasProfile = Boolean(profile || (isOwnProfile && (ownProfileAddress || localProfile)));
+  const karma = hasProfile
+    ? estimateAuthorKarma(getVerifiedOrigins(origins))
+    : isOwnProfile
+      ? { postScore: account?.karma?.postScore ?? 0, replyScore: account?.karma?.replyScore ?? 0 }
+      : estimateAuthorKarma(knownComments);
   const { postScore, replyScore } = karma;
   const knownTimestamps = isOwnProfile ? [(oldestAccountComment[0] as { timestamp?: number } | undefined)?.timestamp] : knownComments.map(({ timestamp }) => timestamp);
   // The profile's creation dates the account when nothing older is known.
@@ -158,11 +197,10 @@ const useAuthorProfile = () => {
     bannerUrl: typeof publishedProfile?.suggested?.bannerUrl === 'string' ? publishedProfile.suggested.bannerUrl : undefined,
     profileStatus,
     profileResolution: profileAddress,
-    /** Post karma counts from 1, as on old Reddit. */
-    postKarma: postScore + 1,
+    postKarma: hasProfile ? postScore : postScore + 1,
     commentKarma: replyScore,
     /** Posts and replies: the account's own from this device and its profile's posts from others, the known ones of another author. */
-    contributions: isOwnProfile ? accountComments.length + otherDevicePosts.length : knownComments.length,
+    contributions: isOwnProfile ? ownContributions : knownComments.length,
     /** The oldest known sign of the account: its oldest comment or its profile's creation. */
     oldestCommentTimestamp: accountAgeTimestamp,
     moderatedCommunities,
@@ -171,9 +209,11 @@ const useAuthorProfile = () => {
     /** Another author's page, which the account can block. */
     isOtherAuthor: Boolean(authorAddress) && !isOwnProfile,
     /** The account's own profile that the default host has not created yet: creating it can be retried here. */
-    canCreateProfile: isOwnProfile && signInAvailable && signedIn && !ownProfileAddress,
+    canCreateProfile: isOwnProfile && signInAvailable && signedIn && !ownProfileAddress && !localProfile,
+    canCreateLocalProfile: isOwnProfile && (!signedIn || !signInAvailable) && hasProfileRpc(account) && !localProfile,
+    localProfileStarted: isOwnProfile && localProfile ? (profileCommunity?.started ?? (profileStatus === 'missing' ? false : undefined)) : undefined,
     /** On the account's own profile, the profile community it posts to and edits, once it has one. */
-    ownProfileAddress: isOwnProfile ? ownProfileAddress || (profileStatus === 'found' ? profileKeyAddress : undefined) : undefined,
+    ownProfileAddress: isOwnProfile ? ownProfileAddress || (localProfile || profileStatus === 'found' ? profileKeyAddress : undefined) : undefined,
     blocked,
     block,
     unblock,

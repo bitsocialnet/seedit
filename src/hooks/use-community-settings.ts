@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -10,17 +10,22 @@ import {
   usePublishCommunityEdit,
   useSubscribe,
 } from '@bitsocial/bitsocial-react-hooks';
+import { hasOwnNode } from '../lib/forge-hosting';
 import { getDisplayAddress } from '../lib/utils/address-utils';
 import { getChallengesOptions, getDefaultChallengeName } from '../lib/utils/challenge-settings-utils';
 import { getCommunityLoadError } from '../lib/utils/community-load-utils';
 import { getCommunityPath } from '../lib/utils/community-route-utils';
+import { isDirectoryCode } from '../lib/utils/directory-codes';
 import { isUserOwnerOrAdmin, type Roles } from '../lib/utils/user-utils';
 import { isCommunitySettingsView, isCreateCommunityView } from '../lib/utils/view-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
+import { useProfileStore } from '../stores/use-profile-store';
+import { useDirectoryRegistry } from './use-directory-registry';
+import { useDirectoryList } from './use-directory-list';
 import { getCommunityIdentifier } from './use-community-identifier';
-import { useCreatesOnDefaultHost, useForgeCommunity, useForgeHosting } from './use-forge-hosting';
+import { useForgeCommunity, useForgeHosting } from './use-forge-hosting';
 import useResolvedCommunityRoute from './use-resolved-community-route';
-import { useRequireSignIn } from './use-sign-in';
+import { useRequireSignIn, useSignIn } from './use-sign-in';
 
 /** The community's features with its post gallery limit set; 0 removes the key, which pkc-js reads as galleries off. */
 const withMaxPostGalleryItems = (features: Record<string, unknown> | undefined, limit: number) => {
@@ -40,8 +45,10 @@ export class SignInRequiredError extends Error {
   }
 }
 
+export type CreatedCommunity = { address: string; directoryCode: string; startError?: string };
+
 /** Whether a new community can be created: on the account's node, or on the default host once it is reached. */
-export type CreateStatus = 'ready' | 'connecting' | 'failed' | 'unavailable';
+export type CreateStatus = 'sign-in' | 'ready' | 'connecting' | 'failed' | 'unavailable';
 
 /** The draft as a community edit for the hosting node; the address is sent only when the owner changed it. */
 const toHostEdit = ({ communityAddress, address, ...edit }: Record<string, unknown>) => (address && address !== communityAddress ? { ...edit, address } : edit);
@@ -59,24 +66,24 @@ const getCreateStatus = (defaultHostStatus: string, isConnectedToRpc: boolean): 
 const useSettingsHost = ({ isCreating, isEditing, communityAddress }: { isCreating: boolean; isEditing: boolean; communityAddress: string | undefined }) => {
   const { pkcRpcSettings, state: rpcState } = usePkcRpcSettings();
   const isConnectedToRpc = rpcState === 'connected';
-  const createsOnDefaultHost = useCreatesOnDefaultHost();
-  const defaultHost = useForgeHosting(isCreating && createsOnDefaultHost);
+  const { available, signedIn } = useSignIn();
+  const createsOnDefaultHost = isCreating && available;
+  const defaultHost = useForgeHosting(createsOnDefaultHost && signedIn);
   const hostedCommunity = useForgeCommunity(isEditing ? communityAddress : undefined);
   const hosted = hostedCommunity.state.status === 'connected' ? hostedCommunity.state : undefined;
-  const createsOnDefaultHostNow = defaultHost.state.status !== 'off';
   const defaultHostChallenges = defaultHost.state.status === 'connected' ? defaultHost.state.challenges : undefined;
   const failed = [defaultHost.state, hostedCommunity.state].find((state: HostState) => state.status === 'failed') as HostState | undefined;
 
   return {
     isConnectedToRpc,
     defaultHost,
-    createsOnDefaultHost: createsOnDefaultHostNow,
+    createsOnDefaultHost,
     hostedCommunity,
     hosted,
     isWaitingForHostedCommunity: hostedCommunity.state.status === 'connecting',
-    createStatus: getCreateStatus(defaultHost.state.status, isConnectedToRpc),
+    createStatus: createsOnDefaultHost && !signedIn ? 'sign-in' : getCreateStatus(defaultHost.state.status, isConnectedToRpc),
     /** The challenges the node offers. */
-    challengesSettings: createsOnDefaultHostNow ? defaultHostChallenges : (hosted?.challenges ?? pkcRpcSettings?.challenges),
+    challengesSettings: createsOnDefaultHost ? defaultHostChallenges : (hosted?.challenges ?? pkcRpcSettings?.challenges),
     /** Why the default host could not be reached, for creating or for editing a community it runs. */
     hostError: failed?.error,
   };
@@ -108,7 +115,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
 
   const account = useAccount();
   const requireSignIn = useRequireSignIn();
-  const challengeNames = Object.keys(challengesSettings ?? {});
+  const challengeNames = useMemo(() => Object.keys(challengesSettings ?? {}), [challengesSettings]);
 
   const isOwnerOrAdmin = isUserOwnerOrAdmin(roles, account?.author?.address);
   // Settings are readable only on the node that runs the community; owners and admins can still edit the public fields.
@@ -124,19 +131,20 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   // outlives these pages, already holds a create draft.
   const hasSetDefaultChallenge = useRef(false);
   useEffect(() => {
-    if (!isCreating || !account) return;
-    if (!useCommunitySettingsStore.getState().isCreateDraft) {
-      const ownerAddress = account.author?.address;
+    const ownerAddress = account?.author?.address;
+    if (!isCreating || !ownerAddress || createStatus === 'sign-in') return;
+    if (useCommunitySettingsStore.getState().createDraftOwner !== ownerAddress) {
+      hasSetDefaultChallenge.current = false;
       resetDraft();
       setDraft({
         title: '',
         description: '',
         suggested: {},
         rules: [],
-        roles: (ownerAddress ? { [ownerAddress]: { role: 'owner' } } : {}) as Roles,
+        roles: { [ownerAddress]: { role: 'owner' } } as Roles,
         settings: {},
         challenges: [],
-        isCreateDraft: true,
+        createDraftOwner: ownerAddress,
       });
     }
     const draftSettings = useCommunitySettingsStore.getState().settings;
@@ -145,7 +153,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (!challengesSettings[name]) return;
     setDraft({ settings: { ...draftSettings, challenges: [{ name, options: getChallengesOptions(challengesSettings)[name] || {} }] } });
     hasSetDefaultChallenge.current = true;
-  }, [isCreating, account, challengesSettings, resetDraft, setDraft]);
+  }, [isCreating, account, createStatus, challengesSettings, resetDraft, setDraft]);
 
   // An existing community's draft starts from its loaded settings, and is kept while the same community stays open.
   useEffect(() => {
@@ -168,8 +176,15 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   // read the outcome of the call they awaited from this ref
   const actionErrorRef = useRef<Error | undefined>(undefined);
   const draftGalleryLimit = useCommunitySettingsStore((state) => state.maxPostGalleryItems);
+  const { codes } = useDirectoryRegistry();
+  const requestedCode = useCommunitySettingsStore((state) => state.proposedDirectory);
+  const directoryCode = isCreating && isDirectoryCode(requestedCode, codes) ? requestedCode : '';
+  const directory = useDirectoryList(directoryCode);
+  // Include the displayed baseline only in the new community. Switching back to custom leaves the user's own rules intact.
+  const directoryRules = directory.list?.rules;
   const draftOptions = {
     ...publishOptions,
+    ...(directoryRules?.length && { rules: [...new Set([...directoryRules, ...(publishOptions.rules ?? [])])] }),
     // An edit that carries features replaces all of them, so a changed gallery limit goes in with the community's current ones.
     ...(draftGalleryLimit !== undefined && { features: withMaxPostGalleryItems(features, draftGalleryLimit) }),
   };
@@ -181,8 +196,14 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   };
   const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit(actionOptions);
   const { error: createError, createdCommunity, createCommunity } = useCreateCommunity(actionOptions);
-  const [hostCreatedAddress, setHostCreatedAddress] = useState<string>();
-  const createdAddress = createdCommunity?.address ?? hostCreatedAddress;
+  const [hostCreated, setHostCreated] = useState<{ address: string; startError?: string }>();
+  const [submitted, setSubmitted] = useState<{ owner: string; directoryCode: string }>();
+  // A late creation result belongs to the account that submitted it, even if another account has since signed in.
+  const createdAddress = submitted && submitted.owner === account?.author?.address ? (createdCommunity?.address ?? hostCreated?.address) : undefined;
+  const creationResult: CreatedCommunity | undefined =
+    createdAddress && submitted && (submitted.directoryCode || hostCreated?.startError)
+      ? { address: createdAddress, directoryCode: submitted.directoryCode, startError: hostCreated?.startError }
+      : undefined;
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<Error | undefined>(publishError || createError);
@@ -213,12 +234,16 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     return saveError;
   };
 
-  const createOnDefaultHost = async () => {
+  const createDelegated = async () => {
     const { communityAddress: _target, address: _address, ...createOptions } = draftOptions as Record<string, unknown>;
-    const created = await defaultHost.createCommunity(createOptions);
-    // The community exists once created, so a failed start must not hide it; it shows as unreachable until it runs.
-    await created.start().catch((startError: unknown) => console.warn('Failed to start the new community:', startError));
-    setHostCreatedAddress(created.address);
+    const created = createsOnDefaultHost ? await defaultHost.createCommunity(createOptions) : await defaultHost.createCommunity(createOptions, true);
+    // Starting can fail after the host has allocated a slot. Keep the address and offer management instead of a duplicate creation.
+    try {
+      await created.start();
+      setHostCreated({ address: created.address });
+    } catch (caught) {
+      setHostCreated({ address: created.address, startError: toError(caught).message });
+    }
   };
 
   /**
@@ -227,10 +252,14 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
    */
   const create = async (): Promise<Error | undefined> => {
     if (!requireSignIn()) return new SignInRequiredError();
+    const owner = account?.author?.address;
+    if (!owner || isSaving || creationResult || (directoryCode && !directory.list)) return;
+    setSubmitted({ owner, directoryCode });
+    setHostCreated(undefined);
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
-    const createHere = createsOnDefaultHost ? createOnDefaultHost : createCommunity;
+    const createHere = createsOnDefaultHost || hasOwnNode(account) ? createDelegated : createCommunity;
     try {
       await createHere();
     } catch (caught) {
@@ -245,10 +274,12 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
 
   const { subscribe } = useSubscribe({ communityAddress: createdAddress });
   const openCreatedCommunity = useEffectEvent((newAddress: string) => {
-    onCreated?.(newAddress);
     if (account) void subscribe();
     resetDraft();
-    navigate(getCommunityPath(newAddress));
+    if (!creationResult) {
+      onCreated?.(newAddress);
+      navigate(getCommunityPath(newAddress));
+    }
   });
   useEffect(() => {
     if (createdAddress) openCreatedCommunity(createdAddress);
@@ -265,6 +296,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     const deleteHere = hosted ? hostedCommunity.remove : () => deleteCommunity(communityAddress);
     try {
       await deleteHere();
+      if (!hosted && suggested?.uiType === 'author' && useProfileStore.getState().profiles[communityAddress]?.local) {
+        useProfileStore.getState().update(communityAddress, { local: false });
+      }
     } catch (caught) {
       result = { deleted: false, error: toError(caught) };
       setError(result.error);
@@ -283,6 +317,16 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     /** The community's first load failed for good. */
     hasFailedToLoad: community?.state === 'failed',
     isCreating,
+    createsOnDefaultHost,
+    creationResult,
+    directoryChoice: {
+      codes,
+      directoryCode,
+      directory,
+      select: (proposedDirectory: string) => setDraft({ proposedDirectory }),
+      disabled: isSaving,
+    },
+    waitingForDirectory: Boolean(directoryCode && !directory.list),
     isAuthorProfile: !isCreating && suggested?.uiType === 'author',
     isConnectedToRpc,
     createStatus,

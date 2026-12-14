@@ -1,4 +1,5 @@
 import PKC, { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
+import type { AccountService } from './bsip26';
 
 /**
  * Community hosting on the default host (Forge RPC), for creating a community when the account runs no node of its
@@ -8,8 +9,7 @@ import PKC, { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
  * it keeps the community's anchor key: Seedit generates the key, saves it in the account, and signs the anchor record
  * itself, so the host never holds it.
  *
- * Off unless VITE_FORGE_RPC_URL names the host's RPC websocket, e.g. ws://127.0.0.1:9876. Users never see the
- * host's name, so messages from here call it the community host.
+ * Off unless VITE_FORGE_RPC_URL names the host's RPC websocket, e.g. ws://127.0.0.1:9876.
  */
 
 export type ForgePkc = Awaited<ReturnType<typeof PKC>>;
@@ -17,7 +17,7 @@ type ForgeRpcSettings = NonNullable<ForgePkc['clients']['pkcRpcClients'][string]
 export type ForgeChallenges = NonNullable<ForgeRpcSettings['challenges']>;
 
 /** `deletedAt` marks a community deleted from the host; its anchor key is kept, since it still owns the address. */
-export type ForgeHostedCommunity = { forgeRpcUrl: string; anchorPrivateKey: string; createdAt: number; deletedAt?: number };
+export type ForgeHostedCommunity = { forgeRpcUrl?: string; anchorPrivateKey?: string; createdAt?: number; deletedAt?: number };
 
 /**
  * The account's profile (BSIP-14): a community anchored at the account's own signing key, so its address is the
@@ -26,7 +26,8 @@ export type ForgeHostedCommunity = { forgeRpcUrl: string; anchorPrivateKey: stri
 export type ForgeProfile = { forgeRpcUrl: string; address: string; createdAt: number };
 
 /** The signed-in host account on this device; without it the account cannot publish (see use-sign-in). */
-export type ForgeSignedIn = { forgeRpcUrl: string; email: string; credentialId?: string; signedInAt: number };
+export type ForgeSignedIn = { service: AccountService; email: string; signedInAt: number };
+export type AccountBinding = { host: string; email: string };
 
 /** Kept on the account, so account export backs up the anchor keys. */
 export type ForgeHosting = {
@@ -34,9 +35,38 @@ export type ForgeHosting = {
   communities: Record<string, ForgeHostedCommunity>;
   profile?: ForgeProfile;
   signedIn?: ForgeSignedIn;
+  browsingGuest?: true;
+  imported?: true;
+  bindings?: AccountBinding[];
+  pending?: AccountBinding;
 };
 
-export const getForgeRpcUrl = (): string | undefined => import.meta.env.VITE_FORGE_RPC_URL?.trim().replace(/\/+$/, '') || undefined;
+// An explicit RPC URL includes the node's own auth key. Never append an account service token to it.
+export const hasOwnNode = (account: Record<string, any> | undefined) => {
+  const defaults = globalThis.window?.defaultPkcOptions?.pkcRpcClientsOptions;
+  const urls: string[] = account?.pkcOptions?.pkcRpcClientsOptions ?? [];
+  return urls.some((url) => !Array.isArray(defaults) || !defaults.includes(url));
+};
+
+const normalizeForgeRpcUrl = (value: string) => {
+  const url = new URL(value.trim());
+  const loopback = url.hostname === 'localhost' || url.hostname === '[::1]' || /^127(?:\.\d{1,3}){3}$/.test(url.hostname);
+  if ((url.protocol !== 'wss:' && !(url.protocol === 'ws:' && loopback)) || url.username || url.password || url.search || url.hash || !/^\/*$/.test(url.pathname)) {
+    throw new Error('The profile host must use a secure WebSocket URL without credentials or a path.');
+  }
+  return url.origin;
+};
+
+/** Invalid or absent configuration keeps the optional hosting control off. */
+export const getForgeRpcUrl = (): string | undefined => {
+  const configured = import.meta.env.VITE_FORGE_RPC_URL?.trim();
+  if (!configured) return undefined;
+  try {
+    return normalizeForgeRpcUrl(configured);
+  } catch {
+    return undefined;
+  }
+};
 
 export const readForgeHosting = (account: object | undefined): ForgeHosting => {
   const stored = account && 'forgeHosting' in account ? (account.forgeHosting as Partial<ForgeHosting> | undefined) : undefined;
@@ -44,7 +74,11 @@ export const readForgeHosting = (account: object | undefined): ForgeHosting => {
     authKeys: stored?.authKeys ?? {},
     communities: stored?.communities ?? {},
     ...(stored?.profile ? { profile: stored.profile } : {}),
-    ...(stored?.signedIn ? { signedIn: stored.signedIn } : {}),
+    ...(stored?.browsingGuest === true ? { browsingGuest: true } : {}),
+    ...(stored?.bindings ? { bindings: stored.bindings } : {}),
+    ...(stored?.pending ? { pending: stored.pending } : {}),
+    ...(stored?.imported ? { imported: true } : {}),
+    ...(stored?.signedIn?.service ? { signedIn: stored.signedIn } : {}),
   };
 };
 
@@ -75,7 +109,7 @@ export const getProfileCreateOptions = (ownerAddress: string) => ({
 });
 
 /** The HTTP origin of the host's RPC websocket URL, which the signed message names. */
-export const getForgeHttpOrigin = (forgeRpcUrl: string) => new URL(forgeRpcUrl.replace(/^ws(s?):/i, 'http$1:')).origin;
+export const getForgeHttpOrigin = (forgeRpcUrl: string) => normalizeForgeRpcUrl(forgeRpcUrl).replace(/^ws/, 'http');
 
 const base64ToBytes = (base64: string) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
 const bytesToBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
@@ -98,28 +132,12 @@ export const signWithAccountKey = async (privateKeyBase64: string, message: stri
   return { publicKey: base64UrlToBase64(x), signature: bytesToBase64(signature) };
 };
 
-const readJsonObject = async (response: Response): Promise<Record<string, unknown>> => {
-  const json: unknown = await response.json().catch(() => undefined);
-  return json && typeof json === 'object' ? (json as Record<string, unknown>) : {};
-};
-
-export const postToForge = async (url: string, body?: unknown) => {
-  const response = await fetch(url, {
-    method: 'POST',
-    ...(body === undefined ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
-  });
-  if (!response.ok) {
-    const { error } = await readJsonObject(response);
-    throw new Error(typeof error === 'string' ? error : `the community host answered ${response.status}`);
-  }
-  return readJsonObject(response);
-};
-
 const FORGE_CONNECT_TIMEOUT_MS = 20_000;
 
 /** A pkc-js client that talks only to the host; the account's own client is untouched. */
 export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
-  const pkc = await PKC({ pkcRpcClientsOptions: [`${forgeRpcUrl}/${authKey}`] });
+  if (!/^[A-Za-z0-9_-]+$/.test(authKey)) throw new Error('invalid community host credential');
+  const pkc = await PKC({ pkcRpcClientsOptions: [`${normalizeForgeRpcUrl(forgeRpcUrl)}/${authKey}`] });
   try {
     const rpcClient = Object.values(pkc.clients.pkcRpcClients)[0];
     if (!rpcClient) throw new Error('no community host client');
@@ -137,7 +155,7 @@ export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
           reject(error);
         });
       }));
-    pkc.on('error', (error) => console.warn('community host error:', error));
+    pkc.on('error', () => {});
     return { pkc, challenges: settings.challenges ?? {} };
   } catch (error) {
     await pkc.destroy().catch(() => {});
@@ -161,7 +179,12 @@ export const toError = (error: unknown) => {
  * Creates the community on the host under the anchor, then signs and hands the host the anchor record that points at
  * the minter key the host holds. The caller starts it.
  */
-export const hostCommunityOnForge = async (pkc: ForgePkc, createOptions: Record<string, unknown>, anchorSigner: { address: string; privateKey: string }) => {
+export const hostCommunityOnForge = async (
+  pkc: ForgePkc,
+  createOptions: Record<string, unknown>,
+  anchorSigner: { address: string; privateKey: string },
+  rotate = false,
+) => {
   // The host refuses node-side thumbnail fetches: on a shared node, any poster's link could make them reach internal addresses.
   const settings = { ...(createOptions.settings && typeof createOptions.settings === 'object' ? createOptions.settings : {}), fetchThumbnailUrls: false };
   const community = await pkc
@@ -170,8 +193,9 @@ export const hostCommunityOnForge = async (pkc: ForgePkc, createOptions: Record<
   const minterAddress = community.signer?.address;
   if (!('publishAnchorRecord' in community) || !minterAddress) throw new Error('the community host did not create a community it runs');
   try {
-    // A new community's first anchor record is sequence 0; prepareAnchorPublish is only for re-publishing.
-    await community.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner, minterIpnsName: minterAddress, sequence: 0 }));
+    // A moved profile already has a record on the network. Never fall back to sequence zero on a failed rotation.
+    const sequence = rotate ? (await community.prepareAnchorPublish()).nextSequence : 0;
+    await community.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner, minterIpnsName: minterAddress, sequence }));
   } catch (error) {
     // Until its anchor record is published the community is only a claim, and it still counts toward the account's limit.
     await community.delete().catch(() => {});
@@ -210,3 +234,47 @@ export const editForgeCommunity = (community: ForgeCommunity, communityEdit: Rec
   community.edit(communityEdit as Parameters<ForgeCommunity['edit']>[0]).catch((error: unknown) => Promise.reject(toError(error)));
 
 export const deleteForgeCommunity = (community: ForgeCommunity) => community.delete().catch((error: unknown) => Promise.reject(toError(error)));
+
+/** Only resume an owner-scoped BSIP-14 community. Never delegate to an unrelated minter. */
+export const isAccountProfile = (community: ForgeCommunity, address: string): community is Extract<ForgeCommunity, { publishAnchorRecord: unknown }> =>
+  'publishAnchorRecord' in community &&
+  community.address === address &&
+  community.anchor?.publicKey === address &&
+  community.suggested?.uiType === 'author' &&
+  community.roles?.[address]?.role === 'owner' &&
+  !Object.entries(community.roles).some(([key, role]) => key !== address && role.role === 'owner') &&
+  Boolean(community.signer?.address);
+
+export const ensureHostedProfile = async (
+  pkc: ForgePkc,
+  signer: { address: string; privateKey: string },
+  title?: string,
+  { feedOnly = false, rotate = false }: { feedOnly?: boolean; rotate?: boolean } = {},
+) => {
+  const existing = await openForgeCommunity(pkc, signer.address);
+  if (!('publishAnchorRecord' in existing)) {
+    const profile = getProfileCreateOptions(signer.address);
+    // A desktop owner can publish directly to their node over RPC, without a public challenge topic.
+    const settings = feedOnly ? { ...profile.settings, disablePubsubChallengeExchange: true } : profile.settings;
+    const created = await hostCommunityOnForge(pkc, { ...profile, settings, ...(title ? { title } : {}) }, signer, rotate);
+    await created.start();
+    return;
+  }
+  if (!isAccountProfile(existing, signer.address)) throw new Error('This community is not your author profile.');
+  if (rotate) {
+    const { nextSequence } = await existing.prepareAnchorPublish();
+    await existing.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner: signer, minterIpnsName: existing.signer.address, sequence: nextSequence }));
+  } else if (existing.anchorRecordSequence === undefined && !existing.started) {
+    const prepared = await existing.prepareAnchorPublish().catch((error: unknown) => {
+      const data = error && typeof error === 'object' && 'data' in error ? Object(error.data) : undefined;
+      if (data?.nodeError === 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' || data?.reason === 'No anchor record has been published for this community; sign sequence 0')
+        return { hasPersistedAnchorRecord: false, nextSequence: 0 };
+      throw error;
+    });
+    if (!prepared.hasPersistedAnchorRecord) {
+      const record = await createAnchorIpnsRecord({ anchorSigner: signer, minterIpnsName: existing.signer.address, sequence: prepared.nextSequence });
+      await existing.publishAnchorRecord(record);
+    }
+  }
+  if (!existing.started) await existing.start();
+};
