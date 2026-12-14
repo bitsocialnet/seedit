@@ -9,6 +9,8 @@ const errors = [
   'invalid_signature',
   'invalid_login',
   'invalid_code',
+  'mfa_required',
+  'invalid_mfa',
   'antispam_failed',
   'email_unverified',
   'account_disabled',
@@ -134,10 +136,10 @@ export async function decryptAccountKey(wrapKey: CryptoKey, envelope: unknown) {
   }
 }
 
-export type AccountService = { host: string; api: string; node?: string; antispam?: { type: string; sitekey: string } };
+export type AccountService = { host: string; api: string; settings?: string; node?: string; antispam?: { type: string; sitekey: string } };
 export type ForgeSignIn = { authKey: string; credentialId?: string };
 type Login = { service: AccountService; email: string; password: string };
-type Credentials = Login & { accountPrivateKey: string };
+type Credentials = Login & { accountPrivateKey: string; mfaCode?: string };
 type Action = 'signup' | 'credentials' | 'delete';
 type Sign = (key: string, message: string) => Promise<{ publicKey: string; signature: string }>;
 const invalidService = (): never => {
@@ -161,6 +163,31 @@ function endpoint(value: unknown, node: boolean, local: boolean) {
   if (url.protocol !== (node ? 'wss:' : 'https:') && !(local && loopback(url) && url.protocol === (node ? 'ws:' : 'http:'))) return invalidService();
   if (node ? !/^wss?:\/\/[^/]+\/?$/i.test(value) : (!/^https:\/\/[^/]+/i.test(value) && !/^http:\/\/[^/]+/i.test(value)) || value.endsWith('/')) return invalidService();
   return node ? url.origin : value;
+}
+
+// Optional extension. Validate saved discovery data too. The service's dashboard owns
+// authentication and must never receive the app's bearer token in a URL.
+export function accountSettingsUrl(service?: AccountService): string | undefined {
+  const value = service?.settings;
+  if (!service || typeof value !== 'string' || !/^https?:\/\//i.test(value) || /[\s\\]/u.test(value)) return;
+  try {
+    const url = new URL(value);
+    const api = parsedUrl(service.api);
+    if (url.origin !== api.origin || url.username || url.password) return;
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback(url) && loopback(parsedUrl('https://' + service.host)))) return;
+    if ((url.search && url.search !== '?account=app') || (url.hash && !/^#[a-z-]+$/i.test(url.hash))) return;
+    return url.href;
+  } catch {
+    return;
+  }
+}
+
+// Sessions saved before this extension can discover the link on demand. An API
+// change must never silently point an existing account at a different provider.
+export async function refreshAccountSettings(service: AccountService): Promise<string | undefined> {
+  const discovered = await discoverAccountService(service.host);
+  if (discovered.host === service.host && discovered.api === service.api) return accountSettingsUrl(discovered);
+  return undefined;
 }
 
 async function fetchJson(url: string, options: RequestInit) {
@@ -194,6 +221,10 @@ export async function discoverAccountService(hostOrRpcUrl: string): Promise<Acco
   if (status !== 200 || body.v !== 1) return invalidService();
   const local = url.protocol === 'http:';
   const service: AccountService = { host: url.host, api: endpoint(body.api, false, local) };
+  if (typeof body.settings === 'string') {
+    const settings = accountSettingsUrl({ ...service, settings: body.settings });
+    if (settings) service.settings = settings;
+  }
   if (body.node !== undefined) service.node = endpoint(body.node, true, local);
   if (body.antispam !== undefined) {
     const check = body.antispam;
@@ -229,6 +260,14 @@ export function forgeAccountMessage(action: Action, api: string, challenge: stri
   return ['bitsocial-account-v1', 'action: ' + action, 'service: ' + api, 'challenge: ' + challenge].join('\n');
 }
 
+export async function importAccountSigner(seed: string) {
+  const prefix = [48, 46, 2, 1, 0, 48, 5, 6, 3, 43, 101, 112, 4, 34, 4, 32];
+  const key = await crypto.subtle.importKey('pkcs8', new Uint8Array([...prefix, ...decode(normalizeBareKey(seed))]), 'Ed25519', true, ['sign']);
+  const { x } = await crypto.subtle.exportKey('jwk', key);
+  if (!x) throw new AccountError('invalid_key');
+  return { key, publicKey: x.replace(/-/g, '+').replace(/_/g, '/') };
+}
+
 export function accountClient(label: string, sign: Sign) {
   async function proof(service: AccountService, action: Action, privateKey: string) {
     const { challenge, expiresAt } = await post(service, 'challenge', {});
@@ -258,20 +297,23 @@ export function accountClient(label: string, sign: Sign) {
         encryptedKey,
         keyProof,
         ...(check ? { antispam: { type: check.type, token: turnstileToken } } : {}),
-        ...(action === 'signup' ? { label } : {}),
+        ...(action === 'signup' ? { label } : input.mfaCode?.trim() ? { mfaCode: input.mfaCode.trim() } : {}),
       }),
     );
   }
   return {
     signUpOnForge: (input: Credentials & { turnstileToken?: string | undefined }) => write('signup', input, input.turnstileToken),
     changeForgeCredentials: (input: Credentials) => write('credentials', input),
-    async verifyForgeAccount({ service, email: input, password, code }: Login & { code: string }) {
+    async verifyForgeAccount({ service, email: input, password, code, accountPrivateKey }: Credentials & { code: string }) {
       const { email, authSecret } = await deriveAccountSecrets(input, password);
-      return session(await post(service, 'verify', { email, authSecret, code, label }));
+      // Two tabs may have identical email and password but different signers.
+      // Only the expected public key travels with the verification request.
+      const { publicKey } = await importAccountSigner(accountPrivateKey);
+      return session(await post(service, 'verify', { email, authSecret, code, label, expectedPublicKey: publicKey }));
     },
-    async logInOnForge({ service, email: input, password }: Login) {
+    async logInOnForge({ service, email: input, password, mfaCode }: Login & { mfaCode?: string }) {
       const { email, authSecret, wrapKey } = await deriveAccountSecrets(input, password);
-      const result = await post(service, 'login', { email, authSecret, label });
+      const result = await post(service, 'login', { email, authSecret, label, ...(mfaCode?.trim() && { mfaCode: mfaCode.trim() }) });
       const login = session(result);
       try {
         return { ...login, privateKey: await decryptAccountKey(wrapKey, result.encryptedKey) };
@@ -280,8 +322,8 @@ export function accountClient(label: string, sign: Sign) {
         throw error;
       }
     },
-    async deleteForgeAccount(service: AccountService, accountPrivateKey: string) {
-      await post(service, 'delete', { keyProof: await proof(service, 'delete', accountPrivateKey) });
+    async deleteForgeAccount(service: AccountService, accountPrivateKey: string, mfaCode?: string) {
+      await post(service, 'delete', { keyProof: await proof(service, 'delete', accountPrivateKey), ...(mfaCode?.trim() && { mfaCode: mfaCode.trim() }) });
     },
   };
 }

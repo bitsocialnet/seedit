@@ -28,6 +28,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [conflict, setConflict] = useState<string>();
+  const [mfaAttempt, setMfaAttempt] = useState(0);
   const [pending, setPending] = useState<SignUpResult>();
   const isSignUp = mode === 'signup';
   const isImport = mode === 'import';
@@ -57,6 +58,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     setConflict(undefined);
     setPassword('');
     setPending(undefined);
+    setMfaAttempt(0);
     open(nextMode);
     emailRef.current?.focus();
   };
@@ -64,11 +66,18 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   const handleError = (cause: unknown) => {
     if (cause instanceof KeyConflict) {
       setConflict(cause.previousAccountId);
+      setMfaAttempt(0);
       setError(t('account_key_changed'));
       return;
     }
     const code = getForgeAccountErrorCode(cause);
-    if (code === 'invalid_login') setError(t('invalid_login'));
+    if ((isLogin || editing) && (code === 'mfa_required' || code === 'invalid_mfa')) {
+      setPending(undefined);
+      setMfaAttempt((attempt) => attempt + 1);
+      if (code === 'invalid_mfa') setError(t('invalid_mfa'));
+    } else if (code === 'invalid_code') setError(t('invalid_mfa'));
+    else if (code === 'email_unverified') setError(t('email_unverified'));
+    else if (code === 'invalid_login') setError(t('invalid_login'));
     else if (code === 'email_taken') setError(t('email_taken'));
     else if (code === 'invalid_password' && [...password].length < PASSWORD_MIN_LENGTH) setError(t('password_min_length', { count: PASSWORD_MIN_LENGTH }));
     else if (code === 'invalid_service') setError(t('invalid_url_alert'));
@@ -88,7 +97,8 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     setIsBusy(true);
     const form = event.currentTarget;
     try {
-      const request = { email, password, ...(host.trim() && { host: host.trim() }) };
+      const mfaCode = mfaAttempt ? String(new FormData(form).get('mfaCode') ?? '').trim() : '';
+      const request = { email, password, ...(mfaCode && { mfaCode }), ...(host.trim() && { host: host.trim() }) };
       let result: SignUpResult | undefined;
       if (pending?.verify && !resend) result = await pending.verify(String(new FormData(form).get('code') ?? '').trim());
       else if (isImport) {
@@ -101,7 +111,9 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
       else if (isSignUp) result = await signUp({ ...request, displayName: name });
       else await logIn({ ...request, ...(conflict && { acceptedAccountId: conflict }) });
       if (result?.verify) {
+        if (resend) form.reset();
         setPending(result);
+        setMfaAttempt(0);
         setIsBusy(false);
         return;
       }
@@ -195,6 +207,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
                 value={email}
                 onChange={(event) => {
                   setEmail(event.target.value);
+                  setMfaAttempt(0);
                   setConflict(undefined);
                 }}
               />
@@ -266,6 +279,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
                   placeholder={defaultAccountHost() || 'accounts.example'}
                   onChange={(event) => {
                     setHost(event.target.value);
+                    setMfaAttempt(0);
                     setConflict(undefined);
                   }}
                 />
@@ -278,6 +292,27 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
               </p>
             )}
           </>
+        )}
+        {mfaAttempt > 0 && (
+          <div className={styles.field} key={mfaAttempt}>
+            <label className={styles.label} htmlFor={`${id}-mfa`}>
+              {t('mfa_code')}
+            </label>
+            <input
+              id={`${id}-mfa`}
+              name='mfaCode'
+              className={styles.input}
+              type='text'
+              autoComplete='one-time-code'
+              autoCapitalize='none'
+              spellCheck={false}
+              required
+              readOnly={isBusy}
+              ref={(element) => {
+                if (element && !isBusy) element.focus();
+              }}
+            />
+          </div>
         )}
         {error && (
           <p className={styles.error} role='alert'>

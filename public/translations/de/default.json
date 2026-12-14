@@ -513,7 +513,7 @@
   "already_have_account": "Haben Sie bereits ein Bitsocial-Konto? <1>Anmelden</1>",
   "want_to_join": "mitmachen? <1>anmelden</1> oder <2>registrieren</2> in Sekunden.",
   "log_in_or_sign_up": "<1>anmelden</1> oder <2>registrieren</2>",
-  "account_backup_notice": "Laden Sie eine Sicherung Ihres Kontoschlüssels herunter und halten Sie sie privat: Ihr Passwort kann nicht zurückgesetzt werden, und jeder mit der Datei kann Ihr Konto verwenden.",
+  "account_backup_notice": "Der Dienst kann ein vergessenes Passwort nicht wiederherstellen. Bewahre eine Sicherung deines Kontoschlüssels sicher auf. Wer den Schlüssel hat, kann dein Konto nutzen. E-Mail allein reicht zur Wiederherstellung nicht aus.",
   "settings": "Einstellungen",
   "view_profile": "Profil anzeigen",
   "logged_in_as": "angemeldet als",
@@ -556,7 +556,7 @@
   "avatar_url": "URL des Profilbilds",
   "custom_community": "Eigene Community (ohne Verzeichnis)",
   "community_directory_proposal": "Reiche nach der Erstellung einen Vorschlag auf GitHub zur Prüfung ein. Die Aufnahme erfolgt nicht automatisch.",
-  "community_host_plan": "Forge RPC bietet kostenloses Hosting. Höhere Limits und KI-Moderation erfordern einen kostenpflichtigen Tarif.",
+  "community_host_plan": "Forge RPC hostet Communitys bis zum Limit deines Kontos kostenlos.",
   "community_self_host": "Um die Community selbst zu hosten, speichere den Export und ihren privaten Schlüssel. Halte den Schlüssel geheim.",
   "community_backup": "Privaten Community-Schlüssel herunterladen",
   "community_key_on_other_device": "Hole den privaten Schlüssel von dem Gerät, auf dem du die Community erstellt hast.",
@@ -576,5 +576,9 @@
   "new_password": "Neues Passwort",
   "resend_code": "Code erneut senden",
   "forget_local": "Abmelden und lokale Daten und Schlüssel dieses Kontos löschen",
-  "account_service_privacy": "Der Dienst kann deine E-Mail-Adresse mit deinem öffentlichen Profil verknüpfen. Verwende ein eigenes Passwort."
+  "account_service_privacy": "Der Dienst kann deine E-Mail-Adresse mit deinem öffentlichen Profil verknüpfen. Verwende ein eigenes Passwort.",
+  "account_security": "Kontosicherheit und Zwei-Faktor-Authentifizierung",
+  "mfa_code": "Code aus der Authenticator-App oder einmaliger Wiederherstellungscode",
+  "invalid_mfa": "Ungültiger Code. Versuche es erneut.",
+  "email_unverified": "Die Registrierung ist noch offen. Registriere dich mit demselben Schlüssel erneut, um einen neuen Bestätigungscode zu erhalten."
 }

@@ -513,7 +513,7 @@
   "already_have_account": "Už máte účet Bitsocial? <1>Přihlaste se</1>",
   "want_to_join": "chcete se přidat? <1>přihlaste se</1> nebo <2>zaregistrujte</2> během pár sekund.",
   "log_in_or_sign_up": "<1>přihlásit se</1> nebo <2>registrovat se</2>",
-  "account_backup_notice": "Stáhněte si zálohu klíče účtu a uchovejte ji v soukromí: heslo nelze obnovit a kdokoli se souborem může váš účet používat.",
+  "account_backup_notice": "Služba nemůže obnovit zapomenuté heslo. Zálohu klíče k účtu uchovávejte v tajnosti. Kdokoli s klíčem může váš účet používat. Samotný e-mail k obnovení přístupu nestačí.",
   "settings": "nastavení",
   "view_profile": "zobrazit profil",
   "logged_in_as": "přihlášen jako",
@@ -556,7 +556,7 @@
   "avatar_url": "URL profilového obrázku",
   "custom_community": "Vlastní komunita (bez adresáře)",
   "community_directory_proposal": "Po vytvoření odešlete návrh na GitHubu ke kontrole. Zařazení není automatické.",
-  "community_host_plan": "Forge RPC nabízí hosting zdarma. Vyšší limity a moderování pomocí AI vyžadují placený tarif.",
+  "community_host_plan": "Forge RPC hostuje komunity zdarma až do limitu vašeho účtu.",
   "community_self_host": "Pro vlastní hosting si uložte export komunity a její soukromý klíč. Klíč nikomu nesdělujte.",
   "community_backup": "Stáhnout soukromý klíč komunity",
   "community_key_on_other_device": "Soukromý klíč získáte ze zařízení, na kterém jste komunitu vytvořili.",
@@ -576,5 +576,9 @@
   "new_password": "Nové heslo",
   "resend_code": "Poslat kód znovu",
   "forget_local": "Odhlásit se a smazat místní data a klíče tohoto účtu",
-  "account_service_privacy": "Služba může propojit e-mail s vaším veřejným profilem. Použijte jedinečné heslo."
+  "account_service_privacy": "Služba může propojit e-mail s vaším veřejným profilem. Použijte jedinečné heslo.",
+  "account_security": "Zabezpečení účtu a dvoufázové ověření",
+  "mfa_code": "Kód z ověřovací aplikace nebo jednorázový kód pro obnovení",
+  "invalid_mfa": "Neplatný kód. Zkuste to znovu.",
+  "email_unverified": "Registrace není dokončena. Zaregistrujte se znovu se stejným klíčem a dostanete nový ověřovací kód."
 }

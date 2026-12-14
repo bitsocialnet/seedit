@@ -513,7 +513,7 @@
   "already_have_account": "已有 Bitsocial 账户？<1>登录</1>",
   "want_to_join": "想加入？几秒钟即可<1>登录</1>或<2>注册</2>。",
   "log_in_or_sign_up": "<1>登录</1>或<2>注册</2>",
-  "account_backup_notice": "请下载账户密钥的备份并妥善保密：密码无法重置，任何拥有该文件的人都可以使用您的账户。",
+  "account_backup_notice": "服务方无法找回遗忘的密码。请妥善保管账户密钥备份。任何持有密钥的人都可以使用你的账户。仅凭电子邮件无法恢复访问权限。",
   "settings": "设置",
   "view_profile": "查看个人资料",
   "logged_in_as": "已登录为",
@@ -556,7 +556,7 @@
   "avatar_url": "头像 URL",
   "custom_community": "自定义社区（不加入目录）",
   "community_directory_proposal": "创建后，请在 GitHub 上提交申请以供审核。社区不会自动加入目录。",
-  "community_host_plan": "Forge RPC 提供免费托管。提高限额和使用 AI 审核需要付费套餐。",
+  "community_host_plan": "在账户额度内，Forge RPC 免费为社区提供托管服务。",
   "community_self_host": "如需自行托管，请保存社区导出文件和私钥。切勿泄露私钥。",
   "community_backup": "下载社区私钥",
   "community_key_on_other_device": "请从创建社区时使用的设备上获取私钥。",
@@ -576,5 +576,9 @@
   "new_password": "新密码",
   "resend_code": "重新发送验证码",
   "forget_local": "退出登录并清除此账号的本地数据和密钥",
-  "account_service_privacy": "服务可将你的邮箱与公开个人资料关联。请使用独一无二的密码。"
+  "account_service_privacy": "服务可将你的邮箱与公开个人资料关联。请使用独一无二的密码。",
+  "account_security": "账户安全和双重验证",
+  "mfa_code": "身份验证器代码或一次性恢复码",
+  "invalid_mfa": "验证码无效，请重试。",
+  "email_unverified": "注册尚未完成。请使用同一密钥重新注册，以获取新的验证码。"
 }

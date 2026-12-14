@@ -103,9 +103,7 @@ export const ForgeCommunityHosting = ({ address, buttonClassName }: { address?: 
   if (address ? !hosted || hosted.deletedAt : !rpcUrl) return null;
   // The local key remains useful even when the configured host is down or has changed.
   const dashboard =
-    rpcUrl && (!address || hosted?.forgeRpcUrl === rpcUrl)
-      ? `${getForgeHttpOrigin(rpcUrl)}/dashboard?account=app#${address ? 'community/' + encodeURIComponent(address) : 'billing'}`
-      : undefined;
+    rpcUrl && address && hosted?.forgeRpcUrl === rpcUrl ? `${getForgeHttpOrigin(rpcUrl)}/dashboard?account=app#community/${encodeURIComponent(address)}` : undefined;
   const anchorPrivateKey = hosted?.anchorPrivateKey;
   const saveKey = async () => {
     if (!address || !anchorPrivateKey) return;
@@ -118,7 +116,7 @@ export const ForgeCommunityHosting = ({ address, buttonClassName }: { address?: 
   };
   return (
     <div className={styles.info}>
-      {dashboard && <p>{t(address ? 'community_self_host' : 'community_host_plan')}</p>}
+      {(!address || dashboard) && <p>{t(address ? 'community_self_host' : 'community_host_plan')}</p>}
       {address && !anchorPrivateKey && <p>{t('community_key_on_other_device')}</p>}
       <div className={styles.actions}>
         {anchorPrivateKey && (
@@ -128,7 +126,7 @@ export const ForgeCommunityHosting = ({ address, buttonClassName }: { address?: 
         )}
         {dashboard && (
           <a href={dashboard} target='_blank' rel='noopener noreferrer'>
-            {address ? 'Forge RPC · Export ↗' : 'Forge RPC ↗'}
+            Forge RPC · Export ↗
           </a>
         )}
       </div>

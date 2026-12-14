@@ -513,7 +513,7 @@
   "already_have_account": "Zaten bir Bitsocial hesabınız var mı? <1>Giriş yapın</1>",
   "want_to_join": "katılmak ister misiniz? saniyeler içinde <1>giriş yapın</1> veya <2>kaydolun</2>.",
   "log_in_or_sign_up": "<1>giriş yap</1> veya <2>kaydol</2>",
-  "account_backup_notice": "Hesap anahtarınızın yedeğini indirin ve gizli tutun: parolanız sıfırlanamaz ve dosyaya sahip olan herkes hesabınızı kullanabilir.",
+  "account_backup_notice": "Hizmet unutulan bir şifreyi kurtaramaz. Hesap anahtarınızın yedeğini gizli tutun. Anahtara sahip herkes hesabınızı kullanabilir. E-posta tek başına erişimi geri yüklemeye yetmez.",
   "settings": "ayarlar",
   "view_profile": "profili görüntüle",
   "logged_in_as": "giriş yapılan hesap",
@@ -556,7 +556,7 @@
   "avatar_url": "Profil resmi URL’si",
   "custom_community": "Kendi topluluğunuz (dizin dışında)",
   "community_directory_proposal": "Oluşturduktan sonra incelenmesi için GitHub’da bir öneri gönderin. Topluluk otomatik olarak listelenmez.",
-  "community_host_plan": "Forge RPC ücretsiz barındırma sunar. Daha yüksek sınırlar ve yapay zekâ ile moderasyon için ücretli plan gerekir.",
+  "community_host_plan": "Forge RPC, hesap sınırınıza kadar toplulukları ücretsiz barındırır.",
   "community_self_host": "Kendiniz barındırmak için topluluğun dışa aktarılan dosyasını ve özel anahtarını kaydedin. Anahtarı gizli tutun.",
   "community_backup": "Topluluğun özel anahtarını indir",
   "community_key_on_other_device": "Özel anahtarı topluluğu oluşturduğunuz cihazdan alın.",
@@ -576,5 +576,9 @@
   "new_password": "Yeni parola",
   "resend_code": "Kodu tekrar gönder",
   "forget_local": "Çıkış yap ve bu hesabın yerel verileriyle anahtarlarını sil",
-  "account_service_privacy": "Hizmet e-postanı herkese açık profilinle ilişkilendirebilir. Benzersiz bir parola kullan."
+  "account_service_privacy": "Hizmet e-postanı herkese açık profilinle ilişkilendirebilir. Benzersiz bir parola kullan.",
+  "account_security": "Hesap güvenliği ve iki faktörlü kimlik doğrulama",
+  "mfa_code": "Doğrulama uygulamasındaki kod veya tek kullanımlık kurtarma kodu",
+  "invalid_mfa": "Kod geçersiz. Tekrar deneyin.",
+  "email_unverified": "Kayıt tamamlanmadı. Yeni bir doğrulama kodu almak için aynı anahtarla tekrar kaydolun."
 }

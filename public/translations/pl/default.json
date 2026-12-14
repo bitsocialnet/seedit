@@ -513,7 +513,7 @@
   "already_have_account": "Masz już konto Bitsocial? <1>Zaloguj się</1>",
   "want_to_join": "chcesz dołączyć? <1>zaloguj się</1> lub <2>zarejestruj się</2> w kilka sekund.",
   "log_in_or_sign_up": "<1>zaloguj się</1> lub <2>zarejestruj się</2>",
-  "account_backup_notice": "Pobierz kopię zapasową klucza konta i zachowaj ją w tajemnicy: hasła nie można zresetować, a każdy, kto ma ten plik, może używać Twojego konta.",
+  "account_backup_notice": "Usługa nie może odzyskać zapomnianego hasła. Zachowaj kopię klucza konta w tajemnicy. Każdy, kto ma klucz, może korzystać z Twojego konta. Sam e-mail nie wystarczy do odzyskania dostępu.",
   "settings": "ustawienia",
   "view_profile": "zobacz profil",
   "logged_in_as": "zalogowano jako",
@@ -556,7 +556,7 @@
   "avatar_url": "Adres URL zdjęcia profilowego",
   "custom_community": "Własna społeczność (bez katalogu)",
   "community_directory_proposal": "Po utworzeniu wyślij propozycję do oceny na GitHubie. Dodanie do katalogu nie jest automatyczne.",
-  "community_host_plan": "Forge RPC oferuje bezpłatny hosting. Wyższe limity i moderacja przez AI wymagają płatnego planu.",
+  "community_host_plan": "Forge RPC bezpłatnie hostuje społeczności do limitu Twojego konta.",
   "community_self_host": "Aby samodzielnie hostować społeczność, zapisz plik eksportu i jej klucz prywatny. Zachowaj klucz w tajemnicy.",
   "community_backup": "Pobierz klucz prywatny społeczności",
   "community_key_on_other_device": "Pobierz klucz prywatny z urządzenia, na którym utworzono społeczność.",
@@ -576,5 +576,9 @@
   "new_password": "Nowe hasło",
   "resend_code": "Wyślij kod ponownie",
   "forget_local": "Wyloguj się i usuń lokalne dane i klucze tego konta",
-  "account_service_privacy": "Usługa może powiązać adres e-mail z Twoim publicznym profilem. Użyj unikalnego hasła."
+  "account_service_privacy": "Usługa może powiązać adres e-mail z Twoim publicznym profilem. Użyj unikalnego hasła.",
+  "account_security": "Bezpieczeństwo konta i uwierzytelnianie dwuskładnikowe",
+  "mfa_code": "Kod z aplikacji uwierzytelniającej lub jednorazowy kod odzyskiwania",
+  "invalid_mfa": "Nieprawidłowy kod. Spróbuj ponownie.",
+  "email_unverified": "Rejestracja jest niedokończona. Zarejestruj się ponownie z tym samym kluczem, aby uzyskać nowy kod weryfikacyjny."
 }

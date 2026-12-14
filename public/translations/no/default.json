@@ -513,7 +513,7 @@
   "already_have_account": "Har du allerede en Bitsocial-konto? <1>Logg inn</1>",
   "want_to_join": "vil du være med? <1>logg inn</1> eller <2>registrer deg</2> på sekunder.",
   "log_in_or_sign_up": "<1>logg inn</1> eller <2>registrer deg</2>",
-  "account_backup_notice": "Last ned en sikkerhetskopi av kontonøkkelen din og hold den privat: passordet ditt kan ikke tilbakestilles, og alle som har filen kan bruke kontoen din.",
+  "account_backup_notice": "Tjenesten kan ikke gjenopprette et glemt passord. Hold sikkerhetskopien av kontonøkkelen hemmelig. Alle med nøkkelen kan bruke kontoen din. E-post alene er ikke nok til å gjenopprette tilgangen.",
   "settings": "innstillinger",
   "view_profile": "vis profil",
   "logged_in_as": "logget inn som",
@@ -556,7 +556,7 @@
   "avatar_url": "URL til profilbildet",
   "custom_community": "Eget fellesskap (uten katalog)",
   "community_directory_proposal": "Send inn et forslag på GitHub for vurdering etter opprettelsen. Oppføring skjer ikke automatisk.",
-  "community_host_plan": "Forge RPC tilbyr gratis hosting. Høyere grenser og KI-moderering krever et betalt abonnement.",
+  "community_host_plan": "Forge RPC tilbyr gratis drift av fellesskap opp til grensen for kontoen din.",
   "community_self_host": "For å drifte fellesskapet selv må du lagre eksportfilen og den private nøkkelen. Hold nøkkelen hemmelig.",
   "community_backup": "Last ned fellesskapets private nøkkel",
   "community_key_on_other_device": "Hent den private nøkkelen fra enheten du opprettet fellesskapet på.",
@@ -576,5 +576,9 @@
   "new_password": "Nytt passord",
   "resend_code": "Send kode på nytt",
   "forget_local": "Logg ut og slett kontoens lokale data og nøkler",
-  "account_service_privacy": "Tjenesten kan knytte e-postadressen til den offentlige profilen din. Bruk et unikt passord."
+  "account_service_privacy": "Tjenesten kan knytte e-postadressen til den offentlige profilen din. Bruk et unikt passord.",
+  "account_security": "Kontosikkerhet og tofaktorautentisering",
+  "mfa_code": "Kode fra autentiseringsappen eller engangskode for gjenoppretting",
+  "invalid_mfa": "Ugyldig kode. Prøv igjen.",
+  "email_unverified": "Registreringen er ufullstendig. Registrer deg på nytt med samme nøkkel for å få en ny bekreftelseskode."
 }

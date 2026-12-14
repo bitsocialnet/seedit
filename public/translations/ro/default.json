@@ -513,7 +513,7 @@
   "already_have_account": "Ai deja un cont Bitsocial? <1>Autentifică-te</1>",
   "want_to_join": "vrei să te alături? <1>autentifică-te</1> sau <2>înregistrează-te</2> în câteva secunde.",
   "log_in_or_sign_up": "<1>autentifică-te</1> sau <2>înregistrează-te</2>",
-  "account_backup_notice": "Descarcă o copie de rezervă a cheii contului tău și păstrează-o privată: parola nu poate fi resetată, iar oricine are fișierul îți poate folosi contul.",
+  "account_backup_notice": "Serviciul nu poate recupera o parolă uitată. Păstrează în secret o copie a cheii contului. Oricine are cheia îți poate folosi contul. E-mailul singur nu este suficient pentru a recupera accesul.",
   "settings": "setări",
   "view_profile": "vezi profilul",
   "logged_in_as": "autentificat ca",
@@ -556,7 +556,7 @@
   "avatar_url": "Adresa URL a imaginii de profil",
   "custom_community": "Comunitate proprie (fără director)",
   "community_directory_proposal": "După creare, trimite o propunere pe GitHub pentru evaluare. Includerea nu este automată.",
-  "community_host_plan": "Forge RPC oferă găzduire gratuită. Limitele mai mari și moderarea cu IA necesită un plan plătit.",
+  "community_host_plan": "Forge RPC găzduiește gratuit comunități în limita contului tău.",
   "community_self_host": "Pentru a găzdui comunitatea pe cont propriu, salvează exportul și cheia privată a comunității. Păstrează cheia secretă.",
   "community_backup": "Descarcă cheia privată a comunității",
   "community_key_on_other_device": "Ia cheia privată de pe dispozitivul pe care ai creat comunitatea.",
@@ -576,5 +576,9 @@
   "new_password": "Parolă nouă",
   "resend_code": "Retrimite codul",
   "forget_local": "Deconectează-te și șterge datele și cheile locale ale contului",
-  "account_service_privacy": "Serviciul poate asocia e-mailul cu profilul tău public. Folosește o parolă unică."
+  "account_service_privacy": "Serviciul poate asocia e-mailul cu profilul tău public. Folosește o parolă unică.",
+  "account_security": "Securitatea contului și autentificare în doi pași",
+  "mfa_code": "Cod din aplicația de autentificare sau cod de recuperare de unică folosință",
+  "invalid_mfa": "Cod nevalid. Încearcă din nou.",
+  "email_unverified": "Înregistrarea este în așteptare. Înregistrează-te din nou cu aceeași cheie pentru a primi un nou cod de verificare."
 }

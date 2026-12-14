@@ -122,6 +122,7 @@ describe('signUp', () => {
 
     await expect(signUp({ email: ' Me@Example.com', password: 'correct horse', displayName: 'Me' })).resolves.toEqual({});
 
+    expect(testState.getTurnstileToken).toHaveBeenCalledWith('site-key', 'signup');
     expect(testState.signUpOnForge).toHaveBeenCalledWith({
       service: challengedService,
       email: 'me@example.com',
@@ -354,16 +355,30 @@ describe('BSIP-26 services', () => {
     testState.changeForgeCredentials.mockRejectedValue({ code: 'email_unverified' });
     testState.verifyForgeAccount.mockResolvedValue({ authKey: 'new-token' });
     const next = { email: 'new@example.com', password: 'new password' };
-    const { verify } = await changeCredentials({ ...next, host: 'other.example' });
-    expect(testState.changeForgeCredentials).toHaveBeenCalledWith({ ...next, service, accountPrivateKey: account.signer.privateKey });
+    const { verify } = await changeCredentials({ ...next, host: 'other.example', mfaCode: '001234' });
+    expect(testState.changeForgeCredentials).toHaveBeenCalledWith({ ...next, service, mfaCode: '001234', accountPrivateKey: account.signer.privateKey });
     expect(testState.accounts['account-1'].forgeHosting).toEqual(signedInHosting);
     await verify?.('Ab01cdEF');
-    expect(testState.verifyForgeAccount).toHaveBeenCalledWith({ ...next, service, code: 'Ab01cdEF' });
+    expect(testState.verifyForgeAccount).toHaveBeenCalledWith({ ...next, service, accountPrivateKey: account.signer.privateKey, code: 'Ab01cdEF' });
     expect(testState.accounts['account-1'].forgeHosting).toMatchObject({ signedIn: { email: next.email, service }, authKeys: { [HOST]: 'new-token' } });
-    await removeServiceAccount();
-    expect(testState.deleteForgeAccount).toHaveBeenCalledWith(service, account.signer.privateKey);
+    expect(JSON.stringify(testState.accounts['account-1'].forgeHosting)).not.toContain('001234');
+    await removeServiceAccount('abcd-4321');
+    expect(testState.deleteForgeAccount).toHaveBeenCalledWith(service, account.signer.privateKey, 'abcd-4321');
     expect(testState.accounts['account-1'].forgeHosting.authKeys).toEqual({});
     expect(testState.accounts['account-1'].signer).toEqual(account.signer);
+  });
+  it('resends and verifies a signup using the original signer and password', async () => {
+    testState.signUpOnForge.mockRejectedValue({ code: 'email_unverified' });
+    testState.verifyForgeAccount.mockRejectedValueOnce({ code: 'invalid_code' }).mockResolvedValueOnce({ authKey: 'verified' });
+    const registration = { ...request, displayName: 'Reader' };
+    await signUp(registration);
+    const { verify } = await signUp(registration);
+    for (const [args] of testState.signUpOnForge.mock.calls) expect(args.accountPrivateKey).toBe('account-1-key');
+    await expect(verify?.('wrong001')).rejects.toMatchObject({ code: 'invalid_code' });
+    await verify?.('valid002');
+    expect(testState.verifyForgeAccount).toHaveBeenLastCalledWith({ ...request, service, accountPrivateKey: 'account-1-key', code: 'valid002' });
+    expect(testState.accounts['account-1'].forgeHosting.pending).toBeUndefined();
+    expect(testState.accounts['account-1'].signer.privateKey).toBe('account-1-key');
   });
   it('persists no session or secrets before signup verification and rejects a changed active account', async () => {
     testState.signUpOnForge.mockRejectedValue({ code: 'email_unverified' });

@@ -513,7 +513,7 @@
   "already_have_account": "Sudah punya akun Bitsocial? <1>Masuk</1>",
   "want_to_join": "mau bergabung? <1>masuk</1> atau <2>daftar</2> dalam hitungan detik.",
   "log_in_or_sign_up": "<1>masuk</1> atau <2>daftar</2>",
-  "account_backup_notice": "Unduh cadangan kunci akun Anda dan jaga kerahasiaannya: kata sandi Anda tidak dapat diatur ulang, dan siapa pun yang memiliki file ini dapat menggunakan akun Anda.",
+  "account_backup_notice": "Layanan tidak dapat memulihkan kata sandi yang terlupa. Rahasiakan salinan cadangan kunci akun Anda. Siapa pun yang memiliki kunci dapat menggunakan akun Anda. Email saja tidak cukup untuk memulihkan akses.",
   "settings": "pengaturan",
   "view_profile": "lihat profil",
   "logged_in_as": "masuk sebagai",
@@ -556,7 +556,7 @@
   "avatar_url": "URL foto profil",
   "custom_community": "Komunitas sendiri (tanpa direktori)",
   "community_directory_proposal": "Setelah dibuat, ajukan usulan di GitHub untuk ditinjau. Komunitas tidak otomatis masuk direktori.",
-  "community_host_plan": "Forge RPC menawarkan hosting gratis. Batas lebih tinggi dan moderasi AI memerlukan paket berbayar.",
+  "community_host_plan": "Forge RPC menyediakan hosting komunitas gratis hingga batas akun Anda.",
   "community_self_host": "Untuk hosting mandiri, simpan hasil ekspor komunitas dan kunci privatnya. Rahasiakan kunci tersebut.",
   "community_backup": "Unduh kunci privat komunitas",
   "community_key_on_other_device": "Ambil kunci privat dari perangkat yang digunakan untuk membuat komunitas.",
@@ -576,5 +576,9 @@
   "new_password": "Kata sandi baru",
   "resend_code": "Kirim ulang kode",
   "forget_local": "Keluar dan hapus data serta kunci lokal akun ini",
-  "account_service_privacy": "Layanan dapat mengaitkan email dengan profil publikmu. Gunakan kata sandi unik."
+  "account_service_privacy": "Layanan dapat mengaitkan email dengan profil publikmu. Gunakan kata sandi unik.",
+  "account_security": "Keamanan akun dan autentikasi dua faktor",
+  "mfa_code": "Kode aplikasi autentikator atau kode pemulihan sekali pakai",
+  "invalid_mfa": "Kode tidak valid. Coba lagi.",
+  "email_unverified": "Pendaftaran belum selesai. Daftar lagi dengan kunci yang sama untuk mendapatkan kode verifikasi baru."
 }

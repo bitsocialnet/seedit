@@ -513,7 +513,7 @@
   "already_have_account": "May Bitsocial account ka na? <1>Mag-log in</1>",
   "want_to_join": "gusto mong sumali? <1>mag-log in</1> o <2>mag-sign up</2> sa loob ng ilang segundo.",
   "log_in_or_sign_up": "<1>mag-log in</1> o <2>mag-sign up</2>",
-  "account_backup_notice": "I-download ang backup ng iyong account key at panatilihin itong pribado: hindi maaaring i-reset ang iyong password, at magagamit ng sinumang may file ang iyong account.",
+  "account_backup_notice": "Hindi maibabalik ng serbisyo ang nakalimutang password. Itago ang backup ng susi ng account mo. Magagamit ng sinumang may susi ang account mo. Hindi sapat ang email lang para maibalik ang access.",
   "settings": "mga setting",
   "view_profile": "tingnan ang profile",
   "logged_in_as": "naka-log in bilang",
@@ -556,7 +556,7 @@
   "avatar_url": "URL ng larawan sa profile",
   "custom_community": "Sariling komunidad (walang direktoryo)",
   "community_directory_proposal": "Pagkatapos gumawa, magsumite ng panukala sa GitHub para suriin. Hindi awtomatiko ang paglista.",
-  "community_host_plan": "Libre ang pagho-host sa Forge RPC. Kailangan ng bayad na plan para sa mas mataas na limitasyon at pagmo-moderate gamit ang AI.",
+  "community_host_plan": "Libre ang pag-host ng mga komunidad sa Forge RPC hanggang sa limitasyon ng iyong account.",
   "community_self_host": "Para ikaw ang mag-host, i-save ang export ng komunidad at ang pribadong susi nito. Ilagay sa ligtas at lihim na lugar ang susi.",
   "community_backup": "I-download ang pribadong susi ng komunidad",
   "community_key_on_other_device": "Kunin ang pribadong susi sa device kung saan mo ginawa ang komunidad.",
@@ -576,5 +576,9 @@
   "new_password": "Bagong password",
   "resend_code": "Ipadala ulit ang code",
   "forget_local": "Mag-log out at burahin ang lokal na data at mga susi ng account na ito",
-  "account_service_privacy": "Maaaring iugnay ng serbisyo ang email mo sa pampubliko mong profile. Gumamit ng natatanging password."
+  "account_service_privacy": "Maaaring iugnay ng serbisyo ang email mo sa pampubliko mong profile. Gumamit ng natatanging password.",
+  "account_security": "Seguridad ng account at dalawang hakbang na pagpapatunay",
+  "mfa_code": "Code mula sa authenticator app o recovery code na isang beses lang magagamit",
+  "invalid_mfa": "Maling code. Subukang muli.",
+  "email_unverified": "Hindi pa tapos ang pagpaparehistro. Magrehistro muli gamit ang parehong susi para sa bagong verification code."
 }

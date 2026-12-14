@@ -23,6 +23,7 @@ const signInState = vi.hoisted(() => ({
   email: undefined as string | undefined,
   logOut: vi.fn(),
   serviceName: 'accounts.example',
+  service: { host: 'accounts.example', api: 'https://api.example/v1', settings: 'https://api.example/dashboard#security' },
   downloadAccountKey: vi.fn(async () => {}),
   forgetLocalAccount: vi.fn(async () => {}),
   removeServiceAccount: vi.fn(async () => {}),
@@ -152,6 +153,8 @@ describe('AccountSettings with sign-in', () => {
     Object.assign(signInState, { available: true, signedIn: true, email: 'me@example.org' });
     render();
     expect(container.textContent).toContain('accounts.example');
+    const settings = container.querySelector('a[href="https://api.example/dashboard#security"]');
+    expect(settings?.getAttribute('rel')).toBe('noopener noreferrer');
     await act(async () => getButton('download_account_key')?.click());
     expect(signInState.downloadAccountKey).toHaveBeenCalledOnce();
     act(() => getButton('edit · email / password')?.click());
@@ -168,8 +171,15 @@ describe('AccountSettings with sign-in', () => {
       await act(async () => getButton('forget_local')?.click());
       expect(signInState.forgetLocalAccount).toHaveBeenCalledOnce();
       expect(signInState.removeServiceAccount).not.toHaveBeenCalled();
+      signInState.removeServiceAccount.mockRejectedValueOnce({ code: 'mfa_required' });
       await act(async () => getButton('delete · account (accounts.example)')?.click());
       expect(signInState.removeServiceAccount).toHaveBeenCalledOnce();
+      const field = container.querySelector<HTMLInputElement>('[name=mfaCode]')!;
+      field.value = '000123';
+      await act(async () => {
+        field.form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+      expect(signInState.removeServiceAccount).toHaveBeenLastCalledWith('000123');
       expect(confirm).toHaveBeenCalledTimes(5);
     } finally {
       confirm.mockRestore();

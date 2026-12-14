@@ -513,7 +513,7 @@
   "already_have_account": "Har du allerede en Bitsocial-konto? <1>Log ind</1>",
   "want_to_join": "vil du være med? <1>log ind</1> eller <2>opret konto</2> på få sekunder.",
   "log_in_or_sign_up": "<1>log ind</1> eller <2>opret konto</2>",
-  "account_backup_notice": "Download en sikkerhedskopi af din kontonøgle og hold den privat: din adgangskode kan ikke nulstilles, og enhver med filen kan bruge din konto.",
+  "account_backup_notice": "Tjenesten kan ikke gendanne en glemt adgangskode. Hold sikkerhedskopien af din kontonøgle hemmelig. Alle med nøglen kan bruge din konto. E-mail alene kan ikke gendanne adgangen.",
   "settings": "indstillinger",
   "view_profile": "vis profil",
   "logged_in_as": "logget ind som",
@@ -556,7 +556,7 @@
   "avatar_url": "URL til profilbillede",
   "custom_community": "Eget fællesskab (uden katalog)",
   "community_directory_proposal": "Indsend et forslag til vurdering på GitHub efter oprettelsen. Optagelse sker ikke automatisk.",
-  "community_host_plan": "Forge RPC tilbyder gratis hosting. Højere grænser og AI-moderation kræver et betalt abonnement.",
+  "community_host_plan": "Forge RPC tilbyder gratis hosting af fællesskaber op til grænsen for din konto.",
   "community_self_host": "Gem fællesskabets eksport og private nøgle for selv at hoste det. Hold nøglen hemmelig.",
   "community_backup": "Hent fællesskabets private nøgle",
   "community_key_on_other_device": "Hent den private nøgle fra den enhed, du oprettede fællesskabet på.",
@@ -576,5 +576,9 @@
   "new_password": "Ny adgangskode",
   "resend_code": "Send koden igen",
   "forget_local": "Log ud og slet kontoens lokale data og nøgler",
-  "account_service_privacy": "Tjenesten kan knytte din e-mail til din offentlige profil. Brug en unik adgangskode."
+  "account_service_privacy": "Tjenesten kan knytte din e-mail til din offentlige profil. Brug en unik adgangskode.",
+  "account_security": "Kontosikkerhed og totrinsbekræftelse",
+  "mfa_code": "Kode fra godkendelsesappen eller engangskode til gendannelse",
+  "invalid_mfa": "Ugyldig kode. Prøv igen.",
+  "email_unverified": "Tilmeldingen er ikke fuldført. Tilmeld dig igen med samme nøgle for at få en ny bekræftelseskode."
 }

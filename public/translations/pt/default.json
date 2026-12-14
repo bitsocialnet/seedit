@@ -513,7 +513,7 @@
   "already_have_account": "Já tem uma conta Bitsocial? <1>Entre</1>",
   "want_to_join": "quer participar? <1>entre</1> ou <2>cadastre-se</2> em segundos.",
   "log_in_or_sign_up": "<1>entrar</1> ou <2>cadastrar-se</2>",
-  "account_backup_notice": "Baixe um backup da chave da sua conta e mantenha-o privado: sua senha não pode ser redefinida, e qualquer pessoa com o arquivo pode usar sua conta.",
+  "account_backup_notice": "O serviço não consegue recuperar uma senha esquecida. Guarde uma cópia privada da chave da sua conta. Quem tiver a chave poderá usar sua conta. Só o e-mail não basta para recuperar o acesso.",
   "settings": "configurações",
   "view_profile": "ver perfil",
   "logged_in_as": "conectado como",
@@ -556,7 +556,7 @@
   "avatar_url": "URL da foto de perfil",
   "custom_community": "Comunidade própria (sem diretório)",
   "community_directory_proposal": "Após a criação, envie uma proposta no GitHub para análise. A inclusão não é automática.",
-  "community_host_plan": "O Forge RPC oferece hospedagem gratuita. Limites maiores e moderação por IA exigem um plano pago.",
+  "community_host_plan": "O Forge RPC hospeda comunidades gratuitamente até o limite da sua conta.",
   "community_self_host": "Para hospedar a comunidade por conta própria, guarde o arquivo exportado e a chave privada. Mantenha a chave em segredo.",
   "community_backup": "Baixar chave privada da comunidade",
   "community_key_on_other_device": "Obtenha a chave privada no dispositivo em que criou a comunidade.",
@@ -576,5 +576,9 @@
   "new_password": "Nova senha",
   "resend_code": "Reenviar código",
   "forget_local": "Sair e apagar os dados e as chaves locais desta conta",
-  "account_service_privacy": "O serviço pode associar seu e-mail ao seu perfil público. Use uma senha exclusiva."
+  "account_service_privacy": "O serviço pode associar seu e-mail ao seu perfil público. Use uma senha exclusiva.",
+  "account_security": "Segurança da conta e autenticação de dois fatores",
+  "mfa_code": "Código do aplicativo autenticador ou código de recuperação de uso único",
+  "invalid_mfa": "Código inválido. Tente novamente.",
+  "email_unverified": "O cadastro está pendente. Cadastre-se de novo com a mesma chave para receber um novo código de verificação."
 }

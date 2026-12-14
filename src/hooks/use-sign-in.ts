@@ -104,7 +104,7 @@ const restoreHostedAccount = async (forgeRpcUrl: string, accountId: string, auth
   }
 };
 
-type Login = { email: string; password: string; host?: string };
+type Login = { email: string; password: string; host?: string; mfaCode?: string };
 type Session = { service: AccountService; email: string; authKey: string };
 type Registration = Login & { displayName?: string };
 export type SignUpResult = { profileError?: string; verify?: (code: string) => Promise<SignUpResult> };
@@ -137,7 +137,7 @@ const saveSession = async (account: StoredAccount, { service, email, authKey }: 
 const onOwnNode = (account: StoredAccount) =>
   hasOwnNode(account) || Boolean(account.pkcOptions?.pkcRpcClientsOptions?.length && useProfileStore.getState().profiles[account.signer.address]?.local);
 
-const register = async ({ email: input, password, host, displayName }: Registration, signup: boolean): Promise<SignUpResult> => {
+const register = async ({ email: input, password, host, displayName, mfaCode }: Registration, signup: boolean): Promise<SignUpResult> => {
   const account = getActiveAccount();
   if (!account?.signer?.privateKey) throw new Error('Missing account key');
   const { signedIn, imported } = readForgeHosting(account);
@@ -151,10 +151,10 @@ const register = async ({ email: input, password, host, displayName }: Registrat
   const submit = async () => {
     if (!signup) {
       assertActive(account);
-      return changeForgeCredentials(request);
+      return changeForgeCredentials({ ...request, ...(mfaCode && { mfaCode }) });
     }
     if (service.antispam && service.antispam.type !== 'turnstile') throw Object.assign(new Error('unsupported_antispam'), { code: 'unsupported_antispam' });
-    const turnstileToken = service.antispam ? await getTurnstileToken(service.antispam.sitekey) : undefined;
+    const turnstileToken = service.antispam ? await getTurnstileToken(service.antispam.sitekey, 'signup') : undefined;
     assertActive(account);
     return signUpOnForge({ ...request, turnstileToken });
   };
@@ -193,7 +193,7 @@ const register = async ({ email: input, password, host, displayName }: Registrat
       verify: (code: string) =>
         changeSession(async () => {
           assertActive(account);
-          return complete(await verifyForgeAccount({ service, email, password, code }));
+          return complete(await verifyForgeAccount({ ...request, code }));
         }),
     };
   }
@@ -252,13 +252,13 @@ export const importAccountKey = (key: string) =>
     await activateKey(active, normalizeBareKey(key.trim()));
   });
 
-export const logIn = ({ email: input, password, host, acceptedAccountId }: Login & { acceptedAccountId?: string }) =>
+export const logIn = ({ email: input, password, host, mfaCode, acceptedAccountId }: Login & { acceptedAccountId?: string }) =>
   changeSession(async () => {
     const active = getActiveAccount();
     if (!active?.pkc) throw new Error('Missing account');
     const service = await discover(host);
     const email = normalizeEmail(input);
-    const { authKey, privateKey } = await logInOnForge({ service, email, password });
+    const { authKey, privateKey } = await logInOnForge({ service, email, password, ...(mfaCode && { mfaCode }) });
     try {
       await activateKey(active, privateKey, { service, email, authKey }, acceptedAccountId);
     } catch (error) {
@@ -267,7 +267,7 @@ export const logIn = ({ email: input, password, host, acceptedAccountId }: Login
     }
   });
 
-const leaveAccount = async (action: 'logout' | 'forget' | 'delete') => {
+const leaveAccount = async (action: 'logout' | 'forget' | 'delete', mfaCode?: string) => {
   const account = getActiveAccount();
   if (!account) return;
   const { signedIn, authKeys, imported } = readForgeHosting(account);
@@ -281,7 +281,7 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete') => {
   assertActive(account);
   const service = signedIn?.service;
   const tokenKey = service?.node ?? service?.api;
-  if (action === 'delete' && service) await deleteForgeAccount(service, account.signer.privateKey);
+  if (action === 'delete' && service) await deleteForgeAccount(service, account.signer.privateKey, mfaCode);
   await updateForgeHosting(account.id, ({ signedIn: _signedIn, imported: _imported, ...hosting }) => {
     const remaining = { ...hosting.authKeys };
     if (tokenKey) delete remaining[tokenKey];
@@ -303,7 +303,7 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete') => {
 
 export const logOut = () => changeSession(() => leaveAccount('logout'));
 export const forgetLocalAccount = () => changeSession(() => leaveAccount('forget'));
-export const removeServiceAccount = () => changeSession(() => leaveAccount('delete'));
+export const removeServiceAccount = (mfaCode?: string) => changeSession(() => leaveAccount('delete', mfaCode));
 
 export const useSignIn = () => {
   const account = useAccount();
@@ -314,6 +314,8 @@ export const useSignIn = () => {
     signedIn: isSignedInAccount(account),
     imported: hosting.imported,
     serviceName: hosting.signedIn?.service.host,
+    service: hosting.signedIn?.service,
+    signedInAt: hosting.signedIn?.signedInAt,
     email: hosting.signedIn?.email,
     profileAddress: hosting.profile?.address,
     signUp,

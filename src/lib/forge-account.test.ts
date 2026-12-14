@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { decryptAccountKey, deriveAccountSecrets, encryptAccountKey, normalizePassword } from './bsip26';
+import { accountSettingsUrl, refreshAccountSettings, decryptAccountKey, deriveAccountSecrets, encryptAccountKey, normalizePassword } from './bsip26';
 import {
   changeForgeCredentials,
   deleteForgeAccount,
@@ -88,8 +88,8 @@ describe('BSIP-26 compatibility', () => {
       .mockResolvedValueOnce(reply({ token }));
     await expect(signUpOnForge({ ...signup, service: discovered, turnstileToken: 'pass' })).rejects.toThrow('email_unverified');
     expect(body(2).antispam).toEqual({ type: 'turnstile', token: 'pass' });
-    await verifyForgeAccount({ ...login, code: '12345678' });
-    expect(body(3)).toEqual({ email: first.email, authSecret: first.authSecret, code: '12345678', label: expect.any(String) });
+    await verifyForgeAccount({ ...signup, code: '12345678' });
+    expect(body(3)).toEqual({ email: first.email, authSecret: first.authSecret, code: '12345678', label: expect.any(String), expectedPublicKey: first.accountPublicKey });
   });
   it('keeps credentials on the discovered endpoints and signs distinct actions', async () => {
     request.mockResolvedValueOnce(challenge()).mockResolvedValueOnce(reply({ token })).mockResolvedValueOnce(challenge()).mockResolvedValueOnce(reply({}));
@@ -133,5 +133,70 @@ describe('BSIP-26 compatibility', () => {
       request.mockResolvedValueOnce(reply({ v: 1, api: service.api, ...extra }));
       await expect(discoverAccountService('accounts.example')).rejects.toThrow('invalid_service');
     }
+  });
+});
+
+describe('Optional service security extensions', () => {
+  const origin = new URL(service.api).origin;
+  const settings = origin + '/dashboard#security';
+  it('validates optional settings on discovery and when loading an existing session', async () => {
+    request.mockResolvedValueOnce(reply({ v: 1, api: service.api, settings }));
+    expect(await discoverAccountService(service.host)).toEqual({ ...service, settings });
+    for (const link of [
+      'https://other.example/security',
+      'javascript:alert(1)',
+      settings.replace('://', '://user:password@'),
+      origin + '/dashboard?token=secret',
+      origin + '/dashboard#token=secret',
+    ]) {
+      request.mockResolvedValueOnce(reply({ v: 1, api: service.api, settings: link }));
+      expect(await discoverAccountService(service.host)).toEqual(service);
+      expect(accountSettingsUrl({ ...service, settings: link })).toBeUndefined();
+    }
+    const local = { host: 'localhost:9876', api: 'http://localhost:9876/v1', settings: 'http://localhost:9876/dashboard#security' };
+    expect(accountSettingsUrl(local)).toBe(local.settings);
+    expect(accountSettingsUrl({ ...local, host: service.host })).toBeUndefined();
+  });
+  it('refreshes the original account service only, without credentials or redirects', async () => {
+    request.mockResolvedValueOnce(reply({ v: 1, api: service.api, settings })).mockResolvedValueOnce(reply({ v: 1, api: service.api + '/new', settings }));
+    expect(await refreshAccountSettings(service)).toBe(settings);
+    expect(await refreshAccountSettings(service)).toBeUndefined();
+    expect(request.mock.calls[0]).toEqual([
+      'https://accounts.example/.well-known/bitsocial-account',
+      expect.objectContaining({ method: 'GET', credentials: 'omit', redirect: 'error' }),
+    ]);
+    expect(request.mock.calls[0][1]?.headers).toBeUndefined();
+  });
+  it('prompts only when required and sends authenticator or recovery codes in the login body', async () => {
+    request
+      .mockResolvedValueOnce(reply({ error: 'mfa_required' }, 403))
+      .mockResolvedValueOnce(reply({ error: 'invalid_mfa' }, 401))
+      .mockResolvedValueOnce(reply({ token, encryptedKey: first.encryptedKey }));
+    await expect(logInOnForge(login)).rejects.toThrow('mfa_required');
+    await expect(logInOnForge({ ...login, mfaCode: '001234' })).rejects.toThrow('invalid_mfa');
+    await expect(logInOnForge({ ...login, mfaCode: ' ABC-def-007 ' })).resolves.toMatchObject({ authKey: token });
+    expect(body(0)).not.toHaveProperty('mfaCode');
+    expect(body(1).mfaCode).toBe('001234');
+    expect(body(2).mfaCode).toBe('ABC-def-007');
+    for (const [url] of request.mock.calls) expect(url).toBe(service.api + '/login');
+  });
+  it('uses a fresh proof after deletion prompts and keeps MFA out of email verification', async () => {
+    request
+      .mockResolvedValueOnce(challenge())
+      .mockResolvedValueOnce(reply({ verification: 'email' }, 202))
+      .mockResolvedValueOnce(reply({ token }))
+      .mockResolvedValueOnce(challenge())
+      .mockResolvedValueOnce(reply({ error: 'mfa_required' }, 403))
+      .mockResolvedValueOnce(reply({ challenge: 'fresh', expiresAt: Date.now() + 50000 }))
+      .mockResolvedValueOnce(reply({}));
+    await expect(changeForgeCredentials({ ...signup, mfaCode: '000001' })).rejects.toThrow('email_unverified');
+    await verifyForgeAccount({ ...signup, code: 'abc12345' });
+    await expect(deleteForgeAccount(service, first.accountPrivateKey)).rejects.toThrow('mfa_required');
+    await deleteForgeAccount(service, first.accountPrivateKey, '000002');
+    expect(body(1).mfaCode).toBe('000001');
+    expect(body(2)).not.toHaveProperty('mfaCode');
+    expect(body(4)).not.toHaveProperty('mfaCode');
+    expect(body(6)).toMatchObject({ mfaCode: '000002', keyProof: { challenge: 'fresh', publicKey: body(4).keyProof.publicKey } });
+    expect(body(6).keyProof.signature).not.toBe(body(4).keyProof.signature);
   });
 });

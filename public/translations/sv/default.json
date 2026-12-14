@@ -513,7 +513,7 @@
   "already_have_account": "Har du redan ett Bitsocial-konto? <1>Logga in</1>",
   "want_to_join": "vill du vara med? <1>logga in</1> eller <2>registrera dig</2> på några sekunder.",
   "log_in_or_sign_up": "<1>logga in</1> eller <2>registrera dig</2>",
-  "account_backup_notice": "Ladda ner en säkerhetskopia av din kontonyckel och håll den privat: ditt lösenord kan inte återställas och alla som har filen kan använda ditt konto.",
+  "account_backup_notice": "Tjänsten kan inte återställa ett glömt lösenord. Håll säkerhetskopian av kontonyckeln hemlig. Alla som har nyckeln kan använda ditt konto. Enbart e-post räcker inte för att återställa åtkomsten.",
   "settings": "inställningar",
   "view_profile": "visa profil",
   "logged_in_as": "inloggad som",
@@ -556,7 +556,7 @@
   "avatar_url": "URL till profilbilden",
   "custom_community": "Egen gemenskap (utan katalog)",
   "community_directory_proposal": "Skicka ett förslag för granskning på GitHub efter att du skapat gemenskapen. Den listas inte automatiskt.",
-  "community_host_plan": "Forge RPC erbjuder kostnadsfri drift. Högre gränser och AI-moderering kräver en betalplan.",
+  "community_host_plan": "Forge RPC erbjuder kostnadsfri drift av grupper upp till gränsen för ditt konto.",
   "community_self_host": "För att själv driva gemenskapen behöver du spara exportfilen och den privata nyckeln. Håll nyckeln hemlig.",
   "community_backup": "Hämta gemenskapens privata nyckel",
   "community_key_on_other_device": "Hämta den privata nyckeln från enheten där du skapade gemenskapen.",
@@ -576,5 +576,9 @@
   "new_password": "Nytt lösenord",
   "resend_code": "Skicka koden igen",
   "forget_local": "Logga ut och radera lokala data och nycklar för kontot",
-  "account_service_privacy": "Tjänsten kan koppla din e-postadress till din offentliga profil. Använd ett unikt lösenord."
+  "account_service_privacy": "Tjänsten kan koppla din e-postadress till din offentliga profil. Använd ett unikt lösenord.",
+  "account_security": "Kontosäkerhet och tvåfaktorsautentisering",
+  "mfa_code": "Kod från autentiseringsappen eller återställningskod för engångsbruk",
+  "invalid_mfa": "Ogiltig kod. Försök igen.",
+  "email_unverified": "Registreringen är inte klar. Registrera dig igen med samma nyckel för att få en ny verifieringskod."
 }

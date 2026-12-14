@@ -7,6 +7,7 @@ const INTERACTIVE_TOKEN_TIMEOUT_MS = 120_000;
 
 interface TurnstileRenderOptions {
   sitekey: string;
+  action?: 'signup';
   appearance: 'always' | 'execute' | 'interaction-only';
   retry: 'auto' | 'never';
   'refresh-expired': 'auto' | 'manual' | 'never';
@@ -97,7 +98,7 @@ function showWidgetContainer(container: HTMLDivElement) {
  * Cloudflare demands interaction, and is removed once the token (or an error)
  * arrives. Rejects on script load failure, widget error, expiry or timeout.
  */
-export async function getTurnstileToken(sitekey: string): Promise<string> {
+export async function getTurnstileToken(sitekey: string, action?: 'signup'): Promise<string> {
   const turnstile = await loadTurnstile();
 
   return new Promise<string>((resolve, reject) => {
@@ -134,6 +135,7 @@ export async function getTurnstileToken(sitekey: string): Promise<string> {
     try {
       widgetId = turnstile.render(container, {
         sitekey,
+        ...(action && { action }),
         appearance: 'interaction-only',
         // Fail fast into the upload error path instead of retrying behind the user's back.
         retry: 'never',

@@ -66,6 +66,7 @@ describe('SignInModal', () => {
   beforeEach(() => {
     useDeviceReady.setState(true);
     testState.signUp.mockReset().mockResolvedValue({});
+    testState.changeCredentials.mockReset().mockResolvedValue({});
     testState.logIn.mockReset().mockResolvedValue(undefined);
     useSignInModalStore.getState().close();
     container = document.createElement('div');
@@ -215,6 +216,37 @@ describe('SignInModal', () => {
     expect(useSignInModalStore.getState().mode).toBeUndefined();
   });
 
+  it.each(['login', 'credentials'] as const)('requests MFA only after a challenge for %s and allows a recovery code retry', async (mode) => {
+    const action = mode === 'login' ? testState.logIn : testState.changeCredentials;
+    action.mockReset().mockRejectedValueOnce({ code: 'mfa_required' }).mockRejectedValueOnce({ code: 'invalid_mfa' }).mockResolvedValueOnce({});
+    useSignInModalStore.getState().open(mode);
+    await render();
+    await type('email', 'reader@example.org');
+    await type('password', 'unique password');
+    expect(query('[name=mfaCode]')).toBeNull();
+    await submit();
+    expect(getInput('mfaCode').autocomplete).toBe('one-time-code');
+    await type('mfaCode', '001234');
+    await submit();
+    expect(query('[role=alert]')?.textContent).toBe('invalid_mfa');
+    expect(getInput('mfaCode').value).toBe('');
+    await type('mfaCode', 'ABCD-5678');
+    await submit();
+    expect(action).toHaveBeenLastCalledWith({ email: 'reader@example.org', password: 'unique password', mfaCode: 'ABCD-5678' });
+    expect(query('dialog')).toBeNull();
+  });
+  it('guides a pending login back to sign-up with the existing key', async () => {
+    testState.logIn.mockRejectedValueOnce({ code: 'email_unverified' });
+    await render('login');
+    await type('email', 'reader@example.org');
+    await type('password', 'existing password');
+    await submit();
+    expect(query('[role=alert]')?.textContent).toBe('email_unverified');
+    await act(async () => [...container.querySelectorAll('button')].find((button) => button.textContent === 'no_bitsocial_account')?.click());
+    expect(getInput('email').value).toBe('reader@example.org');
+    expect(getInput('password').value).toBe('');
+    expect(testState.signUp).not.toHaveBeenCalled();
+  });
   it('passes an explicit service hostname and handles verification before closing', async () => {
     const verify = vi.fn(async () => ({}));
     testState.signUp.mockResolvedValue({ verify });
@@ -228,6 +260,14 @@ describe('SignInModal', () => {
     expect(testState.signUp).toHaveBeenCalledWith({ host: 'custom.example', email: 'tom@example.org', password: 'strong test', displayName: 'Tom' });
     expect(query('dialog')?.textContent).toContain('pending_signup');
     expect(getInput('code').autocomplete).toBe('one-time-code');
+    verify.mockRejectedValueOnce({ code: 'invalid_code' });
+    await type('code', 'badcode1');
+    await submit();
+    expect(query('[role=alert]')?.textContent).toBe('invalid_mfa');
+    await act(async () => query<HTMLButtonElement>('button[name=resend]')?.click());
+    expect(testState.signUp).toHaveBeenCalledTimes(2);
+    expect(testState.signUp.mock.calls[1]).toEqual(testState.signUp.mock.calls[0]);
+    expect(getInput('code').value).toBe('');
     await type('code', 'Ab01cDEF');
     await submit();
     expect(verify).toHaveBeenCalledWith('Ab01cDEF');

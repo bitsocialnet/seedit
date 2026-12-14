@@ -513,7 +513,7 @@
   "already_have_account": "Đã có tài khoản Bitsocial? <1>Đăng nhập</1>",
   "want_to_join": "muốn tham gia? <1>đăng nhập</1> hoặc <2>đăng ký</2> chỉ trong vài giây.",
   "log_in_or_sign_up": "<1>đăng nhập</1> hoặc <2>đăng ký</2>",
-  "account_backup_notice": "Tải xuống bản sao lưu khóa tài khoản của bạn và giữ riêng tư: mật khẩu không thể đặt lại, và bất kỳ ai có tệp này đều có thể dùng tài khoản của bạn.",
+  "account_backup_notice": "Dịch vụ không thể khôi phục mật khẩu đã quên. Giữ bí mật bản sao lưu khóa tài khoản. Bất kỳ ai có khóa đều có thể sử dụng tài khoản của bạn. Chỉ email thôi thì không thể khôi phục quyền truy cập.",
   "settings": "cài đặt",
   "view_profile": "xem hồ sơ",
   "logged_in_as": "đăng nhập với tư cách",
@@ -556,7 +556,7 @@
   "avatar_url": "URL ảnh đại diện",
   "custom_community": "Cộng đồng riêng (ngoài danh mục)",
   "community_directory_proposal": "Sau khi tạo, hãy gửi đề xuất trên GitHub để được xem xét. Cộng đồng không tự động được đưa vào danh mục.",
-  "community_host_plan": "Forge RPC cung cấp dịch vụ lưu trữ miễn phí. Để tăng hạn mức và dùng AI kiểm duyệt, bạn cần gói trả phí.",
+  "community_host_plan": "Forge RPC lưu trữ cộng đồng miễn phí trong giới hạn tài khoản của bạn.",
   "community_self_host": "Để tự lưu trữ, hãy lưu tệp xuất của cộng đồng và khóa riêng của cộng đồng. Giữ bí mật khóa này.",
   "community_backup": "Tải khóa riêng của cộng đồng",
   "community_key_on_other_device": "Lấy khóa riêng từ thiết bị bạn đã dùng để tạo cộng đồng.",
@@ -576,5 +576,9 @@
   "new_password": "Mật khẩu mới",
   "resend_code": "Gửi lại mã",
   "forget_local": "Đăng xuất và xóa dữ liệu cùng khóa của tài khoản trên thiết bị này",
-  "account_service_privacy": "Dịch vụ có thể liên kết email với hồ sơ công khai của bạn. Hãy dùng mật khẩu riêng."
+  "account_service_privacy": "Dịch vụ có thể liên kết email với hồ sơ công khai của bạn. Hãy dùng mật khẩu riêng.",
+  "account_security": "Bảo mật tài khoản và xác thực hai yếu tố",
+  "mfa_code": "Mã từ ứng dụng xác thực hoặc mã khôi phục dùng một lần",
+  "invalid_mfa": "Mã không hợp lệ. Hãy thử lại.",
+  "email_unverified": "Bạn chưa hoàn tất đăng ký. Hãy đăng ký lại bằng cùng khóa để nhận mã xác minh mới."
 }

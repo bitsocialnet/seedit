@@ -513,7 +513,7 @@
   "already_have_account": "Keni tashmë një llogari Bitsocial? <1>Hyni</1>",
   "want_to_join": "doni t'i bashkoheni? <1>hyni</1> ose <2>regjistrohuni</2> brenda pak sekondash.",
   "log_in_or_sign_up": "<1>hyr</1> ose <2>regjistrohu</2>",
-  "account_backup_notice": "Shkarkoni një kopje rezervë të çelësit të llogarisë suaj dhe mbajeni private: fjalëkalimi nuk mund të rivendoset dhe kushdo që ka skedarin mund ta përdorë llogarinë tuaj.",
+  "account_backup_notice": "Shërbimi nuk mund të rikthejë një fjalëkalim të harruar. Mbaje të fshehtë kopjen rezervë të çelësit të llogarisë. Kushdo me çelësin mund të përdorë llogarinë tënde. Vetëm emaili nuk mjafton për të rifituar aksesin.",
   "settings": "cilësimet",
   "view_profile": "shiko profilin",
   "logged_in_as": "i identifikuar si",
@@ -556,7 +556,7 @@
   "avatar_url": "URL-ja e fotos së profilit",
   "custom_community": "Bashkësi e pavarur (pa direktori)",
   "community_directory_proposal": "Pas krijimit, paraqit një propozim në GitHub për shqyrtim. Përfshirja nuk bëhet automatikisht.",
-  "community_host_plan": "Forge RPC ofron strehim falas. Kufijtë më të lartë dhe moderimi me IA kërkojnë një plan me pagesë.",
+  "community_host_plan": "Forge RPC strehon komunitete falas deri në kufirin e llogarisë tënde.",
   "community_self_host": "Për ta strehuar vetë, ruaj skedarin e eksportuar të bashkësisë dhe çelësin e saj privat. Mbaje çelësin të fshehtë.",
   "community_backup": "Shkarko çelësin privat të bashkësisë",
   "community_key_on_other_device": "Merre çelësin privat nga pajisja ku krijove bashkësinë.",
@@ -576,5 +576,9 @@
   "new_password": "Fjalëkalim i ri",
   "resend_code": "Ridërgo kodin",
   "forget_local": "Dil dhe fshi të dhënat dhe çelësat lokalë të kësaj llogarie",
-  "account_service_privacy": "Shërbimi mund ta lidhë emailin me profilin tënd publik. Përdor një fjalëkalim unik."
+  "account_service_privacy": "Shërbimi mund ta lidhë emailin me profilin tënd publik. Përdor një fjalëkalim unik.",
+  "account_security": "Siguria e llogarisë dhe verifikimi me dy faktorë",
+  "mfa_code": "Kodi i aplikacionit të verifikimit ose kodi njëpërdorimësh i rikuperimit",
+  "invalid_mfa": "Kodi është i pavlefshëm. Provo përsëri.",
+  "email_unverified": "Regjistrimi nuk ka përfunduar. Regjistrohu sërish me të njëjtin çelës për të marrë një kod të ri verifikimi."
 }

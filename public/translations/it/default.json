@@ -513,7 +513,7 @@
   "already_have_account": "Hai già un account Bitsocial? <1>Accedi</1>",
   "want_to_join": "vuoi unirti? <1>accedi</1> o <2>registrati</2> in pochi secondi.",
   "log_in_or_sign_up": "<1>accedi</1> o <2>registrati</2>",
-  "account_backup_notice": "Scarica un backup della chiave del tuo account e tienilo privato: la password non può essere reimpostata e chiunque abbia il file può usare il tuo account.",
+  "account_backup_notice": "Il servizio non può recuperare una password dimenticata. Conserva una copia privata della chiave del tuo account. Chiunque abbia la chiave può usare il tuo account. L’email da sola non basta per recuperare l’accesso.",
   "settings": "impostazioni",
   "view_profile": "vedi profilo",
   "logged_in_as": "accesso effettuato come",
@@ -556,7 +556,7 @@
   "avatar_url": "URL dell’immagine del profilo",
   "custom_community": "Comunità personalizzata (senza directory)",
   "community_directory_proposal": "Dopo la creazione, invia una proposta su GitHub per la revisione. L’inserimento non è automatico.",
-  "community_host_plan": "Forge RPC offre hosting gratuito. Per limiti più alti e moderazione con IA serve un piano a pagamento.",
+  "community_host_plan": "Forge RPC ospita gratuitamente le comunità fino al limite del tuo account.",
   "community_self_host": "Per ospitare la comunità in autonomia, salva il file di esportazione e la chiave privata. Tieni segreta la chiave.",
   "community_backup": "Scarica la chiave privata della comunità",
   "community_key_on_other_device": "Recupera la chiave privata dal dispositivo su cui hai creato la comunità.",
@@ -576,5 +576,9 @@
   "new_password": "Nuova password",
   "resend_code": "Invia di nuovo il codice",
   "forget_local": "Esci e cancella i dati e le chiavi locali di questo account",
-  "account_service_privacy": "Il servizio può collegare la tua email al tuo profilo pubblico. Usa una password unica."
+  "account_service_privacy": "Il servizio può collegare la tua email al tuo profilo pubblico. Usa una password unica.",
+  "account_security": "Sicurezza dell’account e autenticazione a due fattori",
+  "mfa_code": "Codice dell’app di autenticazione o codice di recupero monouso",
+  "invalid_mfa": "Codice non valido. Riprova.",
+  "email_unverified": "La registrazione è in sospeso. Registrati di nuovo con la stessa chiave per ricevere un nuovo codice di verifica."
 }

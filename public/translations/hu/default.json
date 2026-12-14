@@ -513,7 +513,7 @@
   "already_have_account": "Már van Bitsocial-fiókod? <1>Jelentkezz be</1>",
   "want_to_join": "csatlakoznál? <1>jelentkezz be</1> vagy <2>regisztrálj</2> pár másodperc alatt.",
   "log_in_or_sign_up": "<1>bejelentkezés</1> vagy <2>regisztráció</2>",
-  "account_backup_notice": "Töltsd le a fiókkulcsod biztonsági másolatát, és tartsd titokban: a jelszavad nem állítható vissza, és bárki használhatja a fiókodat, akinél megvan a fájl.",
+  "account_backup_notice": "A szolgáltatás nem tudja visszaállítani az elfelejtett jelszót. A fiókkulcsod biztonsági másolatát tartsd titokban. A kulcs birtokában bárki használhatja a fiókodat. Az e-mail önmagában nem elég a hozzáférés visszaállításához.",
   "settings": "beállítások",
   "view_profile": "profil megtekintése",
   "logged_in_as": "bejelentkezve mint",
@@ -556,7 +556,7 @@
   "avatar_url": "A profilkép URL-címe",
   "custom_community": "Saját közösség (jegyzék nélkül)",
   "community_directory_proposal": "A létrehozás után küldj be egy javaslatot ellenőrzésre a GitHubon. A felvétel nem automatikus.",
-  "community_host_plan": "A Forge RPC ingyenes tárhelyet kínál. A magasabb keretekhez és az MI-alapú moderáláshoz fizetős csomag szükséges.",
+  "community_host_plan": "A Forge RPC a fiókodhoz tartozó keretig ingyen biztosít tárhelyet a közösségeknek.",
   "community_self_host": "Saját üzemeltetéshez mentsd el a közösség exportált adatait és privát kulcsát. A kulcsot tartsd titokban.",
   "community_backup": "A közösség privát kulcsának letöltése",
   "community_key_on_other_device": "A privát kulcsot azon az eszközön találod, amelyen létrehoztad a közösséget.",
@@ -576,5 +576,9 @@
   "new_password": "Új jelszó",
   "resend_code": "Kód újraküldése",
   "forget_local": "Kijelentkezés és a fiók helyi adatainak és kulcsainak törlése",
-  "account_service_privacy": "A szolgáltatás összekapcsolhatja az e-mail-címedet a nyilvános profiloddal. Használj egyedi jelszót."
+  "account_service_privacy": "A szolgáltatás összekapcsolhatja az e-mail-címedet a nyilvános profiloddal. Használj egyedi jelszót.",
+  "account_security": "Fiókbiztonság és kétlépcsős hitelesítés",
+  "mfa_code": "Hitelesítő alkalmazás kódja vagy egyszer használatos helyreállítási kód",
+  "invalid_mfa": "Érvénytelen kód. Próbáld újra.",
+  "email_unverified": "A regisztráció még nem fejeződött be. Regisztrálj újra ugyanazzal a kulccsal az új ellenőrzőkódért."
 }

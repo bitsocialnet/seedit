@@ -68,7 +68,8 @@ const FAQ = ({ footer, classes }: FAQProps) => {
         {hasDefaultHost ? (
           <p>
             You can browse before you sign in. To post or create a community, sign up or log in with your Bitsocial account. Your password protects an encrypted copy of
-            your account key on Forge RPC. Keep a <Link to='/settings#exportAccount'>private backup</Link> in case you forget your password.
+            your account key on Forge RPC. Keep a <Link to='/settings#exportAccount'>private backup</Link> in case you forget your password. Email alone cannot restore
+            your account.
           </p>
         ) : (
           <p>
@@ -121,9 +122,9 @@ const FAQ = ({ footer, classes }: FAQProps) => {
               for a short route, select a directory and review its rules. After creation, follow the link to submit your proposal on GitHub.
             </p>
             <p>
-              Forge RPC keeps your community online while your device is off. Hosting is free up to your account limit. More capacity and AI moderation require a paid
-              plan. In Community Settings, download the private community key on the device where you created it. Sign in to Forge RPC and choose Export to save the data.
-              Keep both files safe. To move, import your community data on another node and use the key to point the address at the new node.
+              Forge RPC keeps your community online while your device is off. Hosting is free up to your account limit. In Community Settings, download the private
+              community key on the device where you created it. Sign in to Forge RPC and choose Export to save the data. Keep both files safe. To move, import your
+              community data on another node and use the key to point the address at the new node.
             </p>
           </>
         )}

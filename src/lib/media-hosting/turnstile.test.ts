@@ -49,6 +49,7 @@ describe('getTurnstileToken', () => {
     const container = getContainer();
     expect(container).not.toBeNull();
     expect(container?.style.border).toBe('');
+    expect(getOptions()).not.toHaveProperty('action');
     expect(getOptions()).toMatchObject({ sitekey: 'sitekey', appearance: 'interaction-only', retry: 'never', 'response-field': false });
 
     getOptions().callback('token-1');
@@ -61,8 +62,9 @@ describe('getTurnstileToken', () => {
   it('shows a bordered, usable container when Cloudflare requires interaction', async () => {
     const { api, getOptions } = installTurnstile();
 
-    const pending = getTurnstileToken('sitekey');
+    const pending = getTurnstileToken('sitekey', 'signup');
     await vi.waitFor(() => expect(api.render).toHaveBeenCalledOnce());
+    expect(getOptions()).toMatchObject({ action: 'signup' });
     getOptions()['before-interactive-callback']();
 
     const container = getContainer();

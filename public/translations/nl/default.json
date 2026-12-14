@@ -513,7 +513,7 @@
   "already_have_account": "Heb je al een Bitsocial-account? <1>Log in</1>",
   "want_to_join": "wil je meedoen? <1>log in</1> of <2>registreer</2> in een paar seconden.",
   "log_in_or_sign_up": "<1>inloggen</1> of <2>registreren</2>",
-  "account_backup_notice": "Download een back-up van je accountsleutel en houd die privé: je wachtwoord kan niet worden gereset, en iedereen met het bestand kan je account gebruiken.",
+  "account_backup_notice": "De dienst kan een vergeten wachtwoord niet herstellen. Bewaar een geheime back-up van je accountsleutel. Iedereen met de sleutel kan je account gebruiken. Alleen e-mail is niet genoeg om de toegang te herstellen.",
   "settings": "instellingen",
   "view_profile": "profiel bekijken",
   "logged_in_as": "ingelogd als",
@@ -556,7 +556,7 @@
   "avatar_url": "URL van de profielfoto",
   "custom_community": "Eigen community (zonder gids)",
   "community_directory_proposal": "Dien na het aanmaken een voorstel in op GitHub ter beoordeling. Opname gebeurt niet automatisch.",
-  "community_host_plan": "Forge RPC biedt gratis hosting. Hogere limieten en AI-moderatie vereisen een betaald abonnement.",
+  "community_host_plan": "Forge RPC host community’s gratis tot de limiet van je account.",
   "community_self_host": "Wil je zelf hosten? Bewaar dan het exportbestand van de community en de privésleutel. Houd de sleutel geheim.",
   "community_backup": "Privésleutel van de community downloaden",
   "community_key_on_other_device": "Haal de privésleutel op van het apparaat waarop je de community hebt aangemaakt.",
@@ -576,5 +576,9 @@
   "new_password": "Nieuw wachtwoord",
   "resend_code": "Code opnieuw versturen",
   "forget_local": "Uitloggen en lokale gegevens en sleutels van dit account wissen",
-  "account_service_privacy": "De dienst kan je e-mailadres koppelen aan je openbare profiel. Gebruik een uniek wachtwoord."
+  "account_service_privacy": "De dienst kan je e-mailadres koppelen aan je openbare profiel. Gebruik een uniek wachtwoord.",
+  "account_security": "Accountbeveiliging en tweefactorauthenticatie",
+  "mfa_code": "Code uit de authenticatie-app of eenmalige herstelcode",
+  "invalid_mfa": "Ongeldige code. Probeer het opnieuw.",
+  "email_unverified": "De registratie is nog niet voltooid. Registreer je opnieuw met dezelfde sleutel voor een nieuwe verificatiecode."
 }

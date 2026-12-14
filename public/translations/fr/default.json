@@ -513,7 +513,7 @@
   "already_have_account": "Vous avez déjà un compte Bitsocial ? <1>Connectez-vous</1>",
   "want_to_join": "envie de rejoindre ? <1>connectez-vous</1> ou <2>inscrivez-vous</2> en quelques secondes.",
   "log_in_or_sign_up": "<1>se connecter</1> ou <2>s'inscrire</2>",
-  "account_backup_notice": "Téléchargez une sauvegarde de la clé de votre compte et gardez-la privée : votre mot de passe ne peut pas être réinitialisé, et toute personne disposant du fichier peut utiliser votre compte.",
+  "account_backup_notice": "Le service ne peut pas récupérer un mot de passe oublié. Gardez une copie privée de la clé de votre compte. Toute personne qui la possède peut utiliser votre compte. L’adresse e-mail seule ne suffit pas pour récupérer l’accès.",
   "settings": "paramètres",
   "view_profile": "voir le profil",
   "logged_in_as": "connecté en tant que",
@@ -556,7 +556,7 @@
   "avatar_url": "URL de la photo de profil",
   "custom_community": "Communauté indépendante (hors annuaire)",
   "community_directory_proposal": "Après la création, soumettez une proposition sur GitHub pour examen. L’inscription n’est pas automatique.",
-  "community_host_plan": "Forge RPC propose un hébergement gratuit. Un forfait payant est nécessaire pour augmenter les limites et utiliser la modération par IA.",
+  "community_host_plan": "Forge RPC héberge gratuitement les communautés dans la limite de votre compte.",
   "community_self_host": "Pour héberger vous-même la communauté, enregistrez son export et sa clé privée. Gardez la clé secrète.",
   "community_backup": "Télécharger la clé privée de la communauté",
   "community_key_on_other_device": "Récupérez la clé privée sur l’appareil utilisé pour créer la communauté.",
@@ -576,5 +576,9 @@
   "new_password": "Nouveau mot de passe",
   "resend_code": "Renvoyer le code",
   "forget_local": "Se déconnecter et effacer les données et clés locales de ce compte",
-  "account_service_privacy": "Le service peut relier votre adresse à votre profil public. Utilisez un mot de passe unique."
+  "account_service_privacy": "Le service peut relier votre adresse à votre profil public. Utilisez un mot de passe unique.",
+  "account_security": "Sécurité du compte et authentification à deux facteurs",
+  "mfa_code": "Code de l’application d’authentification ou code de récupération à usage unique",
+  "invalid_mfa": "Code invalide. Réessayez.",
+  "email_unverified": "L’inscription est en attente. Réinscrivez-vous avec la même clé pour recevoir un nouveau code de vérification."
 }

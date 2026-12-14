@@ -512,7 +512,7 @@
   "already_have_account": "Onko sinulla jo Bitsocial-tili? <1>Kirjaudu sisään</1>",
   "want_to_join": "haluatko mukaan? <1>kirjaudu sisään</1> tai <2>rekisteröidy</2> sekunneissa.",
   "log_in_or_sign_up": "<1>kirjaudu sisään</1> tai <2>rekisteröidy</2>",
-  "account_backup_notice": "Lataa varmuuskopio tilisi avaimesta ja pidä se yksityisenä: salasanaa ei voi palauttaa, ja kuka tahansa tiedoston haltija voi käyttää tiliäsi.",
+  "account_backup_notice": "Palvelu ei voi palauttaa unohtunutta salasanaa. Pidä tilisi avaimen varmuuskopio salassa. Kuka tahansa avaimen haltija voi käyttää tiliäsi. Pelkkä sähköposti ei riitä käyttöoikeuden palauttamiseen.",
   "settings": "asetukset",
   "view_profile": "näytä profiili",
   "logged_in_as": "kirjautunut nimellä",
@@ -555,7 +555,7 @@
   "avatar_url": "Profiilikuvan URL-osoite",
   "custom_community": "Oma yhteisö (ei hakemistossa)",
   "community_directory_proposal": "Lähetä luomisen jälkeen ehdotus tarkistettavaksi GitHubissa. Yhteisöä ei lisätä automaattisesti.",
-  "community_host_plan": "Forge RPC tarjoaa ilmaisen ylläpidon. Suuremmat käyttörajat ja tekoälymoderointi vaativat maksullisen tilauksen.",
+  "community_host_plan": "Forge RPC ylläpitää yhteisöjä maksutta tilisi enimmäismäärään asti.",
   "community_self_host": "Jos haluat ylläpitää yhteisöä itse, tallenna sen vientitiedosto ja yksityinen avain. Pidä avain salassa.",
   "community_backup": "Lataa yhteisön yksityinen avain",
   "community_key_on_other_device": "Hae yksityinen avain laitteelta, jolla loit yhteisön.",
@@ -575,5 +575,9 @@
   "new_password": "Uusi salasana",
   "resend_code": "Lähetä koodi uudelleen",
   "forget_local": "Kirjaudu ulos ja poista tilin paikalliset tiedot ja avaimet",
-  "account_service_privacy": "Palvelu voi yhdistää sähköpostisi julkiseen profiiliisi. Käytä yksilöllistä salasanaa."
+  "account_service_privacy": "Palvelu voi yhdistää sähköpostisi julkiseen profiiliisi. Käytä yksilöllistä salasanaa.",
+  "account_security": "Tilin suojaus ja kaksivaiheinen tunnistautuminen",
+  "mfa_code": "Tunnistautumissovelluksen koodi tai kertakäyttöinen palautuskoodi",
+  "invalid_mfa": "Virheellinen koodi. Yritä uudelleen.",
+  "email_unverified": "Rekisteröinti on kesken. Rekisteröidy uudelleen samalla avaimella saadaksesi uuden vahvistuskoodin."
 }
