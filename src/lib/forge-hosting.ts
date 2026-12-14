@@ -1,4 +1,4 @@
-import PKC, { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
+import type PKC from '@pkcprotocol/pkc-js';
 import type { AccountService } from './bsip26';
 
 /**
@@ -137,6 +137,8 @@ const FORGE_CONNECT_TIMEOUT_MS = 20_000;
 /** A pkc-js client that talks only to the host; the account's own client is untouched. */
 export const connectToForge = async (forgeRpcUrl: string, authKey: string) => {
   if (!/^[A-Za-z0-9_-]+$/.test(authKey)) throw new Error('invalid community host credential');
+  // Keep the node implementation out of the initial feed download.
+  const { default: PKC } = await import('@pkcprotocol/pkc-js');
   const pkc = await PKC({ pkcRpcClientsOptions: [`${normalizeForgeRpcUrl(forgeRpcUrl)}/${authKey}`] });
   try {
     const rpcClient = Object.values(pkc.clients.pkcRpcClients)[0];
@@ -185,6 +187,7 @@ export const hostCommunityOnForge = async (
   anchorSigner: { address: string; privateKey: string },
   rotate = false,
 ) => {
+  const { createAnchorIpnsRecord } = await import('@pkcprotocol/pkc-js');
   // The host refuses node-side thumbnail fetches: on a shared node, any poster's link could make them reach internal addresses.
   const settings = { ...(createOptions.settings && typeof createOptions.settings === 'object' ? createOptions.settings : {}), fetchThumbnailUrls: false };
   const community = await pkc
@@ -261,6 +264,7 @@ export const ensureHostedProfile = async (
     return;
   }
   if (!isAccountProfile(existing, signer.address)) throw new Error('This community is not your author profile.');
+  const { createAnchorIpnsRecord } = await import('@pkcprotocol/pkc-js');
   if (rotate) {
     const { nextSequence } = await existing.prepareAnchorPublish();
     await existing.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner: signer, minterIpnsName: existing.signer.address, sequence: nextSequence }));
