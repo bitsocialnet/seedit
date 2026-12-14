@@ -34,9 +34,10 @@
 .author {
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0 6px;
   min-width: 0;
+  max-width: calc(100% - 30px);
   overflow-wrap: anywhere;
 }
 

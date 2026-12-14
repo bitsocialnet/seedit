@@ -7,7 +7,17 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
 import { getHostname } from '../../lib/utils/url-utils';
-import { isAllView, isAuthorView, isPendingPostView, isPostPageView, isProfileHiddenView, isProfileView, isCommunityView } from '../../lib/utils/view-utils';
+import {
+  getProfileLinkState,
+  getProfilePath,
+  isAllView,
+  isAuthorView,
+  isPendingPostView,
+  isPostPageView,
+  isProfileHiddenView,
+  isProfileView,
+  isCommunityView,
+} from '../../lib/utils/view-utils';
 import { usePinnedPostsStore } from '../../stores/use-pinned-posts-store';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
@@ -58,7 +68,11 @@ const PostAuthor = ({ post, authorRole }: PostAuthorProps) => {
 
   return (
     <>
-      <Link to={cid ? `/u/${authorAddress}/comments/${cid}` : `/profile/${index}`} className={`${styles.author} ${pinned && moderatorClass}`}>
+      <Link
+        to={cid && authorAddress ? getProfilePath(authorAddress) : `/profile/${index}`}
+        state={getProfileLinkState(cid)}
+        className={`${styles.author} ${pinned && moderatorClass}`}
+      >
         {displayName && (
           <>
             {' '}
@@ -176,7 +190,9 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
 
   const { mediaPreviewOption, thumbnailDisplayOption } = useContentOptionsStore();
 
-  const [isExpanded, setIsExpanded] = useState((isInPostPageView || isInPendingPostView) && mediaPreviewOption === 'autoExpandAll');
+  const [isExpanded, setIsExpanded] = useState(
+    Boolean((isInAuthorView && crosspost && !title && !content) || ((isInPostPageView || isInPendingPostView) && mediaPreviewOption === 'autoExpandAll')),
+  );
   // An expanded post with text renders markdown; wait for its chunk (normally already preloaded) so
   // the expansion commits once with its content instead of growing again when the chunk arrives.
   // Collapsing, and expanding media-only posts, need no markdown and happen immediately.
@@ -203,7 +219,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
 
   // Ensure we have a meaningful title - if it's only whitespace/newlines, treat as empty
   const cleanedTitle = postTitle?.trim();
-  const finalTitle = cleanedTitle || '-';
+  const finalTitle = cleanedTitle || (crosspost ? t('crosspost') : '-');
 
   const hasThumbnail = getHasThumbnail(commentMediaInfo, link);
   // A post whose link has no thumbnail shows its first gallery picture or video as its thumbnail.
@@ -379,7 +395,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   spoiler={spoiler}
                   communityAddress={communityAddress || ''}
                 />
-                {crosspost && !deleted && !removed && isExpanded && <CrosspostPreview crosspost={crosspost} />}
+                {crosspost && !deleted && !removed && isExpanded && <CrosspostPreview crosspost={crosspost} destination={communityAddress} />}
               </div>
               {!(windowWidth < 770) && !(!content && !link && !hasGallery) && (
                 <>

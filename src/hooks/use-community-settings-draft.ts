@@ -1,11 +1,31 @@
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
-import { DEFAULT_CHALLENGE_NAME, removeChallengeAt, type ChallengeExclude, type ChallengeSetting } from '../lib/utils/challenge-settings-utils';
+import {
+  getChallengesOptions,
+  getDefaultChallengeName,
+  removeChallengeAt,
+  type ChallengeExclude,
+  type ChallengeSetting,
+  type OfferedChallenges,
+} from '../lib/utils/challenge-settings-utils';
 import { MAX_GALLERY_ITEMS } from '../lib/utils/media-utils';
 import type { Roles } from '../lib/utils/user-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
-import useChallengesOptions from './use-challenges-options';
 
 // Each hook reads one field of the community settings draft, so editing one field leaves the others' editors alone.
+
+/** The profile picture in the shared settings draft; pkc-js replaces suggested as one object. */
+export const useProfileAvatarDraft = () => {
+  const suggested = useCommunitySettingsStore((state) => state.suggested);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  return {
+    avatarUrl: typeof suggested?.avatarUrl === 'string' ? suggested.avatarUrl : '',
+    setAvatarUrl: (value: string) => {
+      const { avatarUrl: _previous, ...rest } = suggested ?? {};
+      const avatarUrl = value.trim();
+      setDraft({ suggested: avatarUrl ? { ...rest, avatarUrl } : rest });
+    },
+  };
+};
 
 /** The rules in the community settings draft, and edits to them. */
 export const useCommunityRulesDraft = () => {
@@ -44,12 +64,14 @@ export const useCommunityModeratorsDraft = () => {
 
 /**
  * The challenges in the community settings draft and edits to them. Without readable settings, the community's
- * published challenges are shown instead.
+ * published challenges are shown instead. `offeredChallenges` are those of the node the community is created or
+ * edited on, which new and switched challenges start from.
  */
-export const useCommunityChallengesDraft = (publishedChallenges?: ChallengeSetting[]) => {
+export const useCommunityChallengesDraft = (publishedChallenges: ChallengeSetting[] | undefined, offeredChallenges: OfferedChallenges) => {
   const settings = useCommunitySettingsStore((state) => state.settings);
   const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
-  const challengeOptions = useChallengesOptions();
+  const challengeOptions = getChallengesOptions(offeredChallenges);
+  const newChallengeName = getDefaultChallengeName(offeredChallenges);
   const challenges: ChallengeSetting[] = settings?.challenges || publishedChallenges || [];
 
   const updateChallenges = (update: (challenges: ChallengeSetting[]) => ChallengeSetting[]) =>
@@ -61,7 +83,7 @@ export const useCommunityChallengesDraft = (publishedChallenges?: ChallengeSetti
 
   return {
     challenges,
-    addChallenge: () => updateChallenges((current) => [...current, { name: DEFAULT_CHALLENGE_NAME, options: challengeOptions[DEFAULT_CHALLENGE_NAME] || {} }]),
+    addChallenge: () => updateChallenges((current) => [...current, { name: newChallengeName, options: challengeOptions[newChallengeName] || {} }]),
     removeChallenge: (index: number) => updateChallenges((current) => removeChallengeAt(current, index)),
     /** Switches a challenge to another one, starting from that challenge's default options. */
     setChallengeName: (index: number, name: string) => updateChallenge(index, (challenge) => ({ ...challenge, name, options: challengeOptions[name] || {} })),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getEditableAccountData } from './account-data-utils';
+import { applyAccountEdits, getAccountBackupData, getEditableAccountData } from './account-data-utils';
 
 describe('getEditableAccountData', () => {
   it('omits runtime-only account and author fields without mutating the source', () => {
@@ -25,4 +25,22 @@ describe('getEditableAccountData', () => {
   it('returns empty editable data when no account is loaded', () => {
     expect(getEditableAccountData(undefined)).toEqual({});
   });
+});
+
+it('keeps community recovery keys without exporting a live provider session', () => {
+  const communities = { board: { forgeRpcUrl: 'wss://hosting.example', anchorPrivateKey: 'board-key' } };
+  const forgeHosting = { communities, authKeys: { 'wss://hosting.example': 'active-token' }, signedIn: { email: 'private@example.org' } };
+  const portable = getAccountBackupData({ forgeHosting });
+  expect(getEditableAccountData({ forgeHosting })).not.toHaveProperty('forgeHosting');
+  expect(portable.forgeHosting).toEqual({ communities });
+  expect(forgeHosting.authKeys['wss://hosting.example']).toBe('active-token');
+});
+
+it('preserves session state at save time and rejects session injection or identity changes', () => {
+  const current = { id: 'active', signer: { address: 'key', privateKey: 'local' }, forgeHosting: { authKeys: { host: 'new-token' } } };
+  const draft = { ...getEditableAccountData(current), name: 'New name', forgeHosting: { authKeys: { host: 'injected' } } };
+  expect(applyAccountEdits(current, draft)).toEqual({ ...current, name: 'New name' });
+  expect(applyAccountEdits({ ...current, forgeHosting: undefined }, draft)).not.toHaveProperty('forgeHosting');
+  expect(() => applyAccountEdits(current, { ...draft, id: 'other' })).toThrow();
+  expect(() => applyAccountEdits(current, { ...draft, signer: { address: 'key', privateKey: 'other' } })).toThrow();
 });

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getChallengesOptions,
+  getDefaultChallengeName,
   getExcludeAddresses,
   removeChallengeAt,
   setExcludeAddresses,
@@ -52,5 +54,21 @@ describe('removeChallengeAt', () => {
       { name: 'c' },
     ];
     expect(removeChallengeAt(challenges, 1)).toEqual([{ name: 'a', exclude: [{}, { challenges: [1] }, { roles: ['owner'] }] }, { name: 'c' }]);
+  });
+});
+
+describe('challenges a node offers', () => {
+  it('starts a new challenge as the default where offered, then Spam Blocker, then the first offered', () => {
+    expect(getDefaultChallengeName({ question: {}, 'captcha-canvas-v3': {} })).toBe('captcha-canvas-v3');
+    expect(getDefaultChallengeName({ fail: {}, '@bitsocial/spam-blocker-challenge': {} })).toBe('@bitsocial/spam-blocker-challenge');
+    expect(getDefaultChallengeName({ question: {}, fail: {} })).toBe('question');
+    expect(getDefaultChallengeName(undefined)).toBe('captcha-canvas-v3');
+  });
+
+  it("maps each challenge to its options' defaults", () => {
+    expect(getChallengesOptions({ question: { optionInputs: [{ option: 'answer' }, { option: 'question', default: 'Why?' }] }, spam: {} })).toEqual({
+      question: { answer: '', question: 'Why?' },
+      spam: {},
+    });
   });
 });

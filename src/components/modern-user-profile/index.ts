@@ -8,3 +8,4 @@ export {
   ModernUserTabs,
   type ModernUserTab,
 } from './modern-user-profile';
+export { ModernProfileCard, ModernProfileSettings, ModernProfileShareButton, ModernProfileStats } from './modern-profile-card';

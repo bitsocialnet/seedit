@@ -24,10 +24,12 @@ import {
   isCommunitiesDirectoryView,
   isCommunityView,
   isSearchView,
+  getProfilePath,
 } from '../../lib/utils/view-utils';
 import useCommunitySubtitles from '../../hooks/use-community-subtitles';
 import useIsMobile from '../../hooks/use-is-mobile';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
+import { useRequireSignIn, useSignIn } from '../../hooks/use-sign-in';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
@@ -81,9 +83,11 @@ const ModeratorsList = ({ roles }: { roles: Record<string, Role> }) => {
     <div className={styles.list}>
       <div className={styles.listTitle}>{t('moderators')}</div>
       <ul className={`${styles.listContent} ${styles.modsList}`}>
-        {rolesList.map(({ address }, index) => (
-          <li key={index} onClick={() => window.alert('Direct profile links are not supported yet.')}>
-            u/{getShortDisplayAddress(address)}
+        {rolesList.map(({ address }) => (
+          <li key={address}>
+            <Link to={getProfilePath(address)} title={address}>
+              u/{getShortDisplayAddress(address)}
+            </Link>
           </li>
         ))}
         {/* TODO: https://github.com/bitsocialnet/seedit/issues/274
@@ -280,9 +284,11 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
 
   const isConnectedToRpc = usePkcRpcSettings()?.state === 'connected';
   const navigate = useNavigate();
+  const requireSignIn = useRequireSignIn();
+  const { available: hasCommunityHost } = useSignIn();
   const handleCreateCommunity = () => {
-    // creating a community only works if the user is running a full node
-    if (isConnectedToRpc) {
+    // The creation page can sign the user in before connecting to the host.
+    if (hasCommunityHost || isConnectedToRpc) {
       navigate('/communities/create');
     } else if (window.confirm(t('create_community_warning'))) {
       const link = document.createElement('a');
@@ -319,7 +325,13 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
       >
         {(isInPostPageView || isInPendingPostView) && <PostInfo comment={comment} />}
         {(isInCommunityView || isInHomeView || isInAllView || isInModView || isInDomainView || isInPendingPostView) && (
-          <Link to={submitRoute}>
+          <Link
+            to={submitRoute}
+            onClick={(event) => {
+              // signed out, sign-up opens instead
+              if (!requireSignIn()) event.preventDefault();
+            }}
+          >
             <div className={styles.largeButton}>
               {t('submit_post')}
               <div className={styles.nub} />

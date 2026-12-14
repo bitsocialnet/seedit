@@ -2,7 +2,7 @@ import type { SeeditDirectoryCode } from './directory-codes';
 
 const LISTS_REPOSITORY_URL = 'https://github.com/bitsocialnet/lists';
 const SEEDIT_DIRECTORIES_URL = `${LISTS_REPOSITORY_URL}/tree/master/seedit-directories`;
-const COMMUNITY_REQUIREMENTS_URL = `${LISTS_REPOSITORY_URL}#requirements-to-have-your-community-included`;
+export const COMMUNITY_REQUIREMENTS_URL = `${LISTS_REPOSITORY_URL}#requirements-to-have-your-community-included`;
 
 const createProposalIssueUrl = (title: string, body: string): string => {
   const url = new URL(`${LISTS_REPOSITORY_URL}/issues/new`);
@@ -29,18 +29,18 @@ List any existing community addresses that could compete for this route.
 Directory definitions: ${SEEDIT_DIRECTORIES_URL}`,
   );
 
-export const getDirectoryCommunityProposalUrl = (directoryCode: SeeditDirectoryCode): string => {
+export const getDirectoryCommunityProposalUrl = (directoryCode: SeeditDirectoryCode, address = '<community-address>'): string => {
   const directoryFileUrl = `${LISTS_REPOSITORY_URL}/blob/master/seedit-directories/seedit-${directoryCode}-directory.json`;
 
   return createProposalIssueUrl(
-    `Propose a community for s/${directoryCode}: <community-address>`,
+    `Propose a community for s/${directoryCode}: ${address}`,
     `## Directory
 s/${directoryCode}
 
 Directory file: ${directoryFileUrl}
 
 ## Community
-Address: <community-address>
+Address: ${address}
 
 ## Why this community belongs
 Explain how it matches this directory's topic and meets the uptime and content requirements.

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
-import { isInboxView, isPostContextView, isPostPageView } from '../../lib/utils/view-utils';
+import { getProfileLinkState, getProfilePath, isInboxView, isPostContextView, isPostPageView } from '../../lib/utils/view-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment, isCommentLoadFailed, isCommentPublicationFailed } from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
@@ -87,7 +87,8 @@ const ReplyAuthor = ({
         <>
           {(displayName || trip) && (
             <Link
-              to={`/u/${address}/comments/${cid}`}
+              to={getProfilePath(address)}
+              state={getProfileLinkState(cid)}
               className={`${styles.author} ${pinned && moderatorClass} ${!moderatorClass && isAuthorSubmitter ? styles.submitter : ''}`}
             >
               {shortDisplayName}
@@ -100,7 +101,8 @@ const ReplyAuthor = ({
             </Link>
           )}
           <Link
-            to={`/u/${address}/comments/${cid}`}
+            to={getProfilePath(address)}
+            state={getProfileLinkState(cid)}
             className={`${styles.author} ${pinned && moderatorClass} ${!moderatorClass && isAuthorSubmitter ? styles.submitter : ''}`}
           >
             {displayName || trip ? `u/${getDisplayAddress(shortAuthorAddress || '')}` : getDisplayAddress(shortAuthorAddress || '')}
@@ -283,7 +285,7 @@ const ParentLink = ({ postCid, fallbackParent }: ParentLinkProps) => {
         {postTitle}{' '}
       </Link>
       {t('post_by')}{' '}
-      <Link to={author?.address && cid ? `/u/${author.address}/comments/${cid}` : ''} className={styles.parentAuthor}>
+      <Link to={author?.address ? getProfilePath(author.address) : ''} state={getProfileLinkState(cid)} className={styles.parentAuthor}>
         u/{getDisplayAddress(author?.shortAddress || '')}{' '}
       </Link>
       {t('via')}{' '}
@@ -360,7 +362,7 @@ const InboxParentInfo = ({ address, cid, flairs, markedAsRead, parentCid, postCi
     <>
       <div className={`${styles.inboxParentInfo} ${markedAsRead ? styles.inboxParentRead : styles.inboxParentUnread}`}>
         {t('from')}{' '}
-        <Link to={`/u/${address}/comments/${cid}`} className={styles.inboxParentAuthor}>
+        <Link to={getProfilePath(address || '')} state={getProfileLinkState(cid)} className={styles.inboxParentAuthor}>
           u/{getDisplayAddress(shortAddress || '')}{' '}
         </Link>
         {flairs?.map((flair, index) => (
@@ -648,10 +650,11 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                         />
                       ))}
                     {isAuthorBannedForComment(reply) && <p className={styles.modReason}>{t('user_banned_for_this_comment')}</p>}
-                    {reason && (
-                      <p className={styles.modReason}>
-                        {lowerCase(t('mod_edit_reason'))}: {reason}
-                      </p>
+                    {removed && reason && (
+                      <div className={styles.modReason}>
+                        <strong>{lowerCase(t('mod_edit_reason'))}</strong>
+                        <Markdown content={reason} />
+                      </div>
                     )}
                     {edit?.reason && !(removed || deleted) && (
                       <p>

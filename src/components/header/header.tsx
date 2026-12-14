@@ -8,8 +8,6 @@ import {
   isAllView,
   isAllAboutView,
   isAuthorView,
-  isAuthorCommentsView,
-  isAuthorSubmittedView,
   isChangelogView,
   isCreateCommunityView,
   isGoldView,
@@ -22,11 +20,6 @@ import {
   isPendingPostView,
   isPostPageView,
   isProfileView,
-  isProfileCommentsView,
-  isProfileDownvotedView,
-  isProfileSubmittedView,
-  isProfileHiddenView,
-  isProfileSavedView,
   isSettingsView,
   isSubmitView,
   isCommunityView,
@@ -39,7 +32,6 @@ import {
   isCommunitiesDirectoryAboutView,
   isCommunitiesDirectoryView,
   isCommunitiesOwnerView,
-  isProfileUpvotedView,
   isSettingsContentOptionsView,
   isSettingsDebugView,
   isSettingsAdvancedView,
@@ -49,6 +41,9 @@ import {
   isPostPageAboutView,
   isSearchView,
   isSettingsAccountDataView,
+  getProfilePath,
+  getProfileTab,
+  type ProfileTab,
 } from '../../lib/utils/view-utils';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { DIRECTORY_INDEX_PATH, getCommunityPath, getCommunityPostPath, getDirectoryCandidatesPath } from '../../lib/utils/community-route-utils';
@@ -60,6 +55,8 @@ import useWindowWidth from '../../hooks/use-window-width';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
+import { useIsOwnProfile, useOwnProfileAddress } from '../../hooks/use-author-profile';
+import { useRequireSignIn } from '../../hooks/use-sign-in';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import styles from './header.module.css';
@@ -158,64 +155,28 @@ const SortItems = () => {
   );
 };
 
+// old Reddit's order; the account's own profile adds the tabs only this device knows
+const OWN_PROFILE_HEADER_TABS: ProfileTab[] = ['overview', 'comments', 'submitted', 'upvoted', 'downvoted', 'hidden', 'saved'];
+const PROFILE_HEADER_TABS: ProfileTab[] = ['overview', 'comments', 'submitted'];
+
 const AuthorHeaderTabs = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const params = useParams();
-  const isInAuthorView = isAuthorView(location.pathname);
-  const isInAuthorCommentsView = isAuthorCommentsView(location.pathname, params);
-  const isInAuthorSubmittedView = isAuthorSubmittedView(location.pathname, params);
-  const isInProfileDownvotedView = isProfileDownvotedView(location.pathname);
-  const isInProfileView = isProfileView(location.pathname);
-  const isInProfileCommentsView = isProfileCommentsView(location.pathname);
-  const isInProfileSubmittedView = isProfileSubmittedView(location.pathname);
-  const isInProfileUpvotedView = isProfileUpvotedView(location.pathname);
-  const isInProfileHiddenView = isProfileHiddenView(location.pathname);
-  const isInProfileSavedView = isProfileSavedView(location.pathname);
+  const { authorAddress } = useParams();
+  const ownProfileAddress = useOwnProfileAddress();
+  const isOwnProfile = useIsOwnProfile(authorAddress);
+  // /profile only leads to the account's own profile
+  const address = authorAddress || ownProfileAddress || '';
+  const selectedTab = getProfileTab(location.pathname);
 
-  const authorRoute = `/u/${params.authorAddress}/comments/${params.commentCid}`;
-  const overviewSelectedClass =
-    (isInProfileView || isInAuthorView) &&
-    !isInProfileUpvotedView &&
-    !isInProfileDownvotedView &&
-    !isInProfileCommentsView &&
-    !isInProfileSubmittedView &&
-    !isInAuthorCommentsView &&
-    !isInProfileHiddenView &&
-    !isInProfileSavedView &&
-    !isInAuthorSubmittedView
-      ? styles.selected
-      : styles.choice;
-
-  return (
-    <>
-      <li className={overviewSelectedClass}>
-        <Link to={isInAuthorView ? authorRoute : '/profile'}>{t('overview')}</Link>
-      </li>
-      <li className={isInProfileCommentsView || isInAuthorCommentsView ? styles.selected : styles.choice}>
-        <Link to={isInAuthorView ? authorRoute + '/comments' : '/profile/comments'}>{t('comments')}</Link>
-      </li>
-      <li className={isInProfileSubmittedView || isInAuthorSubmittedView ? styles.selected : styles.choice}>
-        <Link to={isInAuthorView ? authorRoute + '/submitted' : '/profile/submitted'}>{t('submitted')}</Link>
-      </li>
-      {isInProfileView && (
-        <>
-          <li className={isInProfileUpvotedView ? styles.selected : styles.choice}>
-            <Link to='/profile/upvoted'>{t('upvoted')}</Link>
-          </li>
-          <li className={isInProfileDownvotedView ? styles.selected : styles.choice}>
-            <Link to='/profile/downvoted'>{t('downvoted')}</Link>
-          </li>
-          <li className={isInProfileHiddenView ? styles.selected : styles.choice}>
-            <Link to={'/profile/hidden'}>{t('hidden')}</Link>
-          </li>
-          <li className={isInProfileSavedView ? styles.selected : styles.choice}>
-            <Link to='/profile/saved'>{t('saved')}</Link>
-          </li>
-        </>
-      )}
-    </>
-  );
+  return (isOwnProfile || !authorAddress ? OWN_PROFILE_HEADER_TABS : PROFILE_HEADER_TABS).map((tab) => (
+    <li key={tab} className={selectedTab === tab ? styles.selected : styles.choice}>
+      {/* the state keeps the comment another author's history starts from */}
+      <Link to={getProfilePath(address, tab)} state={location.state}>
+        {t(tab)}
+      </Link>
+    </li>
+  ));
 };
 
 const InboxHeaderTabs = () => {
@@ -392,7 +353,11 @@ const HeaderTitle = ({ title, pendingPostCommunityAddress }: { title: string; pe
   const domainTitle = <Link to={`/domain/${params.domain}`}>{params.domain}</Link>;
   const submitTitle = <span className={styles.submitTitle}>{t('submit')}</span>;
   const profileTitle = <Link to='/profile'>{getDisplayAddress(account?.author?.shortAddress || '')}</Link>;
-  const authorTitle = <Link to={`/u/${params.authorAddress}/comments/${params.commentCid}`}>{params.authorAddress && getShortDisplayAddress(params.authorAddress)}</Link>;
+  const authorTitle = params.authorAddress ? (
+    <Link to={getProfilePath(params.authorAddress)} state={location.state}>
+      {getShortDisplayAddress(params.authorAddress)}
+    </Link>
+  ) : null;
 
   if (isHiddenNsfwCommunity) {
     return <span>{t('over_18')}</span>;
@@ -453,6 +418,7 @@ const Header = () => {
 
   const accountComment = useOptionalAccountComment(params?.accountCommentIndex);
   const pendingPostCommunityAddress = getCommentCommunityAddress(accountComment);
+  const requireSignIn = useRequireSignIn();
 
   const isMobile = useWindowWidth() < 640;
   const isInAllAboutView = isAllAboutView(location.pathname);
@@ -549,12 +515,19 @@ const Header = () => {
         </div>
       )}
       {isMobile && !isInCommunitySubmitView && !isHiddenNsfwCommunity && (
-        <ul className={`${styles.tabMenu} ${isInProfileView || isInSettingsView || isInModView ? styles.horizontalScroll : ''}`}>
+        <ul className={`${styles.tabMenu} ${isInProfileView || isInAuthorView || isInSettingsView || isInModView ? styles.horizontalScroll : ''}`}>
           <HeaderTabs />
           {(isInHomeView || isInHomeAboutView || isInCommunityView || isInPostPageView || isInCommunitiesDirectoryView) && <AboutButton />}
           {!isInSubmitView && !isInSettingsView && !isInCommunitiesDirectoryView && (
             <li>
-              <Link to={mobileSubmitButtonRoute} className={styles.submitButton}>
+              <Link
+                to={mobileSubmitButtonRoute}
+                className={styles.submitButton}
+                onClick={(event) => {
+                  // signed out, sign-up opens instead
+                  if (!requireSignIn()) event.preventDefault();
+                }}
+              >
                 {t('submit')}
               </Link>
             </li>

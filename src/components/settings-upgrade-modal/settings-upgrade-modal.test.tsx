@@ -53,6 +53,8 @@ const testState = vi.hoisted(() => ({
   setAccountMock: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,

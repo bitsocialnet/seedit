@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import useCommunitySettings from '../../hooks/use-community-settings';
-import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft } from '../../hooks/use-community-settings-draft';
+import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft, useProfileAvatarDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
+import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting } from '../../components/community-creation';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import Markdown from '../../components/markdown';
 import { CloseIcon, ExternalLinkIcon, PlusIcon } from '../../components/modern-icons';
@@ -42,6 +43,37 @@ const TitleField = ({ isReadOnly }: { isReadOnly: boolean }) => {
           maxLength={100}
           onChange={(event) => setDraft({ title: event.target.value })}
         />
+      )}
+    </SettingsSection>
+  );
+};
+
+const ProfileAvatarField = ({ isReadOnly }: { isReadOnly: boolean }) => {
+  const { t } = useTranslation();
+  const { avatarUrl, setAvatarUrl } = useProfileAvatarDraft();
+  if (isReadOnly && !avatarUrl) return null;
+  return (
+    <SettingsSection id='avatar-url' title={t('avatar_url')}>
+      {isReadOnly ? (
+        <p className={styles.value}>{avatarUrl}</p>
+      ) : (
+        <div className={settingsStyles.controls}>
+          <input
+            className={settingsStyles.input}
+            id='profile-avatar-url'
+            name='avatarUrl'
+            aria-labelledby='avatar-url-title'
+            type='url'
+            value={avatarUrl}
+            autoCapitalize='none'
+            autoCorrect='off'
+            spellCheck={false}
+            onChange={(event) => setAvatarUrl(event.target.value)}
+          />
+          <button type='button' className={modernStyles.secondaryButton} disabled={!avatarUrl} onClick={() => setAvatarUrl('')}>
+            <span className={modernStyles.sentenceCase}>{t('remove')}</span>
+          </button>
+        </div>
       )}
     </SettingsSection>
   );
@@ -313,11 +345,19 @@ const ModernCommunitySettings = () => {
   const {
     community,
     communityAddress,
+    forgeAddress,
+    features,
     hasLoaded,
     loadError,
     hasFailedToLoad,
     isCreating,
-    isConnectedToRpc,
+    isAuthorProfile,
+    createStatus,
+    createsOnDefaultHost,
+    creationResult,
+    directoryChoice,
+    waitingForDirectory,
+    hostError,
     isHostedHere,
     isOwnerOrAdmin,
     isReadOnly,
@@ -359,11 +399,36 @@ const ModernCommunitySettings = () => {
     </header>
   );
 
-  if (isCreating && !isConnectedToRpc) {
+  const hostErrorMessage = hostError && t('community_host_failed', { error: hostError, interpolation: { escapeValue: false } });
+
+  if (isCreating && (creationResult || createStatus === 'sign-in')) {
     return (
       <ModernColumns>
         {header}
-        <CreateNeedsFullNode />
+        <div className={settingsStyles.sections}>
+          <div className={settingsStyles.section}>
+            {creationResult ? (
+              <CreatedCommunityLinks result={creationResult} buttonClassName={modernStyles.secondaryButton} />
+            ) : (
+              <CommunitySignIn buttonClassName={modernStyles.secondaryButton} />
+            )}
+          </div>
+        </div>
+      </ModernColumns>
+    );
+  }
+
+  if (isCreating && createStatus !== 'ready') {
+    return (
+      <ModernColumns>
+        {header}
+        {createStatus === 'unavailable' ? (
+          <CreateNeedsFullNode />
+        ) : (
+          <p className={`${settingsStyles.status} ${styles.loading}`} role='status'>
+            {createStatus === 'failed' ? <span className={settingsStyles.statusError}>{hostErrorMessage}</span> : `${t('loading')}…`}
+          </p>
+        )}
       </ModernColumns>
     );
   }
@@ -372,6 +437,7 @@ const ModernCommunitySettings = () => {
     return (
       <ModernColumns>
         {header}
+        {communityAddress && <ForgeCommunityHosting address={forgeAddress} buttonClassName={modernStyles.secondaryButton} />}
         <p className={`${settingsStyles.status} ${styles.loading}`} role='status'>
           {loadError?.message ? (
             <span className={settingsStyles.statusError}>{loadError.message}</span>
@@ -404,21 +470,32 @@ const ModernCommunitySettings = () => {
       {header}
       {isReadOnly && !isOwnerOrAdmin && <p className={settingsStyles.notice}>{t('owner_settings_notice')}</p>}
       {!isCreating && isOffline && <p className={settingsStyles.notice}>{offlineTitle}</p>}
+      {!isCreating && hostErrorMessage && <p className={settingsStyles.notice}>{hostErrorMessage}</p>}
       {!isCreating && <CommunityReachabilityAlert className={settingsStyles.notice} isHostedHere={isHostedHere} />}
       <form className={settingsStyles.sections} onSubmit={handleSubmit}>
+        {isCreating && (
+          <SettingsSection title={<label htmlFor='community-directory'>{t('directories')}</label>}>
+            <CommunityDirectory choice={directoryChoice} selectClassName={settingsStyles.select} />
+            {createsOnDefaultHost && <ForgeCommunityHosting />}
+          </SettingsSection>
+        )}
+        {!isCreating && communityAddress && <ForgeCommunityHosting address={forgeAddress} buttonClassName={modernStyles.secondaryButton} />}
         <TitleField isReadOnly={isReadOnly} />
+        {isAuthorProfile && <ProfileAvatarField isReadOnly={isReadOnly} />}
         <DescriptionField isReadOnly={isReadOnly} />
         {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
         <RulesEditor isReadOnly={isReadOnly} />
-        <GalleryLimitField features={community?.features} isReadOnly={isReadOnly} />
-        <ModeratorsEditor isReadOnly={isReadOnly} />
-        <ChallengeEditor
-          publishedChallenges={community?.challenges}
-          challengeNames={challengeNames}
-          challengesSettings={challengesSettings}
-          isReadOnly={isChallengesReadOnly}
-          isCreating={isCreating}
-        />
+        <CreationOptions isCreating={isCreating}>
+          <GalleryLimitField features={features} isReadOnly={isReadOnly} />
+          <ModeratorsEditor isReadOnly={isReadOnly} />
+          <ChallengeEditor
+            publishedChallenges={community?.challenges}
+            challengeNames={challengeNames}
+            challengesSettings={challengesSettings}
+            isReadOnly={isChallengesReadOnly}
+            isCreating={isCreating}
+          />
+        </CreationOptions>
         {!isCreating && !isReadOnly && communityAddress && (
           <SettingsSection id='json' title={t('json_settings')} description={t('json_settings_info')}>
             <Link
@@ -452,7 +529,7 @@ const ModernCommunitySettings = () => {
                 <span className={settingsStyles.statusSuccess}>{t('settings_saved', { communityAddress: displayAddress })}</span>
               ) : null}
             </p>
-            <button type='submit' className={modernStyles.primaryButton} disabled={isSaving || isDeleting}>
+            <button type='submit' className={modernStyles.primaryButton} disabled={isSaving || isDeleting || waitingForDirectory}>
               <span className={modernStyles.sentenceCase}>{isCreating ? t('create_community') : t('save_options')}</span>
             </button>
           </div>

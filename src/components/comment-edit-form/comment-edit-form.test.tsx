@@ -13,6 +13,8 @@ const testState = vi.hoisted(() => ({
   publishedOptions: [] as Record<string, unknown>[],
 }));
 
+// the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useComment: () => testState.comment,
   useEditedComment: () => ({ editedComment: undefined }),

@@ -16,6 +16,8 @@ const testState = vi.hoisted(() => ({
   failingPublishes: 0,
 }));
 
+// the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
+vi.mock('../../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('@bitsocial/bitsocial-react-hooks', async () => {
   const { useMemo, useState } = await import('react');
   return {

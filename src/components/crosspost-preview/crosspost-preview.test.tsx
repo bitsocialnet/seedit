@@ -28,8 +28,12 @@ const testState = vi.hoisted(() => ({
   source: {} as Record<string, any>,
 }));
 
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useCrosspost: () => testState.source,
+  useCommunity: (opts?: { community: { publicKey: string } }) =>
+    opts ? { raw: { communityIpfs: { suggested: { uiType: 'author' }, anchor: { publicKey: opts.community.publicKey } } } } : undefined,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -88,8 +92,9 @@ describe('CrosspostPreview', () => {
     await renderPreview();
 
     expect(container.textContent).toContain('Source post');
-    expect(container.textContent).toContain('7 points');
-    expect(container.textContent).toContain('4 post_comments');
+    expect(container.textContent).toContain('origin_unconfirmed');
+    expect(container.textContent).not.toContain('7 points');
+    expect(container.textContent).not.toContain('4 post_comments');
     expect(container.textContent).toContain('Source author');
     expect(container.textContent).not.toContain('source-community.bso');
     expect(container.textContent).toContain('•');
@@ -97,10 +102,47 @@ describe('CrosspostPreview', () => {
     expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
   });
 
+  it.each([false, true])('keeps self-signed text and distinguishes unknown, removed and deleted origins (modern %s)', async (modern) => {
+    const destination = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+    const comment = {
+      signature: { type: 'ed25519', publicKey: 'K78ZChw9hQ839Qj5DcmWUP/OSd+oFi/XIQHEjCmv8Zo' },
+      content: 'Signed text',
+      communityPublicKey: 'claimed-origin',
+    };
+    const render = async (address: string) => {
+      await act(async () => root.render(<CrosspostPreview modern={modern} destination={address} crosspost={{ cid: 'source-cid', comment }} />));
+      await act(async () => {
+        await import('../markdown/markdown');
+      });
+    };
+    testState.source = { ...testState.source, content: undefined, removed: true };
+    await render(destination);
+    expect(container.textContent).toContain('profile_kept');
+    expect(container.textContent).toContain('s/claimed-origin');
+    expect(container.querySelector('a[href*="claimed-origin"]')).toBeNull();
+    expect(container.textContent).toContain('Signed text');
+    expect(container.textContent).not.toContain('removed');
+    expect(container.textContent).not.toContain('source-community.bso');
+    await render('another-key');
+    expect(container.textContent).toContain('origin_unconfirmed');
+    expect(container.textContent).not.toContain('profile_kept');
+    testState.source = { ...testState.source, isCommunityVerified: true };
+    await render(destination);
+    expect(container.textContent).toContain('removed');
+    expect(container.textContent).toContain('Signed text');
+    expect(container.textContent).toContain('s/source-community.bso');
+    testState.source = { ...testState.source, removed: false, raw: { commentUpdate: { edit: { deleted: true } } } };
+    await render(destination);
+    expect(container.textContent).toContain('deleted');
+    expect(container.textContent).toContain('Signed text');
+  });
+
   it('links to the verified source using its exact community address', async () => {
     testState.source = { ...testState.source, isCommunityVerified: true };
     await renderPreview();
 
+    expect(container.textContent).toContain('7 points');
+    expect(container.textContent).toContain('4 post_comments');
     const links = Array.from(container.querySelectorAll('a'));
     expect(container.textContent).toContain('s/source-community.bso');
     expect(links.some((link) => link.getAttribute('href')?.includes('source-community.bso') && link.getAttribute('href')?.includes('source-cid'))).toBe(true);

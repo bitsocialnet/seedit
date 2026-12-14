@@ -2,6 +2,7 @@ import { type Comment, type PublishCommentEditOptions, useComment, useEditedComm
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import challengesStore from '../stores/use-challenges-store';
+import { useRequireSignIn } from './use-sign-in';
 
 const { addChallenge } = challengesStore.getState();
 
@@ -26,8 +27,12 @@ const useDeleteComment = (commentCid: string) => {
     },
   };
   const { publishCommentEdit } = usePublishCommentEdit(publishOptions);
+  const requireSignIn = useRequireSignIn();
+  const toggleDeleted = () => {
+    if (requireSignIn()) void publishCommentEdit();
+  };
 
-  return { deleted, toggleDeleted: () => void publishCommentEdit() };
+  return { deleted, toggleDeleted };
 };
 
 export default useDeleteComment;

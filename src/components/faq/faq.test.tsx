@@ -7,6 +7,9 @@ import { HashRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FAQ from './faq';
 
+const hasHost = vi.hoisted(() => vi.fn(() => false));
+vi.mock('../../hooks/use-forge-hosting', () => ({ useCreatesOnDefaultHost: hasHost }));
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => undefined,
 }));
@@ -32,6 +35,17 @@ describe('FAQ', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('points to the creation page for hosted accounts and keeps the full-node path available', () => {
+    hasHost.mockReturnValue(true);
+    renderFaq();
+    expect(container.querySelector('a[href="#/communities/create"]')).not.toBeNull();
+    expect(container.querySelector('a[href*="fullNodeRpc"]')).not.toBeNull();
+    hasHost.mockReturnValue(false);
+    renderFaq();
+    expect(container.querySelector('a[href="#/communities/create"]')).toBeNull();
+    expect(container.querySelector('a[href*="fullNodeRpc"]')).not.toBeNull();
   });
 
   it('omits the useful links section and its table of contents entry without a footer', () => {

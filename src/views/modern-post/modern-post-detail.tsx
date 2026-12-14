@@ -68,13 +68,14 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
           )}
           <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
           <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} stacked />
-          <PostCrosspost crosspost={post.crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
+          <PostCrosspost crosspost={post.crosspost} destination={communityAddress} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
         </>
       )}
-      {reason && (
-        <p className={styles.reason}>
-          {t('mod_edit_reason')}: {reason}
-        </p>
+      {removed && reason && (
+        <div className={styles.reason}>
+          <strong>{t('mod_edit_reason')}</strong>
+          <Markdown content={reason} />
+        </div>
       )}
       {isAuthorBannedForComment(post) && <p className={styles.reason}>{t('user_banned_for_this_post')}</p>}
       {edit?.reason && !isRemovedOrDeleted && (

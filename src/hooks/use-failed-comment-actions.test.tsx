@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
+import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import useFailedCommentActions, { getFailedCommentRetryOptions } from './use-failed-comment-actions';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -18,6 +19,7 @@ const testState = vi.hoisted(() => ({
   pathname: '/s/a.bso/comments/post',
   publishError: undefined as Error | undefined,
   publishOptions: undefined as Record<string, any> | undefined,
+  signedIn: true,
 }));
 const alertMock = vi.fn();
 vi.stubGlobal('alert', alertMock);
@@ -31,6 +33,14 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 vi.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: testState.pathname }),
   useNavigate: () => testState.navigate,
+}));
+// the real check reads the account; signed out, it opens sign-up and refuses
+vi.mock('./use-sign-in', () => ({
+  useRequireSignIn: () => () => {
+    if (testState.signedIn) return true;
+    useSignInModalStore.getState().open('signup');
+    return false;
+  },
 }));
 vi.mock('./use-publish-comment-with-challenge-abandon', () => ({
   default: (options: Record<string, any>) => ({
@@ -76,6 +86,8 @@ describe('useFailedCommentActions', () => {
     testState.pathname = '/s/a.bso/comments/post';
     testState.publishError = undefined;
     testState.publishOptions = undefined;
+    testState.signedIn = true;
+    useSignInModalStore.getState().close();
     alertMock.mockReset();
     container = document.createElement('div');
     root = createRoot(container);
@@ -131,6 +143,16 @@ describe('useFailedCommentActions', () => {
     expect(testState.navigate).not.toHaveBeenCalled();
     expect(actions.isBusy).toBe(false);
     expect(useFailedCommentRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+  });
+
+  it('opens sign-up instead of retrying when signed out, keeping the failed copy', async () => {
+    testState.signedIn = false;
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+
+    await act(async () => actions.retry());
+    expect(testState.calls).toEqual([]);
+    expect(useSignInModalStore.getState().mode).toBe('signup');
+    expect(actions.isBusy).toBe(false);
   });
 
   it('abandons by removing the failed copy', async () => {

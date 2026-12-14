@@ -5,22 +5,30 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { loadMarkdown } from '../markdown';
 import ModernComment from './modern-comment';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
-const testState = vi.hoisted(() => ({ roles: {} as Record<string, { role: string }> }));
+const testState = vi.hoisted(() => ({ roles: {} as Record<string, { role: string }>, authorAddress: 'them.bso', avatarUrl: undefined as string | undefined }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ author: { address: 'me.bso' } }),
-  useAuthorAddress: () => ({ shortAuthorAddress: 'them' }),
+  useAuthorAddress: () => ({ authorAddress: testState.authorAddress, shortAuthorAddress: 'them' }),
   useBlock: () => ({ blocked: false, unblock: vi.fn() }),
-  useCommunity: () => ({ roles: testState.roles }),
+  useCommunity: () => ({
+    roles: testState.roles,
+    updatedAt: 1,
+    raw: { communityIpfs: { updatedAt: 1, suggested: { uiType: 'author', avatarUrl: testState.avatarUrl } } },
+  }),
   useEditedComment: () => ({ editedComment: undefined }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
-vi.mock('react-router-dom', () => ({ Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children) }));
+vi.mock('react-router-dom', () => ({
+  Link: ({ children, to, state }: { children: React.ReactNode; to: string; state?: unknown }) =>
+    createElement('a', { href: to, 'data-state': state === undefined ? undefined : JSON.stringify(state) }, children),
+}));
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
 vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({ obscuredLabel: undefined, reveal: vi.fn() }) }));
@@ -33,7 +41,7 @@ vi.mock('../modern-actions', () => ({
   ModernVoteButtons: () => createElement('span', { 'data-part': 'votes' }),
 }));
 vi.mock('../modern-comment-menu', () => ({ default: () => createElement('span', { 'data-part': 'menu' }), ModernApprovalBar: () => null, ModernEditForm: () => null }));
-vi.mock('../markdown', () => ({ default: () => null }));
+vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [], settled: true }) }));
 vi.mock('../modern-icons', () => ({ CommentIcon: () => null, MinusIcon: () => null, PinIcon: () => null, PlusIcon: () => null }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
 vi.mock('../modern-post-card', () => ({
@@ -56,6 +64,8 @@ const expand = () => act(async () => container.querySelector<HTMLButtonElement>(
 describe('ModernComment actions', () => {
   beforeEach(() => {
     testState.roles = {};
+    testState.authorAddress = 'them.bso';
+    testState.avatarUrl = undefined;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -67,6 +77,25 @@ describe('ModernComment actions', () => {
   it('shows the votes, share and menu on a published reply', async () => {
     await render({});
     expect(parts()).toEqual(['votes', 'share', 'menu']);
+  });
+
+  it('hides a previous moderation reason on an approved reply', async () => {
+    await loadMarkdown();
+    await render({ content: 'Visible reply', pendingApproval: false, removed: false, reason: '[AI moderation](https://example.com/moderation)' });
+
+    expect(container.textContent).not.toContain('mod_edit_reason');
+    expect(container.textContent).toContain('Visible reply');
+    expect(container.textContent).not.toContain('AI moderation');
+  });
+
+  it('renders a removal reason with clickable links', async () => {
+    await loadMarkdown();
+    await render({ removed: true, reason: '[AI moderation](https://example.com/moderation)' });
+    await expand();
+
+    const reasonLink = container.querySelector('a[href="https://example.com/moderation"]');
+    expect(container.textContent).toContain('mod_edit_reason');
+    expect(reasonLink?.textContent).toBe('AI moderation');
   });
 
   it('shows the gallery of a reply at comment size, and not once the reply is removed', async () => {
@@ -94,5 +123,34 @@ describe('ModernComment actions', () => {
     testState.roles = { 'me.bso': { role: 'moderator' } };
     await render({ removed: true, deleted: true });
     expect(parts()).toEqual([]);
+  });
+});
+
+describe('ModernComment byline', () => {
+  beforeEach(() => {
+    testState.roles = {};
+    testState.authorAddress = 'them.bso';
+    testState.avatarUrl = undefined;
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it('links the author to their profile, carrying the reply their history starts from', async () => {
+    await render({});
+    const authorLink = container.querySelector('a[href="/u/them.bso"]');
+    expect(authorLink).not.toBeNull();
+    expect(JSON.parse(authorLink!.getAttribute('data-state')!)).toEqual({ commentCid: 'reply' });
+  });
+  it('keeps a cached profile avatar beside the author and links to the verified signer instead of a claimed name', async () => {
+    testState.authorAddress = '12D3KooWCm8hzun1TM8VqVowUqkE8CYsYAE6LzMCoXRsq8ZaYUEu';
+    testState.avatarUrl = 'https://example.com/profile.png';
+    await render({ author: { address: 'spoof.bso' }, signature: { type: 'ed25519', publicKey: 'K78ZChw9hQ839Qj5DcmWUP/OSd+oFi/XIQHEjCmv8Zo' } } as Partial<Comment>);
+    const authorLink = container.querySelector(`a[href="/u/${testState.authorAddress}"]`);
+    expect(authorLink?.querySelector('img')?.getAttribute('src')).toBe(testState.avatarUrl);
+    expect(container.querySelector('a[href="/u/spoof.bso"]')).toBeNull();
   });
 });

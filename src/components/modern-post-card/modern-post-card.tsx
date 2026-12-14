@@ -11,6 +11,7 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getYoutubeEmbedSrc, isYoutubeUrl } from '../../lib/utils/embed-utils';
 import { getCommunityPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
@@ -20,6 +21,7 @@ import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
+import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CommentIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
@@ -39,7 +41,7 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
   const communityAddress = getCommentCommunityAddress(post);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const communityName = useCommunityName()(communityAddress);
-  const { shortAuthorAddress } = useAuthorAddress({ comment: post });
+  const { authorAddress: verifiedAuthorAddress, shortAuthorAddress } = useAuthorAddress({ comment: post });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const prefetchCommunity = usePrefetchIntent({ communityAddress });
   // as in the old interface, a link post leads to the other posts linking to its domain
@@ -53,9 +55,17 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
           <span className={styles.communityName}>s/{communityName}</span>
         </Link>
       )}
-      {author?.address && (
-        <Link to={cid ? `/u/${author.address}/comments/${cid}` : `/profile/${post.index}`} className={`${styles.raised} ${styles.author}`} title={author.address}>
-          {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
+      {author?.address && verifiedAuthorAddress && (
+        <Link
+          to={cid ? getProfilePath(verifiedAuthorAddress) : `/profile/${post.index}`}
+          state={getProfileLinkState(cid)}
+          className={`${styles.raised} ${styles.author}`}
+          title={author.address}
+        >
+          {!post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
+          <span>
+            {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
+          </span>
         </Link>
       )}
       <span className={styles.dot} aria-hidden='true' data-skeleton-skip>
@@ -241,6 +251,7 @@ export const PostGallery = ({ gallery, obscuredLabel, onReveal, compact, stacked
 interface PostCrosspostProps {
   /** The post's crosspost field: the post it shares. */
   crosspost: Comment['crosspost'];
+  destination?: string;
   obscuredLabel?: string;
   /** The reader revealed the post, so the post it shares shows uncovered too. */
   revealed?: boolean;
@@ -249,13 +260,13 @@ interface PostCrosspostProps {
 
 /** The post a crosspost shares, covered like the post's own media while it is spoilered or NSFW. A spoilered or NSFW
  * source keeps a cover of its own when the post has none. */
-export const PostCrosspost = ({ crosspost, obscuredLabel, revealed = false, onReveal }: PostCrosspostProps) => {
+export const PostCrosspost = ({ crosspost, destination, obscuredLabel, revealed = false, onReveal }: PostCrosspostProps) => {
   if (!crosspost) return null;
   return (
     <div className={styles.crosspost}>
       <div className={obscuredLabel ? styles.obscured : undefined} inert={obscuredLabel ? true : undefined}>
         {/* While the post's own cover is up it hides the source too, so the source needs no second one. */}
-        <CrosspostPreview crosspost={crosspost} modern revealed={revealed || Boolean(obscuredLabel)} />
+        <CrosspostPreview crosspost={crosspost} destination={destination} modern revealed={revealed || Boolean(obscuredLabel)} />
       </div>
       {obscuredLabel && (
         <button type='button' className={styles.revealButton} onClick={onReveal}>
@@ -344,7 +355,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
 
       <h3 className={styles.title}>
         <Link to={getPostPagePath(post)} className={styles.titleLink} {...prefetchPost}>
-          {getPostTitleText(title, contentText)}
+          {!title && !contentText && crosspost ? t('crosspost') : getPostTitleText(title, contentText)}
         </Link>
       </h3>
 
@@ -358,7 +369,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
           <div className={styles.raised}>
             <PostMedia mediaInfo={mediaInfo} link={link} linkWidth={linkWidth} linkHeight={linkHeight} obscuredLabel={obscuredLabel} onReveal={reveal} />
             <PostGallery gallery={gallery} obscuredLabel={obscuredLabel} onReveal={reveal} />
-            <PostCrosspost crosspost={crosspost} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
+            <PostCrosspost crosspost={crosspost} destination={communityAddress} obscuredLabel={obscuredLabel} revealed={revealed} onReveal={reveal} />
           </div>
         </>
       )}

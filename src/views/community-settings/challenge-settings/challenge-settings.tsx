@@ -289,7 +289,7 @@ const Challenges = memo(function Challenges({
   const { t } = useTranslation();
   const location = useLocation();
   const isInCreateCommunityView = isCreateCommunityView(location.pathname);
-  const draft = useCommunityChallengesDraft(readOnlyChallenges);
+  const draft = useCommunityChallengesDraft(readOnlyChallenges, challengesSettings);
   const { challenges } = draft;
   const [showSettings, setShowSettings] = useState<boolean[]>(challenges?.map(() => false));
 

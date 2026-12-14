@@ -16,3 +16,4 @@ export { createForgeUploadAuthorizer, getUploadExemptionServerUrl, type ForgeUpl
 export { describeAttemptError, formatAggregatedError, formatAttemptDiagnostics, formatPreferredModeError } from './error-format';
 export { getMediaHostingRuntime } from './runtime';
 export { stripMediaMetadata } from './strip-media-metadata';
+export { getTurnstileToken } from './turnstile';

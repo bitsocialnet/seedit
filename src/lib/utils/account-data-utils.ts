@@ -1,6 +1,7 @@
 export const getEditableAccountData = (account: Record<string, unknown> | undefined): Record<string, unknown> => {
   const editableAccount = { ...account };
 
+  delete editableAccount.forgeHosting;
   delete editableAccount.pkc;
   delete editableAccount.pkcReactOptions;
   delete editableAccount.karma;
@@ -14,4 +15,28 @@ export const getEditableAccountData = (account: Record<string, unknown> | undefi
   }
 
   return editableAccount;
+};
+
+/** A portable backup needs community keys, never a live provider session. */
+export const getAccountBackupData = (account: Record<string, unknown>) => {
+  const backup = getEditableAccountData(account);
+  const hosting = account.forgeHosting;
+  if (hosting && typeof hosting === 'object' && 'communities' in hosting) {
+    backup.forgeHosting = { communities: hosting.communities };
+  }
+  return backup;
+};
+
+/** An editor draft cannot replace the current session or attach it to another identity. */
+export const applyAccountEdits = (current: Record<string, any>, draft: Record<string, any>) => {
+  if (!draft || typeof draft !== 'object' || Array.isArray(draft) || draft.id !== current.id) throw new Error('The account changed.');
+  const edited = { ...draft };
+  delete edited.forgeHosting;
+  if (current.forgeHosting) {
+    if (draft.signer?.address !== current.signer?.address || draft.signer?.privateKey !== current.signer?.privateKey) {
+      throw new Error('Use the account key import to change identity.');
+    }
+    edited.forgeHosting = current.forgeHosting;
+  }
+  return edited;
 };

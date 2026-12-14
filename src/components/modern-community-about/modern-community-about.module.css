@@ -89,9 +89,14 @@
   list-style: none;
 }
 
-.moderator {
+/* :any-link outranks the shell's link reset, which inherits the text color. */
+.moderator:any-link {
   color: var(--m-text);
   overflow-wrap: anywhere;
+}
+
+.moderator:any-link:hover {
+  text-decoration: underline;
 }
 
 .role {

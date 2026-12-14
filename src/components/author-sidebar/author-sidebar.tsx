@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import styles from './author-sidebar.module.css';
 import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
-import useAuthorProfile from '../../hooks/use-author-profile';
+import type useAuthorProfile from '../../hooks/use-author-profile';
 import { useCommunityName } from '../../hooks/use-community-display-name';
 
 const AuthorModeratingList = ({ communityAddresses }: { communityAddresses: string[] }) => {
@@ -27,11 +27,32 @@ const AuthorModeratingList = ({ communityAddresses }: { communityAddresses: stri
   );
 };
 
-const AuthorSidebar = () => {
+interface AuthorSidebarProps {
+  profile: ReturnType<typeof useAuthorProfile>;
+  /** Extra lines for the author box, such as the account's own profile actions. */
+  links?: ReactNode;
+}
+
+/** The old interface's box about a profile: its name, karma, age and moderated communities, as on old Reddit. */
+const AuthorSidebar = ({ profile, links }: AuthorSidebarProps) => {
   const { t } = useTranslation();
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
-  const { address, displayName, postKarma, commentKarma, oldestCommentTimestamp, moderatedCommunities, isInProfileView, isOtherAuthor, blocked, block, unblock } =
-    useAuthorProfile();
+  const {
+    address,
+    shortAddress,
+    displayName,
+    description,
+    postKarma,
+    commentKarma,
+    oldestCommentTimestamp,
+    moderatedCommunities,
+    isOwnProfile,
+    isOtherAuthor,
+    ownProfileAddress,
+    blocked,
+    block,
+    unblock,
+  } = profile;
 
   const blockConfirm = () => {
     setShowBlockConfirm(true);
@@ -53,20 +74,25 @@ const AuthorSidebar = () => {
   return (
     <div className={styles.sidebar}>
       <div className={styles.titleBox}>
-        <div className={styles.title}>
-          {getDisplayAddress(address || '')}
-          {isInProfileView && !displayName && (
+        <div className={styles.title} title={address}>
+          {displayName || getDisplayAddress(address || '')}
+          {isOwnProfile && !displayName && (
             <span className={styles.editButtonWrapper}>
               {' '}
               (
               <span className={styles.editButton}>
-                <Link to='/settings#displayName'>{t('edit')}</Link>
+                <Link to={ownProfileAddress ? `${getCommunityPath(ownProfileAddress)}/settings` : '/settings#displayName'}>{t('edit')}</Link>
               </span>
               )
             </span>
           )}
         </div>
-        {displayName && <div className={styles.displayName}>{displayName}</div>}
+        {displayName && (
+          <div className={styles.displayName} title={address}>
+            u/{getDisplayAddress(shortAddress || '')}
+          </div>
+        )}
+        {description && <div className={styles.description}>{description}</div>}
         {/*  TODO: implement functionality for subscribing to users
         {isOtherAuthor && (
           <div className={styles.friends}>
@@ -79,6 +105,7 @@ const AuthorSidebar = () => {
         <div>
           <span className={styles.karma}>{commentKarma}</span> {t('comment_karma')}
         </div>
+        {links}
         <div className={styles.bottom}>
           {isOtherAuthor &&
             (showBlockConfirm ? (

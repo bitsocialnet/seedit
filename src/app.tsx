@@ -8,23 +8,20 @@ import { useAutoSubscribe } from './hooks/use-auto-subscribe';
 import { useBrowserPureP2PAccountUpgrade } from './hooks/use-browser-pure-p2p-account-upgrade';
 import useCanonicalCommunityRoute from './hooks/use-canonical-community-route';
 import All from './views/all';
-import Author from './views/author';
 import Domain from './views/domain';
 import Home from './views/home';
 import NotFound from './views/not-found';
+import ProfileRedirect from './views/profile-redirect';
 import PostPage from './views/post';
 import Profile from './views/profile';
 import CommunityView from './views/community';
 import ModernAll from './views/modern-all';
 import ModernCommunity from './views/modern-community';
 import ModernHome from './views/modern-home';
-import ModernAuthor from './views/modern-author';
 import ModernCommunities from './views/modern-communities';
 import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
-import ModernProfile from './views/modern-profile';
 import ModernSearch from './views/modern-search';
-import ModernSubmit from './views/modern-submit';
 import AccountBar from './components/account-bar/';
 import ChallengeModal from './components/challenge-modal';
 import Header from './components/header';
@@ -34,6 +31,7 @@ import { preloadMarkdown } from './components/markdown';
 import NotificationHandler from './components/notification-handler';
 import Prefetcher from './components/prefetcher';
 import SiteFooter from './components/site-footer';
+import SignInModal from './components/sign-in-modal';
 import DirectorySubscriptionReconciler from './components/directory-subscription-reconciler';
 import ExactCommunityActionRoute from './components/exact-community-action-route';
 import StickyHeader from './components/sticky-header';
@@ -80,6 +78,8 @@ const ModQueue = lazyView(() => import('./views/mod-queue'));
 const Search = lazyView(() => import('./views/search'));
 const Settings = lazyView(() => import('./views/settings'));
 // Modern pages show a skeleton of their heading and sections while their code loads.
+const ModernProfile = lazyView(() => import('./views/modern-profile'), <ModernPageSkeleton />);
+const ModernSubmit = lazyView(() => import('./views/modern-submit'), <ModernPageSkeleton />);
 const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);
 const AccountDataEditor = lazyView(() => import('./views/account-data-editor'));
 const ModernAccountDataEditor = lazyView(() => import('./views/modern-account-data-editor'), <ModernPageSkeleton />);
@@ -162,6 +162,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
       <Suspense fallback={null}>
         <SettingsUpgradeModal modern />
       </Suspense>
+      <SignInModal variant='modern' />
     </ModernLayout>
   );
 
@@ -213,6 +214,16 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
 
       <Routes>
         <Route element={globalLayout}>
+          <Route path='/profile' element={<ProfileRedirect />} />
+          <Route path='/profile/submitted' element={<ProfileRedirect />} />
+          <Route path='/profile/comments' element={<ProfileRedirect />} />
+          <Route path='/profile/upvoted' element={<ProfileRedirect />} />
+          <Route path='/profile/downvoted' element={<ProfileRedirect />} />
+          <Route path='/profile/hidden' element={<ProfileRedirect />} />
+          <Route path='/profile/saved' element={<ProfileRedirect />} />
+          <Route path='/u/:authorAddress/comments/:commentCid/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
+          <Route path='/u/:authorAddress/comments/:commentCid/comments/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
+          <Route path='/u/:authorAddress/comments/:commentCid/submitted/:sortType?/:timeFilterName?' element={<ProfileRedirect />} />
           {isModern && (
             <Route element={modernLayout}>
               <Route
@@ -257,16 +268,13 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               <Route path='/communities/moderator' element={<ModernCommunities />} />
               <Route path='/communities/admin' element={<ModernCommunities />} />
               <Route path='/communities/owner' element={<ModernCommunities />} />
-              <Route path='/profile' element={<ModernProfile />} />
-              <Route path='/profile/submitted' element={<ModernProfile />} />
-              <Route path='/profile/comments' element={<ModernProfile />} />
-              <Route path='/profile/upvoted' element={<ModernProfile />} />
-              <Route path='/profile/downvoted' element={<ModernProfile />} />
-              <Route path='/profile/hidden' element={<ModernProfile />} />
-              <Route path='/profile/saved' element={<ModernProfile />} />
-              <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
-              <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
-              <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<ModernAuthor />} />
+              <Route path='/u/:authorAddress' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/submitted' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/comments' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/upvoted' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/downvoted' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/hidden' element={<ModernProfile />} />
+              <Route path='/u/:authorAddress/saved' element={<ModernProfile />} />
               <Route
                 path='/s/:communityAddress/submit'
                 element={
@@ -477,7 +485,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
             {!isModern && <Route path='/profile/:accountCommentIndex' element={<PostPage />} />}
 
             {!isModern && (
-              <Route path='/profile' element={<Profile />}>
+              <Route path='/u/:authorAddress' element={<Profile />}>
                 <Route index element={<Profile.Overview />} />
                 <Route path='upvoted' element={<Profile.VotedComments voteType={1} />} />
                 <Route path='downvoted' element={<Profile.VotedComments voteType={-1} />} />
@@ -486,14 +494,6 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
                 <Route path='comments' element={<Profile.Comments />} />
                 <Route path='submitted' element={<Profile.Submitted />} />
               </Route>
-            )}
-
-            {!isModern && (
-              <>
-                <Route path='/u/:authorAddress/comments/:commentCid?/:sortType?/:timeFilterName?' element={<Author />} />
-                <Route path='/u/:authorAddress/comments/:commentCid?/comments/:sortType?/:timeFilterName?' element={<Author />} />
-                <Route path='/u/:authorAddress/comments/:commentCid?/submitted/:sortType?/:timeFilterName?' element={<Author />} />
-              </>
             )}
 
             {!isModern && <Route path='*' element={<NotFound />} />}

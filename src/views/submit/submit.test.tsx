@@ -40,8 +40,12 @@ const testState = vi.hoisted(() => ({
   crosspostRender: vi.fn(),
 }));
 
+// the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
 vi.mock('../../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
+// Profile preferences can migrate a hosted profile, which these submit views never do.
+vi.mock('../../hooks/use-forge-hosting', () => ({ updateForgeHosting: vi.fn() }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => {
     testState.communityFieldRender();

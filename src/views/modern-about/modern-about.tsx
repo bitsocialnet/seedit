@@ -6,6 +6,7 @@ import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
 import useScrollToTop from '../../hooks/use-scroll-to-top';
 import { DIRECTORY_INDEX_PATH, getDirectoryCandidatesPath } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import FAQ from '../../components/faq';
 import ModernCommunityAbout from '../../components/modern-community-about';
 import { ModernColumns } from '../../components/modern-layout';
@@ -78,7 +79,7 @@ const ModernAbout = () => {
   const keep = `${search}${hash}`;
 
   if (pathname === '/profile/about') return <Navigate to={`/profile${keep}`} replace />;
-  if (authorAddress && commentCid) return <Navigate to={`/u/${authorAddress}/comments/${commentCid}${keep}`} replace />;
+  if (authorAddress && commentCid) return <Navigate to={`${getProfilePath(authorAddress)}${keep}`} state={getProfileLinkState(commentCid)} replace />;
   if (pathname.startsWith(`${DIRECTORY_INDEX_PATH}/`)) {
     return <Navigate to={`${directoryCode ? getDirectoryCandidatesPath(directoryCode) : DIRECTORY_INDEX_PATH}${keep}`} replace />;
   }

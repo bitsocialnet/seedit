@@ -16,9 +16,8 @@ const prepareOldSettings = async ({ page }) => {
 const READY_TIMEOUT_MS = 180000;
 const waitForAccount = async (page) => {
   await page.getByRole('textbox', { name: 'My Name', exact: true }).waitFor({ timeout: READY_TIMEOUT_MS });
-  await page.waitForFunction(() => [...document.querySelectorAll('select option')].some((option) => option.textContent?.startsWith('u/')), undefined, {
-    timeout: READY_TIMEOUT_MS,
-  });
+  // The sign-in UI removed the account selector. Address help appears once the signer is available in either mode.
+  await page.getByRole('button', { name: 'How to use a .bso address', exact: true }).waitFor({ timeout: READY_TIMEOUT_MS });
 };
 // The mock derives board flags from the address. This seed has safeForWork enabled.
 const mockFeedPath = '/#/s/perf-feed-10.bso';

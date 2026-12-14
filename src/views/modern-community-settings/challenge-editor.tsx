@@ -351,7 +351,7 @@ interface ChallengeEditorProps {
 /** The anti-spam challenges authors complete before they can publish, and the authors each one skips. */
 const ChallengeEditor = ({ publishedChallenges, challengeNames, challengesSettings, isReadOnly, isCreating }: ChallengeEditorProps) => {
   const { t } = useTranslation();
-  const draft = useCommunityChallengesDraft(publishedChallenges);
+  const draft = useCommunityChallengesDraft(publishedChallenges, challengesSettings);
   const { challenges } = draft;
 
   return (

@@ -1,0 +1,84 @@
+{
+  "description": "Account derivation, encrypted account key and key proof (BSIP-26). TEST KEYS AND PASSWORDS ONLY: never use them outside tests. The fixed IVs and challenges make the vectors reproducible; real ones MUST be random or issued by the service.",
+  "generatedWith": {
+    "node": "v24.22.1",
+    "method": "Argon2id with crypto.argon2Sync, HKDF-SHA256, AES-256-GCM and Ed25519 with Node built-ins, by a one-off script that was not kept. masterKeyHex was cross-checked with the reference Argon2 C library (argon2-cffi), and authSecret and wrapKeyHex with an independent HKDF. assets/verify-vectors.mjs re-checks every value."
+  },
+  "argon2id": {
+    "memoryKiB": 65536,
+    "iterations": 3,
+    "parallelism": 4,
+    "tagLength": 32,
+    "version": 19
+  },
+  "emailNormalization": [
+    { "input": "T\u0308@x.de", "email": "\u1e97@x.de" },
+    { "input": "\u1e97@x.de", "email": "\u1e97@x.de" },
+    { "input": "\ufeff A\u030a@Example.SE\u00a0", "email": "\u00e5@example.se" },
+    { "input": "\u0085a@b.de\u0085", "email": "\u0085a@b.de\u0085", "valid": false },
+    { "input": "\ua7cb@x.de", "email": "\u0264@x.de" },
+    { "input": "\u088f@x.de", "email": "\u088f@x.de", "valid": false }
+  ],
+  "passwordNormalization": [
+    { "input": "passworda\u0897\u0316", "nfcHex": "70617373776f726461cc96e0a297" },
+    { "input": "password\u088f", "valid": false }
+  ],
+  "cases": [
+    {
+      "name": "ascii",
+      "emailInput": "  Alice@Example.COM ",
+      "email": "alice@example.com",
+      "passwordInput": "correct horse battery staple",
+      "passwordNfcHex": "636f727265637420686f727365206261747465727920737461706c65",
+      "saltHex": "626974736f6369616c2d6163636f756e742d76313a616c696365406578616d706c652e636f6d",
+      "masterKeyHex": "adb89781e241cab156913991a9255ffc7c2d91c0147ecb9e737fc402f452c007",
+      "authSecret": "fFTKoVH1zIJmQ8neDfU9DXe3BSkrdbaex9uu38Fb88A",
+      "wrapKeyHex": "6622b0cab122cec4d11466cb52376969085b178ec10f4708679bccfa7b7dff24",
+      "accountPrivateKey": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+      "accountPublicKey": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+      "accountAddress": "12D3KooWK99VoVxNE7XzyBwXEzW7xhK7Gpv85r9F3V3fyKSUKPH5",
+      "ivHex": "000102030405060708090a0b",
+      "encryptedKey": {
+        "v": 1,
+        "iv": "AAECAwQFBgcICQoL",
+        "ciphertext": "0T4u3aMB_T3dhnIOMmFVW606VC1WntIgpY5aQYA0BEZK0-tu1WjFEORdSO_QGmKJ"
+      },
+      "keyProof": {
+        "action": "signup",
+        "service": "https://accounts.example/bitsocial-account/v1",
+        "challenge": "test-challenge-ascii",
+        "message": "bitsocial-account-v1\naction: signup\nservice: https://accounts.example/bitsocial-account/v1\nchallenge: test-challenge-ascii",
+        "publicKey": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w",
+        "signature": "HrkvFFqGmCLn8/Z/MlLeiI5Z6aFOtLvow+oVQk/1Z5E+eR+WOZA6FAaFv3sYEQt/M06j3yJNfRS/xqtuGaSyBA"
+      }
+    },
+    {
+      "name": "unicode",
+      "emailInput": "JÜRGEN@Example.de",
+      "email": "jürgen@example.de",
+      "passwordInput": "Grüße, Jürgen!",
+      "passwordNfcHex": "4772c3bcc39f652c204ac3bc7267656e21",
+      "saltHex": "626974736f6369616c2d6163636f756e742d76313a6ac3bc7267656e406578616d706c652e6465",
+      "masterKeyHex": "759f617ae2bf74e7fb03eb24defc4b504c2703462a8deb7949c47bc202124779",
+      "authSecret": "K4gKbNuDotPR-WKuryDfYmXhfdA-s4KsjTJyOFX4WVA",
+      "wrapKeyHex": "c934e2e6ffb316df5fb53cd6246b9628e8aa66cb239b4a290d651ef99f36a798",
+      "accountPrivateKey": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM",
+      "accountPublicKey": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E",
+      "accountAddress": "12D3KooWRndVhVZPCiQwHBBBdg769GyrPUW13zxwqQyf9r3ANaba",
+      "ivHex": "0b0a09080706050403020100",
+      "encryptedKey": {
+        "v": 1,
+        "iv": "CwoJCAcGBQQDAgEA",
+        "ciphertext": "cmPvwn9celNRu2cSIU5YaIq9dU3tVZRT98lMlyKr0R57R3wogYquMB7BicvSuxNL"
+      },
+      "keyProof": {
+        "action": "signup",
+        "service": "https://accounts.example/bitsocial-account/v1",
+        "challenge": "test-challenge-unicode",
+        "message": "bitsocial-account-v1\naction: signup\nservice: https://accounts.example/bitsocial-account/v1\nchallenge: test-challenge-unicode",
+        "publicKey": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E",
+        "signature": "fzm5AzwKG0hznsNCmoPomJLnhIZRqfSHrVIny6qGcMH2VzzdJ4YhQCf7yk9e8W/YF7+wu0OCtAK42W5Jj4xaCA"
+      }
+    }
+  ]
+}

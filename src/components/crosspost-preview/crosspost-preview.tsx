@@ -1,13 +1,16 @@
-import { Crosspost, useCrosspost } from '@bitsocial/bitsocial-react-hooks';
+import { Crosspost, useCommunity, useCrosspost } from '@bitsocial/bitsocial-react-hooks';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
+import { getPublishedProfileRecord, isAuthorCopy } from '../../lib/utils/author-profile-utils';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getCommunityPath, getCommunityPostPath } from '../../lib/utils/community-route-utils';
+import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentMediaInfo } from '../../lib/utils/media-utils';
 import { formatScore, getPostScore } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
@@ -18,6 +21,8 @@ import styles from './crosspost-preview.module.css';
 
 interface CrosspostPreviewProps {
   crosspost: Crosspost;
+  /** The community containing the copy, never the origin it references. */
+  destination?: string;
   /** Styles it for the modern interface, which renders it inside the modern shell. */
   modern?: boolean;
   /** Modern only: the post that shares it was revealed, or covers it already, so a spoilered or NSFW source needs no
@@ -25,10 +30,20 @@ interface CrosspostPreviewProps {
   revealed?: boolean;
 }
 
-const CrosspostPreview = ({ crosspost, modern = false, revealed = false }: CrosspostPreviewProps) => {
+const CrosspostPreview = ({ crosspost, destination, modern = false, revealed = false }: CrosspostPreviewProps) => {
   const { t, i18n } = useTranslation();
-  const source = useCrosspost({ crosspost });
+  const origin = useCrosspost({ crosspost });
+  const community = useCommunity(destination ? { community: getCommunityIdentifier(destination), onlyIfCached: true } : undefined);
+  const published = getPublishedProfileRecord(community);
+  const ownCopy = published?.suggested?.uiType === 'author' && isAuthorCopy(crosspost, published.anchor?.publicKey ?? community?.publicKey ?? destination);
+  const update = origin.raw?.commentUpdate;
+  const deleted = origin.isCommunityVerified && Boolean(update ? update.edit?.deleted : origin.deleted);
+  const removed = origin.isCommunityVerified && Boolean(update ? update.removed : origin.removed);
+  // The original community cannot retract the author's signed copy or replace its text with a deletion marker.
+  const source =
+    ownCopy && (!origin.isCommunityVerified || removed || deleted) ? { ...origin, content: crosspost.comment.content, title: crosspost.comment.title } : origin;
   const { author, cid, content, downvoteCount, isCommunityVerified, link, nsfw, number, quotedCids, replyCount, spoiler, state, timestamp, title, upvoteCount } = source;
+  const claim = ownCopy && !isCommunityVerified ? crosspost.comment.communityPublicKey || getCommentCommunityAddress(crosspost.comment) : undefined;
   const communityAddress = isCommunityVerified ? getCommentCommunityAddress(source) : undefined;
   const sourcePath = communityAddress && cid ? getCommunityPostPath(communityAddress, cid) : undefined;
   const authorAddress = author?.address;
@@ -52,7 +67,7 @@ const CrosspostPreview = ({ crosspost, modern = false, revealed = false }: Cross
   const pointLabel = postScore === 1 ? t('point') : t('points');
   const commentLabel = validReplyCount === 1 ? t('post_comment') : t('post_comments');
   const postDate = formatLocalizedUTCTimestamp(timestamp, i18n.language);
-  const authorPath = authorAddress && cid ? `/u/${authorAddress}/comments/${cid}` : undefined;
+  const authorPath = authorAddress ? getProfilePath(authorAddress) : undefined;
 
   let mediaPreview: ReactNode;
   if ((modern || !sensitive) && !mediaFailed && link && mediaInfo) {
@@ -86,27 +101,38 @@ const CrosspostPreview = ({ crosspost, modern = false, revealed = false }: Cross
             )}
           </p>
           <div className={styles.tagline}>
-            <span className={styles.score}>
-              {formatScore(postScore)} {pointLabel}
-            </span>
-            <span className={styles.dot}>•</span>
-            {sourcePath ? (
-              <Link className={styles.comments} to={sourcePath}>
-                {validReplyCount} {commentLabel}
-              </Link>
+            {!isCommunityVerified ? (
+              <strong>
+                {t(ownCopy ? 'profile_kept' : 'origin_unconfirmed')}
+                {typeof claim === 'string' && claim && <span title={claim}> (s/{getShortDisplayAddress(claim) || claim})</span>}
+              </strong>
+            ) : removed || deleted ? (
+              <strong>{t(deleted ? 'deleted' : 'removed')}</strong>
             ) : (
-              <span className={styles.comments}>
-                {validReplyCount} {commentLabel}
-              </span>
+              <>
+                <span className={styles.score}>
+                  {formatScore(postScore)} {pointLabel}
+                </span>
+                <span className={styles.dot}>•</span>
+                {sourcePath ? (
+                  <Link className={styles.comments} to={sourcePath}>
+                    {validReplyCount} {commentLabel}
+                  </Link>
+                ) : (
+                  <span className={styles.comments}>
+                    {validReplyCount} {commentLabel}
+                  </span>
+                )}
+              </>
             )}
             <span className={styles.dot}>•</span>
-            {t('submitted')} <span title={postDate}>{getFormattedTimeAgo(timestamp)}</span>
+            {isCommunityVerified && t('submitted')} <span title={postDate}>{getFormattedTimeAgo(timestamp)}</span>
             {authorLabel && (
               <>
                 {' '}
                 {t('post_by')}{' '}
                 {authorPath ? (
-                  <Link className={styles.author} to={authorPath}>
+                  <Link className={styles.author} to={authorPath} state={getProfileLinkState(cid)}>
                     {authorLabel}
                   </Link>
                 ) : (

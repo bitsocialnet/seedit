@@ -26,6 +26,7 @@ import Post from '../../components/post';
 import Sidebar from '../../components/sidebar';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
+import { getProfilePath } from '../../lib/utils/view-utils';
 
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
 
@@ -228,6 +229,10 @@ const CommunityView = () => {
 
   if (redirectPath) {
     return <Navigate to={redirectPath} replace />;
+  }
+  // A profile (BSIP-14 author community) is shown as the author's profile, not as a community.
+  if (community?.suggested?.uiType === 'author') {
+    return <Navigate to={getProfilePath(communityAddress)} replace />;
   }
 
   return isHiddenNsfwCommunity ? (

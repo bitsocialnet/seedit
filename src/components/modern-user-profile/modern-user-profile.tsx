@@ -7,7 +7,6 @@ import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
-import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { ModernRailSection, modernStyles } from '../modern-layout';
 import ModernPostCard from '../modern-post-card';
@@ -18,39 +17,27 @@ interface ModernUserHeaderProps {
   address: string | undefined;
   shortAddress: string | undefined;
   displayName: string | undefined;
-  postKarma: number;
-  commentKarma: number;
-  oldestCommentTimestamp: number;
-  /** Buttons for this profile, such as block or edit. */
-  actions?: ReactNode;
+  avatarUrl?: string;
+  /** What the rail's card says about the profile, shown here below the width where the rail shows. */
+  children?: ReactNode;
 }
 
-/** Who the profile belongs to: name, address, karma, and age. */
-export const ModernUserHeader = ({ address, shortAddress, displayName, postKarma, commentKarma, oldestCommentTimestamp, actions }: ModernUserHeaderProps) => {
-  const { t } = useTranslation();
+/** Who the profile belongs to, as on Reddit: the avatar, the display name, and the u/ address under it. */
+export const ModernUserHeader = ({ address, shortAddress, displayName, avatarUrl, children }: ModernUserHeaderProps) => {
   const userAddress = `u/${getDisplayAddress(shortAddress || getShortDisplayAddress(address) || '')}`;
 
   return (
     <header className={styles.header}>
       <div className={styles.identityRow}>
-        {address && <ModernCommunityAvatar address={address} size='large' />}
+        {address && <ModernCommunityAvatar address={address} avatarUrl={avatarUrl} size='large' />}
         <div className={styles.identity}>
           <h1 className={styles.name}>{displayName || userAddress}</h1>
           <p className={styles.address} title={address}>
             {displayName ? userAddress : address}
           </p>
         </div>
-        {actions && <div className={styles.actions}>{actions}</div>}
       </div>
-      <ul className={styles.stats}>
-        <li>
-          <strong className={styles.statValue}>{postKarma}</strong> {t('post_karma')}
-        </li>
-        <li>
-          <strong className={styles.statValue}>{commentKarma}</strong> {t('comment_karma')}
-        </li>
-        <li>{t('user_since', { time: getFormattedTimeDuration(oldestCommentTimestamp) })}</li>
-      </ul>
+      {children && <div className={styles.headerDetails}>{children}</div>}
     </header>
   );
 };
@@ -61,13 +48,21 @@ export interface ModernUserTab {
   isActive: boolean;
 }
 
+interface ModernUserTabsProps {
+  tabs: ModernUserTab[];
+  label: string;
+  /** Router state every tab's link carries, such as the comment an author's history starts from. */
+  linkState?: unknown;
+  children?: ReactNode;
+}
+
 /** The profile's lists; label names the profile for assistive technology. */
-export const ModernUserTabs = ({ tabs, label, children }: { tabs: ModernUserTab[]; label: string; children?: ReactNode }) => {
+export const ModernUserTabs = ({ tabs, label, linkState, children }: ModernUserTabsProps) => {
   return (
     <div className={styles.tabBar}>
       <nav className={styles.tabs} aria-label={label}>
         {tabs.map(({ path, label, isActive }) => (
-          <Link key={path} to={path} className={`${styles.tab} ${isActive ? styles.tabActive : ''}`} aria-current={isActive ? 'page' : undefined}>
+          <Link key={path} to={path} state={linkState} className={`${styles.tab} ${isActive ? styles.tabActive : ''}`} aria-current={isActive ? 'page' : undefined}>
             <span className={modernStyles.sentenceCase}>{label}</span>
           </Link>
         ))}

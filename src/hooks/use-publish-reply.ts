@@ -3,6 +3,7 @@ import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import usePublishReplyStore from '../stores/use-publish-reply-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
+import { useRequireSignIn } from './use-sign-in';
 
 const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; communityAddress: string; postCid: string | undefined }) => {
   const parentCid = cid;
@@ -76,7 +77,10 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
   const resetPublishReplyOptions = useMemo(() => () => resetReplyStore(parentCid), [parentCid, resetReplyStore]);
 
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft);
+  const requireSignIn = useRequireSignIn();
   const publishReply = (attempt?: PostingAnalyticsAttempt) => {
+    // the draft stays in the form while the user signs up
+    if (!requireSignIn()) return;
     publishedDraftRef.current = publishReplyOptions as Comment;
     publishComment(attempt);
   };

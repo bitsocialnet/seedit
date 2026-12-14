@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { getAboutLink, getPendingPostKey, getPendingPostRedirect, isCommunitiesDirectoryAboutView, isCommunitiesDirectoryView, isPendingPostPath } from './view-utils';
+import {
+  getAboutLink,
+  getPendingPostKey,
+  getPendingPostRedirect,
+  getProfileLinkState,
+  getProfilePath,
+  getProfileTab,
+  isCommunitiesDirectoryAboutView,
+  isCommunitiesDirectoryView,
+  isPendingPostPath,
+  isProfileHiddenView,
+} from './view-utils';
 
 describe('isCommunitiesDirectoryView', () => {
   it('matches the directory index and individual directories only', () => {
@@ -81,5 +92,33 @@ describe('isPendingPostPath', () => {
   it('ignores case, as the router does', () => {
     expect(isPendingPostPath('/PROFILE/7')).toBe(true);
     expect(isPendingPostPath('/Profile/ABOUT')).toBe(false);
+  });
+});
+
+describe('profile routes', () => {
+  it('builds a profile path for each tab', () => {
+    expect(getProfilePath('alice.bso')).toBe('/u/alice.bso');
+    expect(getProfilePath('alice.bso', 'overview')).toBe('/u/alice.bso');
+    expect(getProfilePath('alice.bso', 'saved')).toBe('/u/alice.bso/saved');
+  });
+
+  it('reads the tab from a profile path or a /profile path', () => {
+    expect(getProfileTab('/u/alice.bso')).toBe('overview');
+    expect(getProfileTab('/u/alice.bso/comments')).toBe('comments');
+    expect(getProfileTab('/u/alice.bso/unknown')).toBe('overview');
+    expect(getProfileTab('/profile/upvoted')).toBe('upvoted');
+    expect(getProfileTab('/profile')).toBe('overview');
+    expect(getProfileTab('/s/alice.bso/hidden')).toBe('overview');
+    expect(isProfileHiddenView('/u/alice.bso/hidden')).toBe(true);
+    expect(isProfileHiddenView('/u/alice.bso/saved')).toBe(false);
+  });
+
+  it('carries the comment a profile link was opened from', () => {
+    expect(getProfileLinkState('cid')).toEqual({ commentCid: 'cid' });
+    expect(getProfileLinkState(undefined)).toBeUndefined();
+  });
+
+  it("links a profile's about page to the profile", () => {
+    expect(getAboutLink('/u/alice.bso/comments', { authorAddress: 'alice.bso' })).toBe('/u/alice.bso');
   });
 });
