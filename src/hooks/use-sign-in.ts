@@ -312,7 +312,14 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete', mfaCode?: st
   assertActive(account);
   const service = signedIn?.service;
   const tokenKey = service?.node ?? service?.api;
-  if (action === 'delete' && service) await deleteForgeAccount(service, account.signer.privateKey, mfaCode);
+  if (action === 'delete' && service) {
+    try {
+      await deleteForgeAccount(service, account.signer.privateKey, mfaCode);
+    } catch (error) {
+      // Retrying after successful deletion and a failed local write still needs to clear this login.
+      if (getForgeAccountErrorCode(error) !== 'no_account') throw error;
+    }
+  }
   await updateForgeHosting(account.id, ({ signedIn: _signedIn, imported: _imported, ...hosting }) => {
     const remaining = { ...hosting.authKeys };
     if (tokenKey) delete remaining[tokenKey];

@@ -352,6 +352,19 @@ describe('BSIP-26 services', () => {
     await logOut();
     expect(testState.logOutOnForge).toHaveBeenCalledWith(custom, 'no-rpc');
   });
+  it('cleans up a deleted provider account on retry but never on an authentication failure', async () => {
+    const account = testState.accounts['account-1'];
+    account.forgeHosting = { ...signedInHosting, bindings: [{ host: service.host, email: request.email }] };
+    testState.deleteForgeAccount.mockRejectedValueOnce({ code: 'invalid_mfa' }).mockRejectedValueOnce({ code: 'no_account' });
+    await expect(removeServiceAccount('000000')).rejects.toMatchObject({ code: 'invalid_mfa' });
+    expect(testState.accounts[account.id].forgeHosting.signedIn).toBeDefined();
+    await removeServiceAccount();
+    const saved = testState.accounts[account.id];
+    expect(saved.forgeHosting.signedIn).toBeUndefined();
+    expect(saved.forgeHosting.authKeys[HOST]).toBeUndefined();
+    expect(saved.forgeHosting.bindings).toEqual([]);
+    expect(saved.signer).toEqual(account.signer);
+  });
   it('changes credentials only after verification and deletes only the bound service account', async () => {
     const account = testState.accounts['account-1'];
     account.forgeHosting = signedInHosting;
