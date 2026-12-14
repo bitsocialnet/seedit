@@ -198,7 +198,13 @@ export const toError = (error: unknown) => {
 const prepareProfileCreation = async (community: Extract<ForgeCommunity, { prepareAnchorPublish: unknown }>) =>
   community.prepareAnchorPublish().catch((error: unknown) => {
     const data = error && typeof error === 'object' && 'data' in error ? Object(error.data) : undefined;
-    if (data?.nodeError === 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' || data?.reason === 'No anchor record has been published for this community; sign sequence 0')
+    // A personal pkc-js RPC returns the code directly. Forge wraps it as nodeError.
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+    if (
+      code === 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' ||
+      data?.nodeError === 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' ||
+      data?.reason === 'No anchor record has been published for this community; sign sequence 0'
+    )
       return { hasPersistedAnchorRecord: false, nextSequence: 0 };
     throw error;
   });

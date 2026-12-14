@@ -23,6 +23,7 @@ const profile = () => ({
   anchor: { publicKey: address },
   anchorRecordSequence: 0,
   signer: { address: 'minter' },
+  prepareAnchorPublish: vi.fn().mockRejectedValue({ code: 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' }),
   publishAnchorRecord: vi.fn(async () => {}),
   start: vi.fn(async () => {}),
 });
@@ -45,6 +46,7 @@ describe('local BSIP-14 profile', () => {
         challenges: [{ name: 'fail', options: { error: expect.any(String) }, publicOptions: ['error'], exclude: [{ roles: ['owner'] }] }],
       },
     });
+    expect(community.prepareAnchorPublish).toHaveBeenCalledOnce();
     expect(sign).toHaveBeenCalledWith({ anchorSigner: owner.signer, minterIpnsName: 'minter', sequence: 0 });
     expect(community.publishAnchorRecord).toHaveBeenCalledWith(new Uint8Array([2, 5]));
     expect(community.start).toHaveBeenCalledAfter(community.publishAnchorRecord);
@@ -68,6 +70,16 @@ describe('local BSIP-14 profile', () => {
     owner.pkcOptions.pkcRpcClientsOptions = [];
     await expect(startLocalProfile(owner)).rejects.toThrow();
     expect(owner.pkc.createCommunity).toHaveBeenCalledOnce();
+  });
+
+  it('uses the sequence found by the personal node before the profile lookup in the UI finishes', async () => {
+    const owner = account();
+    const imported = profile();
+    imported.prepareAnchorPublish.mockResolvedValue({ nextSequence: '42', hasPersistedAnchorRecord: false });
+    owner.pkc.createCommunity.mockResolvedValueOnce({ address }).mockResolvedValueOnce(imported);
+    await startLocalProfile(owner);
+    expect(sign).toHaveBeenLastCalledWith({ anchorSigner: owner.signer, minterIpnsName: 'minter', sequence: '42' });
+    expect(imported.start).toHaveBeenCalledAfter(imported.publishAnchorRecord);
   });
 
   it('rotates a profile already hosted elsewhere using the next known sequence', async () => {

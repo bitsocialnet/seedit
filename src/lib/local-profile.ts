@@ -8,6 +8,8 @@ export const startLocalProfile = async (account: Account, rotate = false): Promi
   if (!account.pkcOptions?.pkcRpcClientsOptions?.length || !signer?.address || !signer.privateKey) throw new Error('Missing profile key or RPC node');
   await ensureHostedProfile(pkc, { address: signer.address, privateKey: signer.privateKey }, author?.displayName?.trim(), {
     feedOnly: true,
+    // An imported key can have a published anchor even while the UI is still loading.
+    checkHistory: true,
     rotate: rotate || Boolean(readForgeHosting(account).profile),
   });
   // The profile route may still hold a remote instance from before this node created the community.
