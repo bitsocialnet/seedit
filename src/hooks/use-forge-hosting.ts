@@ -9,6 +9,7 @@ import {
   hasOwnNode,
   getForgeRpcUrlFor,
   ensureHostedProfile,
+  isAccountProfile,
   hostCommunityOnForge,
   openForgeCommunity,
   readForgeCommunity,
@@ -237,15 +238,67 @@ export const createProfileOnForge = async (forgeRpcUrl: string, accountId: strin
 
 export type ForgeProfileState = { status: 'idle' } | { status: 'creating' } | { status: 'failed'; error: string };
 
-/**
- * The account's profile (BSIP-14) on the default host. It is created only when the user asks, so viewing a page
- * sends the host nothing, and an account that never wants a profile never gets a host account.
- */
+// A second client can create the profile after login. Only watch the signed-in owner's list
+// while the creation prompt is mounted. A list entry alone does not prove BSIP-14 ownership.
+const watchForHostedProfile = (accountId: string, address: string, forgeRpcUrl: string, authKey: string) => {
+  let closed = false;
+  let client: ForgePkc | undefined;
+  let checking = false;
+  const running = () => client?.communities.some((entry) => entry.publicKey === address && entry.started);
+  const verify = async (pkc: ForgePkc) => {
+    const candidate = await openForgeCommunity(pkc, address);
+    if (!isAccountProfile(candidate, address) || !candidate.started) return;
+    await queueAccountWrite(async () => {
+      const account = accountsStore.getState().accounts?.[accountId];
+      const hosting = readForgeHosting(account);
+      if (closed || !running() || hosting.profile || account?.signer?.address !== address) return;
+      if (hosting.signedIn?.service.node !== forgeRpcUrl || hosting.authKeys[forgeRpcUrl] !== authKey) return;
+      const title = candidate.title?.trim();
+      await setAccount({
+        ...account,
+        ...(title && !account.author?.displayName ? { author: { ...account.author, displayName: title } } : {}),
+        forgeHosting: { ...hosting, profile: { address, forgeRpcUrl, createdAt: Date.now() } },
+      } as Parameters<typeof setAccount>[0]);
+    });
+  };
+  const onChange = () => {
+    if (!client || checking || !running()) return;
+    checking = true;
+    void verify(client)
+      .catch(() => {})
+      .finally(() => {
+        checking = false;
+      });
+  };
+  // The first list can arrive before the connection's settings. Check both the snapshot and later events.
+  void connectToForge(forgeRpcUrl, authKey)
+    .then(({ pkc }) => {
+      if (closed) return pkc.destroy();
+      client = pkc;
+      client.on('communitieschange', onChange);
+      onChange();
+    })
+    .catch(() => {});
+  return () => {
+    closed = true;
+    client?.removeListener('communitieschange', onChange);
+    void client?.destroy().catch(() => {});
+  };
+};
+
+/** Viewing a profile never creates or starts one. Guest and self-hosted accounts stay off the default host. */
 export const useForgeProfile = () => {
   const account = useAccount();
   const accountId: string | undefined = account?.id;
-  const profile = readForgeHosting(account).profile;
+  const address = account?.signer?.address;
+  const { profile, signedIn, authKeys } = readForgeHosting(account);
   const createsOnDefaultHost = useCreatesOnDefaultHost();
+  const node = createsOnDefaultHost && !profile ? signedIn?.service.node : undefined;
+  const authKey = node && authKeys[node];
+  useEffect(() => {
+    if (accountId && address && node && authKey) return watchForHostedProfile(accountId, address, node, authKey);
+  }, [accountId, address, node, authKey]);
+
   const [state, setState] = useState<ForgeProfileState>({ status: 'idle' });
 
   const create = () => {

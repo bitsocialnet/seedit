@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { EventEmitter } from 'node:events';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -290,6 +291,82 @@ describe('useForgeProfile', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  const host = 'wss://host.example';
+  const address = '12D3KooWOwner';
+  const mountSignedIn = async (started = false) => {
+    const hosting = {
+      authKeys: { [host]: 'saved-key' },
+      signedIn: { service: { node: host }, signedInAt: 1 },
+      communities: { board: { forgeRpcUrl: host, anchorPrivateKey: 'device-only' } },
+    };
+    testState.account.forgeHosting = hosting;
+    const community = {
+      address,
+      signer: { address: 'minter' },
+      roles: { [address]: { role: 'owner' } },
+      anchor: { publicKey: address },
+      suggested: { uiType: 'author' },
+      started: true,
+      publishAnchorRecord: vi.fn(),
+      start: vi.fn(),
+    };
+    const pkc = Object.assign(new EventEmitter(), {
+      communities: [{ publicKey: address, started }],
+      createCommunity: vi.fn().mockResolvedValue(community),
+      destroy: testState.destroy,
+    });
+    testState.connectToForge.mockResolvedValue({ pkc });
+    await act(async () => root.render(createElement(ProfileProbe)));
+    return { pkc, community, hosting };
+  };
+
+  it('discovers a profile started in Forum while the owner page is open, without creating or signing anything', async () => {
+    const { pkc, community, hosting } = await mountSignedIn();
+    expect(forgeProfile.canCreate).toBe(true);
+    expect(pkc.createCommunity).not.toHaveBeenCalled();
+    pkc.communities = [{ publicKey: address, started: true }];
+    await act(async () => {
+      pkc.emit('communitieschange', { communities: pkc.communities });
+    });
+    await act(async () => root.render(createElement(ProfileProbe)));
+    expect(forgeProfile.profile).toMatchObject({ address, forgeRpcUrl: host });
+    expect(forgeProfile.canCreate).toBe(false);
+    expect(testState.account.forgeHosting).toMatchObject(hosting);
+    expect(pkc.createCommunity).toHaveBeenCalledExactlyOnceWith({ address });
+    expect(community.start).not.toHaveBeenCalled();
+    expect(community.publishAnchorRecord).not.toHaveBeenCalled();
+    expect(createAnchorIpnsRecord).not.toHaveBeenCalled();
+    expect(pkc.listenerCount('communitieschange')).toBe(0);
+    expect(testState.destroy).toHaveBeenCalledOnce();
+  });
+
+  it('reconciles an already running profile from the initial hosted list after a reload', async () => {
+    await mountSignedIn(true);
+    await act(async () => root.render(createElement(ProfileProbe)));
+    expect(forgeProfile.profile?.address).toBe(address);
+    expect(forgeProfile.canCreate).toBe(false);
+  });
+
+  it('ignores unrelated or unverified communities and a late lookup after a credential change', async () => {
+    const { pkc, community, hosting } = await mountSignedIn();
+    const notify = () => pkc.emit('communitieschange', { communities: pkc.communities });
+    pkc.communities = [{ publicKey: 'other', started: true }];
+    notify();
+    expect(pkc.createCommunity).not.toHaveBeenCalled();
+    pkc.communities = [{ publicKey: address, started: true }];
+    pkc.createCommunity.mockResolvedValueOnce({ ...community, roles: {} });
+    await act(async () => {
+      notify();
+    });
+    expect(testState.account.forgeHosting).toEqual(hosting);
+    await act(async () => {
+      notify();
+      testState.account.forgeHosting = { ...hosting, authKeys: { [host]: 'replacement' } };
+    });
+    expect(pkc.createCommunity).toHaveBeenCalledTimes(2);
+    expect(testState.account.forgeHosting).toEqual({ ...hosting, authKeys: { [host]: 'replacement' } });
   });
 
   it('creates the profile at the account key only when asked, signing its anchor record here', async () => {
