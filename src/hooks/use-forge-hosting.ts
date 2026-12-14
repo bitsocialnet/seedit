@@ -3,6 +3,7 @@ import { setAccount, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import {
   connectToForge,
+  ForgeClaimFailure,
   deleteForgeCommunity,
   editForgeCommunity,
   getForgeRpcUrl,
@@ -136,7 +137,21 @@ export const useForgeHosting = (enabled: boolean) => {
         [anchorSigner.address]: { ...(!onOwnNode && { forgeRpcUrl }), anchorPrivateKey: anchorSigner.privateKey, createdAt: Date.now() },
       },
     }));
-    return hostCommunityOnForge(pkc, createOptions, anchorSigner);
+    try {
+      return await hostCommunityOnForge(pkc, createOptions, anchorSigner);
+    } catch (error) {
+      if (error instanceof ForgeClaimFailure) {
+        await updateForgeHosting(accountId, (hosting) => {
+          const saved = hosting.communities[anchorSigner.address];
+          if (!saved || saved.anchorPrivateKey !== anchorSigner.privateKey || saved.deletedAt) return hosting;
+          const communities = { ...hosting.communities };
+          if (error.outcome === 'refused') delete communities[anchorSigner.address];
+          else communities[anchorSigner.address] = { ...saved, deletedAt: Date.now() };
+          return { ...hosting, communities };
+        });
+      }
+      throw error;
+    }
   };
 
   return { state, createCommunity };

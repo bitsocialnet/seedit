@@ -209,6 +209,15 @@ const prepareProfileCreation = async (community: Extract<ForgeCommunity, { prepa
     throw error;
   });
 
+export class ForgeClaimFailure extends Error {
+  constructor(
+    readonly outcome: 'refused' | 'removed',
+    cause: unknown,
+  ) {
+    super(toError(cause).message);
+  }
+}
+
 /**
  * Creates the community on the host under the anchor, then signs and hands the host the anchor record that points at
  * the minter key the host holds. The caller starts it.
@@ -224,7 +233,11 @@ export const hostCommunityOnForge = async (
   const settings = { ...(createOptions.settings && typeof createOptions.settings === 'object' ? createOptions.settings : {}), fetchThumbnailUrls: false };
   const community = await pkc
     .createCommunity({ ...createOptions, settings, anchor: { publicKey: anchorSigner.address } } as Parameters<ForgePkc['createCommunity']>[0])
-    .catch((error: unknown) => Promise.reject(toError(error)));
+    .catch((error: unknown) => {
+      const data = error && typeof error === 'object' && 'data' in error ? Object(error.data) : undefined;
+      if (data?.requiredPermission === 'maxCommunities') throw new ForgeClaimFailure('refused', error);
+      throw toError(error);
+    });
   const minterAddress = community.signer?.address;
   if (!('publishAnchorRecord' in community) || !minterAddress) throw new Error('the community host did not create a community it runs');
   try {
@@ -234,8 +247,13 @@ export const hostCommunityOnForge = async (
     await community.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner, minterIpnsName: minterAddress, sequence }));
   } catch (error) {
     // Until its anchor record is published the community is only a claim, and it still counts toward the account's limit.
-    await community.delete().catch(() => {});
-    throw toError(error);
+    try {
+      await community.delete();
+    } catch {
+      // The host may still own the claim. Keep its local entry and the original error.
+      throw toError(error);
+    }
+    throw new ForgeClaimFailure('removed', error);
   }
   return { address: community.address, start: () => community.start().catch((error: unknown) => Promise.reject(toError(error))) };
 };

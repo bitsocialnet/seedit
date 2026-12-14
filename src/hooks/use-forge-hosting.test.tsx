@@ -281,6 +281,34 @@ describe('useForgeHosting createCommunity', () => {
     container.remove();
   });
 
+  it.each(['limit', 'offline', 'removed', 'unknown'] as const)('records only confirmed claim failures as inactive (%s)', async (outcome) => {
+    const anchorSigner = { address: '12D3KooWAnchor', privateKey: 'anchor-private-key' };
+    const createCommunity = async () => {
+      if (outcome === 'limit') throw { message: 'denied', data: { requiredPermission: 'maxCommunities' } };
+      if (outcome === 'offline') throw new Error('no response');
+      return {
+        address: anchorSigner.address,
+        signer: { address: '12D3KooWMinter' },
+        publishAnchorRecord: vi.fn().mockRejectedValue(new Error('publication interrupted')),
+        delete: outcome === 'removed' ? vi.fn().mockResolvedValue(undefined) : vi.fn().mockRejectedValue(new Error('no response')),
+      };
+    };
+    testState.connectToForge.mockResolvedValue({
+      pkc: { createSigner: async () => anchorSigner, createCommunity, destroy: vi.fn().mockResolvedValue(undefined) },
+      challenges: {},
+    });
+    await act(async () => root.render(createElement(HostingProbe)));
+    await expect(latestHosting.createCommunity({ title: 'New' })).rejects.toThrow();
+    const hosted = (testState.account.forgeHosting as { communities: Record<string, { anchorPrivateKey: string; deletedAt?: number }> }).communities[
+      anchorSigner.address
+    ];
+    if (outcome === 'limit') expect(hosted).toBeUndefined();
+    else {
+      expect(hosted?.anchorPrivateKey).toBe(anchorSigner.privateKey);
+      expect(Boolean(hosted?.deletedAt)).toBe(outcome === 'removed');
+    }
+  });
+
   it('saves the new anchor key in the account before the host sees the community', async () => {
     const anchorSigner = { address: '12D3KooWAnchor', privateKey: 'anchor-private-key' };
     const createCommunity = vi.fn(async () => {
