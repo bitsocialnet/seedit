@@ -123,6 +123,30 @@ test('returns nothing when the app chunk is missing from the bundle', () => {
   assert.deepEqual(createDynamicEntryPreloadTags({ bundle, html, base: './', entryFacadeSuffix: '/src/app.tsx', ownerFacadeSuffix: '/src/index.tsx' }), []);
 });
 
+test('keeps fresh-account modules inert and excludes startup files from the wallet proof graph', () => {
+  const bundle = createBundle();
+  const pkc = '/repo/node_modules/@pkcprotocol/pkc-js/dist/browser/';
+  bundle['assets/pkc.js'] = chunk('assets/pkc.js', { facadeModuleId: pkc + 'index.js' });
+  bundle['assets/helia.js'] = chunk('assets/helia.js', { facadeModuleId: pkc + 'helia/helia-for-pkc.js' });
+  bundle['assets/proof.js'] = {
+    ...chunk('assets/proof.js', { imports: ['assets/hmac.js', 'assets/vendor-BBBBBBBB.js'], dynamicImports: ['assets/reply-modal-GGGGGGGG.js'] }),
+    moduleIds: ['/repo/node_modules/@bitsocial/bitsocial-react-hooks/dist/lib/chain/author-wallet-proof.js'],
+  };
+  bundle['assets/hmac.js'] = chunk('assets/hmac.js');
+
+  for (const base of ['./', '/nested/']) {
+    const plugin = dynamicEntryPreloadPlugin();
+    plugin.configResolved({ base });
+    const tags = plugin.transformIndexHtml.handler(html, { bundle });
+    const urls = ['pkc', 'helia', 'proof', 'hmac'].map((name) => `${base}assets/${name}.js`);
+    assert.deepEqual(
+      tags.filter((tag) => tag.tag === 'meta').map((tag) => tag.attrs),
+      urls.map((content) => ({ name: 'seedit-account-module', content })),
+    );
+    assert.ok(!tags.some((tag) => urls.includes(tag.attrs.href)));
+  }
+});
+
 test('the plugin only transforms build HTML that carries a bundle', () => {
   const plugin = dynamicEntryPreloadPlugin();
   assert.equal(plugin.apply, 'build');

@@ -1,4 +1,5 @@
 import { ComponentType, lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { preloadModule } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { initializeNotificationSystem } from './lib/push';
@@ -39,7 +40,7 @@ import StickyHeader from './components/sticky-header';
 import TopBar from './components/topbar';
 import ValidFeedRoute from './components/valid-feed-route';
 import { DIRECTORY_INDEX_PATH } from './lib/utils/community-route-utils';
-import { MOD_QUEUE_PATH } from './lib/utils/view-utils';
+import { isHomeView, MOD_QUEUE_PATH } from './lib/utils/view-utils';
 import useUiModeStore from './stores/use-ui-mode-store';
 import styles from './app.module.css';
 
@@ -99,10 +100,6 @@ const ModernNotFound = lazyView(() => import('./views/modern-not-found'), <Moder
 const Communities = lazyView(() => import('./views/communities'));
 const StarterSubscriptions = lazyView(() => import('./views/starter-subscriptions'));
 
-// Landing views render markdown as soon as peer content arrives; start its download now,
-// after the startup JavaScript has already loaded.
-preloadMarkdown();
-
 const LegacyDirectoryRouteRedirect = () => {
   const location = useLocation();
   const { directoryCode } = useParams();
@@ -111,12 +108,32 @@ const LegacyDirectoryRouteRedirect = () => {
   return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />;
 };
 
-const App = () => {
+const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
   useAutoSubscribe();
   useBrowserPureP2PAccountUpgrade();
   useCanonicalCommunityRoute();
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
+  const { pathname } = useLocation();
+  const onModernHome = isModern && isHomeView(pathname);
+
+  useEffect(() => {
+    // Modern home renders plain previews and warms Markdown once the account is available.
+    // Post links and other landing views need the renderer as soon as content arrives.
+    if (!onModernHome || !accountModules) {
+      preloadMarkdown();
+      return;
+    }
+    let cancelled = false;
+    void accountModules.then((urls) => {
+      if (cancelled) return;
+      if (!urls.length) return preloadMarkdown();
+      for (const url of urls) preloadModule(url, { as: 'script', crossOrigin: 'anonymous' });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [onModernHome, accountModules]);
 
   // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens. Its routes
   // that still render the old interface outside that shell, like the dev-only debug settings, keep the old modals.
