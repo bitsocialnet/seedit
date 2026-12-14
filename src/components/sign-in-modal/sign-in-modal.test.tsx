@@ -138,7 +138,7 @@ describe('SignInModal', () => {
     expect(useSignInModalStore.getState().mode).toBeUndefined();
   });
 
-  it('closes after signing up even when the profile could not be created', async () => {
+  it('shows profile recovery without submitting a successful registration twice', async () => {
     testState.signUp.mockResolvedValue({ profileError: 'host down' });
     await render('signup');
     await type('email', 'me@example.com');
@@ -146,7 +146,11 @@ describe('SignInModal', () => {
     await type('password', 'correct horse');
     await submit();
 
-    expect(useSignInModalStore.getState().mode).toBeUndefined();
+    expect(query('[role=alert]')?.textContent).toContain('create_profile_failed');
+    expect(query('[role=status]')?.textContent).toContain('logged_in_as');
+    expect(query('form')).toBeNull();
+    expect(query('a')?.getAttribute('href')).toBe('#/profile');
+    expect(testState.signUp).toHaveBeenCalledOnce();
   });
 
   it('shows progress while working and the error when it fails, staying open', async () => {

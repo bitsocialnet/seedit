@@ -231,14 +231,14 @@ export const useForgeCommunity = (communityAddress: string | undefined) => {
  * Creates the account's profile on the host: anchored at the account key, which signs the anchor record here and
  * never reaches the host. The host's client is used for this only.
  */
-export const createProfileOnForge = async (forgeRpcUrl: string, accountId: string, title?: string) => {
+export const createProfileOnForge = async (forgeRpcUrl: string, accountId: string, title?: string, checkHistory = false) => {
   const signer = accountsStore.getState().accounts?.[accountId]?.signer;
   if (!signer?.address || !signer.privateKey) throw new Error('account has no signing key');
   const authKey = readForgeHosting(accountsStore.getState().accounts?.[accountId]).authKeys[forgeRpcUrl];
   const { pkc } = await connectWithAccountKey(forgeRpcUrl, accountId);
   try {
     const address = signer.address;
-    await ensureHostedProfile(pkc, { address, privateKey: signer.privateKey }, title);
+    await ensureHostedProfile(pkc, { address, privateKey: signer.privateKey }, title, { checkHistory });
     await updateForgeHosting(accountId, (hosting) => {
       if (hosting.authKeys[forgeRpcUrl] !== authKey) return hosting;
       return { ...hosting, profile: { forgeRpcUrl, address, createdAt: Date.now() } };
@@ -319,7 +319,7 @@ export const useForgeProfile = () => {
     setState({ status: 'creating' });
     // The profile's title is the name it shows, the one chosen at sign-up.
     const displayName = typeof account?.author?.displayName === 'string' ? account.author.displayName.trim() : '';
-    createProfileOnForge(forgeRpcUrl, accountId, displayName || undefined).then(
+    createProfileOnForge(forgeRpcUrl, accountId, displayName || undefined, true).then(
       () => setState({ status: 'idle' }),
       (error: unknown) => setState({ status: 'failed', error: toError(error).message }),
     );

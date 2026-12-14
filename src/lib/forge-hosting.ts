@@ -194,6 +194,15 @@ export const toError = (error: unknown) => {
   return new Error(message);
 };
 
+// Only used for explicit creation without a known previous host. A move must resolve its previous sequence.
+const prepareProfileCreation = async (community: Extract<ForgeCommunity, { prepareAnchorPublish: unknown }>) =>
+  community.prepareAnchorPublish().catch((error: unknown) => {
+    const data = error && typeof error === 'object' && 'data' in error ? Object(error.data) : undefined;
+    if (data?.nodeError === 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' || data?.reason === 'No anchor record has been published for this community; sign sequence 0')
+      return { hasPersistedAnchorRecord: false, nextSequence: 0 };
+    throw error;
+  });
+
 /**
  * Creates the community on the host under the anchor, then signs and hands the host the anchor record that points at
  * the minter key the host holds. The caller starts it.
@@ -202,7 +211,7 @@ export const hostCommunityOnForge = async (
   pkc: ForgePkc,
   createOptions: Record<string, unknown>,
   anchorSigner: { address: string; privateKey: string },
-  rotate = false,
+  history: 'fresh' | 'check' | 'rotate' = 'fresh',
 ) => {
   const { createAnchorIpnsRecord } = await import('@pkcprotocol/pkc-js');
   // The host refuses node-side thumbnail fetches: on a shared node, any poster's link could make them reach internal addresses.
@@ -214,7 +223,8 @@ export const hostCommunityOnForge = async (
   if (!('publishAnchorRecord' in community) || !minterAddress) throw new Error('the community host did not create a community it runs');
   try {
     // A moved profile already has a record on the network. Never fall back to sequence zero on a failed rotation.
-    const sequence = rotate ? (await community.prepareAnchorPublish()).nextSequence : 0;
+    const sequence =
+      history === 'rotate' ? (await community.prepareAnchorPublish()).nextSequence : history === 'check' ? (await prepareProfileCreation(community)).nextSequence : 0;
     await community.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner, minterIpnsName: minterAddress, sequence }));
   } catch (error) {
     // Until its anchor record is published the community is only a claim, and it still counts toward the account's limit.
@@ -269,14 +279,14 @@ export const ensureHostedProfile = async (
   pkc: ForgePkc,
   signer: { address: string; privateKey: string },
   title?: string,
-  { feedOnly = false, rotate = false }: { feedOnly?: boolean; rotate?: boolean } = {},
+  { feedOnly = false, rotate = false, checkHistory = false }: { feedOnly?: boolean; rotate?: boolean; checkHistory?: boolean } = {},
 ) => {
   const existing = await openForgeCommunity(pkc, signer.address);
   if (!('publishAnchorRecord' in existing)) {
     const profile = getProfileCreateOptions(signer.address);
     // A desktop owner can publish directly to their node over RPC, without a public challenge topic.
     const settings = feedOnly ? { ...profile.settings, disablePubsubChallengeExchange: true } : profile.settings;
-    const created = await hostCommunityOnForge(pkc, { ...profile, settings, ...(title ? { title } : {}) }, signer, rotate);
+    const created = await hostCommunityOnForge(pkc, { ...profile, settings, ...(title ? { title } : {}) }, signer, rotate ? 'rotate' : checkHistory ? 'check' : 'fresh');
     await created.start();
     return;
   }
@@ -286,12 +296,7 @@ export const ensureHostedProfile = async (
     const { nextSequence } = await existing.prepareAnchorPublish();
     await existing.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner: signer, minterIpnsName: existing.signer.address, sequence: nextSequence }));
   } else if (existing.anchorRecordSequence === undefined && !existing.started) {
-    const prepared = await existing.prepareAnchorPublish().catch((error: unknown) => {
-      const data = error && typeof error === 'object' && 'data' in error ? Object(error.data) : undefined;
-      if (data?.nodeError === 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' || data?.reason === 'No anchor record has been published for this community; sign sequence 0')
-        return { hasPersistedAnchorRecord: false, nextSequence: 0 };
-      throw error;
-    });
+    const prepared = await prepareProfileCreation(existing);
     if (!prepared.hasPersistedAnchorRecord) {
       const record = await createAnchorIpnsRecord({ anchorSigner: signer, minterIpnsName: existing.signer.address, sequence: prepared.nextSequence });
       await existing.publishAnchorRecord(record);

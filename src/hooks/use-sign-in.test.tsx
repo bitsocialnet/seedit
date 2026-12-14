@@ -370,6 +370,26 @@ describe('BSIP-26 services', () => {
     expect(testState.accounts['account-1'].forgeHosting.authKeys).toEqual({});
     expect(testState.accounts['account-1'].signer).toEqual(account.signer);
   });
+  it('does not automatically move a profile or publish at sequence zero on signup with an imported key', async () => {
+    testState.accounts['account-1'].forgeHosting = { imported: true };
+    testState.signUpOnForge.mockResolvedValue({ authKey: 'verified' });
+    await signUp({ ...request, displayName: 'Reader' });
+    expect(testState.accounts['account-1'].forgeHosting.signedIn.email).toBe(request.email);
+    expect(testState.createProfileOnForge).not.toHaveBeenCalled();
+  });
+  it('allows a fresh signup after another guest abandoned verification, retaining that guest key', async () => {
+    testState.accounts.abandoned = hiddenAccount('abandoned', { forgeHosting: { pending: { host: service.host, email: request.email } } });
+    testState.signUpOnForge.mockResolvedValue({ authKey: 'verified' });
+    await signUp({ ...request, displayName: 'Reader' });
+    expect(testState.signUpOnForge).toHaveBeenCalledWith(expect.objectContaining({ accountPrivateKey: 'account-1-key' }));
+    expect(testState.accounts.abandoned.signer.privateKey).toBe('abandoned-key');
+    expect(testState.accounts.abandoned.forgeHosting.pending).toBeUndefined();
+  });
+  it('still protects a confirmed binding on a different account', async () => {
+    testState.accounts.registered = hiddenAccount('registered', { forgeHosting: { bindings: [{ host: service.host, email: request.email }] } });
+    await expect(signUp({ ...request, displayName: 'Reader' })).rejects.toMatchObject({ code: 'email_taken' });
+    expect(testState.signUpOnForge).not.toHaveBeenCalled();
+  });
   it('resends and verifies a signup using the original signer and password', async () => {
     testState.signUpOnForge.mockRejectedValue({ code: 'email_unverified' });
     testState.verifyForgeAccount.mockRejectedValueOnce({ code: 'invalid_code' }).mockResolvedValueOnce({ authKey: 'verified' });

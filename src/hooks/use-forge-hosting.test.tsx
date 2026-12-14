@@ -405,13 +405,17 @@ describe('useForgeProfile', () => {
     expect(testState.account.forgeHosting).toEqual({ ...hosting, authKeys: { [host]: 'replacement' } });
   });
 
-  it('creates the profile at the account key only when asked, signing its anchor record here', async () => {
+  it.each([0, '57'])('creates the profile only when asked, using the available anchor sequence %s', async (sequence) => {
     const start = vi.fn(async () => {});
     const publishAnchorRecord = vi.fn(async () => ({}));
     const createCommunity = vi.fn(
       async (_options: Record<string, unknown>): Promise<Record<string, unknown>> => ({
         address: '12D3KooWOwner',
         signer: { address: '12D3KooWMinter' },
+        prepareAnchorPublish: async () => {
+          if (!sequence) throw { data: { nodeError: 'ERR_UNABLE_TO_DETERMINE_ANCHOR_SEQUENCE' } };
+          return { nextSequence: sequence };
+        },
         publishAnchorRecord,
         start,
         delete: vi.fn(),
@@ -440,7 +444,7 @@ describe('useForgeProfile', () => {
     expect(createAnchorIpnsRecord).toHaveBeenCalledWith({
       anchorSigner: { address: '12D3KooWOwner', privateKey: 'account-key' },
       minterIpnsName: '12D3KooWMinter',
-      sequence: 0,
+      sequence,
     });
     expect(JSON.stringify(createCommunity.mock.calls)).not.toContain('account-key');
     expect(start).toHaveBeenCalledOnce();

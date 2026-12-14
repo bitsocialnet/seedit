@@ -111,10 +111,8 @@ export type SignUpResult = { profileError?: string; verify?: (code: string) => P
 
 // Keep the email/key association after logout so a second signup with a different key cannot silently replace it.
 const boundAccount = (host: string, email: string) =>
-  Object.values(getAccounts()).find((account) => {
-    const { bindings, pending } = readForgeHosting(account);
-    return [...(bindings ?? []), pending].some((binding) => binding?.host === host && binding.email === email);
-  });
+  // An abandoned verification is not proof that this email belongs to the guest key.
+  Object.values(getAccounts()).find((account) => readForgeHosting(account).bindings?.some((binding) => binding.host === host && binding.email === email));
 
 const saveSession = async (account: StoredAccount, { service, email, authKey }: Session, displayName?: string) =>
   queueAccountWrite(async () => {
@@ -182,7 +180,9 @@ const register = async ({ email: input, password, host, displayName, mfaCode }: 
       throw error;
     }
     const current = getAccounts()[account.id];
-    if (!signup) {
+    // An imported key may already have a profile on another node. Discover this host's
+    // copy, but leave publishing or moving the profile to the owner's explicit action.
+    if (!signup || imported) {
       if (!signedIn && service.node && !onOwnNode(current)) void restoreHostedAccount(service.node, account.id, authKey, account.signer.address).catch(() => {});
       return {};
     }

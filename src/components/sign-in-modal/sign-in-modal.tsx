@@ -29,6 +29,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   const [error, setError] = useState<string>();
   const [conflict, setConflict] = useState<KeyConflict>();
   const [mfaAttempt, setMfaAttempt] = useState(0);
+  const [profileFailed, setProfileFailed] = useState(false);
   const [pending, setPending] = useState<SignUpResult>();
   const isSignUp = mode === 'signup';
   const isImport = mode === 'import';
@@ -110,6 +111,14 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
       } else if (editing) result = await changeCredentials(request);
       else if (isSignUp) result = await signUp({ ...request, displayName: name });
       else await logIn({ ...request, ...(conflict && { acceptedKeyChange: conflict }) });
+      if (result?.profileError !== undefined) {
+        // Registration already succeeded. Retrying it would submit the same address twice.
+        setIsBusy(false);
+        setPending(undefined);
+        setPassword('');
+        setProfileFailed(true);
+        return;
+      }
       if (result?.verify) {
         if (resend) form.reset();
         setPending(result);
@@ -126,29 +135,8 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   };
   const download = () => void downloadAccountKey(conflict?.previousAccountId ?? device?.id).catch(() => setError(t('failed')));
 
-  return (
-    <dialog
-      ref={dialogRef}
-      data-account-dialog=''
-      className={`${styles.dialog} ${isModern ? styles.modern : styles.old}`}
-      aria-labelledby={`${id}-title`}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!isBusy) close();
-      }}
-      onClose={() => {
-        if (!dialogRef.current?.open) close();
-      }}
-    >
-      <div className={styles.header}>
-        <h2 id={`${id}-title`} className={styles.title}>
-          <span className={styles.sentenceCase}>{title}</span>
-        </h2>
-        <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} disabled={isBusy} onClick={close}>
-          {isModern && <CloseIcon />}
-        </button>
-      </div>
-      <p className={styles.subtitle}>{t('seedit_is_bitsocial_app')}</p>
+  const renderForm = () => {
+    return (
       <form
         method='post'
         className={styles.form}
@@ -360,6 +348,46 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
           </p>
         )}
       </form>
+    );
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      data-account-dialog=''
+      className={`${styles.dialog} ${isModern ? styles.modern : styles.old}`}
+      aria-labelledby={`${id}-title`}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!isBusy) close();
+      }}
+      onClose={() => {
+        if (!dialogRef.current?.open) close();
+      }}
+    >
+      <div className={styles.header}>
+        <h2 id={`${id}-title`} className={styles.title}>
+          <span className={styles.sentenceCase}>{profileFailed ? t('profile') : title}</span>
+        </h2>
+        <button type='button' className={styles.closeButton} aria-label={t('close')} title={t('close')} disabled={isBusy} onClick={close}>
+          {isModern && <CloseIcon />}
+        </button>
+      </div>
+      {profileFailed && (
+        <div className={styles.form}>
+          <p role='status'>
+            {t('logged_in_as')} <bdi>{email}</bdi>
+          </p>
+          <p role='alert' className={styles.error}>
+            {t('create_profile_failed', { error: t('failed_publish_notice') })}
+          </p>
+          <a className={styles.linkButton} href='#/profile' onClick={close}>
+            {t('view_profile')}
+          </a>
+        </div>
+      )}
+      <p className={styles.subtitle}>{t('seedit_is_bitsocial_app')}</p>
+      {!profileFailed && renderForm()}
     </dialog>
   );
 };
