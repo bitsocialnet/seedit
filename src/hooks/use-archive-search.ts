@@ -12,8 +12,6 @@ export interface ArchiveSearchState {
   loading: boolean;
   /** A further page is in flight below already-shown results. */
   loadingMore: boolean;
-  /** Thread OPs of matched replies, keyed by post cid, for their context line. */
-  parents: Record<string, Comment>;
   /** The indexer that answered, credited under the results. */
   provider: SearchProvider | null;
   total: number;
@@ -40,7 +38,7 @@ interface ArchiveSearchStore {
   getSnapshot: () => ArchiveSearchState;
 }
 
-const EMPTY_SNAPSHOT: ArchiveSearchState = { comments: [], error: null, hasMore: false, loading: false, loadingMore: false, parents: {}, provider: null, total: 0 };
+const EMPTY_SNAPSHOT: ArchiveSearchState = { comments: [], error: null, hasMore: false, loading: false, loadingMore: false, provider: null, total: 0 };
 const emptySubscribe = () => () => undefined;
 const getEmptySnapshot = () => EMPTY_SNAPSHOT;
 const stores = new Map<string, ArchiveSearchStore>();
@@ -62,8 +60,6 @@ const fetchPage = (store: ArchiveSearchStore, page: number): void => {
       const seenCids = new Set(store.snapshot.comments.map((comment) => comment.cid));
       const newComments = result.posts.map(getIndexedPostComment).filter((comment) => !seenCids.has(comment.cid));
       const comments = isFirstPage ? newComments : [...store.snapshot.comments, ...newComments];
-      const newParents = Object.fromEntries(Object.entries(result.threadPosts).map(([cid, post]) => [cid, getIndexedPostComment(post)]));
-      const parents = isFirstPage ? newParents : { ...store.snapshot.parents, ...newParents };
 
       store.loadedPages = page;
       store.failedAt = 0;
@@ -74,7 +70,6 @@ const fetchPage = (store: ArchiveSearchStore, page: number): void => {
         hasMore: page < MAX_SEARCH_PAGES && comments.length < result.total && result.posts.length > 0,
         loading: false,
         loadingMore: false,
-        parents,
         provider: result.provider,
         total: result.total,
       });

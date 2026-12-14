@@ -195,6 +195,31 @@ interface ModernCommentMenuProps {
   iconSize?: number;
 }
 
+// useDeleteComment subscribes to live updates, so only mount it for the author's own actions.
+const AuthorMenuItems = ({ cid, onEdit }: { cid: string; onEdit?: () => void }) => {
+  const { t } = useTranslation();
+  const { deleted, toggleDeleted } = useDeleteComment(cid);
+
+  return (
+    <>
+      {onEdit && !deleted && (
+        <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={onEdit}>
+          <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('edit')}</span>
+        </MenuItem>
+      )}
+      <MenuItem
+        className={modernStyles.menuItem}
+        render={<button type='button' />}
+        onSelect={() => {
+          if (window.confirm(t('are_you_sure'))) toggleDeleted();
+        }}
+      >
+        <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase} ${deleted ? '' : styles.danger}`}>{deleted ? t('undelete') : t('delete')}</span>
+      </MenuItem>
+    </>
+  );
+};
+
 /** Save, hide, block, and the author's and moderators' actions for a post or comment. */
 const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: ModernCommentMenuProps) => {
   const { t } = useTranslation();
@@ -210,10 +235,9 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
   const hidden = useBlock({ cid });
   const blockedAuthor = useBlock({ address: author?.address });
   const blockedCommunity = useBlock({ address: communityAddress });
-  const { deleted, toggleDeleted } = useDeleteComment(cid ?? '');
-  // when the moderation form opened, so it starts from the comment's ban as it was then
   // only posts are crossposted, as in the old interface
   const startCrosspost = useStartCrosspost(comment.parentCid ? undefined : comment);
+  // when the moderation form opened, so it starts from the comment's ban as it was then
   const [moderationOpenedAt, setModerationOpenedAt] = useState<number>();
 
   // A comment still publishing has no cid, so nothing can act on it yet.
@@ -260,22 +284,7 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
             </MenuItem>
           )}
           {(isAuthor || isAccountMod) && <MenuSeparator className={modernStyles.menuDivider} />}
-          {isAuthor && onEdit && !deleted && (
-            <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={onEdit}>
-              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('edit')}</span>
-            </MenuItem>
-          )}
-          {isAuthor && (
-            <MenuItem
-              className={modernStyles.menuItem}
-              render={<button type='button' />}
-              onSelect={() => {
-                if (window.confirm(t('are_you_sure'))) toggleDeleted();
-              }}
-            >
-              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase} ${deleted ? '' : styles.danger}`}>{deleted ? t('undelete') : t('delete')}</span>
-            </MenuItem>
-          )}
+          {isAuthor && <AuthorMenuItems cid={cid} onEdit={onEdit} />}
           {isAccountMod && (
             <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => setModerationOpenedAt(Math.floor(Date.now() / 1000))}>
               <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('moderation')}</span>
