@@ -21,8 +21,9 @@ const testState = vi.hoisted(() => ({
   accountComments: [] as CommentFixture[],
   feed: [] as CommentFixture[],
   feedHasMore: false,
+  feedError: undefined as Error | undefined,
   feedOptions: undefined as Record<string, unknown> | undefined,
-  loadMore: () => {},
+  loadMore: vi.fn(async () => {}),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -34,8 +35,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   },
   useFeed: (options: Record<string, unknown>) => {
     testState.feedOptions = options;
-    const reads = (options.communities as unknown[]).length > 0;
-    return { feed: reads ? testState.feed : [], hasMore: reads && testState.feedHasMore, loadMore: testState.loadMore };
+    // An author community only publishes the new page. The hooks cannot resolve old for posts.
+    const reads = (options.communities as unknown[]).length > 0 && options.sortType === 'new';
+    return { error: testState.feedError, feed: reads ? testState.feed : [], hasMore: reads && testState.feedHasMore, loadMore: testState.loadMore };
   },
 }));
 
@@ -68,7 +70,9 @@ describe('useOwnProfileFeed', () => {
       { index: 2, timestamp: 400 },
     ];
     testState.feedHasMore = false;
+    testState.feedError = undefined;
     testState.feedOptions = undefined;
+    testState.loadMore.mockClear();
   });
 
   afterEach(() => {
@@ -83,7 +87,34 @@ describe('useOwnProfileFeed', () => {
 
     await render('overview', { sortType: 'old' });
     expect(ids()).toEqual(['from-this-device', 'reply-elsewhere', 'from-other-device', 'pending-2']);
-    expect(testState.feedOptions).toMatchObject({ sortType: 'old' });
+    expect(testState.feedOptions).toMatchObject({ sortType: 'new' });
+    expect(testState.loadMore).not.toHaveBeenCalled();
+  });
+
+  it('reaches the oldest remote post without waiting for a scroll and keeps local posts visible', async () => {
+    testState.feedHasMore = true;
+    await render('submitted', { sortType: 'old' });
+    expect(testState.loadMore).toHaveBeenCalledTimes(1);
+    expect(ids()).toEqual(['from-this-device', 'from-other-device', 'pending-2']);
+    expect(result.hasMore).toBe(true);
+
+    testState.feed = [...testState.feed, { cid: 'oldest-on-other-device', timestamp: 50 }];
+    testState.feedHasMore = false;
+    await render('submitted', { sortType: 'old' });
+    expect(ids()).toEqual(['oldest-on-other-device', 'from-this-device', 'from-other-device', 'pending-2']);
+    expect(result.hasMore).toBe(false);
+    expect(testState.loadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps local history when a profile page fails and stops requesting older pages', async () => {
+    testState.feed = [];
+    testState.feedHasMore = true;
+    testState.feedError = new Error('Could not load the profile');
+    await render('submitted', { sortType: 'old' });
+    expect(ids()).toEqual(['from-this-device', 'pending-2']);
+    expect(result.error).toBe(testState.feedError);
+    expect(result.hasMore).toBe(false);
+    expect(testState.loadMore).not.toHaveBeenCalled();
   });
 
   it("lists only this device's replies on the comments tab", async () => {
