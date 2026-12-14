@@ -11,6 +11,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   roles: {} as Record<string, { role: string }>,
+  useDeleteComment: vi.fn(),
   toggleDeleted: vi.fn(),
   saveModeration: vi.fn().mockResolvedValue(true),
   setFlag: vi.fn(),
@@ -34,7 +35,7 @@ vi.mock('@ui-sdk/react/menu', () => ({
   MenuItem: ({ children, onSelect }: { children: React.ReactNode; onSelect: () => void }) => createElement('button', { role: 'menuitem', onClick: onSelect }, children),
   MenuSeparator: () => createElement('hr'),
 }));
-vi.mock('../../hooks/use-delete-comment', () => ({ default: () => ({ deleted: false, toggleDeleted: testState.toggleDeleted }) }));
+vi.mock('../../hooks/use-delete-comment', () => ({ default: testState.useDeleteComment }));
 vi.mock('../../hooks/use-comment-moderation', () => ({
   default: () => ({
     post: { parentCid: undefined },
@@ -67,6 +68,7 @@ describe('ModernCommentMenu', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.roles = {};
+    testState.useDeleteComment.mockReturnValue({ deleted: false, toggleDeleted: testState.toggleDeleted });
     // jsdom lacks modal dialogs; opening one only needs to mark it open.
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.open = true;
@@ -94,12 +96,14 @@ describe('ModernCommentMenu', () => {
       }),
     );
     expect(items()).toEqual(['save', 'hide', 'block u/them', 'block s/example.bso']);
+    expect(testState.useDeleteComment).not.toHaveBeenCalled();
   });
 
   it("offers the author's own comment editing and a confirmed delete", async () => {
     const onEdit = vi.fn();
     await render(createElement(ModernCommentMenu, { comment: { cid: 'c', communityAddress: 'example.bso', author: { address: 'me' } }, onEdit, className: '' }));
     expect(items()).toEqual(['save', 'hide', 'block s/example.bso', 'edit', 'delete']);
+    expect(testState.useDeleteComment).toHaveBeenCalledWith('c');
 
     await act(async () => item('edit').click());
     expect(onEdit).toHaveBeenCalledTimes(1);
@@ -112,10 +116,17 @@ describe('ModernCommentMenu', () => {
     confirm.mockRestore();
   });
 
+  it('offers undelete instead of edit and delete for a deleted comment by the author', async () => {
+    testState.useDeleteComment.mockReturnValue({ deleted: true, toggleDeleted: testState.toggleDeleted });
+    await render(createElement(ModernCommentMenu, { comment: { cid: 'c', author: { address: 'me' } }, onEdit: vi.fn(), className: '' }));
+    expect(items()).toEqual(['save', 'hide', 'undelete']);
+  });
+
   it('lets a moderator open the moderation dialog and publish it', async () => {
     testState.roles = { me: { role: 'moderator' } };
     await render(createElement(ModernCommentMenu, { comment: { cid: 'c', communityAddress: 'example.bso', author: { address: 'them' } }, className: '' }));
     expect(items()).toContain('moderation');
+    expect(testState.useDeleteComment).not.toHaveBeenCalled();
 
     await act(async () => item('moderation').click());
     const dialog = container.querySelector('dialog')!;
@@ -148,6 +159,7 @@ describe('ModernCommentMenu', () => {
   it('shows nothing for a comment still publishing', async () => {
     await render(createElement(ModernCommentMenu, { comment: { author: { address: 'me' } }, className: '' }));
     expect(container.innerHTML).toBe('');
+    expect(testState.useDeleteComment).not.toHaveBeenCalled();
   });
 });
 
