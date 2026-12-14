@@ -15,6 +15,8 @@ const testState = vi.hoisted(() => ({
     signer: { privateKey: 'account-key' },
     forgeHosting: { authKeys: { 'wss://host.example': 'saved-key' }, communities: {} },
   } as Record<string, unknown>,
+  activeAccountId: 'account-1',
+  readKey: vi.fn(),
   connectToForge: vi.fn(),
   setAccount: vi.fn(async (account: Record<string, unknown>) => {
     testState.account = account;
@@ -24,17 +26,18 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account, setAccount: testState.setAccount }));
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
-  default: { getState: () => ({ accounts: { [testState.account.id as string]: testState.account } }) },
+  default: { getState: () => ({ activeAccountId: testState.activeAccountId, accounts: { [testState.account.id as string]: testState.account } }) },
 }));
 vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: vi.fn(async () => new Uint8Array([7])) }));
 vi.mock('../lib/forge-hosting', async () => ({
   ...(await vi.importActual<typeof import('../lib/forge-hosting')>('../lib/forge-hosting')),
   getForgeRpcUrl: () => 'wss://host.example',
+  readCommunityKeyBackup: testState.readKey,
   connectToForge: testState.connectToForge,
 }));
 
 import { createAnchorIpnsRecord } from '@pkcprotocol/pkc-js';
-import { useForgeCommunity, useForgeHosting, useForgeProfile } from './use-forge-hosting';
+import { restoreCommunityKey, useForgeCommunity, useForgeHosting, useForgeProfile } from './use-forge-hosting';
 
 let root: Root;
 let container: HTMLDivElement;
@@ -50,6 +53,39 @@ const render = async (enabled: boolean) => {
     root.render(createElement(Probe, { enabled }));
   });
 };
+
+describe('restoreCommunityKey', () => {
+  const file = { text: async () => 'backup' } as File;
+  const hosted = { forgeRpcUrl: 'wss://host.example' };
+
+  beforeEach(() => {
+    testState.setAccount.mockClear();
+    testState.activeAccountId = 'account-1';
+    testState.readKey.mockResolvedValue('verified-key');
+    testState.account.forgeHosting = { authKeys: { 'wss://host.example': 'saved-key' }, communities: { board: hosted } };
+  });
+
+  it('fills in the verified key without replacing credentials or overwriting a key', async () => {
+    await restoreCommunityKey('account-1', 'board', file);
+    expect(testState.readKey).toHaveBeenCalledWith('board', 'backup');
+    expect(testState.account.forgeHosting).toEqual({
+      authKeys: { 'wss://host.example': 'saved-key' },
+      communities: { board: { ...hosted, anchorPrivateKey: 'verified-key' } },
+    });
+    await expect(restoreCommunityKey('account-1', 'board', file)).rejects.toThrow('changed');
+    expect(testState.setAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it('discards a key when the account changed during validation', async () => {
+    testState.readKey.mockImplementationOnce(async () => {
+      testState.activeAccountId = 'account-2';
+      return 'verified-key';
+    });
+    await expect(restoreCommunityKey('account-1', 'board', file)).rejects.toThrow('changed');
+    expect(testState.setAccount).not.toHaveBeenCalled();
+    testState.activeAccountId = 'account-1';
+  });
+});
 
 describe('useForgeHosting', () => {
   beforeEach(() => {

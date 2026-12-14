@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { restoreCommunityKey } from '../../hooks/use-forge-hosting';
 import type useCommunitySettings from '../../hooks/use-community-settings';
 import type { CreatedCommunity } from '../../hooks/use-community-settings';
 import { getForgeHttpOrigin, getForgeRpcUrl, readForgeHosting } from '../../lib/forge-hosting';
@@ -91,7 +92,7 @@ export const CommunitySignIn = ({ buttonClassName }: { buttonClassName?: string 
   );
 };
 
-/** The export on Forge has the community data. Only the creating device can back up its anchor key. */
+/** Forge exports community data. The anchor key stays on devices where it was created or restored. */
 export const ForgeCommunityHosting = ({ address, buttonClassName }: { address?: string; buttonClassName?: string }) => {
   const { t } = useTranslation();
   const account = useAccount();
@@ -117,7 +118,22 @@ export const ForgeCommunityHosting = ({ address, buttonClassName }: { address?: 
   return (
     <div className={styles.info}>
       {(!address || dashboard) && <p>{t(address ? 'community_self_host' : 'community_host_plan')}</p>}
-      {address && !anchorPrivateKey && <p>{t('community_key_on_other_device')}</p>}
+      {address && !anchorPrivateKey && (
+        <label>
+          {t('community_key_on_other_device')}{' '}
+          <input
+            type='file'
+            accept='.json'
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = '';
+              if (!file || !account?.id) return;
+              setError(undefined);
+              void restoreCommunityKey(account.id, address, file).catch(() => setError(t('failed')));
+            }}
+          />
+        </label>
+      )}
       <div className={styles.actions}>
         {anchorPrivateKey && (
           <button type='button' className={buttonClassName} onClick={saveKey}>

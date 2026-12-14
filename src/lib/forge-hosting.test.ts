@@ -1,5 +1,6 @@
+import { getPkcAddressFromPublicKey } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-address.js';
 import { describe, expect, it, vi } from 'vitest';
-import { getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readForgeHosting, signWithAccountKey, toError } from './forge-hosting';
+import { getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readCommunityKeyBackup, readForgeHosting, signWithAccountKey, toError } from './forge-hosting';
 import type { ForgePkc } from './forge-hosting';
 
 // pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what Seedit hands it matters.
@@ -94,4 +95,16 @@ describe('forge hosting', () => {
     expect(getForgeRpcUrlFor(account, '12D3KooWOther')).toBeUndefined();
     expect(getForgeRpcUrlFor(account, undefined)).toBeUndefined();
   });
+});
+
+it('restores the exact anchor from a standalone or account backup and rejects a different key', async () => {
+  const { publicKey, privateKey: anchorPrivateKey } = await pkcAccountKey();
+  const address = getPkcAddressFromPublicKey(publicKey);
+  const other = await pkcAccountKey();
+  const account = { signer: { privateKey: other.privateKey }, forgeHosting: { communities: { [address]: { anchorPrivateKey } } } };
+  await expect(readCommunityKeyBackup(address, JSON.stringify({ address, anchorPrivateKey }))).resolves.toBe(anchorPrivateKey);
+  await expect(readCommunityKeyBackup(address, JSON.stringify({ account }))).resolves.toBe(anchorPrivateKey);
+  await expect(readCommunityKeyBackup(address, JSON.stringify({ address, anchorPrivateKey: other.privateKey }))).rejects.toThrow();
+  await expect(readCommunityKeyBackup(address, JSON.stringify({ address: 'other', anchorPrivateKey }))).rejects.toThrow();
+  await expect(readCommunityKeyBackup(address, JSON.stringify({ account: { signer: account.signer } }))).rejects.toThrow();
 });

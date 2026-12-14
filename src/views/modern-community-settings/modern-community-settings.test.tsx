@@ -455,6 +455,7 @@ describe('ModernCommunitySettings', () => {
       testState.account.forgeHosting = { communities: { 'example.bso': { forgeRpcUrl: 'wss://rpc.example.com' } } };
       await render();
       expect(container.textContent).toContain('community_key_on_other_device');
+      expect(container.querySelector('input[type="file"][accept=".json"]')).not.toBeNull();
       expect(container.textContent).not.toContain('community_backup');
     });
 

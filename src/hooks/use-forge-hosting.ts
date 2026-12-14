@@ -12,6 +12,7 @@ import {
   isAccountProfile,
   hostCommunityOnForge,
   openForgeCommunity,
+  readCommunityKeyBackup,
   readForgeCommunity,
   readForgeHosting,
   toError,
@@ -27,6 +28,17 @@ export const updateForgeHosting = async (accountId: string, update: (hosting: Fo
     if (!account) throw new Error('account not found');
     await setAccount({ ...account, forgeHosting: update(readForgeHosting(account)) } as Parameters<typeof setAccount>[0]);
   });
+
+export const restoreCommunityKey = async (accountId: string, address: string, file: File) => {
+  const anchorPrivateKey = await readCommunityKeyBackup(address, await file.text());
+  await updateForgeHosting(accountId, (hosting) => {
+    const hosted = hosting.communities[address];
+    if (accountsStore.getState().activeAccountId !== accountId || !hosted || hosted.deletedAt || hosted.anchorPrivateKey) {
+      throw new Error('The selected account or community changed');
+    }
+    return { ...hosting, communities: { ...hosting.communities, [address]: { ...hosted, anchorPrivateKey } } };
+  });
+};
 
 /**
  * Connects with the credential the account got when it signed up or logged in (use-sign-in). Seedit no longer asks

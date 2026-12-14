@@ -1,3 +1,4 @@
+import { getPkcAddressFromPublicKey } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-address.js';
 import type PKC from '@pkcprotocol/pkc-js';
 import type { AccountService } from './bsip26';
 
@@ -122,14 +123,30 @@ const base64UrlToBase64 = (base64Url: string) => {
 const PKCS8_ED25519_PREFIX = [0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20];
 
 /** Signs like a pkc-js signer; stored signers may lack publicKey, so it is derived from the seed. */
-export const signWithAccountKey = async (privateKeyBase64: string, message: string) => {
+const getSigningKey = async (privateKeyBase64: string) => {
   const seed = base64ToBytes(privateKeyBase64);
   if (seed.length !== 32) throw new Error('account key is not an ed25519 key');
   const key = await crypto.subtle.importKey('pkcs8', new Uint8Array([...PKCS8_ED25519_PREFIX, ...seed]), { name: 'Ed25519' }, true, ['sign']);
   const { x } = await crypto.subtle.exportKey('jwk', key);
   if (!x) throw new Error('could not derive the account public key');
+  return { key, publicKey: base64UrlToBase64(x) };
+};
+
+// Only accept the key for this exact community. Never import a session, an RPC URL or other
+// account settings from the file, even when the owner selected a full Seedit backup.
+export const readCommunityKeyBackup = async (address: string, json: string) => {
+  const data = JSON.parse(json);
+  const key = data?.address === address ? data.anchorPrivateKey : data?.account?.forgeHosting?.communities?.[address]?.anchorPrivateKey;
+  if (typeof key !== 'string' || !/^[A-Za-z0-9+/]{43}=?$/.test(key)) throw new Error('Invalid community key');
+  const { publicKey } = await getSigningKey(key);
+  if (getPkcAddressFromPublicKey(publicKey) !== address) throw new Error('Community key mismatch');
+  return key;
+};
+
+export const signWithAccountKey = async (privateKeyBase64: string, message: string) => {
+  const { key, publicKey } = await getSigningKey(privateKeyBase64);
   const signature = new Uint8Array(await crypto.subtle.sign('Ed25519', key, new TextEncoder().encode(message)));
-  return { publicKey: base64UrlToBase64(x), signature: bytesToBase64(signature) };
+  return { publicKey, signature: bytesToBase64(signature) };
 };
 
 const FORGE_CONNECT_TIMEOUT_MS = 20_000;
