@@ -6,6 +6,7 @@ import useFeedRoute from '../../hooks/use-feed-route';
 import useHomeSubscriptionState from '../../hooks/use-home-subscription-state';
 import useRedirectToDefaultSort from '../../hooks/use-redirect-to-default-sort';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { preloadMarkdown } from '../../components/markdown';
 import { ModernColumns, ModernRailSection, modernStyles } from '../../components/modern-layout';
 import ModernFeed from '../../components/modern-feed';
 import DirectorySubscriptionUpdatesNotice from '../../components/directory-subscription-updates-notice';
@@ -55,6 +56,10 @@ const HomeRail = () => {
 const ModernHome = () => {
   const { t } = useTranslation();
   const account = useAccount();
+  const accountReady = !!account?.id;
+  useEffect(() => {
+    if (accountReady) preloadMarkdown();
+  }, [accountReady]);
   const communityAddresses: string[] = account?.subscriptions ?? NO_SUBSCRIPTIONS;
 
   useRedirectToDefaultSort();

@@ -1,6 +1,7 @@
 import './polyfills.js';
 import { configureDevelopmentMockContent } from './lib/development-debug';
 import { configureP2PBrowserPkcOptions } from './lib/p2p-browser-config';
+import { getNewAccountModules } from './lib/account-preload';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter as Router } from 'react-router-dom';
@@ -15,7 +16,9 @@ import WebAnalytics from './components/web-analytics';
 // Must run before the bitsocial-react-hooks accounts store generates the default
 // account, which reads window.defaultPkcOptions.
 const renderApp = async () => {
-  configureP2PBrowserPkcOptions();
+  const pureP2P = configureP2PBrowserPkcOptions();
+  // Take the storage snapshot before importing App starts the hooks account store.
+  const accountModules = pureP2P ? getNewAccountModules() : undefined;
   await configureDevelopmentMockContent();
   const { default: App } = await import('./app');
 
@@ -40,7 +43,7 @@ const renderApp = async () => {
   const tree = (
     <React.StrictMode>
       <Router>
-        <App />
+        <App accountModules={accountModules} />
         <WebAnalytics />
       </Router>
     </React.StrictMode>

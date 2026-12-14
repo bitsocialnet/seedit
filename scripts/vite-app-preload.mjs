@@ -39,20 +39,32 @@ export function collectDynamicEntryDependencies(bundle, entryFileName, { ownerFi
   return [...dependencies];
 }
 
+// Keep these URLs inert until React commits the first home screen. The proof is a shared
+// chunk without a facade, so locate it by its source and include its small crypto dependency.
+function accountModuleTags(bundle, base, startupFiles) {
+  const pkc = findChunkByFacade(bundle, '/@pkcprotocol/pkc-js/dist/browser/index.js');
+  const helia = findChunkByFacade(bundle, '/@pkcprotocol/pkc-js/dist/browser/helia/helia-for-pkc.js');
+  const proof = Object.values(bundle).find(
+    (chunk) => chunk.type === 'chunk' && chunk.moduleIds?.some((id) => toPosix(id).endsWith('/@bitsocial/bitsocial-react-hooks/dist/lib/chain/author-wallet-proof.js')),
+  );
+  const files = new Set([pkc?.fileName, helia?.fileName, ...(proof ? collectDynamicEntryDependencies(bundle, proof.fileName) : [])]);
+  return [...files]
+    .filter((file) => file && file.endsWith('.js') && !startupFiles.has(file))
+    .map((file) => ({ tag: 'meta', attrs: { name: 'seedit-account-module', content: `${base}${file}` }, injectTo: 'head' }));
+}
+
 export function createDynamicEntryPreloadTags({ bundle, html, base, entryFacadeSuffix, ownerFacadeSuffix }) {
   const entry = findChunkByFacade(bundle, entryFacadeSuffix);
   if (!entry) {
     return [];
   }
   const owner = ownerFacadeSuffix ? findChunkByFacade(bundle, ownerFacadeSuffix) : undefined;
-  const files = [
-    ...new Set([
-      ...(owner ? collectDynamicEntryDependencies(bundle, owner.fileName) : []),
-      ...collectDynamicEntryDependencies(bundle, entry.fileName, { ownerFileName: owner?.fileName }),
-    ]),
-  ];
+  const files = new Set([
+    ...(owner ? collectDynamicEntryDependencies(bundle, owner.fileName) : []),
+    ...collectDynamicEntryDependencies(bundle, entry.fileName, { ownerFileName: owner?.fileName }),
+  ]);
   return (
-    files
+    [...files]
       // Bootstrap and any shared static dependencies already have Vite's HTML tags.
       .filter((fileName) => !html.includes(fileName))
       .map((fileName) => ({
@@ -64,6 +76,7 @@ export function createDynamicEntryPreloadTags({ bundle, html, base, entryFacadeS
           : { rel: 'modulepreload', crossorigin: true, href: `${base}${fileName}`, [APP_PRELOAD_ATTRIBUTE]: true },
         injectTo: 'head',
       }))
+      .concat(accountModuleTags(bundle, base, files))
   );
 }
 
