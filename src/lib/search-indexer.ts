@@ -33,8 +33,6 @@ export interface IndexerSearchPage {
   /** The provider that answered, which is not the first one when a higher-ranked one was down. */
   provider: SearchProvider;
   query: string;
-  /** Thread OPs of the matched replies, keyed by post cid. Missing when the provider could not serve them. */
-  threadPosts: Record<string, IndexedPost>;
   total: number;
 }
 
@@ -95,7 +93,7 @@ const isIndexedPost = (value: unknown): value is IndexedPost => {
   );
 };
 
-type IndexerSearchResponse = Omit<IndexerSearchPage, 'provider' | 'threadPosts'>;
+type IndexerSearchResponse = Omit<IndexerSearchPage, 'provider'>;
 
 const isSearchResponse = (value: unknown): value is IndexerSearchResponse => {
   if (!value || typeof value !== 'object') return false;
@@ -150,33 +148,10 @@ const fetchProviderJson = async (url: string): Promise<unknown> => {
   }
 };
 
-const fetchIndexedPost = async (provider: SearchProvider, cid: string): Promise<IndexedPost | null> => {
-  try {
-    const result = await fetchProviderJson(getApiUrl(provider, `api/posts/${encodeURIComponent(cid)}`).toString());
-    const post = (result as { post?: unknown } | null)?.post;
-    return isIndexedPost(post) ? post : null;
-  } catch {
-    // A thread OP that cannot be loaded only costs the reply its thread context.
-    return null;
-  }
-};
-
-/**
- * A matched reply is rendered with its thread context, and an archived thread
- * can be gone from the live network, so every distinct thread of the page is
- * fetched from the provider once.
- */
-const fetchThreadPosts = async (provider: SearchProvider, posts: IndexedPost[]): Promise<Record<string, IndexedPost>> => {
-  const threadCids = [...new Set(posts.filter((post) => post.depth > 0 && post.post_cid !== post.cid).map((post) => post.post_cid))];
-  const threadPosts = await Promise.all(threadCids.map((cid) => fetchIndexedPost(provider, cid)));
-
-  return Object.fromEntries(threadPosts.filter((post) => post !== null).map((post) => [post.cid, post]));
-};
-
 const fetchSearchPage = async (provider: SearchProvider, query: string, page: number, options?: IndexerSearchOptions): Promise<IndexerSearchPage> => {
   const result: unknown = await fetchProviderJson(getSearchUrl(provider, query, page, options));
   if (!isSearchResponse(result)) throw new Error('Search provider returned an invalid response');
-  return { ...result, provider, threadPosts: await fetchThreadPosts(provider, result.posts) };
+  return { ...result, provider };
 };
 
 /** Ask each indexer in rank order, so one that is down or broken hands over to the next. */

@@ -97,22 +97,18 @@ describe('fetchSearchPageFromChain', () => {
     await expect(fetchSearchPageFromChain([provider, backupProvider], 'test', 1)).rejects.toThrow('Search provider returned 500');
   });
 
-  it('fetches the thread OP of each matched reply once and swallows a failed one', async () => {
+  it('returns matched replies without requesting their threads', async () => {
     const replyA = indexedPost({ cid: 'QmReplyA', depth: 1, parent_cid: 'QmThread1', post_cid: 'QmThread1' });
     const replyB = indexedPost({ cid: 'QmReplyB', depth: 2, parent_cid: 'QmReplyA', post_cid: 'QmThread1' });
     const replyC = indexedPost({ cid: 'QmReplyC', depth: 1, parent_cid: 'QmThread2', post_cid: 'QmThread2' });
-    const fetchMock = vi.fn().mockImplementation((url: string) => {
-      if (url.includes('/api/search')) return Promise.resolve(okJson(searchResponse([replyA, replyB, replyC], 3)));
-      if (url.includes('/api/posts/QmThread1')) return Promise.resolve(okJson({ post: indexedPost({ cid: 'QmThread1', post_cid: 'QmThread1' }) }));
-      return Promise.resolve({ ok: false, status: 404 });
-    });
+    const replies = [replyA, replyB, replyC];
+    const fetchMock = vi.fn().mockResolvedValue(okJson(searchResponse(replies)));
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await fetchSearchPageFromChain([provider], 'test', 1);
 
-    const postUrls = fetchMock.mock.calls.map(([url]) => url).filter((url: string) => url.includes('/api/posts/'));
-    expect(postUrls).toEqual(['https://api.seeditarchive.org/api/posts/QmThread1', 'https://api.seeditarchive.org/api/posts/QmThread2']);
-    expect(Object.keys(result.threadPosts)).toEqual(['QmThread1']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.posts).toEqual(replies);
   });
 });
 
