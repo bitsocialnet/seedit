@@ -24,6 +24,12 @@ describe('getShortTimeAgo', () => {
     expect(getShortTimeAgo(now - 2 * 31104000, 'en')).toBe('2 yr. ago');
   });
 
+  it("counts in the narrow form of reddit.com's post page", () => {
+    expect(getShortTimeAgo(now - 30 * 60, 'en', 'narrow')).toBe('30m ago');
+    expect(getShortTimeAgo(now - 5 * 3600, 'en', 'narrow')).toBe('5h ago');
+    expect(getShortTimeAgo(now - 4 * 86400, 'en', 'narrow')).toBe('4d ago');
+  });
+
   it('says nothing for a missing time', () => {
     expect(getShortTimeAgo(undefined, 'en')).toBe('-');
   });

@@ -20,9 +20,46 @@
   gap: 8px;
 }
 
-.header > .meta {
+.header > .meta,
+.header > .pageMeta {
   flex: 1;
   min-width: 0;
+}
+
+/* The post page's details, as reddit's: the community's avatar beside the community and time, over the author. */
+.pageMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pageMeta > a {
+  display: flex;
+  flex: none;
+}
+
+.pageMetaLines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pageMetaLines > .meta {
+  line-height: 16px;
+}
+
+.pageMetaLines .community {
+  font-weight: 700;
+}
+
+.pageMetaAuthor {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.pageMetaAuthor > .author {
+  color: var(--m-text-muted);
 }
 
 /* Join, options and hide at the top right; the negative margins keep the row as tall as the details beside it. */
@@ -109,21 +146,6 @@
 
 .dot {
   color: var(--m-text-muted);
-}
-
-.domain {
-  overflow-wrap: anywhere;
-}
-
-.domain::before {
-  content: '·';
-  /* inline-block keeps the dot out of the link's hover underline */
-  display: inline-block;
-  margin-right: 6px;
-}
-
-.domain:hover {
-  text-decoration: underline;
 }
 
 .pinned {
@@ -529,8 +551,7 @@
   flex: none;
 }
 
-.compactMeta .meta > .author,
-.compactMeta .meta > .domain {
+.compactMeta .meta > .author {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;

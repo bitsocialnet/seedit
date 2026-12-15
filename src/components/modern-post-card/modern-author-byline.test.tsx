@@ -48,10 +48,19 @@ describe('modern post and reply author bylines', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
   });
+  // A post in a community's feed shows its author; the post page does too, on a line of its own without an avatar.
   it.each(['post', 'reply'] as const)('shows the %s avatar in its verified author link', async (surface) => {
-    await act(async () => root.render(surface === 'post' ? <PostMeta post={comment} showCommunity={false} /> : <ModernReplyCard reply={comment} />));
+    await act(async () => root.render(surface === 'post' ? <PostMeta post={comment} showCommunity={false} inFeed /> : <ModernReplyCard reply={comment} />));
     const authorLink = container.querySelector(`a[href="/u/${KEY}"]`);
     expect(authorLink?.querySelector('img')?.getAttribute('src')).toBe('https://example.com/avatar.png');
+    expect(container.querySelector('a[href="/u/spoof.bso"]')).toBeNull();
+  });
+
+  it('links the verified author on the post page, without an avatar', async () => {
+    await act(async () => root.render(<PostMeta post={comment} showCommunity={false} />));
+    const authorLink = container.querySelector(`a[href="/u/${KEY}"]`);
+    expect(authorLink).not.toBeNull();
+    expect(authorLink?.querySelector('img')).toBeNull();
     expect(container.querySelector('a[href="/u/spoof.bso"]')).toBeNull();
   });
 });

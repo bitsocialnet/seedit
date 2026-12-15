@@ -32,7 +32,9 @@ vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-start-crosspost', () => ({ default: () => testState.startCrosspost }));
 vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
-vi.mock('../modern-comment-menu', () => ({ default: () => createElement('button', { 'data-part': 'menu' }) }));
+vi.mock('../modern-comment-menu', () => ({
+  default: ({ hasHideButton }: { hasHideButton?: boolean }) => createElement('button', { 'data-part': 'menu', 'data-hide-in-menu': String(!hasHideButton) }),
+}));
 vi.mock('../modern-community-about', () => ({ ModernJoinButton: () => createElement('button', { 'data-part': 'join' }) }));
 vi.mock('../modern-community-avatar', () => ({ default: () => null }));
 vi.mock('../modern-author-avatar', () => ({ default: () => null }));
@@ -204,23 +206,32 @@ describe('PostHeader', () => {
   const links = () => Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'));
   const parts = () => Array.from(container.querySelectorAll('[data-part]')).map((element) => element.getAttribute('data-part'));
 
-  it('shows a mixed feed the community and time only, with join, options and hide', async () => {
+  const hideButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="hide"]');
+  const hideInMenu = () => container.querySelector('[data-part="menu"]')?.getAttribute('data-hide-in-menu');
+
+  it('shows a mixed feed the community and time only, with join, options and an x that hides', async () => {
     await render({ inFeed: true });
     expect(links()).toEqual(['/s/example.bso']);
     expect(parts()).toEqual(['join', 'menu']);
-    expect(container.querySelector('button[aria-label="hide"]')).not.toBeNull();
+    expect(hideButton()).not.toBeNull();
+    expect(hideInMenu()).toBe('false');
   });
 
-  it("shows a community's feed the author, without join", async () => {
+  it("shows a community's feed the author, with hide in the options menu", async () => {
     await render({ inFeed: true, showCommunity: false });
     expect(links()).toEqual(['/u/author.bso']);
     expect(parts()).toEqual(['menu']);
+    expect(hideButton()).toBeNull();
+    expect(hideInMenu()).toBe('true');
   });
 
-  it('shows a post page the author and the link domain, without join', async () => {
-    await render({});
-    expect(links()).toEqual(['/s/example.bso', '/u/author.bso', '/domain/example.com']);
+  it('shows a post page the community over the author, without a domain, join or x', async () => {
+    await render({ onHide: undefined });
+    // the community's avatar and name both lead to it
+    expect(links()).toEqual(['/s/example.bso', '/s/example.bso', '/u/author.bso']);
     expect(parts()).toEqual(['menu']);
+    expect(hideButton()).toBeNull();
+    expect(hideInMenu()).toBe('true');
   });
 
   it('hides the post, once it is published', async () => {
@@ -230,7 +241,7 @@ describe('PostHeader', () => {
     expect(onHide).toHaveBeenCalledTimes(1);
 
     await render({ inFeed: true, post: { ...post, cid: undefined } });
-    expect(container.querySelector<HTMLButtonElement>('button[aria-label="hide"]')!.disabled).toBe(true);
+    expect(hideButton()!.disabled).toBe(true);
   });
 });
 

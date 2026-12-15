@@ -156,14 +156,12 @@ describe('ModernCommentMenu', () => {
     expect(items()).not.toContain('crosspost');
   });
 
-  it('leaves hide and crosspost out for a post that shows them as buttons of its own', async () => {
-    await render(
-      createElement(ModernCommentMenu, {
-        comment: { cid: 'p', raw: { comment: {} }, communityAddress: 'example.bso', author: { address: 'them', shortAddress: 'them' } },
-        className: '',
-        hasInlinePostActions: true,
-      }),
-    );
+  it('leaves crosspost out for a post with a crosspost button, and hide too where it has an x', async () => {
+    const comment = { cid: 'p', raw: { comment: {} }, communityAddress: 'example.bso', author: { address: 'them', shortAddress: 'them' } };
+    await render(createElement(ModernCommentMenu, { comment, className: '', hasCrosspostButton: true }));
+    expect(items()).toEqual(['save', 'hide', 'block u/them', 'block s/example.bso']);
+
+    await render(createElement(ModernCommentMenu, { comment, className: '', hasCrosspostButton: true, hasHideButton: true }));
     expect(items()).toEqual(['save', 'block u/them', 'block s/example.bso']);
   });
 

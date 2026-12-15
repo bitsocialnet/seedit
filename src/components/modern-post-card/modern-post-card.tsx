@@ -35,8 +35,9 @@ interface PostMetaProps {
   showCommunity: boolean;
   /** Post pages show when the author last edited the post. */
   showEdited?: boolean;
-  /** Feed posts show only the community and the time, as reddit's do: the author only where the feed is one
-   * community's, and the link's domain is left to the post. */
+  /** Feed posts show one line, the community and the time, as reddit's do, with the author only where the feed is one
+   * community's. Elsewhere, on the post page, the community's avatar sits beside two lines, the community and the time
+   * over the author, as on reddit's post page. */
   inFeed?: boolean;
 }
 
@@ -49,42 +50,43 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
   const { authorAddress: verifiedAuthorAddress, shortAuthorAddress } = useAuthorAddress({ comment: post });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const prefetchCommunity = usePrefetchIntent({ communityAddress });
-  // as in the old interface, a link post leads to the other posts linking to its domain
-  const linkHostname = post.link && !inFeed ? getHostname(post.link) : '';
-  const showAuthor = !(inFeed && showCommunity);
+  const linkedCommunityAddress = showCommunity ? communityAddress : undefined;
+  const authorProfileAddress = !(inFeed && showCommunity) && author?.address ? verifiedAuthorAddress : undefined;
+  const communityAvatar = linkedCommunityAddress && (
+    <ModernCommunityAvatar address={linkedCommunityAddress} avatarUrl={community?.suggested?.avatarUrl} size={inFeed ? 'small' : 'medium'} />
+  );
 
-  return (
-    <div className={styles.meta}>
-      {showCommunity && communityAddress && (
-        <Link to={getCommunityPath(communityAddress)} className={`${styles.raised} ${styles.community}`} title={communityAddress} {...prefetchCommunity}>
-          <ModernCommunityAvatar address={communityAddress} avatarUrl={community?.suggested?.avatarUrl} />
-          <span className={styles.communityName}>s/{communityName}</span>
-        </Link>
-      )}
-      {showAuthor && author?.address && verifiedAuthorAddress && (
-        <Link
-          to={cid ? getProfilePath(verifiedAuthorAddress) : `/profile/${post.index}`}
-          state={getProfileLinkState(cid)}
-          className={`${styles.raised} ${styles.author}`}
-          title={author.address}
-        >
-          {!post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
-          <span>
-            {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author.shortAddress || '')}
-          </span>
-        </Link>
-      )}
-      <span className={styles.dot} aria-hidden='true' data-skeleton-skip>
-        ·
+  const communityLink = linkedCommunityAddress && (
+    <Link to={getCommunityPath(linkedCommunityAddress)} className={`${styles.raised} ${styles.community}`} title={linkedCommunityAddress} {...prefetchCommunity}>
+      {inFeed && communityAvatar}
+      <span className={styles.communityName}>s/{communityName}</span>
+    </Link>
+  );
+  const authorLink = authorProfileAddress && (
+    <Link
+      to={cid ? getProfilePath(authorProfileAddress) : `/profile/${post.index}`}
+      state={getProfileLinkState(cid)}
+      className={`${styles.raised} ${styles.author}`}
+      title={author?.address}
+    >
+      {inFeed && !post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
+      <span>
+        {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}
       </span>
-      <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
-        {getShortTimeAgo(timestamp, i18n.language)}
-      </time>
-      {linkHostname && (
-        <Link to={`/domain/${linkHostname}`} className={`${styles.raised} ${styles.domain}`}>
-          {linkHostname}
-        </Link>
-      )}
+    </Link>
+  );
+  const time = (
+    <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
+      {getShortTimeAgo(timestamp, i18n.language, inFeed ? 'short' : 'narrow')}
+    </time>
+  );
+  const dot = (
+    <span className={styles.dot} aria-hidden='true' data-skeleton-skip>
+      ·
+    </span>
+  );
+  const details = (
+    <>
       {showEdited && edit?.timestamp && <span className={styles.edited}>{t('last_edited', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
       {pinned && (
         <span className={styles.pinned}>
@@ -98,33 +100,72 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
           <span className={modernStyles.sentenceCase}>{t('pending_approval')}</span>
         </span>
       )}
+    </>
+  );
+
+  if (!inFeed) {
+    return (
+      <div className={styles.pageMeta}>
+        {linkedCommunityAddress && (
+          // The community's name beside it is the same link, for keyboards and screen readers.
+          <Link to={getCommunityPath(linkedCommunityAddress)} className={styles.raised} tabIndex={-1} aria-hidden='true' {...prefetchCommunity}>
+            {communityAvatar}
+          </Link>
+        )}
+        <div className={styles.pageMetaLines}>
+          <div className={styles.meta}>
+            {communityLink}
+            {communityLink && dot}
+            {time}
+            {details}
+          </div>
+          {authorLink && <div className={styles.pageMetaAuthor}>{authorLink}</div>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.meta}>
+      {communityLink}
+      {authorLink}
+      {dot}
+      {time}
+      {details}
     </div>
   );
 };
 
 interface PostHeaderProps extends PostMetaProps {
-  /** Hides the post; disabled until it is published. */
-  onHide: () => void;
+  /** Hides the post from a feed that mixes communities; disabled until it is published. */
+  onHide?: () => void;
   /** Opens the edit form on the post page; feed cards offer no edit. */
   onEdit?: () => void;
 }
 
-/** The post's details, with join, options and hide at the top right, as on reddit. Join is offered on feeds that mix
- * communities, for a community the account has not joined. */
+/**
+ * The post's details with its controls at the top right, as on reddit. On feeds that mix communities those are join,
+ * for a community the account has not joined, options and an x that hides the post; inside a community and on the post
+ * page only options, which holds hide there.
+ */
 export const PostHeader = ({ onHide, onEdit, ...metaProps }: PostHeaderProps) => {
   const { t } = useTranslation();
   const { post, showCommunity, inFeed } = metaProps;
   const communityAddress = getCommentCommunityAddress(post);
+  const isMixedFeed = Boolean(inFeed && showCommunity);
 
   return (
     <div className={styles.header}>
       <PostMeta {...metaProps} />
       <div className={`${styles.controls} ${styles.raised}`}>
-        {inFeed && showCommunity && communityAddress && <ModernJoinButton address={communityAddress} joinOnly className={styles.joinButton} />}
-        <ModernCommentMenu comment={post} onEdit={onEdit} hasInlinePostActions className={styles.controlButton} />
-        <button type='button' className={styles.controlButton} aria-label={t('hide')} disabled={!post.cid} onClick={onHide}>
-          <CloseIcon size={18} />
-        </button>
+        {isMixedFeed && communityAddress && <ModernJoinButton address={communityAddress} joinOnly className={styles.joinButton} />}
+        {/* PostActions has the crosspost button. */}
+        <ModernCommentMenu comment={post} onEdit={onEdit} hasHideButton={isMixedFeed} hasCrosspostButton className={styles.controlButton} />
+        {isMixedFeed && onHide && (
+          <button type='button' className={styles.controlButton} aria-label={t('hide')} disabled={!post.cid} onClick={onHide}>
+            <CloseIcon size={18} />
+          </button>
+        )}
       </div>
     </div>
   );

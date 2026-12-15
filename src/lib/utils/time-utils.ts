@@ -41,27 +41,30 @@ export const getFormattedTimeAgo = (unixTimestamp: number | undefined): string =
 
 const shortRelativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
 
-const getShortRelativeTimeFormat = (locale: string, numeric: 'always' | 'auto') => {
-  const key = `${locale}:${numeric}`;
+const getShortRelativeTimeFormat = (locale: string, numeric: 'always' | 'auto', style: 'short' | 'narrow') => {
+  const key = `${locale}:${numeric}:${style}`;
   let format = shortRelativeTimeFormats.get(key);
   if (!format) {
-    format = new Intl.RelativeTimeFormat(locale, { style: 'short', numeric });
+    format = new Intl.RelativeTimeFormat(locale, { style, numeric });
     shortRelativeTimeFormats.set(key, format);
   }
   return format;
 };
 
-/** How long ago, in the locale's short form, as reddit.com shows it: "now", "30 min. ago", "9 hr. ago", "5 days ago". */
-export const getShortTimeAgo = (unixTimestamp: number | undefined, locale: string): string => {
+/**
+ * How long ago, in the locale's short form, as reddit.com's feeds show it: "now", "30 min. ago", "9 hr. ago", "5 days ago".
+ * The narrow form is its post page's: "30m ago", "5h ago", "4d ago".
+ */
+export const getShortTimeAgo = (unixTimestamp: number | undefined, locale: string, style: 'short' | 'narrow' = 'short'): string => {
   if (!unixTimestamp || isNaN(unixTimestamp)) {
     return '-';
   }
   const timeDifference = Date.now() / 1000 - unixTimestamp;
   if (timeDifference < 60) {
-    return getShortRelativeTimeFormat(locale, 'auto').format(0, 'second');
+    return getShortRelativeTimeFormat(locale, 'auto', style).format(0, 'second');
   }
   // always numeric, so it counts days and months instead of saying "yesterday" or "last month"
-  const format = getShortRelativeTimeFormat(locale, 'always');
+  const format = getShortRelativeTimeFormat(locale, 'always', style);
   if (timeDifference < 3600) {
     return format.format(-Math.floor(timeDifference / 60), 'minute');
   }

@@ -33,14 +33,14 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
   const isRemovedOrDeleted = Boolean(removed || deleted);
   const contentText = (isRemovedOrDeleted ? '' : stripCommentPostOptionMarkers(content, post, communityAddress)) || '';
   const [isEditing, setIsEditing] = useState(false);
-  // hidden from the post page too, as from a feed, until the reader undoes it
-  const { blocked, block, unblock } = useBlock({ cid: post.cid });
+  // hidden from the post page too, as from a feed, until the reader undoes it; hide is in the options menu
+  const { blocked, unblock } = useBlock({ cid: post.cid });
 
   if (blocked) return <PostHiddenNotice onUndo={unblock} />;
 
   return (
     <article className={styles.post}>
-      <PostHeader post={post} showCommunity showEdited onHide={block} onEdit={() => setIsEditing(true)} />
+      <PostHeader post={post} showCommunity showEdited onEdit={() => setIsEditing(true)} />
       {/* An untitled post reads from its text, so its heading is only for assistive technology. */}
       <h1 className={title ? styles.title : modernStyles.visuallyHidden}>{getPostTitleText(title, contentText)}</h1>
       <PostTags post={post} nsfw={nsfw} />
