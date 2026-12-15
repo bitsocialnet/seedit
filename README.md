@@ -62,25 +62,27 @@ The search box matches communities from the lists Seedit ships, from your own su
 > [!WARNING]
 > **Hosting a community on desktop?** Stop all apps sharing the node and back up the entire PKC data directory **before installing or launching the update**. On Windows, running `Setup.exe` can launch the app automatically. Migration to database version 53 permanently removes invalid posts and edits, along with records that have duplicate signatures. [Databases older than version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177) also lose old-format posts, all their replies, and affected edits and moderation records. The temporary migration backup is deleted after success. Databases older than version 37 need the extra step below.
 >
+> [Databases older than version 50](https://github.com/pkcprotocol/pkc-js/pull/640) also lose posts, replies, edits and moderation records signed for a different `.eth` name, along with their entire reply chains. Any bans imposed by those deleted moderation records end.
+>
 > The default directory is `~/Library/Application Support/pkc` on macOS, `%LOCALAPPDATA%\pkc\Data` on Windows, and `~/.local/share/pkc` on Linux (`$XDG_DATA_HOME/pkc` if configured). An account export does not include this data.
 
 <details>
 <summary>Extra step for databases older than version 37</summary>
 
-Keep your backup untouched. Use [Bitsocial CLI 0.22.0](https://github.com/bitsocialnet/bitsocial-cli/tree/v0.22.0#bitsocial-community-start-addresses), which includes pkc-js 0.0.171, to start each affected community once. This puts the community online. With Node 22.24.0, run the following in a terminal, replacing the quoted path with the absolute path of your **working** PKC directory.
+Keep your backup untouched. Use [Bitsocial CLI 0.22.0](https://github.com/bitsocialnet/bitsocial-cli/tree/v0.22.0#bitsocial-community-start-addresses), which includes pkc-js 0.0.171, to start each affected community once. This puts the community online. With Node 22.24.0, run the following in a terminal, replacing the quoted path with the absolute path of the original PKC directory your desktop app uses (see the paths above).
 
 ```sh
 npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial daemon --pkcOptions.dataPath "/path/to/pkc"
 ```
 
-In a second terminal, list the communities. Replace ADDRESS with a listed address and repeat the start command for each affected community that is stopped.
+In a second terminal, list the communities and check the `Started` column. For each affected community that is stopped, replace `ADDRESS` with its listed address and run the start command.
 
 ```sh
-npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial community list -q
+npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial community list
 npx --package=@bitsocial/bitsocial-cli@0.22.0 bitsocial community start ADDRESS
 ```
 
-If any start fails or a community is missing, stop here and keep the backup. After all affected communities start successfully, press Ctrl+C in the daemon terminal and wait for shutdown. Use that same working directory with the updated desktop app.
+If any start fails or a community is missing, stop here and keep the backup. After all affected communities start successfully, press Ctrl+C in the daemon terminal and wait for shutdown. The updated app will open the upgraded directory at its usual path.
 
 </details>
 
