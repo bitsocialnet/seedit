@@ -130,3 +130,22 @@
     font-size: 22px;
   }
 }
+
+/* Blocking a directory says what it adds over blocking the community, on a second line. */
+.directoryMenuItem {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.menuItemLines {
+  display: flex;
+  flex-direction: column;
+  max-width: 260px;
+  white-space: normal;
+}
+
+.menuItemHint {
+  color: var(--m-text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}

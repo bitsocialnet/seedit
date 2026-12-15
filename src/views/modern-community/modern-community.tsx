@@ -6,6 +6,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
 import { useCommunityName } from '../../hooks/use-community-display-name';
 import useCommunityFeedWithAccountPosts from '../../hooks/use-community-feed-with-account-posts';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
+import useDirectoryBlock from '../../hooks/use-directory-block';
 import useFeedRoute from '../../hooks/use-feed-route';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
@@ -30,10 +31,17 @@ interface CommunityMenuProps {
   address: string;
   blocked: boolean;
   onToggleBlocked: () => void;
+  /** Set when the page is open under a directory's name, which can be blocked as a whole. */
+  directoryCode?: string;
+  directoryBlocked: boolean;
+  onToggleDirectoryBlocked: () => void;
 }
 
-/** The community's options, as reddit's community menu: blocking keeps its posts out of every feed. */
-const CommunityMenu = ({ address, blocked, onToggleBlocked }: CommunityMenuProps) => {
+/**
+ * The community's options, as reddit's community menu: blocking keeps its posts out of every feed. Under a directory's
+ * name it can block the directory instead, which also blocks each community the directory recommends later.
+ */
+const CommunityMenu = ({ address, blocked, onToggleBlocked, directoryCode, directoryBlocked, onToggleDirectoryBlocked }: CommunityMenuProps) => {
   const { t } = useTranslation();
   return (
     <Menu modal={false}>
@@ -41,11 +49,22 @@ const CommunityMenu = ({ address, blocked, onToggleBlocked }: CommunityMenuProps
         <MoreIcon size={18} />
       </MenuTrigger>
       <MenuContent className={modernStyles.menu} aria-label={t('options')} align='end' sideOffset={6} collisionPadding={8}>
-        <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={onToggleBlocked}>
-          <span className={modernStyles.menuItemText} title={address}>
-            <span className={modernStyles.sentenceCase}>{blocked ? t('unblock') : t('block')}</span> s/{getShortDisplayAddress(address)}
-          </span>
-        </MenuItem>
+        {/* While its directory is blocked the community stays blocked, so only the directory can be unblocked. */}
+        {!directoryBlocked && (
+          <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={onToggleBlocked}>
+            <span className={modernStyles.menuItemText} title={address}>
+              <span className={modernStyles.sentenceCase}>{blocked ? t('unblock') : t('block')}</span> s/{getShortDisplayAddress(address)}
+            </span>
+          </MenuItem>
+        )}
+        {directoryCode && (
+          <MenuItem className={`${modernStyles.menuItem} ${styles.directoryMenuItem}`} render={<button type='button' />} onSelect={onToggleDirectoryBlocked}>
+            <span className={`${modernStyles.menuItemText} ${styles.menuItemLines}`}>
+              <span className={modernStyles.sentenceCase}>{directoryBlocked ? t('unblock_directory', { directoryCode }) : t('block_directory', { directoryCode })}</span>
+              {!directoryBlocked && <span className={styles.menuItemHint}>{t('block_directory_help')}</span>}
+            </span>
+          </MenuItem>
+        )}
       </MenuContent>
     </Menu>
   );
@@ -70,11 +89,15 @@ const ModernCommunity = () => {
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]);
   const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const combinedFeed = useCommunityFeedWithAccountPosts(communityAddress, feed, reset);
-  const { blocked, block, unblock } = useBlock({ address: communityAddress });
+  const { blocked: communityBlocked, block, unblock } = useBlock({ address: communityAddress });
   const unblockCommunity = () => {
     unblock();
     reset();
   };
+  const directoryBlock = useDirectoryBlock(directoryCode, resolvedCommunityAddress);
+  // Counted as blocked already while a community that just took over a blocked directory waits to be blocked too.
+  const blocked = communityBlocked || directoryBlock.blocked;
+  const unblockDirectory = () => directoryBlock.unblock().then(reset);
 
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
   const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
@@ -133,7 +156,14 @@ const ModernCommunity = () => {
                 <span className={styles.createLabel}>{t('create')}</span>
               </Link>
               <ModernJoinButton address={communityAddress} directoryCode={directoryCode} directoryRevision={directoryList?.revision} />
-              <CommunityMenu address={communityAddress} blocked={Boolean(blocked)} onToggleBlocked={blocked ? unblockCommunity : block} />
+              <CommunityMenu
+                address={communityAddress}
+                blocked={Boolean(communityBlocked)}
+                onToggleBlocked={communityBlocked ? unblockCommunity : block}
+                directoryCode={directoryCode}
+                directoryBlocked={directoryBlock.blocked}
+                onToggleDirectoryBlocked={directoryBlock.blocked ? unblockDirectory : directoryBlock.block}
+              />
             </div>
           )}
         </header>
@@ -144,7 +174,14 @@ const ModernCommunity = () => {
             <ErrorDisplay error={visibleError} />
           </div>
         )}
-        {blocked ? (
+        {directoryBlock.blocked ? (
+          <div className={styles.blocked}>
+            <p>{t('you_blocked_directory', { directoryCode })}</p>
+            <button type='button' className={modernStyles.secondaryButton} onClick={unblockDirectory}>
+              <span className={modernStyles.sentenceCase}>{t('unblock_directory', { directoryCode })}</span>
+            </button>
+          </div>
+        ) : blocked ? (
           <div className={styles.blocked}>
             <p>{t('you_blocked_community')}</p>
             <button type='button' className={modernStyles.secondaryButton} onClick={unblockCommunity}>

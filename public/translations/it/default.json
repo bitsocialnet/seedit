@@ -580,5 +580,9 @@
   "account_security": "Sicurezza dell’account e autenticazione a due fattori",
   "mfa_code": "Codice dell’app di autenticazione o codice di recupero monouso",
   "invalid_mfa": "Codice non valido. Riprova.",
-  "email_unverified": "La registrazione è in sospeso. Registrati di nuovo con la stessa chiave per ricevere un nuovo codice di verifica."
+  "email_unverified": "La registrazione è in sospeso. Registrati di nuovo con la stessa chiave per ricevere un nuovo codice di verifica.",
+  "block_directory": "blocca la directory s/{{directoryCode}}",
+  "unblock_directory": "sblocca la directory s/{{directoryCode}}",
+  "block_directory_help": "Blocca anche le comunità che consiglierà in seguito",
+  "you_blocked_directory": "Hai bloccato la directory s/{{directoryCode}}"
 }

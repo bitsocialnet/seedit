@@ -580,5 +580,9 @@
   "account_security": "أمان الحساب والمصادقة الثنائية",
   "mfa_code": "رمز تطبيق المصادقة أو رمز استرداد لمرة واحدة",
   "invalid_mfa": "الرمز غير صالح. حاول مرة أخرى.",
-  "email_unverified": "لم يكتمل التسجيل. سجّل مرة أخرى بالمفتاح نفسه للحصول على رمز تحقق جديد."
+  "email_unverified": "لم يكتمل التسجيل. سجّل مرة أخرى بالمفتاح نفسه للحصول على رمز تحقق جديد.",
+  "block_directory": "حظر الدليل s/{{directoryCode}}",
+  "unblock_directory": "إلغاء حظر الدليل s/{{directoryCode}}",
+  "block_directory_help": "يحظر أيضًا المجتمعات التي يوصي بها لاحقًا",
+  "you_blocked_directory": "لقد حظرت الدليل s/{{directoryCode}}"
 }

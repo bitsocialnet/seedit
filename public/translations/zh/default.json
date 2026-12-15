@@ -580,5 +580,9 @@
   "account_security": "账户安全和双重验证",
   "mfa_code": "身份验证器代码或一次性恢复码",
   "invalid_mfa": "验证码无效，请重试。",
-  "email_unverified": "注册尚未完成。请使用同一密钥重新注册，以获取新的验证码。"
+  "email_unverified": "注册尚未完成。请使用同一密钥重新注册，以获取新的验证码。",
+  "block_directory": "封锁目录 s/{{directoryCode}}",
+  "unblock_directory": "解锁目录 s/{{directoryCode}}",
+  "block_directory_help": "也会封锁它以后推荐的社区",
+  "you_blocked_directory": "您已封锁目录 s/{{directoryCode}}"
 }

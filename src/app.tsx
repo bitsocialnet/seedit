@@ -32,6 +32,7 @@ import NotificationHandler from './components/notification-handler';
 import Prefetcher from './components/prefetcher';
 import SiteFooter from './components/site-footer';
 import SignInModal from './components/sign-in-modal';
+import DirectoryBlockReconciler from './components/directory-block-reconciler';
 import DirectorySubscriptionReconciler from './components/directory-subscription-reconciler';
 import ExactCommunityActionRoute from './components/exact-community-action-route';
 import StickyHeader from './components/sticky-header';
@@ -152,6 +153,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
       <NotificationHandler />
       <Prefetcher />
       <DirectorySubscriptionReconciler />
+      <DirectoryBlockReconciler />
       <Outlet />
     </>
   );

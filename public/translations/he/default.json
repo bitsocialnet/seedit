@@ -580,5 +580,9 @@
   "account_security": "אבטחת החשבון ואימות דו־שלבי",
   "mfa_code": "קוד מאפליקציית אימות או קוד שחזור חד־פעמי",
   "invalid_mfa": "הקוד שגוי. נסו שוב.",
-  "email_unverified": "ההרשמה טרם הושלמה. יש להירשם שוב עם אותו מפתח כדי לקבל קוד אימות חדש."
+  "email_unverified": "ההרשמה טרם הושלמה. יש להירשם שוב עם אותו מפתח כדי לקבל קוד אימות חדש.",
+  "block_directory": "חסימת הספרייה s/{{directoryCode}}",
+  "unblock_directory": "ביטול חסימת הספרייה s/{{directoryCode}}",
+  "block_directory_help": "חוסם גם קהילות שהיא תמליץ עליהן בהמשך",
+  "you_blocked_directory": "חסמת את הספרייה s/{{directoryCode}}"
 }

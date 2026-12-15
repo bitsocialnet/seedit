@@ -580,5 +580,9 @@
   "account_security": "Fiókbiztonság és kétlépcsős hitelesítés",
   "mfa_code": "Hitelesítő alkalmazás kódja vagy egyszer használatos helyreállítási kód",
   "invalid_mfa": "Érvénytelen kód. Próbáld újra.",
-  "email_unverified": "A regisztráció még nem fejeződött be. Regisztrálj újra ugyanazzal a kulccsal az új ellenőrzőkódért."
+  "email_unverified": "A regisztráció még nem fejeződött be. Regisztrálj újra ugyanazzal a kulccsal az új ellenőrzőkódért.",
+  "block_directory": "címtár blokkolása: s/{{directoryCode}}",
+  "unblock_directory": "címtár blokkolásának feloldása: s/{{directoryCode}}",
+  "block_directory_help": "A később ajánlott közösségeit is blokkolja",
+  "you_blocked_directory": "Blokkoltad az s/{{directoryCode}} címtárat"
 }

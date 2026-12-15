@@ -16,6 +16,7 @@ const testState = vi.hoisted(() => ({
   nsfw: false,
   community: undefined as Record<string, unknown> | undefined,
   navigatedTo: undefined as string | undefined,
+  directoryBlocked: false,
   recent: { visitCommunity: vi.fn(), forgetCommunity: vi.fn() },
 }));
 
@@ -33,6 +34,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useCommunity: () => testState.community,
 }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => testState.route }));
+vi.mock('../../hooks/use-directory-block', () => ({
+  default: () => ({ blocked: testState.directoryBlocked, block: vi.fn(), unblock: vi.fn(async () => undefined) }),
+}));
 vi.mock('../../hooks/use-feed-route', () => ({
   default: () => ({ feed: [], hasMore: false, loadMore: vi.fn(), reset: vi.fn(), sortType: 'hot', timeFilterName: undefined, sessionKey: 'key' }),
 }));
@@ -46,7 +50,7 @@ vi.mock('../../components/modern-community-avatar', () => ({ default: () => null
 vi.mock('../../components/modern-feed', () => ({
   default: ({ hasMore }: { hasMore: boolean }) => {
     testState.feedHasMore = hasMore;
-    return null;
+    return createElement('div', { 'data-part': 'feed' });
   },
 }));
 vi.mock('../../components/modern-icons', () => ({ MoreIcon: () => null, PlusIcon: () => null }));
@@ -139,5 +143,33 @@ describe('ModernCommunity profile', () => {
     testState.community = { address: '12D3KooWAuthor', updatedAt: 1, suggested: {} };
     await act(async () => root.render(createElement(ModernCommunity)));
     expect(testState.navigatedTo).toBeUndefined();
+  });
+});
+
+describe('ModernCommunity blocked directory', () => {
+  beforeEach(() => {
+    testState.nsfw = false;
+    testState.route = { communityAddress: 'news-posting.bso', directoryCode: 'news', directoryList: null, isResolving: false, error: null };
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    testState.directoryBlocked = false;
+    await act(async () => root.unmount());
+  });
+
+  it('shows the feed while the directory is not blocked', async () => {
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('[data-part="feed"]')).not.toBeNull();
+  });
+
+  // Also before a community that just took over the directory has been added to the blocked addresses.
+  it('says the directory is blocked instead of showing its feed', async () => {
+    testState.directoryBlocked = true;
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('[data-part="feed"]')).toBeNull();
+    expect(container.textContent).toContain('you_blocked_directory');
+    expect(container.textContent).not.toContain('you_blocked_community');
   });
 });

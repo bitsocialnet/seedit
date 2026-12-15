@@ -580,5 +580,9 @@
   "account_security": "Zabezpečení účtu a dvoufázové ověření",
   "mfa_code": "Kód z ověřovací aplikace nebo jednorázový kód pro obnovení",
   "invalid_mfa": "Neplatný kód. Zkuste to znovu.",
-  "email_unverified": "Registrace není dokončena. Zaregistrujte se znovu se stejným klíčem a dostanete nový ověřovací kód."
+  "email_unverified": "Registrace není dokončena. Zaregistrujte se znovu se stejným klíčem a dostanete nový ověřovací kód.",
+  "block_directory": "blokovat adresář s/{{directoryCode}}",
+  "unblock_directory": "odblokovat adresář s/{{directoryCode}}",
+  "block_directory_help": "Blokuje i komunity, které doporučí později",
+  "you_blocked_directory": "Zablokovali jste adresář s/{{directoryCode}}"
 }

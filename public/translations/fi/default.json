@@ -579,5 +579,9 @@
   "account_security": "Tilin suojaus ja kaksivaiheinen tunnistautuminen",
   "mfa_code": "Tunnistautumissovelluksen koodi tai kertakäyttöinen palautuskoodi",
   "invalid_mfa": "Virheellinen koodi. Yritä uudelleen.",
-  "email_unverified": "Rekisteröinti on kesken. Rekisteröidy uudelleen samalla avaimella saadaksesi uuden vahvistuskoodin."
+  "email_unverified": "Rekisteröinti on kesken. Rekisteröidy uudelleen samalla avaimella saadaksesi uuden vahvistuskoodin.",
+  "block_directory": "estä hakemisto s/{{directoryCode}}",
+  "unblock_directory": "poista hakemiston s/{{directoryCode}} esto",
+  "block_directory_help": "Estää myös yhteisöt, joita se suosittelee myöhemmin",
+  "you_blocked_directory": "Olet estänyt hakemiston s/{{directoryCode}}"
 }

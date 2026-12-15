@@ -580,5 +580,9 @@
   "account_security": "Siguria e llogarisë dhe verifikimi me dy faktorë",
   "mfa_code": "Kodi i aplikacionit të verifikimit ose kodi njëpërdorimësh i rikuperimit",
   "invalid_mfa": "Kodi është i pavlefshëm. Provo përsëri.",
-  "email_unverified": "Regjistrimi nuk ka përfunduar. Regjistrohu sërish me të njëjtin çelës për të marrë një kod të ri verifikimi."
+  "email_unverified": "Regjistrimi nuk ka përfunduar. Regjistrohu sërish me të njëjtin çelës për të marrë një kod të ri verifikimi.",
+  "block_directory": "blloko drejtorinë s/{{directoryCode}}",
+  "unblock_directory": "zhblloko drejtorinë s/{{directoryCode}}",
+  "block_directory_help": "Bllokon edhe komunitetet që do të rekomandojë më vonë",
+  "you_blocked_directory": "Ju keni bllokuar drejtorinë s/{{directoryCode}}"
 }

@@ -580,5 +580,9 @@
   "account_security": "アカウントのセキュリティと二要素認証",
   "mfa_code": "認証アプリのコードまたは使い捨てのリカバリーコード",
   "invalid_mfa": "コードが無効です。もう一度お試しください。",
-  "email_unverified": "登録が完了していません。同じキーでもう一度登録すると、新しい確認コードが届きます。"
+  "email_unverified": "登録が完了していません。同じキーでもう一度登録すると、新しい確認コードが届きます。",
+  "block_directory": "ディレクトリ s/{{directoryCode}} をブロック",
+  "unblock_directory": "ディレクトリ s/{{directoryCode}} のブロックを解除",
+  "block_directory_help": "今後おすすめされるコミュニティもブロックします",
+  "you_blocked_directory": "ディレクトリ s/{{directoryCode}} をブロックしました"
 }

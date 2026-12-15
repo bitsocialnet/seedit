@@ -580,5 +580,9 @@
   "account_security": "Keamanan akun dan autentikasi dua faktor",
   "mfa_code": "Kode aplikasi autentikator atau kode pemulihan sekali pakai",
   "invalid_mfa": "Kode tidak valid. Coba lagi.",
-  "email_unverified": "Pendaftaran belum selesai. Daftar lagi dengan kunci yang sama untuk mendapatkan kode verifikasi baru."
+  "email_unverified": "Pendaftaran belum selesai. Daftar lagi dengan kunci yang sama untuk mendapatkan kode verifikasi baru.",
+  "block_directory": "blokir direktori s/{{directoryCode}}",
+  "unblock_directory": "batalkan blokir direktori s/{{directoryCode}}",
+  "block_directory_help": "Juga memblokir komunitas yang direkomendasikannya nanti",
+  "you_blocked_directory": "Anda telah memblokir direktori s/{{directoryCode}}"
 }

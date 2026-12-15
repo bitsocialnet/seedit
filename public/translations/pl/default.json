@@ -580,5 +580,9 @@
   "account_security": "Bezpieczeństwo konta i uwierzytelnianie dwuskładnikowe",
   "mfa_code": "Kod z aplikacji uwierzytelniającej lub jednorazowy kod odzyskiwania",
   "invalid_mfa": "Nieprawidłowy kod. Spróbuj ponownie.",
-  "email_unverified": "Rejestracja jest niedokończona. Zarejestruj się ponownie z tym samym kluczem, aby uzyskać nowy kod weryfikacyjny."
+  "email_unverified": "Rejestracja jest niedokończona. Zarejestruj się ponownie z tym samym kluczem, aby uzyskać nowy kod weryfikacyjny.",
+  "block_directory": "zablokuj katalog s/{{directoryCode}}",
+  "unblock_directory": "odblokuj katalog s/{{directoryCode}}",
+  "block_directory_help": "Blokuje też społeczności, które poleci później",
+  "you_blocked_directory": "Zablokowałeś katalog s/{{directoryCode}}"
 }

@@ -580,5 +580,9 @@
   "account_security": "Seguridad ng account at dalawang hakbang na pagpapatunay",
   "mfa_code": "Code mula sa authenticator app o recovery code na isang beses lang magagamit",
   "invalid_mfa": "Maling code. Subukang muli.",
-  "email_unverified": "Hindi pa tapos ang pagpaparehistro. Magrehistro muli gamit ang parehong susi para sa bagong verification code."
+  "email_unverified": "Hindi pa tapos ang pagpaparehistro. Magrehistro muli gamit ang parehong susi para sa bagong verification code.",
+  "block_directory": "i-block ang direktoryong s/{{directoryCode}}",
+  "unblock_directory": "i-unblock ang direktoryong s/{{directoryCode}}",
+  "block_directory_help": "Bina-block din ang mga komunidad na irerekomenda nito sa ibang pagkakataon",
+  "you_blocked_directory": "Na-block mo ang direktoryong s/{{directoryCode}}"
 }
