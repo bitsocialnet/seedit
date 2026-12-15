@@ -1,3 +1,4 @@
+import { getCommentCidPath, getCommunityPath } from './community-route-utils';
 import type { SearchQueryFilters } from './search-query-utils';
 
 export const SEARCH_PATH = '/search';
@@ -106,4 +107,12 @@ export const getTypedCommunityAddress = (query: string): string | undefined => {
 export const getTypedCommentCid = (query: string): string | undefined => {
   const cid = query.trim();
   return COMMENT_CID.test(cid) ? cid : undefined;
+};
+
+/** Where a typed community address or comment CID goes instead of a search, as both interfaces' search bars send it. */
+export const getSearchShortcutPath = (query: string): string | undefined => {
+  const address = getTypedCommunityAddress(query);
+  if (address) return getCommunityPath(address);
+  const cid = getTypedCommentCid(query);
+  return cid ? getCommentCidPath(cid) : undefined;
 };

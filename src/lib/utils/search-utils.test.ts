@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSearchKey, getSearchOptions, getSearchPath, getTypedCommentCid, getTypedCommunityAddress } from './search-utils';
+import { getSearchKey, getSearchOptions, getSearchPath, getSearchShortcutPath, getTypedCommentCid, getTypedCommunityAddress } from './search-utils';
 
 describe('search sort and time options', () => {
   it('round-trips old.reddit sort and t params through the results path', () => {
@@ -36,6 +36,12 @@ describe('typed addresses and CIDs', () => {
     for (const query of ['business', 'hello world.bso', 'example.com', 'music.bso/comments', 'https://x.bso', '.bso', cidV0]) {
       expect(getTypedCommunityAddress(query)).toBeUndefined();
     }
+  });
+
+  it('sends an address to its community, a CID to its post and anything else to the search', () => {
+    expect(getSearchShortcutPath('s/business-and-finance.bso')).toBe('/s/business-and-finance.bso');
+    expect(getSearchShortcutPath(cidV0)).toBe(`/comments/${cidV0}`);
+    expect(getSearchShortcutPath('business and finance')).toBeUndefined();
   });
 
   it('reads a CIDv0 or CIDv1 as a comment CID, and not a peer ID or words', () => {
