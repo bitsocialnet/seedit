@@ -117,6 +117,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('signUp', () => {
   it("adopts this device's account key, keeps the credential, sets the display name and creates the profile", async () => {
+    testState.accounts['account-1'].signerSeedExposed = false;
     const challengedService = { ...service, antispam: { type: 'turnstile', sitekey: 'site-key' } };
     testState.discoverAccountService.mockResolvedValue(challengedService);
     testState.getTurnstileToken.mockResolvedValue('turnstile-token');
@@ -135,6 +136,7 @@ describe('signUp', () => {
     });
     const account = testState.accounts['account-1'];
     expect(account.forgeHosting).toMatchObject({ authKeys: { [HOST]: 'fk_app' }, signedIn: { service, email: 'me@example.com' } });
+    expect(account.signerSeedExposed).toBe(false);
     expect(account.author.displayName).toBe('Me');
     expect(testState.createProfileOnForge).toHaveBeenCalledWith(HOST, 'account-1', 'Me');
   });
@@ -181,6 +183,7 @@ describe('logIn', () => {
     const account = testState.accounts['account-2'];
     expect(account.signer).toEqual(signer);
     expect(account.author.wallets.eth.address).toBe('0xrestored');
+    expect(account).toMatchObject({ ethWalletDerivation: 'hkdf-v1', signerSeedExposed: true });
     await vi.waitFor(() => expect(testState.accounts['account-2'].author.displayName).toBe('Other'));
     expect(testState.accounts['account-2'].forgeHosting.communities).toEqual({ 'another-board': { forgeRpcUrl: HOST } });
     expect(account.author.address).toBe('12D3KooWOther');
@@ -211,6 +214,23 @@ describe('logIn', () => {
     expect(testState.activeAccountId).toBe('account-2');
     expect(testState.accounts['account-2'].forgeHosting).toMatchObject({ authKeys: { [HOST]: 'fk_new' }, profile });
     expect(testState.connectToForge).toHaveBeenCalledWith(HOST, 'fk_new');
+  });
+
+  it.each([
+    { ethWalletDerivation: 'legacy', signerSeedExposed: true, address: '0xlegacy' },
+    { ethWalletDerivation: 'hkdf-v1', signerSeedExposed: true, address: '0xrotated' },
+    { ethWalletDerivation: 'hkdf-v1', signerSeedExposed: false, address: '0xexternal' },
+  ])('keeps the saved wallet $address when logging in with an existing key', async ({ ethWalletDerivation, signerSeedExposed, address }) => {
+    const author = { address: '12D3KooWaccount-2', displayName: 'Me', wallets: { eth: { address, signature: { signature: 'existing-proof' } } } };
+    const target = hiddenAccount('account-2', { author, ethWalletDerivation, signerSeedExposed });
+    testState.accounts[target.id] = target;
+    testState.accounts['account-1'].pkc = { createSigner: async () => target.signer };
+    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_app', privateKey: target.signer.privateKey });
+
+    await logIn({ email: 'me@example.com', password: 'correct horse' });
+
+    expect(testState.accounts[target.id]).toMatchObject({ author, ethWalletDerivation, signerSeedExposed: true });
+    expect(testState.accounts['account-1'].signerSeedExposed).toBeUndefined();
   });
 
   it('clears a stopped profile marker after confirming its state so the owner can restart it', async () => {
@@ -478,6 +498,23 @@ describe('BSIP-26 services', () => {
     expect(testState.activeAccountId).toBe(replacement);
     expect(testState.accounts[old.id].forgeHosting.bindings).toEqual([otherHost]);
   });
+  it('marks a reused bare key without replacing its wallet or profile', async () => {
+    const key = 'A'.repeat(43);
+    const signer = { address: 'restored', privateKey: key + '=' };
+    const author = { wallets: { eth: { address: '0xexternal' } } };
+    const profile = { address: signer.address, forgeRpcUrl: HOST, createdAt: 1 };
+    const target = hiddenAccount('account-2', { signer, author, ethWalletDerivation: 'hkdf-v1', signerSeedExposed: false, forgeHosting: { profile } });
+    testState.accounts[target.id] = target;
+    testState.accounts['account-1'].pkc = { createSigner: async () => signer };
+    await importAccountKey(key);
+    expect(testState.accounts[target.id]).toMatchObject({
+      author,
+      ethWalletDerivation: 'hkdf-v1',
+      signerSeedExposed: true,
+      forgeHosting: { imported: true, profile },
+    });
+    expect(testState.discoverAccountService).not.toHaveBeenCalled();
+  });
   it('imports a bare key without contacting a service and uses it for recovery without sending the token to a personal RPC', async () => {
     const key = 'A'.repeat(43);
     const active = testState.accounts['account-1'];
@@ -485,6 +522,7 @@ describe('BSIP-26 services', () => {
     active.pkcOptions = { pkcRpcClientsOptions: ['wss://mine.example/my-node-auth-key'] };
     active.pkc = { createSigner: async () => ({ address: 'restored', privateKey: key + '=' }) };
     await importAccountKey(key);
+    expect(testState.accounts['account-2']).toMatchObject({ ethWalletDerivation: 'hkdf-v1', signerSeedExposed: true });
     expect(testState.discoverAccountService).not.toHaveBeenCalled();
     expect(testState.accounts['account-2'].pkcOptions).toEqual(active.pkcOptions);
     testState.changeForgeCredentials.mockResolvedValue({ authKey: 'new-token' });

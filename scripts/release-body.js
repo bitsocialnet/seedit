@@ -125,6 +125,8 @@ const releaseBody = `This release lets moderators, whitelisted accounts and veri
 
 ## Downloads
 
+> **Desktop community hosts** with databases older than version 53 should stop all apps sharing the node and [back up the entire PKC data directory](https://github.com/bitsocialnet/seedit/blob/master/README.md#downloads) before installing or launching the update. On Windows, Setup.exe can launch the app automatically. The migration to database version 53 permanently removes some records, including old-format posts and all their replies on databases older than version 52. On databases older than version 50, records signed for a different .eth name and their replies are also removed, ending any bans imposed by those moderation records. For databases older than version 37, follow the extra step in the linked instructions first.
+
 ${downloads}
 
 ## Changes

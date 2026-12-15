@@ -114,14 +114,24 @@ const boundAccount = (host: string, email: string) =>
   // An abandoned verification is not proof that this email belongs to the guest key.
   Object.values(getAccounts()).find((account) => readForgeHosting(account).bindings?.some((binding) => binding.host === host && binding.email === email));
 
-const saveSession = async (account: StoredAccount, { service, email, authKey }: Session, displayName?: string) =>
+type AccountAccess = { session: Session; displayName?: string; restored?: false } | { session?: Session; restored: true; displayName?: never };
+
+const saveAccountAccess = async (account: StoredAccount, { session, restored, displayName }: AccountAccess) =>
   queueAccountWrite(async () => {
     assertActive(account);
     const current = getAccounts()[account.id];
-    const { browsingGuest: _guest, pending: _pending, imported: _imported, ...hosting } = readForgeHosting(current);
+    const { browsingGuest: _guest, ...previous } = readForgeHosting(current);
+    // BSIP-26 restores only the signer. Keep any saved wallet and record possible prior use of the seed.
+    const next = restored ? { ...current, signerSeedExposed: true } : current;
+    if (!session) {
+      await setAccount({ ...next, forgeHosting: { ...previous, imported: true } } as Parameters<typeof setAccount>[0]);
+      return;
+    }
+    const { service, email, authKey } = session;
+    const { pending: _pending, imported: _imported, ...hosting } = previous;
     const bindings = [...(hosting.bindings ?? []).filter((binding) => binding.host !== service.host), { host: service.host, email }];
     await setAccount({
-      ...current,
+      ...next,
       ...(displayName && { author: { ...current.author, displayName } }),
       forgeHosting: {
         ...hosting,
@@ -174,7 +184,7 @@ const register = async ({ email: input, password, host, displayName, mfaCode }: 
   };
   const complete = async ({ authKey }: { authKey: string }): Promise<SignUpResult> => {
     try {
-      await saveSession(account, { service, email, authKey }, displayName);
+      await saveAccountAccess(account, { session: { service, email, authKey }, displayName });
     } catch (error) {
       await logOutOnForge(service, authKey).catch(() => {});
       throw error;
@@ -251,6 +261,9 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
       id: crypto.randomUUID(),
       name: `Account ${signer.shortAddress ?? signer.address}`,
       version: active.version,
+      // A restored key may have been used as a wallet before the HKDF migration.
+      ethWalletDerivation: 'hkdf-v1',
+      signerSeedExposed: true,
       createdAt: Math.floor(Date.now() / 1000),
       signer,
       author: { address: signer.address, ...(eth ? { wallets: { eth } } : {}) },
@@ -266,8 +279,7 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
   if (previous.signedIn) throw new Error('already logged in');
   try {
     await setActiveAccount(account.name);
-    if (session) await saveSession(account, session);
-    else await updateForgeHosting(account.id, ({ browsingGuest: _guest, ...hosting }) => ({ ...hosting, imported: true }));
+    await saveAccountAccess(account, { session, restored: true });
   } catch (error) {
     if (getActiveAccount()?.id === account.id && active.id !== account.id) await setActiveAccount(active.name).catch(() => {});
     throw error;

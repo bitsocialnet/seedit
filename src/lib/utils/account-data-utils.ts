@@ -5,6 +5,7 @@ export const getEditableAccountData = (account: Record<string, unknown> | undefi
   delete editableAccount.pkc;
   delete editableAccount.pkcReactOptions;
   delete editableAccount.karma;
+  delete editableAccount.karmaByCommunity;
   delete editableAccount.unreadNotificationCount;
 
   const author = editableAccount.author;
@@ -32,6 +33,8 @@ export const applyAccountEdits = (current: Record<string, any>, draft: Record<st
   if (!draft || typeof draft !== 'object' || Array.isArray(draft) || draft.id !== current.id) throw new Error('The account changed.');
   const edited = { ...draft };
   delete edited.forgeHosting;
+  delete edited.karma;
+  delete edited.karmaByCommunity;
   if (current.forgeHosting) {
     if (draft.signer?.address !== current.signer?.address || draft.signer?.privateKey !== current.signer?.privateKey) {
       throw new Error('Use the account key import to change identity.');
