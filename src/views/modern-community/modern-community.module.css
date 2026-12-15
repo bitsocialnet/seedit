@@ -80,6 +80,11 @@
   height: 40px;
 }
 
+.headerActions > .menuButton {
+  width: 40px;
+  padding: 0;
+}
+
 .createLabel {
   text-transform: capitalize;
 }

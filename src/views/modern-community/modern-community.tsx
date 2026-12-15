@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useBlock, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
 import { useCommunityName } from '../../hooks/use-community-display-name';
 import useCommunityFeedWithAccountPosts from '../../hooks/use-community-feed-with-account-posts';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
@@ -9,7 +10,7 @@ import useFeedRoute from '../../hooks/use-feed-route';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
 import { getCommunityPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import useContentOptionsStore from '../../stores/use-content-options-store';
@@ -18,11 +19,37 @@ import ErrorDisplay from '../../components/error-display';
 import ModernCommunityAbout, { ModernJoinButton } from '../../components/modern-community-about';
 import ModernCommunityAvatar from '../../components/modern-community-avatar';
 import ModernFeed from '../../components/modern-feed';
-import { PlusIcon } from '../../components/modern-icons';
+import { MoreIcon, PlusIcon } from '../../components/modern-icons';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import Over18Warning from '../../components/over-18-warning';
 import { getProfilePath } from '../../lib/utils/view-utils';
 import styles from './modern-community.module.css';
+
+interface CommunityMenuProps {
+  /** The exact address blocking affects, also when the page is open under a directory's name. */
+  address: string;
+  blocked: boolean;
+  onToggleBlocked: () => void;
+}
+
+/** The community's options, as reddit's community menu: blocking keeps its posts out of every feed. */
+const CommunityMenu = ({ address, blocked, onToggleBlocked }: CommunityMenuProps) => {
+  const { t } = useTranslation();
+  return (
+    <Menu modal={false}>
+      <MenuTrigger className={`${modernStyles.secondaryButton} ${styles.menuButton}`} aria-label={t('options')}>
+        <MoreIcon size={18} />
+      </MenuTrigger>
+      <MenuContent className={modernStyles.menu} aria-label={t('options')} align='end' sideOffset={6} collisionPadding={8}>
+        <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={onToggleBlocked}>
+          <span className={modernStyles.menuItemText} title={address}>
+            <span className={modernStyles.sentenceCase}>{blocked ? t('unblock') : t('block')}</span> s/{getShortDisplayAddress(address)}
+          </span>
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+};
 
 const ModernCommunity = () => {
   const { t } = useTranslation();
@@ -43,7 +70,11 @@ const ModernCommunity = () => {
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]);
   const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const combinedFeed = useCommunityFeedWithAccountPosts(communityAddress, feed, reset);
-  const { blocked, unblock } = useBlock({ address: communityAddress });
+  const { blocked, block, unblock } = useBlock({ address: communityAddress });
+  const unblockCommunity = () => {
+    unblock();
+    reset();
+  };
 
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
   const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
@@ -102,6 +133,7 @@ const ModernCommunity = () => {
                 <span className={styles.createLabel}>{t('create')}</span>
               </Link>
               <ModernJoinButton address={communityAddress} directoryCode={directoryCode} directoryRevision={directoryList?.revision} />
+              <CommunityMenu address={communityAddress} blocked={Boolean(blocked)} onToggleBlocked={blocked ? unblockCommunity : block} />
             </div>
           )}
         </header>
@@ -115,14 +147,7 @@ const ModernCommunity = () => {
         {blocked ? (
           <div className={styles.blocked}>
             <p>{t('you_blocked_community')}</p>
-            <button
-              type='button'
-              className={modernStyles.secondaryButton}
-              onClick={() => {
-                unblock();
-                reset();
-              }}
-            >
+            <button type='button' className={modernStyles.secondaryButton} onClick={unblockCommunity}>
               <span className={modernStyles.sentenceCase}>{t('unblock_community')}</span>
             </button>
           </div>

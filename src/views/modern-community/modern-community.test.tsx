@@ -29,7 +29,7 @@ vi.mock('react-router-dom', () => ({
   useParams: () => ({ communityAddress: 'news' }),
 }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useBlock: () => ({ blocked: false, unblock: vi.fn() }),
+  useBlock: () => ({ blocked: false, block: vi.fn(), unblock: vi.fn() }),
   useCommunity: () => testState.community,
 }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => testState.route }));
@@ -49,7 +49,7 @@ vi.mock('../../components/modern-feed', () => ({
     return null;
   },
 }));
-vi.mock('../../components/modern-icons', () => ({ PlusIcon: () => null }));
+vi.mock('../../components/modern-icons', () => ({ MoreIcon: () => null, PlusIcon: () => null }));
 vi.mock('../../components/modern-layout', () => ({
   ModernColumns: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
   modernStyles: {},
