@@ -584,5 +584,6 @@
   "block_directory": "封锁目录 s/{{directoryCode}}",
   "unblock_directory": "解锁目录 s/{{directoryCode}}",
   "block_directory_help": "也会封锁它以后推荐的社区",
-  "you_blocked_directory": "您已封锁目录 s/{{directoryCode}}"
+  "you_blocked_directory": "您已封锁目录 s/{{directoryCode}}",
+  "directory_vote_for_favorite": "为你最喜欢的 s/{{directoryCode}} 投票"
 }

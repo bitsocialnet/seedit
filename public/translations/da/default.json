@@ -584,5 +584,6 @@
   "block_directory": "blokér kataloget s/{{directoryCode}}",
   "unblock_directory": "fjern blokering af kataloget s/{{directoryCode}}",
   "block_directory_help": "Blokerer også fællesskaber, det anbefaler senere",
-  "you_blocked_directory": "Du har blokeret kataloget s/{{directoryCode}}"
+  "you_blocked_directory": "Du har blokeret kataloget s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Stem på din favorit til s/{{directoryCode}}"
 }

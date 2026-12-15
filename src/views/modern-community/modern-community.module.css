@@ -68,6 +68,16 @@
   font-weight: 600;
 }
 
+/* Two classes outrank the shell's link reset, which inherits the text color. */
+.voteLink.voteLink {
+  color: var(--m-link);
+  font-weight: 600;
+}
+
+.voteLink:hover {
+  text-decoration: underline;
+}
+
 .headerActions {
   display: flex;
   gap: 12px;

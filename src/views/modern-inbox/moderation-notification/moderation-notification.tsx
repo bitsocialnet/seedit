@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Notification, useCommunity } from '@bitsocial/bitsocial-react-hooks';
-import { useCommunityName } from '../../../hooks/use-community-display-name';
+import { useCommunityLink } from '../../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../../hooks/use-community-identifier';
-import { getCommunityPath, getCommunityPostPath } from '../../../lib/utils/community-route-utils';
+import { getCommunityPostPath } from '../../../lib/utils/community-route-utils';
 import { getModerationNotificationMessageKeys, getModerationNotificationPreview } from '../../../lib/utils/notification-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../../lib/utils/time-utils';
 import ModernCommunityAvatar from '../../../components/modern-community-avatar';
@@ -14,7 +14,7 @@ const ModerationNotification = ({ notification }: { notification: Notification }
   const { t, i18n } = useTranslation();
   const { cid, communityAddress, markedAsRead, reason, timestamp } = notification;
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
-  const communityName = useCommunityName()(communityAddress);
+  const { name: communityName, path: communityPath } = useCommunityLink(communityAddress);
   const [subjectKey, messageKey] = getModerationNotificationMessageKeys(notification);
   const commentPreview = getModerationNotificationPreview(notification, 300);
 
@@ -22,7 +22,7 @@ const ModerationNotification = ({ notification }: { notification: Notification }
     <article className={`${styles.card} ${markedAsRead ? '' : styles.unread}`}>
       <div className={styles.meta}>
         {communityAddress && (
-          <Link to={getCommunityPath(communityAddress)} className={styles.community} title={communityAddress}>
+          <Link to={communityPath} className={styles.community} title={communityAddress}>
             <ModernCommunityAvatar address={communityAddress} avatarUrl={community?.suggested?.avatarUrl} />
             <span className={styles.communityName}>s/{communityName}</span>
           </Link>

@@ -584,5 +584,6 @@
   "block_directory": "bloquear o diretório s/{{directoryCode}}",
   "unblock_directory": "desbloquear o diretório s/{{directoryCode}}",
   "block_directory_help": "Também bloqueia as comunidades que ele recomendar depois",
-  "you_blocked_directory": "Você bloqueou o diretório s/{{directoryCode}}"
+  "you_blocked_directory": "Você bloqueou o diretório s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Vote no seu s/{{directoryCode}} favorito"
 }

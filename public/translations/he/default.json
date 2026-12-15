@@ -584,5 +584,6 @@
   "block_directory": "חסימת הספרייה s/{{directoryCode}}",
   "unblock_directory": "ביטול חסימת הספרייה s/{{directoryCode}}",
   "block_directory_help": "חוסם גם קהילות שהיא תמליץ עליהן בהמשך",
-  "you_blocked_directory": "חסמת את הספרייה s/{{directoryCode}}"
+  "you_blocked_directory": "חסמת את הספרייה s/{{directoryCode}}",
+  "directory_vote_for_favorite": "הצבע ל-s/{{directoryCode}} האהוב עליך"
 }

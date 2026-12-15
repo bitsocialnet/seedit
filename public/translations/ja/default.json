@@ -584,5 +584,6 @@
   "block_directory": "ディレクトリ s/{{directoryCode}} をブロック",
   "unblock_directory": "ディレクトリ s/{{directoryCode}} のブロックを解除",
   "block_directory_help": "今後おすすめされるコミュニティもブロックします",
-  "you_blocked_directory": "ディレクトリ s/{{directoryCode}} をブロックしました"
+  "you_blocked_directory": "ディレクトリ s/{{directoryCode}} をブロックしました",
+  "directory_vote_for_favorite": "お気に入りの s/{{directoryCode}} に投票しよう"
 }

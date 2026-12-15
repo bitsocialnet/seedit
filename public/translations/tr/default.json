@@ -584,5 +584,6 @@
   "block_directory": "dizini engelle: s/{{directoryCode}}",
   "unblock_directory": "dizinin engelini kaldır: s/{{directoryCode}}",
   "block_directory_help": "Daha sonra önereceği toplulukları da engeller",
-  "you_blocked_directory": "s/{{directoryCode}} dizinini engellediniz"
+  "you_blocked_directory": "s/{{directoryCode}} dizinini engellediniz",
+  "directory_vote_for_favorite": "Favori s/{{directoryCode}} topluluğuna oy verin"
 }

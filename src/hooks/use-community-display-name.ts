@@ -1,7 +1,10 @@
 import { useCallback } from 'react';
 import { vendoredDirectoryLists } from '../lib/utils/vendored-directory-lists';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
+import { getCommunityPath, getDirectoryPath } from '../lib/utils/community-route-utils';
+import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import { pickDirectoryWinner } from '../lib/utils/directory-list-utils';
+import { useDirectoryList } from './use-directory-list';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 
 /**
@@ -9,10 +12,10 @@ import useResolvedCommunityRoute from './use-resolved-community-route';
  * the vendored lists are static, and this only ever answers "is this address the
  * community a /s/<code> route currently resolves to".
  */
-const vendoredWinnersByAddress: ReadonlyMap<string, string> = new Map(
+const vendoredWinnersByAddress: ReadonlyMap<string, SeeditDirectoryCode> = new Map(
   Object.entries(vendoredDirectoryLists).flatMap(([directoryCode, list]) => {
     const winner = pickDirectoryWinner(list.communities);
-    return winner ? [[winner.address.toLowerCase(), directoryCode] as [string, string]] : [];
+    return winner ? [[winner.address.toLowerCase(), directoryCode as SeeditDirectoryCode] as const] : [];
   }),
 );
 
@@ -41,6 +44,27 @@ export const useCommunityName = (): ((address: string | undefined) => string) =>
 export const useCommunityDisplayName = (): ((address: string | undefined) => string) => {
   const getCommunityName = useCommunityName();
   return useCallback((address) => (address ? `s/${getCommunityName(address)}` : ''), [getCommunityName]);
+};
+
+/**
+ * How one community is named and linked: by its directory, `s/<code>` and its route, while it is the community that
+ * directory currently resolves to, as the directory's current list says; by its own address otherwise, including once
+ * another community has taken the directory over. Post permalinks keep the exact address (see
+ * docs/architecture/directory-routes.md).
+ */
+export const useCommunityLink = (address: string | undefined): { name: string; path: string } => {
+  const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
+  const lowercaseAddress = address?.toLowerCase();
+  const isRouteWinner = Boolean(routeDirectoryCode && lowercaseAddress && routeAddress?.toLowerCase() === lowercaseAddress);
+  // Only a community the bundled lists name a winner is checked against its directory's current list.
+  const candidateCode = !isRouteWinner && lowercaseAddress ? vendoredWinnersByAddress.get(lowercaseAddress) : undefined;
+  const { list } = useDirectoryList(candidateCode);
+  const isCurrentWinner = Boolean(list && pickDirectoryWinner(list.communities)?.address.toLowerCase() === lowercaseAddress);
+  const directoryCode = isRouteWinner ? routeDirectoryCode : isCurrentWinner ? candidateCode : undefined;
+
+  if (!address) return { name: '', path: '' };
+  if (directoryCode) return { name: directoryCode, path: getDirectoryPath(directoryCode) };
+  return { name: getShortDisplayAddress(address), path: getCommunityPath(address) };
 };
 
 export default useCommunityDisplayName;

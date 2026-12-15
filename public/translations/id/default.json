@@ -584,5 +584,6 @@
   "block_directory": "blokir direktori s/{{directoryCode}}",
   "unblock_directory": "batalkan blokir direktori s/{{directoryCode}}",
   "block_directory_help": "Juga memblokir komunitas yang direkomendasikannya nanti",
-  "you_blocked_directory": "Anda telah memblokir direktori s/{{directoryCode}}"
+  "you_blocked_directory": "Anda telah memblokir direktori s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Beri suara untuk s/{{directoryCode}} favorit Anda"
 }

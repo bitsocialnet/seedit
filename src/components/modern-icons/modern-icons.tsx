@@ -55,6 +55,8 @@ export const CompassIcon = createIcon(
     <path d='m15.5 8.5-2 5-5 2 2-5z' />
   </>,
 );
+// a podium: directories rank the communities competing for each s/ route
+export const DirectoryIcon = createIcon(<path d='M3 21h18M4 21v-7h5v7M9.5 21V9h5v12M15 21v-5h5v5' />);
 export const InfoIcon = createIcon(
   <>
     <circle cx='12' cy='12' r='9' />

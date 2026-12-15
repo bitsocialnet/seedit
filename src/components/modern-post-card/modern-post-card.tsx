@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Comment, useAuthorAddress, useBlock, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
-import { useCommunityName } from '../../hooks/use-community-display-name';
+import { useCommunityLink } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
@@ -11,7 +11,7 @@ import useStartCrosspost from '../../hooks/use-start-crosspost';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getYoutubeEmbedSrc, isYoutubeUrl } from '../../lib/utils/embed-utils';
-import { getCommunityPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
+import { getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
@@ -46,7 +46,7 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
   const { author, cid, edit, pendingApproval, pinned, state, timestamp } = post;
   const communityAddress = getCommentCommunityAddress(post);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
-  const communityName = useCommunityName()(communityAddress);
+  const { name: communityName, path: communityPath } = useCommunityLink(communityAddress);
   const { authorAddress: verifiedAuthorAddress, shortAuthorAddress } = useAuthorAddress({ comment: post });
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const prefetchCommunity = usePrefetchIntent({ communityAddress });
@@ -57,7 +57,7 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
   );
 
   const communityLink = linkedCommunityAddress && (
-    <Link to={getCommunityPath(linkedCommunityAddress)} className={`${styles.raised} ${styles.community}`} title={linkedCommunityAddress} {...prefetchCommunity}>
+    <Link to={communityPath} className={`${styles.raised} ${styles.community}`} title={linkedCommunityAddress} {...prefetchCommunity}>
       {inFeed && communityAvatar}
       <span className={styles.communityName}>s/{communityName}</span>
     </Link>
@@ -108,7 +108,7 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
       <div className={styles.pageMeta}>
         {linkedCommunityAddress && (
           // The community's name beside it is the same link, for keyboards and screen readers.
-          <Link to={getCommunityPath(linkedCommunityAddress)} className={styles.raised} tabIndex={-1} aria-hidden='true' {...prefetchCommunity}>
+          <Link to={communityPath} className={styles.raised} tabIndex={-1} aria-hidden='true' {...prefetchCommunity}>
             {communityAvatar}
           </Link>
         )}

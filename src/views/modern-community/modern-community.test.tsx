@@ -22,7 +22,7 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
-  Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
+  Link: ({ children, to }: { children: React.ReactNode; to?: string }) => createElement('a', { href: to }, children),
   Navigate: ({ to }: { to: string }) => {
     testState.navigatedTo = to;
     return null;
@@ -171,5 +171,30 @@ describe('ModernCommunity blocked directory', () => {
     expect(container.querySelector('[data-part="feed"]')).toBeNull();
     expect(container.textContent).toContain('you_blocked_directory');
     expect(container.textContent).not.toContain('you_blocked_community');
+  });
+});
+
+describe('ModernCommunity directory vote link', () => {
+  beforeEach(() => {
+    testState.nsfw = false;
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it("links a directory's community to the directory's candidates, as 5chan's directory boards do", async () => {
+    testState.route = { communityAddress: 'news-posting.bso', directoryCode: 'news', directoryList: null, isResolving: false, error: null };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    const voteLink = [...container.querySelectorAll('a')].find((link) => link.textContent === 'directory_vote_for_favorite');
+    expect(voteLink?.getAttribute('href')).toBe('/communities/directories/news');
+  });
+
+  it('shows no vote link on a community opened by its address', async () => {
+    testState.route = { communityAddress: 'news-posting.bso', directoryCode: undefined, directoryList: null, isResolving: false, error: null };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.textContent).not.toContain('directory_vote_for_favorite');
   });
 });

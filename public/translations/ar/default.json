@@ -584,5 +584,6 @@
   "block_directory": "حظر الدليل s/{{directoryCode}}",
   "unblock_directory": "إلغاء حظر الدليل s/{{directoryCode}}",
   "block_directory_help": "يحظر أيضًا المجتمعات التي يوصي بها لاحقًا",
-  "you_blocked_directory": "لقد حظرت الدليل s/{{directoryCode}}"
+  "you_blocked_directory": "لقد حظرت الدليل s/{{directoryCode}}",
+  "directory_vote_for_favorite": "صوّت لـ s/{{directoryCode}} المفضل لديك"
 }

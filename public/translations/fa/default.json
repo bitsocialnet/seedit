@@ -584,5 +584,6 @@
   "block_directory": "مسدود کردن فهرست s/{{directoryCode}}",
   "unblock_directory": "لغو مسدودیت فهرست s/{{directoryCode}}",
   "block_directory_help": "انجمن‌هایی را هم که بعداً پیشنهاد کند مسدود می‌کند",
-  "you_blocked_directory": "شما فهرست s/{{directoryCode}} را مسدود کرده‌اید"
+  "you_blocked_directory": "شما فهرست s/{{directoryCode}} را مسدود کرده‌اید",
+  "directory_vote_for_favorite": "به s/{{directoryCode}} موردعلاقه‌تان رأی دهید"
 }

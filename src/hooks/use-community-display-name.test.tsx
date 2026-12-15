@@ -4,13 +4,28 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useCommunityDisplayName, useCommunityName } from './use-community-display-name';
+import { useCommunityDisplayName, useCommunityLink, useCommunityName } from './use-community-display-name';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
-const testState = vi.hoisted(() => ({ route: {} as { communityAddress?: string; directoryCode?: string } }));
+const testState = vi.hoisted(() => ({
+  route: {} as { communityAddress?: string; directoryCode?: string },
+  // the current list a directory code reads, standing in for the published list; undefined keeps the bundled one
+  liveWinners: {} as Record<string, string | undefined>,
+}));
 vi.mock('./use-resolved-community-route', () => ({ default: () => testState.route }));
+vi.mock('./use-directory-list', async () => {
+  const { getVendoredDirectoryList } = await import('../lib/utils/vendored-directory-lists');
+  return {
+    useDirectoryList: (directoryCode: string | undefined) => {
+      if (!directoryCode) return { list: null, loading: false, error: null };
+      const liveWinner = testState.liveWinners[directoryCode];
+      const list = liveWinner ? { code: directoryCode, communities: [{ address: liveWinner, score: 1, addedAt: 0 }] } : getVendoredDirectoryList(directoryCode);
+      return { list, loading: false, error: null };
+    },
+  };
+});
 
 let names: { name: (address: string | undefined) => string; displayName: (address: string | undefined) => string };
 const Harness = () => {
@@ -44,5 +59,45 @@ describe('useCommunityName', () => {
     testState.route = { communityAddress: 'new-funny.bso', directoryCode: 'funny' };
     await act(async () => root.render(createElement(Harness)));
     expect(names.name('new-funny.bso')).toBe('funny');
+  });
+});
+
+let links: Record<string, { name: string; path: string }>;
+const LinkProbe = ({ address }: { address: string }) => {
+  links[address] = useCommunityLink(address);
+  return null;
+};
+const LinkHarness = ({ addresses }: { addresses: string[] }) => {
+  links = {};
+  return addresses.map((address) => createElement(LinkProbe, { key: address, address }));
+};
+
+describe('useCommunityLink', () => {
+  beforeEach(() => {
+    testState.route = {};
+    testState.liveWinners = {};
+    root = createRoot(document.createElement('div'));
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+  });
+
+  it("links a directory's current winner by its directory, and any other community by its address", async () => {
+    await act(async () => root.render(createElement(LinkHarness, { addresses: ['funny-posting.bso', 'someone-else.bso'] })));
+    expect(links['funny-posting.bso']).toEqual({ name: 'funny', path: '/s/funny' });
+    expect(links['someone-else.bso']).toEqual({ name: 'someone-else.bso', path: '/s/someone-else.bso' });
+  });
+
+  it('links a former winner by its own address once another community holds the directory', async () => {
+    testState.liveWinners = { funny: 'new-funny.bso' };
+    await act(async () => root.render(createElement(LinkHarness, { addresses: ['funny-posting.bso'] })));
+    expect(links['funny-posting.bso']).toEqual({ name: 'funny-posting.bso', path: '/s/funny-posting.bso' });
+  });
+
+  it('links the community the current directory route resolves to by that directory', async () => {
+    testState.route = { communityAddress: 'new-funny.bso', directoryCode: 'funny' };
+    await act(async () => root.render(createElement(LinkHarness, { addresses: ['new-funny.bso'] })));
+    expect(links['new-funny.bso']).toEqual({ name: 'funny', path: '/s/funny' });
   });
 });

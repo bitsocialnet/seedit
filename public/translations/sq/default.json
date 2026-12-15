@@ -584,5 +584,6 @@
   "block_directory": "blloko drejtorinë s/{{directoryCode}}",
   "unblock_directory": "zhblloko drejtorinë s/{{directoryCode}}",
   "block_directory_help": "Bllokon edhe komunitetet që do të rekomandojë më vonë",
-  "you_blocked_directory": "Ju keni bllokuar drejtorinë s/{{directoryCode}}"
+  "you_blocked_directory": "Ju keni bllokuar drejtorinë s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Voto për komunitetin tënd të preferuar s/{{directoryCode}}"
 }

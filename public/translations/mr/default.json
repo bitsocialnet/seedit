@@ -584,5 +584,6 @@
   "block_directory": "डिरेक्टरी s/{{directoryCode}} ब्लॉक करा",
   "unblock_directory": "डिरेक्टरी s/{{directoryCode}} चा ब्लॉक काढा",
   "block_directory_help": "ती नंतर शिफारस करेल ते समुदायही ब्लॉक करते",
-  "you_blocked_directory": "तुम्ही डिरेक्टरी s/{{directoryCode}} ब्लॉक केली आहे"
+  "you_blocked_directory": "तुम्ही डिरेक्टरी s/{{directoryCode}} ब्लॉक केली आहे",
+  "directory_vote_for_favorite": "तुमच्या आवडत्या s/{{directoryCode}} ला मत द्या"
 }

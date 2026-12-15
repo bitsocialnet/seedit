@@ -27,7 +27,9 @@ vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children?: React.ReactNode; to: string }) => createElement('a', { href: to }, children),
 }));
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
-vi.mock('../../hooks/use-community-display-name', () => ({ useCommunityName: () => () => '' }));
+vi.mock('../../hooks/use-community-display-name', () => ({
+  useCommunityLink: (address?: string) => ({ name: address ?? '', path: address ? `/s/${address}` : '' }),
+}));
 vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-start-crosspost', () => ({ default: () => testState.startCrosspost }));

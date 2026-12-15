@@ -594,5 +594,6 @@
   "block_directory": "block directory s/{{directoryCode}}",
   "unblock_directory": "unblock directory s/{{directoryCode}}",
   "block_directory_help": "Also blocks communities it recommends later",
-  "you_blocked_directory": "You blocked the s/{{directoryCode}} directory"
+  "you_blocked_directory": "You blocked the s/{{directoryCode}} directory",
+  "directory_vote_for_favorite": "Vote for your favorite s/{{directoryCode}}"
 }

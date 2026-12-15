@@ -33,7 +33,7 @@ vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement('a', { href: to }, children),
 }));
 vi.mock('../../hooks/use-community-display-name', () => ({
-  useCommunityName: () => (address: string) => address,
+  useCommunityLink: (address: string) => ({ name: address, path: `/s/${address}` }),
 }));
 vi.mock('../../hooks/use-community-identifier', () => ({
   getCommunityIdentifier: (address: string) => ({ name: address }),

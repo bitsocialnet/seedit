@@ -13,7 +13,7 @@ import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
-import { getCommunityPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
+import { getCommunityPath, getDirectoryCandidatesPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ErrorDisplay from '../../components/error-display';
@@ -142,6 +142,12 @@ const ModernCommunity = () => {
                 <span className={styles.offline} title={offlineTitle || undefined}>
                   {t('offline')}
                 </span>
+              )}
+              {/* As 5chan's directory boards do: under a directory's name, communities compete for it. */}
+              {directoryCode && (
+                <Link to={getDirectoryCandidatesPath(directoryCode)} className={styles.voteLink}>
+                  {t('directory_vote_for_favorite', { directoryCode })}
+                </Link>
               )}
             </p>
           </div>

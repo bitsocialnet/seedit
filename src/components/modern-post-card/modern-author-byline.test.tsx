@@ -21,7 +21,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('react-router-dom', () => ({ Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a> }));
-vi.mock('../../hooks/use-community-display-name', () => ({ useCommunityName: () => () => 'community' }));
+vi.mock('../../hooks/use-community-display-name', () => ({ useCommunityLink: () => ({ name: 'community', path: '/s/community' }) }));
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
 vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));

@@ -584,5 +584,6 @@
   "block_directory": "заблокувати каталог s/{{directoryCode}}",
   "unblock_directory": "розблокувати каталог s/{{directoryCode}}",
   "block_directory_help": "Також блокує спільноти, які він порекомендує пізніше",
-  "you_blocked_directory": "Ви заблокували каталог s/{{directoryCode}}"
+  "you_blocked_directory": "Ви заблокували каталог s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Голосуйте за улюблену спільноту s/{{directoryCode}}"
 }

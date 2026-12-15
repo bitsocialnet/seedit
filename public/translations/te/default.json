@@ -584,5 +584,6 @@
   "block_directory": "డైరెక్టరీ s/{{directoryCode}}ని బ్లాక్ చేయండి",
   "unblock_directory": "డైరెక్టరీ s/{{directoryCode}}ని అన్‌బ్లాక్ చేయండి",
   "block_directory_help": "ఇది తర్వాత సిఫార్సు చేసే కమ్యూనిటీలను కూడా బ్లాక్ చేస్తుంది",
-  "you_blocked_directory": "మీరు డైరెక్టరీ s/{{directoryCode}}ని బ్లాక్ చేశారు"
+  "you_blocked_directory": "మీరు డైరెక్టరీ s/{{directoryCode}}ని బ్లాక్ చేశారు",
+  "directory_vote_for_favorite": "మీకు ఇష్టమైన s/{{directoryCode}} కి ఓటు వేయండి"
 }

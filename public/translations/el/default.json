@@ -584,5 +584,6 @@
   "block_directory": "φραγή καταλόγου s/{{directoryCode}}",
   "unblock_directory": "αναίρεση φραγής καταλόγου s/{{directoryCode}}",
   "block_directory_help": "Αποκλείει επίσης τις κοινότητες που θα προτείνει αργότερα",
-  "you_blocked_directory": "Έχετε αποκλείσει τον κατάλογο s/{{directoryCode}}"
+  "you_blocked_directory": "Έχετε αποκλείσει τον κατάλογο s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Ψηφίστε το αγαπημένο σας s/{{directoryCode}}"
 }

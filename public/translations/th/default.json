@@ -584,5 +584,6 @@
   "block_directory": "บล็อกไดเรกทอรี s/{{directoryCode}}",
   "unblock_directory": "ยกเลิกการบล็อกไดเรกทอรี s/{{directoryCode}}",
   "block_directory_help": "บล็อกชุมชนที่ไดเรกทอรีนี้จะแนะนำในภายหลังด้วย",
-  "you_blocked_directory": "คุณบล็อกไดเรกทอรี s/{{directoryCode}} แล้ว"
+  "you_blocked_directory": "คุณบล็อกไดเรกทอรี s/{{directoryCode}} แล้ว",
+  "directory_vote_for_favorite": "โหวตให้ s/{{directoryCode}} ที่คุณชอบ"
 }
