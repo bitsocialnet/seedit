@@ -39,14 +39,14 @@ jobs:
       CXX: clang++-15
     steps:
       # electron build
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           # needed for git commit history changelog
           fetch-depth: 0
       - name: Install clang
         run: sudo apt-get update && sudo apt-get install -y clang-15
       - name: Setup Node.js v22
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: corepack enable
@@ -55,8 +55,6 @@ jobs:
       # make sure the ipfs executable is executable
       - name: Download IPFS and set permissions (with Node v22)
         run: node electron/download-ipfs && sudo chmod +x bin/linux/ipfs
-      - name: Build React app (with Node v22)
-        run: CI='' NODE_ENV=production yarn build
       - name: Build Electron app for Linux (arm64)
         if: ${{ matrix.arch == 'arm64' }}
         run: yarn electron:build:linux:arm64
@@ -72,6 +70,12 @@ jobs:
           [ -n "$APPIMAGE_PATH" ] || { echo "::error::No AppImage in out/make"; exit 1; }
           mkdir -p dist
           cp "$APPIMAGE_PATH" "dist/seedit-${VERSION}${SUFFIX}.AppImage"
+      # Electron rebuilds build/. Apply the web settings after packaging and before signing the HTML archive.
+      - name: Build web release
+        if: ${{ matrix.arch == 'x64' }}
+        env:
+          VITE_FORGE_RPC_URL: ${{ vars.VITE_FORGE_RPC_URL }}
+        run: CI='' NODE_ENV=production yarn build
       - name: Create signed release manifest
         if: ${{ matrix.arch == 'x64' }}
         env:
@@ -110,12 +114,12 @@ jobs:
       contents: read
     steps:
       # electron build
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           # needed for git commit history changelog
           fetch-depth: 0
       - name: Setup Node.js v22
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: corepack enable
@@ -169,12 +173,12 @@ jobs:
       contents: read
     steps:
       # electron build
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           # needed for git commit history changelog
           fetch-depth: 0
       - name: Setup Node.js v22
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: corepack enable
@@ -209,18 +213,18 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           # needed to use 'git tag' and get all tags and for git commit history changelog
           fetch-depth: 0
-      - uses: actions/setup-java@v3
+      - uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
           java-version: '17'
       - uses: gradle/gradle-build-action@v2
         with:
           gradle-version: 8.9
-      - uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: corepack enable
@@ -274,11 +278,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Setup Node.js v22
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: corepack enable
