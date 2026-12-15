@@ -585,5 +585,6 @@
   "unblock_directory": "bỏ chặn danh mục s/{{directoryCode}}",
   "block_directory_help": "Cũng chặn các cộng đồng mà danh mục này đề xuất sau này",
   "you_blocked_directory": "Bạn đã chặn danh mục s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Bình chọn s/{{directoryCode}} yêu thích của bạn"
+  "directory_vote_for_favorite": "Bình chọn s/{{directoryCode}} yêu thích của bạn",
+  "go_to_post": "đi đến bài viết"
 }

@@ -1,23 +1,25 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, useComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import { getCommunitySuggestions, type CommunitySuggestion, type CommunitySuggestionCandidate } from '../../lib/utils/community-suggestions';
-import { getCommunityPath } from '../../lib/utils/community-route-utils';
-import { getSearchPath } from '../../lib/utils/search-utils';
+import { getShortDisplayAddress } from '../../lib/utils/address-utils';
+import { getCommentCidPath, getCommunityPath, getDirectoryPath } from '../../lib/utils/community-route-utils';
+import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
+import { getSearchPath, getTypedCommentCid, getTypedCommunityAddress } from '../../lib/utils/search-utils';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ModernCommunityAvatar from '../modern-community-avatar';
-import { CloseIcon, SearchIcon } from '../modern-icons';
+import { CloseIcon, CommentIcon, SearchIcon } from '../modern-icons';
 import styles from './modern-layout.module.css';
 
 const MAX_SUGGESTIONS = 8;
 const LISTBOX_ID = 'modern-search-listbox';
 const getOptionId = (index: number) => `modern-search-option-${index}`;
 
-type SearchOption = { kind: 'search'; query: string } | { kind: 'community'; suggestion: CommunitySuggestion; isRecent: boolean };
+type SearchOption = { kind: 'search'; query: string } | { kind: 'community'; suggestion: CommunitySuggestion; isRecent: boolean } | { kind: 'comment'; cid: string };
 
 /** Recently visited communities first, then subscriptions, then seedit's defaults, with what the defaults say of themselves. */
 const useSuggestionCandidates = (): { candidates: CommunitySuggestionCandidate[]; recent: Set<string> } => {
@@ -61,7 +63,25 @@ const SuggestionRow = ({ suggestion }: { suggestion: CommunitySuggestion }) => {
   );
 };
 
-const getOptionKey = (option: SearchOption) => (option.kind === 'search' ? 'search' : option.suggestion.address);
+const CommentRow = ({ cid }: { cid: string }) => {
+  const { t } = useTranslation();
+  // only what is cached: the post page loads it once it opens
+  const comment = useComment({ commentCid: cid, onlyIfCached: true });
+  const detail = comment?.title || comment?.content || cid;
+  return (
+    <>
+      <span className={styles.searchOptionIcon}>
+        <CommentIcon size={18} />
+      </span>
+      <span className={styles.searchOptionText}>
+        <span className={`${styles.searchOptionName} ${styles.sentenceCase}`}>{t('go_to_post')}</span>
+        <span className={styles.searchOptionDetail}>{detail}</span>
+      </span>
+    </>
+  );
+};
+
+const getOptionKey = (option: SearchOption) => (option.kind === 'community' ? option.suggestion.address : option.kind);
 
 interface SearchOptionRowProps {
   option: SearchOption;
@@ -89,6 +109,8 @@ const SearchOptionRow = ({ option, index, isActive, onChoose, onHover }: SearchO
         </span>
         <span className={styles.searchOptionName}>{option.query}</span>
       </>
+    ) : option.kind === 'comment' ? (
+      <CommentRow cid={option.cid} />
     ) : (
       <SuggestionRow suggestion={option.suggestion} />
     )}
@@ -97,8 +119,9 @@ const SearchOptionRow = ({ option, index, isActive, onChoose, onHover }: SearchO
 
 /**
  * The header's search, with reddit's popup: while it has focus, it suggests communities, recently visited ones first,
- * and narrows them as the query is typed, its name's untyped rest in bold as the prediction. Arrow keys move through
- * the suggestions, Enter opens one or searches the query, Escape closes them.
+ * and narrows them as the query is typed, its name's untyped rest in bold as the prediction. A typed community address
+ * or comment CID is offered first, as 5chan's search offers a typed board address, and Enter opens it. Arrow keys move
+ * through the suggestions, Enter opens one or searches the query, Escape closes them.
  */
 const ModernSearch = () => {
   const { t } = useTranslation();
@@ -111,13 +134,24 @@ const ModernSearch = () => {
   const { candidates, recent } = useSuggestionCandidates();
   const getCommunityName = useCommunityName();
   const trimmedQuery = query.trim();
+  // An address or CID is somewhere to go rather than words to find, so it comes before the search for it.
+  const typedAddress = getTypedCommunityAddress(query);
+  const typedCid = getTypedCommentCid(query);
+  const directOption: SearchOption | undefined = typedAddress
+    ? { kind: 'community', suggestion: getCommunitySuggestions([{ address: typedAddress }], query, 1, getCommunityName)[0], isRecent: false }
+    : typedCid
+      ? { kind: 'comment', cid: typedCid }
+      : undefined;
+  const suggestions = getCommunitySuggestions(
+    candidates.filter(({ address }) => address.toLowerCase() !== typedAddress?.toLowerCase()),
+    query,
+    MAX_SUGGESTIONS,
+    getCommunityName,
+  );
   const options: SearchOption[] = [
+    ...(directOption ? [directOption] : []),
     ...(trimmedQuery ? [{ kind: 'search' as const, query: trimmedQuery }] : []),
-    ...getCommunitySuggestions(candidates, query, MAX_SUGGESTIONS, getCommunityName).map((suggestion) => ({
-      kind: 'community' as const,
-      suggestion,
-      isRecent: !trimmedQuery && recent.has(suggestion.address),
-    })),
+    ...suggestions.map((suggestion) => ({ kind: 'community' as const, suggestion, isRecent: !trimmedQuery && recent.has(suggestion.address) })),
   ];
   const isExpanded = isOpen && options.length > 0;
 
@@ -129,8 +163,13 @@ const ModernSearch = () => {
   const choose = (option: SearchOption) => {
     if (option.kind === 'search') {
       navigate(getSearchPath(option.query));
+    } else if (option.kind === 'comment') {
+      navigate(getCommentCidPath(option.cid));
+      setQuery('');
     } else {
-      navigate(getCommunityPath(option.suggestion.address));
+      const { address, name } = option.suggestion;
+      // a community named by its directory opens that directory's route, as its links elsewhere do
+      navigate(name === getShortDisplayAddress(address) ? getCommunityPath(address) : getDirectoryPath(name as SeeditDirectoryCode));
       setQuery('');
     }
     close();
@@ -141,6 +180,7 @@ const ModernSearch = () => {
     event.preventDefault();
     const activeOption = isExpanded ? options[activeIndex] : undefined;
     if (activeOption) choose(activeOption);
+    else if (directOption) choose(directOption);
     else if (trimmedQuery) choose({ kind: 'search', query: trimmedQuery });
   };
 

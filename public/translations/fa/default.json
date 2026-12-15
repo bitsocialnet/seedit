@@ -585,5 +585,6 @@
   "unblock_directory": "لغو مسدودیت فهرست s/{{directoryCode}}",
   "block_directory_help": "انجمن‌هایی را هم که بعداً پیشنهاد کند مسدود می‌کند",
   "you_blocked_directory": "شما فهرست s/{{directoryCode}} را مسدود کرده‌اید",
-  "directory_vote_for_favorite": "به s/{{directoryCode}} موردعلاقه‌تان رأی دهید"
+  "directory_vote_for_favorite": "به s/{{directoryCode}} موردعلاقه‌تان رأی دهید",
+  "go_to_post": "رفتن به پست"
 }

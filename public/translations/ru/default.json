@@ -585,5 +585,6 @@
   "unblock_directory": "разблокировать каталог s/{{directoryCode}}",
   "block_directory_help": "Также блокирует сообщества, которые он порекомендует позже",
   "you_blocked_directory": "Вы заблокировали каталог s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Голосуйте за любимое сообщество s/{{directoryCode}}"
+  "directory_vote_for_favorite": "Голосуйте за любимое сообщество s/{{directoryCode}}",
+  "go_to_post": "перейти к посту"
 }

@@ -149,6 +149,9 @@ export const getAnalyticsPath = (pathname: string): string => {
       // Any other segment is an account comment's pending page, which WebAnalytics never sends.
       if (rest.length === 1) return PROFILE_PAGE_SEGMENTS.has(rest[0]) ? `/u/author/${rest[0]}` : '/profile/pending';
       return NOT_FOUND;
+    case 'comments':
+      // A post opened by its CID alone, before its page moves to the community's path: the CID is removed.
+      return rest.length <= 1 ? '/comments' : NOT_FOUND;
     case 'domain':
       // The linked site's domain is removed with the sort and time filter.
       return rest.length === 0 || isValidFeedSegments(rest.slice(1)) ? '/domain' : NOT_FOUND;

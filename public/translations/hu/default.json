@@ -585,5 +585,6 @@
   "unblock_directory": "címtár blokkolásának feloldása: s/{{directoryCode}}",
   "block_directory_help": "A később ajánlott közösségeit is blokkolja",
   "you_blocked_directory": "Blokkoltad az s/{{directoryCode}} címtárat",
-  "directory_vote_for_favorite": "Szavazz a kedvenc s/{{directoryCode}} közösségedre"
+  "directory_vote_for_favorite": "Szavazz a kedvenc s/{{directoryCode}} közösségedre",
+  "go_to_post": "ugrás a bejegyzésre"
 }

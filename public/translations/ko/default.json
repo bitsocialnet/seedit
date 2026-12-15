@@ -585,5 +585,6 @@
   "unblock_directory": "디렉터리 s/{{directoryCode}} 차단 해제",
   "block_directory_help": "나중에 추천하는 커뮤니티도 차단합니다",
   "you_blocked_directory": "디렉터리 s/{{directoryCode}}을(를) 차단했습니다",
-  "directory_vote_for_favorite": "좋아하는 s/{{directoryCode}} 커뮤니티에 투표하세요"
+  "directory_vote_for_favorite": "좋아하는 s/{{directoryCode}} 커뮤니티에 투표하세요",
+  "go_to_post": "게시물로 이동"
 }

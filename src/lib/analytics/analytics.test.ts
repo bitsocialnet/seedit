@@ -32,6 +32,7 @@ const ROUTES: Record<string, Array<[input: string, sent: string]>> = {
   '/changelog': [['/changelog', '/changelog']],
   '/gold': [['/gold', '/gold']],
   '/submit': [['/submit', '/submit']],
+  '/comments/:commentCid': [['/comments/bafyprivatecid', '/comments']],
   '/s/:communityAddress/comments/:commentCid': [
     [`/s/${memes.address}/comments/bafyprivatecid`, '/s/memes/comments'],
     ['/s/memes/comments/bafyprivatecid', '/s/memes/comments'],

@@ -585,5 +585,6 @@
   "unblock_directory": "i-unblock ang direktoryong s/{{directoryCode}}",
   "block_directory_help": "Bina-block din ang mga komunidad na irerekomenda nito sa ibang pagkakataon",
   "you_blocked_directory": "Na-block mo ang direktoryong s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Iboto ang paborito mong s/{{directoryCode}}"
+  "directory_vote_for_favorite": "Iboto ang paborito mong s/{{directoryCode}}",
+  "go_to_post": "pumunta sa post"
 }

@@ -585,5 +585,6 @@
   "unblock_directory": "avblockera katalogen s/{{directoryCode}}",
   "block_directory_help": "Blockerar även gemenskaper som den rekommenderar senare",
   "you_blocked_directory": "Du har blockerat katalogen s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Rösta på din favorit till s/{{directoryCode}}"
+  "directory_vote_for_favorite": "Rösta på din favorit till s/{{directoryCode}}",
+  "go_to_post": "gå till inlägg"
 }

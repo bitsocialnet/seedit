@@ -585,5 +585,6 @@
   "unblock_directory": "odblokovat adresář s/{{directoryCode}}",
   "block_directory_help": "Blokuje i komunity, které doporučí později",
   "you_blocked_directory": "Zablokovali jste adresář s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Hlasujte pro své oblíbené s/{{directoryCode}}"
+  "directory_vote_for_favorite": "Hlasujte pro své oblíbené s/{{directoryCode}}",
+  "go_to_post": "přejít na příspěvek"
 }

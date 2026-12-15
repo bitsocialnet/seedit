@@ -89,3 +89,21 @@ export const getSearchKey = (query: string, options: SearchOptions = {}): string
     getSearchSort(options.sort ?? null) ?? null,
     getSearchTime(options.time ?? null) ?? null,
   ]);
+
+/** A .bso name or a community's peer ID. Nothing with a slash, colon or space, so a typed query cannot become a nested or off-site route. */
+const COMMUNITY_NAME_ADDRESS = /^[\p{L}\p{N}][\p{L}\p{N}._-]*\.bso$/iu;
+const COMMUNITY_PUBLIC_KEY = /^12D3KooW[1-9A-HJ-NP-Za-km-z]{44}$/;
+/** CIDv0 (Qm…, base58) and CIDv1 (b…, base32), as comment CIDs are written. */
+const COMMENT_CID = /^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{58})$/;
+
+/** The community address a search query spells out, as typed, so the search can open it even when no list knows it. */
+export const getTypedCommunityAddress = (query: string): string | undefined => {
+  const address = query.trim().replace(/^s\//i, '');
+  return COMMUNITY_NAME_ADDRESS.test(address) || COMMUNITY_PUBLIC_KEY.test(address) ? address : undefined;
+};
+
+/** The comment CID a search query consists of, so the search can open that post or reply. */
+export const getTypedCommentCid = (query: string): string | undefined => {
+  const cid = query.trim();
+  return COMMENT_CID.test(cid) ? cid : undefined;
+};

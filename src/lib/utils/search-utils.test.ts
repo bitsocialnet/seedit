@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSearchKey, getSearchOptions, getSearchPath } from './search-utils';
+import { getSearchKey, getSearchOptions, getSearchPath, getTypedCommentCid, getTypedCommunityAddress } from './search-utils';
 
 describe('search sort and time options', () => {
   it('round-trips old.reddit sort and t params through the results path', () => {
@@ -18,5 +18,31 @@ describe('search sort and time options', () => {
     expect(getSearchKey('test', { sort: 'new' })).not.toBe(getSearchKey('test'));
     expect(getSearchKey('test', { time: 'year' })).not.toBe(getSearchKey('test'));
     expect(getSearchKey('test', { sort: 'relevance', time: 'all' })).toBe(getSearchKey('test'));
+  });
+});
+
+describe('typed addresses and CIDs', () => {
+  const peerId = '12D3KooWNMYPSuNadceoKsJ6oUQcxGcfiAsHNpVTt1RQ1zSrKKpo';
+  const cidV0 = 'QmUFu8fzuT1th3jJYgR4oRgGpw3sgRALr4nbenA4pyoCav';
+  const cidV1 = 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi';
+
+  it('reads a .bso name or a peer ID as a community address, as typed and without its s/', () => {
+    expect(getTypedCommunityAddress(' business-and-finance.bso ')).toBe('business-and-finance.bso');
+    expect(getTypedCommunityAddress('s/Music.bso')).toBe('Music.bso');
+    expect(getTypedCommunityAddress(peerId)).toBe(peerId);
+  });
+
+  it('reads no address from words, other domains or anything that could leave the route', () => {
+    for (const query of ['business', 'hello world.bso', 'example.com', 'music.bso/comments', 'https://x.bso', '.bso', cidV0]) {
+      expect(getTypedCommunityAddress(query)).toBeUndefined();
+    }
+  });
+
+  it('reads a CIDv0 or CIDv1 as a comment CID, and not a peer ID or words', () => {
+    expect(getTypedCommentCid(` ${cidV0} `)).toBe(cidV0);
+    expect(getTypedCommentCid(cidV1)).toBe(cidV1);
+    for (const query of [peerId, 'QmShort', 'business-and-finance.bso', `${cidV0}x`]) {
+      expect(getTypedCommentCid(query)).toBeUndefined();
+    }
   });
 });

@@ -584,5 +584,6 @@
   "unblock_directory": "poista hakemiston s/{{directoryCode}} esto",
   "block_directory_help": "Estää myös yhteisöt, joita se suosittelee myöhemmin",
   "you_blocked_directory": "Olet estänyt hakemiston s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Äänestä suosikkiasi s/{{directoryCode}}:ksi"
+  "directory_vote_for_favorite": "Äänestä suosikkiasi s/{{directoryCode}}:ksi",
+  "go_to_post": "siirry julkaisuun"
 }

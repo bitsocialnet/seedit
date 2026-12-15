@@ -585,5 +585,6 @@
   "unblock_directory": "डायरेक्टरी s/{{directoryCode}} को अनब्लॉक करें",
   "block_directory_help": "यह बाद में जिन समुदायों की सिफ़ारिश करेगी, उन्हें भी ब्लॉक करता है",
   "you_blocked_directory": "आपने डायरेक्टरी s/{{directoryCode}} को ब्लॉक कर दिया है",
-  "directory_vote_for_favorite": "अपने पसंदीदा s/{{directoryCode}} को वोट दें"
+  "directory_vote_for_favorite": "अपने पसंदीदा s/{{directoryCode}} को वोट दें",
+  "go_to_post": "पोस्ट पर जाएँ"
 }

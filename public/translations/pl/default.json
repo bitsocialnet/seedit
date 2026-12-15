@@ -585,5 +585,6 @@
   "unblock_directory": "odblokuj katalog s/{{directoryCode}}",
   "block_directory_help": "Blokuje też społeczności, które poleci później",
   "you_blocked_directory": "Zablokowałeś katalog s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Zagłosuj na swoją ulubioną społeczność s/{{directoryCode}}"
+  "directory_vote_for_favorite": "Zagłosuj na swoją ulubioną społeczność s/{{directoryCode}}",
+  "go_to_post": "przejdź do posta"
 }

@@ -585,5 +585,6 @@
   "unblock_directory": "débloquer l'annuaire s/{{directoryCode}}",
   "block_directory_help": "Bloque aussi les communautés qu'il recommandera plus tard",
   "you_blocked_directory": "Vous avez bloqué l'annuaire s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Votez pour votre s/{{directoryCode}} préféré"
+  "directory_vote_for_favorite": "Votez pour votre s/{{directoryCode}} préféré",
+  "go_to_post": "aller à la publication"
 }

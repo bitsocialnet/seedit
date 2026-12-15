@@ -585,5 +585,6 @@
   "unblock_directory": "sblocca la directory s/{{directoryCode}}",
   "block_directory_help": "Blocca anche le comunità che consiglierà in seguito",
   "you_blocked_directory": "Hai bloccato la directory s/{{directoryCode}}",
-  "directory_vote_for_favorite": "Vota la tua comunità s/{{directoryCode}} preferita"
+  "directory_vote_for_favorite": "Vota la tua comunità s/{{directoryCode}} preferita",
+  "go_to_post": "vai al post"
 }

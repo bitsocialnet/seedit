@@ -253,6 +253,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
                 }
               />
               <Route path='/s/:communityAddress/comments/:commentCid' element={<ModernPost />} />
+              <Route path='/comments/:commentCid' element={<ModernPost />} />
               <Route path='/profile/:accountCommentIndex' element={<ModernPost />} />
               <Route path='/submit' element={<ModernSubmit />} />
               <Route path='/settings' element={<ModernSettings />} />
@@ -342,6 +343,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
             {!isModern && <Route path='/submit' element={<SubmitPage />} />}
 
             {!isModern && <Route path='/s/:communityAddress/comments/:commentCid' element={<PostPage />} />}
+            {!isModern && <Route path='/comments/:commentCid' element={<PostPage />} />}
             {!isModern && <Route path='/s/:communityAddress/comments/:commentCid/about' element={<AboutView />} />}
 
             {!isModern && (
