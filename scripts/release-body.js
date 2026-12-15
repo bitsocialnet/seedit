@@ -125,6 +125,8 @@ const releaseBody = `This release lets moderators, whitelisted accounts and veri
 
 ## Downloads
 
+> **Desktop community hosts** should stop all apps sharing the node and [back up the entire PKC data directory](https://github.com/bitsocialnet/seedit/blob/master/README.md#downloads) before the first launch. The migration to database version 53 permanently removes some records, including old-format posts and all their replies on databases older than version 52.
+
 ${downloads}
 
 ## Changes

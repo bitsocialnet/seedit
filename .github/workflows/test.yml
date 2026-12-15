@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
 
       - name: Resolve Yarn cache path
@@ -135,7 +135,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
 
       - name: Resolve Yarn cache path
@@ -185,7 +185,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
 
       - name: Resolve Yarn cache path
@@ -259,7 +259,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
 
       - name: Resolve Yarn cache path
@@ -332,7 +332,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
 
       - name: Resolve Yarn cache path
@@ -405,7 +405,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
 
       - name: Resolve Yarn cache path

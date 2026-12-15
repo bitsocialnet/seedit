@@ -22,6 +22,19 @@ describe('getEditableAccountData', () => {
     expect(account.author.avatar).toBe(avatar);
   });
 
+  it('omits calculated karma from backups, editor drafts and saves across communities', () => {
+    const account = {
+      id: 'active',
+      karma: { postScore: 2, replyScore: -1 },
+      karmaByCommunity: { 'one.bso': { postScore: 2 }, 'two.bso': { replyScore: -1 } },
+      ethWalletDerivation: 'hkdf-v1',
+    };
+    const editable = { id: account.id, ethWalletDerivation: 'hkdf-v1' };
+    expect(getEditableAccountData(account)).toEqual(editable);
+    expect(getAccountBackupData(account)).toEqual(editable);
+    expect(applyAccountEdits(account, { ...account, karma: { postScore: 100 } })).toEqual(editable);
+  });
+
   it('returns empty editable data when no account is loaded', () => {
     expect(getEditableAccountData(undefined)).toEqual({});
   });

@@ -181,6 +181,7 @@ describe('logIn', () => {
     const account = testState.accounts['account-2'];
     expect(account.signer).toEqual(signer);
     expect(account.author.wallets.eth.address).toBe('0xrestored');
+    expect(account).toMatchObject({ ethWalletDerivation: 'hkdf-v1', signerSeedExposed: true });
     await vi.waitFor(() => expect(testState.accounts['account-2'].author.displayName).toBe('Other'));
     expect(testState.accounts['account-2'].forgeHosting.communities).toEqual({ 'another-board': { forgeRpcUrl: HOST } });
     expect(account.author.address).toBe('12D3KooWOther');
@@ -485,6 +486,7 @@ describe('BSIP-26 services', () => {
     active.pkcOptions = { pkcRpcClientsOptions: ['wss://mine.example/my-node-auth-key'] };
     active.pkc = { createSigner: async () => ({ address: 'restored', privateKey: key + '=' }) };
     await importAccountKey(key);
+    expect(testState.accounts['account-2']).toMatchObject({ ethWalletDerivation: 'hkdf-v1', signerSeedExposed: true });
     expect(testState.discoverAccountService).not.toHaveBeenCalled();
     expect(testState.accounts['account-2'].pkcOptions).toEqual(active.pkcOptions);
     testState.changeForgeCredentials.mockResolvedValue({ authKey: 'new-token' });

@@ -251,6 +251,9 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
       id: crypto.randomUUID(),
       name: `Account ${signer.shortAddress ?? signer.address}`,
       version: active.version,
+      // A restored key may have been used as a wallet before the HKDF migration.
+      ethWalletDerivation: 'hkdf-v1',
+      signerSeedExposed: true,
       createdAt: Math.floor(Date.now() / 1000),
       signer,
       author: { address: signer.address, ...(eth ? { wallets: { eth } } : {}) },

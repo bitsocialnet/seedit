@@ -48,7 +48,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
       - name: Install dependencies (with Node v22)
         run: yarn install --immutable
@@ -121,7 +121,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -180,7 +180,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
       - name: Install dependencies (with Node v22)
         run: yarn install --immutable
@@ -226,7 +226,7 @@ jobs:
           gradle-version: 8.9
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
       - run: sudo apt install -y apksigner zipalign
 
@@ -284,7 +284,7 @@ jobs:
       - name: Setup Node.js v22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       - run: corepack enable
       - name: Install dependencies
         run: yarn install --immutable

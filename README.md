@@ -57,6 +57,11 @@ The search box matches communities from the lists Seedit ships, from your own su
 
 ## Downloads
 
+> [!WARNING]
+> **Hosting a community on desktop?** Before upgrading, stop all clients sharing the node and back up the entire PKC data directory. Migration to database version 53 permanently removes invalid posts and edits, along with records that have duplicate signatures. [Databases older than version 52](https://github.com/pkcprotocol/pkc-js/releases/tag/v0.0.177) also lose old-format posts, all their replies, and affected edits and moderation records. The temporary migration backup is deleted after success. If your database is older than version 37, open it once with pkc-js 0.0.171 after backing up and before upgrading.
+>
+> The default directory is `~/Library/Application Support/pkc` on macOS, `%LOCALAPPDATA%\pkc\Data` on Windows, and `~/.local/share/pkc` on Linux (`$XDG_DATA_HOME/pkc` if configured). An account export does not include this data.
+
 - **Web version**: https://seedit.app — or, using [Freedom Browser](https://freedom.baby/) or Brave/IPFS Companion: https://seedit.eth
 - **Desktop version** (full P2P bitsocial node, seeds automatically): available for Mac/Windows/Linux, [download from the release page](https://github.com/bitsocialnet/seedit/releases/latest)
 - **Mobile version**: available for Android, [download from the release page](https://github.com/bitsocialnet/seedit/releases/latest)
@@ -93,7 +98,7 @@ Directory assignment only affects discovery. Even without it, anyone can reach y
 
 ### Prerequisites
 
-- Node.js 22.17.0, pinned in [`.nvmrc`](./.nvmrc)
+- Node.js 22.24.0, pinned in [`.nvmrc`](./.nvmrc)
 - Corepack enabled once per machine: `corepack enable`
 
 ### Contributor Setup
