@@ -1,3 +1,4 @@
 {
-  "maxRawBytes": 2105975
+  "maxRawBytes": 2157326,
+  "ceilingReason": "On 979e0b89 the same production build measured 2084195 bytes. Updating only the dependencies to hooks 0.8.0 and pkc-js 0.0.187 measured 2157275 bytes. The initial feed needs the shared account store for wallet migration and publication recovery. The restored-signer and account editor changes add 51 bytes."
 }
