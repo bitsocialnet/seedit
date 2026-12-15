@@ -7,6 +7,7 @@ import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
+import useStartCrosspost from '../../hooks/use-start-crosspost';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { getYoutubeEmbedSrc, isYoutubeUrl } from '../../lib/utils/embed-utils';
@@ -16,15 +17,16 @@ import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-opt
 import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import { formatLocalizedUTCTimestamp, getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
+import { ModernJoinButton } from '../modern-community-about';
 import ModernCommunityAvatar from '../modern-community-avatar';
-import { CommentIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
+import { CloseIcon, CommentIcon, CrosspostIcon, ExternalLinkIcon, PinIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
 import styles from './modern-post-card.module.css';
 
@@ -33,9 +35,12 @@ interface PostMetaProps {
   showCommunity: boolean;
   /** Post pages show when the author last edited the post. */
   showEdited?: boolean;
+  /** Feed posts show only the community and the time, as reddit's do: the author only where the feed is one
+   * community's, and the link's domain is left to the post. */
+  inFeed?: boolean;
 }
 
-export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => {
+export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaProps) => {
   const { t, i18n } = useTranslation();
   const { author, cid, edit, pendingApproval, pinned, state, timestamp } = post;
   const communityAddress = getCommentCommunityAddress(post);
@@ -45,7 +50,8 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const prefetchCommunity = usePrefetchIntent({ communityAddress });
   // as in the old interface, a link post leads to the other posts linking to its domain
-  const linkHostname = post.link ? getHostname(post.link) : '';
+  const linkHostname = post.link && !inFeed ? getHostname(post.link) : '';
+  const showAuthor = !(inFeed && showCommunity);
 
   return (
     <div className={styles.meta}>
@@ -55,7 +61,7 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
           <span className={styles.communityName}>s/{communityName}</span>
         </Link>
       )}
-      {author?.address && verifiedAuthorAddress && (
+      {showAuthor && author?.address && verifiedAuthorAddress && (
         <Link
           to={cid ? getProfilePath(verifiedAuthorAddress) : `/profile/${post.index}`}
           state={getProfileLinkState(cid)}
@@ -72,7 +78,7 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
         ·
       </span>
       <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
-        {getFormattedTimeAgo(timestamp)}
+        {getShortTimeAgo(timestamp, i18n.language)}
       </time>
       {linkHostname && (
         <Link to={`/domain/${linkHostname}`} className={`${styles.raised} ${styles.domain}`}>
@@ -92,6 +98,47 @@ export const PostMeta = ({ post, showCommunity, showEdited }: PostMetaProps) => 
           <span className={modernStyles.sentenceCase}>{t('pending_approval')}</span>
         </span>
       )}
+    </div>
+  );
+};
+
+interface PostHeaderProps extends PostMetaProps {
+  /** Hides the post; disabled until it is published. */
+  onHide: () => void;
+  /** Opens the edit form on the post page; feed cards offer no edit. */
+  onEdit?: () => void;
+}
+
+/** The post's details, with join, options and hide at the top right, as on reddit. Join is offered on feeds that mix
+ * communities, for a community the account has not joined. */
+export const PostHeader = ({ onHide, onEdit, ...metaProps }: PostHeaderProps) => {
+  const { t } = useTranslation();
+  const { post, showCommunity, inFeed } = metaProps;
+  const communityAddress = getCommentCommunityAddress(post);
+
+  return (
+    <div className={styles.header}>
+      <PostMeta {...metaProps} />
+      <div className={`${styles.controls} ${styles.raised}`}>
+        {inFeed && showCommunity && communityAddress && <ModernJoinButton address={communityAddress} joinOnly className={styles.joinButton} />}
+        <ModernCommentMenu comment={post} onEdit={onEdit} hasInlinePostActions className={styles.controlButton} />
+        <button type='button' className={styles.controlButton} aria-label={t('hide')} disabled={!post.cid} onClick={onHide}>
+          <CloseIcon size={18} />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/** What a hidden post leaves in its place, with a way to show it again. */
+export const PostHiddenNotice = ({ onUndo }: { onUndo: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <div className={styles.hiddenRow}>
+      <span>{t('post_hidden')}</span>
+      <button type='button' className={styles.textButton} onClick={onUndo}>
+        {t('undo')}
+      </button>
     </div>
   );
 };
@@ -283,15 +330,14 @@ interface PostActionsProps {
   onComment?: () => void;
   /** False when the community takes no votes on the post, such as a locked one. */
   canVote?: boolean;
-  /** Opens the edit form on the post page; feed cards offer no edit. */
-  onEdit?: () => void;
 }
 
 // Votes and the copied state change often, so they re-render only the action bar.
-export const PostActions = ({ post, onComment, canVote = true, onEdit }: PostActionsProps) => {
+export const PostActions = ({ post, onComment, canVote = true }: PostActionsProps) => {
   const { t } = useTranslation();
   const { cid, downvoteCount, replyCount, state, upvoteCount } = post;
   const communityAddress = getCommentCommunityAddress(post);
+  const startCrosspost = useStartCrosspost(post);
   const score = formatScore(getPostScore(upvoteCount, downvoteCount, state));
   const commentLabel = replyCount === 1 ? t('one_comment') : `${replyCount || 0} ${t('comments')}`;
 
@@ -309,8 +355,17 @@ export const PostActions = ({ post, onComment, canVote = true, onEdit }: PostAct
           <span aria-hidden='true'>{replyCount || 0}</span>
         </Link>
       )}
+      {/* between the comments and share, as on reddit */}
+      <button
+        type='button'
+        className={`${styles.actionButton} ${styles.iconActionButton}`}
+        aria-label={t('crosspost')}
+        disabled={!startCrosspost}
+        onClick={startCrosspost}
+      >
+        <CrosspostIcon size={18} />
+      </button>
       <ModernShareButton className={styles.actionButton} url={cid && communityAddress ? getCommunityPostUrl(communityAddress, cid) : undefined} />
-      <ModernCommentMenu comment={post} onEdit={onEdit} className={`${styles.actionButton} ${styles.menuButton}`} />
     </div>
   );
 };
@@ -331,27 +386,18 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
   const communityAddress = getCommentCommunityAddress(post);
   const { nsfw, obscuredLabel, revealed, reveal } = usePostObscuring(post);
   const mediaInfo = useCommentMediaInfo(post);
-  const { blocked, unblock } = useBlock({ cid });
+  const { blocked, block, unblock } = useBlock({ cid });
   const prefetchPost = usePrefetchIntent({ commentCid: cid, communityAddress });
 
   const contentText = removed || deleted ? '' : stripCommentPostOptionMarkers(content, post, communityAddress);
   // A post without a title already shows its text as the title.
   const previewText = title ? getPlainTextPreview(contentText) : '';
 
-  if (blocked) {
-    return (
-      <div className={styles.hiddenRow}>
-        <span>{t('post_hidden')}</span>
-        <button type='button' className={styles.textButton} onClick={unblock}>
-          {t('undo')}
-        </button>
-      </div>
-    );
-  }
+  if (blocked) return <PostHiddenNotice onUndo={unblock} />;
 
   return (
     <article className={styles.card}>
-      <PostMeta post={post} showCommunity={showCommunity} />
+      <PostHeader post={post} showCommunity={showCommunity} inFeed onHide={block} />
 
       <h3 className={styles.title}>
         <Link to={getPostPagePath(post)} className={styles.titleLink} {...prefetchPost}>

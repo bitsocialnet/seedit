@@ -193,6 +193,8 @@ interface ModernCommentMenuProps {
   onEdit?: () => void;
   className: string;
   iconSize?: number;
+  /** The post shows hide and crosspost as buttons of their own, as reddit's cards do, so the menu leaves them out. */
+  hasInlinePostActions?: boolean;
 }
 
 // useDeleteComment subscribes to live updates, so only mount it for the author's own actions.
@@ -221,7 +223,7 @@ const AuthorMenuItems = ({ cid, onEdit }: { cid: string; onEdit?: () => void }) 
 };
 
 /** Save, hide, block, and the author's and moderators' actions for a post or comment. */
-const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: ModernCommentMenuProps) => {
+const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18, hasInlinePostActions }: ModernCommentMenuProps) => {
   const { t } = useTranslation();
   const { author, cid } = comment;
   const communityAddress = getCommentCommunityAddress(comment);
@@ -236,7 +238,7 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
   const blockedAuthor = useBlock({ address: author?.address });
   const blockedCommunity = useBlock({ address: communityAddress });
   // only posts are crossposted, as in the old interface
-  const startCrosspost = useStartCrosspost(comment.parentCid ? undefined : comment);
+  const startCrosspost = useStartCrosspost(comment.parentCid || hasInlinePostActions ? undefined : comment);
   // when the moderation form opened, so it starts from the comment's ban as it was then
   const [moderationOpenedAt, setModerationOpenedAt] = useState<number>();
 
@@ -253,9 +255,11 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
           <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => void (saved ? unsaveComment() : saveComment())}>
             <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{saved ? t('unsave') : t('save')}</span>
           </MenuItem>
-          <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => (hidden.blocked ? hidden.unblock() : hidden.block())}>
-            <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{hidden.blocked ? t('unhide') : t('hide')}</span>
-          </MenuItem>
+          {!hasInlinePostActions && (
+            <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => (hidden.blocked ? hidden.unblock() : hidden.block())}>
+              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{hidden.blocked ? t('unhide') : t('hide')}</span>
+            </MenuItem>
+          )}
           {startCrosspost && (
             <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={startCrosspost}>
               <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('crosspost')}</span>

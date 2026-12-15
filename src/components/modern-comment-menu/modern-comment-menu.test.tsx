@@ -156,6 +156,17 @@ describe('ModernCommentMenu', () => {
     expect(items()).not.toContain('crosspost');
   });
 
+  it('leaves hide and crosspost out for a post that shows them as buttons of its own', async () => {
+    await render(
+      createElement(ModernCommentMenu, {
+        comment: { cid: 'p', raw: { comment: {} }, communityAddress: 'example.bso', author: { address: 'them', shortAddress: 'them' } },
+        className: '',
+        hasInlinePostActions: true,
+      }),
+    );
+    expect(items()).toEqual(['save', 'block u/them', 'block s/example.bso']);
+  });
+
   it('shows nothing for a comment still publishing', async () => {
     await render(createElement(ModernCommentMenu, { comment: { author: { address: 'me' } }, className: '' }));
     expect(container.innerHTML).toBe('');

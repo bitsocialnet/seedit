@@ -14,6 +14,58 @@
   z-index: 1;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header > .meta {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Join, options and hide at the top right; the negative margins keep the row as tall as the details beside it. */
+.controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: -6px -8px -6px 0;
+}
+
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--m-text-secondary);
+  cursor: pointer;
+}
+
+.controlButton:hover:not(:disabled),
+.controlButton[data-open] {
+  background: var(--m-surface-raised);
+  color: var(--m-text);
+}
+
+.controlButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Doubled to outrank the shell's button size, as reddit's feed join button is smaller than the page's. */
+.joinButton.joinButton {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -336,8 +388,8 @@
   background: var(--m-border);
 }
 
-.menuButton {
-  padding: 0 8px;
+.iconActionButton {
+  padding: 0 10px;
 }
 
 .actionButton:disabled {
@@ -691,12 +743,6 @@
 
   .compactBody {
     min-height: 54px;
-  }
-
-  /* No room for all the details: the community and the time stay, the post shows the rest. */
-  .compactMeta .meta > .community ~ .author,
-  .compactMeta .meta > .domain {
-    display: none;
   }
 
   /* Icons and counts instead of words; save and hide stay in the options menu. */

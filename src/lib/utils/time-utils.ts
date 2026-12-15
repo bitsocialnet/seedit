@@ -39,6 +39,44 @@ export const getFormattedTimeAgo = (unixTimestamp: number | undefined): string =
   return t('time_x_years_ago', { count: Math.floor(timeDifference / 31104000) });
 };
 
+const shortRelativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
+const getShortRelativeTimeFormat = (locale: string, numeric: 'always' | 'auto') => {
+  const key = `${locale}:${numeric}`;
+  let format = shortRelativeTimeFormats.get(key);
+  if (!format) {
+    format = new Intl.RelativeTimeFormat(locale, { style: 'short', numeric });
+    shortRelativeTimeFormats.set(key, format);
+  }
+  return format;
+};
+
+/** How long ago, in the locale's short form, as reddit.com shows it: "now", "30 min. ago", "9 hr. ago", "5 days ago". */
+export const getShortTimeAgo = (unixTimestamp: number | undefined, locale: string): string => {
+  if (!unixTimestamp || isNaN(unixTimestamp)) {
+    return '-';
+  }
+  const timeDifference = Date.now() / 1000 - unixTimestamp;
+  if (timeDifference < 60) {
+    return getShortRelativeTimeFormat(locale, 'auto').format(0, 'second');
+  }
+  // always numeric, so it counts days and months instead of saying "yesterday" or "last month"
+  const format = getShortRelativeTimeFormat(locale, 'always');
+  if (timeDifference < 3600) {
+    return format.format(-Math.floor(timeDifference / 60), 'minute');
+  }
+  if (timeDifference < 86400) {
+    return format.format(-Math.floor(timeDifference / 3600), 'hour');
+  }
+  if (timeDifference < 2592000) {
+    return format.format(-Math.floor(timeDifference / 86400), 'day');
+  }
+  if (timeDifference < 31104000) {
+    return format.format(-Math.floor(timeDifference / 2592000), 'month');
+  }
+  return format.format(-Math.floor(timeDifference / 31104000), 'year');
+};
+
 export const getFormattedTimeDuration = (unixTimestamp: number | undefined): string => {
   if (!unixTimestamp || isNaN(unixTimestamp)) {
     return '-';
