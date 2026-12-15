@@ -780,12 +780,14 @@
     transition: width 0.2s ease;
   }
 
+  /* The wider right padding keeps the items' hover and current backgrounds clear of the collapse button on the edge. */
   .navRail .nav {
     position: absolute;
     top: 0;
     left: 0;
     width: var(--m-nav-width);
     height: 100%;
+    padding-right: 28px;
     transition: transform 0.2s ease;
   }
 

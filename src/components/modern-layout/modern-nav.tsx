@@ -12,16 +12,15 @@ import ModernCommunityAvatar from '../modern-community-avatar';
 import { CompassIcon, GlobeIcon, HomeIcon, MenuIcon, ShieldIcon } from '../modern-icons';
 import styles from './modern-layout.module.css';
 
-const NavCommunity = ({ address, pathname }: { address: string; pathname: string }) => {
+// A community is not highlighted while it is open: its page already shows which community it is.
+const NavCommunity = ({ address }: { address: string }) => {
   // Only what is already cached: the nav must not start a network load for every subscription.
   const community = useCommunity({ community: getCommunityIdentifier(address), onlyIfCached: true });
   const communityName = useCommunityName()(address);
-  const path = getCommunityPath(address);
-  const isActive = pathname === path || pathname.startsWith(`${path}/`);
 
   return (
     <li>
-      <Link to={path} className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`} aria-current={isActive ? 'page' : undefined} title={address}>
+      <Link to={getCommunityPath(address)} className={styles.navItem} title={address}>
         <ModernCommunityAvatar address={address} avatarUrl={community?.suggested?.avatarUrl} />
         <span className={styles.navLabel}>s/{communityName}</span>
       </Link>
@@ -66,7 +65,7 @@ const NavFooter = () => (
 );
 
 /** The communities visited last, latest first, as reddit's navigation lists them. */
-const NavRecentCommunities = ({ pathname }: { pathname: string }) => {
+const NavRecentCommunities = () => {
   const { t } = useTranslation();
   const recentCommunities = useRecentCommunitiesStore((state) => state.addresses);
   if (recentCommunities.length === 0) return null;
@@ -76,7 +75,7 @@ const NavRecentCommunities = ({ pathname }: { pathname: string }) => {
       <h2 className={styles.navHeading}>{t('recent')}</h2>
       <ul className={styles.navList}>
         {recentCommunities.map((address) => (
-          <NavCommunity key={address} address={address} pathname={pathname} />
+          <NavCommunity key={address} address={address} />
         ))}
       </ul>
     </div>
@@ -161,13 +160,13 @@ const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
               </li>
             )}
           </ul>
-          <NavRecentCommunities pathname={pathname} />
+          <NavRecentCommunities />
           <div className={styles.navSection}>
             <h2 className={styles.navHeading}>{t('my_communities')}</h2>
             {subscriptions.length > 0 ? (
               <ul className={styles.navList}>
                 {subscriptions.map((address) => (
-                  <NavCommunity key={address} address={address} pathname={pathname} />
+                  <NavCommunity key={address} address={address} />
                 ))}
               </ul>
             ) : (
