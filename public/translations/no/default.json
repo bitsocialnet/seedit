@@ -580,5 +580,11 @@
   "account_security": "Kontosikkerhet og tofaktorautentisering",
   "mfa_code": "Kode fra autentiseringsappen eller engangskode for gjenoppretting",
   "invalid_mfa": "Ugyldig kode. Prøv igjen.",
-  "email_unverified": "Registreringen er ufullstendig. Registrer deg på nytt med samme nøkkel for å få en ny bekreftelseskode."
+  "email_unverified": "Registreringen er ufullstendig. Registrer deg på nytt med samme nøkkel for å få en ny bekreftelseskode.",
+  "block_directory": "blokker katalogen s/{{directoryCode}}",
+  "unblock_directory": "fjern blokkering av katalogen s/{{directoryCode}}",
+  "block_directory_help": "Blokkerer også fellesskap den anbefaler senere",
+  "you_blocked_directory": "Du har blokkert katalogen s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Stem på favoritten din til s/{{directoryCode}}",
+  "go_to_post": "gå til innlegg"
 }

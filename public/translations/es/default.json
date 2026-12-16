@@ -580,5 +580,11 @@
   "account_security": "Seguridad de la cuenta y autenticación en dos pasos",
   "mfa_code": "Código de la aplicación de autenticación o código de recuperación de un solo uso",
   "invalid_mfa": "Código no válido. Inténtalo de nuevo.",
-  "email_unverified": "El registro está pendiente. Vuelve a registrarte con la misma clave para obtener un nuevo código de verificación."
+  "email_unverified": "El registro está pendiente. Vuelve a registrarte con la misma clave para obtener un nuevo código de verificación.",
+  "block_directory": "bloquear el directorio s/{{directoryCode}}",
+  "unblock_directory": "desbloquear el directorio s/{{directoryCode}}",
+  "block_directory_help": "También bloquea las comunidades que recomiende más adelante",
+  "you_blocked_directory": "Has bloqueado el directorio s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Vota por tu s/{{directoryCode}} favorito",
+  "go_to_post": "ir a la publicación"
 }

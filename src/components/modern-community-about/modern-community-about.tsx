@@ -16,17 +16,20 @@ interface ModernJoinButtonProps {
   address: string;
   directoryCode?: SeeditDirectoryCode;
   directoryRevision?: number;
+  /** A feed card offers only to join, as reddit's do: the button goes once the community is joined. */
+  joinOnly?: boolean;
+  className?: string;
 }
 
-export const ModernJoinButton = ({ address, directoryCode, directoryRevision }: ModernJoinButtonProps) => {
+export const ModernJoinButton = ({ address, directoryCode, directoryRevision, joinOnly, className = '' }: ModernJoinButtonProps) => {
   const { t } = useTranslation();
   const { subscribed, toggleSubscription } = useCommunitySubscription({ address, directoryCode, directoryRevision });
-  if (subscribed === undefined) return null;
+  if (subscribed === undefined || (joinOnly && subscribed)) return null;
 
   return (
     <button
       type='button'
-      className={subscribed ? modernStyles.secondaryButton : modernStyles.primaryButton}
+      className={`${subscribed ? modernStyles.secondaryButton : modernStyles.primaryButton} ${className}`}
       aria-pressed={subscribed}
       onClick={() => void toggleSubscription()}
     >

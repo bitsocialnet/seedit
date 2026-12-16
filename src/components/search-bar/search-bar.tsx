@@ -2,7 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isHomeAboutView, isPostPageAboutView, isCommunityAboutView, isSearchView } from '../../lib/utils/view-utils';
-import { getSearchNsfw, getSearchOptions, getSearchPath, getSearchQuery, SEARCH_COMMUNITY_PARAM, SEARCH_NSFW_PARAM } from '../../lib/utils/search-utils';
+import {
+  getSearchNsfw,
+  getSearchOptions,
+  getSearchPath,
+  getSearchQuery,
+  getSearchShortcutPath,
+  SEARCH_COMMUNITY_PARAM,
+  SEARCH_NSFW_PARAM,
+} from '../../lib/utils/search-utils';
 import { parseSearchQuery } from '../../lib/utils/search-query-utils';
 import useCommunityDisplayName from '../../hooks/use-community-display-name';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
@@ -90,6 +98,13 @@ const SearchBar = ({ isFocused = false, onExpandoChange, variant = 'compact' }: 
     const searchInput = searchInputRef.current?.value.trim();
     if (!searchInput) return;
     setShowExpando(false);
+    // A community address or a comment CID opens that community or post, as the modern search offers first.
+    const shortcutPath = getSearchShortcutPath(searchInput);
+    if (shortcutPath) {
+      setInputValue('');
+      navigate(shortcutPath);
+      return;
+    }
     navigate(
       getSearchPath(searchInput, { community: limitToCommunity && communityToRestrict ? communityToRestrict : undefined, nsfw, sort: routeSort, time: routeTime }),
     );

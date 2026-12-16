@@ -580,5 +580,11 @@
   "account_security": "Kontosäkerhet och tvåfaktorsautentisering",
   "mfa_code": "Kod från autentiseringsappen eller återställningskod för engångsbruk",
   "invalid_mfa": "Ogiltig kod. Försök igen.",
-  "email_unverified": "Registreringen är inte klar. Registrera dig igen med samma nyckel för att få en ny verifieringskod."
+  "email_unverified": "Registreringen är inte klar. Registrera dig igen med samma nyckel för att få en ny verifieringskod.",
+  "block_directory": "blockera katalogen s/{{directoryCode}}",
+  "unblock_directory": "avblockera katalogen s/{{directoryCode}}",
+  "block_directory_help": "Blockerar även gemenskaper som den rekommenderar senare",
+  "you_blocked_directory": "Du har blockerat katalogen s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Rösta på din favorit till s/{{directoryCode}}",
+  "go_to_post": "gå till inlägg"
 }

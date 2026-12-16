@@ -45,6 +45,8 @@ import styles from './app.module.css';
 initializeNotificationSystem();
 
 const SettingsUpgradeModal = lazy(() => import('./components/settings-upgrade-modal'));
+// Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
+const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
 const LazyViewLoading = () => {
   const { t } = useTranslation();
   return (
@@ -152,6 +154,9 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
       <NotificationHandler />
       <Prefetcher />
       <DirectorySubscriptionReconciler />
+      <Suspense fallback={null}>
+        <DirectoryBlockReconciler />
+      </Suspense>
       <Outlet />
     </>
   );
@@ -251,6 +256,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
                 }
               />
               <Route path='/s/:communityAddress/comments/:commentCid' element={<ModernPost />} />
+              <Route path='/comments/:commentCid' element={<ModernPost />} />
               <Route path='/profile/:accountCommentIndex' element={<ModernPost />} />
               <Route path='/submit' element={<ModernSubmit />} />
               <Route path='/settings' element={<ModernSettings />} />
@@ -340,6 +346,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
             {!isModern && <Route path='/submit' element={<SubmitPage />} />}
 
             {!isModern && <Route path='/s/:communityAddress/comments/:commentCid' element={<PostPage />} />}
+            {!isModern && <Route path='/comments/:commentCid' element={<PostPage />} />}
             {!isModern && <Route path='/s/:communityAddress/comments/:commentCid/about' element={<AboutView />} />}
 
             {!isModern && (

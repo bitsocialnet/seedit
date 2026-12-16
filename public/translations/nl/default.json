@@ -580,5 +580,11 @@
   "account_security": "Accountbeveiliging en tweefactorauthenticatie",
   "mfa_code": "Code uit de authenticatie-app of eenmalige herstelcode",
   "invalid_mfa": "Ongeldige code. Probeer het opnieuw.",
-  "email_unverified": "De registratie is nog niet voltooid. Registreer je opnieuw met dezelfde sleutel voor een nieuwe verificatiecode."
+  "email_unverified": "De registratie is nog niet voltooid. Registreer je opnieuw met dezelfde sleutel voor een nieuwe verificatiecode.",
+  "block_directory": "directory s/{{directoryCode}} blokkeren",
+  "unblock_directory": "directory s/{{directoryCode}} deblokkeren",
+  "block_directory_help": "Blokkeert ook gemeenschappen die deze later aanbeveelt",
+  "you_blocked_directory": "U hebt de directory s/{{directoryCode}} geblokkeerd",
+  "directory_vote_for_favorite": "Stem op je favoriete s/{{directoryCode}}",
+  "go_to_post": "ga naar bericht"
 }

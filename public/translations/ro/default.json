@@ -580,5 +580,11 @@
   "account_security": "Securitatea contului și autentificare în doi pași",
   "mfa_code": "Cod din aplicația de autentificare sau cod de recuperare de unică folosință",
   "invalid_mfa": "Cod nevalid. Încearcă din nou.",
-  "email_unverified": "Înregistrarea este în așteptare. Înregistrează-te din nou cu aceeași cheie pentru a primi un nou cod de verificare."
+  "email_unverified": "Înregistrarea este în așteptare. Înregistrează-te din nou cu aceeași cheie pentru a primi un nou cod de verificare.",
+  "block_directory": "blochează directorul s/{{directoryCode}}",
+  "unblock_directory": "deblochează directorul s/{{directoryCode}}",
+  "block_directory_help": "Blochează și comunitățile pe care le va recomanda mai târziu",
+  "you_blocked_directory": "Ați blocat directorul s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Votează comunitatea ta preferată pentru s/{{directoryCode}}",
+  "go_to_post": "mergi la postare"
 }

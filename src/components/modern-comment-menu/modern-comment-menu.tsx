@@ -7,6 +7,7 @@ import useCommentEdit from '../../hooks/use-comment-edit';
 import useCommentModeration, { type ModerationFlag } from '../../hooks/use-comment-moderation';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useDeleteComment from '../../hooks/use-delete-comment';
+import useDirectoryBlock from '../../hooks/use-directory-block';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { isModeratorRole } from '../../lib/utils/post-utils';
@@ -193,6 +194,10 @@ interface ModernCommentMenuProps {
   onEdit?: () => void;
   className: string;
   iconSize?: number;
+  /** The post has an x that hides it, as reddit's cards on feeds that mix communities do, so the menu leaves hide out. */
+  hasHideButton?: boolean;
+  /** The post's action bar has a crosspost button, so the menu leaves crosspost out. */
+  hasCrosspostButton?: boolean;
 }
 
 // useDeleteComment subscribes to live updates, so only mount it for the author's own actions.
@@ -221,7 +226,7 @@ const AuthorMenuItems = ({ cid, onEdit }: { cid: string; onEdit?: () => void }) 
 };
 
 /** Save, hide, block, and the author's and moderators' actions for a post or comment. */
-const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: ModernCommentMenuProps) => {
+const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18, hasHideButton, hasCrosspostButton }: ModernCommentMenuProps) => {
   const { t } = useTranslation();
   const { author, cid } = comment;
   const communityAddress = getCommentCommunityAddress(comment);
@@ -235,8 +240,10 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
   const hidden = useBlock({ cid });
   const blockedAuthor = useBlock({ address: author?.address });
   const blockedCommunity = useBlock({ address: communityAddress });
+  // A community a blocked directory blocked is unblocked with that directory, or the directory would block it again.
+  const blockingDirectory = useDirectoryBlock(undefined, communityAddress);
   // only posts are crossposted, as in the old interface
-  const startCrosspost = useStartCrosspost(comment.parentCid ? undefined : comment);
+  const startCrosspost = useStartCrosspost(comment.parentCid || hasCrosspostButton ? undefined : comment);
   // when the moderation form opened, so it starts from the comment's ban as it was then
   const [moderationOpenedAt, setModerationOpenedAt] = useState<number>();
 
@@ -253,9 +260,11 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
           <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => void (saved ? unsaveComment() : saveComment())}>
             <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{saved ? t('unsave') : t('save')}</span>
           </MenuItem>
-          <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => (hidden.blocked ? hidden.unblock() : hidden.block())}>
-            <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{hidden.blocked ? t('unhide') : t('hide')}</span>
-          </MenuItem>
+          {!hasHideButton && (
+            <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={() => (hidden.blocked ? hidden.unblock() : hidden.block())}>
+              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{hidden.blocked ? t('unhide') : t('hide')}</span>
+            </MenuItem>
+          )}
           {startCrosspost && (
             <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={startCrosspost}>
               <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('crosspost')}</span>
@@ -272,7 +281,23 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18 }: Modern
               </span>
             </MenuItem>
           )}
-          {communityAddress && (
+          {communityAddress && blockingDirectory.blocked && (
+            <MenuItem
+              className={modernStyles.menuItem}
+              render={<button type='button' />}
+              onSelect={() =>
+                void blockingDirectory.unblock().catch((error: unknown) => {
+                  console.error(error);
+                  alert(error instanceof Error ? error.message : String(error));
+                })
+              }
+            >
+              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>
+                {t('unblock_directory', { directoryCode: blockingDirectory.directoryCode })}
+              </span>
+            </MenuItem>
+          )}
+          {communityAddress && !blockingDirectory.blocked && (
             <MenuItem
               className={modernStyles.menuItem}
               render={<button type='button' />}

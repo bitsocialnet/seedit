@@ -4,25 +4,42 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PostGallery, PostMedia } from './modern-post-card';
+import { PostActions, PostGallery, PostHeader, PostMedia } from './modern-post-card';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
-// The card's hooks and actions are not under test; the gallery only needs the media helpers.
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({}));
+const testState = vi.hoisted(() => ({ startCrosspost: vi.fn() as (() => void) | undefined }));
+
+// The card's data hooks and the controls inside it are not under test: only which of them the card shows.
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAuthorAddress: ({ comment }: { comment: { author?: { address?: string } } }) => ({
+    authorAddress: comment.author?.address,
+    shortAuthorAddress: comment.author?.address,
+  }),
+  useCommunity: () => undefined,
+}));
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
   default: { createInstance: () => ({ getItem: vi.fn(), setItem: vi.fn() }) },
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('react-router-dom', () => ({ Link: () => null }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('react-router-dom', () => ({
+  Link: ({ children, to }: { children?: React.ReactNode; to: string }) => createElement('a', { href: to }, children),
+}));
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
-vi.mock('../../hooks/use-community-display-name', () => ({ useCommunityName: () => () => '' }));
+vi.mock('../../hooks/use-community-display-name', () => ({
+  useCommunityLink: (address?: string) => ({ name: address ?? '', path: address ? `/s/${address}` : '' }),
+}));
 vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
+vi.mock('../../hooks/use-start-crosspost', () => ({ default: () => testState.startCrosspost }));
 vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
-vi.mock('../modern-comment-menu', () => ({ default: () => null }));
+vi.mock('../modern-comment-menu', () => ({
+  default: ({ hasHideButton }: { hasHideButton?: boolean }) => createElement('button', { 'data-part': 'menu', 'data-hide-in-menu': String(!hasHideButton) }),
+}));
+vi.mock('../modern-community-about', () => ({ ModernJoinButton: () => createElement('button', { 'data-part': 'join' }) }));
 vi.mock('../modern-community-avatar', () => ({ default: () => null }));
+vi.mock('../modern-author-avatar', () => ({ default: () => null }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
 
 const gallery = [
@@ -169,5 +186,89 @@ describe('PostMedia', () => {
       expect(container.querySelector('iframe')).toBeNull();
       expect(container.querySelector('a')?.getAttribute('href')).toBe(link);
     }
+  });
+});
+
+describe('PostHeader', () => {
+  const post = { cid: 'p', communityAddress: 'example.bso', author: { address: 'author.bso' }, link: 'https://example.com/story', timestamp: 1 };
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  const render = (props: Record<string, unknown>) =>
+    act(async () => root.render(createElement(PostHeader, { post, showCommunity: true, onHide: vi.fn(), ...props } as any)));
+  const links = () => Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'));
+  const parts = () => Array.from(container.querySelectorAll('[data-part]')).map((element) => element.getAttribute('data-part'));
+
+  const hideButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="hide"]');
+  const hideInMenu = () => container.querySelector('[data-part="menu"]')?.getAttribute('data-hide-in-menu');
+
+  it('shows a mixed feed the community and time only, with join, options and an x that hides', async () => {
+    await render({ inFeed: true });
+    expect(links()).toEqual(['/s/example.bso']);
+    expect(parts()).toEqual(['join', 'menu']);
+    expect(hideButton()).not.toBeNull();
+    expect(hideInMenu()).toBe('false');
+  });
+
+  it("shows a community's feed the author, with hide in the options menu", async () => {
+    await render({ inFeed: true, showCommunity: false });
+    expect(links()).toEqual(['/u/author.bso']);
+    expect(parts()).toEqual(['menu']);
+    expect(hideButton()).toBeNull();
+    expect(hideInMenu()).toBe('true');
+  });
+
+  it('shows a post page the community over the author, without a domain, join or x', async () => {
+    await render({ onHide: undefined });
+    // the community's avatar and name both lead to it
+    expect(links()).toEqual(['/s/example.bso', '/s/example.bso', '/u/author.bso']);
+    expect(parts()).toEqual(['menu']);
+    expect(hideButton()).toBeNull();
+    expect(hideInMenu()).toBe('true');
+  });
+
+  it('hides the post, once it is published', async () => {
+    const onHide = vi.fn();
+    await render({ inFeed: true, onHide });
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="hide"]')!.click());
+    expect(onHide).toHaveBeenCalledTimes(1);
+
+    await render({ inFeed: true, post: { ...post, cid: undefined } });
+    expect(hideButton()!.disabled).toBe(true);
+  });
+});
+
+describe('PostActions', () => {
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  const crosspostButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="crosspost"]')!;
+
+  it('crossposts a post from its own button, disabled while the post cannot be crossposted', async () => {
+    testState.startCrosspost = vi.fn();
+    await act(async () => root.render(createElement(PostActions, { post: { cid: 'p', communityAddress: 'example.bso' } } as any)));
+    await act(async () => crosspostButton().click());
+    expect(testState.startCrosspost).toHaveBeenCalledTimes(1);
+
+    testState.startCrosspost = undefined;
+    await act(async () => root.render(createElement(PostActions, { post: { communityAddress: 'example.bso' } } as any)));
+    expect(crosspostButton().disabled).toBe(true);
   });
 });

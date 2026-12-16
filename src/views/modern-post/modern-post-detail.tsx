@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Comment, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, useBlock, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getCommentCommunityAddress, isAuthorBannedForComment } from '../../lib/utils/comment-utils';
@@ -10,7 +10,7 @@ import Markdown from '../../components/markdown';
 import { ModernFailedPublishNotice } from '../../components/modern-actions';
 import { ModernApprovalBar, ModernEditForm } from '../../components/modern-comment-menu';
 import { modernStyles } from '../../components/modern-layout';
-import { PostActions, PostCrosspost, PostGallery, PostMedia, PostMeta, PostTags } from '../../components/modern-post-card';
+import { PostActions, PostCrosspost, PostGallery, PostHeader, PostHiddenNotice, PostMedia, PostTags } from '../../components/modern-post-card';
 import styles from './modern-post.module.css';
 
 interface ModernPostDetailProps {
@@ -33,10 +33,14 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
   const isRemovedOrDeleted = Boolean(removed || deleted);
   const contentText = (isRemovedOrDeleted ? '' : stripCommentPostOptionMarkers(content, post, communityAddress)) || '';
   const [isEditing, setIsEditing] = useState(false);
+  // hidden from the post page too, as from a feed, until the reader undoes it; hide is in the options menu
+  const { blocked, unblock } = useBlock({ cid: post.cid });
+
+  if (blocked) return <PostHiddenNotice onUndo={unblock} />;
 
   return (
     <article className={styles.post}>
-      <PostMeta post={post} showCommunity showEdited />
+      <PostHeader post={post} showCommunity showEdited onEdit={() => setIsEditing(true)} />
       {/* An untitled post reads from its text, so its heading is only for assistive technology. */}
       <h1 className={title ? styles.title : modernStyles.visuallyHidden}>{getPostTitleText(title, contentText)}</h1>
       <PostTags post={post} nsfw={nsfw} />
@@ -86,7 +90,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
 
       <ModernFailedPublishNotice comment={post} />
       <ModernApprovalBar comment={post} />
-      <PostActions post={post} onComment={onComment} canVote={canVote} onEdit={() => setIsEditing(true)} />
+      <PostActions post={post} onComment={onComment} canVote={canVote} />
     </article>
   );
 };

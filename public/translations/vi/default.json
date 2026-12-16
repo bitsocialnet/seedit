@@ -580,5 +580,11 @@
   "account_security": "Bảo mật tài khoản và xác thực hai yếu tố",
   "mfa_code": "Mã từ ứng dụng xác thực hoặc mã khôi phục dùng một lần",
   "invalid_mfa": "Mã không hợp lệ. Hãy thử lại.",
-  "email_unverified": "Bạn chưa hoàn tất đăng ký. Hãy đăng ký lại bằng cùng khóa để nhận mã xác minh mới."
+  "email_unverified": "Bạn chưa hoàn tất đăng ký. Hãy đăng ký lại bằng cùng khóa để nhận mã xác minh mới.",
+  "block_directory": "chặn danh mục s/{{directoryCode}}",
+  "unblock_directory": "bỏ chặn danh mục s/{{directoryCode}}",
+  "block_directory_help": "Cũng chặn các cộng đồng mà danh mục này đề xuất sau này",
+  "you_blocked_directory": "Bạn đã chặn danh mục s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Bình chọn s/{{directoryCode}} yêu thích của bạn",
+  "go_to_post": "đi đến bài viết"
 }

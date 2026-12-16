@@ -185,7 +185,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
 
       <div className={styles.compactBody}>
         <div className={styles.compactMeta}>
-          <PostMeta post={post} showCommunity={showCommunity} />
+          <PostMeta post={post} showCommunity={showCommunity} inFeed />
           <PostTags post={post} nsfw={nsfw} />
         </div>
         <h3 className={styles.compactTitle}>

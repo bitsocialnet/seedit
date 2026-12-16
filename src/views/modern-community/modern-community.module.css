@@ -68,6 +68,16 @@
   font-weight: 600;
 }
 
+/* Two classes outrank the shell's link reset, which inherits the text color. */
+.voteLink.voteLink {
+  color: var(--m-link);
+  font-weight: 600;
+}
+
+.voteLink:hover {
+  text-decoration: underline;
+}
+
 .headerActions {
   display: flex;
   gap: 12px;
@@ -78,6 +88,11 @@
 .headerActions > :is(a, button) {
   box-sizing: border-box;
   height: 40px;
+}
+
+.headerActions > .menuButton {
+  width: 40px;
+  padding: 0;
 }
 
 .createLabel {
@@ -124,4 +139,23 @@
   .title {
     font-size: 22px;
   }
+}
+
+/* Blocking a directory says what it adds over blocking the community, on a second line. */
+.directoryMenuItem {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.menuItemLines {
+  display: flex;
+  flex-direction: column;
+  max-width: 260px;
+  white-space: normal;
+}
+
+.menuItemHint {
+  color: var(--m-text-muted);
+  font-size: 12px;
+  line-height: 1.35;
 }

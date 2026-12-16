@@ -590,5 +590,11 @@
   "account_security": "Account security and two-factor authentication",
   "mfa_code": "Authenticator code or single-use recovery code",
   "invalid_mfa": "Invalid code. Try again.",
-  "email_unverified": "Sign-up is incomplete. Sign up again with the same key to get a new verification code."
+  "email_unverified": "Sign-up is incomplete. Sign up again with the same key to get a new verification code.",
+  "block_directory": "block directory s/{{directoryCode}}",
+  "unblock_directory": "unblock directory s/{{directoryCode}}",
+  "block_directory_help": "Also blocks communities it recommends later",
+  "you_blocked_directory": "You blocked the s/{{directoryCode}} directory",
+  "directory_vote_for_favorite": "Vote for your favorite s/{{directoryCode}}",
+  "go_to_post": "go to post"
 }

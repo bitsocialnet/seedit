@@ -580,5 +580,11 @@
   "account_security": "Segurança da conta e autenticação de dois fatores",
   "mfa_code": "Código do aplicativo autenticador ou código de recuperação de uso único",
   "invalid_mfa": "Código inválido. Tente novamente.",
-  "email_unverified": "O cadastro está pendente. Cadastre-se de novo com a mesma chave para receber um novo código de verificação."
+  "email_unverified": "O cadastro está pendente. Cadastre-se de novo com a mesma chave para receber um novo código de verificação.",
+  "block_directory": "bloquear o diretório s/{{directoryCode}}",
+  "unblock_directory": "desbloquear o diretório s/{{directoryCode}}",
+  "block_directory_help": "Também bloqueia as comunidades que ele recomendar depois",
+  "you_blocked_directory": "Você bloqueou o diretório s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Vote no seu s/{{directoryCode}} favorito",
+  "go_to_post": "ir para a publicação"
 }

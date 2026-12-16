@@ -580,5 +580,11 @@
   "account_security": "Kontosikkerhed og totrinsbekræftelse",
   "mfa_code": "Kode fra godkendelsesappen eller engangskode til gendannelse",
   "invalid_mfa": "Ugyldig kode. Prøv igen.",
-  "email_unverified": "Tilmeldingen er ikke fuldført. Tilmeld dig igen med samme nøgle for at få en ny bekræftelseskode."
+  "email_unverified": "Tilmeldingen er ikke fuldført. Tilmeld dig igen med samme nøgle for at få en ny bekræftelseskode.",
+  "block_directory": "blokér kataloget s/{{directoryCode}}",
+  "unblock_directory": "fjern blokering af kataloget s/{{directoryCode}}",
+  "block_directory_help": "Blokerer også fællesskaber, det anbefaler senere",
+  "you_blocked_directory": "Du har blokeret kataloget s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Stem på din favorit til s/{{directoryCode}}",
+  "go_to_post": "gå til opslag"
 }

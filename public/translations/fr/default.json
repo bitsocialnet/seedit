@@ -580,5 +580,11 @@
   "account_security": "Sécurité du compte et authentification à deux facteurs",
   "mfa_code": "Code de l’application d’authentification ou code de récupération à usage unique",
   "invalid_mfa": "Code invalide. Réessayez.",
-  "email_unverified": "L’inscription est en attente. Réinscrivez-vous avec la même clé pour recevoir un nouveau code de vérification."
+  "email_unverified": "L’inscription est en attente. Réinscrivez-vous avec la même clé pour recevoir un nouveau code de vérification.",
+  "block_directory": "bloquer l'annuaire s/{{directoryCode}}",
+  "unblock_directory": "débloquer l'annuaire s/{{directoryCode}}",
+  "block_directory_help": "Bloque aussi les communautés qu'il recommandera plus tard",
+  "you_blocked_directory": "Vous avez bloqué l'annuaire s/{{directoryCode}}",
+  "directory_vote_for_favorite": "Votez pour votre s/{{directoryCode}} préféré",
+  "go_to_post": "aller à la publication"
 }

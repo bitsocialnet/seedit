@@ -53,6 +53,9 @@ export const getCommunityPostPath = (communityAddress: string, cid: string): str
 export const getCommunityReferencePostPath = (communityReference: string, cid: string, knownDirectoryCodes?: KnownDirectoryCodes): string =>
   `${getCommunityReferencePath(communityReference, knownDirectoryCodes)}/comments/${encodeURIComponent(cid)}`;
 
+/** A post or reply by its CID alone, like reddit's /comments/<id> links: the post page opens it and moves to its community's path once it loads. */
+export const getCommentCidPath = (cid: string): string => `/comments/${encodeURIComponent(cid)}`;
+
 export const getCommunityPostUrl = (communityAddress: string, cid: string): string => `https://s.seedit.app${getCommunityPostPath(communityAddress, cid)}`;
 
 export const getExactCommunityActionRedirectPath = (

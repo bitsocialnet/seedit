@@ -18,10 +18,11 @@ const testState = vi.hoisted(() => ({
   update: vi.fn(),
   saveEdit: vi.fn(),
   startCrosspost: vi.fn(),
+  account: { author: { address: 'me' } } as Record<string, unknown>,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ author: { address: 'me' } }),
+  useAccount: () => testState.account,
   useCommunity: () => ({ roles: testState.roles }),
   useSaveComment: () => ({ saved: false, saveComment: vi.fn(), unsaveComment: vi.fn() }),
   useBlock: () => ({ blocked: false, block: vi.fn(), unblock: vi.fn() }),
@@ -68,6 +69,7 @@ describe('ModernCommentMenu', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.roles = {};
+    testState.account = { author: { address: 'me' } };
     testState.useDeleteComment.mockReturnValue({ deleted: false, toggleDeleted: testState.toggleDeleted });
     // jsdom lacks modal dialogs; opening one only needs to mark it open.
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -97,6 +99,17 @@ describe('ModernCommentMenu', () => {
     );
     expect(items()).toEqual(['save', 'hide', 'block u/them', 'block s/example.bso']);
     expect(testState.useDeleteComment).not.toHaveBeenCalled();
+  });
+
+  it('offers unblocking the directory that blocked the community, as unblocking the community alone would not last', async () => {
+    testState.account = { author: { address: 'me' }, blockedAddresses: { 'example.bso': true }, seeditBlockedDirectories: { news: { addedAddresses: ['example.bso'] } } };
+    await render(
+      createElement(ModernCommentMenu, {
+        comment: { cid: 'c', communityAddress: 'example.bso', author: { address: 'them', shortAddress: 'them' } },
+        className: '',
+      }),
+    );
+    expect(items()).toEqual(['save', 'hide', 'block u/them', 'unblock_directory']);
   });
 
   it("offers the author's own comment editing and a confirmed delete", async () => {
@@ -154,6 +167,15 @@ describe('ModernCommentMenu', () => {
       createElement(ModernCommentMenu, { comment: { cid: 'r', parentCid: 'p', raw, communityAddress: 'example.bso', author: { address: 'them' } }, className: '' }),
     );
     expect(items()).not.toContain('crosspost');
+  });
+
+  it('leaves crosspost out for a post with a crosspost button, and hide too where it has an x', async () => {
+    const comment = { cid: 'p', raw: { comment: {} }, communityAddress: 'example.bso', author: { address: 'them', shortAddress: 'them' } };
+    await render(createElement(ModernCommentMenu, { comment, className: '', hasCrosspostButton: true }));
+    expect(items()).toEqual(['save', 'hide', 'block u/them', 'block s/example.bso']);
+
+    await render(createElement(ModernCommentMenu, { comment, className: '', hasCrosspostButton: true, hasHideButton: true }));
+    expect(items()).toEqual(['save', 'block u/them', 'block s/example.bso']);
   });
 
   it('shows nothing for a comment still publishing', async () => {

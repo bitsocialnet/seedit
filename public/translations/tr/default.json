@@ -580,5 +580,11 @@
   "account_security": "Hesap güvenliği ve iki faktörlü kimlik doğrulama",
   "mfa_code": "Doğrulama uygulamasındaki kod veya tek kullanımlık kurtarma kodu",
   "invalid_mfa": "Kod geçersiz. Tekrar deneyin.",
-  "email_unverified": "Kayıt tamamlanmadı. Yeni bir doğrulama kodu almak için aynı anahtarla tekrar kaydolun."
+  "email_unverified": "Kayıt tamamlanmadı. Yeni bir doğrulama kodu almak için aynı anahtarla tekrar kaydolun.",
+  "block_directory": "dizini engelle: s/{{directoryCode}}",
+  "unblock_directory": "dizinin engelini kaldır: s/{{directoryCode}}",
+  "block_directory_help": "Daha sonra önereceği toplulukları da engeller",
+  "you_blocked_directory": "s/{{directoryCode}} dizinini engellediniz",
+  "directory_vote_for_favorite": "Favori s/{{directoryCode}} topluluğuna oy verin",
+  "go_to_post": "gönderiye git"
 }

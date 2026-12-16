@@ -55,6 +55,8 @@ export const CompassIcon = createIcon(
     <path d='m15.5 8.5-2 5-5 2 2-5z' />
   </>,
 );
+// a podium: directories rank the communities competing for each s/ route
+export const DirectoryIcon = createIcon(<path d='M3 21h18M4 21v-7h5v7M9.5 21V9h5v12M15 21v-5h5v5' />);
 export const InfoIcon = createIcon(
   <>
     <circle cx='12' cy='12' r='9' />
@@ -66,6 +68,8 @@ export const UpvoteIcon = createIcon(<path d='M12 4 4.5 12H9v7.5h6V12h4.5z' />);
 export const DownvoteIcon = createIcon(<path d='M12 20l7.5-8H15V4.5H9V12H4.5z' />);
 export const CommentIcon = createIcon(<path d='M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.4a8 8 0 1 1 15.1-4.1z' />);
 export const ShareIcon = createIcon(<path d='M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M16 7l-4-4-4 4M12 3v12' />);
+// two arrows turning in a circle, as reddit marks its crosspost action
+export const CrosspostIcon = createIcon(<path d='M4 12a8 8 0 0 1 13.66-5.66L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.66 5.66L4 15.5M4 20v-4.5h4.5' />);
 export const UserIcon = createIcon(
   <>
     <circle cx='12' cy='8' r='4' />

@@ -10,6 +10,8 @@ import ModernNav from './modern-nav';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
+const testState = vi.hoisted(() => ({ pathname: '/' }));
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ subscriptions: [] }),
   useAccountCommunities: () => ({ accountCommunities: {} }),
@@ -17,8 +19,8 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
-  Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement('a', { href: to }, children),
-  useLocation: () => ({ pathname: '/' }),
+  Link: ({ children, to, ...props }: { children: React.ReactNode; to: string }) => createElement('a', { ...props, href: to }, children),
+  useLocation: () => ({ pathname: testState.pathname }),
 }));
 
 let container: HTMLDivElement;
@@ -70,5 +72,33 @@ describe('ModernNav collapse', () => {
 
     await act(async () => collapseButton().click());
     expect(rail.className).not.toMatch(/navRailJustCollapsed/);
+  });
+});
+
+describe('ModernNav directories', () => {
+  beforeEach(() => {
+    container = document.createElement('div');
+    root = createRoot(container);
+  });
+
+  afterEach(async () => {
+    testState.pathname = '/';
+    await act(async () => root.unmount());
+  });
+
+  const navLink = (href: string) => container.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
+
+  it('links the directories, marked current on a directory page rather than communities', async () => {
+    testState.pathname = '/communities/directories/memes';
+    await act(async () => root.render(createElement(ModernNav, { isOpen: false, onClose: vi.fn() })));
+    expect(navLink('/communities/directories')?.getAttribute('aria-current')).toBe('page');
+    expect(navLink('/communities')?.getAttribute('aria-current')).toBeNull();
+  });
+
+  it('marks communities current on the communities page', async () => {
+    testState.pathname = '/communities';
+    await act(async () => root.render(createElement(ModernNav, { isOpen: false, onClose: vi.fn() })));
+    expect(navLink('/communities')?.getAttribute('aria-current')).toBe('page');
+    expect(navLink('/communities/directories')?.getAttribute('aria-current')).toBeNull();
   });
 });

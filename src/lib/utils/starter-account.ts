@@ -1,10 +1,12 @@
 import type { Account } from '@bitsocial/bitsocial-react-hooks';
 import { computeAddressCanonicalSubscriptionMigration, STARTER_COMMUNITIES_REVISION, STARTER_COMMUNITY_ADDRESSES } from './legacy-default-subscriptions';
 import { joinDirectorySubscription, normalizeDirectoryPreferences, type SeeditDirectoryPreferences } from './directory-subscriptions';
+import type { SeeditBlockedDirectories } from './directory-blocks';
 import type { SeeditDirectoryCode } from './directory-codes';
 import { bootstrapStarterSubscriptions, initializeStarterSubscriptions, type SeeditStarterSubscriptions } from './starter-subscriptions';
 
 export type StarterAccount = Account & {
+  seeditBlockedDirectories?: SeeditBlockedDirectories;
   seeditDirectoryPreferences?: SeeditDirectoryPreferences;
   seeditStarterSubscriptions?: SeeditStarterSubscriptions;
 };
@@ -36,8 +38,17 @@ const sameAddresses = (first: readonly string[] | undefined, second: readonly st
   return firstAddresses.length === secondAddresses.length && firstAddresses.every((address, index) => address === secondAddresses[index]);
 };
 
+const sameBlockedAddresses = (first: Record<string, boolean> | undefined, second: Record<string, boolean> | undefined): boolean => {
+  const firstAddresses = Object.keys(first ?? {}).filter((address) => first?.[address]);
+  const secondAddresses = Object.keys(second ?? {}).filter((address) => second?.[address]);
+  return firstAddresses.length === secondAddresses.length && firstAddresses.every((address) => second?.[address]);
+};
+
 export const hasStarterAccountStateChanged = (previous: StarterAccount, next: StarterAccount): boolean => {
   if (!sameAddresses(previous.subscriptions, next.subscriptions)) return true;
+  // Blocking a directory writes blocked addresses alongside its own record (see directory-blocks).
+  if (!sameBlockedAddresses(previous.blockedAddresses, next.blockedAddresses)) return true;
+  if (JSON.stringify(previous.seeditBlockedDirectories ?? {}) !== JSON.stringify(next.seeditBlockedDirectories ?? {})) return true;
   if (
     JSON.stringify(normalizeDirectoryPreferences(previous.seeditDirectoryPreferences)) !== JSON.stringify(normalizeDirectoryPreferences(next.seeditDirectoryPreferences))
   )

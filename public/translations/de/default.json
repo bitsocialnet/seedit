@@ -580,5 +580,11 @@
   "account_security": "Kontosicherheit und Zwei-Faktor-Authentifizierung",
   "mfa_code": "Code aus der Authenticator-App oder einmaliger Wiederherstellungscode",
   "invalid_mfa": "Ungültiger Code. Versuche es erneut.",
-  "email_unverified": "Die Registrierung ist noch offen. Registriere dich mit demselben Schlüssel erneut, um einen neuen Bestätigungscode zu erhalten."
+  "email_unverified": "Die Registrierung ist noch offen. Registriere dich mit demselben Schlüssel erneut, um einen neuen Bestätigungscode zu erhalten.",
+  "block_directory": "Verzeichnis s/{{directoryCode}} blockieren",
+  "unblock_directory": "Blockierung des Verzeichnisses s/{{directoryCode}} aufheben",
+  "block_directory_help": "Blockiert auch Gemeinschaften, die es später empfiehlt",
+  "you_blocked_directory": "Du hast das Verzeichnis s/{{directoryCode}} blockiert",
+  "directory_vote_for_favorite": "Stimme für deine Lieblingsgemeinschaft für s/{{directoryCode}}",
+  "go_to_post": "zum Beitrag"
 }
