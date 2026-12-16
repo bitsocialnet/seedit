@@ -1097,6 +1097,43 @@ The lock coordinates invocations of this command. Other heavyweight work, such a
 Source: https://github.com/bitsocialnet/seedit/blob/master/CHANGELOG.md
 
 ```markdown
+# [0.9.0](https://github.com/bitsocialnet/seedit/compare/v0.8.2...v0.9.0) (2026-12-16)
+
+
+### Bug Fixes
+
+* **accounts:** preserve restored signer history with hooks 0.8.0 ([#935](https://github.com/bitsocialnet/seedit/issues/935)) ([8633d2a](https://github.com/bitsocialnet/seedit/commit/8633d2a294f93e1832afd8cd4361fb0a81d3332b))
+* **analytics:** send the mod approval queue as /s/mod/pending ([#920](https://github.com/bitsocialnet/seedit/issues/920)) ([022d575](https://github.com/bitsocialnet/seedit/commit/022d5759727ca0c43a9d6f7b2046de8d6899ff3c)), closes [#918](https://github.com/bitsocialnet/seedit/issues/918)
+* **build:** keep accounts out of every static shell variant ([#938](https://github.com/bitsocialnet/seedit/issues/938)) ([8886093](https://github.com/bitsocialnet/seedit/commit/8886093233c0c0c552a052809f987c3680c19c7f))
+* **desktop:** send an app Referer so YouTube embeds play ([#939](https://github.com/bitsocialnet/seedit/issues/939)) ([63bc270](https://github.com/bitsocialnet/seedit/commit/63bc27078fbd476a46e58cad3ba6a0a538c38c47))
+* **directories:** remove retired codes after an index refresh ([#925](https://github.com/bitsocialnet/seedit/issues/925)) ([19114e8](https://github.com/bitsocialnet/seedit/commit/19114e8201772e9b71b9a78ecf01e506faf16f80))
+* **embeds:** open PDF links as plain links instead of framing them ([ea1390d](https://github.com/bitsocialnet/seedit/commit/ea1390d9adbb51390cb57183e9c86d0793ad5782)), closes [#599](https://github.com/bitsocialnet/seedit/issues/599)
+* **gallery:** reveal covered compact text and open replies' failed gallery thumbnails ([#919](https://github.com/bitsocialnet/seedit/issues/919)) ([bf5ee21](https://github.com/bitsocialnet/seedit/commit/bf5ee21fcd20f4ada2bbec3c23c4f9dcda7d7ca7))
+* **modern interface:** play YouTube links in place instead of linking out ([#921](https://github.com/bitsocialnet/seedit/issues/921)) ([5cccd26](https://github.com/bitsocialnet/seedit/commit/5cccd265a130333c3d7238484aa6e1b94631a077))
+* **modern ui:** restyle old-interface leftovers and add crossposting ([#926](https://github.com/bitsocialnet/seedit/issues/926)) ([091cfcb](https://github.com/bitsocialnet/seedit/commit/091cfcb523d344f247d233e353f5fd5e0d41dfe3))
+* **profile:** list your own posts on the profile's posts tab ([#914](https://github.com/bitsocialnet/seedit/issues/914)) ([52d457b](https://github.com/bitsocialnet/seedit/commit/52d457b6ac38c773c85eb92af47466f3e2d13a47))
+* **release:** build the signed web archive with Forge settings ([#934](https://github.com/bitsocialnet/seedit/issues/934)) ([979e0b8](https://github.com/bitsocialnet/seedit/commit/979e0b894379b670906fe8eb316810a18cb76f70))
+* **theme:** follow the system theme by default ([#924](https://github.com/bitsocialnet/seedit/issues/924)) ([961f304](https://github.com/bitsocialnet/seedit/commit/961f304d66ee2a08b510e008e0f298c3b4578eff))
+
+
+### Features
+
+* **gallery:** post several images, videos or audio files when the community takes a gallery ([#916](https://github.com/bitsocialnet/seedit/issues/916)) ([b6fd2fb](https://github.com/bitsocialnet/seedit/commit/b6fd2fbd4e86a0d6476feb8f544127b4537455df))
+* **gallery:** show a comment's gallery items in both interfaces ([#913](https://github.com/bitsocialnet/seedit/issues/913)) ([e03c6a1](https://github.com/bitsocialnet/seedit/commit/e03c6a1aea9cef1e7c989806d3687c834a764684))
+* **inbox:** notify authors when mods approve, disapprove, or remove their posts and comments ([#915](https://github.com/bitsocialnet/seedit/issues/915)) ([b095c44](https://github.com/bitsocialnet/seedit/commit/b095c4476e19c5a71759de5449660d9cf8b497fe))
+* **mod:** add a pending approval queue with approve and reject ([#918](https://github.com/bitsocialnet/seedit/issues/918)) ([31b5f2f](https://github.com/bitsocialnet/seedit/commit/31b5f2f47cff30b00ec11d64031644be28faf92d))
+* **modern ui:** reddit-style post cards, directory blocking and navigation, and address or CID search ([#936](https://github.com/bitsocialnet/seedit/issues/936)) ([a504f1e](https://github.com/bitsocialnet/seedit/commit/a504f1e9a6800177e65581404aa215bb013c04ad))
+* **modern-interface:** show when a post or comment waits for moderator approval ([#917](https://github.com/bitsocialnet/seedit/issues/917)) ([15e318c](https://github.com/bitsocialnet/seedit/commit/15e318c13f694956548503d2282e9fb3c8c5e755))
+* **profiles:** share BSIP-26 sign-in and host author profiles and communities ([#933](https://github.com/bitsocialnet/seedit/issues/933)) ([65bc689](https://github.com/bitsocialnet/seedit/commit/65bc68992ac563c1d7dbd9186080425692f41d4c)), closes [#927](https://github.com/bitsocialnet/seedit/issues/927)
+
+
+### Performance Improvements
+
+* **feed and search:** skip unnecessary live updates and archive requests ([#931](https://github.com/bitsocialnet/seedit/issues/931)) ([76acab8](https://github.com/bitsocialnet/seedit/commit/76acab84162b8dc4eaa5e39dbd38c018e43d7c69))
+* **startup:** prioritize account downloads on the modern home feed ([#932](https://github.com/bitsocialnet/seedit/issues/932)) ([cbf2391](https://github.com/bitsocialnet/seedit/commit/cbf23912b013526cdb1fcd3321ee1a4b7e74dd9c))
+
+
+
 ## [0.8.2](https://github.com/bitsocialnet/seedit/compare/v0.8.1...v0.8.2) (2026-12-09)
 
 

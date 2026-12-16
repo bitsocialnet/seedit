@@ -117,7 +117,7 @@ const htmlSection = section('Static HTML build', [htmlZip && `- seedit-html (zip
 
 const downloads = [macSection, winSection, linuxSection, androidSection, htmlSection].filter(Boolean).join('\n\n');
 
-const releaseBody = `This release lets moderators, whitelisted accounts and verified .bso names upload media through a VPN or Tor in communities that exempt them, explains why an upload failed, and switches to the account you import from a backup.
+const releaseBody = `This release brings Reddit-style post cards to the modern interface, posts with several images, videos or audio files, a moderator approval queue that notifies authors, crossposting, search by address or CID, and YouTube links that play in place.
 
 - Web app: https://seedit.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [seedit.eth.limo](https://seedit.eth.limo), [seedit.eth.link](https://seedit.eth.link), [dweb.link/ipfs.io](https://dweb.link/ipns/seedit.eth)
