@@ -115,3 +115,17 @@ test('renders the shell in a build:profile environment', () => {
   });
   assert.match(JSON.parse(output).variants['desktop-light'], /^<div class="[^"]*\blight\b/);
 });
+
+test('renders every variant from the same account-free state', () => {
+  // Variants render one after another in one process. Effects from an earlier render must not reach a later one,
+  // as an account created by the missing-account recovery would replace the account icon with its avatar.
+  const copies = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`copy-${index}`, STATIC_SHELL_VARIANTS['mobile-dark']]));
+  const output = execFileSync(process.execPath, [path.join(packageRoot, 'scripts/static-shell/render.mjs'), JSON.stringify(copies)], {
+    cwd: packageRoot,
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  // React numbers useId values with one counter for every root in the process, so each render gets new ones.
+  const [first, ...rest] = Object.values(JSON.parse(output).variants).map((markup) => markup.replace(/_r_[0-9a-z]+_/g, '_r_'));
+  rest.forEach((markup, index) => assert.ok(markup === first, `render ${index + 2} differs from the first render`));
+});
