@@ -32,7 +32,6 @@ import NotificationHandler from './components/notification-handler';
 import Prefetcher from './components/prefetcher';
 import SiteFooter from './components/site-footer';
 import SignInModal from './components/sign-in-modal';
-import DirectoryBlockReconciler from './components/directory-block-reconciler';
 import DirectorySubscriptionReconciler from './components/directory-subscription-reconciler';
 import ExactCommunityActionRoute from './components/exact-community-action-route';
 import StickyHeader from './components/sticky-header';
@@ -46,6 +45,8 @@ import styles from './app.module.css';
 initializeNotificationSystem();
 
 const SettingsUpgradeModal = lazy(() => import('./components/settings-upgrade-modal'));
+// Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
+const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
 const LazyViewLoading = () => {
   const { t } = useTranslation();
   return (
@@ -153,7 +154,9 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
       <NotificationHandler />
       <Prefetcher />
       <DirectorySubscriptionReconciler />
-      <DirectoryBlockReconciler />
+      <Suspense fallback={null}>
+        <DirectoryBlockReconciler />
+      </Suspense>
       <Outlet />
     </>
   );

@@ -71,6 +71,33 @@ export const reconcileBlockedDirectoryAccount = <T extends DirectoryBlockAccount
   };
 };
 
+/**
+ * The addresses a directory's block added that the account has since unblocked, other than its current recommendation,
+ * which the directory blocks again.
+ */
+export const getUnblockedDirectoryAddresses = (
+  account: DirectoryBlockAccount | undefined,
+  directoryCode: SeeditDirectoryCode,
+  winnerAddress: string | undefined,
+): string[] =>
+  (account?.seeditBlockedDirectories?.[directoryCode]?.addedAddresses ?? []).filter((address) => address !== winnerAddress && !account?.blockedAddresses?.[address]);
+
+/**
+ * Removes these addresses from what a directory's block added, whether or not they are blocked now: an address seen
+ * unblocked and blocked again before this is saved is the account's own block.
+ */
+export const forgetDirectoryAddresses = <T extends DirectoryBlockAccount>(account: T, directoryCode: SeeditDirectoryCode, addresses: string[]): T => {
+  const blockedDirectory = account.seeditBlockedDirectories?.[directoryCode];
+  if (!blockedDirectory || !addresses.some((address) => blockedDirectory.addedAddresses.includes(address))) return account;
+  return {
+    ...account,
+    seeditBlockedDirectories: {
+      ...account.seeditBlockedDirectories,
+      [directoryCode]: { addedAddresses: blockedDirectory.addedAddresses.filter((address) => !addresses.includes(address)) },
+    },
+  };
+};
+
 /** Blocks the directory and the community it recommends now. */
 export const blockDirectoryAccount = <T extends DirectoryBlockAccount>(account: T, directoryCode: SeeditDirectoryCode, winnerAddress: string | undefined): T => {
   const blocked = isDirectoryBlocked(account, directoryCode)

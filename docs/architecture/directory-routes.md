@@ -13,7 +13,7 @@ Seedit directory codes are mutable discovery routes, not subscription identities
 - `account.subscriptions` contains only exact community addresses or public keys. A directory code is never stored there.
 - The home feed reads the exact subscription array directly and never resolves directory codes.
 - The topbar and `My Communities` dropdown link current directory-backed defaults by code (`funny` to `/s/funny`); other subscriptions continue to use their exact short addresses.
-- In the modern interface, community links in feeds, comments, notifications and the navigation name and link a directory's current winner by its code (`funny-posting.bso` as `s/funny` to `/s/funny`), checked against the directory's current list; a former winner keeps its exact address.
+- In the modern interface, community links in feeds, comments, notifications and the navigation name and link a directory's current winner by its code (`funny-posting.bso` as `s/funny` to `/s/funny`), checked against the directory's current list; a former winner keeps its exact address. Only communities the bundled lists name are checked, so outside its directory route a winner no bundled list names also keeps its exact address, which avoids loading every directory's list for feed links.
 - Joining from `/s/funny` atomically subscribes to the exact current winner and records Seedit-only directory provenance.
 - Generated post permalinks always use the post owner's exact community address and `/comments/<cid>`.
 - A winner change does not alter a subscription by default. Seedit presents an inline choice to switch, keep both, or keep the current community.

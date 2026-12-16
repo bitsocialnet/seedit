@@ -18,6 +18,8 @@ const testState = vi.hoisted(() => ({
   failures: 0,
   loading: false,
   error: null as Error | null,
+  // runs as a save starts, standing in for an account change the save then rebases onto
+  beforeSave: undefined as (() => void) | undefined,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
@@ -35,6 +37,7 @@ vi.mock('../../lib/utils/starter-account-persistence', () => ({
       testState.failures -= 1;
       throw new Error('write failed');
     }
+    testState.beforeSave?.();
     if (testState.account) testState.persisted.push(compute(testState.account));
   }),
 }));
@@ -49,6 +52,7 @@ describe('DirectoryBlockReconciler', () => {
     testState.failures = 0;
     testState.loading = false;
     testState.error = null;
+    testState.beforeSave = undefined;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -101,6 +105,17 @@ describe('DirectoryBlockReconciler', () => {
     expect(testState.persisted).toHaveLength(1);
     expect(testState.persisted[0].seeditBlockedDirectories).toEqual({ news: { addedAddresses: [] } });
     expect(testState.persisted[0].blockedAddresses).toEqual({});
+  });
+
+  it('forgets an address seen unblocked even when it is blocked again before the save lands', async () => {
+    testState.account = { id: 'a', blockedAddresses: {}, seeditBlockedDirectories: { news: { addedAddresses: ['news-posting.bso'] } } };
+    testState.winners = {};
+    testState.beforeSave = () => {
+      testState.account = { ...testState.account!, blockedAddresses: { 'news-posting.bso': true } };
+    };
+    await act(async () => root.render(createElement(DirectoryBlockReconciler)));
+    expect(testState.persisted[0].blockedAddresses).toEqual({ 'news-posting.bso': true });
+    expect(testState.persisted[0].seeditBlockedDirectories).toEqual({ news: { addedAddresses: [] } });
   });
 
   it('writes nothing from a cached list kept because loading the current one failed', async () => {
