@@ -1,6 +1,6 @@
 /**
  * Unit tests for the Electron main process lifecycle: the main window handle, notification clicks,
- * the application menu, the IPFS warning dialog and the single-instance lock.
+ * the application menu, the IPFS warning dialog, the single-instance lock and the YouTube embed Referer.
  */
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
@@ -381,5 +381,27 @@ describe('single instance', () => {
     expect(window.show).toHaveBeenCalled();
     expect(window.focus).toHaveBeenCalled();
     expect(state.windows).toHaveLength(1);
+  });
+});
+
+describe('YouTube embeds', () => {
+  const sendHeaders = async (details) => {
+    await importMain();
+    const [, listener] = state.windows[0].webContents.session.webRequest.onBeforeSendHeaders.mock.calls[0];
+    const callback = vi.fn();
+    listener({ frame: { parent: {} }, requestHeaders: {}, ...details }, callback);
+    return callback.mock.calls[0][0].requestHeaders;
+  };
+
+  it('identifies the app to the YouTube player, which refuses embeds without a Referer', async () => {
+    const headers = await sendHeaders({ resourceType: 'subFrame', url: 'https://www.youtube.com/embed/URJ31uqH07E' });
+
+    expect(headers.Referer).toBe('https://seedit.desktop/');
+  });
+
+  it('does not add a Referer to other embeds', async () => {
+    const headers = await sendHeaders({ resourceType: 'subFrame', url: 'https://open.spotify.com/embed/track/1' });
+
+    expect(headers.Referer).toBeUndefined();
   });
 });

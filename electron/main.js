@@ -73,6 +73,9 @@ let fakeUserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 if (process.platform === 'darwin') fakeUserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36';
 if (process.platform === 'linux') fakeUserAgent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Safari/537.36';
 const realUserAgent = `seedit/${packageJson.version}`;
+// YouTube's player refuses embeds that arrive without a Referer (Error 153), and the packaged file:// page sends none.
+// Apps without a web origin must send https://<app ID> instead: this is appBundleId in forge.config.js.
+const youtubeEmbedReferer = 'https://seedit.desktop/';
 
 const showMainWindow = () => {
   if (!mainWindow || mainWindow.isDestroyed()) {
@@ -237,6 +240,10 @@ const createMainWindow = () => {
 
   // set custom user agent and other headers for window.fetch requests to prevent origin errors
   mainWindow.webContents.session.webRequest.onBeforeSendHeaders({ urls: ['*://*/*'] }, (details, callback) => {
+    if (details.resourceType === 'subFrame' && details.url.startsWith('https://www.youtube.com/embed/')) {
+      details.requestHeaders['Referer'] = youtubeEmbedReferer;
+      return callback({ requestHeaders: details.requestHeaders });
+    }
     const isIframe = !!details.frame?.parent;
     // if not a fetch request (or fetch request is from within iframe), do nothing, filtering webRequest by types doesn't seem to work
     if (details.resourceType !== 'xhr' || isIframe) {
