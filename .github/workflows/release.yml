@@ -184,8 +184,7 @@ jobs:
       - run: corepack enable
       - name: Install dependencies (with Node v22)
         run: yarn install --immutable
-      - name: Build React app (with Node v22)
-        run: npx cross-env NODE_ENV=production yarn build
+      # The Windows packaging script already builds the production renderer and preload.
       - name: Build Electron app for Windows (x64)
         run: yarn electron:build:windows
       - name: Stage release artifacts
