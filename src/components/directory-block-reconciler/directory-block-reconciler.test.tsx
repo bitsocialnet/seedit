@@ -93,6 +93,16 @@ describe('DirectoryBlockReconciler', () => {
     expect(testState.persisted).toHaveLength(0);
   });
 
+  it('forgets an address the account unblocked while the current list still loads', async () => {
+    testState.account = { id: 'a', blockedAddresses: {}, seeditBlockedDirectories: { news: { addedAddresses: ['news-posting.bso'] } } };
+    testState.winners = { news: 'news-daily.bso' };
+    testState.loading = true;
+    await act(async () => root.render(createElement(DirectoryBlockReconciler)));
+    expect(testState.persisted).toHaveLength(1);
+    expect(testState.persisted[0].seeditBlockedDirectories).toEqual({ news: { addedAddresses: [] } });
+    expect(testState.persisted[0].blockedAddresses).toEqual({});
+  });
+
   it('writes nothing from a cached list kept because loading the current one failed', async () => {
     testState.account = { id: 'a', seeditBlockedDirectories: { news: { addedAddresses: [] } } };
     testState.winners = { news: 'news-daily.bso' };

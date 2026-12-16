@@ -32,9 +32,10 @@ export const getBlockingDirectoryCode = (account: DirectoryBlockAccount | undefi
 };
 
 /**
- * Keeps a blocked directory's block current. It blocks the community the directory recommends now, unless the account
- * blocked it already. It forgets a former recommendation the account has unblocked on its own, so blocking that one
- * again is the account's own block, which unblocking the directory keeps. A directory that is not blocked is left as it is.
+ * Keeps a blocked directory's block current. It forgets an address the block added that the account has since unblocked
+ * on its own, so blocking that one again is the account's own block, which unblocking the directory keeps; this needs no
+ * winner. Given the community the directory recommends now, it blocks it too, unless the account blocked it already. A
+ * directory that is not blocked is left as it is.
  */
 export const reconcileBlockedDirectoryAccount = <T extends DirectoryBlockAccount>(
   account: T,
@@ -42,19 +43,27 @@ export const reconcileBlockedDirectoryAccount = <T extends DirectoryBlockAccount
   winnerAddress: string | undefined,
 ): T => {
   const blockedDirectory = account.seeditBlockedDirectories?.[directoryCode];
-  if (!blockedDirectory || !winnerAddress) return account;
+  if (!blockedDirectory) return account;
   // The current recommendation stays listed when the account unblocked it on its own: the directory blocks it again.
   const addedAddresses = blockedDirectory.addedAddresses.filter((address) => address === winnerAddress || account.blockedAddresses?.[address]);
-  const isWinnerBlocked = Boolean(account.blockedAddresses?.[winnerAddress]);
-  // A winner another blocked directory blocked is listed by both, so unblocking either leaves it blocked by the other.
-  const isListed = addedAddresses.includes(winnerAddress);
-  const isShared = isWinnerBlocked && !isListed && Boolean(getBlockingDirectoryCode(account, winnerAddress));
-  if (isWinnerBlocked && !isShared && addedAddresses.length === blockedDirectory.addedAddresses.length) return account;
-  if ((!isWinnerBlocked || isShared) && !isListed) addedAddresses.push(winnerAddress);
+  const blockedAddresses = { ...account.blockedAddresses };
+  if (winnerAddress) {
+    const isWinnerBlocked = Boolean(blockedAddresses[winnerAddress]);
+    const isListed = addedAddresses.includes(winnerAddress);
+    // A winner another blocked directory blocked is listed by both, so unblocking either leaves it blocked by the other.
+    const isShared = isWinnerBlocked && !isListed && Boolean(getBlockingDirectoryCode(account, winnerAddress));
+    if ((!isWinnerBlocked || isShared) && !isListed) addedAddresses.push(winnerAddress);
+    blockedAddresses[winnerAddress] = true;
+  }
+  const isUnchanged =
+    addedAddresses.length === blockedDirectory.addedAddresses.length &&
+    addedAddresses.every((address, index) => address === blockedDirectory.addedAddresses[index]) &&
+    (!winnerAddress || Boolean(account.blockedAddresses?.[winnerAddress]));
+  if (isUnchanged) return account;
 
   return {
     ...account,
-    blockedAddresses: isWinnerBlocked ? account.blockedAddresses : { ...account.blockedAddresses, [winnerAddress]: true },
+    blockedAddresses,
     seeditBlockedDirectories: {
       ...account.seeditBlockedDirectories,
       [directoryCode]: { addedAddresses },

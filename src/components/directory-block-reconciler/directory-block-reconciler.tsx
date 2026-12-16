@@ -15,10 +15,11 @@ const BlockedDirectoryReconciler = ({ accountId, directoryCode }: { accountId: s
   const { list, loading, error } = useDirectoryList(directoryCode);
   // The cached or bundled list shown while the current one loads, or kept when loading it failed, may name a former winner.
   const winnerAddress = list && !loading && !error ? pickDirectoryWinner(list.communities)?.address : undefined;
-  const needsSave = Boolean(account && winnerAddress && reconcileBlockedDirectoryAccount(account, directoryCode, winnerAddress) !== account);
+  // Forgetting an address the account unblocked needs no list, so it is not held up while the list loads.
+  const needsSave = Boolean(account && reconcileBlockedDirectoryAccount(account, directoryCode, winnerAddress) !== account);
 
   useEffect(() => {
-    if (!winnerAddress || !needsSave) return;
+    if (!needsSave) return;
     // A failed save is tried again a few times, later each time; nothing else would retry it until the winner changes.
     let isCancelled = false;
     let retryTimeout: ReturnType<typeof setTimeout> | undefined;
