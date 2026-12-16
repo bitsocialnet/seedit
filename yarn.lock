@@ -6493,9 +6493,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pkcprotocol/pkc-js@npm:0.0.187":
-  version: 0.0.187
-  resolution: "@pkcprotocol/pkc-js@npm:0.0.187"
+"@pkcprotocol/pkc-js@npm:0.0.190":
+  version: 0.0.190
+  resolution: "@pkcprotocol/pkc-js@npm:0.0.190"
   dependencies:
     "@enhances/with-resolvers": "npm:0.0.5"
     "@helia/bitswap": "npm:4.0.20"
@@ -6563,7 +6563,7 @@ __metadata:
     uuid: "npm:14.0.3"
     ws: "npm:8.23.1"
     zod: "npm:4.6.7"
-  checksum: 10c0/4f8ae05aa3db921e3d1f23e88a6e1ddcccd01110489ef61eaa3a7a6a602f218404988494d135235195cecbd5a8648f80ac81a90276b69f248140fa1ad11cf613
+  checksum: 10c0/6d553affa2e6b79c9fc2c5c6a3b0f8c3ff6e4deba854bdde37c235faed34c800573cbe910fba29df29858e56ebe169206d3a47b8f0600286725a9420db43a79f
   languageName: node
   linkType: hard
 
@@ -19708,7 +19708,7 @@ __metadata:
     "@floating-ui/react": "npm:0.26.1"
     "@noble/curves": "npm:2.0.1"
     "@noble/hashes": "npm:2.0.1"
-    "@pkcprotocol/pkc-js": "npm:0.0.187"
+    "@pkcprotocol/pkc-js": "npm:0.0.190"
     "@playwright/cli": "npm:0.1.19"
     "@reforged/maker-appimage": "npm:6.0.0"
     "@rolldown/plugin-babel": "npm:0.2.4"
