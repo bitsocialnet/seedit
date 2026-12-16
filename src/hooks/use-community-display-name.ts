@@ -64,6 +64,24 @@ export const useCommunityName = (): ((address: string | undefined) => string) =>
   );
 };
 
+/**
+ * As useCommunityName, but a community the bundled lists name is named by its directory only while the directory's
+ * current list, as this page load holds it, picks it. For names that also decide where a choice leads, such as search
+ * suggestions, which cannot subscribe to every directory's list.
+ */
+export const useCurrentCommunityName = (): ((address: string | undefined) => string) => {
+  const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
+
+  return useCallback(
+    (address) => {
+      if (!address) return '';
+      if (routeDirectoryCode && routeAddress && routeAddress.toLowerCase() === address.toLowerCase()) return routeDirectoryCode;
+      return getCurrentDirectoryCode(address) ?? getShortDisplayAddress(address);
+    },
+    [routeAddress, routeDirectoryCode],
+  );
+};
+
 /** The community's name as `s/<name>`; see useCommunityName. */
 export const useCommunityDisplayName = (): ((address: string | undefined) => string) => {
   const getCommunityName = useCommunityName();

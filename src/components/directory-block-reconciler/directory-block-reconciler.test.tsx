@@ -17,6 +17,7 @@ const testState = vi.hoisted(() => ({
   requestedCodes: [] as string[],
   failures: 0,
   loading: false,
+  error: null as Error | null,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
@@ -24,7 +25,7 @@ vi.mock('../../hooks/use-directory-list', () => ({
   useDirectoryList: (code: string) => {
     testState.requestedCodes.push(code);
     const address = testState.winners[code];
-    return { list: address ? { revision: 1, communities: [{ address, rank: 1 }] } : null, loading: testState.loading };
+    return { list: address ? { revision: 1, communities: [{ address, rank: 1 }] } : null, loading: testState.loading, error: testState.error };
   },
 }));
 vi.mock('../../lib/utils/directory-list-utils', () => ({ pickDirectoryWinner: (communities: { address: string }[]) => communities[0] }));
@@ -47,6 +48,7 @@ describe('DirectoryBlockReconciler', () => {
     testState.requestedCodes = [];
     testState.failures = 0;
     testState.loading = false;
+    testState.error = null;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -87,6 +89,14 @@ describe('DirectoryBlockReconciler', () => {
     testState.account = { id: 'a', seeditBlockedDirectories: { news: { addedAddresses: [] } } };
     testState.winners = { news: 'news-daily.bso' };
     testState.loading = true;
+    await act(async () => root.render(createElement(DirectoryBlockReconciler)));
+    expect(testState.persisted).toHaveLength(0);
+  });
+
+  it('writes nothing from a cached list kept because loading the current one failed', async () => {
+    testState.account = { id: 'a', seeditBlockedDirectories: { news: { addedAddresses: [] } } };
+    testState.winners = { news: 'news-daily.bso' };
+    testState.error = new Error('offline');
     await act(async () => root.render(createElement(DirectoryBlockReconciler)));
     expect(testState.persisted).toHaveLength(0);
   });

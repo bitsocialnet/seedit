@@ -12,9 +12,9 @@ const FIRST_RETRY_DELAY_MS = 2000;
 
 const BlockedDirectoryReconciler = ({ accountId, directoryCode }: { accountId: string; directoryCode: SeeditDirectoryCode }) => {
   const account = useAccount() as StarterAccount | undefined;
-  const { list, loading } = useDirectoryList(directoryCode);
-  // The cached or bundled list shown while the current one loads may still name a former winner.
-  const winnerAddress = list && !loading ? pickDirectoryWinner(list.communities)?.address : undefined;
+  const { list, loading, error } = useDirectoryList(directoryCode);
+  // The cached or bundled list shown while the current one loads, or kept when loading it failed, may name a former winner.
+  const winnerAddress = list && !loading && !error ? pickDirectoryWinner(list.communities)?.address : undefined;
   const needsSave = Boolean(account && winnerAddress && reconcileBlockedDirectoryAccount(account, directoryCode, winnerAddress) !== account);
 
   useEffect(() => {

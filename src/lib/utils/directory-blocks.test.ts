@@ -33,6 +33,21 @@ describe('directory blocks', () => {
     expect(unblockDirectoryAccount(reblocked, 'news').blockedAddresses).toEqual({ 'news-posting.bso': true });
   });
 
+  it('keeps a winner two blocked directories share blocked until both are unblocked', () => {
+    const news = blockDirectoryAccount(account(), 'news', 'shared.bso');
+    const both = blockDirectoryAccount(news, 'funny', 'shared.bso');
+    expect(both.seeditBlockedDirectories).toEqual({ news: { addedAddresses: ['shared.bso'] }, funny: { addedAddresses: ['shared.bso'] } });
+    const funnyOnly = unblockDirectoryAccount(both, 'news');
+    expect(funnyOnly.blockedAddresses).toEqual({ 'shared.bso': true });
+    expect(unblockDirectoryAccount(funnyOnly, 'funny').blockedAddresses).toEqual({});
+  });
+
+  it('leaves a winner the account blocked on its own out of the block', () => {
+    const blocked = blockDirectoryAccount(account({ blockedAddresses: { 'mine.bso': true } }), 'news', 'mine.bso');
+    expect(blocked.seeditBlockedDirectories).toEqual({ news: { addedAddresses: [] } });
+    expect(unblockDirectoryAccount(blocked, 'news').blockedAddresses).toEqual({ 'mine.bso': true });
+  });
+
   it('changes nothing while the recommendation is blocked and every address the block added still is', () => {
     const blocked = blockDirectoryAccount(account(), 'news', 'news-posting.bso');
     expect(reconcileBlockedDirectoryAccount(blocked, 'news', 'news-posting.bso')).toBe(blocked);

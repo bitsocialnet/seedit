@@ -20,13 +20,11 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('react-router-dom', () => ({ useNavigate: () => testState.navigate }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ subscriptions: testState.subscriptions }),
-  useComment: () => undefined,
   useCommunity: () => undefined,
 }));
 vi.mock('../../hooks/use-community-display-name', () => ({
-  // funny-posting.bso is the funny directory's bundled winner
-  useCommunityName: () => (address: string) => (address === 'funny-posting.bso' ? 'funny' : address),
-  getCurrentDirectoryCode: (address: string) => testState.currentWinners[address],
+  // named by the directory whose current list picks it
+  useCurrentCommunityName: () => (address: string) => testState.currentWinners[address] ?? address,
 }));
 vi.mock('../../hooks/use-default-subscriptions', () => ({ useFilteredDefaultSubscriptions: () => [] }));
 vi.mock('../../stores/use-recent-communities-store', () => ({ default: (select: (state: { addresses: string[] }) => unknown) => select({ addresses: [] }) }));
@@ -111,20 +109,21 @@ describe('ModernSearch', () => {
     expect(testState.navigate).toHaveBeenCalledWith('/search?q=cats');
   });
 
-  const chooseFunny = async () => {
+  const choose = async (label: string) => {
     await type('funny');
-    const funny = [...container.querySelectorAll<HTMLElement>('[role="option"]')].find((option) => option.textContent === 's/funny')!;
-    await act(async () => funny.click());
+    const option = [...container.querySelectorAll<HTMLElement>('[role="option"]')].find((element) => element.textContent === label);
+    expect(option).toBeDefined();
+    await act(async () => option!.click());
   };
 
-  it("opens a suggested directory winner by its directory's route", async () => {
-    await chooseFunny();
+  it("names a suggested directory winner by its directory and opens the directory's route", async () => {
+    await choose('s/funny');
     expect(testState.navigate).toHaveBeenCalledWith('/s/funny');
   });
 
-  it('opens a suggested former winner by its address once the current list picks another', async () => {
+  it('names and opens a suggested former winner by its address once the current list picks another', async () => {
     testState.currentWinners = {};
-    await chooseFunny();
+    await choose('s/funny-posting.bso');
     expect(testState.navigate).toHaveBeenCalledWith('/s/funny-posting.bso');
   });
 });

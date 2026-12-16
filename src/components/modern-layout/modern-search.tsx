@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { useAccount, useComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
-import { getCurrentDirectoryCode, useCommunityName } from '../../hooks/use-community-display-name';
+import { useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useCurrentCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import { getCommunitySuggestions, type CommunitySuggestion, type CommunitySuggestionCandidate } from '../../lib/utils/community-suggestions';
 import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCidPath, getCommunityPath, getDirectoryPath } from '../../lib/utils/community-route-utils';
+import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
 import { getSearchPath, getTypedCommentCid, getTypedCommunityAddress } from '../../lib/utils/search-utils';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ModernCommunityAvatar from '../modern-community-avatar';
@@ -66,11 +67,9 @@ const SuggestionRow = ({ suggestion }: { suggestion: CommunitySuggestion }) => {
   );
 };
 
+// Only the CID: a cached post's text would show before the post page applies the NSFW and hidden-post settings.
 const CommentRow = ({ cid }: { cid: string }) => {
   const { t } = useTranslation();
-  // only what is cached: the post page loads it once it opens
-  const comment = useComment({ commentCid: cid, onlyIfCached: true });
-  const detail = comment?.title || comment?.content || cid;
   return (
     <>
       <span className={styles.searchOptionIcon}>
@@ -78,7 +77,7 @@ const CommentRow = ({ cid }: { cid: string }) => {
       </span>
       <span className={styles.searchOptionText}>
         <span className={`${styles.searchOptionName} ${styles.sentenceCase}`}>{t('go_to_post')}</span>
-        <span className={styles.searchOptionDetail}>{detail}</span>
+        <span className={styles.searchOptionDetail}>{cid}</span>
       </span>
     </>
   );
@@ -135,7 +134,8 @@ const ModernSearch = () => {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const { candidates, recent } = useSuggestionCandidates();
-  const getCommunityName = useCommunityName();
+  // A suggestion's name decides where it leads, so a directory names one only while its current list picks it.
+  const getCommunityName = useCurrentCommunityName();
   const trimmedQuery = query.trim();
   // An address or CID is somewhere to go rather than words to find, so it comes before the search for it.
   const typedAddress = getTypedCommunityAddress(query);
@@ -170,10 +170,10 @@ const ModernSearch = () => {
       navigate(getCommentCidPath(option.cid));
       setQuery('');
     } else {
-      const { address } = option.suggestion;
-      // a suggested directory winner opens its directory's route, as its links elsewhere do, once the current list agrees
-      const directoryCode = option.isTyped ? undefined : getCurrentDirectoryCode(address);
-      navigate(directoryCode ? getDirectoryPath(directoryCode) : getCommunityPath(address));
+      const { address, name } = option.suggestion;
+      // a suggestion named by its directory opens the directory's route, as its links elsewhere do
+      const isDirectoryName = !option.isTyped && name !== getShortDisplayAddress(address);
+      navigate(isDirectoryName ? getDirectoryPath(name as SeeditDirectoryCode) : getCommunityPath(address));
       setQuery('');
     }
     close();
