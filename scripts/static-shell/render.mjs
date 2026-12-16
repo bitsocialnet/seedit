@@ -35,9 +35,13 @@ for (const key of ['window', 'self', 'document', 'navigator', 'location', 'local
   Object.defineProperty(globalThis, key, { value: key === 'window' || key === 'self' ? dom.window : dom.window[key], configurable: true, writable: true });
 }
 // React's first commit in the browser happens before bitsocial-react-hooks has loaded or generated an
-// account. The library skips its import-time account initialization when this flag is set, so the
-// shell keeps that empty state instead of baking a build-time account into index.html.
+// account. The library skips its import-time account initialization when INITIALIZED_ONCE is set, so the
+// shell keeps that empty state instead of baking a build-time account into index.html. INITIALIZING says
+// what the browser's first commit sees: accounts are still loading. Without it the empty store reads as
+// accounts missing after load, the missing-account recovery creates one after a variant's first commit
+// (src/hooks/use-browser-pure-p2p-account-upgrade.ts), and a later variant renders its avatar.
 dom.window.BITSOCIAL_REACT_HOOKS_ACCOUNTS_STORE_INITIALIZED_ONCE = true;
+dom.window.BITSOCIAL_REACT_HOOKS_ACCOUNTS_STORE_INITIALIZING = true;
 
 // App modules log on import (notification setup, deprecation notices); only the JSON result belongs on stdout.
 const write = process.stdout.write.bind(process.stdout);
