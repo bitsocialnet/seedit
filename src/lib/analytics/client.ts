@@ -19,6 +19,7 @@ for (const { directoryCode, communities } of Object.values(vendoredDirectoryList
 
 const OTHER_COMMUNITY = 'other';
 const NOT_FOUND = '/not-found';
+const COMMENT_CID_PATH = '/comments';
 const aggregateFeeds = new Set(['all', 'mod']);
 
 // Lists the app loaded at runtime, set by trackPageView: a directory published after this build has no
@@ -151,7 +152,7 @@ export const getAnalyticsPath = (pathname: string): string => {
       return NOT_FOUND;
     case 'comments':
       // A post opened by its CID alone, before its page moves to the community's path: the CID is removed.
-      return rest.length <= 1 ? '/comments' : NOT_FOUND;
+      return rest.length <= 1 ? COMMENT_CID_PATH : NOT_FOUND;
     case 'domain':
       // The linked site's domain is removed with the sort and time filter.
       return rest.length === 0 || isValidFeedSegments(rest.slice(1)) ? '/domain' : NOT_FOUND;
@@ -191,6 +192,11 @@ const initialize = () => {
   initialized = true;
 };
 
+// A redirect replacing the entry with the same page: the same route, or a post opened by its CID alone moving to its
+// community's post page.
+const isSamePage = (path: string, previousPath: string): boolean =>
+  getAnalyticsRoute(path) === getAnalyticsRoute(previousPath) || (previousPath === COMMENT_CID_PATH && getAnalyticsRoute(path).endsWith(COMMENT_CID_PATH));
+
 let lastPath: string | undefined;
 export const trackPageView = (pathname: string, { replace = false, directoryLists }: PageViewOptions = {}): void => {
   if (!isAnalyticsEnabled()) return;
@@ -200,7 +206,10 @@ export const trackPageView = (pathname: string, { replace = false, directoryList
   // A redirect that replaces the entry (/ to /hot, a short community address to its full one, a
   // directory code to its community) is the same page, not a second view. Routes are compared, not
   // paths: the community a directory redirects to may be listed under another directory, or none.
-  if (replace && lastPath !== undefined && getAnalyticsRoute(path) === getAnalyticsRoute(lastPath)) return;
+  if (replace && lastPath !== undefined && isSamePage(path, lastPath)) {
+    lastPath = path;
+    return;
+  }
   lastPath = path;
   pageview({ path, route: getAnalyticsRoute(path) });
 };

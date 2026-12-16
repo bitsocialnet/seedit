@@ -3,8 +3,8 @@ import { vendoredDirectoryLists } from '../lib/utils/vendored-directory-lists';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { getCommunityPath, getDirectoryPath } from '../lib/utils/community-route-utils';
 import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
-import { pickDirectoryWinner } from '../lib/utils/directory-list-utils';
-import { useDirectoryList } from './use-directory-list';
+import { pickDirectoryWinner, type DirectoryList } from '../lib/utils/directory-list-utils';
+import { getDirectoryListSnapshot, useDirectoryList } from './use-directory-list';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 
 /**
@@ -18,6 +18,30 @@ const vendoredWinnersByAddress: ReadonlyMap<string, SeeditDirectoryCode> = new M
     return winner ? [[winner.address.toLowerCase(), directoryCode as SeeditDirectoryCode] as const] : [];
   }),
 );
+
+/**
+ * Every community the vendored lists name, with its directory: winners first, then the other candidates, any of which
+ * may have won since this build. A link checks the directory's current list before naming a community by it.
+ */
+const vendoredDirectoryByAddress: ReadonlyMap<string, SeeditDirectoryCode> = new Map([
+  ...Object.entries(vendoredDirectoryLists).flatMap(([directoryCode, list]) =>
+    list.communities.map(({ address }) => [address.toLowerCase(), directoryCode as SeeditDirectoryCode] as const),
+  ),
+  ...vendoredWinnersByAddress,
+]);
+
+const isDirectoryWinner = (list: DirectoryList | null | undefined, lowercaseAddress: string | undefined): boolean =>
+  Boolean(list && lowercaseAddress && pickDirectoryWinner(list.communities)?.address.toLowerCase() === lowercaseAddress);
+
+/**
+ * For an event handler, such as a chosen search suggestion: the directory that resolves to this community by the list
+ * this page load holds for it, as useCommunityLink decides it during render.
+ */
+export const getCurrentDirectoryCode = (address: string): SeeditDirectoryCode | undefined => {
+  const lowercaseAddress = address.toLowerCase();
+  const directoryCode = vendoredDirectoryByAddress.get(lowercaseAddress);
+  return directoryCode && isDirectoryWinner(getDirectoryListSnapshot(directoryCode).list, lowercaseAddress) ? directoryCode : undefined;
+};
 
 /**
  * How a community is named in the UI, without the `s/`: its directory code when the address is the community that
@@ -56,10 +80,10 @@ export const useCommunityLink = (address: string | undefined): { name: string; p
   const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
   const lowercaseAddress = address?.toLowerCase();
   const isRouteWinner = Boolean(routeDirectoryCode && lowercaseAddress && routeAddress?.toLowerCase() === lowercaseAddress);
-  // Only a community the bundled lists name a winner is checked against its directory's current list.
-  const candidateCode = !isRouteWinner && lowercaseAddress ? vendoredWinnersByAddress.get(lowercaseAddress) : undefined;
+  // Only a community the bundled lists name is checked against its directory's current list.
+  const candidateCode = !isRouteWinner && lowercaseAddress ? vendoredDirectoryByAddress.get(lowercaseAddress) : undefined;
   const { list } = useDirectoryList(candidateCode);
-  const isCurrentWinner = Boolean(list && pickDirectoryWinner(list.communities)?.address.toLowerCase() === lowercaseAddress);
+  const isCurrentWinner = isDirectoryWinner(list, lowercaseAddress);
   const directoryCode = isRouteWinner ? routeDirectoryCode : isCurrentWinner ? candidateCode : undefined;
 
   if (!address) return { name: '', path: '' };

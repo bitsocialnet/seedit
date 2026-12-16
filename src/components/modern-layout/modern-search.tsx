@@ -2,13 +2,12 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAccount, useComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
-import { useCommunityName } from '../../hooks/use-community-display-name';
+import { getCurrentDirectoryCode, useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import { getCommunitySuggestions, type CommunitySuggestion, type CommunitySuggestionCandidate } from '../../lib/utils/community-suggestions';
 import { getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCidPath, getCommunityPath, getDirectoryPath } from '../../lib/utils/community-route-utils';
-import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
 import { getSearchPath, getTypedCommentCid, getTypedCommunityAddress } from '../../lib/utils/search-utils';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ModernCommunityAvatar from '../modern-community-avatar';
@@ -19,7 +18,11 @@ const MAX_SUGGESTIONS = 8;
 const LISTBOX_ID = 'modern-search-listbox';
 const getOptionId = (index: number) => `modern-search-option-${index}`;
 
-type SearchOption = { kind: 'search'; query: string } | { kind: 'community'; suggestion: CommunitySuggestion; isRecent: boolean } | { kind: 'comment'; cid: string };
+type SearchOption =
+  | { kind: 'search'; query: string }
+  // A typed address opens as typed, never by a directory that names it today and may name another community later.
+  | { kind: 'community'; suggestion: CommunitySuggestion; isRecent: boolean; isTyped?: boolean }
+  | { kind: 'comment'; cid: string };
 
 /** Recently visited communities first, then subscriptions, then seedit's defaults, with what the defaults say of themselves. */
 const useSuggestionCandidates = (): { candidates: CommunitySuggestionCandidate[]; recent: Set<string> } => {
@@ -138,7 +141,7 @@ const ModernSearch = () => {
   const typedAddress = getTypedCommunityAddress(query);
   const typedCid = getTypedCommentCid(query);
   const directOption: SearchOption | undefined = typedAddress
-    ? { kind: 'community', suggestion: getCommunitySuggestions([{ address: typedAddress }], query, 1, getCommunityName)[0], isRecent: false }
+    ? { kind: 'community', suggestion: { address: typedAddress, name: getShortDisplayAddress(typedAddress), typedLength: 0 }, isRecent: false, isTyped: true }
     : typedCid
       ? { kind: 'comment', cid: typedCid }
       : undefined;
@@ -167,9 +170,10 @@ const ModernSearch = () => {
       navigate(getCommentCidPath(option.cid));
       setQuery('');
     } else {
-      const { address, name } = option.suggestion;
-      // a community named by its directory opens that directory's route, as its links elsewhere do
-      navigate(name === getShortDisplayAddress(address) ? getCommunityPath(address) : getDirectoryPath(name as SeeditDirectoryCode));
+      const { address } = option.suggestion;
+      // a suggested directory winner opens its directory's route, as its links elsewhere do, once the current list agrees
+      const directoryCode = option.isTyped ? undefined : getCurrentDirectoryCode(address);
+      navigate(directoryCode ? getDirectoryPath(directoryCode) : getCommunityPath(address));
       setQuery('');
     }
     close();

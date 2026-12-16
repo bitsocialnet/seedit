@@ -21,6 +21,16 @@ interface DirectoryBlockAccount {
 export const isDirectoryBlocked = (account: DirectoryBlockAccount | undefined, directoryCode: SeeditDirectoryCode | undefined): boolean =>
   Boolean(directoryCode && account?.seeditBlockedDirectories?.[directoryCode]);
 
+/**
+ * The blocked directory that added this address to the blocked addresses. While it stays blocked, unblocking only the
+ * address would be undone, so the address is unblocked with its directory.
+ */
+export const getBlockingDirectoryCode = (account: DirectoryBlockAccount | undefined, address: string | undefined): SeeditDirectoryCode | undefined => {
+  if (!address) return undefined;
+  const blockedDirectories = Object.entries(account?.seeditBlockedDirectories ?? {}) as [SeeditDirectoryCode, SeeditBlockedDirectory | undefined][];
+  return blockedDirectories.find(([, blockedDirectory]) => blockedDirectory?.addedAddresses.includes(address))?.[0];
+};
+
 /** Blocks the directory's current recommendation, unless it is blocked already; a directory that is not blocked is left as it is. */
 export const reconcileBlockedDirectoryAccount = <T extends DirectoryBlockAccount>(
   account: T,

@@ -293,10 +293,13 @@ describe('analytics initialization', () => {
     trackPageView(`/s/${memes.address}/submit`, { replace: true });
     // The community a directory redirects to may be unlisted, or listed under another directory.
     trackPageView('/s/unlisted-winner.bso/submit', { replace: true });
+    // A post opened by its CID alone moves to its community's post page.
+    trackPageView('/comments/bafyprivatecid');
+    trackPageView('/s/memes/comments/bafyprivatecid', { replace: true });
     // A replacing navigation to another page is a view of that page.
     trackPageView('/not-found', { replace: true });
     await settle();
-    expect(sdk.pageview.mock.calls.map(([{ path }]) => path)).toEqual(['/', '/s/memes', '/s/memes/submit', '/not-found']);
+    expect(sdk.pageview.mock.calls.map(([{ path }]) => path)).toEqual(['/', '/s/memes', '/s/memes/submit', '/comments', '/not-found']);
   });
 
   it.each<[string, Omit<TestWindow, 'location'>, boolean]>([

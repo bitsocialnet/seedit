@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockDirectoryAccount, isDirectoryBlocked, reconcileBlockedDirectoryAccount, unblockDirectoryAccount } from './directory-blocks';
+import { blockDirectoryAccount, getBlockingDirectoryCode, isDirectoryBlocked, reconcileBlockedDirectoryAccount, unblockDirectoryAccount } from './directory-blocks';
 import { hasStarterAccountStateChanged, type StarterAccount } from './starter-account';
 
 const account = (fields: Partial<StarterAccount> = {}): StarterAccount => ({ id: 'account', subscriptions: [], ...fields });
@@ -10,6 +10,13 @@ describe('directory blocks', () => {
     expect(isDirectoryBlocked(next, 'news')).toBe(true);
     expect(next.blockedAddresses).toEqual({ 'news-posting.bso': true });
     expect(next.seeditBlockedDirectories).toEqual({ news: { addedAddresses: ['news-posting.bso'] } });
+  });
+
+  it('names the blocked directory that blocked an address, and none for an address blocked on its own', () => {
+    const next = blockDirectoryAccount(account({ blockedAddresses: { 'mine.bso': true } }), 'news', 'news-posting.bso');
+    expect(getBlockingDirectoryCode(next, 'news-posting.bso')).toBe('news');
+    expect(getBlockingDirectoryCode(next, 'mine.bso')).toBeUndefined();
+    expect(getBlockingDirectoryCode(unblockDirectoryAccount(next, 'news'), 'news-posting.bso')).toBeUndefined();
   });
 
   it('blocks a directory whose recommendation is not known yet', () => {

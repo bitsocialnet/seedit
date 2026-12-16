@@ -7,6 +7,7 @@ import useCommentEdit from '../../hooks/use-comment-edit';
 import useCommentModeration, { type ModerationFlag } from '../../hooks/use-comment-moderation';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useDeleteComment from '../../hooks/use-delete-comment';
+import useDirectoryBlock from '../../hooks/use-directory-block';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { isModeratorRole } from '../../lib/utils/post-utils';
@@ -239,6 +240,8 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18, hasHideB
   const hidden = useBlock({ cid });
   const blockedAuthor = useBlock({ address: author?.address });
   const blockedCommunity = useBlock({ address: communityAddress });
+  // A community a blocked directory blocked is unblocked with that directory, or the directory would block it again.
+  const blockingDirectory = useDirectoryBlock(undefined, communityAddress);
   // only posts are crossposted, as in the old interface
   const startCrosspost = useStartCrosspost(comment.parentCid || hasCrosspostButton ? undefined : comment);
   // when the moderation form opened, so it starts from the comment's ban as it was then
@@ -278,7 +281,23 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18, hasHideB
               </span>
             </MenuItem>
           )}
-          {communityAddress && (
+          {communityAddress && blockingDirectory.blocked && (
+            <MenuItem
+              className={modernStyles.menuItem}
+              render={<button type='button' />}
+              onSelect={() =>
+                void blockingDirectory.unblock().catch((error: unknown) => {
+                  console.error(error);
+                  alert(error instanceof Error ? error.message : String(error));
+                })
+              }
+            >
+              <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>
+                {t('unblock_directory', { directoryCode: blockingDirectory.directoryCode })}
+              </span>
+            </MenuItem>
+          )}
+          {communityAddress && !blockingDirectory.blocked && (
             <MenuItem
               className={modernStyles.menuItem}
               render={<button type='button' />}

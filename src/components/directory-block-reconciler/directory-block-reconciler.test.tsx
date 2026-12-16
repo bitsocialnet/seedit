@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   winners: {} as Record<string, string>,
   persisted: [] as StarterAccount[],
   requestedCodes: [] as string[],
+  failures: 0,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
@@ -28,6 +29,10 @@ vi.mock('../../hooks/use-directory-list', () => ({
 vi.mock('../../lib/utils/directory-list-utils', () => ({ pickDirectoryWinner: (communities: { address: string }[]) => communities[0] }));
 vi.mock('../../lib/utils/starter-account-persistence', () => ({
   persistStarterAccountUpdate: vi.fn(async (_id: string, compute: (account: StarterAccount) => StarterAccount) => {
+    if (testState.failures > 0) {
+      testState.failures -= 1;
+      throw new Error('write failed');
+    }
     if (testState.account) testState.persisted.push(compute(testState.account));
   }),
 }));
@@ -39,6 +44,7 @@ describe('DirectoryBlockReconciler', () => {
   beforeEach(() => {
     testState.persisted = [];
     testState.requestedCodes = [];
+    testState.failures = 0;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -53,6 +59,26 @@ describe('DirectoryBlockReconciler', () => {
     await act(async () => root.render(createElement(DirectoryBlockReconciler)));
     expect(testState.persisted).toHaveLength(1);
     expect(testState.persisted[0].blockedAddresses).toEqual({ 'news-posting.bso': true, 'news-daily.bso': true });
+  });
+
+  it('tries a failed save again later', async () => {
+    vi.useFakeTimers();
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      testState.account = { id: 'a', seeditBlockedDirectories: { news: { addedAddresses: [] } } };
+      testState.winners = { news: 'news-daily.bso' };
+      testState.failures = 1;
+      await act(async () => root.render(createElement(DirectoryBlockReconciler)));
+      expect(testState.persisted).toHaveLength(0);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(2000);
+      });
+      expect(testState.persisted).toHaveLength(1);
+      expect(testState.persisted[0].blockedAddresses).toEqual({ 'news-daily.bso': true });
+    } finally {
+      vi.useRealTimers();
+      consoleError.mockRestore();
+    }
   });
 
   it('writes nothing while the recommendation is blocked already', async () => {

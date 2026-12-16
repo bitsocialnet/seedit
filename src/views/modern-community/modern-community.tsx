@@ -31,7 +31,7 @@ interface CommunityMenuProps {
   address: string;
   blocked: boolean;
   onToggleBlocked: () => void;
-  /** Set when the page is open under a directory's name, which can be blocked as a whole. */
+  /** Set when the page is open under a directory's name, which can be blocked as a whole, or when a blocked directory blocked the community. */
   directoryCode?: string;
   directoryBlocked: boolean;
   onToggleDirectoryBlocked: () => void;
@@ -94,10 +94,16 @@ const ModernCommunity = () => {
     unblock();
     reset();
   };
+  // Opened by its address, a community a blocked directory blocked names that directory: only unblocking it lasts.
   const directoryBlock = useDirectoryBlock(directoryCode, resolvedCommunityAddress);
   // Counted as blocked already while a community that just took over a blocked directory waits to be blocked too.
   const blocked = communityBlocked || directoryBlock.blocked;
-  const unblockDirectory = () => directoryBlock.unblock().then(reset);
+  const reportBlockError = (error: unknown) => {
+    console.error(error);
+    alert(error instanceof Error ? error.message : String(error));
+  };
+  const blockDirectory = () => void directoryBlock.block().catch(reportBlockError);
+  const unblockDirectory = () => void directoryBlock.unblock().then(reset, reportBlockError);
 
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
   const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
@@ -166,9 +172,9 @@ const ModernCommunity = () => {
                 address={communityAddress}
                 blocked={Boolean(communityBlocked)}
                 onToggleBlocked={communityBlocked ? unblockCommunity : block}
-                directoryCode={directoryCode}
+                directoryCode={directoryBlock.directoryCode}
                 directoryBlocked={directoryBlock.blocked}
-                onToggleDirectoryBlocked={directoryBlock.blocked ? unblockDirectory : directoryBlock.block}
+                onToggleDirectoryBlocked={directoryBlock.blocked ? unblockDirectory : blockDirectory}
               />
             </div>
           )}
@@ -182,9 +188,9 @@ const ModernCommunity = () => {
         )}
         {directoryBlock.blocked ? (
           <div className={styles.blocked}>
-            <p>{t('you_blocked_directory', { directoryCode })}</p>
+            <p>{t('you_blocked_directory', { directoryCode: directoryBlock.directoryCode })}</p>
             <button type='button' className={modernStyles.secondaryButton} onClick={unblockDirectory}>
-              <span className={modernStyles.sentenceCase}>{t('unblock_directory', { directoryCode })}</span>
+              <span className={modernStyles.sentenceCase}>{t('unblock_directory', { directoryCode: directoryBlock.directoryCode })}</span>
             </button>
           </div>
         ) : blocked ? (

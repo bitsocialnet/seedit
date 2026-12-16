@@ -7,6 +7,9 @@ import { persistStarterAccountUpdate } from '../../lib/utils/starter-account-per
 import type { StarterAccount } from '../../lib/utils/starter-account';
 import { useDirectoryList } from '../../hooks/use-directory-list';
 
+const MAX_RETRIES = 3;
+const FIRST_RETRY_DELAY_MS = 2000;
+
 const BlockedDirectoryReconciler = ({ accountId, directoryCode }: { accountId: string; directoryCode: SeeditDirectoryCode }) => {
   const account = useAccount() as StarterAccount | undefined;
   const { list } = useDirectoryList(directoryCode);
@@ -15,9 +18,19 @@ const BlockedDirectoryReconciler = ({ accountId, directoryCode }: { accountId: s
 
   useEffect(() => {
     if (!winnerAddress || winnerIsBlocked) return;
-    void persistStarterAccountUpdate(accountId, (currentAccount) => reconcileBlockedDirectoryAccount(currentAccount, directoryCode, winnerAddress)).catch((error) =>
-      console.error(`Directory ${directoryCode} block reconciliation error:`, error),
-    );
+    // A failed save is tried again a few times, later each time; nothing else would retry it until the winner changes.
+    let isCancelled = false;
+    let retryTimeout: ReturnType<typeof setTimeout> | undefined;
+    const save = (retry: number) =>
+      void persistStarterAccountUpdate(accountId, (currentAccount) => reconcileBlockedDirectoryAccount(currentAccount, directoryCode, winnerAddress)).catch((error) => {
+        console.error(`Directory ${directoryCode} block reconciliation error:`, error);
+        if (!isCancelled && retry < MAX_RETRIES) retryTimeout = setTimeout(() => save(retry + 1), FIRST_RETRY_DELAY_MS * 2 ** retry);
+      });
+    save(0);
+    return () => {
+      isCancelled = true;
+      clearTimeout(retryTimeout);
+    };
   }, [accountId, directoryCode, winnerAddress, winnerIsBlocked]);
 
   return null;
