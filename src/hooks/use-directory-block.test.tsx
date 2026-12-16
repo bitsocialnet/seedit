@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import useDirectoryBlock from './use-directory-block';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -18,7 +19,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState
 vi.mock('../lib/utils/starter-account-persistence', () => ({ persistStarterAccountUpdate: testState.persist }));
 
 let result: ReturnType<typeof useDirectoryBlock>;
-const Harness = ({ directoryCode, address }: { directoryCode?: 'news'; address: string }) => {
+const Harness = ({ directoryCode, address }: { directoryCode?: SeeditDirectoryCode; address: string }) => {
   result = useDirectoryBlock(directoryCode, address);
   return null;
 };
@@ -27,7 +28,12 @@ let root: Root;
 
 describe('useDirectoryBlock', () => {
   beforeEach(() => {
-    testState.account = { id: 'account', subscriptions: [], seeditBlockedDirectories: { news: { addedAddresses: ['news-posting.bso'] } } };
+    testState.account = {
+      id: 'account',
+      subscriptions: [],
+      blockedAddresses: { 'news-posting.bso': true },
+      seeditBlockedDirectories: { news: { addedAddresses: ['news-posting.bso'] } },
+    };
     testState.persist.mockReset();
     root = createRoot(document.createElement('div'));
   });
@@ -46,6 +52,19 @@ describe('useDirectoryBlock', () => {
     await act(async () => root.render(createElement(Harness, { address: 'other.bso' })));
     expect(result.directoryCode).toBeUndefined();
     expect(result.blocked).toBe(false);
+  });
+
+  it("names the blocked directory that blocked the community over the route's directory that did not", async () => {
+    await act(async () => root.render(createElement(Harness, { directoryCode: 'funny', address: 'news-posting.bso' })));
+    expect(result.directoryCode).toBe('news');
+    expect(result.blocked).toBe(true);
+  });
+
+  it('rejects while there is no account to save to', async () => {
+    testState.account = undefined as unknown as Record<string, unknown>;
+    await act(async () => root.render(createElement(Harness, { directoryCode: 'news', address: 'news-posting.bso' })));
+    await expect(result.block()).rejects.toThrow();
+    expect(testState.persist).not.toHaveBeenCalled();
   });
 
   it('rejects when the account cannot be saved, so the caller can say so', async () => {

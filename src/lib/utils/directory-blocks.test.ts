@@ -19,6 +19,25 @@ describe('directory blocks', () => {
     expect(getBlockingDirectoryCode(unblockDirectoryAccount(next, 'news'), 'news-posting.bso')).toBeUndefined();
   });
 
+  it('names no directory for an address its block added that the account has unblocked since', () => {
+    const next = blockDirectoryAccount(account(), 'news', 'news-posting.bso');
+    expect(getBlockingDirectoryCode({ ...next, blockedAddresses: {} }, 'news-posting.bso')).toBeUndefined();
+  });
+
+  it("forgets a former recommendation the account unblocked on its own, so blocking it again is the account's own", () => {
+    const blocked = reconcileBlockedDirectoryAccount(blockDirectoryAccount(account(), 'news', 'news-posting.bso'), 'news', 'news-daily.bso');
+    const unblockedFormer = { ...blocked, blockedAddresses: { 'news-daily.bso': true } };
+    const reconciled = reconcileBlockedDirectoryAccount(unblockedFormer, 'news', 'news-daily.bso');
+    expect(reconciled.seeditBlockedDirectories).toEqual({ news: { addedAddresses: ['news-daily.bso'] } });
+    const reblocked = { ...reconciled, blockedAddresses: { ...reconciled.blockedAddresses, 'news-posting.bso': true } };
+    expect(unblockDirectoryAccount(reblocked, 'news').blockedAddresses).toEqual({ 'news-posting.bso': true });
+  });
+
+  it('changes nothing while the recommendation is blocked and every address the block added still is', () => {
+    const blocked = blockDirectoryAccount(account(), 'news', 'news-posting.bso');
+    expect(reconcileBlockedDirectoryAccount(blocked, 'news', 'news-posting.bso')).toBe(blocked);
+  });
+
   it('blocks a directory whose recommendation is not known yet', () => {
     const next = blockDirectoryAccount(account(), 'news', undefined);
     expect(isDirectoryBlocked(next, 'news')).toBe(true);

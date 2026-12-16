@@ -12,12 +12,13 @@ const FIRST_RETRY_DELAY_MS = 2000;
 
 const BlockedDirectoryReconciler = ({ accountId, directoryCode }: { accountId: string; directoryCode: SeeditDirectoryCode }) => {
   const account = useAccount() as StarterAccount | undefined;
-  const { list } = useDirectoryList(directoryCode);
-  const winnerAddress = list ? pickDirectoryWinner(list.communities)?.address : undefined;
-  const winnerIsBlocked = Boolean(winnerAddress && account?.blockedAddresses?.[winnerAddress]);
+  const { list, loading } = useDirectoryList(directoryCode);
+  // The cached or bundled list shown while the current one loads may still name a former winner.
+  const winnerAddress = list && !loading ? pickDirectoryWinner(list.communities)?.address : undefined;
+  const needsSave = Boolean(account && winnerAddress && reconcileBlockedDirectoryAccount(account, directoryCode, winnerAddress) !== account);
 
   useEffect(() => {
-    if (!winnerAddress || winnerIsBlocked) return;
+    if (!winnerAddress || !needsSave) return;
     // A failed save is tried again a few times, later each time; nothing else would retry it until the winner changes.
     let isCancelled = false;
     let retryTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -31,7 +32,7 @@ const BlockedDirectoryReconciler = ({ accountId, directoryCode }: { accountId: s
       isCancelled = true;
       clearTimeout(retryTimeout);
     };
-  }, [accountId, directoryCode, winnerAddress, winnerIsBlocked]);
+  }, [accountId, directoryCode, winnerAddress, needsSave]);
 
   return null;
 };

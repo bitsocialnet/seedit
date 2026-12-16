@@ -102,7 +102,7 @@ describe('ModernCommentMenu', () => {
   });
 
   it('offers unblocking the directory that blocked the community, as unblocking the community alone would not last', async () => {
-    testState.account = { author: { address: 'me' }, seeditBlockedDirectories: { news: { addedAddresses: ['example.bso'] } } };
+    testState.account = { author: { address: 'me' }, blockedAddresses: { 'example.bso': true }, seeditBlockedDirectories: { news: { addedAddresses: ['example.bso'] } } };
     await render(
       createElement(ModernCommentMenu, {
         comment: { cid: 'c', communityAddress: 'example.bso', author: { address: 'them', shortAddress: 'them' } },

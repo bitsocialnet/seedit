@@ -6,16 +6,19 @@ import type { StarterAccount } from '../lib/utils/starter-account';
 
 /**
  * Block or unblock a whole directory: the community it recommends now and each one it recommends later, which
- * DirectoryBlockReconciler blocks as the directory changes. Without a route directory, the directory is the blocked one
- * that blocked this community, if any. The returned actions resolve once the account is saved, and reject if it is not.
+ * DirectoryBlockReconciler blocks as the directory changes. The directory is the route's, unless another blocked
+ * directory blocked this community: only unblocking that one lasts. The returned actions resolve once the account is
+ * saved, and reject if it is not.
  */
 const useDirectoryBlock = (routeDirectoryCode: SeeditDirectoryCode | undefined, communityAddress: string | undefined) => {
   const account = useAccount() as StarterAccount | undefined;
-  const directoryCode = routeDirectoryCode ?? getBlockingDirectoryCode(account, communityAddress);
+  const directoryCode = isDirectoryBlocked(account, routeDirectoryCode)
+    ? routeDirectoryCode
+    : (getBlockingDirectoryCode(account, communityAddress) ?? routeDirectoryCode);
   const blocked = isDirectoryBlocked(account, directoryCode);
 
   const update = async (computeAccount: (account: StarterAccount, directoryCode: SeeditDirectoryCode) => StarterAccount) => {
-    if (!account || !directoryCode) return;
+    if (!account || !directoryCode) throw new Error('The account is not loaded yet, so the directory block could not be saved.');
     await persistStarterAccountUpdate(account.id, (currentAccount) => computeAccount(currentAccount, directoryCode));
   };
 

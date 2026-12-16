@@ -22,29 +22,36 @@ export const isDirectoryBlocked = (account: DirectoryBlockAccount | undefined, d
   Boolean(directoryCode && account?.seeditBlockedDirectories?.[directoryCode]);
 
 /**
- * The blocked directory that added this address to the blocked addresses. While it stays blocked, unblocking only the
- * address would be undone, so the address is unblocked with its directory.
+ * The blocked directory that added this address to the blocked addresses, while the address is still blocked. While
+ * that directory stays blocked, unblocking only the address would be undone, so the address is unblocked with it.
  */
 export const getBlockingDirectoryCode = (account: DirectoryBlockAccount | undefined, address: string | undefined): SeeditDirectoryCode | undefined => {
-  if (!address) return undefined;
+  if (!address || !account?.blockedAddresses?.[address]) return undefined;
   const blockedDirectories = Object.entries(account?.seeditBlockedDirectories ?? {}) as [SeeditDirectoryCode, SeeditBlockedDirectory | undefined][];
   return blockedDirectories.find(([, blockedDirectory]) => blockedDirectory?.addedAddresses.includes(address))?.[0];
 };
 
-/** Blocks the directory's current recommendation, unless it is blocked already; a directory that is not blocked is left as it is. */
+/**
+ * Keeps a blocked directory's block current. It blocks the community the directory recommends now, unless the account
+ * blocked it already. It forgets a former recommendation the account has unblocked on its own, so blocking that one
+ * again is the account's own block, which unblocking the directory keeps. A directory that is not blocked is left as it is.
+ */
 export const reconcileBlockedDirectoryAccount = <T extends DirectoryBlockAccount>(
   account: T,
   directoryCode: SeeditDirectoryCode,
   winnerAddress: string | undefined,
 ): T => {
   const blockedDirectory = account.seeditBlockedDirectories?.[directoryCode];
-  if (!blockedDirectory || !winnerAddress || account.blockedAddresses?.[winnerAddress]) return account;
-  // A community the account unblocked on its own while the directory stayed blocked is already listed.
-  const addedAddresses = blockedDirectory.addedAddresses.includes(winnerAddress) ? blockedDirectory.addedAddresses : [...blockedDirectory.addedAddresses, winnerAddress];
+  if (!blockedDirectory || !winnerAddress) return account;
+  // The current recommendation stays listed when the account unblocked it on its own: the directory blocks it again.
+  const addedAddresses = blockedDirectory.addedAddresses.filter((address) => address === winnerAddress || account.blockedAddresses?.[address]);
+  const isWinnerBlocked = Boolean(account.blockedAddresses?.[winnerAddress]);
+  if (isWinnerBlocked && addedAddresses.length === blockedDirectory.addedAddresses.length) return account;
+  if (!isWinnerBlocked && !addedAddresses.includes(winnerAddress)) addedAddresses.push(winnerAddress);
 
   return {
     ...account,
-    blockedAddresses: { ...account.blockedAddresses, [winnerAddress]: true },
+    blockedAddresses: isWinnerBlocked ? account.blockedAddresses : { ...account.blockedAddresses, [winnerAddress]: true },
     seeditBlockedDirectories: {
       ...account.seeditBlockedDirectories,
       [directoryCode]: { addedAddresses },

@@ -16,6 +16,7 @@ const testState = vi.hoisted(() => ({
   persisted: [] as StarterAccount[],
   requestedCodes: [] as string[],
   failures: 0,
+  loading: false,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
@@ -23,7 +24,7 @@ vi.mock('../../hooks/use-directory-list', () => ({
   useDirectoryList: (code: string) => {
     testState.requestedCodes.push(code);
     const address = testState.winners[code];
-    return { list: address ? { revision: 1, communities: [{ address, rank: 1 }] } : null };
+    return { list: address ? { revision: 1, communities: [{ address, rank: 1 }] } : null, loading: testState.loading };
   },
 }));
 vi.mock('../../lib/utils/directory-list-utils', () => ({ pickDirectoryWinner: (communities: { address: string }[]) => communities[0] }));
@@ -45,6 +46,7 @@ describe('DirectoryBlockReconciler', () => {
     testState.persisted = [];
     testState.requestedCodes = [];
     testState.failures = 0;
+    testState.loading = false;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -79,6 +81,26 @@ describe('DirectoryBlockReconciler', () => {
       vi.useRealTimers();
       consoleError.mockRestore();
     }
+  });
+
+  it('waits for the current list, as the cached or bundled one may name a former winner', async () => {
+    testState.account = { id: 'a', seeditBlockedDirectories: { news: { addedAddresses: [] } } };
+    testState.winners = { news: 'news-daily.bso' };
+    testState.loading = true;
+    await act(async () => root.render(createElement(DirectoryBlockReconciler)));
+    expect(testState.persisted).toHaveLength(0);
+  });
+
+  it('forgets a former recommendation the account unblocked on its own', async () => {
+    testState.account = {
+      id: 'a',
+      blockedAddresses: { 'news-daily.bso': true },
+      seeditBlockedDirectories: { news: { addedAddresses: ['news-posting.bso', 'news-daily.bso'] } },
+    };
+    testState.winners = { news: 'news-daily.bso' };
+    await act(async () => root.render(createElement(DirectoryBlockReconciler)));
+    expect(testState.persisted).toHaveLength(1);
+    expect(testState.persisted[0].seeditBlockedDirectories).toEqual({ news: { addedAddresses: ['news-daily.bso'] } });
   });
 
   it('writes nothing while the recommendation is blocked already', async () => {
