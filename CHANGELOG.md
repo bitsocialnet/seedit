@@ -6,6 +6,7 @@
 * **deps:** upgrade client runtime and redact Electron RPC logs ([#943](https://github.com/bitsocialnet/seedit/issues/943)) ([3993a77](https://github.com/bitsocialnet/seedit/commit/3993a7732d0d416e1a74c4c5b21e2358109f2959))
 * **dev:** patch Vite and bind Portless to loopback by default ([#941](https://github.com/bitsocialnet/seedit/issues/941)) ([7e99515](https://github.com/bitsocialnet/seedit/commit/7e9951586c8a86ffb6d42314618456fe3024c375))
 * **release:** avoid the redundant npx-wrapped Yarn build on Windows ([#940](https://github.com/bitsocialnet/seedit/issues/940)) ([3c64014](https://github.com/bitsocialnet/seedit/commit/3c64014ac23f02292809cbc34d9bf960075ee91f))
+* **settings:** migrate old provider defaults on startup and import ([#944](https://github.com/bitsocialnet/seedit/issues/944)) ([cb78197](https://github.com/bitsocialnet/seedit/commit/cb781971e1a1c5072533b8ede89baa3506f6e7be))
 
 
 ### Performance Improvements
