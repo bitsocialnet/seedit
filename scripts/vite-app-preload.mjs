@@ -5,7 +5,7 @@
 // Preload both deferred graphs so index-only dependencies and global/theme CSS are discovered
 // alongside the app chunks. Preloading fetches them without changing their execution order.
 
-export const APP_PRELOAD_ATTRIBUTE = 'data-seedit-app-preload';
+export const APP_PRELOAD_ATTRIBUTE = 'data-app-preload';
 
 const toPosix = (filePath) => filePath.replaceAll('\\', '/');
 
