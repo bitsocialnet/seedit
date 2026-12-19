@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createAccount, setAccount, setActiveAccount, useAccount, useAccounts } from '@bitsocial/bitsocial-react-hooks';
+import { migrateProviderDefaults } from '../lib/provider-defaults';
 import { getBrowserPureP2PAccountOptions, shouldUpgradeBrowserPureP2PAccount } from '../lib/p2p-runtime';
 
 type AccountShape = Record<string, unknown> & {
@@ -12,7 +13,7 @@ export const useBrowserPureP2PAccountUpgrade = () => {
   const { accounts = [], state: accountsState } = useAccounts();
   const activeAccountRecoveryNameRef = useRef<string | undefined>(undefined);
   const missingAccountRecoveryStartedRef = useRef(false);
-  const upgradeAccountIdRef = useRef<string | undefined>(undefined);
+  const upgradingAccounts = useRef(new Set<string>());
   const firstAccountName = accounts[0]?.name;
 
   useEffect(() => {
@@ -47,21 +48,24 @@ export const useBrowserPureP2PAccountUpgrade = () => {
   }, [account?.id, accounts.length, accountsState, firstAccountName]);
 
   useEffect(() => {
-    if (!account?.id || !shouldUpgradeBrowserPureP2PAccount(account)) return;
-    if (upgradeAccountIdRef.current === account.id) return;
+    for (const saved of accounts) {
+      if (!saved?.id || upgradingAccounts.current.has(saved.id)) continue;
 
-    upgradeAccountIdRef.current = account.id;
+      // Only the active browser account can switch transport. Every account can have saved
+      // provider defaults, including inactive accounts that still receive comment updates.
+      const switchToPureP2P = saved.id === account?.id && shouldUpgradeBrowserPureP2PAccount(saved);
+      const pkcOptions = switchToPureP2P ? getBrowserPureP2PAccountOptions(saved) : saved.pkcOptions && migrateProviderDefaults(saved.pkcOptions);
+      if (pkcOptions === saved.pkcOptions) continue;
 
-    void setAccount({
-      ...account,
-      pkcOptions: getBrowserPureP2PAccountOptions(account),
-    })
-      .then(() => {
-        window.location.reload();
-      })
-      .catch((error) => {
-        upgradeAccountIdRef.current = undefined;
-        console.error('Failed to upgrade browser account to pure P2P options', error);
-      });
-  }, [account]);
+      upgradingAccounts.current.add(saved.id);
+      void setAccount({ ...saved, pkcOptions })
+        .then(() => {
+          if (switchToPureP2P) window.location.reload();
+        })
+        .catch((error) => {
+          console.error('Failed to upgrade account providers', error);
+        })
+        .finally(() => upgradingAccounts.current.delete(saved.id));
+    }
+  }, [account?.id, accounts]);
 };

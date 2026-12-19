@@ -1,16 +1,14 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { useAccount, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { isSettingsAdvancedView, isSettingsP2pStatsView, isSettingsContentOptionsView, isSettingsDebugView } from '../../lib/utils/view-utils';
-import { getReviewableSettingsUpgrades, getSettingsUpgradeKey, type SettingsUpgradeAccount } from '../../lib/settings-upgrades';
 import useCheckForUpdates from '../../hooks/use-check-for-updates';
 import useDisplayNameSetting from '../../hooks/use-display-name-setting';
 import useTheme from '../../hooks/use-theme';
 import useUiModeStore from '../../stores/use-ui-mode-store';
 import { isUiMode } from '../../lib/utils/ui-mode-utils';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../lib/languages';
-import useSettingsUpgradeReviewStore from '../../stores/use-settings-upgrade-review-store';
 import { VersionWithCommit } from '../../components/version';
 import AccountSettings from './account-settings';
 import AddressSettings from './address-settings';
@@ -198,16 +196,6 @@ const Settings = () => {
   const isInSettingsContentOptionsView = isSettingsContentOptionsView(location.pathname);
   const isInSettingsDebugView = isSettingsDebugView(location.pathname);
   const account = useAccount();
-  const pkcRpc = usePkcRpcSettings();
-  const hiddenReviewUpgradeKeys = useSettingsUpgradeReviewStore((state) => state.hiddenReviewUpgradeKeys);
-  const reviewUpgradeKeys = useSettingsUpgradeReviewStore((state) => state.reviewUpgradeKeys);
-  const settingsUpgradeAccount = account as SettingsUpgradeAccount | undefined;
-  const settingsUpgradeKeys =
-    settingsUpgradeAccount && pkcRpc?.state !== 'connected'
-      ? getReviewableSettingsUpgrades(settingsUpgradeAccount).map((upgrade) => getSettingsUpgradeKey(settingsUpgradeAccount, upgrade))
-      : [];
-  const visibleSettingsUpgradeKeys = settingsUpgradeKeys.filter((upgradeKey) => !hiddenReviewUpgradeKeys.includes(upgradeKey));
-
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -231,16 +219,6 @@ const Settings = () => {
         </Suspense>
       ) : (
         <GeneralSettings key={account?.id} />
-      )}
-      {visibleSettingsUpgradeKeys.length > 0 && (
-        <output className={styles.settingsUpgradeNotice} aria-live='polite' data-testid='settings-upgrade-review-banner'>
-          <span>{t('settings_upgrade_review_notice')}</span>
-          {' ['}
-          <button type='button' onClick={() => reviewUpgradeKeys(visibleSettingsUpgradeKeys)}>
-            {t('settings_upgrade_review_button')}
-          </button>
-          {']'}
-        </output>
       )}
     </div>
   );

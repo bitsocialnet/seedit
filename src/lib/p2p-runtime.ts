@@ -1,25 +1,9 @@
-import {
-  canUsePureP2PBrowser,
-  getBrowserGatewayPkcOptions,
-  getBrowserPureP2PPkcOptions,
-  getLegacyDefaultBrowserHttpRoutersOptions,
-  isElectronRuntime,
-  shouldUsePureP2PBrowser,
-} from './p2p-browser-config';
+import { migrateProviderDefaults, type ProviderOptions } from './provider-defaults';
+import { canUsePureP2PBrowser, getBrowserGatewayPkcOptions, getBrowserPureP2PPkcOptions, isElectronRuntime, shouldUsePureP2PBrowser } from './p2p-browser-config';
 
 export const P2P_STATS_SECTION_ID = 'p2p-stats-settings';
 
 export type P2PRuntimeMode = 'browser-libp2p' | 'electron-kubo-rpc' | 'full-node-rpc';
-
-type AccountProtocolOptions = {
-  httpRoutersOptions?: string[];
-  ipfsGatewayUrls?: string[];
-  kuboRpcClientsOptions?: unknown[];
-  libp2pJsClientsOptions?: unknown[];
-  pkcRpcClientsOptions?: string[];
-  pubsubHttpClientsOptions?: unknown[];
-  pubsubKuboRpcClientsOptions?: unknown[];
-};
 
 type AccountShape = {
   pkc?: {
@@ -28,7 +12,7 @@ type AccountShape = {
       pkcRpcClients?: Record<string, unknown>;
     };
   };
-  pkcOptions?: AccountProtocolOptions;
+  pkcOptions?: ProviderOptions;
 };
 
 const toAccountShape = (account: unknown) => account as AccountShape | undefined;
@@ -37,7 +21,7 @@ const hasArrayItems = (value: unknown) => Array.isArray(value) && value.length >
 
 const hasObjectItems = (value: unknown) => !!value && typeof value === 'object' && Object.keys(value).length > 0;
 
-const hasMixedBrowserPureP2POptions = (protocolOptions: AccountProtocolOptions | undefined) =>
+const hasMixedBrowserPureP2POptions = (protocolOptions: ProviderOptions | undefined) =>
   hasArrayItems(protocolOptions?.libp2pJsClientsOptions) &&
   (hasArrayItems(protocolOptions?.kuboRpcClientsOptions) || hasArrayItems(protocolOptions?.pubsubKuboRpcClientsOptions));
 
@@ -78,12 +62,12 @@ export const getBrowserPureP2PAccountOptions = (account?: unknown) => {
   const protocolOptions = toAccountShape(account)?.pkcOptions;
   const pureP2POptions = getBrowserPureP2PPkcOptions();
 
-  return {
+  return migrateProviderDefaults({
     ...protocolOptions,
     ...pureP2POptions,
-    httpRoutersOptions: hasArrayItems(protocolOptions?.httpRoutersOptions) ? protocolOptions?.httpRoutersOptions : getLegacyDefaultBrowserHttpRoutersOptions(),
+    httpRoutersOptions: protocolOptions?.httpRoutersOptions ?? pureP2POptions.httpRoutersOptions,
     pkcRpcClientsOptions: undefined,
-  };
+  });
 };
 
 export const shouldUpgradeBrowserPureP2PAccount = (account?: unknown, targetWindow: Window = window) => {
@@ -97,14 +81,12 @@ export const getBrowserGatewayAccountOptions = (account?: unknown) => {
   const protocolOptions = toAccountShape(account)?.pkcOptions;
   const gatewayOptions = getBrowserGatewayPkcOptions();
 
-  return {
+  return migrateProviderDefaults({
     ...protocolOptions,
     ...gatewayOptions,
-    ipfsGatewayUrls: hasArrayItems(protocolOptions?.ipfsGatewayUrls) ? protocolOptions?.ipfsGatewayUrls : gatewayOptions.ipfsGatewayUrls,
-    pubsubKuboRpcClientsOptions: hasArrayItems(protocolOptions?.pubsubKuboRpcClientsOptions)
-      ? protocolOptions?.pubsubKuboRpcClientsOptions
-      : gatewayOptions.pubsubKuboRpcClientsOptions,
-    httpRoutersOptions: hasArrayItems(protocolOptions?.httpRoutersOptions) ? protocolOptions?.httpRoutersOptions : gatewayOptions.httpRoutersOptions,
+    ipfsGatewayUrls: protocolOptions?.ipfsGatewayUrls ?? gatewayOptions.ipfsGatewayUrls,
+    pubsubKuboRpcClientsOptions: protocolOptions?.pubsubKuboRpcClientsOptions ?? gatewayOptions.pubsubKuboRpcClientsOptions,
+    httpRoutersOptions: protocolOptions?.httpRoutersOptions ?? gatewayOptions.httpRoutersOptions,
     pkcRpcClientsOptions: undefined,
-  };
+  });
 };
