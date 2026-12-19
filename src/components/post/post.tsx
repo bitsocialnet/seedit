@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity, useSubscribe } from '@bitsocial/bitsocial-react-hooks';
@@ -190,18 +190,33 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
 
   const { mediaPreviewOption, thumbnailDisplayOption } = useContentOptionsStore();
 
-  const [isExpanded, setIsExpanded] = useState(
-    Boolean((isInAuthorView && crosspost && !title && !content) || ((isInPostPageView || isInPendingPostView) && mediaPreviewOption === 'autoExpandAll')),
+  // Mount the Markdown body on first expansion, then keep it mounted across toggles like before.
+  const [expansion, setExpansion] = useState<'unopened' | 'expanded' | 'collapsed'>(
+    (isInAuthorView && crosspost && !title && !content) || ((isInPostPageView || isInPendingPostView) && mediaPreviewOption === 'autoExpandAll')
+      ? 'expanded'
+      : 'unopened',
   );
+  const isExpanded = expansion === 'expanded';
+  const opening = useRef(false);
   // An expanded post with text renders markdown; wait for its chunk (normally already preloaded) so
   // the expansion commits once with its content instead of growing again when the chunk arrives.
   // Collapsing, and expanding media-only posts, need no markdown and happen immediately.
   const toggleExpanded = () => {
-    if (isExpanded || !(content || removed || deleted || crosspost)) {
-      setIsExpanded((expanded) => !expanded);
+    // A second click can cancel the first before the shared Markdown chunk arrives.
+    if (opening.current) {
+      opening.current = false;
       return;
     }
-    void loadMarkdown({ retryFailed: true }).then(() => setIsExpanded(true));
+    if (isExpanded || !(content || removed || deleted || crosspost)) {
+      setExpansion((current) => (current === 'expanded' ? 'collapsed' : 'expanded'));
+      return;
+    }
+    opening.current = true;
+    void loadMarkdown({ retryFailed: true }).then(() => {
+      if (!opening.current) return;
+      opening.current = false;
+      setExpansion('expanded');
+    });
   };
 
   const [isEditing, setIsEditing] = useState(false);
@@ -256,12 +271,36 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
   const isMobile = useIsMobile();
   const prefetchPost = usePrefetchIntent({ commentCid: cid, communityAddress });
   const prefetchCommunity = usePrefetchIntent({ communityAddress });
-  const windowWidth = useWindowWidth();
+  const narrow = useWindowWidth() < 770;
   const pinnedPostsCount = usePinnedPostsStore((state) => state.pinnedPostsCount);
   let rank = (index ?? 0) + 1;
   if (isInCommunityView) {
     rank = rank - pinnedPostsCount;
   }
+
+  const expando =
+    !content && !link && !hasGallery ? null : isEditing ? (
+      <CommentEditForm commentCid={cid} hideCommentEditForm={hideCommentEditForm} />
+    ) : (
+      <Expando
+        authorBanned={isAuthorBannedForComment(post)}
+        authorEditReason={edit?.reason}
+        commentMediaInfo={commentMediaInfo}
+        content={removed ? `[${lowerCase(t('removed'))}]` : deleted ? `[${lowerCase(t('deleted'))}]` : content}
+        expanded={isExpanded}
+        galleryMediaInfos={galleryMediaInfos}
+        link={link}
+        modEditReason={reason}
+        nsfw={nsfw}
+        number={number}
+        postOptions={postOptions}
+        quotedCids={quotedCids}
+        deleted={deleted}
+        removed={removed}
+        showContent={expansion !== 'unopened'}
+        spoiler={spoiler && (content || link || hasGallery)}
+      />
+    );
 
   return (
     <div className={styles.content} key={index}>
@@ -397,60 +436,10 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                 />
                 {crosspost && !deleted && !removed && isExpanded && <CrosspostPreview crosspost={crosspost} destination={communityAddress} />}
               </div>
-              {!(windowWidth < 770) && !(!content && !link && !hasGallery) && (
-                <>
-                  {isEditing ? (
-                    <CommentEditForm commentCid={cid} hideCommentEditForm={hideCommentEditForm} />
-                  ) : (
-                    <Expando
-                      authorBanned={isAuthorBannedForComment(post)}
-                      authorEditReason={edit?.reason}
-                      commentMediaInfo={commentMediaInfo}
-                      content={removed ? `[${lowerCase(t('removed'))}]` : deleted ? `[${lowerCase(t('deleted'))}]` : content}
-                      expanded={isExpanded}
-                      galleryMediaInfos={galleryMediaInfos}
-                      link={link}
-                      modEditReason={reason}
-                      nsfw={nsfw}
-                      number={number}
-                      postOptions={postOptions}
-                      quotedCids={quotedCids}
-                      deleted={deleted}
-                      removed={removed}
-                      showContent={true}
-                      spoiler={spoiler && (content || link || hasGallery)}
-                    />
-                  )}
-                </>
-              )}
+              {!narrow && expando}
             </div>
           </div>
-          {windowWidth < 770 && !(!content && !link && !hasGallery) && (
-            <>
-              {isEditing ? (
-                <CommentEditForm commentCid={cid} hideCommentEditForm={hideCommentEditForm} />
-              ) : (
-                <Expando
-                  authorBanned={isAuthorBannedForComment(post)}
-                  authorEditReason={edit?.reason}
-                  commentMediaInfo={commentMediaInfo}
-                  content={removed ? `[${lowerCase(t('removed'))}]` : deleted ? `[${lowerCase(t('deleted'))}]` : content}
-                  expanded={isExpanded}
-                  galleryMediaInfos={galleryMediaInfos}
-                  link={link}
-                  modEditReason={reason}
-                  nsfw={nsfw}
-                  number={number}
-                  postOptions={postOptions}
-                  quotedCids={quotedCids}
-                  deleted={deleted}
-                  removed={removed}
-                  showContent={true}
-                  spoiler={spoiler && (content || link || hasGallery)}
-                />
-              )}
-            </>
-          )}
+          {narrow && expando}
         </div>
       </div>
     </div>

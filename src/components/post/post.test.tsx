@@ -10,6 +10,9 @@ import Post from './post';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  pathname: '/s/example.bso/comments/post-cid',
+  width: 1200,
+  markdown: Promise.resolve(),
   thumbnailProps: undefined as Record<string, any> | undefined,
   expandoProps: undefined as Record<string, any> | undefined,
   expandButtonProps: undefined as Record<string, any> | undefined,
@@ -27,7 +30,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to, state }: { children: React.ReactNode; to: string; state?: unknown }) =>
     createElement('a', { 'data-to': to, 'data-state': state === undefined ? undefined : JSON.stringify(state) }, children),
-  useLocation: () => ({ pathname: '/s/example.bso/comments/post-cid', search: '' }),
+  useLocation: () => ({ pathname: testState.pathname, search: '' }),
   useParams: () => ({ communityAddress: 'example.bso', commentCid: 'post-cid' }),
 }));
 vi.mock('../../hooks/use-upvote', () => ({ default: () => [false, vi.fn()] }));
@@ -36,7 +39,7 @@ vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => false }));
 vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
-vi.mock('../../hooks/use-window-width', () => ({ default: () => 1200 }));
+vi.mock('../../hooks/use-window-width', () => ({ default: () => testState.width }));
 vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '', getFormattedTimeAgo: () => '' }));
 vi.mock('../comment-edit-form', () => ({ default: () => null }));
 vi.mock('../comment-tools', () => ({ default: () => null }));
@@ -48,7 +51,7 @@ vi.mock('../expand-button', () => ({
   },
 }));
 vi.mock('../flair', () => ({ default: () => null }));
-vi.mock('../markdown', () => ({ loadMarkdown: () => Promise.resolve() }));
+vi.mock('../markdown', () => ({ loadMarkdown: () => testState.markdown }));
 vi.mock('../thumbnail', () => ({
   default: (props: Record<string, any>) => {
     testState.thumbnailProps = props;
@@ -82,8 +85,11 @@ const render = async (post: Record<string, any>) => {
   await act(async () => root.render(createElement(Post, { post: post as any })));
 };
 
-describe('Post media of author-deleted posts', () => {
+describe('Post content and media', () => {
   beforeEach(() => {
+    testState.pathname = '/s/example.bso/comments/post-cid';
+    testState.width = 1200;
+    testState.markdown = Promise.resolve();
     testState.thumbnailProps = undefined;
     testState.expandoProps = undefined;
     testState.expandButtonProps = undefined;
@@ -95,6 +101,47 @@ describe('Post media of author-deleted posts', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it.each([1200, 390])('defers the feed body until first expansion and retains it on collapse at %i px', async (width) => {
+    testState.pathname = '/hot';
+    testState.width = width;
+    const post = { ...imagePost, spoiler: true };
+    await render(post);
+    expect(testState.expandoProps).toMatchObject({ expanded: false, showContent: false });
+
+    const toggle = () => act(async () => testState.expandButtonProps!.toggleExpanded());
+    await render({ ...post, content: 'Edited body' });
+    await toggle();
+    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: 'Edited body' });
+    expect(testState.expandoProps?.spoiler).toBeTruthy();
+
+    await toggle();
+    expect(testState.expandoProps).toMatchObject({ expanded: false, showContent: true });
+    await render({ ...post, removed: true, reason: 'Off topic' });
+    await toggle();
+    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: '[removed]', modEditReason: 'Off topic' });
+  });
+
+  it('keeps the body unmounted when a second toggle cancels a pending expansion', async () => {
+    testState.pathname = '/hot';
+    const chunk = Promise.withResolvers<void>();
+    testState.markdown = chunk.promise;
+    await render(imagePost);
+    const toggle = () => act(async () => testState.expandButtonProps!.toggleExpanded());
+    await toggle();
+    expect(testState.expandoProps).toMatchObject({ expanded: false, showContent: false });
+    await toggle();
+    await act(async () => chunk.resolve());
+    expect(testState.expandoProps).toMatchObject({ expanded: false, showContent: false });
+
+    await toggle();
+    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true });
+  });
+
+  it('renders the body immediately on an auto-expanded post page', async () => {
+    await render(imagePost);
+    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: imagePost.content });
   });
 
   it('shows the link and media of a post that is not deleted', async () => {
