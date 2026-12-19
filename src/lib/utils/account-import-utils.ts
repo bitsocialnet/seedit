@@ -109,7 +109,7 @@ const hasLocalhostRpc = (options: PkcOptions): boolean => {
  *
  * Logic:
  * - Preserves non-localhost RPC configurations
- * - On Electron: replaces pubsub providers with localhost RPC
+ * - On Electron: keeps a configured node or uses the default localhost RPC
  * - On Web: replaces localhost RPC with pubsub providers
  * - Sets platform-appropriate defaults for missing configurations
  */
@@ -138,9 +138,8 @@ export const transformPkcOptionsForImport = (importedAccount: ImportedAccount, i
   }
 
   if (isElectron) {
-    // Empty browser lists do not override an existing local RPC endpoint.
-    const hasBrowserProviders = currentOptions.pubsubKuboRpcClientsOptions?.length || currentOptions.ipfsGatewayUrls?.length;
-    return currentOptions.pkcRpcClientsOptions?.length && !hasBrowserProviders ? currentOptions : getPlatformDefaults();
+    // PKC uses the configured RPC node even when a backup also carries browser providers.
+    return currentOptions.pkcRpcClientsOptions?.length ? currentOptions : getPlatformDefaults();
   } else {
     // On web: if account has localhost RPC, replace with pubsub providers
     if (hasLocalhostRpc(currentOptions)) {

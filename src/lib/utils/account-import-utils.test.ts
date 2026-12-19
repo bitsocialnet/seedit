@@ -273,6 +273,15 @@ describe('provider defaults on import', () => {
     expect(restore(options, true)).toMatchObject(options);
   });
 
+  it('keeps the configured Electron node when normalizing a version 1 pubsub list', () => {
+    const node = { pkcRpcClientsOptions: ['ws://127.0.0.1:19400'], dataPath: '/custom' };
+    const backup = { account: { version: 1, pkcOptions: { ...node, pubsubHttpClientsOptions: previous.pubsubKuboRpcClientsOptions } } };
+    const result = JSON.parse(processImportedAccount(JSON.stringify(backup), true)).account.pkcOptions;
+    expect(result).toMatchObject({ ...node, pubsubKuboRpcClientsOptions: pubsub });
+    expect(result).not.toHaveProperty('pubsubHttpClientsOptions');
+    expect(restore(result, true)).toEqual(result);
+  });
+
   it('migrates a previous pubsub field before the backup reaches hooks', () => {
     const options = restore({ pubsubHttpClientsOptions: previous.pubsubKuboRpcClientsOptions });
     expect(options.pubsubKuboRpcClientsOptions).toEqual(pubsub);
