@@ -268,6 +268,11 @@ describe('provider defaults on import', () => {
     });
   });
 
+  it.each(['ipfsGatewayUrls', 'pubsubKuboRpcClientsOptions'])('keeps a custom Electron RPC port with an empty %s list', (field) => {
+    const options = { pkcRpcClientsOptions: ['ws://localhost:19400'], [field]: [] };
+    expect(restore(options, true)).toMatchObject(options);
+  });
+
   it('migrates a previous pubsub field before the backup reaches hooks', () => {
     const options = restore({ pubsubHttpClientsOptions: previous.pubsubKuboRpcClientsOptions });
     expect(options.pubsubKuboRpcClientsOptions).toEqual(pubsub);

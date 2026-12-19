@@ -96,11 +96,6 @@ const hasNonLocalhostRpc = (options: PkcOptions): boolean => {
   return hasRpcOptions && (options.pkcRpcClientsOptions?.some((url) => !isLocalhostRpc(url)) ?? false);
 };
 
-// Check if account has pubsub providers configured
-const hasPubsubProviders = (options: PkcOptions): boolean => {
-  return Array.isArray(options.pubsubKuboRpcClientsOptions) || Array.isArray(options.ipfsGatewayUrls);
-};
-
 const hasBrowserLibp2pProvider = (options: PkcOptions): boolean => (options.libp2pJsClientsOptions?.length ?? 0) > 0;
 
 // Check if account has localhost RPC configured
@@ -143,19 +138,17 @@ export const transformPkcOptionsForImport = (importedAccount: ImportedAccount, i
   }
 
   if (isElectron) {
-    // On electron: if account has pubsub providers, replace with localhost RPC
-    if (hasPubsubProviders(currentOptions)) {
-      return getPlatformDefaults();
-    }
-    // If already has localhost RPC or no providers, use electron defaults
-    return (currentOptions.pkcRpcClientsOptions?.length ?? 0) > 0 ? currentOptions : getPlatformDefaults();
+    // Empty browser lists do not override an existing local RPC endpoint.
+    const hasBrowserProviders = currentOptions.pubsubKuboRpcClientsOptions?.length || currentOptions.ipfsGatewayUrls?.length;
+    return currentOptions.pkcRpcClientsOptions?.length && !hasBrowserProviders ? currentOptions : getPlatformDefaults();
   } else {
     // On web: if account has localhost RPC, replace with pubsub providers
     if (hasLocalhostRpc(currentOptions)) {
       return getPlatformDefaults();
     }
-    // Preserve both current browser transports; missing transports use web defaults.
-    return hasBrowserLibp2pProvider(currentOptions) || hasPubsubProviders(currentOptions) ? currentOptions : getPlatformDefaults();
+    // In the browser, even an empty provider list is an explicit setting.
+    const hasBrowserLists = Array.isArray(currentOptions.pubsubKuboRpcClientsOptions) || Array.isArray(currentOptions.ipfsGatewayUrls);
+    return hasBrowserLibp2pProvider(currentOptions) || hasBrowserLists ? currentOptions : getPlatformDefaults();
   }
 };
 
