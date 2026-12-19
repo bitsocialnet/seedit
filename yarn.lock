@@ -1395,15 +1395,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.8.0":
-  version: 0.8.0
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.8.0"
+"@bitsocial/bitsocial-react-hooks@npm:0.9.0":
+  version: 0.9.0
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.9.0"
   dependencies:
     "@bitsocial/bso-resolver": "npm:0.3.2"
     "@bitsocial/wordfilter-challenge": "npm:0.5.0"
     "@noble/curves": "npm:2.4.0"
     "@noble/hashes": "npm:2.4.0"
-    "@pkcprotocol/pkc-js": "npm:0.0.187"
+    "@pkcprotocol/pkc-js": "npm:0.0.194"
     "@pkcprotocol/pkc-logger": "npm:0.3.1"
     ethers: "npm:5.8.0"
     localforage: "npm:1.10.0"
@@ -1417,7 +1417,7 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/817c9d83f4016903e75a2d608b7019ef915756181137f0701a3f6fd223ac6055af11a2215473d02f2e6a83fc00ff34fe4d903f197013ccde423a82b8e7a65c81
+  checksum: 10c0/878e68c11e29924d227dba0a45ea8e3eb10c6ef53c0f66020cff731a0ea80514543b07b7e5b60f73623622bb0f295a461a15a436e34385aef16ab8edaa7d788b
   languageName: node
   linkType: hard
 
@@ -6495,9 +6495,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.10":
-  version: 7.1.0-pkc.10
-  resolution: "@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.10"
+"@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.11":
+  version: 7.1.0-pkc.11
+  resolution: "@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.11"
   dependencies:
     "@ipld/dag-cbor": "npm:^10.0.1"
     "@ipld/dag-json": "npm:^11.0.0"
@@ -6529,13 +6529,13 @@ __metadata:
     uint8arrays: "npm:^6.1.1"
     undici: "npm:8.14.1"
     wherearewe: "npm:^2.0.1"
-  checksum: 10c0/b39ca00f604aff47a82f13279dc4f977ac88ec56392e833876eedc7437eb8f778450e6d31cb352a4da3491aed55993fb3c490d84f0fe3b1aa829a96e68784209
+  checksum: 10c0/b7506bb7c9a4791bcbdb7848e4f003e3fe2e749a95e2c1a5f362b371a5cf95e6818a41e49f8363d1204170c5aa025a49f7b648b56cd61405a77d0fe7ca0bc712
   languageName: node
   linkType: hard
 
-"@pkcprotocol/pkc-js@npm:0.0.190":
-  version: 0.0.190
-  resolution: "@pkcprotocol/pkc-js@npm:0.0.190"
+"@pkcprotocol/pkc-js@npm:0.0.194":
+  version: 0.0.194
+  resolution: "@pkcprotocol/pkc-js@npm:0.0.194"
   dependencies:
     "@enhances/with-resolvers": "npm:0.0.5"
     "@helia/bitswap": "npm:4.0.20"
@@ -6557,7 +6557,7 @@ __metadata:
     "@multiformats/murmur3": "npm:2.2.5"
     "@noble/curves": "npm:2.4.0"
     "@noble/hashes": "npm:2.4.0"
-    "@pkcprotocol/kubo-rpc-client": "npm:7.1.0-pkc.10"
+    "@pkcprotocol/kubo-rpc-client": "npm:7.1.0-pkc.11"
     "@pkcprotocol/pkc-logger": "npm:0.3.1"
     "@types/better-sqlite3": "npm:7.6.13"
     assert: "npm:2.1.0"
@@ -6603,7 +6603,7 @@ __metadata:
     uuid: "npm:14.0.3"
     ws: "npm:8.23.1"
     zod: "npm:4.6.7"
-  checksum: 10c0/6d553affa2e6b79c9fc2c5c6a3b0f8c3ff6e4deba854bdde37c235faed34c800573cbe910fba29df29858e56ebe169206d3a47b8f0600286725a9420db43a79f
+  checksum: 10c0/a0da959a73a56ca1d3fbbd5c21546e98f5a831e07cbf07d17c422f8bc38798953e3c53e3dae7ead2a1be5c8f0954dfa4e370e15708345edc196046603f178bc8
   languageName: node
   linkType: hard
 
@@ -19743,7 +19743,7 @@ __metadata:
   resolution: "seedit@workspace:."
   dependencies:
     "@babel/core": "npm:7.29.7"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.8.0"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.9.0"
     "@bitsocial/bso-resolver": "npm:0.3.2"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"
@@ -19762,7 +19762,7 @@ __metadata:
     "@floating-ui/react": "npm:0.26.1"
     "@noble/curves": "npm:2.0.1"
     "@noble/hashes": "npm:2.0.1"
-    "@pkcprotocol/pkc-js": "npm:0.0.190"
+    "@pkcprotocol/pkc-js": "npm:0.0.194"
     "@playwright/cli": "npm:0.1.19"
     "@reforged/maker-appimage": "npm:6.0.0"
     "@rolldown/plugin-babel": "npm:0.2.4"

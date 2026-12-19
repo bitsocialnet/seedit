@@ -8,10 +8,10 @@
   "private": true,
   "packageManager": "yarn@4.17.1",
   "engines": {
-    "node": "^22.23.5 || ^24.22.3 || >=26.13.1"
+    "node": "^22.23.5 || ^24.22.3 || >=26.15.1"
   },
   "dependencies": {
-    "@bitsocial/bitsocial-react-hooks": "0.8.0",
+    "@bitsocial/bitsocial-react-hooks": "0.9.0",
     "@bitsocial/bso-resolver": "0.3.2",
     "@capacitor/app": "7.0.1",
     "@capacitor/filesystem": "7.1.4",
@@ -22,7 +22,7 @@
     "@floating-ui/react": "0.26.1",
     "@noble/curves": "2.0.1",
     "@noble/hashes": "2.0.1",
-    "@pkcprotocol/pkc-js": "0.0.190",
+    "@pkcprotocol/pkc-js": "0.0.194",
     "@ui-sdk/core": "0.1.0-beta.6",
     "@ui-sdk/react": "0.1.0-beta.6",
     "@vercel/analytics": "1.6.1",
@@ -254,7 +254,7 @@
     "@babel/plugin-transform-modules-systemjs": "7.29.4",
     "@libp2p/gossipsub": "17.2.1",
     "multiformats@npm:^14.0.0": "14.0.5",
-    "@pkcprotocol/pkc-js": "0.0.190",
+    "@pkcprotocol/pkc-js": "0.0.194",
     "@libp2p/kad-dht": "16.4.4",
     "@protobufjs/utf8": "1.1.1",
     "bn.js@npm:^4.0.0": "4.12.3",
