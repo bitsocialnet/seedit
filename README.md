@@ -1,27 +1,35 @@
-[![Build Status](https://img.shields.io/github/actions/workflow/status/bitsocialnet/seedit/test.yml?branch=master)](https://github.com/bitsocialnet/seedit/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/bitsocialnet/seedit)](https://github.com/bitsocialnet/seedit/releases/latest)
-[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](https://github.com/bitsocialnet/seedit/blob/master/LICENSE)
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
-
-<p>
-  <img src="public/assets/sprout/sprout.png" alt="" height="72" align="middle">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/assets/sprout/seedit-text-dark.svg">
-    <img src="public/assets/sprout/seedit-text-light.svg" alt="Seedit" height="44" align="middle">
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: no-preference)" srcset="docs/screenshots/sprout.svg#grow">
+    <img src="public/assets/sprout/sprout.png" alt="" height="92" align="middle">
+  </picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/sprout/seedit-text-dark.svg">
+    <img src="public/assets/sprout/seedit-text-light.svg" alt="Seedit" height="58" align="middle">
   </picture>
 </p>
 
-_Telegram group for this repo https://t.me/seeditreact_
+<p align="center"><strong>Your communities, one front page.</strong></p>
 
-# Seedit
+<p align="center"><a href="https://seedit.app/?ui=modern">Open Modern</a> · <a href="https://seedit.app/?ui=old">Open Old</a> · <a href="#downloads">Downloads</a></p>
 
-Seedit is a serverless, adminless, decentralized and open-source reddit alternative built on the [Bitsocial protocol](https://bitsocial.net), with a modern interface by default and the classic old.reddit-style interface one click away. Like reddit, anyone can create a community and browse a front page of the communities they joined. Unlike reddit, **every community is independently owned and hosted by its own peer-to-peer node**, and a subscription points directly at that community's address instead of at a platform account.
+Seedit is an open-source Reddit alternative built on the [Bitsocial protocol](https://bitsocial.net). Anyone can start a community, host it on their own node and set the rules. Join a few and their posts become your front page.
+
+## Seedit in two layouts
+
+[**Modern**](https://seedit.app/?ui=modern) opens by default. Switch between cards and compact rows, with your communities one click away in the sidebar.
+
+[![Seedit’s Modern home feed in compact view](docs/screenshots/modern-ui.webp)](https://seedit.app/?ui=modern)
+
+[**Old**](https://seedit.app/?ui=old) fits more posts on screen with small type, voting arrows and the familiar sort tabs from old.reddit.
+
+[![The same front page in Seedit’s Old interface](docs/screenshots/old-ui.webp)](https://seedit.app/?ui=old)
+
+Switch in the account menu or settings. Your account, subscriptions and links work in both layouts, and each has light and dark themes. See [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md) for the thinking behind them.
 
 ## Key Features
 
 ### Independently Owned Communities
 
-Seedit has no global administrator and no backend to sign up to. A community is a Bitsocial community run by its owner's own node; the owner controls its content, moderation, rules, and anti-spam challenges. The web app is a static app shell: it loads from any host, and all community data arrives from peers.
+When you [create a community](#creating-a-community), you control its content, moderation, rules and anti-spam challenges. Seedit has no global administrator or central signup service. The web app can load from any static host and fetches community data from peers.
 
 Your identity is a local key pair, not an account on a server. Subscriptions, votes, and drafts live in your client and travel with you between Bitsocial clients.
 
@@ -32,20 +40,6 @@ Short discovery routes are separate from subscriptions. A route such as `/s/pics
 Joining from that route subscribes to the winner's **exact** community address. A later winner change never silently replaces the subscription: Seedit offers to switch, keep both, or keep the current community, and automatic switching is an explicit per-directory preference that leaves an undoable notice. Post permalinks also use exact addresses, so shared links stay durable.
 
 The directory model is designed for decentralized voting. During bootstrap, finalized snapshots are published through [bitsocialnet/lists](https://github.com/bitsocialnet/lists). See the [directory routes architecture decision](docs/architecture/directory-routes.md) for the complete model, including snapshot rules and rejected alternatives.
-
-### Two Interfaces, One App
-
-Seedit ships two interfaces from the same build. Both share your account, subscriptions, and links, so you can switch at any time from settings or the account menu, or open [seedit.app/?ui=old](https://seedit.app/?ui=old) to go straight to the old interface.
-
-**Modern** (the default) reads like a current community app: a header with search and create, your communities in a left navigation, a centered feed with a card or compact view, and a right rail for context.
-
-![Seedit's modern interface showing the home feed in compact view](docs/screenshots/modern-ui.webp)
-
-**Old** keeps the old.reddit interaction language Seedit started with: dense feed rows, the familiar voting and metadata order, square legacy controls, small browser-native typography, sort tabs and time filters, and a practical sidebar.
-
-![Seedit's old interface showing the same home feed in old.reddit style](docs/screenshots/old-ui.webp)
-
-Both have light and dark themes. The visual system is documented in [DESIGN.md](DESIGN.md), and the product intent in [PRODUCT.md](PRODUCT.md).
 
 ### Search
 
@@ -119,6 +113,13 @@ To propose a community, open a pull request in [bitsocialnet/lists](https://gith
 Directory assignment only affects discovery. Even without it, anyone can reach your community at any time through its address, the search box, or a subscription.
 
 ## Development
+
+[![Build Status](https://img.shields.io/github/actions/workflow/status/bitsocialnet/seedit/test.yml?branch=master)](https://github.com/bitsocialnet/seedit/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/bitsocialnet/seedit)](https://github.com/bitsocialnet/seedit/releases/latest)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](https://github.com/bitsocialnet/seedit/blob/master/LICENSE)
+[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
+
+[Join the Seedit developer group on Telegram](https://t.me/seeditreact)
 
 ### Prerequisites
 
