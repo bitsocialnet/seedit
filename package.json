@@ -176,12 +176,12 @@
     "oxlint": "1.89.0",
     "progress": "2.0.3",
     "react-doctor": "0.9.14",
-    "rolldown": "1.2.15",
+    "rolldown": "1.2.19",
     "smol-toml": "1.9.1",
     "stream-browserify": "3.0.0",
     "tar": "8.1.8",
     "typescript": "7.0.2",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vite-plugin-node-polyfills": "0.28.0",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "4.1.12",
@@ -189,7 +189,7 @@
     "yauzl": "3.4.0"
   },
   "optionalDependencies": {
-    "portless": "0.11.1"
+    "portless": "0.19.0"
   },
   "resolutions": {
     "cross-spawn@npm:^6.0.0": "6.0.8",
@@ -200,7 +200,7 @@
     "handlebars@npm:^4.7.7": "4.7.10",
     "js-yaml": "4.3.2",
     "baseline-browser-mapping": "2.11.0",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "qs": "6.16.0",
     "mdast-util-to-hast": "13.2.1",
     "node-forge": "1.4.4",

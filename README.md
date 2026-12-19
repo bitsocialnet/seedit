@@ -122,12 +122,12 @@ Directory assignment only affects discovery. Even without it, anyone can reach y
 
 ### Prerequisites
 
-- Node.js 22.24.0, pinned in [`.nvmrc`](./.nvmrc)
+- Node.js 24.24.0 for local HTTPS development. Portless requires Node.js 24 or newer. With Node.js 22.24.0 from [`.nvmrc`](./.nvmrc), use `PORTLESS=0 yarn start` to run Vite directly.
 - Corepack enabled once per machine: `corepack enable`
 
 ### Contributor Setup
 
-1. `nvm install && nvm use`
+1. `nvm install 24.24.0 && nvm use 24.24.0`
 2. `corepack enable` (once per machine)
 3. Use plain `yarn install`, `yarn build`, and `yarn test` from then on — never npm, so `yarn.lock` stays valid
 
@@ -137,6 +137,8 @@ Directory assignment only affects discovery. Even without it, anyone can reach y
 2. `yarn start` to run the web client
 
 The dev server runs at https://seedit.localhost via [Portless](https://github.com/vercel-labs/portless), which gives each Bitsocial project a stable, named URL instead of a random port, and serves it through an HTTPS proxy on port 443. On non-`master` branches, or when another process already holds the canonical route, `yarn start` automatically uses a branch-scoped `*.seedit.localhost` URL instead of failing, suffixing (`-2`, `-3`, ...) until it finds a free route. To bypass Portless and use plain Vite, run `PORTLESS=0 yarn start`; it probes from port `3000` unless you pin `PORT` yourself.
+
+Installing Portless leaves an existing proxy running with its old network settings. Once the shared proxy is idle, run `yarn portless proxy stop`, then `yarn start`. The updated proxy listens on loopback by default.
 
 ### Scripts
 

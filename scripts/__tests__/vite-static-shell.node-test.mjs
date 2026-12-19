@@ -4,11 +4,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { APP_PRELOAD_ATTRIBUTE as ATTRIBUTE } from '../vite-app-preload.mjs';
 import { STATIC_SHELL_ATTRIBUTE, STATIC_SHELL_VARIANTS, injectStaticShell, inlineStartupStylesheets } from '../vite-static-shell.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-
-const ATTRIBUTE = 'data-seedit-app-preload';
 
 test('inlines startup stylesheets in place and keeps a disabled link for the runtime helper', () => {
   const html = [
