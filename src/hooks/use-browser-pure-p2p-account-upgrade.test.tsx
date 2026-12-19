@@ -62,6 +62,30 @@ describe('useBrowserPureP2PAccountUpgrade account recovery', () => {
     testState.accountsState = 'succeeded';
   });
 
+  it('updates active and inactive router defaults without changing custom lists or reloading', async () => {
+    const old = ['https://routing.lol', 'https://peers.pleb.bot', 'https://peers.plebpubsub.xyz', 'https://peers.forumindex.com'];
+    const current = ['https://peers.pleb.bot', 'https://routing.lol', 'https://routerofbitsocial.xyz', 'https://bsotracker.online'];
+    const active = { id: 'active', name: 'Active', pkcOptions: { httpRoutersOptions: old, libp2pJsClientsOptions: [{ key: 'libp2pjs' }] } };
+    const inactive = {
+      id: 'inactive',
+      name: 'Inactive',
+      pkcOptions: {
+        httpRoutersOptions: ['https://peers.plebpubsub.xyz', 'https://routing.lol', 'https://peers.pleb.bot'],
+        ipfsGatewayUrls: ['https://mine.example'],
+        pubsubKuboRpcClientsOptions: [],
+      },
+    };
+    const custom = { ...active, id: 'custom', pkcOptions: { ...active.pkcOptions, httpRoutersOptions: [...old, 'https://mine.example'] } };
+    const accounts = [active, inactive, custom];
+    testState.setAccount.mockResolvedValue(undefined);
+    await renderWith(active, accounts);
+    expect(testState.setAccount).toHaveBeenCalledTimes(2);
+    expect(testState.setAccount).toHaveBeenCalledWith({ ...active, pkcOptions: { ...active.pkcOptions, httpRoutersOptions: current } });
+    expect(testState.setAccount).toHaveBeenCalledWith({ ...inactive, pkcOptions: { ...inactive.pkcOptions, httpRoutersOptions: current } });
+    await renderWith(active, [...testState.setAccount.mock.calls.map(([saved]) => saved), custom]);
+    expect(testState.setAccount).toHaveBeenCalledTimes(2);
+  });
+
   it('recreates an account each time the only account is deleted', async () => {
     await renderWith(undefined, []);
     expect(testState.createAccount).toHaveBeenCalledTimes(1);

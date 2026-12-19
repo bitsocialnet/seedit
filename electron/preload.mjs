@@ -4,7 +4,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron';
 
 const defaultPkcOptions = {
   pkcRpcClientsOptions: ['ws://localhost:9138'],
-  httpRoutersOptions: ['https://peers.pleb.bot', 'https://routing.lol', 'https://peers.forumindex.com', 'https://peers.plebpubsub.xyz'],
+  httpRoutersOptions: ['https://peers.pleb.bot', 'https://routing.lol', 'https://routerofbitsocial.xyz', 'https://bsotracker.online'],
 };
 
 contextBridge.exposeInMainWorld('isElectron', true);
