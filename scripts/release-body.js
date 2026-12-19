@@ -117,7 +117,7 @@ const htmlSection = section('Static HTML build', [htmlZip && `- seedit-html (zip
 
 const downloads = [macSection, winSection, linuxSection, androidSection, htmlSection].filter(Boolean).join('\n\n');
 
-const releaseBody = `This release brings Reddit-style post cards to the modern interface, posts with several images, videos or audio files, a moderator approval queue that notifies authors, crossposting, search by address or CID, and YouTube links that play in place.
+const releaseBody = `This release speeds up browsing, fixes stalled replies and keeps desktop RPC keys out of logs.
 
 - Web app: https://seedit.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [seedit.eth.limo](https://seedit.eth.limo), [seedit.eth.link](https://seedit.eth.link), [dweb.link/ipfs.io](https://dweb.link/ipns/seedit.eth)

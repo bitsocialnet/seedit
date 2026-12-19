@@ -1,3 +1,19 @@
+## [0.9.1](https://github.com/bitsocialnet/seedit/compare/v0.9.0...v0.9.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** upgrade client runtime and redact Electron RPC logs ([#943](https://github.com/bitsocialnet/seedit/issues/943)) ([3993a77](https://github.com/bitsocialnet/seedit/commit/3993a7732d0d416e1a74c4c5b21e2358109f2959))
+* **dev:** patch Vite and bind Portless to loopback by default ([#941](https://github.com/bitsocialnet/seedit/issues/941)) ([7e99515](https://github.com/bitsocialnet/seedit/commit/7e9951586c8a86ffb6d42314618456fe3024c375))
+* **release:** avoid the redundant npx-wrapped Yarn build on Windows ([#940](https://github.com/bitsocialnet/seedit/issues/940)) ([3c64014](https://github.com/bitsocialnet/seedit/commit/3c64014ac23f02292809cbc34d9bf960075ee91f))
+
+
+### Performance Improvements
+
+* **browsing:** cache offline translations and defer collapsed post Markdown ([#945](https://github.com/bitsocialnet/seedit/issues/945)) ([7318d08](https://github.com/bitsocialnet/seedit/commit/7318d083c21a9434852874f9da1d007ff4fda05a))
+
+
+
 # [0.9.0](https://github.com/bitsocialnet/seedit/compare/v0.8.2...v0.9.0) (2026-12-16)
 
 
