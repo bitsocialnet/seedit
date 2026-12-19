@@ -515,6 +515,20 @@ describe('BSIP-26 services', () => {
     });
     expect(testState.discoverAccountService).not.toHaveBeenCalled();
   });
+  it('updates old routers when key recovery copies a personal node without modifying the source account', async () => {
+    const key = 'A'.repeat(43);
+    const active = testState.accounts['account-1'];
+    const node = ['wss://mine.example/my-node-auth-key'];
+    const old = ['https://peers.pleb.bot', 'https://routing.lol', 'https://peers.forumindex.com', 'https://peers.plebpubsub.xyz'];
+    active.pkcOptions = { pkcRpcClientsOptions: node, httpRoutersOptions: [...old] };
+    active.pkc = { createSigner: async () => ({ address: 'restored', privateKey: key + '=' }) };
+    await importAccountKey(key);
+    expect(testState.accounts['account-2'].pkcOptions).toEqual({
+      pkcRpcClientsOptions: node,
+      httpRoutersOptions: ['https://peers.pleb.bot', 'https://routing.lol', 'https://routerofbitsocial.xyz', 'https://bsotracker.online'],
+    });
+    expect(active.pkcOptions.httpRoutersOptions).toEqual(old);
+  });
   it('imports a bare key without contacting a service and uses it for recovery without sending the token to a personal RPC', async () => {
     const key = 'A'.repeat(43);
     const active = testState.accounts['account-1'];

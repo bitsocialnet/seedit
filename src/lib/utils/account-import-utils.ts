@@ -1,14 +1,8 @@
+import { DEFAULT_HTTP_ROUTER_URLS, DEFAULT_IPFS_GATEWAY_URLS, DEFAULT_PUBSUB_URLS, migrateProviderDefaults, type ProviderOptions } from '../provider-defaults';
 import { getSupportedChainProviders } from './chain-provider-utils';
 import { getBrowserPureP2PAccountOptions, shouldUpgradeBrowserPureP2PAccount } from '../p2p-runtime';
 
-interface PkcOptions {
-  ipfsGatewayUrls?: string[];
-  kuboRpcClientsOptions?: unknown[];
-  libp2pJsClientsOptions?: unknown[];
-  pubsubKuboRpcClientsOptions?: string[];
-  pubsubHttpClientsOptions?: unknown[];
-  pkcRpcClientsOptions?: string[];
-  httpRoutersOptions?: string[];
+interface PkcOptions extends ProviderOptions {
   chainProviders?: {
     [key: string]: {
       urls: string[];
@@ -63,9 +57,9 @@ export const rememberImportedAccountAddress = (address: string, storage: Pick<St
 
 // Default configuration for web/mobile platforms
 export const getDefaultWebConfig = (): PkcOptions => ({
-  ipfsGatewayUrls: ['https://ipfsgateway.xyz', 'https://gateway.plebpubsub.xyz', 'https://gateway.forumindex.com'],
-  pubsubKuboRpcClientsOptions: ['https://pubsubprovider.xyz/api/v0', 'https://plebpubsub.xyz/api/v0', 'https://rannithepleb.com/api/v0'],
-  httpRoutersOptions: ['https://routing.lol', 'https://peers.pleb.bot', 'https://peers.plebpubsub.xyz', 'https://peers.forumindex.com'],
+  ipfsGatewayUrls: [...DEFAULT_IPFS_GATEWAY_URLS],
+  pubsubKuboRpcClientsOptions: [...DEFAULT_PUBSUB_URLS],
+  httpRoutersOptions: [...DEFAULT_HTTP_ROUTER_URLS],
   chainProviders: {
     eth: {
       urls: ['ethers.js', 'https://ethrpc.xyz', 'viem'],
@@ -79,7 +73,7 @@ export const getDefaultWebConfig = (): PkcOptions => ({
 // Default configuration for Electron platform
 export const getDefaultElectronConfig = (): PkcOptions => ({
   pkcRpcClientsOptions: ['ws://localhost:9138'],
-  httpRoutersOptions: ['https://peers.pleb.bot', 'https://routing.lol', 'https://peers.forumindex.com', 'https://peers.plebpubsub.xyz'],
+  httpRoutersOptions: [...DEFAULT_HTTP_ROUTER_URLS],
   chainProviders: {
     eth: {
       urls: ['ethers.js', 'https://ethrpc.xyz', 'viem'],
@@ -102,11 +96,6 @@ const hasNonLocalhostRpc = (options: PkcOptions): boolean => {
   return hasRpcOptions && (options.pkcRpcClientsOptions?.some((url) => !isLocalhostRpc(url)) ?? false);
 };
 
-// Check if account has pubsub providers configured
-const hasPubsubProviders = (options: PkcOptions): boolean => {
-  return (options.pubsubKuboRpcClientsOptions?.length ?? 0) > 0 || (options.ipfsGatewayUrls?.length ?? 0) > 0;
-};
-
 const hasBrowserLibp2pProvider = (options: PkcOptions): boolean => (options.libp2pJsClientsOptions?.length ?? 0) > 0;
 
 // Check if account has localhost RPC configured
@@ -120,7 +109,7 @@ const hasLocalhostRpc = (options: PkcOptions): boolean => {
  *
  * Logic:
  * - Preserves non-localhost RPC configurations
- * - On Electron: replaces pubsub providers with localhost RPC
+ * - On Electron: keeps a configured node or uses the default localhost RPC
  * - On Web: replaces localhost RPC with pubsub providers
  * - Sets platform-appropriate defaults for missing configurations
  */
@@ -149,19 +138,16 @@ export const transformPkcOptionsForImport = (importedAccount: ImportedAccount, i
   }
 
   if (isElectron) {
-    // On electron: if account has pubsub providers, replace with localhost RPC
-    if (hasPubsubProviders(currentOptions)) {
-      return getPlatformDefaults();
-    }
-    // If already has localhost RPC or no providers, use electron defaults
-    return (currentOptions.pkcRpcClientsOptions?.length ?? 0) > 0 ? currentOptions : getPlatformDefaults();
+    // PKC uses the configured RPC node even when a backup also carries browser providers.
+    return currentOptions.pkcRpcClientsOptions?.length ? currentOptions : getPlatformDefaults();
   } else {
     // On web: if account has localhost RPC, replace with pubsub providers
     if (hasLocalhostRpc(currentOptions)) {
       return getPlatformDefaults();
     }
-    // Preserve both current browser transports; missing transports use web defaults.
-    return hasBrowserLibp2pProvider(currentOptions) || hasPubsubProviders(currentOptions) ? currentOptions : getPlatformDefaults();
+    // In the browser, even an empty provider list is an explicit setting.
+    const hasBrowserLists = Array.isArray(currentOptions.pubsubKuboRpcClientsOptions) || Array.isArray(currentOptions.ipfsGatewayUrls);
+    return hasBrowserLibp2pProvider(currentOptions) || hasBrowserLists ? currentOptions : getPlatformDefaults();
   }
 };
 
@@ -195,14 +181,21 @@ export const processImportedAccount = (accountJson: string, isElectron: boolean,
     // of assigning properties onto a primitive, which throws in strict mode.
     importedAccount.account.pkcOptions = undefined;
   }
-  const explicitImportedHttpRoutersOptions = importedAccount.account.pkcOptions?.httpRoutersOptions;
+  // Normalize the old backup field before choosing the transport. Otherwise hooks can
+  // restore it over the migrated providers when reading a version 1 account.
+  const options = importedAccount.account.pkcOptions;
+  if (options && Array.isArray(options.pubsubHttpClientsOptions)) {
+    options.pubsubKuboRpcClientsOptions ??= options.pubsubHttpClientsOptions;
+    delete options.pubsubHttpClientsOptions;
+  }
+  const explicitImportedHttpRoutersOptions = options?.httpRoutersOptions;
 
   if (importedAccount.account.chainProviders) {
     importedAccount.account.chainProviders = getSupportedChainProviders(importedAccount.account.chainProviders);
   }
 
-  if (importedAccount.account.pkcOptions && !Array.isArray(importedAccount.account.pkcOptions.httpRoutersOptions)) {
-    importedAccount.account.pkcOptions.httpRoutersOptions = (isElectron ? getDefaultElectronConfig() : getDefaultWebConfig()).httpRoutersOptions;
+  if (options && !Array.isArray(explicitImportedHttpRoutersOptions)) {
+    options.httpRoutersOptions = [...DEFAULT_HTTP_ROUTER_URLS];
   }
 
   // Transform pkcOptions based on platform and existing config
@@ -225,7 +218,7 @@ export const processImportedAccount = (accountJson: string, isElectron: boolean,
   if (Array.isArray(explicitImportedHttpRoutersOptions)) {
     normalizedPkcOptions.httpRoutersOptions = explicitImportedHttpRoutersOptions;
   }
-  importedAccount.account.pkcOptions = normalizedPkcOptions;
+  importedAccount.account.pkcOptions = migrateProviderDefaults(normalizedPkcOptions);
 
   return JSON.stringify(importedAccount);
 };

@@ -18,6 +18,7 @@ import { type AccountBinding, connectToForge, getForgeRpcUrl, hasOwnNode, isAcco
 import { deleteAccountAfterStarterWrites } from '../lib/utils/starter-account-persistence';
 import { useProfileStore } from '../stores/use-profile-store';
 import { getTurnstileToken } from '../lib/media-hosting';
+import { migrateProviderDefaults } from '../lib/provider-defaults';
 import { queueAccountWrite } from '../stores/forge-account-write';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { createProfileOnForge, updateForgeHosting, useCreatesOnDefaultHost } from './use-forge-hosting';
@@ -267,7 +268,7 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
       createdAt: Math.floor(Date.now() / 1000),
       signer,
       author: { address: signer.address, ...(eth ? { wallets: { eth } } : {}) },
-      ...(hasOwnNode(active) ? { pkcOptions: active.pkcOptions } : {}),
+      ...(hasOwnNode(active) ? { pkcOptions: migrateProviderDefaults(active.pkcOptions) } : {}),
     };
     assertActive(active);
     await importAccount(JSON.stringify({ account }));

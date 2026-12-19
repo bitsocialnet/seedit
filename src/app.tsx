@@ -1,3 +1,4 @@
+import './lib/provider-client';
 import { ComponentType, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { preloadModule } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +45,6 @@ import styles from './app.module.css';
 
 initializeNotificationSystem();
 
-const SettingsUpgradeModal = lazy(() => import('./components/settings-upgrade-modal'));
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
 const LazyViewLoading = () => {
@@ -137,20 +137,9 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
     };
   }, [onModernHome, accountModules]);
 
-  // In the modern interface the modals render inside its shell (see modernLayout), styled with its tokens. Its routes
-  // that still render the old interface outside that shell, like the dev-only debug settings, keep the old modals.
-  const oldModals = (
-    <>
-      <ChallengeModal />
-      <Suspense fallback={null}>
-        <SettingsUpgradeModal />
-      </Suspense>
-    </>
-  );
-
   const globalLayout = (
     <>
-      {!isModern && oldModals}
+      {!isModern && <ChallengeModal />}
       <NotificationHandler />
       <Prefetcher />
       <DirectorySubscriptionReconciler />
@@ -164,9 +153,6 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
   const modernLayout = (
     <ModernLayout>
       <ChallengeModal modern />
-      <Suspense fallback={null}>
-        <SettingsUpgradeModal modern />
-      </Suspense>
       <SignInModal variant='modern' />
     </ModernLayout>
   );
@@ -390,7 +376,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
                 path='/settings/debug'
                 element={
                   <>
-                    {isModern && oldModals}
+                    {isModern && <ChallengeModal />}
                     <Settings />
                   </>
                 }
