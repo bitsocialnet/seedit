@@ -125,6 +125,20 @@ describe('usePublishReply', () => {
     expect(usePublishReplyStore.getState().content['parent-cid']).toBe('Reply body');
   });
 
+  it('preserves a newer draft when an earlier deletion shifts the pending reply index or its challenge is cancelled', async () => {
+    await act(async () => latestValue.setPublishReplyOptions.content('published'));
+    latestValue.publishReply();
+    await testState.lastOptions?.onChallenge({ challenges: [] }, { content: 'published' });
+    await act(async () => latestValue.resetPublishReplyOptions());
+    await act(async () => latestValue.setPublishReplyOptions.content('new draft'));
+
+    // Both reply forms repeat the reset when the pending index changes.
+    await act(async () => latestValue.resetPublishReplyOptions());
+    expect(latestValue.publishReplyOptions?.content).toBe('new draft');
+    await act(async () => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(latestValue.publishReplyOptions?.content).toBe('new draft');
+  });
+
   it('puts the published draft back in the reply form when the challenge is cancelled', async () => {
     await act(async () => {
       latestValue.setPublishReplyOptions.content('Reply body');

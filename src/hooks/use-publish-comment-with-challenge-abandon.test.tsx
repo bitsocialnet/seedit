@@ -14,6 +14,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
+  pending: undefined as Promise<void> | undefined,
   backup: vi.fn(),
   // Like usePublishComment, a publication keeps the options of the render whose publishComment started it.
   publishedOptions: [] as Record<string, any>[],
@@ -28,6 +29,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     index: undefined,
     publishComment: async () => {
       testState.publishedOptions.push(options);
+      return testState.pending;
     },
   }),
 }));
@@ -51,6 +53,7 @@ describe('usePublishCommentWithChallengeAbandon analytics', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.publishedOptions = [];
+    testState.pending = undefined;
     useChallengesStore.setState({ challenges: [] });
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -170,6 +173,88 @@ describe('usePublishCommentWithChallengeAbandon analytics', () => {
     });
     expect(testState.abandonPublish).toHaveBeenCalledOnce();
     expect(restorePublishedDraft).toHaveBeenCalledOnce();
+  });
+
+  it('discards the older pending comment through its own challenge callback, even after the form unmounts', async () => {
+    const restore = vi.fn();
+    const abandonFirst = vi.fn().mockResolvedValue(undefined);
+    const firstPublication = { stop: vi.fn() };
+    await renderWith({ content: 'first reply' }, restore);
+    await publish(startPostingAnalytics({ kind: 'reply' }));
+    await renderWith({ content: 'second reply' }, restore);
+    await publish(startPostingAnalytics({ kind: 'reply' }));
+    const [first] = testState.publishedOptions;
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    await first.onChallenge({ challenges: [] }, firstPublication, abandonFirst);
+    await useChallengesStore.getState().abandonCurrentChallenge();
+
+    expect(abandonFirst).toHaveBeenCalledOnce();
+    expect(firstPublication.stop).not.toHaveBeenCalled();
+    expect(testState.abandonPublish).not.toHaveBeenCalled();
+    expect(restore).not.toHaveBeenCalled();
+  });
+
+  it('shares an overlapping save of the same draft and restores it after the form unmounts', async () => {
+    const options = { content: 'draft' };
+    const restore = vi.fn();
+    const abandon = vi.fn().mockResolvedValue(undefined);
+    let finish!: () => void;
+    testState.pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    await renderWith(options, restore);
+    const first = latestValue.publishComment();
+    await renderWith(options, () => restore());
+    const second = latestValue.publishComment();
+    finish();
+    await Promise.all([first, second]);
+    expect(testState.publishedOptions).toHaveLength(1);
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    await testState.publishedOptions[0].onChallenge({ challenges: [] }, {}, abandon);
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    expect(abandon).toHaveBeenCalledOnce();
+    expect(restore).toHaveBeenCalledOnce();
+  });
+
+  it('accepts an edited draft during a pending save and permits a retry after rejection', async () => {
+    let reject!: (error: Error) => void;
+    testState.pending = new Promise<void>((_, fail) => {
+      reject = fail;
+    });
+    await renderWith({ content: 'A' });
+    const first = latestValue.publishComment();
+    await renderWith({ content: 'B' });
+    const second = latestValue.publishComment();
+    reject(new Error('save failed'));
+    await Promise.allSettled([first, second]);
+    testState.pending = undefined;
+    await latestValue.publishComment();
+    expect(testState.publishedOptions.map(({ content }) => content)).toEqual(['A', 'B', 'B']);
+  });
+
+  it('does not restore a newer draft when an earlier cancellation finishes late', async () => {
+    const restore = vi.fn();
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    testState.abandonPublish.mockReturnValueOnce(pending);
+    await renderWith({ content: 'first reply' }, restore);
+    await publish(startPostingAnalytics({ kind: 'reply' }));
+    const [first] = testState.publishedOptions;
+    await first.onChallenge({ challenges: [] }, {});
+    const cancellation = useChallengesStore.getState().abandonCurrentChallenge();
+
+    await renderWith({ content: 'second reply' }, restore);
+    await publish(startPostingAnalytics({ kind: 'reply' }));
+    finish();
+    await cancellation;
+
+    expect(restore).not.toHaveBeenCalled();
   });
 
   it('publishes without analytics when no attempt is given', async () => {

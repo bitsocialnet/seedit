@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import usePublishReplyStore from '../stores/use-publish-reply-store';
@@ -23,7 +23,7 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
   const restorePublishedDraft = () => {
     const publishedDraft = publishedDraftRef.current;
     publishedDraftRef.current = undefined;
-    if (publishedDraft) {
+    if (publishedDraft && !usePublishReplyStore.getState().publishReplyOptions[parentCid]) {
       setReplyStore(publishedDraft);
     }
   };
@@ -74,7 +74,10 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
     [communityAddress, parentCid, setReplyStore, content, link, spoiler, nsfw, postCid],
   );
 
-  const resetPublishReplyOptions = useMemo(() => () => resetReplyStore(parentCid), [parentCid, resetReplyStore]);
+  const resetPublishReplyOptions = useCallback(() => {
+    // Removing an earlier pending reply can change this one's index and trigger the form's reset again.
+    if (usePublishReplyStore.getState().publishReplyOptions[parentCid] === publishedDraftRef.current) resetReplyStore(parentCid);
+  }, [parentCid, resetReplyStore]);
 
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft);
   const requireSignIn = useRequireSignIn();
