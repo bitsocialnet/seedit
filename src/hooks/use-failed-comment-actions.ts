@@ -61,11 +61,16 @@ export const getFailedCommentRetryOptions = (comment?: Comment): PublishCommentO
 const getPendingCommentPath = (index: number) => `/profile/${index}`;
 
 // Hooks reindex the remaining account rows with shallow copies after a deletion.
-// Compare the actual stored row, including its nested references, before acting on a new position.
-const currentRowIndex = (row: Comment) => {
+// Require an unchanged failed row for deletion. The new attempt can advance while
+// deletion is being saved, but retains its own author object through status updates.
+const currentRowIndex = (row: Comment, kind: 'failed' | 'pending' = 'failed') => {
   const { activeAccountId, accountsComments } = accountsStore.getState();
   if (activeAccountId !== row.accountId) return;
-  const matches = accountsComments[row.accountId]?.filter((entry) => entry.author === row.author && shallow({ ...entry, index: row.index }, row));
+  const matches = accountsComments[row.accountId]?.filter((entry) => {
+    if (entry.author !== row.author) return false;
+    if (kind === 'pending') return row.author && entry.timestamp === row.timestamp;
+    return shallow({ ...entry, index: row.index }, row);
+  });
   if (matches?.length === 1) return matches[0].index;
 };
 
@@ -148,7 +153,7 @@ const useFailedCommentActions = (comment: Comment) => {
       if (uniqueAtStart && pending && failedIndex !== undefined && pending.index > failedIndex) {
         await deleteComment(failedIndex);
         // Another challenge can move the new attempt again while the deletion is being saved.
-        const retryIndex = currentRowIndex(pending);
+        const retryIndex = currentRowIndex(pending, 'pending');
         if (isOwnPage && window.location.href === originalUrl && retryIndex !== undefined) navigate(getPendingCommentPath(retryIndex), { replace: true });
       }
     } catch (error) {

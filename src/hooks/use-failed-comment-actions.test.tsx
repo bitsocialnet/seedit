@@ -166,6 +166,18 @@ describe('useFailedCommentActions', () => {
     expect(testState.navigate).toHaveBeenCalledWith('/profile/4', { replace: true });
   });
 
+  it('follows a retry that advances its publishing state while the deletion is being saved', async () => {
+    testState.pathname = '/profile/3';
+    testState.deleteComment.mockImplementation(async (index: number) => {
+      removeRow(index);
+      testState.rows[6] = { ...testState.rows[6], publishingState: 'waiting-challenge-verification' };
+    });
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+
+    await act(async () => actions.retry());
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/6', { replace: true });
+  });
+
   it('does not remove a replacement row when the failed copy has already gone', async () => {
     testState.beforeSave.mockImplementation(() => removeRow(3));
     await act(async () => root.render(createElement(Harness, { comment: failedReply })));
