@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Comment, useAccount, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
+import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import findTopParentCidOfReply from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed } from '../../lib/utils/comment-utils';
 import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
@@ -93,12 +93,6 @@ const PendingApprovalInfobar = ({ comment }: { comment: Comment }) => {
   );
 };
 
-// A vote hook abandons its latest publication. Keep it with the account and post that opened the challenge.
-const RoutedPost = ({ post }: { post: Comment }) => {
-  const accountId = useAccount()?.id;
-  return <PostComponent key={`${accountId}:${post?.cid}`} post={post} />;
-};
-
 const Post = ({ post }: { post: Comment }) => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -130,11 +124,11 @@ const Post = ({ post }: { post: Comment }) => {
       <PendingApprovalInfobar comment={post} />
       {isSingleComment ? (
         <>
-          <RoutedPost post={postComment} />
+          <PostComponent post={postComment} />
           <PostLoadFailure post={postComment} />
         </>
       ) : (
-        <RoutedPost post={post} />
+        <PostComponent post={post} />
       )}
       {timestamp && (
         <div className={styles.replyArea}>
@@ -213,7 +207,7 @@ const PostWithContext = ({ post }: { post: Comment }) => {
         </div>
       )}
       <PendingApprovalInfobar comment={post} />
-      <RoutedPost post={postComment} />
+      <PostComponent post={postComment} />
       <PostLoadFailure post={postComment} />
       <div className={styles.replyArea}>
         <div className={styles.menuArea}>

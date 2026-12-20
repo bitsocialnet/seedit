@@ -5,8 +5,6 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PostPage from './post';
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
-import useChallengesStore from '../../stores/use-challenges-store';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -16,9 +14,7 @@ const testState = vi.hoisted(() => ({
   post: { cid: 'post-cid', communityAddress: 'example.bso', timestamp: 1, title: 'Test post', replyCount: 2 } as Record<string, any>,
   otherComments: {} as Record<string, Record<string, any>>,
   search: '',
-  routeCid: 'post-cid',
-  abandonVote: vi.fn(),
-  account: { id: 'alice', author: { address: 'reader.bso' } },
+  account: { author: { address: 'reader.bso' } },
   ownCids: new Set<string>(),
   replies: [] as Record<string, any>[],
   isNsfwCommunity: false,
@@ -30,18 +26,6 @@ const loadedPost = testState.post;
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
-  useAccountVote: () => ({}),
-  usePublishVote: ({ commentCid, onChallenge }: { commentCid: string; onChallenge: (request: object, publication: object) => Promise<void> }) => {
-    // Each hook abandons its most recent vote.
-    const latest = React.useRef<{ accountId: string; commentCid: string } | undefined>(undefined);
-    return {
-      publishVote: () => {
-        latest.current = { accountId: testState.account.id, commentCid };
-        return onChallenge({ challenges: [] }, { vote: 1, commentCid });
-      },
-      abandonPublish: async () => testState.abandonVote(latest.current),
-    };
-  },
   useAccountComments: () => ({ accountComments: [] }),
   useIsAccountComment: ({ comment }: { comment?: Record<string, any> }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
@@ -50,8 +34,8 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
-  useLocation: () => ({ pathname: `/s/example.bso/comments/${testState.routeCid}`, search: testState.search }),
-  useParams: () => ({ communityAddress: 'example.bso', commentCid: testState.routeCid }),
+  useLocation: () => ({ pathname: '/s/example.bso/comments/post-cid', search: testState.search }),
+  useParams: () => ({ communityAddress: 'example.bso', commentCid: 'post-cid' }),
   useNavigate: () => testState.navigate,
 }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
@@ -62,16 +46,7 @@ vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
 vi.mock('../../components/error-display', () => ({ default: ({ error }: { error?: Error }) => (error ? createElement('span', null, `error: ${error.message}`) : null) }));
 vi.mock('../../components/loading-ellipsis', () => ({ default: () => null }));
 vi.mock('../../components/over-18-warning', () => ({ default: () => createElement('div', { 'data-over-18-warning': true }) }));
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true }));
-vi.mock('../../components/post', async () => {
-  const { default: useUpvote } = await import('../../hooks/use-upvote');
-  return {
-    default: function PostProbe({ post }: { post: Comment }) {
-      const [, upvote] = useUpvote(post);
-      return createElement('button', { 'data-upvote': post.cid, onClick: upvote });
-    },
-  };
-});
+vi.mock('../../components/post', () => ({ default: () => null }));
 vi.mock('../../components/reply-form', () => ({ default: () => null }));
 vi.mock('../../components/sidebar', () => ({ default: () => null }));
 vi.mock('../../components/reply', async () => {
@@ -102,7 +77,7 @@ const render = async () => {
 const getReplyInput = (cid: string) => container.querySelector(`[data-reply-id="${cid}"]`) as HTMLInputElement;
 const replyOrder = () => Array.from(container.querySelectorAll('[data-reply-id]')).map((element) => element.getAttribute('data-reply-id'));
 
-describe('Post and reply identity', () => {
+describe('Post reply identity', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.post = loadedPost;
@@ -119,49 +94,7 @@ describe('Post and reply identity', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
-    testState.account.id = 'alice';
-    testState.routeCid = 'post-cid';
-    testState.otherComments = {};
-    testState.search = '';
-    useChallengesStore.setState({ challenges: [] });
     vi.restoreAllMocks();
-  });
-
-  it.each(['post', 'single comment', 'context'])('keeps cancellation with the original post after navigating between %s pages', async (view) => {
-    const vote = async (cid: string) => {
-      const routeCid = view === 'post' ? cid : `reply-${cid}`;
-      testState.routeCid = routeCid;
-      testState.search = view === 'context' ? '?context=1' : '';
-      testState.otherComments[cid] = { ...loadedPost, cid };
-      if (view !== 'post') testState.otherComments[routeCid] = { ...loadedPost, cid: routeCid, postCid: cid, parentCid: cid };
-      await render();
-      await act(() => container.querySelector<HTMLButtonElement>(`[data-upvote="${cid}"]`)!.click());
-    };
-
-    await vote('first-post');
-    await vote('second-post');
-    await useChallengesStore.getState().abandonCurrentChallenge();
-    expect(testState.abandonVote).toHaveBeenCalledExactlyOnceWith({ accountId: 'alice', commentCid: 'first-post' });
-    await useChallengesStore.getState().abandonCurrentChallenge();
-    expect(testState.abandonVote).toHaveBeenLastCalledWith({ accountId: 'alice', commentCid: 'second-post' });
-  });
-
-  it('keeps a pending vote through post updates and isolates the next account’s vote on the same post', async () => {
-    const upvote = () => container.querySelector<HTMLButtonElement>('[data-upvote="post-cid"]')!;
-    await render();
-    const firstControl = upvote();
-    await act(() => firstControl.click());
-    testState.post = { ...loadedPost, replyCount: 3 };
-    await render();
-    expect(upvote()).toBe(firstControl);
-
-    testState.account.id = 'bob';
-    await render();
-    await act(() => upvote().click());
-    await useChallengesStore.getState().abandonCurrentChallenge();
-    expect(testState.abandonVote).toHaveBeenCalledExactlyOnceWith({ accountId: 'alice', commentCid: 'post-cid' });
-    await useChallengesStore.getState().abandonCurrentChallenge();
-    expect(testState.abandonVote).toHaveBeenLastCalledWith({ accountId: 'bob', commentCid: 'post-cid' });
   });
 
   it('preserves reply drafts and mounted rows when sorting and prepending a published reply', async () => {
