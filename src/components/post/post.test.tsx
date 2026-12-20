@@ -148,10 +148,14 @@ describe('Post content and media', () => {
   it('preserves media, expansion and unsaved edits when switching accounts', async () => {
     await render(imagePost);
     await act(async () => testState.expandButtonProps!.toggleExpanded());
+    const upvote = () => container.querySelector<HTMLElement>(`.${styles.arrowUp}`)!;
+    const firstArrow = upvote();
     const media = container.querySelector('video');
     expect(media).not.toBeNull();
     testState.accountId = 'bob';
-    await render(imagePost);
+    await render({ ...imagePost });
+    const nextArrow = upvote();
+    expect(nextArrow).not.toBe(firstArrow);
     expect(container.querySelector('video')).toBe(media);
     expect(testState.expandoProps?.expanded).toBe(false);
 
@@ -159,8 +163,10 @@ describe('Post content and media', () => {
     const editor = container.querySelector('textarea')!;
     editor.value = 'unfinished';
     testState.accountId = 'alice';
-    await render(imagePost);
-    expect(container.querySelector('textarea')?.value).toBe('unfinished');
+    await render({ ...imagePost });
+    expect(upvote()).not.toBe(nextArrow);
+    expect(container.querySelector('textarea')).toBe(editor);
+    expect(editor.value).toBe('unfinished');
   });
 
   it.each([1200, 390])('defers the feed body until first expansion and retains it on collapse at %i px', async (width) => {
