@@ -123,7 +123,16 @@ describe('usePublishReply', () => {
 
     expect(testState.publishComment).not.toHaveBeenCalled();
     expect(useSignInModalStore.getState().mode).toBe('signup');
-    expect(usePublishReplyStore.getState().content['parent-cid']).toBe('Reply body');
+    expect(usePublishReplyStore.getState().publishReplyOptions['parent-cid']?.content).toBe('Reply body');
+  });
+
+  it('keeps all fields when several edits arrive before the next render', async () => {
+    await act(async () => {
+      latestValue.setPublishReplyOptions.content('new text');
+      latestValue.setPublishReplyOptions.link('https://example.com');
+      latestValue.setPublishReplyOptions.spoiler(true);
+    });
+    expect(latestValue.publishReplyOptions).toMatchObject({ content: 'new text', link: 'https://example.com', spoiler: true });
   });
 
   it('preserves a newer draft when an earlier deletion shifts the pending reply index or its challenge is cancelled', async () => {
@@ -171,16 +180,16 @@ describe('usePublishReply', () => {
       await testState.lastOptions?.onChallenge({ challenges: [] }, { content: 'Reply body' });
       latestValue.resetPublishReplyOptions();
     });
-    expect(usePublishReplyStore.getState().content['parent-cid']).toBe(undefined);
+    expect(usePublishReplyStore.getState().publishReplyOptions['parent-cid']?.content).toBe(undefined);
 
     await act(async () => {
       await useChallengesStore.getState().abandonCurrentChallenge();
     });
 
-    const restoredStore = usePublishReplyStore.getState();
-    expect(restoredStore.content['parent-cid']).toBe('Reply body');
-    expect(restoredStore.link['parent-cid']).toBe('https://example.com/image.png');
-    expect(restoredStore.spoiler['parent-cid']).toBe(true);
-    expect(restoredStore.nsfw['parent-cid']).toBe(true);
+    const restored = usePublishReplyStore.getState().publishReplyOptions['parent-cid'];
+    expect(restored.content).toBe('Reply body');
+    expect(restored.link).toBe('https://example.com/image.png');
+    expect(restored.spoiler).toBe(true);
+    expect(restored.nsfw).toBe(true);
   });
 });

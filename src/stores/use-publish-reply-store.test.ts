@@ -15,7 +15,7 @@ describe('usePublishReplyStore', () => {
       content: 'Test reply',
     });
 
-    const publishCommentOptions = usePublishReplyStore.getState().publishCommentOptions[parentCid];
+    const publishCommentOptions = usePublishReplyStore.getState().publishReplyOptions[parentCid];
     expect(publishCommentOptions).toMatchObject({
       communityAddress: 'interestingasfuck.bso',
       parentCid,
