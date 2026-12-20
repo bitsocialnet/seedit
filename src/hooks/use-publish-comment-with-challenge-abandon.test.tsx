@@ -12,6 +12,7 @@ import useChallengesStore from '../stores/use-challenges-store';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  accountId: 'alice',
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
   pending: undefined as Promise<void> | undefined,
@@ -24,6 +25,7 @@ vi.mock('../stores/profile-backup', () => ({ backupPublishedPost: testState.back
 vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => ({ id: testState.accountId }),
   usePublishComment: (options: Record<string, any>) => ({
     abandonPublish: testState.abandonPublish,
     index: undefined,
@@ -52,6 +54,7 @@ const trackedEvents = () => testState.analyticsMock.mock.calls.map(([event]) => 
 describe('usePublishCommentWithChallengeAbandon analytics', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.accountId = 'alice';
     testState.publishedOptions = [];
     testState.pending = undefined;
     useChallengesStore.setState({ challenges: [] });
@@ -218,6 +221,52 @@ describe('usePublishCommentWithChallengeAbandon analytics', () => {
     await useChallengesStore.getState().abandonCurrentChallenge();
     expect(abandon).toHaveBeenCalledOnce();
     expect(restore).toHaveBeenCalledOnce();
+  });
+
+  it('shares a saved draft until the form clears it, even if a second click arrives after the promise resolves', async () => {
+    const draft = { content: 'draft' };
+    const restore = vi.fn();
+    await renderWith(draft, restore);
+    await latestValue.publishComment();
+    // The hooks have saved the first row, but React has not run the form’s index effect yet.
+    await latestValue.publishComment();
+    expect(testState.publishedOptions).toHaveLength(1);
+
+    await testState.publishedOptions[0].onChallenge({ challenges: [] }, {}, vi.fn());
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    expect(restore).toHaveBeenCalledOnce();
+    await latestValue.publishComment();
+    expect(testState.publishedOptions).toHaveLength(2);
+  });
+
+  it('keeps saves and cancellation separate if a different account submits the same draft', async () => {
+    const draft = { content: 'shared draft' };
+    const restore = vi.fn();
+    const pending = Promise.withResolvers<void>();
+    testState.pending = pending.promise;
+    await renderWith(draft, restore);
+    const first = latestValue.publishComment();
+    testState.accountId = 'bob';
+    await renderWith(draft, restore);
+    const second = latestValue.publishComment();
+    pending.resolve();
+    await Promise.all([first, second]);
+    expect(testState.publishedOptions).toHaveLength(2);
+
+    for (const options of testState.publishedOptions) await options.onChallenge({ challenges: [] }, {}, vi.fn());
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    expect(restore).not.toHaveBeenCalled();
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    expect(restore).toHaveBeenCalledOnce();
+  });
+
+  it('accepts another save when the hooks report a failed row creation and resolve the promise', async () => {
+    await renderWith({ content: 'draft' }, vi.fn());
+    const save = latestValue.publishComment();
+    testState.publishedOptions[0].onError(new Error('save failed'), undefined, { final: true });
+    await save;
+    await latestValue.publishComment();
+    expect(testState.publishedOptions).toHaveLength(2);
   });
 
   it('accepts an edited draft during a pending save and permits a retry after rejection', async () => {

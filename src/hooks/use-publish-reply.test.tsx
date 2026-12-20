@@ -24,6 +24,7 @@ const testState = vi.hoisted(() => ({
 vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => ({ id: 'alice' }),
   usePublishComment: (options: Record<string, any>) => {
     testState.lastOptions = options;
     return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: testState.publishComment };
