@@ -1,20 +1,18 @@
+import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import { create } from 'zustand';
 
 interface FailedCommentRetryState {
-  /**
-   * The account comment index of the failed comment being retried, or null. A retry publishes the failed comment
-   * again and then deletes it, so its page briefly shows another comment; the page reads this so it does not take
-   * that gap for an abandoned publication and go back.
-   */
-  retryingAccountCommentIndex: number | null;
-  startRetry: (accountCommentIndex: number) => void;
-  endRetry: () => void;
+  // The raw rows survive a remount of the retry buttons. Their original indices also tell
+  // the post page which deletions belong to a retry instead of an abandonment.
+  retrying: Comment[];
+  startRetry: (failed: Comment) => void;
+  endRetry: (failed: Comment) => void;
 }
 
 const useFailedCommentRetryStore = create<FailedCommentRetryState>((set) => ({
-  retryingAccountCommentIndex: null,
-  startRetry: (accountCommentIndex) => set({ retryingAccountCommentIndex: accountCommentIndex }),
-  endRetry: () => set({ retryingAccountCommentIndex: null }),
+  retrying: [],
+  startRetry: (failed) => set((state) => ({ retrying: [...state.retrying, failed] })),
+  endRetry: (failed) => set((state) => ({ retrying: state.retrying.filter((row) => row !== failed) })),
 }));
 
 export default useFailedCommentRetryStore;

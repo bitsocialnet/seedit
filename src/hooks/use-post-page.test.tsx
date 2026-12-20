@@ -60,7 +60,7 @@ describe('pending post navigation', () => {
   });
   afterEach(() => {
     act(() => root.unmount());
-    useFailedCommentRetryStore.getState().endRetry();
+    useFailedCommentRetryStore.setState({ retrying: [] });
     useFeedResetStore.setState({ reset: null });
     vi.restoreAllMocks();
   });
@@ -83,24 +83,24 @@ describe('pending post navigation', () => {
 
   it('goes back if the row moved and retry could not choose a replacement', async () => {
     await render();
-    act(() => useFailedCommentRetryStore.getState().startRetry(0));
+    act(() => useFailedCommentRetryStore.getState().startRetry({ index: 0 }));
     rows = [{ ...pending, timestamp: 101, cid: 'unrelated' }];
     await render();
-    await act(async () => useFailedCommentRetryStore.getState().endRetry());
+    await act(async () => useFailedCommentRetryStore.setState({ retrying: [] }));
     expect(container.textContent).toBe('/previous');
     expect(reset).not.toHaveBeenCalled();
   });
 
   it.each([0, 1])('lets retry select its new attempt at index %i before redirecting', async (index) => {
     await render();
-    act(() => useFailedCommentRetryStore.getState().startRetry(0));
+    act(() => useFailedCommentRetryStore.getState().startRetry({ index: 0 }));
     rows = [{ ...pending, title: 'another post', timestamp: 101, cid: 'unrelated' }];
     rows[index] = { ...pending, timestamp: 102, cid: 'own' };
     await render();
     expect(container.textContent).toBe('/profile/0');
     await act(async () => {
       void navigate(`/profile/${index}`, { replace: true });
-      useFailedCommentRetryStore.getState().endRetry();
+      useFailedCommentRetryStore.setState({ retrying: [] });
     });
     expect(container.textContent).toBe('/s/example.bso/comments/own');
     expect(reset).toHaveBeenCalledTimes(1);

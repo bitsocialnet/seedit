@@ -57,7 +57,7 @@ const usePostPage = (): PostPageState => {
   const pendingPostKey = getPendingPostKey(pendingPost);
   const renderedPendingPostRef = useRef<RenderedPendingPost & { locationKey?: string }>({});
   // a retry of this failed post deletes it and publishes it again, which is not an abandonment
-  const isRetryingPendingPost = useFailedCommentRetryStore((state) => commentIndex !== undefined && state.retryingAccountCommentIndex === commentIndex);
+  const isRetryingPendingPost = useFailedCommentRetryStore((state) => commentIndex !== undefined && state.retrying.some((row) => row.index === commentIndex));
 
   // Router replacements commit in a transition. Wait for the retry flag to clear there too,
   // so a synchronous store update cannot redirect to the old slot before the new route commits.

@@ -61,7 +61,7 @@ vi.mock('./use-publish-comment-with-challenge-abandon', () => ({
       // the store validates the options before it adds the new attempt
       if (testState.publishError) throw testState.publishError;
       // the new attempt is stored at the end of the account's comments
-      testState.beforeSave();
+      await testState.beforeSave();
       const pending = { accountId: 'account', index: testState.rows.length, author: {}, timestamp: 200, content: options.content };
       options.onPendingComment?.(pending.index, pending);
       testState.rows.push(pending);
@@ -111,6 +111,7 @@ describe('useFailedCommentActions', () => {
 
   afterEach(async () => {
     await act(async () => root.unmount());
+    window.history.replaceState(null, '', '/');
   });
 
   it('publishes the failed comment again, without what the account recorded about the failure', () => {
@@ -173,6 +174,48 @@ describe('useFailedCommentActions', () => {
     expect(testState.deleteComment).not.toHaveBeenCalled();
   });
 
+  it('prevents remounting the retry button from submitting the same row twice', async () => {
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+    const pending = Promise.withResolvers<void>();
+    testState.beforeSave.mockReturnValueOnce(pending.promise);
+    let first!: Promise<void>;
+    await act(async () => {
+      first = actions.retry();
+    });
+    await act(async () => root.render(createElement(Harness, { key: 'again', comment: failedReply })));
+    const busy = actions.isBusy;
+    await act(async () => actions.retry());
+    pending.resolve();
+    await act(async () => first);
+    expect(busy).toBe(true);
+    expect(testState.calls).toEqual(['publish', 'delete 3']);
+  });
+
+  it('finishes the retry without navigating away from a page the user has since opened', async () => {
+    testState.pathname = '/profile/3';
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+    testState.beforeSave.mockImplementation(() => window.history.replaceState(null, '', '#/elsewhere'));
+    await act(async () => actions.retry());
+    expect(testState.calls).toEqual(['publish', 'delete 3']);
+    expect(testState.navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not guess between indistinguishable rows after a deletion', async () => {
+    testState.rows[4] = { ...failedReply, index: 4 };
+    testState.beforeSave.mockImplementation(() => removeRow(0));
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+    await act(async () => actions.retry());
+    expect(testState.deleteComment).not.toHaveBeenCalled();
+  });
+
+  it('does not delete the remaining twin if another action removed the retry target', async () => {
+    testState.rows[4] = { ...failedReply, index: 4 };
+    testState.beforeSave.mockImplementation(() => removeRow(3));
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+    await act(async () => actions.retry());
+    expect(testState.deleteComment).not.toHaveBeenCalled();
+  });
+
   it('keeps the failed copy when publishing it again throws', async () => {
     testState.pathname = '/profile/3';
     testState.publishError = new Error('invalid options');
@@ -183,7 +226,7 @@ describe('useFailedCommentActions', () => {
     expect(alertMock).toHaveBeenCalledWith('invalid options');
     expect(testState.navigate).not.toHaveBeenCalled();
     expect(actions.isBusy).toBe(false);
-    expect(useFailedCommentRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+    expect(useFailedCommentRetryStore.getState().retrying).toHaveLength(0);
   });
 
   it('opens sign-up instead of retrying when signed out, keeping the failed copy', async () => {
@@ -207,12 +250,12 @@ describe('useFailedCommentActions', () => {
     await act(async () => root.render(createElement(Harness, { comment: failedReply })));
     let retryingDuringPublish: number | null = null;
     testState.deleteComment.mockImplementation(async () => {
-      retryingDuringPublish = useFailedCommentRetryStore.getState().retryingAccountCommentIndex;
+      retryingDuringPublish = useFailedCommentRetryStore.getState().retrying[0]?.index;
     });
 
     await act(async () => actions.retry());
     expect(retryingDuringPublish).toBe(3);
-    expect(useFailedCommentRetryStore.getState().retryingAccountCommentIndex).toBeNull();
+    expect(useFailedCommentRetryStore.getState().retrying).toHaveLength(0);
   });
 
   it('offers nothing for a comment that did not fail', async () => {

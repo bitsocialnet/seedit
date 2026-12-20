@@ -65,8 +65,8 @@ const getPendingCommentPath = (index: number) => `/profile/${index}`;
 const currentRowIndex = (row: Comment) => {
   const { activeAccountId, accountsComments } = accountsStore.getState();
   if (activeAccountId !== row.accountId) return;
-  const matches = accountsComments[row.accountId].filter((entry) => shallow({ ...entry, index: row.index }, row));
-  if (matches.length === 1) return matches[0].index;
+  const matches = accountsComments[row.accountId]?.filter((entry) => entry.author === row.author && shallow({ ...entry, index: row.index }, row));
+  if (matches?.length === 1) return matches[0].index;
 };
 
 const reportError = (error: unknown) => {
@@ -82,13 +82,15 @@ const reportError = (error: unknown) => {
 const useFailedCommentActions = (comment: Comment) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [isBusy, setIsBusy] = useState(false);
+  const [isAbandoning, setIsAbandoning] = useState(false);
   const startRetry = useFailedCommentRetryStore((state) => state.startRetry);
   const endRetry = useFailedCommentRetryStore((state) => state.endRetry);
   // the account comment index the new attempt gets, reported by the publication itself
   const retryIndexRef = useRef<number | undefined>(undefined);
 
   const index = typeof comment.index === 'number' ? comment.index : undefined;
+  const isRetrying = useFailedCommentRetryStore((state) => index !== undefined && state.retrying.some((row) => currentRowIndex(row) === index));
+  const isBusy = isAbandoning || isRetrying;
   const retryOptions = useMemo(() => getFailedCommentRetryOptions(comment), [comment]);
   const publishOptions = useMemo<PublishCommentOptions>(
     () => ({
@@ -116,13 +118,13 @@ const useFailedCommentActions = (comment: Comment) => {
   // no finally clauses: the React Compiler cannot compile them
   const abandon = async () => {
     if (index === undefined || !canAbandon || isBusy) return;
-    setIsBusy(true);
+    setIsAbandoning(true);
     try {
       await deleteComment(index);
     } catch (error) {
       reportError(error);
     }
-    setIsBusy(false);
+    setIsAbandoning(false);
   };
 
   const retry = async () => {
@@ -130,9 +132,11 @@ const useFailedCommentActions = (comment: Comment) => {
     const { activeAccountId, accountsComments } = accountsStore.getState();
     const failed = activeAccountId && accountsComments[activeAccountId]?.[index];
     if (!failed || (comment.accountId && comment.accountId !== activeAccountId)) return;
-    setIsBusy(true);
+    // If two raw rows are indistinguishable, a later deletion could leave only the other copy.
+    const uniqueAtStart = currentRowIndex(failed) === index;
+    const originalUrl = window.location.href;
     retryIndexRef.current = undefined;
-    startRetry(index);
+    startRetry(failed);
     try {
       // The failed copy is removed only once the new attempt is stored, so a publish that throws first (invalid
       // options, a word filter, a transient error) keeps the comment and its retry. Removing it usually unmounts the
@@ -141,17 +145,16 @@ const useFailedCommentActions = (comment: Comment) => {
       const pendingIndex = retryIndexRef.current;
       const pending = pendingIndex !== undefined && accountsStore.getState().accountsComments[failed.accountId]?.[pendingIndex];
       const failedIndex = currentRowIndex(failed);
-      if (pending && failedIndex !== undefined && pending.index > failedIndex) {
+      if (uniqueAtStart && pending && failedIndex !== undefined && pending.index > failedIndex) {
         await deleteComment(failedIndex);
         // Another challenge can move the new attempt again while the deletion is being saved.
         const retryIndex = currentRowIndex(pending);
-        if (isOwnPage && retryIndex !== undefined) navigate(getPendingCommentPath(retryIndex), { replace: true });
+        if (isOwnPage && window.location.href === originalUrl && retryIndex !== undefined) navigate(getPendingCommentPath(retryIndex), { replace: true });
       }
     } catch (error) {
       reportError(error);
     }
-    endRetry();
-    setIsBusy(false);
+    endRetry(failed);
   };
 
   return { canAbandon, canRetry, isBusy, abandon, retry };
