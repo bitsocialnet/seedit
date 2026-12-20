@@ -29,44 +29,18 @@ export async function getNativeNotificationPermissionStatus(): Promise<Notificat
  * Schedules a local notification on native platforms.
  */
 export async function showNativeLocalNotification(notification: LocalNotification): Promise<void> {
-  try {
-    console.log('[Native Push] showNativeLocalNotification called with', notification);
-    // Check permission first (optional, but good practice)
-    const permissionStatus: { display: PermissionState } = await LocalNotifications.checkPermissions();
-    if (permissionStatus.display !== 'granted') {
-      console.warn('Native notification permission not granted.');
-      // Optionally re-request permission here if appropriate
-      // const granted = await requestNativeNotificationPermission();
-      // if (!granted) return;
-      return;
-    }
-
-    const result = await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: notification.id,
-          title: notification.title,
-          body: notification.body,
-          // Note: Native icons are handled differently (usually app icon)
-          // schedule: { at: new Date(Date.now() + 1000) }, // Schedule immediately
-          extra: { url: notification.url }, // Store URL in extra data
-        },
-      ],
-    });
-    console.log('[Native Push] LocalNotifications.schedule resolved with', result);
-
-    // Add listener for when a notification action is performed (e.g., tapped)
-    // Do this only once, perhaps in an initialization function
-    // await LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
-    //   const url = action.notification.extra?.url;
-    //   if (url) {
-    //     // Handle navigation, e.g., window.location.href = url;
-    //     console.log('Notification clicked, navigate to:', url);
-    //   }
-    // });
-  } catch (error) {
-    console.error('Error scheduling native local notification:', error);
-  }
+  await LocalNotifications.schedule({
+    notifications: [
+      {
+        id: notification.id,
+        title: notification.title,
+        body: notification.body,
+        // Note: Native icons are handled differently (usually app icon)
+        // schedule: { at: new Date(Date.now() + 1000) }, // Schedule immediately
+        extra: { url: notification.url }, // Store URL in extra data
+      },
+    ],
+  });
 }
 
 // It's crucial to add listeners for notification actions (like clicks) only ONCE during app initialization.
