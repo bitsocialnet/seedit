@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity, useSubscribe } from '@bitsocial/bitsocial-react-hooks';
+import { Comment, useAccount, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity, useSubscribe } from '@bitsocial/bitsocial-react-hooks';
 import { getCommentGalleryMediaInfos, getCoverMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
@@ -118,6 +118,25 @@ interface PostProps {
 
 const EMPTY_POST: Comment = {};
 
+// Each control owns the active vote for one account and post, including any queued challenge.
+const PostVotes = ({ post }: { post: Comment }) => {
+  const { cid, upvoteCount, downvoteCount, state } = post || {};
+  const [upvoted, upvote] = useUpvote(post);
+  const [downvoted, downvote] = useDownvote(post);
+  const postScore = getPostScore(upvoteCount, downvoteCount, state);
+  return (
+    <div className={styles.midcol}>
+      <div className={styles.arrowWrapper}>
+        <div className={`${styles.arrowCommon} ${upvoted ? styles.upvoted : styles.arrowUp}`} onClick={() => cid && upvote()} />
+      </div>
+      <div className={styles.score}>{formatScore(postScore)}</div>
+      <div className={styles.arrowWrapper}>
+        <div className={`${styles.arrowCommon} ${downvoted ? styles.downvoted : styles.arrowDown}`} onClick={() => cid && downvote()} />
+      </div>
+    </div>
+  );
+};
+
 const Post = ({ index, post = EMPTY_POST }: PostProps) => {
   // handle single comment thread
   const op = useComment({ commentCid: post?.parentCid ? post?.postCid : '', onlyIfCached: true });
@@ -136,7 +155,6 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     content,
     crosspost,
     deleted,
-    downvoteCount,
     edit,
     flair,
     link: postLink,
@@ -150,10 +168,8 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     removed,
     replyCount,
     spoiler,
-    state,
     timestamp,
     title,
-    upvoteCount,
   } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
   // Like Reddit, an author-deleted post keeps its title and replies but stops showing the link or media its author shared.
@@ -223,9 +239,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
   const showCommentEditForm = () => setIsEditing(true);
   const hideCommentEditForm = () => setIsEditing(false);
 
-  const [upvoted, upvote] = useUpvote(post);
-  const [downvoted, downvote] = useDownvote(post);
-  const postScore = getPostScore(upvoteCount, downvoteCount, state);
+  const accountId = useAccount()?.id;
   const titleContent = stripCommentPostOptionMarkers(content, post, communityAddress);
   const postOptions = removed || deleted ? undefined : getCommentPostOptions(post, communityAddress);
   const postTitle =
@@ -315,15 +329,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
           <div className={styles.row}>
             {!isMobile && !isInProfileView && !isInAuthorView && !isInPostPageView && <div className={styles.rank}>{pinned ? undefined : rank}</div>}
             <div className={styles.leftcol}>
-              <div className={styles.midcol}>
-                <div className={styles.arrowWrapper}>
-                  <div className={`${styles.arrowCommon} ${upvoted ? styles.upvoted : styles.arrowUp}`} onClick={() => cid && upvote()} />
-                </div>
-                <div className={styles.score}>{formatScore(postScore)}</div>
-                <div className={styles.arrowWrapper}>
-                  <div className={`${styles.arrowCommon} ${downvoted ? styles.downvoted : styles.arrowDown}`} onClick={() => cid && downvote()} />
-                </div>
-              </div>
+              <PostVotes key={`${accountId}:${cid}`} post={post} />
               {thumbnailDisplayOption === 'show' && (
                 <Thumbnail
                   cid={cid}

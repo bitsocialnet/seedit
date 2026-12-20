@@ -4,7 +4,9 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useChallengesStore from '../../stores/use-challenges-store';
 import Post from './post';
+import styles from './post.module.css';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -12,6 +14,8 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   pathname: '/s/example.bso/comments/post-cid',
   width: 1200,
+  accountId: 'alice',
+  abandonVote: vi.fn(),
   markdown: Promise.resolve(),
   thumbnailProps: undefined as Record<string, any> | undefined,
   expandoProps: undefined as Record<string, any> | undefined,
@@ -19,6 +23,19 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => ({ id: testState.accountId }),
+  useAccountVote: () => ({}),
+  usePublishVote: ({ commentCid, onChallenge }: { commentCid: string; onChallenge: (request: object, publication: object) => Promise<void> }) => {
+    // Each hook cancels its active vote.
+    const latest = React.useRef<string | undefined>(undefined);
+    return {
+      publishVote: () => {
+        latest.current = testState.accountId + '/' + commentCid;
+        return onChallenge({ challenges: [] }, { vote: 1, commentCid });
+      },
+      abandonPublish: async () => testState.abandonVote(latest.current),
+    };
+  },
   useAuthorAddress: () => ({ shortAuthorAddress: 'author', authorAddressChanged: false }),
   useBlock: () => ({ blocked: false, unblock: vi.fn() }),
   useComment: () => ({}),
@@ -33,7 +50,7 @@ vi.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: testState.pathname, search: '' }),
   useParams: () => ({ communityAddress: 'example.bso', commentCid: 'post-cid' }),
 }));
-vi.mock('../../hooks/use-upvote', () => ({ default: () => [false, vi.fn()] }));
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true }));
 vi.mock('../../hooks/use-downvote', () => ({ default: () => [false, vi.fn()] }));
 vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => false }));
@@ -41,8 +58,10 @@ vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined })
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-window-width', () => ({ default: () => testState.width }));
 vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '', getFormattedTimeAgo: () => '' }));
-vi.mock('../comment-edit-form', () => ({ default: () => null }));
-vi.mock('../comment-tools', () => ({ default: () => null }));
+vi.mock('../comment-edit-form', () => ({ default: () => createElement('textarea') }));
+vi.mock('../comment-tools', () => ({
+  default: ({ showCommentEditForm }: { showCommentEditForm: () => void }) => createElement('button', { onClick: showCommentEditForm }, 'Edit'),
+}));
 vi.mock('../crosspost-preview', () => ({ default: () => null }));
 vi.mock('../expand-button', () => ({
   default: (props: Record<string, any>) => {
@@ -61,7 +80,7 @@ vi.mock('../thumbnail', () => ({
 vi.mock('../expando', () => ({
   default: (props: Record<string, any>) => {
     testState.expandoProps = props;
-    return null;
+    return createElement('video');
   },
 }));
 
@@ -101,6 +120,53 @@ describe('Post content and media', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+    testState.accountId = 'alice';
+    testState.abandonVote.mockClear();
+    useChallengesStore.setState({ challenges: [] });
+  });
+
+  it.each([
+    ['alice', 'different-post'],
+    ['bob', imagePost.cid],
+  ])('keeps the queued vote when the controls switch to %s on %s', async (accountId, cid) => {
+    const upvote = () => container.querySelector<HTMLElement>(`.${styles.arrowUp}`)!;
+    await render(imagePost);
+    const original = upvote();
+    await act(() => original.click());
+    await render({ ...imagePost, replyCount: 3 });
+    expect(upvote()).toBe(original);
+
+    testState.accountId = accountId;
+    await render({ ...imagePost, cid });
+    await act(() => upvote().click());
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    expect(testState.abandonVote).toHaveBeenCalledExactlyOnceWith('alice/post-cid');
+    await useChallengesStore.getState().abandonCurrentChallenge();
+    expect(testState.abandonVote).toHaveBeenLastCalledWith(`${accountId}/${cid}`);
+  });
+
+  it('preserves media, expansion and unsaved edits when switching accounts', async () => {
+    await render(imagePost);
+    await act(async () => testState.expandButtonProps!.toggleExpanded());
+    const upvote = () => container.querySelector<HTMLElement>(`.${styles.arrowUp}`)!;
+    const firstArrow = upvote();
+    const media = container.querySelector('video');
+    expect(media).not.toBeNull();
+    testState.accountId = 'bob';
+    await render({ ...imagePost });
+    const nextArrow = upvote();
+    expect(nextArrow).not.toBe(firstArrow);
+    expect(container.querySelector('video')).toBe(media);
+    expect(testState.expandoProps?.expanded).toBe(false);
+
+    await act(() => container.querySelector('button')!.click());
+    const editor = container.querySelector('textarea')!;
+    editor.value = 'unfinished';
+    testState.accountId = 'alice';
+    await render({ ...imagePost });
+    expect(upvote()).not.toBe(nextArrow);
+    expect(container.querySelector('textarea')).toBe(editor);
+    expect(editor.value).toBe('unfinished');
   });
 
   it.each([1200, 390])('defers the feed body until first expansion and retains it on collapse at %i px', async (width) => {
