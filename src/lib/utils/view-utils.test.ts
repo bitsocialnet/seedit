@@ -42,7 +42,15 @@ describe('getPendingPostRedirect', () => {
   it('identifies a pending post only once it has a timestamp', () => {
     expect(getPendingPostKey(undefined)).toBeUndefined();
     expect(getPendingPostKey({})).toBeUndefined();
-    expect(postA).toBe('example.bso:1000');
+    expect(postA).toBeDefined();
+    expect(postA).not.toBe(getPendingPostKey({ timestamp: 1000, communityAddress: 'other.bso' }));
+  });
+
+  it('distinguishes same-second submissions but keeps the key through publication and edits', () => {
+    const post = { timestamp: 1000, communityAddress: 'example.bso', title: 'hello', content: 'first' };
+    const key = getPendingPostKey(post);
+    expect(key).not.toBe(getPendingPostKey({ ...post, content: 'second' }));
+    expect(key).toBe(getPendingPostKey({ ...post, cid: 'published', index: 1, content: 'edit', original: post }));
   });
 
   it('keeps rendering a valid pending post and a regular post route', () => {

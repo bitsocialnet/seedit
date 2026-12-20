@@ -47,10 +47,14 @@ vi.mock('../../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) 
 // Profile preferences can migrate a hosted profile, which these submit views never do.
 vi.mock('../../hooks/use-forge-hosting', () => ({ updateForgeHosting: vi.fn() }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => {
-    testState.communityFieldRender();
-    return testState.account;
-  },
+  useAccount: () => ({
+    ...testState.account,
+    // The publish hook also reads the account ID. Only the community field reads subscriptions.
+    get subscriptions() {
+      testState.communityFieldRender();
+      return testState.account.subscriptions;
+    },
+  }),
   // Like the real hook, a record that arrives re-renders the components reading it.
   useCommunity: () => {
     const challenges = React.useSyncExternalStore(

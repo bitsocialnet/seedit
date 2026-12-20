@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ChallengeVerification, Comment, PublishCommentOptions, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
+import { Challenge, ChallengeVerification, Comment, PublishCommentOptions, PublishErrorInfo, useAccount, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import useChallengesStore from '../stores/use-challenges-store';
 
 // A publication keeps the callbacks of the options object it started with, even after its form
 // unmounts or starts another publication, so its analytics attempt is looked up by that object.
 const publicationAttempts = new WeakMap<object, PostingAnalyticsAttempt>();
+
+type Submission = { accountId?: string; draft: PublishCommentOptions; save?: Promise<void> };
 
 const saveProfileCopy = async (comment: Comment) => {
   const { backupPublishedPost } = await import('../stores/profile-backup');
@@ -14,27 +16,34 @@ const saveProfileCopy = async (comment: Comment) => {
 
 /** onAbandon runs after the pending comment is discarded, so the caller can restore what it published. */
 const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCommentOptions, onAbandon?: () => void) => {
+  const accountId = useAccount()?.id;
+  const sameDraft = useCallback(
+    (submission: Submission) => submission.accountId === accountId && submission.draft === publishCommentOptions,
+    [accountId, publishCommentOptions],
+  );
   const addChallenge = useChallengesStore((state) => state.addChallenge);
   const abandonPublishRef = useRef<(() => Promise<void>) | undefined>(undefined);
-  // usePublishComment abandons only the form's latest publication, so an older one is stopped on its own
-  const latestPublishedOptionsRef = useRef<PublishCommentOptions | undefined>(undefined);
-  const abandonCurrentPublish = useCallback(async () => {
-    await abandonPublishRef.current?.();
-    onAbandon?.();
-  }, [onAbandon]);
+  const latestPublishRef = useRef<Submission | undefined>(undefined);
 
   const publishOptionsWithAbandon = useMemo(() => {
     const options: PublishCommentOptions = {
       ...publishCommentOptions,
-      onChallenge: async (...args: any[]) => {
+      onChallenge: async (challenge: Challenge, publication?: Comment, abandonPublication?: () => Promise<void>) => {
         publicationAttempts.get(options)?.challenge();
-        addChallenge(args, async () => {
+        addChallenge([challenge, publication], async () => {
           publicationAttempts.get(options)?.finish('post_cancelled');
-          if (latestPublishedOptionsRef.current && latestPublishedOptionsRef.current !== options) {
-            await args[1]?.stop?.();
-            return;
+          const latest = latestPublishRef.current;
+          const ownsDraft = !latest || sameDraft(latest);
+          // The challenge callback discards this exact pending comment. The hook result abandons the latest one.
+          if (abandonPublication) await abandonPublication();
+          else if (ownsDraft) await abandonPublishRef.current?.();
+          else await publication?.stop?.();
+
+          // Another submission can take over the form while the deletion is being saved.
+          if (ownsDraft && latestPublishRef.current === latest) {
+            if (latest) latest.save = undefined;
+            onAbandon?.();
           }
-          await abandonCurrentPublish();
         });
       },
       onChallengeVerification: (challengeVerification: ChallengeVerification, comment: Comment) => {
@@ -44,13 +53,16 @@ const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCom
         }
         return publishCommentOptions?.onChallengeVerification?.(challengeVerification, comment);
       },
-      onError: (error: Error) => {
+      onError: (error: Error, publication?: Comment, info?: PublishErrorInfo) => {
+        // The hook reports a failed initial save here and then resolves the promise.
+        const latest = latestPublishRef.current;
+        if (latest && sameDraft(latest) && !publication && info?.final) latest.save = undefined;
         publicationAttempts.get(options)?.finish('post_publish_failed');
         return publishCommentOptions?.onError?.(error);
       },
     };
     return options;
-  }, [abandonCurrentPublish, addChallenge, publishCommentOptions]);
+  }, [addChallenge, onAbandon, publishCommentOptions, sameDraft]);
 
   const publishResult = usePublishComment(publishOptionsWithAbandon);
   useEffect(() => {
@@ -61,12 +73,26 @@ const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCom
   // usePublishComment publishes with the options of the render that returned it, which are these.
   const publishComment = useCallback(
     (attempt?: PostingAnalyticsAttempt) => {
-      latestPublishedOptionsRef.current = publishOptionsWithAbandon;
+      // A saved row can precede React's index effect. Share this draft's save until the form changes it.
+      const latest = latestPublishRef.current;
+      if (latest?.save && sameDraft(latest)) return latest.save;
+
+      const submission: Submission = { accountId, draft: publishCommentOptions };
+      latestPublishRef.current = submission;
       if (attempt) publicationAttempts.set(publishOptionsWithAbandon, attempt);
       else publicationAttempts.delete(publishOptionsWithAbandon);
-      return publish();
+      submission.save = Promise.resolve(publish()).then(
+        () => {
+          if (!onAbandon) submission.save = undefined;
+        },
+        (error) => {
+          submission.save = undefined;
+          throw error;
+        },
+      );
+      return submission.save;
     },
-    [publish, publishOptionsWithAbandon],
+    [accountId, onAbandon, publish, publishCommentOptions, publishOptionsWithAbandon, sameDraft],
   );
 
   return { ...publishResult, publishComment };

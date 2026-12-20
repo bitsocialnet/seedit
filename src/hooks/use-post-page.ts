@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useDeferredValue, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { type Comment, type Community, useAccountComments, useComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getDisplayAddress } from '../lib/utils/address-utils';
@@ -55,34 +55,45 @@ const usePostPage = (): PostPageState => {
   // a pending post that was already rendered disappears when its publication is abandoned during the
   // challenge, because abandoning deletes the account comment; go back instead of showing not found
   const pendingPostKey = getPendingPostKey(pendingPost);
-  const renderedPendingPostRef = useRef<RenderedPendingPost>({});
+  const renderedPendingPostRef = useRef<RenderedPendingPost & { locationKey?: string }>({});
   // a retry of this failed post deletes it and publishes it again, which is not an abandonment
-  const isRetryingPendingPost = useFailedCommentRetryStore((state) => commentIndex !== undefined && state.retryingAccountCommentIndex === commentIndex);
+  const isRetryingPendingPost = useFailedCommentRetryStore((state) => commentIndex !== undefined && state.retrying.some((row) => row.index === commentIndex));
 
-  useEffect(() => {
-    const current = { accountCommentIndex, key: pendingPostKey };
-    const redirect = getPendingPostRedirect(renderedPendingPostRef.current, current, isValidAccountCommentIndex);
-    if (!redirect || isRetryingPendingPost) {
-      renderedPendingPostRef.current = current;
-      return;
-    }
-    if (redirect === 'back') {
-      navigate(-1);
-      return;
-    }
-    navigate('/not-found', { replace: true });
-  }, [accountCommentIndex, isRetryingPendingPost, isValidAccountCommentIndex, navigate, pendingPostKey]);
-
+  // Router replacements commit in a transition. Wait for the retry flag to clear there too,
+  // so a synchronous store update cannot redirect to the old slot before the new route commits.
+  const retryingDuringTransition = useDeferredValue(isRetryingPendingPost);
   const pendingPostCommunityAddress = getCommentCommunityAddress(pendingPost);
-
-  // in pending post route, redirect to post page route when post is published (cid is defined)
   const resetFeed = useFeedResetStore((state) => state.reset);
   useEffect(() => {
+    if (isRetryingPendingPost || retryingDuringTransition) return;
+
+    // Retry may replace the route with the same index. A new location starts a new identity.
+    const current = { accountCommentIndex, key: pendingPostKey, locationKey: location.key };
+    const previous = renderedPendingPostRef.current;
+    const redirect = getPendingPostRedirect(previous.locationKey === location.key ? previous : {}, current, isValidAccountCommentIndex);
+    if (redirect) {
+      if (redirect === 'back') navigate(-1);
+      else navigate('/not-found', { replace: true });
+      return;
+    }
+
+    renderedPendingPostRef.current = current;
     if (pendingPost?.cid && pendingPostCommunityAddress) {
-      if (resetFeed) resetFeed();
+      resetFeed?.();
       navigate(getCommunityPostPath(pendingPostCommunityAddress, pendingPost.cid), { replace: true });
     }
-  }, [pendingPost?.cid, pendingPostCommunityAddress, navigate, resetFeed]);
+  }, [
+    accountCommentIndex,
+    isRetryingPendingPost,
+    isValidAccountCommentIndex,
+    location.key,
+    navigate,
+    pendingPostKey,
+    retryingDuringTransition,
+    pendingPost?.cid,
+    pendingPostCommunityAddress,
+    resetFeed,
+  ]);
 
   const { communityAddress: routeCommunityAddress, directoryCode } = useResolvedCommunityRoute();
   const routedComment = useComment({ commentCid });
