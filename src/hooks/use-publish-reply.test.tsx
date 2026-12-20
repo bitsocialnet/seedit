@@ -139,6 +139,18 @@ describe('usePublishReply', () => {
     expect(latestValue.publishReplyOptions?.content).toBe('new draft');
   });
 
+  it('restores the cancelled reply after a newer draft was typed and cleared', async () => {
+    await act(async () => latestValue.setPublishReplyOptions.content('published'));
+    latestValue.publishReply();
+    await testState.lastOptions?.onChallenge({ challenges: [] }, { content: 'published' });
+    await act(async () => latestValue.resetPublishReplyOptions());
+    await act(async () => latestValue.setPublishReplyOptions.content('temporary'));
+    await act(async () => latestValue.setPublishReplyOptions.content(''));
+
+    await act(async () => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(latestValue.publishReplyOptions?.content).toBe('published');
+  });
+
   it('puts the published draft back in the reply form when the challenge is cancelled', async () => {
     await act(async () => {
       latestValue.setPublishReplyOptions.content('Reply body');

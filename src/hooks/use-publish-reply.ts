@@ -23,7 +23,8 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
   const restorePublishedDraft = () => {
     const publishedDraft = publishedDraftRef.current;
     publishedDraftRef.current = undefined;
-    if (publishedDraft && !usePublishReplyStore.getState().publishReplyOptions[parentCid]) {
+    const draft = usePublishReplyStore.getState().publishReplyOptions[parentCid];
+    if (publishedDraft && !draft?.content && !draft?.link && !draft?.spoiler && !draft?.nsfw) {
       setReplyStore(publishedDraft);
     }
   };
