@@ -13,6 +13,8 @@ import useFailedCommentActions, { getFailedCommentRetryOptions } from './use-fai
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  rows: [] as Comment[],
+  beforeSave: vi.fn(),
   calls: [] as string[],
   deleteComment: vi.fn(),
   navigate: vi.fn(),
@@ -23,6 +25,15 @@ const testState = vi.hoisted(() => ({
 }));
 const alertMock = vi.fn();
 vi.stubGlobal('alert', alertMock);
+
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
+  default: { getState: () => ({ activeAccountId: 'account', accountsComments: { account: testState.rows } }) },
+}));
+
+const removeRow = (index: number) => {
+  testState.rows.splice(index, 1);
+  testState.rows = testState.rows.map((row, i) => ({ ...row, index: i }));
+};
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteComment: (index: number) => {
@@ -50,7 +61,10 @@ vi.mock('./use-publish-comment-with-challenge-abandon', () => ({
       // the store validates the options before it adds the new attempt
       if (testState.publishError) throw testState.publishError;
       // the new attempt is stored at the end of the account's comments
-      options.onPendingComment?.(7);
+      testState.beforeSave();
+      const pending = { accountId: 'account', index: testState.rows.length, author: {}, timestamp: 200, content: options.content };
+      options.onPendingComment?.(pending.index, pending);
+      testState.rows.push(pending);
     },
   }),
 }));
@@ -81,7 +95,9 @@ let root: Root;
 describe('useFailedCommentActions', () => {
   beforeEach(() => {
     testState.calls = [];
-    testState.deleteComment.mockReset().mockResolvedValue(undefined);
+    testState.rows = Array.from({ length: 7 }, (_, index) => (index === 3 ? failedReply : { index, accountId: 'account', timestamp: index, author: {} }));
+    testState.beforeSave.mockReset();
+    testState.deleteComment.mockReset().mockImplementation(async (index: number) => removeRow(index));
     testState.navigate.mockReset();
     testState.pathname = '/s/a.bso/comments/post';
     testState.publishError = undefined;
@@ -130,6 +146,31 @@ describe('useFailedCommentActions', () => {
     await act(async () => actions.retry());
     // stored at 7, then moved down to 6 when the failed copy at 3 was removed
     expect(testState.navigate).toHaveBeenCalledWith('/profile/6', { replace: true });
+  });
+
+  it('follows the failed row and its replacement when challenges are cancelled during both writes', async () => {
+    testState.pathname = '/profile/3';
+    const unrelated = { ...failedReply, index: 4, author: { ...failedReply.author } };
+    testState.rows[4] = unrelated;
+    testState.beforeSave.mockImplementation(() => removeRow(0));
+    testState.deleteComment.mockImplementation(async (index: number) => {
+      removeRow(index);
+      removeRow(0);
+    });
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+
+    await act(async () => actions.retry());
+    expect(testState.deleteComment).toHaveBeenCalledExactlyOnceWith(2);
+    expect(testState.rows[1].author).toBe(unrelated.author);
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/4', { replace: true });
+  });
+
+  it('does not remove a replacement row when the failed copy has already gone', async () => {
+    testState.beforeSave.mockImplementation(() => removeRow(3));
+    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
+
+    await act(async () => actions.retry());
+    expect(testState.deleteComment).not.toHaveBeenCalled();
   });
 
   it('keeps the failed copy when publishing it again throws', async () => {

@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
+import { shallow } from 'zustand/shallow';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
@@ -57,6 +59,15 @@ export const getFailedCommentRetryOptions = (comment?: Comment): PublishCommentO
 };
 
 const getPendingCommentPath = (index: number) => `/profile/${index}`;
+
+// Hooks reindex the remaining account rows with shallow copies after a deletion.
+// Compare the actual stored row, including its nested references, before acting on a new position.
+const currentRowIndex = (row: Comment) => {
+  const { activeAccountId, accountsComments } = accountsStore.getState();
+  if (activeAccountId !== row.accountId) return;
+  const matches = accountsComments[row.accountId].filter((entry) => shallow({ ...entry, index: row.index }, row));
+  if (matches.length === 1) return matches[0].index;
+};
 
 const reportError = (error: unknown) => {
   console.error(error);
@@ -116,6 +127,9 @@ const useFailedCommentActions = (comment: Comment) => {
 
   const retry = async () => {
     if (index === undefined || !canRetry || isBusy || !requireSignIn()) return;
+    const { activeAccountId, accountsComments } = accountsStore.getState();
+    const failed = activeAccountId && accountsComments[activeAccountId]?.[index];
+    if (!failed || (comment.accountId && comment.accountId !== activeAccountId)) return;
     setIsBusy(true);
     retryIndexRef.current = undefined;
     startRetry(index);
@@ -125,12 +139,13 @@ const useFailedCommentActions = (comment: Comment) => {
       // component that called this, so the rest finishes here rather than in a later render.
       await publishComment();
       const pendingIndex = retryIndexRef.current;
-      if (pendingIndex !== undefined) {
-        await deleteComment(index);
-        // the new attempt was stored after the failed copy, so removing that copy moved it down one index
-        const retryIndex = pendingIndex > index ? pendingIndex - 1 : pendingIndex;
-        // moved to the new attempt before the retry ends, so the page never takes the old index for an abandonment
-        if (isOwnPage) navigate(getPendingCommentPath(retryIndex), { replace: true });
+      const pending = pendingIndex !== undefined && accountsStore.getState().accountsComments[failed.accountId]?.[pendingIndex];
+      const failedIndex = currentRowIndex(failed);
+      if (pending && failedIndex !== undefined && pending.index > failedIndex) {
+        await deleteComment(failedIndex);
+        // Another challenge can move the new attempt again while the deletion is being saved.
+        const retryIndex = currentRowIndex(pending);
+        if (isOwnPage && retryIndex !== undefined) navigate(getPendingCommentPath(retryIndex), { replace: true });
       }
     } catch (error) {
       reportError(error);

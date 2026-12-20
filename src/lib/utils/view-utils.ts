@@ -159,10 +159,13 @@ export interface RenderedPendingPost {
   key?: string;
 }
 
-// a pending account comment has no cid yet; its publish timestamp and community identify it across
-// the reindexing that happens when an earlier account comment is deleted
-export const getPendingPostKey = (accountComment?: Comment): string | undefined =>
-  accountComment?.timestamp === undefined ? undefined : `${accountComment.communityAddress ?? ''}:${accountComment.timestamp}`;
+// Posts to the same community can share a second. Use the original publication fields that
+// survive assignment of a CID, ignoring the mutable account index and display metadata.
+export const getPendingPostKey = (accountComment?: Comment): string | undefined => {
+  if (accountComment?.timestamp === undefined) return undefined;
+  const { title, content, link } = accountComment.original ?? accountComment;
+  return JSON.stringify([accountComment.communityAddress, accountComment.timestamp, accountComment.parentCid, title, content, link]);
+};
 
 // abandoning a pending post deletes its account comment, so the post page that rendered it must go back
 // instead of showing not found, also when a later account comment shifted into the same index
