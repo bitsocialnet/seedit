@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useMatch } from 'react-router-dom';
 import { type Notification, useAccount, useNotifications } from '@bitsocial/bitsocial-react-hooks';
 import localForageLru from '@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js';
 import useContentOptionsStore from '../../stores/use-content-options-store';
-import { showLocalNotification } from '../../lib/push';
+import { prepareLocalNotification } from '../../lib/push';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
@@ -17,15 +17,6 @@ const sentNotificationsDb = localForageLru.createInstance({ name: 'seeditSentNot
 // second removal after a restore replaces the first under the same type and cid.
 const getSentNotificationKey = (notification: Notification) =>
   isModerationNotification(notification) ? `${getNotificationKey(notification)}:${notification.timestamp}` : notification.cid;
-
-const getSentNotificationStatus = async (cid: string): Promise<boolean> => {
-  const sent = await sentNotificationsDb.getItem(cid);
-  return sent === true;
-};
-
-const setSentNotificationStatus = async (cid: string): Promise<void> => {
-  await sentNotificationsDb.setItem(cid, true);
-};
 
 const moderationNotificationTitles: Record<string, string> = {
   commentApproved: 'was approved by the moderators',
@@ -45,6 +36,40 @@ const getModerationNotificationPayload = (notification: Notification) => {
   };
 };
 
+const getReplyNotificationPayload = (notification: Notification) => {
+  const content = stripCommentPostOptionMarkers(notification.content, notification, notification.communityAddress);
+  return {
+    id: notification.timestamp,
+    icon: '/icon.png',
+    title: `You received a reply`,
+    body: `u/${getDisplayAddress(notification.author.shortAddress)} replied to your post in s/${getDisplayAddress(notification.shortCommunityAddress)}${
+      content
+        ? `: ${content.length > 100 ? content.slice(0, 100).trim() + '...' : content.trim()}`
+        : notification.link
+          ? `: ${notification.link.length > 100 ? notification.link.slice(0, 100).trim() + '...' : notification.link.trim()}`
+          : ''
+    }`,
+    url: `/#${getCommunityPostPath(notification.communityAddress, notification.cid)}`,
+  };
+};
+
+const notifyOnce = async (notification: Notification, key: string, signal: AbortSignal) => {
+  const payload = isModerationNotification(notification) ? getModerationNotificationPayload(notification) : getReplyNotificationPayload(notification);
+  const send = await prepareLocalNotification(payload);
+  if (!send || signal.aborted) return;
+
+  const deliver = async () => {
+    if ((await sentNotificationsDb.getItem(key)) === true || signal.aborted) return;
+    await send();
+    // Even if we switch accounts after handoff, another tab still needs this marker.
+    await sentNotificationsDb.setItem(key, true);
+  };
+
+  // Keep the status read, handoff and write together across same-origin tabs.
+  if (navigator.locks) await navigator.locks.request(`seeditSentNotifications:${key}`, deliver);
+  else await deliver();
+};
+
 /**
  * This component handles listening for new notifications from the useNotifications hook
  * and triggering the platform-specific local notification display.
@@ -55,7 +80,19 @@ const NotificationHandler = () => {
   const accountId = useAccount()?.id;
   const { notifications } = useNotifications();
 
-  const location = useLocation();
+  const inbox = useMatch('/inbox/*');
+  const canNotify = enableLocalNotifications && !inbox;
+  const delivery = useRef<AbortSignal | undefined>(undefined);
+
+  // Invalidate pending work on exit, including a switch away and back. A new list
+  // or a move between two eligible routes must leave earlier replies in flight.
+  useLayoutEffect(() => {
+    if (!accountId || !canNotify) return;
+    const controller = new AbortController();
+    delivery.current = controller.signal;
+    return () => controller.abort();
+  }, [accountId, canNotify]);
+
   // Every notification observed for the active account, notified or not, so enabling notifications,
   // leaving the inbox or switching accounts never replays the notifications already stored for the account.
   const seenRepliesRef = useRef<{ accountId: string; cids: Set<string | undefined> } | undefined>(undefined);
@@ -73,52 +110,16 @@ const NotificationHandler = () => {
       return;
     }
 
-    const newNotifications = notifications.filter((notification) => !seenReplies.cids.has(getSentNotificationKey(notification)));
-    newNotifications.forEach((notification) => seenReplies.cids.add(getSentNotificationKey(notification)));
-
-    if (!enableLocalNotifications || location.pathname.startsWith('/inbox')) {
-      return;
+    const signal = delivery.current;
+    for (const notification of notifications) {
+      const key = getSentNotificationKey(notification);
+      if (!key || seenReplies.cids.has(key)) continue;
+      seenReplies.cids.add(key);
+      if (canNotify && signal) {
+        void notifyOnce(notification, key, signal).catch((error) => console.error('Error delivering local notification:', error));
+      }
     }
-
-    newNotifications.forEach(async (notification) => {
-      const sentNotificationKey = getSentNotificationKey(notification);
-      if (!sentNotificationKey) {
-        return;
-      }
-      const alreadySent = await getSentNotificationStatus(sentNotificationKey);
-      if (alreadySent) {
-        return;
-      }
-
-      if (isModerationNotification(notification)) {
-        showLocalNotification(getModerationNotificationPayload(notification));
-        await setSentNotificationStatus(sentNotificationKey);
-        return;
-      }
-
-      const content = stripCommentPostOptionMarkers(notification.content, notification, notification.communityAddress);
-      const payload = {
-        id: notification.timestamp,
-        icon: '/icon.png',
-        title: `You received a reply`,
-        body: `u/${getDisplayAddress(notification.author.shortAddress)} replied to your post in s/${getDisplayAddress(notification.shortCommunityAddress)}${
-          content
-            ? `: ${content.length > 100 ? content.slice(0, 100).trim() + '...' : content.trim()}`
-            : notification.link
-              ? `: ${notification.link.length > 100 ? notification.link.slice(0, 100).trim() + '...' : notification.link.trim()}`
-              : ''
-        }`,
-        url: `/#${getCommunityPostPath(notification.communityAddress, notification.cid)}`,
-      };
-
-      showLocalNotification(payload);
-
-      // Mark this notification as sent in persistent storage
-      await setSentNotificationStatus(sentNotificationKey);
-    });
-
-    // Rerun when the account, notifications, setting, or location changes
-  }, [accountId, notifications, enableLocalNotifications, location.pathname]);
+  }, [accountId, notifications, canNotify]);
 
   return null; // This component doesn't render anything
 };

@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import type { LocalNotification, NotificationPermissionStatus } from './common';
-import { getWebNotificationPermissionStatus, requestWebNotificationPermission, showWebLocalNotification } from './web';
+import { getWebNotificationPermissionStatus, requestWebNotificationPermission, prepareWebLocalNotification } from './web';
 import { getNativeNotificationPermissionStatus, requestNativeNotificationPermission, showNativeLocalNotification, initializeNativeNotificationListeners } from './native';
 import { requestElectronNotificationPermission, showElectronLocalNotification } from './electron';
 
@@ -69,28 +69,23 @@ export async function getNotificationPermissionStatus(): Promise<NotificationPer
 
 // --- Showing Notifications ---
 
-/**
- * Shows a local notification using the appropriate platform API.
- */
+// After preparation the returned function starts delivery synchronously, so the caller
+// can check that the account is still eligible immediately before handing off.
+export async function prepareLocalNotification(notificationData: Omit<LocalNotification, 'id'>) {
+  const notification = { ...notificationData, id: notificationIdCounter++ };
+  if (checkIsNativePlatform()) {
+    if ((await getNativeNotificationPermissionStatus()) !== 'granted') return;
+    return () => showNativeLocalNotification(notification);
+  }
+  if (checkIsElectron()) return () => showElectronLocalNotification(notification);
+  return prepareWebLocalNotification(notification);
+}
+
 export async function showLocalNotification(notificationData: Omit<LocalNotification, 'id'>): Promise<void> {
-  const id = notificationIdCounter++;
-  const platformNotification = { ...notificationData, id };
-
-  console.log('Attempting to show notification:', platformNotification);
-
-  const isNative = checkIsNativePlatform();
-  const isElectron = checkIsElectron();
-
-  if (isNative) {
-    return showNativeLocalNotification(platformNotification);
+  try {
+    const send = await prepareLocalNotification(notificationData);
+    await send?.();
+  } catch (error) {
+    console.error('Error showing local notification:', error);
   }
-  if (isElectron) {
-    return showElectronLocalNotification(platformNotification);
-  }
-  // Fallback to Web Platform
-  if (!isNative && !isElectron) {
-    return showWebLocalNotification(platformNotification);
-  }
-
-  console.warn('Show notification: Unknown platform.');
 }

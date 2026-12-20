@@ -27,9 +27,16 @@ const testState = vi.hoisted(() => ({
   notifications: [] as unknown[],
   sentNotifications: new Map<string, unknown>(),
   showLocalNotification: vi.fn(),
+  isNative: vi.fn(() => false),
+  checkPermissions: vi.fn(),
+  schedule: vi.fn(),
+  beforeRead: vi.fn(),
+  beforeWrite: vi.fn(),
   navigate: undefined as unknown,
 }));
 
+vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: testState.isNative } }));
+vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: { checkPermissions: testState.checkPermissions, schedule: testState.schedule } }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
   useNotifications: () => ({ notifications: testState.notifications }),
@@ -37,14 +44,18 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
   default: {
     createInstance: () => ({
-      getItem: async (key: string) => testState.sentNotifications.get(key),
+      getItem: async (key: string) => {
+        await testState.beforeRead(key);
+        return testState.sentNotifications.get(key);
+      },
       setItem: async (key: string, value: unknown) => {
+        await testState.beforeWrite(key);
         testState.sentNotifications.set(key, value);
       },
     }),
   },
 }));
-vi.mock('../../lib/push', () => ({ showLocalNotification: (...args: unknown[]) => testState.showLocalNotification(...args) }));
+const worker = { active: { postMessage: ({ payload }: { payload: unknown }) => testState.showLocalNotification(payload) } };
 
 const reply = (cid: string, timestamp = 1_700_000_000): ReplyFixture => ({
   cid,
@@ -68,7 +79,7 @@ describe('NotificationHandler', () => {
   let container: HTMLDivElement;
   let root: Root;
 
-  const mount = async (initialPath = '/') => {
+  const mount = async (initialPath = '/', secondHandler = false) => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -76,6 +87,7 @@ describe('NotificationHandler', () => {
       root.render(
         <MemoryRouter initialEntries={[initialPath]}>
           <NotificationHandler />
+          {secondHandler && <NotificationHandler />}
           <NavigateProbe />
         </MemoryRouter>,
       ),
@@ -108,6 +120,8 @@ describe('NotificationHandler', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.isNative.mockReturnValue(false);
+    vi.stubGlobal('navigator', { serviceWorker: { ready: Promise.resolve(worker) } });
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
     testState.account = undefined;
     testState.notifications = [];
@@ -119,6 +133,109 @@ describe('NotificationHandler', () => {
     if (root) await unmount();
     useContentOptionsStore.setState(initialContentOptions, true);
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it.each(['switch', 'no account', '/inbox/unread', '/INBOX/unread', 'disable', 'unmount'])('drops an outstanding status read across %s and back', async (transition) => {
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('a', []);
+    const read = Promise.withResolvers<void>();
+    testState.beforeRead.mockReturnValueOnce(read.promise);
+    const pending = reply('pending');
+    await receive([pending]);
+    expect(testState.beforeRead).toHaveBeenCalledWith('pending');
+
+    if (transition === 'switch') {
+      await loadAccount('b', []);
+      await loadAccount('a', [pending]);
+    } else if (transition === 'no account') {
+      testState.account = undefined;
+      await receive([]);
+      await loadAccount('a', [pending]);
+    } else if (transition.startsWith('/')) {
+      await navigate(transition);
+      await navigate('/');
+    } else if (transition === 'disable') {
+      await setNotificationsEnabled(false);
+      await setNotificationsEnabled(true);
+    } else {
+      await unmount();
+      await mount();
+    }
+
+    await act(async () => read.resolve());
+    expect(notifiedCids()).toEqual([]);
+    expect(testState.sentNotifications.size).toBe(0);
+    await receive([reply('fresh'), pending]);
+    expect(notifiedCids()).toEqual(['fresh']);
+  });
+
+  it('keeps a pending reply through another arrival and navigation outside the inbox', async () => {
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('a', []);
+    const read = Promise.withResolvers<void>();
+    testState.beforeRead.mockReturnValueOnce(read.promise);
+    await receive([reply('first')]);
+    await navigate('/settings');
+    await receive([reply('second'), reply('first')]);
+    await act(async () => read.resolve());
+    expect(notifiedCids().sort()).toEqual(['first', 'second']);
+  });
+
+  it('does not send or record a reply when the service worker becomes ready after an account switch', async () => {
+    const ready = Promise.withResolvers<typeof worker>();
+    vi.stubGlobal('navigator', { serviceWorker: { ready: ready.promise } });
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('a', []);
+    await receive([reply('pending')]);
+    await loadAccount('b', []);
+    await act(async () => ready.resolve(worker));
+    expect(notifiedCids()).toEqual([]);
+    expect(testState.sentNotifications.size).toBe(0);
+  });
+
+  it('checks the account after native permission resolves and records only a successful schedule', async () => {
+    const permission = Promise.withResolvers<{ display: string }>();
+    testState.isNative.mockReturnValue(true);
+    testState.checkPermissions.mockReturnValueOnce(permission.promise).mockResolvedValue({ display: 'granted' });
+    await setNotificationsEnabled(true);
+    await mount();
+    await loadAccount('a', []);
+    await receive([reply('pending')]);
+    await loadAccount('b', []);
+    await act(async () => permission.resolve({ display: 'granted' }));
+    expect(testState.schedule).not.toHaveBeenCalled();
+    expect(testState.sentNotifications.size).toBe(0);
+    await receive([reply('fresh')]);
+    expect(testState.schedule).toHaveBeenCalledTimes(1);
+    expect(testState.sentNotifications.get('fresh')).toBe(true);
+  });
+
+  it.each([false, true])('sends once across two handlers with a pending write (switch accounts: %s)', async (switchAccounts) => {
+    const locks = new Map<string, Promise<void>>();
+    Object.assign(navigator, {
+      locks: {
+        request: (name: string, run: () => Promise<void>) => {
+          const queued = (locks.get(name) ?? Promise.resolve()).then(run);
+          locks.set(name, queued);
+          return queued;
+        },
+      },
+    });
+    const write = Promise.withResolvers<void>();
+    testState.beforeWrite.mockReturnValueOnce(write.promise);
+    await setNotificationsEnabled(true);
+    await mount('/', true);
+    await loadAccount('a', []);
+    await receive([reply('shared')]);
+    expect(testState.beforeWrite).toHaveBeenCalled();
+    if (switchAccounts) await loadAccount('b', []);
+    await act(async () => write.resolve());
+    expect(notifiedCids()).toEqual(['shared']);
+    expect(testState.sentNotifications.get('shared')).toBe(true);
   });
 
   it('does not replay stored replies when notifications are enabled later', async () => {

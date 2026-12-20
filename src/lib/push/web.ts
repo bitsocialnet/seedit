@@ -29,28 +29,13 @@ export function getWebNotificationPermissionStatus(): NotificationPermissionStat
   return 'not-determined';
 }
 
-/**
- * Shows a local notification via the Service Worker.
- */
-export async function showWebLocalNotification(notification: Omit<LocalNotification, 'id'>): Promise<void> {
-  if (!navigator.serviceWorker) {
-    console.warn('Service Worker not available to show notification.');
-    return;
-  }
+// Service worker readiness can wait indefinitely. Resolve it before taking a delivery lock.
+export async function prepareWebLocalNotification(notification: Omit<LocalNotification, 'id'>) {
+  if (!navigator.serviceWorker) return;
 
-  try {
-    const registration = await navigator.serviceWorker.ready;
-    if (!registration.active) {
-      console.warn('No active Service Worker registration found.');
-      return;
-    }
-
-    // Send message to the service worker
-    registration.active.postMessage({
-      type: 'SHOW_NOTIFICATION',
-      payload: notification,
-    });
-  } catch (error) {
-    console.error('Error sending notification message to Service Worker:', error);
-  }
+  const registration = await navigator.serviceWorker.ready;
+  return () => {
+    if (!registration.active) throw new Error('No active Service Worker registration found.');
+    registration.active.postMessage({ type: 'SHOW_NOTIFICATION', payload: notification });
+  };
 }
