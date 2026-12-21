@@ -26,25 +26,26 @@ export const isUnconfirmedPublication = (comment?: { state?: string; publishingS
 
 type DraftIdentity = { accountId?: string; publishAttemptId?: string };
 
-// The SDK can replace Save with Retry or Abandon between taps, even across a remount.
-// WebKit can count both taps as single clicks. Keyboard activation has detail 0.
-let lastSave: (DraftIdentity & { at: number; x: number; y: number }) | undefined;
+// A slow write can finish between taps, even across a remount. WebKit counts each tap as a
+// single click, so protect the save location through settlement and the next 500 ms.
+const saveLocations = new Set<DraftIdentity & { x: number; y: number }>();
 export const onDraftAction =
   ({ accountId, publishAttemptId }: DraftIdentity, action: () => Promise<void>, kind?: 'save') =>
-  ({ detail, clientX, clientY }: { detail: number; clientX: number; clientY: number }) => {
+  async ({ detail, clientX, clientY }: { detail: number; clientX: number; clientY: number }) => {
     if (detail > 1) return;
-    if (detail && publishAttemptId) {
-      const at = performance.now();
-      if (
-        lastSave?.publishAttemptId === publishAttemptId &&
-        lastSave.accountId === accountId &&
-        at - lastSave.at < 500 &&
-        Math.hypot(clientX - lastSave.x, clientY - lastSave.y) <= 24
-      )
-        return;
-      if (kind === 'save') lastSave = { accountId, publishAttemptId, at, x: clientX, y: clientY };
+    if (!detail || !publishAttemptId) return action(); // Keyboard activation has detail 0.
+    for (const save of saveLocations) {
+      if (save.accountId === accountId && save.publishAttemptId === publishAttemptId && Math.hypot(clientX - save.x, clientY - save.y) <= 24) return;
     }
-    void action();
+    if (kind !== 'save') return action();
+
+    const location = { accountId, publishAttemptId, x: clientX, y: clientY };
+    saveLocations.add(location);
+    try {
+      await action();
+    } finally {
+      setTimeout(() => saveLocations.delete(location), 500);
+    }
   };
 
 // The account view reports a pending local cancellation save as pending, even though the exchange stopped.

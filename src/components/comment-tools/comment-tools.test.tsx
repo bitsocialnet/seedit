@@ -78,6 +78,7 @@ describe('CommentTools', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -193,10 +194,12 @@ describe('CommentTools', () => {
         const button = Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label)!;
         button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: 60, clientY: 90 }));
       });
+    vi.useFakeTimers();
     testState.retry.mockClear();
     testState.abandon.mockClear();
     await renderDraft('owner', 'draft', false);
     await tap('try_saving_again');
+    await vi.advanceTimersByTimeAsync(80);
     await renderDraft('owner', 'draft', true);
     await tap('retry_publish');
     await tap('abandon_publish');
@@ -208,6 +211,11 @@ describe('CommentTools', () => {
     await tap('abandon_publish');
     expect(testState.retry).toHaveBeenCalledOnce();
     expect(testState.abandon).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(420);
+    await renderDraft('owner', 'draft', true);
+    await tap('retry_publish');
+    expect(testState.retry).toHaveBeenCalledTimes(2);
   });
 
   it('alerts that reporting is not available yet', async () => {
