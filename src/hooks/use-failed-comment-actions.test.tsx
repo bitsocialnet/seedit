@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => ({
   pathname: '/profile/1',
   navigate: vi.fn(),
   remove: vi.fn(),
+  publishing: vi.fn(),
   retry: vi.fn(),
   signIn: vi.fn(),
 }));
@@ -27,11 +28,13 @@ const getState = () => ({
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
   default: Object.assign((select: (state: ReturnType<typeof getState>) => unknown) => select(getState()), { getState: () => getState() }),
 }));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js', () => ({ isPublishing: fixture.publishing }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ deleteComment: fixture.remove }));
 vi.mock('react-router-dom', () => ({
   useLocation: () => ({ pathname: fixture.pathname, key: 'page' }),
   useNavigate: () => fixture.navigate,
 }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('./use-sign-in', () => ({ useRequireSignIn: () => fixture.signIn }));
 vi.mock('./use-publish-comment-with-challenge-abandon', () => ({
   default: (options: PublishCommentOptions) => ({
@@ -228,7 +231,23 @@ describe('useFailedCommentActions', () => {
     expect(fixture.remove).toHaveBeenCalledExactlyOnceWith(1);
   });
 
-  it.each(['pending', 'unconfirmed', 'succeeded'])('offers neither action for %s', async (state) => {
+  it('allows explicitly removing a stopped unconfirmed attempt without offering Retry', async () => {
+    fixture.rows[1].publishingState = 'unconfirmed';
+    await render({ ...fixture.rows[1], state: 'unconfirmed' });
+    expect(actions).toMatchObject({ canRetry: false, canAbandon: true, notice: 'publish_unconfirmed_notice' });
+    fixture.publishing.mockReturnValueOnce(true);
+    await act(() => actions.abandon());
+    expect(fixture.publishing).toHaveBeenCalledExactlyOnceWith('alice');
+    expect(fixture.remove).not.toHaveBeenCalled();
+
+    // The account can finish publishing without a change to the selected row.
+    fixture.publishing.mockReturnValue(false);
+    await act(() => actions.abandon());
+    expect(fixture.remove).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it.each(['pending', 'unconfirmed', 'succeeded'])('offers neither action during an active exchange or after acceptance (%s)', async (state) => {
+    fixture.rows[1].state = state === 'succeeded' ? 'stopped' : 'publishing';
     fixture.rows[1].publishingState = state;
     await render({ ...fixture.rows[1], state });
     expect(actions).toMatchObject({ canRetry: false, canAbandon: false });

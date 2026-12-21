@@ -22,8 +22,9 @@ import ModernHome from './views/modern-home';
 import ModernCommunities from './views/modern-communities';
 import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
-import ModernSearch from './views/modern-search';
 import AccountBar from './components/account-bar/';
+import ChallengeModal from './components/challenge-modal';
+import ErrorDisplay from './components/error-display';
 import Header from './components/header';
 import LoadingEllipsis from './components/loading-ellipsis';
 import ModernLayout, { ModernPageSkeleton } from './components/modern-layout';
@@ -46,14 +47,6 @@ initializeNotificationSystem();
 
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
-// Start loading the dialog on mount. The challenge queue owns the exchange while the chunk loads.
-const LazyChallengeModal = lazy(() => import('./components/challenge-modal'));
-const ChallengeModal = ({ modern = false }) => (
-  <Suspense fallback={null}>
-    <LazyChallengeModal modern={modern} />
-  </Suspense>
-);
-
 const LazyViewLoading = () => {
   const { t } = useTranslation();
   return (
@@ -87,6 +80,11 @@ const ModQueue = lazyView(() => import('./views/mod-queue'));
 const Search = lazyView(() => import('./views/search'));
 const Settings = lazyView(() => import('./views/settings'));
 // Modern pages show a skeleton of their heading and sections while their code loads.
+// Keep challenge controls in the initial bundle. A failed search download should only affect its route.
+const ModernSearch = lazyView(
+  () => import('./views/modern-search').catch((error: unknown) => ({ default: () => <ErrorDisplay error={error} /> })),
+  <ModernPageSkeleton />,
+);
 const ModernProfile = lazyView(() => import('./views/modern-profile'), <ModernPageSkeleton />);
 const ModernSubmit = lazyView(() => import('./views/modern-submit'), <ModernPageSkeleton />);
 const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);

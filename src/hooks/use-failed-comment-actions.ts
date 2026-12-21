@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { type AccountComment, type Author, type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import useAccountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
+import { isPublishing } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import useFailedCommentRetryStore, { isRetrying } from '../stores/use-failed-comment-retry-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
@@ -77,12 +79,24 @@ const getRetryNotice = (row: AccountComment, authorKey?: string) => {
 const canIdentifyDraft = (row: AccountComment, comment: Comment) =>
   Boolean(row.publishAttemptId || (row.author && row.author === comment.author && row.timestamp === comment.timestamp));
 
+const getDraftActions = (comment: Comment, row?: AccountComment, authorKey?: string) => {
+  const { accountId, index, publishAttemptId } = comment;
+  const selected =
+    row && typeof index === 'number' && row.accountId === accountId && !row.cid && !comment.cid && row.publishAttemptId === publishAttemptId ? row : undefined;
+  const stoppedUnconfirmed = comment.state === 'unconfirmed' && selected?.state === 'stopped' && selected.publishingState === 'unconfirmed';
+  const canAbandon = Boolean(selected && (comment.state === 'failed' || stoppedUnconfirmed) && canIdentifyDraft(selected, comment));
+  const notice = selected && (comment.state === 'failed' || comment.state === 'unconfirmed') ? getRetryNotice(selected, authorKey) : undefined;
+  const canRetry = comment.state === 'failed' && canAbandon && !notice;
+  return { selected, canAbandon, notice, canRetry };
+};
+
 const reportError = (error: unknown) => {
   console.error(error);
   alert(error instanceof Error ? error.message : String(error));
 };
 
 const useFailedCommentActions = (comment: Comment) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname, key } = useLocation();
   const [isAbandoning, setIsAbandoning] = useState(false);
@@ -91,11 +105,7 @@ const useFailedCommentActions = (comment: Comment) => {
   const currentAuthor = useAccountsStore((state) => state.accounts[accountId]?.author);
   const busy = useFailedCommentRetryStore((state) => isRetrying(state.retrying, comment));
   const isBusy = isAbandoning || busy;
-  const selected =
-    row && typeof index === 'number' && row.accountId === accountId && !row.cid && !comment.cid && row.publishAttemptId === publishAttemptId ? row : undefined;
-  const canAbandon = Boolean(selected && comment.state === 'failed' && canIdentifyDraft(selected, comment));
-  const notice = selected && (comment.state === 'failed' || comment.state === 'unconfirmed') ? getRetryNotice(selected, currentAuthor?.publicKey) : undefined;
-  const canRetry = canAbandon && !notice;
+  const { selected, canAbandon, notice, canRetry } = getDraftActions(comment, row, currentAuthor?.publicKey);
   const retryIdRef = useRef<string | undefined>(undefined);
   const publishOptions = useMemo<PublishCommentOptions>(
     () => ({
@@ -120,6 +130,12 @@ const useFailedCommentActions = (comment: Comment) => {
 
   const abandon = async () => {
     if (!canAbandon || isBusy || !stillSelected()) return;
+    // During automatic recovery even a stopped publication can be waiting for its signed replay.
+    // The SDK releases this account-wide flag without a render notification. Check it on click.
+    if (selected?.publishingState === 'unconfirmed' && isPublishing(accountId)) {
+      alert(t('pending'));
+      return;
+    }
     setIsAbandoning(true);
     try {
       await deleteComment(index);

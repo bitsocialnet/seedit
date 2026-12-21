@@ -5,7 +5,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
-import { deleteComment, useAccountComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import { deleteComment, useAccountComment, usePublishComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import database from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js';
 import accounts from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import { resetPublications } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js';
@@ -17,6 +17,7 @@ import useFailedCommentActions from './use-failed-comment-actions';
 vi.hoisted(() => {
   vi.stubGlobal('BITSOCIAL_REACT_HOOKS_ACCOUNTS_STORE_INITIALIZED_ONCE', true);
 });
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('./use-sign-in', () => ({ useRequireSignIn: () => () => true }));
 
 afterEach(() => {
@@ -25,6 +26,12 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+const grantLocks = () => {
+  // In this single-writer fixture, grant both the SDK's shared publication lock and its storage lock immediately.
+  const request = (_name: string, options: LockOptions | (() => Promise<void>), work?: () => Promise<void>) => (typeof options === 'function' ? options() : work?.());
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+};
 
 const holdPublication = () => {
   const entered = Promise.withResolvers<void>();
@@ -76,9 +83,7 @@ it.each([
 ])('retains the moved draft across a retry remount ($scenario)', async ({ scenario, original, expected }) => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('alert', vi.fn());
-  // In this single-writer fixture, grant both the SDK's shared publication lock and its storage lock immediately.
-  const request = (_name: string, options: LockOptions | (() => Promise<void>), work?: () => Promise<void>) => (typeof options === 'function' ? options() : work?.());
-  Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+  grantLocks();
   const id = `retry-${scenario}`;
   const communityAddress = 'music.bso';
   const author = { publicKey: 'local', ...original };
@@ -187,10 +192,98 @@ it.each([
     expect(unconfirmed.publishAttemptId).not.toBe(stored[0].publishAttemptId);
     expect(unconfirmed).toMatchObject({ ...draft, publishingState: 'unconfirmed' });
     expect(neighbor).toEqual(stored[1]);
-    expect(actions).toMatchObject({ canRetry: false, canAbandon: false, notice: 'publish_unconfirmed_notice' });
+    expect(actions).toMatchObject({ canRetry: false, notice: 'publish_unconfirmed_notice' });
     expect(remove).not.toHaveBeenCalled();
+
+    // A CID-less draft has no edit menu. Only an explicit Abandon should remove the local copy.
+    await act(() => actions.retry());
+    expect(sent).toHaveLength(2);
+    await act(() => actions.abandon());
+    expect(remove).toHaveBeenCalledOnce();
+    expect(await database.getAccountComments(id)).toEqual([{ ...neighbor, index: 0 }]);
   } finally {
     release.resolve();
     await act(() => root.unmount());
+  }
+});
+
+it('leaves an ordinary publication alone while the hooks rebuild its signed request after a timeout', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('alert', vi.fn());
+  grantLocks();
+  const id = 'automatic-recovery';
+  const communityAddress = 'music.bso';
+  const author = { publicKey: 'local', address: 'local' };
+  const draft = { communityAddress, title: 'Track', content: 'original' };
+  const signed = { ...draft, signature: { type: 'fixture' } };
+  const resume = Promise.withResolvers<void>();
+  const publish = vi.fn();
+  const started = Promise.withResolvers<EventEmitter & { state: string; publishingState: string }>();
+  const createComment = vi.fn(async (options: PublishCommentOptions) => {
+    if (options === signed) await resume.promise;
+    const publication = Object.assign(new EventEmitter(), {
+      ...options,
+      author,
+      clients: {},
+      raw: { pubsubMessageToPublish: signed },
+      state: 'stopped',
+      publishingState: 'stopped',
+      async publish() {
+        started.resolve(publication);
+        publish(options);
+        publication.state = 'publishing';
+        publication.emit('statechange', publication.state);
+      },
+      stop: vi.fn(),
+      publishChallengeAnswers: vi.fn(),
+    });
+    return publication;
+  });
+  communities.setState({ communities: { [communityAddress]: { address: communityAddress, updatedAt: 1, challenges: [] } } });
+  accounts.setState({
+    activeAccountId: id,
+    accounts: { [id]: { id, pkc: { createComment }, signer: { address: author.publicKey }, author } },
+    accountsComments: { [id]: [] },
+  });
+  let sender!: ReturnType<typeof usePublishComment>;
+  let actions!: ReturnType<typeof useFailedCommentActions>;
+  const Controls = () => {
+    sender = usePublishComment({ ...draft, onChallenge: vi.fn(), onChallengeVerification: vi.fn(), onError: vi.fn() });
+    actions = useFailedCommentActions(useAccountComment({ commentIndex: 0 }));
+    return null;
+  };
+  const root = createRoot(document.createElement('div'));
+  try {
+    await act(() =>
+      root.render(
+        <MemoryRouter>
+          <Controls />
+        </MemoryRouter>,
+      ),
+    );
+    await act(() => sender.publishComment());
+    const original = await started.promise;
+    const saved = await database.getAccountComments(id);
+    await act(async () => {
+      original.state = 'stopped';
+      original.emit('statechange', original.state);
+      original.publishingState = 'failed';
+      original.emit('error', Object.assign(new Error('timeout'), { code: 'ERR_PUBSUB_DID_NOT_RECEIVE_RESPONSE_AFTER_PUBLISHING_CHALLENGE_REQUEST' }));
+    });
+    expect(createComment).toHaveBeenLastCalledWith(signed);
+    expect(accounts.getState().accountsComments[id][0]).toMatchObject({ state: 'stopped', publishingState: 'unconfirmed' });
+    expect(actions.canRetry).toBe(false);
+    await act(() => actions.abandon());
+    expect(window.alert).toHaveBeenCalledExactlyOnceWith('pending');
+    expect(await database.getAccountComments(id)).toEqual(saved);
+    await act(async () => resume.resolve());
+    expect(publish).toHaveBeenCalledTimes(2);
+    expect(publish).toHaveBeenLastCalledWith(signed);
+  } finally {
+    resume.resolve();
+    await act(async () => {
+      await sender.abandonPublish();
+      root.unmount();
+    });
   }
 });
