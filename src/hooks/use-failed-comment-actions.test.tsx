@@ -185,12 +185,34 @@ describe('useFailedCommentActions', () => {
     expect(fixture.remove).toHaveBeenCalledExactlyOnceWith(0);
   });
 
-  it('keeps a legacy draft readable when neither an ID nor its original author is available', async () => {
+  it('binds a profile-enriched legacy draft to the row seen with that view, even with identical neighbors', async () => {
+    for (const row of fixture.rows) {
+      delete row.publishAttemptId;
+      delete row.author;
+    }
+    const enriched = (row: AccountComment) => ({ ...display(row), author: { publicKey: 'key', address: 'key' } });
+    const stale = enriched(fixture.rows[1]);
+    await render(stale);
+    expect(actions).toMatchObject({ canRetry: false, canAbandon: true, notice: 'retry_missing_identity' });
+    const first = actions;
+    removeEarlier();
+    await render(stale);
+    await act(() => first.abandon());
+    await act(() => actions.abandon());
+    expect(fixture.remove).not.toHaveBeenCalled();
+
+    await render(enriched(fixture.rows[0]));
+    await act(() => actions.retry());
+    expect(fixture.retry).not.toHaveBeenCalled();
+    await act(() => actions.abandon());
+    expect(fixture.remove).toHaveBeenCalledExactlyOnceWith(0);
+  });
+
+  it('does not match a stale legacy draft to a different body on first render', async () => {
     const row = fixture.rows[1];
     delete row.publishAttemptId;
     delete row.author;
-    await render({ ...display(row), author: { publicKey: 'key' } });
-    expect(actions).toMatchObject({ canRetry: false, canAbandon: false, notice: 'retry_missing_identity' });
+    await render({ ...display(row), content: 'removed', author: { publicKey: 'key' } });
     await act(() => actions.abandon());
     expect(fixture.remove).not.toHaveBeenCalled();
   });

@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { type AccountComment, type Author, type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import useAccountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import { isPublishing } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js';
+import { isSameAccountComment } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/utils.js';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import useFailedCommentRetryStore, { isRetrying } from '../stores/use-failed-comment-retry-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
@@ -74,17 +75,24 @@ const getRetryNotice = (row: AccountComment, authorKey?: string) => {
   if (!row.publishAttemptId) return 'retry_missing_identity';
 };
 
-// Without a durable ID, only offer Delete for the original in-memory draft. Account hooks
-// shallow-copy the row, preserving its saved author object even across a reindex.
-const canIdentifyDraft = (row: AccountComment, comment: Comment) =>
-  Boolean(row.publishAttemptId || (row.author && row.author === comment.author && row.timestamp === comment.timestamp));
+const getLegacyDraft = ({ accountId, index, publishAttemptId }: Comment) => {
+  if (!publishAttemptId && typeof index === 'number') return useAccountsStore.getState().accountsComments[accountId]?.[index];
+};
 
-const getDraftActions = (comment: Comment, row?: AccountComment, authorKey?: string) => {
+// Account hooks fill in missing author details on older drafts from the current profile.
+// Compare the saved identity, including the original author reference when it survives.
+const canIdentifyDraft = (row: AccountComment, comment: Comment, observed?: AccountComment) => {
+  if (row.publishAttemptId) return true;
+  if (row !== observed || (row.author?.address && row.author !== comment.author)) return false;
+  return isSameAccountComment(row, row.author?.address || row.author?.publicKey ? comment : { ...comment, author: row.author });
+};
+
+const getDraftActions = (comment: Comment, row?: AccountComment, observed?: AccountComment, authorKey?: string) => {
   const { accountId, index, publishAttemptId } = comment;
   const selected =
     row && typeof index === 'number' && row.accountId === accountId && !row.cid && !comment.cid && row.publishAttemptId === publishAttemptId ? row : undefined;
   const stoppedUnconfirmed = comment.state === 'unconfirmed' && selected?.state === 'stopped' && selected.publishingState === 'unconfirmed';
-  const canAbandon = Boolean(selected && (comment.state === 'failed' || stoppedUnconfirmed) && canIdentifyDraft(selected, comment));
+  const canAbandon = Boolean(selected && (comment.state === 'failed' || stoppedUnconfirmed) && canIdentifyDraft(selected, comment, observed));
   const notice = selected && (comment.state === 'failed' || comment.state === 'unconfirmed') ? getRetryNotice(selected, authorKey) : undefined;
   const canRetry = comment.state === 'failed' && canAbandon && !notice;
   return { selected, canAbandon, notice, canRetry };
@@ -102,10 +110,12 @@ const useFailedCommentActions = (comment: Comment) => {
   const [isAbandoning, setIsAbandoning] = useState(false);
   const { accountId, index, publishAttemptId } = comment;
   const row = useAccountsStore((state) => (state.activeAccountId === accountId ? state.accountsComments[accountId]?.[index] : undefined));
+  // A store update can move an identical neighbor into this slot before the view receives a new comment.
+  const observed = useMemo(() => getLegacyDraft(comment), [comment]);
   const currentAuthor = useAccountsStore((state) => state.accounts[accountId]?.author);
   const busy = useFailedCommentRetryStore((state) => isRetrying(state.retrying, comment));
   const isBusy = isAbandoning || busy;
-  const { selected, canAbandon, notice, canRetry } = getDraftActions(comment, row, currentAuthor?.publicKey);
+  const { selected, canAbandon, notice, canRetry } = getDraftActions(comment, row, observed, currentAuthor?.publicKey);
   const retryIdRef = useRef<string | undefined>(undefined);
   const publishOptions = useMemo<PublishCommentOptions>(
     () => ({

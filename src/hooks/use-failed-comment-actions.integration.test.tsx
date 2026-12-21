@@ -287,3 +287,41 @@ it('leaves an ordinary publication alone while the hooks rebuild its signed requ
     });
   }
 });
+
+it('allows local removal when the account hook fills in an older draft’s missing author', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const id = 'legacy-missing-author';
+  const draft = { communityAddress: 'music.bso', content: 'saved text', timestamp: 1000 };
+  await database.addAccountComment(id, draft);
+  await database.addAccountComment(id, { ...draft, content: 'keep' });
+  const rows = await database.getAccountComments(id);
+  expect(rows[0].publishAttemptId).toBeUndefined();
+  expect(rows[0].author).toBeUndefined();
+  accounts.setState({
+    activeAccountId: id,
+    accounts: { [id]: { id, pkc: {}, author: { address: 'local', publicKey: 'local' } } },
+    accountsComments: { [id]: rows },
+  });
+  let actions!: ReturnType<typeof useFailedCommentActions>;
+  const Controls = () => {
+    const comment = useAccountComment({ commentIndex: 0 });
+    expect(comment.author?.address).toBe('local');
+    actions = useFailedCommentActions(comment);
+    return null;
+  };
+  const root = createRoot(document.createElement('div'));
+  try {
+    await act(() =>
+      root.render(
+        <MemoryRouter>
+          <Controls />
+        </MemoryRouter>,
+      ),
+    );
+    expect(actions).toMatchObject({ canRetry: false, notice: 'publish_unconfirmed_notice' });
+    await act(() => actions.abandon());
+    expect(await database.getAccountComments(id)).toEqual([{ ...rows[1], index: 0 }]);
+  } finally {
+    await act(() => root.unmount());
+  }
+});
