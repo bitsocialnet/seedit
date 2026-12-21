@@ -86,27 +86,39 @@ it.each(['pending', 'unconfirmed'])('offers a local save without resending a %s 
   }
 });
 
-it('ignores the second click on actions that replace a successful save', async () => {
+it('protects the saved draft from repeated taps across a remount', async () => {
   const container = document.createElement('div');
   const root = createRoot(container);
+  const draft = { accountId: 'owner', publishAttemptId: 'attempt' };
+  const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+  const click = (button: HTMLButtonElement, detail: number, clientX = 90) =>
+    act(() => {
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail, clientX, clientY: 158 }));
+    });
   try {
-    await act(() => root.render(<ModernFailedPublishNotice comment={{ state: 'pending', publishingState: 'cancellation-pending' }} />));
-    await act(() => container.querySelector('button')?.click());
-    await act(() => root.render(<ModernFailedPublishNotice comment={{ state: 'failed', publishingState: 'failed' }} />));
+    await act(() => root.render(<ModernFailedPublishNotice comment={{ ...draft, state: 'pending', publishingState: 'cancellation-pending' }} />));
+    await click(container.querySelector('button')!, 1);
+    await act(() => root.render(null));
+    await act(() => root.render(<ModernFailedPublishNotice comment={{ ...draft, state: 'failed', publishingState: 'failed' }} />));
     const [publish, remove] = container.querySelectorAll('button');
-    const click = (button: HTMLButtonElement, detail: number) =>
-      act(() => {
-        button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
-      });
+    now.mockReturnValue(1080);
     await click(publish, 2);
     await click(remove, 2);
+    // WebKit emits separate single clicks when the second tap lands on a new control.
+    await click(publish, 1);
+    await click(remove, 1, 93);
     expect(retry).not.toHaveBeenCalled();
     expect(abandon).not.toHaveBeenCalled();
-    await click(publish, 1);
+
     await click(remove, 0);
-    expect(retry).toHaveBeenCalledOnce();
     expect(abandon).toHaveBeenCalledOnce();
+    await click(publish, 1, 220);
+    expect(retry).toHaveBeenCalledOnce();
+    now.mockReturnValue(1600);
+    await click(publish, 1);
+    expect(retry).toHaveBeenCalledTimes(2);
   } finally {
+    now.mockRestore();
     await act(() => root.unmount());
   }
 });

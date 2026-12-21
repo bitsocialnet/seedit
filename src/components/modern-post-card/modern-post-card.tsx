@@ -94,7 +94,7 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
         </span>
       )}
       {state === 'failed' && !isUnconfirmedPublication(post) && <span className={styles.failed}>{t('failed')}</span>}
-      {!cid && isPendingPublication(state) && <span className={styles.badge}>{t('pending')}</span>}
+      {!cid && isPendingPublication(post) && <span className={styles.badge}>{t('pending')}</span>}
       {pendingApproval === true && (
         <span className={styles.badge}>
           <span className={modernStyles.sentenceCase}>{t('pending_approval')}</span>

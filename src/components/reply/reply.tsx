@@ -505,7 +505,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   // only the account's own reply, which carries its index, can be pending or fail to publish; a reply that is loading or
   // failed to load gets neither label and keeps its links
   const publicationFailed = isCommentPublicationFailed(reply);
-  const publicationPending = cid === undefined && typeof reply?.index === 'number' && isPendingPublication(state);
+  const publicationPending = cid === undefined && typeof reply?.index === 'number' && isPendingPublication(reply);
   // a reply that failed to load says why it is empty, unless it is the post page's own comment, whose error the page shows
   const showLoadFailure = isCommentLoadFailed(reply) && !isSingleComment;
   const stateLabel = (

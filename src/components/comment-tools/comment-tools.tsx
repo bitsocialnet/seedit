@@ -122,21 +122,21 @@ const FailedPublishActions = ({ comment }: { comment: Comment }) => {
           <span id={errorId} role='alert'>
             {t('cancelled_draft_save_error')}
           </span>{' '}
-          <button type='button' className={styles.actionButton} aria-describedby={errorId} disabled={isBusy} onClick={onDraftAction(saveAgain)}>
+          <button type='button' className={styles.actionButton} aria-describedby={errorId} disabled={isBusy} onClick={onDraftAction(comment, saveAgain, 'save')}>
             {t('try_saving_again')}
           </button>
         </li>
       )}
       {canRetry && (
         <li className={styles.button}>
-          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={onDraftAction(retry)}>
+          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={onDraftAction(comment, retry)}>
             {t('retry_publish')}
           </button>
         </li>
       )}
       {canAbandon && (
         <li className={styles.button}>
-          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={onDraftAction(abandon)}>
+          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={onDraftAction(comment, abandon)}>
             {t('abandon_publish')}
           </button>
         </li>
@@ -313,7 +313,7 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
   const { t } = useTranslation();
   // only the account's own post, which carries its index, is pending publication; a post without a CID that is still
   // loading or failed to load is not
-  const pending = cid === undefined && typeof index === 'number' && !isReply && !failed && isPendingPublication(comment?.state);
+  const pending = cid === undefined && typeof index === 'number' && !isReply && !failed && isPendingPublication(comment);
   const failedEdit = editState === 'failed';
   const pendingEdit = editState === 'pending';
 

@@ -112,17 +112,17 @@ const FailedPublishNotice = ({ comment }: { comment: Comment }) => {
       {(canAbandon || saveAgain) && (
         <div className={styles.failedNoticeActions}>
           {saveAgain && (
-            <button type='button' className={styles.failedNoticeButton} aria-describedby={errorId} disabled={isBusy} onClick={onDraftAction(saveAgain)}>
+            <button type='button' className={styles.failedNoticeButton} aria-describedby={errorId} disabled={isBusy} onClick={onDraftAction(comment, saveAgain, 'save')}>
               {t('try_saving_again')}
             </button>
           )}
           {canRetry && (
-            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={onDraftAction(retry)}>
+            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={onDraftAction(comment, retry)}>
               <span className={modernStyles.sentenceCase}>{t('retry_publish')}</span>
             </button>
           )}
           {canAbandon && (
-            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={onDraftAction(abandon)}>
+            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={onDraftAction(comment, abandon)}>
               <span className={modernStyles.sentenceCase}>{t('abandon_publish')}</span>
             </button>
           )}

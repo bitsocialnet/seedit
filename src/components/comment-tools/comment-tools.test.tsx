@@ -105,7 +105,7 @@ describe('CommentTools', () => {
   });
 
   it('labels only the account post without a CID as pending, not a post that is loading or failed to load', async () => {
-    const renderPostWithoutCid = (props: { index?: number; failed?: boolean }) =>
+    const renderPostWithoutCid = (props: { index?: number; failed?: boolean; comment?: { state: string; publishingState: string } }) =>
       act(async () => {
         root.render(
           <MemoryRouter>
@@ -120,6 +120,9 @@ describe('CommentTools', () => {
 
     await renderPostWithoutCid({ index: 0 });
     expect(labels()).toEqual(['pending']);
+
+    await renderPostWithoutCid({ index: 0, comment: { state: 'pending', publishingState: 'cancellation-pending' } });
+    expect(labels()).toEqual([]);
 
     await renderPostWithoutCid({ index: 0, failed: true });
     expect(labels()).toEqual(['failed']);
@@ -173,6 +176,38 @@ describe('CommentTools', () => {
     testState.saveAgain.mockClear();
     await act(() => button('try_saving_again')?.click());
     expect(testState.saveAgain).toHaveBeenCalledOnce();
+  });
+
+  it('ignores a second tap on a replacement action only on the draft being saved', async () => {
+    const renderDraft = (accountId: string, publishAttemptId: string, failed: boolean) =>
+      act(() => {
+        const comment = { accountId, publishAttemptId, index: 2, state: failed ? 'failed' : 'pending', publishingState: failed ? 'failed' : 'cancellation-pending' };
+        root.render(
+          <MemoryRouter>
+            <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} failed={failed} isReply />
+          </MemoryRouter>,
+        );
+      });
+    const tap = (label: string) =>
+      act(() => {
+        const button = Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label)!;
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: 60, clientY: 90 }));
+      });
+    testState.retry.mockClear();
+    testState.abandon.mockClear();
+    await renderDraft('owner', 'draft', false);
+    await tap('try_saving_again');
+    await renderDraft('owner', 'draft', true);
+    await tap('retry_publish');
+    await tap('abandon_publish');
+    expect(testState.retry).not.toHaveBeenCalled();
+    expect(testState.abandon).not.toHaveBeenCalled();
+    await renderDraft('other', 'draft', true);
+    await tap('retry_publish');
+    await renderDraft('owner', 'new', true);
+    await tap('abandon_publish');
+    expect(testState.retry).toHaveBeenCalledOnce();
+    expect(testState.abandon).toHaveBeenCalledOnce();
   });
 
   it('alerts that reporting is not available yet', async () => {

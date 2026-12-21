@@ -24,12 +24,32 @@ export const isCommentPublicationFailed = (comment?: { state?: string; index?: n
 export const isUnconfirmedPublication = (comment?: { state?: string; publishingState?: string; index?: number }): boolean =>
   comment?.state === 'unconfirmed' || (isCommentPublicationFailed(comment) && comment?.publishingState !== 'failed');
 
-// A fast local save can put Retry or Abandon under the second click. Keyboard activation has detail 0.
-export const onDraftAction = (action: () => Promise<void>) => (event: { detail: number }) => {
-  if (event.detail <= 1) void action();
-};
+type DraftIdentity = { accountId?: string; publishAttemptId?: string };
 
-export const isPendingPublication = (state?: string) => state !== 'failed' && state !== 'unconfirmed' && state !== 'succeeded';
+// The SDK can replace Save with Retry or Abandon between taps, even across a remount.
+// WebKit can count both taps as single clicks. Keyboard activation has detail 0.
+let lastSave: (DraftIdentity & { at: number; x: number; y: number }) | undefined;
+export const onDraftAction =
+  ({ accountId, publishAttemptId }: DraftIdentity, action: () => Promise<void>, kind?: 'save') =>
+  ({ detail, clientX, clientY }: { detail: number; clientX: number; clientY: number }) => {
+    if (detail > 1) return;
+    if (detail && publishAttemptId) {
+      const at = performance.now();
+      if (
+        lastSave?.publishAttemptId === publishAttemptId &&
+        lastSave.accountId === accountId &&
+        at - lastSave.at < 500 &&
+        Math.hypot(clientX - lastSave.x, clientY - lastSave.y) <= 24
+      )
+        return;
+      if (kind === 'save') lastSave = { accountId, publishAttemptId, at, x: clientX, y: clientY };
+    }
+    void action();
+  };
+
+// The account view reports a pending local cancellation save as pending, even though the exchange stopped.
+export const isPendingPublication = (comment?: { state?: string; publishingState?: string }) =>
+  comment?.publishingState !== 'cancellation-pending' && comment?.state !== 'failed' && comment?.state !== 'unconfirmed' && comment?.state !== 'succeeded';
 
 /**
  * Whether a moderator banned the author for this comment. pkc-js 0.0.158+ sets authorBanExpiresAt only on the comment a

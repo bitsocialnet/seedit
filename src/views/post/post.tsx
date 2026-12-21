@@ -138,7 +138,7 @@ const Post = ({ post }: { post: Comment }) => {
               <span className={styles.title}>
                 {replyCount !== undefined
                   ? commentCount
-                  : unconfirmed || (!cid && state === 'succeeded')
+                  : unconfirmed || (!cid && (state === 'succeeded' || post.publishingState === 'cancellation-pending'))
                     ? t('comments')
                     : isCommentPublicationFailed(post)
                       ? t('post_has_failed')
