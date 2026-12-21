@@ -580,5 +580,7 @@
   "go_to_post": "gå til innlegg",
   "publish_unconfirmed_notice": "Publiseringen er ikke bekreftet. Sjekk om innholdet allerede er synlig før du publiserer på nytt.",
   "retry_needs_locks": "Denne nettleseren kan ikke hindre doble forsøk på å publisere på nytt. Du kan fortsatt kopiere teksten.",
-  "retry_missing_identity": "Det var ikke mulig å bekrefte det opprinnelige utkastet eller forfatteren. Du kan fortsatt kopiere teksten."
+  "retry_missing_identity": "Det var ikke mulig å bekrefte det opprinnelige utkastet eller forfatteren. Du kan fortsatt kopiere teksten.",
+  "try_saving_again": "Prøv å lagre igjen",
+  "cancelled_draft_save_error": "Kunne ikke lagre kanselleringen. Prøv på nytt for å lagre dette utkastet på denne enheten uten å sende det igjen."
 }

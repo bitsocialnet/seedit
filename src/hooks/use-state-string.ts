@@ -34,7 +34,7 @@ const useStateString = (commentOrCommunity: CommentOrCommunity): string | undefi
 
   return useMemo(() => {
     // Failed loads and terminal publication outcomes can still have stale client activity.
-    if (commentOrCommunity?.state === 'failed' || commentOrCommunity?.state === 'unconfirmed') {
+    if (commentOrCommunity?.state === 'failed' || commentOrCommunity?.state === 'unconfirmed' || commentOrCommunity?.publishingState === 'cancellation-pending') {
       return undefined;
     }
 

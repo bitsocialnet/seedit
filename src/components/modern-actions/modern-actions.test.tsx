@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
-import { ModernVoteButtons } from './modern-actions';
+import { ModernVoteButtons, ModernFailedPublishNotice } from './modern-actions';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -13,7 +13,19 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('../../hooks/use-upvote', () => ({ default: () => [false, vi.fn()] }));
 vi.mock('../../hooks/use-downvote', () => ({ default: () => [false, vi.fn()] }));
-vi.mock('../../hooks/use-failed-comment-actions', () => ({ default: () => ({}) }));
+const saveAgain = vi.fn();
+const retry = vi.fn();
+const abandon = vi.fn();
+vi.mock('../../hooks/use-failed-comment-actions', () => ({
+  default: ({ state }: Comment) => ({
+    saveAgain: state === 'failed' ? undefined : saveAgain,
+    canAbandon: state === 'unconfirmed' || state === 'failed',
+    canRetry: state === 'failed',
+    retry,
+    abandon,
+    notice: state === 'unconfirmed' ? 'publish_unconfirmed_notice' : undefined,
+  }),
+}));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
 
 let container: HTMLDivElement;
@@ -52,4 +64,49 @@ describe('ModernVoteButtons', () => {
     await render({ cid: 'reply' }, true);
     expect(voteButtonsDisabled()).toEqual([true, true]);
   });
+});
+
+it.each(['pending', 'unconfirmed'])('offers a local save without resending a %s post', async (state) => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  try {
+    const comment = { state, publishingState: state === 'pending' ? 'cancellation-pending' : 'unconfirmed' };
+    await act(() => root.render(<ModernFailedPublishNotice comment={comment} />));
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('cancelled_draft_save_error');
+    const button = (label: string) => Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label);
+    expect(button('retry_publish')).toBeUndefined();
+    expect(Boolean(button('abandon_publish'))).toBe(state === 'unconfirmed');
+    expect(container.textContent?.includes('publish_unconfirmed_notice')).toBe(state === 'unconfirmed');
+    expect(container.textContent).not.toContain('failed_publish_notice');
+    saveAgain.mockClear();
+    await act(() => button('try_saving_again')?.click());
+    expect(saveAgain).toHaveBeenCalledOnce();
+  } finally {
+    await act(() => root.unmount());
+  }
+});
+
+it('ignores the second click on actions that replace a successful save', async () => {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  try {
+    await act(() => root.render(<ModernFailedPublishNotice comment={{ state: 'pending', publishingState: 'cancellation-pending' }} />));
+    await act(() => container.querySelector('button')?.click());
+    await act(() => root.render(<ModernFailedPublishNotice comment={{ state: 'failed', publishingState: 'failed' }} />));
+    const [publish, remove] = container.querySelectorAll('button');
+    const click = (button: HTMLButtonElement, detail: number) =>
+      act(() => {
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail }));
+      });
+    await click(publish, 2);
+    await click(remove, 2);
+    expect(retry).not.toHaveBeenCalled();
+    expect(abandon).not.toHaveBeenCalled();
+    await click(publish, 1);
+    await click(remove, 0);
+    expect(retry).toHaveBeenCalledOnce();
+    expect(abandon).toHaveBeenCalledOnce();
+  } finally {
+    await act(() => root.unmount());
+  }
 });

@@ -580,5 +580,7 @@
   "go_to_post": "gå till inlägg",
   "publish_unconfirmed_notice": "Publiceringen har inte bekräftats. Kontrollera om innehållet redan syns innan du publicerar igen.",
   "retry_needs_locks": "Den här webbläsaren kan inte förhindra dubbla försök att publicera på nytt. Du kan fortfarande kopiera texten.",
-  "retry_missing_identity": "Det gick inte att verifiera det ursprungliga utkastet eller författaren. Du kan fortfarande kopiera texten."
+  "retry_missing_identity": "Det gick inte att verifiera det ursprungliga utkastet eller författaren. Du kan fortfarande kopiera texten.",
+  "try_saving_again": "Försök spara igen",
+  "cancelled_draft_save_error": "Det gick inte att spara att publiceringen avbröts. Försök igen för att spara utkastet på den här enheten utan att skicka det på nytt."
 }

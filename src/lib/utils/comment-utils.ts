@@ -24,6 +24,11 @@ export const isCommentPublicationFailed = (comment?: { state?: string; index?: n
 export const isUnconfirmedPublication = (comment?: { state?: string; publishingState?: string; index?: number }): boolean =>
   comment?.state === 'unconfirmed' || (isCommentPublicationFailed(comment) && comment?.publishingState !== 'failed');
 
+// A fast local save can put Retry or Abandon under the second click. Keyboard activation has detail 0.
+export const onDraftAction = (action: () => Promise<void>) => (event: { detail: number }) => {
+  if (event.detail <= 1) void action();
+};
+
 export const isPendingPublication = (state?: string) => state !== 'failed' && state !== 'unconfirmed' && state !== 'succeeded';
 
 /**

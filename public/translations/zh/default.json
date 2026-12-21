@@ -580,5 +580,7 @@
   "go_to_post": "前往帖子",
   "publish_unconfirmed_notice": "尚未确认是否发布成功。再次发布前，请先检查内容是否已经显示。",
   "retry_needs_locks": "此浏览器无法防止重复提交重试请求。你仍可复制文本。",
-  "retry_missing_identity": "无法验证原始草稿或作者。你仍可复制文本。"
+  "retry_missing_identity": "无法验证原始草稿或作者。你仍可复制文本。",
+  "try_saving_again": "重试保存",
+  "cancelled_draft_save_error": "取消状态保存失败。请重试，将这份草稿保存到本设备上。草稿不会被重新发送。"
 }

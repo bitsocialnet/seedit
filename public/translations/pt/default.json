@@ -580,5 +580,7 @@
   "go_to_post": "ir para a publicação",
   "publish_unconfirmed_notice": "A publicação não foi confirmada. Verifique se o conteúdo já apareceu antes de publicar novamente.",
   "retry_needs_locks": "Este navegador não consegue evitar tentativas duplicadas de republicação. Você ainda pode copiar o texto.",
-  "retry_missing_identity": "Não foi possível verificar o rascunho original ou o autor. Você ainda pode copiar o texto."
+  "retry_missing_identity": "Não foi possível verificar o rascunho original ou o autor. Você ainda pode copiar o texto.",
+  "try_saving_again": "Tentar salvar novamente",
+  "cancelled_draft_save_error": "Não foi possível salvar o cancelamento. Tente salvar este rascunho novamente neste dispositivo sem reenviá-lo."
 }

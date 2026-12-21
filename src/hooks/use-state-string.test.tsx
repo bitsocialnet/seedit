@@ -74,6 +74,11 @@ describe('useStateString', () => {
     expect(result).toBeUndefined();
   });
 
+  it('keeps the local cancellation status out of the network progress text', async () => {
+    await act(() => root.render(createElement(StateStringHarness, { comment: { state: 'pending', publishingState: 'cancellation-pending' } })));
+    expect(result).toBeUndefined();
+  });
+
   it('describes a loading publication or update', async () => {
     await act(async () => root.render(createElement(StateStringHarness, { comment: { state: 'pending', publishingState: 'publishing-challenge-request' } })));
     expect(result).toBe('Publishing challenge request');

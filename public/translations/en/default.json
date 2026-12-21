@@ -590,5 +590,7 @@
   "go_to_post": "go to post",
   "publish_unconfirmed_notice": "Publication is unconfirmed. Check whether it appeared before posting again.",
   "retry_needs_locks": "This browser can’t prevent duplicate retries. You can still copy the text.",
-  "retry_missing_identity": "The original draft or author could not be verified. You can still copy the text."
+  "retry_missing_identity": "The original draft or author could not be verified. You can still copy the text.",
+  "try_saving_again": "Try saving again",
+  "cancelled_draft_save_error": "Couldn’t save the cancellation. Try again to save this draft on this device without resending it."
 }

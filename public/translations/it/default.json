@@ -580,5 +580,7 @@
   "go_to_post": "vai al post",
   "publish_unconfirmed_notice": "La pubblicazione non è confermata. Prima di pubblicare di nuovo, controlla se il contenuto è già visibile.",
   "retry_needs_locks": "Questo browser non può evitare tentativi duplicati di ripubblicazione. Puoi comunque copiare il testo.",
-  "retry_missing_identity": "Non è stato possibile verificare la bozza originale o l’autore. Puoi comunque copiare il testo."
+  "retry_missing_identity": "Non è stato possibile verificare la bozza originale o l’autore. Puoi comunque copiare il testo.",
+  "try_saving_again": "Riprova a salvare",
+  "cancelled_draft_save_error": "Impossibile salvare l’annullamento. Riprova a salvare questa bozza su questo dispositivo senza inviarla di nuovo."
 }

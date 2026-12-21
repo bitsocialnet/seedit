@@ -580,5 +580,7 @@
   "go_to_post": "ir a la publicación",
   "publish_unconfirmed_notice": "No se ha confirmado la publicación. Comprueba si ya aparece antes de volver a publicar.",
   "retry_needs_locks": "Este navegador no puede evitar que se dupliquen los reintentos. Aún puedes copiar el texto.",
-  "retry_missing_identity": "No se pudo verificar el borrador original o el autor. Aún puedes copiar el texto."
+  "retry_missing_identity": "No se pudo verificar el borrador original o el autor. Aún puedes copiar el texto.",
+  "try_saving_again": "Volver a intentar guardar",
+  "cancelled_draft_save_error": "No se pudo guardar la cancelación. Intenta de nuevo guardar este borrador en este dispositivo sin volver a enviarlo."
 }

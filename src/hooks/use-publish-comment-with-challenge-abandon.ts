@@ -15,7 +15,11 @@ const saveProfileCopy = async (comment: Comment) => {
 };
 
 /** onAbandon runs after the pending comment is discarded, so the caller can restore what it published. */
-const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCommentOptions, onAbandon?: () => void) => {
+const usePublishCommentWithChallengeAbandon = (
+  publishCommentOptions: PublishCommentOptions,
+  onAbandon?: () => void,
+  cancelRetry?: (abandon: () => Promise<void>) => Promise<void>,
+) => {
   const accountId = useAccount()?.id;
   const sameDraft = useCallback(
     (submission: Submission) => submission.accountId === accountId && submission.draft === publishCommentOptions,
@@ -35,7 +39,8 @@ const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCom
           const latest = latestPublishRef.current;
           const ownsDraft = !latest || sameDraft(latest);
           // The callback targets this exact attempt. Cancelling an unanswered retry retains its failed draft.
-          if (abandonPublication) await abandonPublication();
+          if (abandonPublication && cancelRetry) await cancelRetry(abandonPublication);
+          else if (abandonPublication) await abandonPublication();
           else if (ownsDraft) await abandonPublishRef.current?.();
           else await publication?.stop?.();
 
@@ -62,7 +67,7 @@ const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCom
       },
     };
     return options;
-  }, [addChallenge, onAbandon, publishCommentOptions, sameDraft]);
+  }, [addChallenge, cancelRetry, onAbandon, publishCommentOptions, sameDraft]);
 
   const publishResult = usePublishComment(publishOptionsWithAbandon);
   useEffect(() => {

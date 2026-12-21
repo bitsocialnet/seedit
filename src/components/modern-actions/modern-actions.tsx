@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import useDownvote from '../../hooks/use-downvote';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useUpvote from '../../hooks/use-upvote';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
+import { onDraftAction } from '../../lib/utils/comment-utils';
 import { getThreadPermissions } from '../../lib/utils/post-utils';
 import { DownvoteIcon, ShareIcon, UpvoteIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -93,24 +94,38 @@ export const ModernShareButton = ({ className, iconSize = 18, url }: ModernShare
 
 const FailedPublishNotice = ({ comment }: { comment: Comment }) => {
   const { t } = useTranslation();
-  const { canAbandon, canRetry, notice, isBusy, abandon, retry } = useFailedCommentActions(comment);
-  if (!canAbandon && !notice) return null;
+  const { canAbandon, canRetry, notice, isBusy, abandon, retry, saveAgain } = useFailedCommentActions(comment);
+  const errorId = useId();
+  if (!canAbandon && !notice && !saveAgain) return null;
 
   return (
     <div className={styles.failedNotice}>
       <p className={styles.failedNoticeText}>
-        <span className={modernStyles.sentenceCase}>{t(notice ?? 'failed_publish_notice')}</span>
+        {(notice || !saveAgain) && <span className={modernStyles.sentenceCase}>{t(notice ?? 'failed_publish_notice')}</span>}
+        {saveAgain && (
+          <span id={errorId} role='alert'>
+            {' '}
+            {t('cancelled_draft_save_error')}
+          </span>
+        )}
       </p>
-      {canAbandon && (
+      {(canAbandon || saveAgain) && (
         <div className={styles.failedNoticeActions}>
+          {saveAgain && (
+            <button type='button' className={styles.failedNoticeButton} aria-describedby={errorId} disabled={isBusy} onClick={onDraftAction(saveAgain)}>
+              {t('try_saving_again')}
+            </button>
+          )}
           {canRetry && (
-            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void retry()}>
+            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={onDraftAction(retry)}>
               <span className={modernStyles.sentenceCase}>{t('retry_publish')}</span>
             </button>
           )}
-          <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void abandon()}>
-            <span className={modernStyles.sentenceCase}>{t('abandon_publish')}</span>
-          </button>
+          {canAbandon && (
+            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={onDraftAction(abandon)}>
+              <span className={modernStyles.sentenceCase}>{t('abandon_publish')}</span>
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -119,4 +134,6 @@ const FailedPublishNotice = ({ comment }: { comment: Comment }) => {
 
 /** Under a comment or post that failed to publish, which only its author sees: says so, and retries or abandons it. */
 export const ModernFailedPublishNotice = ({ comment }: { comment: Comment }) =>
-  comment.state === 'failed' || comment.state === 'unconfirmed' ? <FailedPublishNotice key={comment.publishAttemptId} comment={comment} /> : null;
+  comment.state === 'failed' || comment.state === 'unconfirmed' || comment.publishingState === 'cancellation-pending' ? (
+    <FailedPublishNotice key={comment.publishAttemptId} comment={comment} />
+  ) : null;

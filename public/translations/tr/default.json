@@ -580,5 +580,7 @@
   "go_to_post": "gönderiye git",
   "publish_unconfirmed_notice": "Yayının gerçekleştiği doğrulanmadı. Tekrar yayınlamadan önce içeriğin görünüp görünmediğini kontrol et.",
   "retry_needs_locks": "Bu tarayıcı, yeniden yayınlama denemelerinin yinelenmesini engelleyemiyor. Metni yine de kopyalayabilirsin.",
-  "retry_missing_identity": "İlk taslak veya yazar doğrulanamadı. Metni yine de kopyalayabilirsin."
+  "retry_missing_identity": "İlk taslak veya yazar doğrulanamadı. Metni yine de kopyalayabilirsin.",
+  "try_saving_again": "Tekrar kaydetmeyi dene",
+  "cancelled_draft_save_error": "İptal bilgisi kaydedilemedi. Bu taslağı yeniden göndermeden bu cihaza kaydetmeyi tekrar dene."
 }

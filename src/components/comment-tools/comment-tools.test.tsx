@@ -9,6 +9,7 @@ import CommentTools from './comment-tools';
 const testState = vi.hoisted(() => ({
   abandon: vi.fn(),
   retry: vi.fn(),
+  saveAgain: vi.fn(),
   saved: false,
   saveComment: vi.fn(),
   unsaveComment: vi.fn(),
@@ -38,11 +39,13 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 
 vi.mock('../../hooks/use-failed-comment-actions', () => ({
   default: (comment: { state?: string }) => ({
-    canAbandon: comment.state === 'failed',
+    canAbandon: comment.state === 'failed' || comment.state === 'unconfirmed',
+    notice: comment.state === 'unconfirmed' ? 'publish_unconfirmed_notice' : undefined,
     canRetry: comment.state === 'failed',
     isBusy: false,
     abandon: testState.abandon,
     retry: testState.retry,
+    saveAgain: comment.state !== 'failed' ? testState.saveAgain : undefined,
   }),
 }));
 vi.mock('./hide-menu', () => ({ default: () => <li>hide</li> }));
@@ -140,10 +143,36 @@ describe('CommentTools', () => {
     });
 
     const button = (label: string) => Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label)!;
+    await act(() => {
+      for (const label of ['retry_publish', 'abandon_publish']) {
+        button(label).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      }
+    });
+    expect(testState.retry).not.toHaveBeenCalled();
+    expect(testState.abandon).not.toHaveBeenCalled();
     await act(async () => button('retry_publish').click());
     expect(testState.retry).toHaveBeenCalled();
     await act(async () => button('abandon_publish').click());
     expect(testState.abandon).toHaveBeenCalled();
+  });
+
+  it.each(['pending', 'unconfirmed'])('offers a local save without resending a %s reply', async (state) => {
+    const comment = { index: 2, state, publishingState: state === 'pending' ? 'cancellation-pending' : 'unconfirmed' };
+    await act(() =>
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} isReply />
+        </MemoryRouter>,
+      ),
+    );
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('cancelled_draft_save_error');
+    const button = (label: string) => Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label);
+    expect(button('retry_publish')).toBeUndefined();
+    expect(Boolean(button('abandon_publish'))).toBe(state === 'unconfirmed');
+    expect(container.textContent?.includes('publish_unconfirmed_notice')).toBe(state === 'unconfirmed');
+    testState.saveAgain.mockClear();
+    await act(() => button('try_saving_again')?.click());
+    expect(testState.saveAgain).toHaveBeenCalledOnce();
   });
 
   it('alerts that reporting is not available yet', async () => {

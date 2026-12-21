@@ -580,5 +580,7 @@
   "go_to_post": "mergi la postare",
   "publish_unconfirmed_notice": "Publicarea nu a fost confirmată. Verifică dacă a apărut deja conținutul înainte de a publica din nou.",
   "retry_needs_locks": "Acest browser nu poate împiedica dublarea încercărilor de republicare. Poți copia în continuare textul.",
-  "retry_missing_identity": "Nu s-a putut verifica schița inițială sau autorul. Poți copia în continuare textul."
+  "retry_missing_identity": "Nu s-a putut verifica schița inițială sau autorul. Poți copia în continuare textul.",
+  "try_saving_again": "Încearcă din nou să salvezi",
+  "cancelled_draft_save_error": "Anularea nu a putut fi salvată. Încearcă din nou să salvezi această schiță pe acest dispozitiv fără să o retrimiți."
 }

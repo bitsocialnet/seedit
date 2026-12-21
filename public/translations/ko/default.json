@@ -580,5 +580,7 @@
   "go_to_post": "게시물로 이동",
   "publish_unconfirmed_notice": "게시 여부가 확인되지 않았습니다. 다시 게시하기 전에 이미 표시되는지 확인하세요.",
   "retry_needs_locks": "이 브라우저에서는 중복 재시도를 막을 수 없습니다. 텍스트는 여전히 복사할 수 있습니다.",
-  "retry_missing_identity": "원본 초안이나 작성자를 확인할 수 없었습니다. 텍스트는 여전히 복사할 수 있습니다."
+  "retry_missing_identity": "원본 초안이나 작성자를 확인할 수 없었습니다. 텍스트는 여전히 복사할 수 있습니다.",
+  "try_saving_again": "저장 다시 시도",
+  "cancelled_draft_save_error": "취소 상태를 저장할 수 없습니다. 초안을 다시 보내지 않고 이 기기에 저장하려면 다시 시도하세요."
 }

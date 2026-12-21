@@ -580,5 +580,7 @@
   "go_to_post": "przejdź do posta",
   "publish_unconfirmed_notice": "Publikacja nie została potwierdzona. Przed ponowną publikacją sprawdź, czy treść jest już widoczna.",
   "retry_needs_locks": "Ta przeglądarka nie może zapobiec dublowaniu prób ponownej publikacji. Nadal możesz skopiować tekst.",
-  "retry_missing_identity": "Nie udało się zweryfikować oryginalnego szkicu lub autora. Nadal możesz skopiować tekst."
+  "retry_missing_identity": "Nie udało się zweryfikować oryginalnego szkicu lub autora. Nadal możesz skopiować tekst.",
+  "try_saving_again": "Spróbuj zapisać ponownie",
+  "cancelled_draft_save_error": "Nie udało się zapisać informacji o anulowaniu. Spróbuj ponownie zapisać ten szkic na tym urządzeniu bez ponownego wysyłania."
 }
