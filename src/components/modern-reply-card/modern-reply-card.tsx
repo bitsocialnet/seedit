@@ -5,7 +5,7 @@ import { type Comment, useAuthorAddress, useComment, useCommunity, useEditedComm
 import { useCommunityLink } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
@@ -13,7 +13,7 @@ import { formatScore, getPostTitleText, getReplyScore } from '../../lib/utils/po
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
-import { ModernShareButton, ModernVoteButtons } from '../modern-actions';
+import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
@@ -64,8 +64,8 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
           {getFormattedTimeAgo(timestamp)}
         </time>
-        {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
-        {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+        {state === 'failed' && !isUnconfirmedPublication(reply) && <span className={styles.failed}>{t('failed')}</span>}
+        {!cid && isPendingPublication(state) && <span className={styles.badge}>{t('pending')}</span>}
         {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
       </div>
 
@@ -105,6 +105,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         </div>
       </div>
 
+      <ModernFailedPublishNotice comment={reply} />
       <ModernApprovalBar comment={reply} />
       <div className={styles.actions}>
         <ModernVoteButtons comment={reply} score={formatScore(getReplyScore(upvoteCount, downvoteCount))} variant='plain' />

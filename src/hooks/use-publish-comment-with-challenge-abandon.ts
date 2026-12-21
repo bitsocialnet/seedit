@@ -34,7 +34,7 @@ const usePublishCommentWithChallengeAbandon = (publishCommentOptions: PublishCom
           publicationAttempts.get(options)?.finish('post_cancelled');
           const latest = latestPublishRef.current;
           const ownsDraft = !latest || sameDraft(latest);
-          // The challenge callback discards this exact pending comment. The hook result abandons the latest one.
+          // The callback targets this exact attempt. Cancelling an unanswered retry retains its failed draft.
           if (abandonPublication) await abandonPublication();
           else if (ownsDraft) await abandonPublishRef.current?.();
           else await publication?.stop?.();

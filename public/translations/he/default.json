@@ -577,5 +577,8 @@
   "block_directory_help": "חוסם גם קהילות שהיא תמליץ עליהן בהמשך",
   "you_blocked_directory": "חסמת את הספרייה s/{{directoryCode}}",
   "directory_vote_for_favorite": "הצבע ל-s/{{directoryCode}} האהוב עליך",
-  "go_to_post": "מעבר לפוסט"
+  "go_to_post": "מעבר לפוסט",
+  "publish_unconfirmed_notice": "עדיין לא ברור אם התוכן פורסם. לפני פרסום חוזר יש לבדוק אם הוא כבר מופיע.",
+  "retry_needs_locks": "הדפדפן הזה לא יכול למנוע ניסיונות כפולים לפרסם מחדש. עדיין אפשר להעתיק את הטקסט.",
+  "retry_missing_identity": "לא ניתן היה לאמת את הטיוטה המקורית או את זהות הכותב. עדיין אפשר להעתיק את הטקסט."
 }

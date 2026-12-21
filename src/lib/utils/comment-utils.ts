@@ -20,6 +20,12 @@ export const getCommentCommunityAddress = (comment?: unknown): string | undefine
  */
 export const isCommentPublicationFailed = (comment?: { state?: string; index?: number }): boolean => comment?.state === 'failed' && typeof comment.index === 'number';
 
+// An expired local row also has state "failed". Only a recorded publishing failure establishes rejection.
+export const isUnconfirmedPublication = (comment?: { state?: string; publishingState?: string; index?: number }): boolean =>
+  comment?.state === 'unconfirmed' || (isCommentPublicationFailed(comment) && comment?.publishingState !== 'failed');
+
+export const isPendingPublication = (state?: string) => state !== 'failed' && state !== 'unconfirmed' && state !== 'succeeded';
+
 /**
  * Whether a moderator banned the author for this comment. pkc-js 0.0.158+ sets authorBanExpiresAt only on the comment a
  * ban was published on, and keeps it after the ban ends; author.community.banExpiresAt is the author-wide ban and is on

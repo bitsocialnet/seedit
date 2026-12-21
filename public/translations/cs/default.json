@@ -577,5 +577,8 @@
   "block_directory_help": "Blokuje i komunity, které doporučí později",
   "you_blocked_directory": "Zablokovali jste adresář s/{{directoryCode}}",
   "directory_vote_for_favorite": "Hlasujte pro své oblíbené s/{{directoryCode}}",
-  "go_to_post": "přejít na příspěvek"
+  "go_to_post": "přejít na příspěvek",
+  "publish_unconfirmed_notice": "Zveřejnění není potvrzené. Než zkusíte obsah publikovat znovu, zkontrolujte, zda se už nezobrazuje.",
+  "retry_needs_locks": "Tento prohlížeč nedokáže zabránit duplicitním pokusům o opětovné publikování. Text můžete stále zkopírovat.",
+  "retry_missing_identity": "Původní koncept nebo autora se nepodařilo ověřit. Text můžete stále zkopírovat."
 }

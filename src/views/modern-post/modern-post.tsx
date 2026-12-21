@@ -6,7 +6,7 @@ import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import useStateString from '../../hooks/use-state-string';
 import { findTopParentCidOfReply } from '../../lib/utils/cid-utils';
-import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getCommentCommunityAddress, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import { getThreadPermissions, isModeratorRole, isThreadReplySort, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import ErrorDisplay from '../../components/error-display';
@@ -60,9 +60,10 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
   const commentsRef = useRef<HTMLElement>(null);
   const goToComments = () => (composerRef.current ? composerRef.current.focus() : commentsRef.current?.scrollIntoView());
 
-  const isFailed = state === 'failed';
+  const unconfirmed = isUnconfirmedPublication(post);
+  const isFailed = state === 'failed' && !unconfirmed;
   // The reply count and the first page of replies arrive in the same update.
-  const isLoadingReplies = !isFailed && replyCount === undefined;
+  const isLoadingReplies = replyCount === undefined && !isFailed && !unconfirmed && (Boolean(cid) || state !== 'succeeded');
   const heading = isFailed
     ? t('post_has_failed')
     : replyCount === undefined

@@ -576,5 +576,8 @@
   "block_directory_help": "Estää myös yhteisöt, joita se suosittelee myöhemmin",
   "you_blocked_directory": "Olet estänyt hakemiston s/{{directoryCode}}",
   "directory_vote_for_favorite": "Äänestä suosikkiasi s/{{directoryCode}}:ksi",
-  "go_to_post": "siirry julkaisuun"
+  "go_to_post": "siirry julkaisuun",
+  "publish_unconfirmed_notice": "Julkaisua ei ole vahvistettu. Tarkista ennen uutta julkaisuyritystä, näkyykö sisältö jo.",
+  "retry_needs_locks": "Tämä selain ei voi estää päällekkäisiä uudelleenyrityksiä. Voit silti kopioida tekstin.",
+  "retry_missing_identity": "Alkuperäistä luonnosta tai kirjoittajaa ei voitu vahvistaa. Voit silti kopioida tekstin."
 }

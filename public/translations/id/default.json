@@ -577,5 +577,8 @@
   "block_directory_help": "Juga memblokir komunitas yang direkomendasikannya nanti",
   "you_blocked_directory": "Anda telah memblokir direktori s/{{directoryCode}}",
   "directory_vote_for_favorite": "Beri suara untuk s/{{directoryCode}} favorit Anda",
-  "go_to_post": "buka postingan"
+  "go_to_post": "buka postingan",
+  "publish_unconfirmed_notice": "Penerbitan belum terkonfirmasi. Periksa apakah konten sudah muncul sebelum menerbitkannya lagi.",
+  "retry_needs_locks": "Browser ini tidak dapat mencegah percobaan ulang ganda. Anda masih bisa menyalin teksnya.",
+  "retry_missing_identity": "Draf asli atau penulis tidak dapat diverifikasi. Anda masih bisa menyalin teksnya."
 }

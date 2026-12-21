@@ -577,5 +577,8 @@
   "block_directory_help": "Blokkerer også fellesskap den anbefaler senere",
   "you_blocked_directory": "Du har blokkert katalogen s/{{directoryCode}}",
   "directory_vote_for_favorite": "Stem på favoritten din til s/{{directoryCode}}",
-  "go_to_post": "gå til innlegg"
+  "go_to_post": "gå til innlegg",
+  "publish_unconfirmed_notice": "Publiseringen er ikke bekreftet. Sjekk om innholdet allerede er synlig før du publiserer på nytt.",
+  "retry_needs_locks": "Denne nettleseren kan ikke hindre doble forsøk på å publisere på nytt. Du kan fortsatt kopiere teksten.",
+  "retry_missing_identity": "Det var ikke mulig å bekrefte det opprinnelige utkastet eller forfatteren. Du kan fortsatt kopiere teksten."
 }

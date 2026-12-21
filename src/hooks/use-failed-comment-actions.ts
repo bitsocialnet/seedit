@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
-import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
-import { shallow } from 'zustand/shallow';
+import { type AccountComment, type Author, type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
+import useAccountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
+import { isPublishing } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js';
+import { isSameAccountComment } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/utils.js';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
-import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
-import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
+import useFailedCommentRetryStore, { isRetrying } from '../stores/use-failed-comment-retry-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
 import { useRequireSignIn } from './use-sign-in';
 
@@ -18,8 +19,10 @@ const retryExcludedFields = new Set([
   'error',
   'errors',
   'index',
+  'publishAttemptId',
   'publishingState',
   'shortCommunityAddress',
+  'signer',
   'state',
   'timestamp',
 ]);
@@ -30,9 +33,11 @@ const cloneRetryValue = (value: unknown) => {
   return value;
 };
 
-/** The failed comment's own content and options, to publish it again; undefined when it did not fail. */
-export const getFailedCommentRetryOptions = (comment?: Comment): PublishCommentOptions | undefined => {
-  if (!comment || comment.state !== 'failed') return undefined;
+const stoppedWithFailure = (row: Comment) => row.state === 'stopped' && row.publishingState === 'failed';
+
+/** Rebuild the original options from the stored draft, before the activity view adds current profile fields. */
+export const getFailedCommentRetryOptions = (comment?: Comment, currentAuthor: Author = {}): PublishCommentOptions | undefined => {
+  if (!comment || !comment.communityAddress || !stoppedWithFailure(comment)) return undefined;
 
   const options: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(comment)) {
@@ -41,7 +46,12 @@ export const getFailedCommentRetryOptions = (comment?: Comment): PublishCommentO
   }
 
   if (options.author && typeof options.author === 'object' && !Array.isArray(options.author)) {
-    const author = { ...(options.author as Record<string, unknown>) };
+    // The hooks merge author fields over the current profile. Clear anything added since the draft.
+    // An explicit address also clears a later name. Let the hooks derive legacy names from saved domains.
+    const author: Author = { address: undefined, ...options.author };
+    for (const field of Object.keys(currentAuthor)) {
+      if (field !== 'name' && !(field in author)) author[field] = undefined;
+    }
     delete author.shortAddress;
     options.author = author;
   }
@@ -52,26 +62,40 @@ export const getFailedCommentRetryOptions = (comment?: Comment): PublishCommentO
     delete options.challengeRequest;
   }
 
-  const communityAddress = (options.communityAddress as string | undefined) ?? getCommentCommunityAddress(comment);
-  if (!communityAddress) return undefined;
-  options.communityAddress = communityAddress;
-  return options as PublishCommentOptions;
+  return options;
 };
 
 const getPendingCommentPath = (index: number) => `/profile/${index}`;
 
-// Hooks reindex the remaining account rows with shallow copies after a deletion.
-// Require an unchanged failed row for deletion. The new attempt can advance while
-// deletion is being saved, but retains its own author object through status updates.
-const currentRowIndex = (row: Comment, kind: 'failed' | 'pending' = 'failed') => {
-  const { activeAccountId, accountsComments } = accountsStore.getState();
-  if (activeAccountId !== row.accountId) return;
-  const matches = accountsComments[row.accountId]?.filter((entry) => {
-    if (entry.author !== row.author) return false;
-    if (kind === 'pending') return row.author && entry.timestamp === row.timestamp;
-    return shallow({ ...entry, index: row.index }, row);
-  });
-  if (matches?.length === 1) return matches[0].index;
+// The account hooks also display expired rows as failed. Only a stopped failure can be claimed.
+const getRetryNotice = (row: AccountComment, authorKey?: string) => {
+  if (!stoppedWithFailure(row)) return 'publish_unconfirmed_notice';
+  if (!row.communityAddress || !authorKey || (row.author?.publicKey ?? row.author?.address) !== authorKey) return 'retry_missing_identity';
+  if (typeof navigator.locks?.request !== 'function') return 'retry_needs_locks';
+  if (!row.publishAttemptId) return 'retry_missing_identity';
+};
+
+const getLegacyDraft = ({ accountId, index, publishAttemptId }: Comment) => {
+  if (!publishAttemptId && typeof index === 'number') return useAccountsStore.getState().accountsComments[accountId]?.[index];
+};
+
+// Account hooks fill in missing author details on older drafts from the current profile.
+// Compare the saved identity, including the original author reference when it survives.
+const canIdentifyDraft = (row: AccountComment, comment: Comment, observed?: AccountComment) => {
+  if (row.publishAttemptId) return true;
+  if (row !== observed || (row.author?.address && row.author !== comment.author)) return false;
+  return isSameAccountComment(row, row.author?.address || row.author?.publicKey ? comment : { ...comment, author: row.author });
+};
+
+const getDraftActions = (comment: Comment, row?: AccountComment, observed?: AccountComment, authorKey?: string) => {
+  const { accountId, index, publishAttemptId } = comment;
+  const selected =
+    row && typeof index === 'number' && row.accountId === accountId && !row.cid && !comment.cid && row.publishAttemptId === publishAttemptId ? row : undefined;
+  const stoppedUnconfirmed = comment.state === 'unconfirmed' && selected?.state === 'stopped' && selected.publishingState === 'unconfirmed';
+  const canAbandon = Boolean(selected && (comment.state === 'failed' || stoppedUnconfirmed) && canIdentifyDraft(selected, comment, observed));
+  const notice = selected && (comment.state === 'failed' || comment.state === 'unconfirmed') ? getRetryNotice(selected, authorKey) : undefined;
+  const canRetry = comment.state === 'failed' && canAbandon && !notice;
+  return { selected, canAbandon, notice, canRetry };
 };
 
 const reportError = (error: unknown) => {
@@ -79,50 +103,49 @@ const reportError = (error: unknown) => {
   alert(error instanceof Error ? error.message : String(error));
 };
 
-/**
- * Retry or abandon a comment that failed to publish, which only its author sees. Retrying publishes the same comment
- * again and then removes the failed copy; abandoning removes it. On the failed post's own page, retrying follows the
- * new attempt to its page, and abandoning goes back, as the page does for any publication abandoned there.
- */
 const useFailedCommentActions = (comment: Comment) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const [isAbandoning, setIsAbandoning] = useState(false);
-  const startRetry = useFailedCommentRetryStore((state) => state.startRetry);
-  const endRetry = useFailedCommentRetryStore((state) => state.endRetry);
-  // the account comment index the new attempt gets, reported by the publication itself
-  const retryIndexRef = useRef<number | undefined>(undefined);
-
-  const index = typeof comment.index === 'number' ? comment.index : undefined;
-  const isRetrying = useFailedCommentRetryStore((state) => index !== undefined && state.retrying.some((row) => currentRowIndex(row) === index));
-  const isBusy = isAbandoning || isRetrying;
-  const retryOptions = useMemo(() => getFailedCommentRetryOptions(comment), [comment]);
+  const { accountId, index, publishAttemptId } = comment;
+  const row = useAccountsStore((state) => (state.activeAccountId === accountId ? state.accountsComments[accountId]?.[index] : undefined));
+  // A store update can move an identical neighbor into this slot before the view receives a new comment.
+  const observed = useMemo(() => getLegacyDraft(comment), [comment]);
+  const currentAuthor = useAccountsStore((state) => state.accounts[accountId]?.author);
+  const busy = useFailedCommentRetryStore((state) => isRetrying(state.retrying, comment));
+  const isBusy = isAbandoning || busy;
+  const { selected, canAbandon, notice, canRetry } = getDraftActions(comment, row, observed, currentAuthor?.publicKey);
+  const retryIdRef = useRef<string | undefined>(undefined);
   const publishOptions = useMemo<PublishCommentOptions>(
     () => ({
-      ...retryOptions,
-      onPendingComment: (pendingIndex: number) => {
-        retryIndexRef.current = pendingIndex;
+      ...getFailedCommentRetryOptions(selected, currentAuthor),
+      onPendingComment: (_: number, pending: AccountComment) => {
+        retryIdRef.current = pending.publishAttemptId;
       },
       onChallengeVerification: (challengeVerification: ChallengeVerification, publication: Comment) => {
         alertChallengeVerificationFailed(challengeVerification, publication);
       },
-      onError: (error: Error) => {
-        console.error(error);
-        alert(error.message);
-      },
+      onError: reportError,
     }),
-    [retryOptions],
+    [selected, currentAuthor],
   );
-  const { publishComment } = usePublishCommentWithChallengeAbandon(publishOptions);
+  const { retryFailedComment } = usePublishCommentWithChallengeAbandon(publishOptions);
   const requireSignIn = useRequireSignIn();
 
-  const isOwnPage = index !== undefined && pathname === getPendingCommentPath(index);
-  const canAbandon = comment.state === 'failed' && index !== undefined;
-  const canRetry = canAbandon && Boolean(retryOptions);
+  const stillSelected = () => {
+    const { activeAccountId, accountsComments } = useAccountsStore.getState();
+    return activeAccountId === accountId && accountsComments[accountId]?.[index] === selected && !isRetrying(useFailedCommentRetryStore.getState().retrying, comment);
+  };
 
-  // no finally clauses: the React Compiler cannot compile them
   const abandon = async () => {
-    if (index === undefined || !canAbandon || isBusy) return;
+    if (!canAbandon || isBusy || !stillSelected()) return;
+    // During automatic recovery even a stopped publication can be waiting for its signed replay.
+    // The SDK releases this account-wide flag without a render notification. Check it on click.
+    if (selected?.publishingState === 'unconfirmed' && isPublishing(accountId)) {
+      alert(t('pending'));
+      return;
+    }
     setIsAbandoning(true);
     try {
       await deleteComment(index);
@@ -133,36 +156,34 @@ const useFailedCommentActions = (comment: Comment) => {
   };
 
   const retry = async () => {
-    if (index === undefined || !canRetry || isBusy || !requireSignIn()) return;
-    const { activeAccountId, accountsComments } = accountsStore.getState();
-    const failed = activeAccountId && accountsComments[activeAccountId]?.[index];
-    if (!failed || (comment.accountId && comment.accountId !== activeAccountId)) return;
-    // If two raw rows are indistinguishable, a later deletion could leave only the other copy.
-    const uniqueAtStart = currentRowIndex(failed) === index;
+    if (!selected || !canRetry || isBusy || !requireSignIn() || !stillSelected()) return;
+    if (useAccountsStore.getState().accounts[accountId]?.author !== currentAuthor) return;
     const originalUrl = window.location.href;
-    retryIndexRef.current = undefined;
-    startRetry(failed);
+    const originalKey = window.history.state?.key;
+    retryIdRef.current = undefined;
+    const failed = { ...comment, accountId, index };
+    useFailedCommentRetryStore.getState().startRetry(failed, key);
     try {
-      // The failed copy is removed only once the new attempt is stored, so a publish that throws first (invalid
-      // options, a word filter, a transient error) keeps the comment and its retry. Removing it usually unmounts the
-      // component that called this, so the rest finishes here rather than in a later render.
-      await publishComment();
-      const pendingIndex = retryIndexRef.current;
-      const pending = pendingIndex !== undefined && accountsStore.getState().accountsComments[failed.accountId]?.[pendingIndex];
-      const failedIndex = currentRowIndex(failed);
-      if (uniqueAtStart && pending && failedIndex !== undefined && pending.index > failedIndex) {
-        await deleteComment(failedIndex);
-        // Another challenge can move the new attempt again while the deletion is being saved.
-        const retryIndex = currentRowIndex(pending, 'pending');
-        if (isOwnPage && window.location.href === originalUrl && retryIndex !== undefined) navigate(getPendingCommentPath(retryIndex), { replace: true });
+      // The hook claims the saved attempt in place. Only a successful claim reports a replacement ID.
+      await retryFailedComment(failed);
+      const { activeAccountId, accountsComments } = useAccountsStore.getState();
+      if (
+        pathname === getPendingCommentPath(index) &&
+        window.location.href === originalUrl &&
+        window.history.state?.key === originalKey &&
+        accountId === activeAccountId
+      ) {
+        // An earlier challenge may have moved either the replacement or the still-recoverable draft.
+        const current = accountsComments[accountId]?.find((entry) => entry.publishAttemptId === (retryIdRef.current ?? publishAttemptId));
+        if (current && (retryIdRef.current || current.index !== index)) navigate(getPendingCommentPath(current.index), { replace: true });
       }
     } catch (error) {
       reportError(error);
     }
-    endRetry(failed);
+    useFailedCommentRetryStore.getState().endRetry(failed);
   };
 
-  return { canAbandon, canRetry, isBusy, abandon, retry };
+  return { canAbandon, canRetry, notice, isBusy, abandon, retry };
 };
 
 export default useFailedCommentActions;

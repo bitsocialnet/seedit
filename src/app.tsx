@@ -22,12 +22,12 @@ import ModernHome from './views/modern-home';
 import ModernCommunities from './views/modern-communities';
 import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
-import ModernSearch from './views/modern-search';
 import AccountBar from './components/account-bar/';
 import ChallengeModal from './components/challenge-modal';
+import ErrorDisplay from './components/error-display';
 import Header from './components/header';
 import LoadingEllipsis from './components/loading-ellipsis';
-import ModernLayout, { ModernPageSkeleton } from './components/modern-layout';
+import ModernLayout, { ModernPageSkeleton, modernStyles } from './components/modern-layout';
 import { preloadMarkdown } from './components/markdown';
 import NotificationHandler from './components/notification-handler';
 import Prefetcher from './components/prefetcher';
@@ -40,6 +40,7 @@ import TopBar from './components/topbar';
 import ValidFeedRoute from './components/valid-feed-route';
 import { DIRECTORY_INDEX_PATH } from './lib/utils/community-route-utils';
 import { isHomeView, MOD_QUEUE_PATH } from './lib/utils/view-utils';
+import useChallengesStore from './stores/use-challenges-store';
 import useUiModeStore from './stores/use-ui-mode-store';
 import styles from './app.module.css';
 
@@ -79,7 +80,25 @@ const Mod = lazyView(() => import('./views/mod'));
 const ModQueue = lazyView(() => import('./views/mod-queue'));
 const Search = lazyView(() => import('./views/search'));
 const Settings = lazyView(() => import('./views/settings'));
+// React caches a failed lazy import across visits. Offer a refresh without interrupting queued challenges.
+const SearchLoadError = ({ error }: { error: unknown }) => {
+  const { t } = useTranslation();
+  const hasChallenges = useChallengesStore((state) => state.challenges.length > 0);
+  return (
+    <div className={styles.lazyRouteLoading} role='alert'>
+      <ErrorDisplay error={error} />
+      <button type='button' className={modernStyles.secondaryButton} disabled={hasChallenges} onClick={() => window.location.reload()}>
+        {t('refresh_to_update')}
+      </button>
+    </div>
+  );
+};
+
 // Modern pages show a skeleton of their heading and sections while their code loads.
+const ModernSearch = lazyView(
+  () => import('./views/modern-search').catch((error: unknown) => ({ default: () => <SearchLoadError error={error} /> })),
+  <ModernPageSkeleton />,
+);
 const ModernProfile = lazyView(() => import('./views/modern-profile'), <ModernPageSkeleton />);
 const ModernSubmit = lazyView(() => import('./views/modern-submit'), <ModernPageSkeleton />);
 const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);

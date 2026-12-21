@@ -577,5 +577,8 @@
   "block_directory_help": "Blockiert auch Gemeinschaften, die es später empfiehlt",
   "you_blocked_directory": "Du hast das Verzeichnis s/{{directoryCode}} blockiert",
   "directory_vote_for_favorite": "Stimme für deine Lieblingsgemeinschaft für s/{{directoryCode}}",
-  "go_to_post": "zum Beitrag"
+  "go_to_post": "zum Beitrag",
+  "publish_unconfirmed_notice": "Die Veröffentlichung ist nicht bestätigt. Prüfe vor dem erneuten Veröffentlichen, ob der Inhalt schon sichtbar ist.",
+  "retry_needs_locks": "Dieser Browser kann doppelte Versuche beim erneuten Veröffentlichen nicht verhindern. Du kannst den Text weiterhin kopieren.",
+  "retry_missing_identity": "Der ursprüngliche Entwurf oder der Autor konnte nicht verifiziert werden. Du kannst den Text weiterhin kopieren."
 }

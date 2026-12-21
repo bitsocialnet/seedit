@@ -33,8 +33,8 @@ const useStateString = (commentOrCommunity: CommentOrCommunity): string | undefi
   const { states } = useClientsStates({ comment: commentOrCommunity }) as { states: States };
 
   return useMemo(() => {
-    // a failed load or publication is not loading, so it gets no loading text, even while pkc-js retries it
-    if (commentOrCommunity?.state === 'failed') {
+    // Failed loads and terminal publication outcomes can still have stale client activity.
+    if (commentOrCommunity?.state === 'failed' || commentOrCommunity?.state === 'unconfirmed') {
       return undefined;
     }
 

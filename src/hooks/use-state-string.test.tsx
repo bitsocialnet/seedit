@@ -69,6 +69,11 @@ describe('useStateString', () => {
     expect(result).toBeUndefined();
   });
 
+  it('gives no loading text to a draft left unconfirmed after the exchange', async () => {
+    await act(async () => root.render(createElement(StateStringHarness, { comment: { state: 'unconfirmed', publishingState: 'unconfirmed' } })));
+    expect(result).toBeUndefined();
+  });
+
   it('describes a loading publication or update', async () => {
     await act(async () => root.render(createElement(StateStringHarness, { comment: { state: 'pending', publishingState: 'publishing-challenge-request' } })));
     expect(result).toBe('Publishing challenge request');

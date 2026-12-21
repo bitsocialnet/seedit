@@ -577,5 +577,8 @@
   "block_directory_help": "Daha sonra önereceği toplulukları da engeller",
   "you_blocked_directory": "s/{{directoryCode}} dizinini engellediniz",
   "directory_vote_for_favorite": "Favori s/{{directoryCode}} topluluğuna oy verin",
-  "go_to_post": "gönderiye git"
+  "go_to_post": "gönderiye git",
+  "publish_unconfirmed_notice": "Yayının gerçekleştiği doğrulanmadı. Tekrar yayınlamadan önce içeriğin görünüp görünmediğini kontrol et.",
+  "retry_needs_locks": "Bu tarayıcı, yeniden yayınlama denemelerinin yinelenmesini engelleyemiyor. Metni yine de kopyalayabilirsin.",
+  "retry_missing_identity": "İlk taslak veya yazar doğrulanamadı. Metni yine de kopyalayabilirsin."
 }

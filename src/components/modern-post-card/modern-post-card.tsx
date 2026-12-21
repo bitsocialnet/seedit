@@ -9,7 +9,7 @@ import usePostObscuring from '../../hooks/use-post-obscuring';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import useStartCrosspost from '../../hooks/use-start-crosspost';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
+import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getYoutubeEmbedSrc, isYoutubeUrl } from '../../lib/utils/embed-utils';
 import { getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
@@ -93,8 +93,8 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
           <PinIcon size={14} /> {t('announcement')}
         </span>
       )}
-      {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
-      {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+      {state === 'failed' && !isUnconfirmedPublication(post) && <span className={styles.failed}>{t('failed')}</span>}
+      {!cid && isPendingPublication(state) && <span className={styles.badge}>{t('pending')}</span>}
       {pendingApproval === true && (
         <span className={styles.badge}>
           <span className={modernStyles.sentenceCase}>{t('pending_approval')}</span>

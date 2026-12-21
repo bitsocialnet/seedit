@@ -577,5 +577,8 @@
   "block_directory_help": "Bloque aussi les communautés qu'il recommandera plus tard",
   "you_blocked_directory": "Vous avez bloqué l'annuaire s/{{directoryCode}}",
   "directory_vote_for_favorite": "Votez pour votre s/{{directoryCode}} préféré",
-  "go_to_post": "aller à la publication"
+  "go_to_post": "aller à la publication",
+  "publish_unconfirmed_notice": "La publication n’est pas confirmée. Vérifiez si le contenu est déjà visible avant de le publier à nouveau.",
+  "retry_needs_locks": "Ce navigateur ne peut pas empêcher que la même tentative soit lancée plusieurs fois. Vous pouvez toujours copier le texte.",
+  "retry_missing_identity": "Impossible de vérifier le brouillon d’origine ou l’auteur. Vous pouvez toujours copier le texte."
 }

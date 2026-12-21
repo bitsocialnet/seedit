@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Author, Comment, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
+import { isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
 import styles from './comment-tools.module.css';
@@ -109,11 +110,12 @@ const ShareButton = ({ cid, communityAddress }: { cid: string; communityAddress:
 
 const FailedPublishActions = ({ comment }: { comment: Comment }) => {
   const { t } = useTranslation();
-  const { canAbandon, canRetry, isBusy, abandon, retry } = useFailedCommentActions(comment);
-  if (!canAbandon) return null;
+  const { canAbandon, canRetry, notice, isBusy, abandon, retry } = useFailedCommentActions(comment);
+  if (!canAbandon && !notice) return null;
 
   return (
     <>
+      {notice && <li className={styles.publishNotice}>{t(notice)}</li>}
       {canRetry && (
         <li className={styles.button}>
           <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void retry()}>
@@ -121,17 +123,20 @@ const FailedPublishActions = ({ comment }: { comment: Comment }) => {
           </button>
         </li>
       )}
-      <li className={styles.button}>
-        <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void abandon()}>
-          {t('abandon_publish')}
-        </button>
-      </li>
+      {canAbandon && (
+        <li className={styles.button}>
+          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void abandon()}>
+            {t('abandon_publish')}
+          </button>
+        </li>
+      )}
     </>
   );
 };
 
 /** Retry or abandon the account's own post or reply that failed to publish; only its author sees it. */
-const FailedPublishTools = ({ comment, failed }: { comment?: Comment; failed?: boolean }) => (failed && comment ? <FailedPublishActions comment={comment} /> : null);
+const FailedPublishTools = ({ comment, failed }: { comment?: Comment; failed?: boolean }) =>
+  comment && (failed || comment.state === 'unconfirmed') ? <FailedPublishActions key={comment.publishAttemptId} comment={comment} /> : null;
 
 const PostTools = ({
   author,
@@ -291,11 +296,11 @@ const SingleReplyTools = ({
   );
 };
 
-const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, nsfw, pendingApproval, removed, spoiler }: CommentToolsProps) => {
+const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, isReply, nsfw, pendingApproval, removed, spoiler }: CommentToolsProps) => {
   const { t } = useTranslation();
   // only the account's own post, which carries its index, is pending publication; a post without a CID that is still
   // loading or failed to load is not
-  const pending = cid === undefined && typeof index === 'number' && !isReply && !failed;
+  const pending = cid === undefined && typeof index === 'number' && !isReply && !failed && isPendingPublication(comment?.state);
   const failedEdit = editState === 'failed';
   const pendingEdit = editState === 'pending';
 
@@ -304,7 +309,7 @@ const CommentToolsLabel = ({ cid, deleted, failed, editState, index, isReply, ns
     { show: spoiler, color: 'black', text: t('spoiler') },
     { show: pending, color: 'yellow', text: t('pending') },
     { show: pendingApproval, color: 'yellow', text: t('pending_approval') },
-    { show: failed, color: 'red', text: t('failed') },
+    { show: failed && !isUnconfirmedPublication(comment), color: 'red', text: t('failed') },
     { show: deleted, color: 'red', text: t('deleted') },
     { show: removed, color: 'red', text: t('removed') },
     { show: failedEdit, color: 'red', text: t('failed_edit') },
@@ -394,6 +399,7 @@ const CommentTools = ({
         ) : (
           <>
             <CommentToolsLabel
+              comment={comment}
               cid={cid}
               deleted={deleted}
               failed={failed}

@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import findTopParentCidOfReply from '../../lib/utils/cid-utils';
-import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed } from '../../lib/utils/comment-utils';
+import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
 import { isPostContextView } from '../../lib/utils/view-utils';
@@ -109,6 +109,7 @@ const Post = ({ post }: { post: Comment }) => {
 
   const commentCount = replyCount === 0 ? t('no_comments') : replyCount === 1 ? t('one_comment') : t('all_comments', { count: replyCount });
   const stateString = useStateString(post);
+  const unconfirmed = isUnconfirmedPublication(post);
 
   const lockedState = deleted ? t('deleted') : locked ? t('locked') : removed ? t('removed') : '';
 
@@ -137,14 +138,16 @@ const Post = ({ post }: { post: Comment }) => {
               <span className={styles.title}>
                 {replyCount !== undefined
                   ? commentCount
-                  : isCommentPublicationFailed(post)
-                    ? t('post_has_failed')
-                    : state === 'failed'
-                      ? // the post's update failed to load, so its comments can't be downloaded
-                        t('failed')
-                      : cid
-                        ? `${t('downloading_comments')}...`
-                        : `${t('post_is_pending')}...`}
+                  : unconfirmed || (!cid && state === 'succeeded')
+                    ? t('comments')
+                    : isCommentPublicationFailed(post)
+                      ? t('post_has_failed')
+                      : state === 'failed'
+                        ? // the post's update failed to load, so its comments can't be downloaded
+                          t('failed')
+                        : cid
+                          ? `${t('downloading_comments')}...`
+                          : `${t('post_is_pending')}...`}
               </span>
             </div>
           )}
@@ -182,7 +185,7 @@ const Post = ({ post }: { post: Comment }) => {
           </div>
         ) : (
           // the page shows the error of a failed post in this line's place
-          state === 'failed' && !post?.error?.message && t('failed')
+          state === 'failed' && !unconfirmed && !post?.error?.message && t('failed')
         )}
       </span>
     </>

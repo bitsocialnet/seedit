@@ -9,7 +9,7 @@ import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useReplies from '../../hooks/use-replies';
 import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommentCommunityAddress, isAuthorBannedForComment } from '../../lib/utils/comment-utils';
+import { getCommentCommunityAddress, isAuthorBannedForComment, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
@@ -183,8 +183,8 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             <PinIcon size={14} /> {t('stickied_comment')}
           </span>
         )}
-        {state === 'failed' && <span className={styles.failed}>{t('failed')}</span>}
-        {!cid && state !== 'failed' && <span className={styles.badge}>{t('pending')}</span>}
+        {state === 'failed' && !isUnconfirmedPublication(reply) && <span className={styles.failed}>{t('failed')}</span>}
+        {!cid && isPendingPublication(state) && <span className={styles.badge}>{t('pending')}</span>}
         {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
         {editState === 'failed' && <span className={styles.failed}>{t('failed_edit')}</span>}
         {editState === 'pending' && <span className={styles.badge}>{t('pending_edit')}</span>}

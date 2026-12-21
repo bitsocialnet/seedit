@@ -577,5 +577,8 @@
   "block_directory_help": "也会封锁它以后推荐的社区",
   "you_blocked_directory": "您已封锁目录 s/{{directoryCode}}",
   "directory_vote_for_favorite": "为你最喜欢的 s/{{directoryCode}} 投票",
-  "go_to_post": "前往帖子"
+  "go_to_post": "前往帖子",
+  "publish_unconfirmed_notice": "尚未确认是否发布成功。再次发布前，请先检查内容是否已经显示。",
+  "retry_needs_locks": "此浏览器无法防止重复提交重试请求。你仍可复制文本。",
+  "retry_missing_identity": "无法验证原始草稿或作者。你仍可复制文本。"
 }

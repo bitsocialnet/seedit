@@ -577,5 +577,8 @@
   "block_directory_help": "Blokuje też społeczności, które poleci później",
   "you_blocked_directory": "Zablokowałeś katalog s/{{directoryCode}}",
   "directory_vote_for_favorite": "Zagłosuj na swoją ulubioną społeczność s/{{directoryCode}}",
-  "go_to_post": "przejdź do posta"
+  "go_to_post": "przejdź do posta",
+  "publish_unconfirmed_notice": "Publikacja nie została potwierdzona. Przed ponowną publikacją sprawdź, czy treść jest już widoczna.",
+  "retry_needs_locks": "Ta przeglądarka nie może zapobiec dublowaniu prób ponownej publikacji. Nadal możesz skopiować tekst.",
+  "retry_missing_identity": "Nie udało się zweryfikować oryginalnego szkicu lub autora. Nadal możesz skopiować tekst."
 }
