@@ -231,8 +231,15 @@ describe('Post failed states', () => {
     expect(container.querySelector('[class*="postLoadFailure"]')?.textContent).toBe('failed');
   });
 
+  it.each(['unconfirmed', 'failed', 'succeeded'])('does not claim rejection or show a spinner for %s without a recorded failure', async (state) => {
+    testState.post = { cid: undefined, communityAddress: 'example.bso', timestamp: 1, title: 'Test post', state, index: 0 };
+    await render();
+    expect(repliesTitle()).toBe('comments');
+    expect(container.querySelector('[class*="loadingString"]')?.textContent).toBe('');
+  });
+
   it('calls the account post whose publication failed a failed post', async () => {
-    testState.post = { cid: undefined, communityAddress: 'example.bso', timestamp: 1, title: 'Test post', state: 'failed', index: 0 };
+    testState.post = { cid: undefined, communityAddress: 'example.bso', timestamp: 1, title: 'Test post', state: 'failed', publishingState: 'failed', index: 0 };
     await render();
     expect(repliesTitle()).toBe('post_has_failed');
   });

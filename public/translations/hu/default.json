@@ -577,5 +577,8 @@
   "block_directory_help": "A később ajánlott közösségeit is blokkolja",
   "you_blocked_directory": "Blokkoltad az s/{{directoryCode}} címtárat",
   "directory_vote_for_favorite": "Szavazz a kedvenc s/{{directoryCode}} közösségedre",
-  "go_to_post": "ugrás a bejegyzésre"
+  "go_to_post": "ugrás a bejegyzésre",
+  "publish_unconfirmed_notice": "A közzététel nincs megerősítve. Mielőtt újra közzéteszed, ellenőrizd, hogy megjelent-e már.",
+  "retry_needs_locks": "Ez a böngésző nem tudja megakadályozni a többszörös újrapróbálkozást. A szöveget továbbra is kimásolhatod.",
+  "retry_missing_identity": "Nem sikerült ellenőrizni az eredeti piszkozatot vagy a szerzőt. A szöveget továbbra is kimásolhatod."
 }

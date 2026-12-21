@@ -577,5 +577,8 @@
   "block_directory_help": "Blokerer også fællesskaber, det anbefaler senere",
   "you_blocked_directory": "Du har blokeret kataloget s/{{directoryCode}}",
   "directory_vote_for_favorite": "Stem på din favorit til s/{{directoryCode}}",
-  "go_to_post": "gå til opslag"
+  "go_to_post": "gå til opslag",
+  "publish_unconfirmed_notice": "Udgivelsen er ikke bekræftet. Tjek, om indholdet allerede er synligt, før du udgiver det igen.",
+  "retry_needs_locks": "Denne browser kan ikke forhindre, at samme udgivelsesforsøg gentages flere gange. Du kan stadig kopiere teksten.",
+  "retry_missing_identity": "Det var ikke muligt at bekræfte den oprindelige kladde eller forfatteren. Du kan stadig kopiere teksten."
 }

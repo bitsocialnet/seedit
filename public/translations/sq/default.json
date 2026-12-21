@@ -577,5 +577,8 @@
   "block_directory_help": "Bllokon edhe komunitetet që do të rekomandojë më vonë",
   "you_blocked_directory": "Ju keni bllokuar drejtorinë s/{{directoryCode}}",
   "directory_vote_for_favorite": "Voto për komunitetin tënd të preferuar s/{{directoryCode}}",
-  "go_to_post": "shko te postimi"
+  "go_to_post": "shko te postimi",
+  "publish_unconfirmed_notice": "Publikimi nuk është konfirmuar. Kontrollo nëse përmbajtja është shfaqur para se ta publikosh sërish.",
+  "retry_needs_locks": "Ky shfletues nuk mund të parandalojë dyfishimin e përpjekjeve për ripublikim. Mund ta kopjosh ende tekstin.",
+  "retry_missing_identity": "Nuk u verifikua dot drafti fillestar ose autori. Mund ta kopjosh ende tekstin."
 }

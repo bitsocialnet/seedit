@@ -577,5 +577,8 @@
   "block_directory_help": "Blocca anche le comunità che consiglierà in seguito",
   "you_blocked_directory": "Hai bloccato la directory s/{{directoryCode}}",
   "directory_vote_for_favorite": "Vota la tua comunità s/{{directoryCode}} preferita",
-  "go_to_post": "vai al post"
+  "go_to_post": "vai al post",
+  "publish_unconfirmed_notice": "La pubblicazione non è confermata. Prima di pubblicare di nuovo, controlla se il contenuto è già visibile.",
+  "retry_needs_locks": "Questo browser non può evitare tentativi duplicati di ripubblicazione. Puoi comunque copiare il testo.",
+  "retry_missing_identity": "Non è stato possibile verificare la bozza originale o l’autore. Puoi comunque copiare il testo."
 }

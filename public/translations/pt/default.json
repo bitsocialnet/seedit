@@ -577,5 +577,8 @@
   "block_directory_help": "Também bloqueia as comunidades que ele recomendar depois",
   "you_blocked_directory": "Você bloqueou o diretório s/{{directoryCode}}",
   "directory_vote_for_favorite": "Vote no seu s/{{directoryCode}} favorito",
-  "go_to_post": "ir para a publicação"
+  "go_to_post": "ir para a publicação",
+  "publish_unconfirmed_notice": "A publicação não foi confirmada. Verifique se o conteúdo já apareceu antes de publicar novamente.",
+  "retry_needs_locks": "Este navegador não consegue evitar tentativas duplicadas de republicação. Você ainda pode copiar o texto.",
+  "retry_missing_identity": "Não foi possível verificar o rascunho original ou o autor. Você ainda pode copiar o texto."
 }

@@ -93,27 +93,30 @@ export const ModernShareButton = ({ className, iconSize = 18, url }: ModernShare
 
 const FailedPublishNotice = ({ comment }: { comment: Comment }) => {
   const { t } = useTranslation();
-  const { canAbandon, canRetry, isBusy, abandon, retry } = useFailedCommentActions(comment);
-  if (!canAbandon) return null;
+  const { canAbandon, canRetry, notice, isBusy, abandon, retry } = useFailedCommentActions(comment);
+  if (!canAbandon && !notice) return null;
 
   return (
     <div className={styles.failedNotice}>
       <p className={styles.failedNoticeText}>
-        <span className={modernStyles.sentenceCase}>{t('failed_publish_notice')}</span>
+        <span className={modernStyles.sentenceCase}>{t(notice ?? 'failed_publish_notice')}</span>
       </p>
-      <div className={styles.failedNoticeActions}>
-        {canRetry && (
-          <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void retry()}>
-            <span className={modernStyles.sentenceCase}>{t('retry_publish')}</span>
+      {canAbandon && (
+        <div className={styles.failedNoticeActions}>
+          {canRetry && (
+            <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void retry()}>
+              <span className={modernStyles.sentenceCase}>{t('retry_publish')}</span>
+            </button>
+          )}
+          <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void abandon()}>
+            <span className={modernStyles.sentenceCase}>{t('abandon_publish')}</span>
           </button>
-        )}
-        <button type='button' className={styles.failedNoticeButton} disabled={isBusy} onClick={() => void abandon()}>
-          <span className={modernStyles.sentenceCase}>{t('abandon_publish')}</span>
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 };
 
 /** Under a comment or post that failed to publish, which only its author sees: says so, and retries or abandons it. */
-export const ModernFailedPublishNotice = ({ comment }: { comment: Comment }) => (comment.state === 'failed' ? <FailedPublishNotice comment={comment} /> : null);
+export const ModernFailedPublishNotice = ({ comment }: { comment: Comment }) =>
+  comment.state === 'failed' || comment.state === 'unconfirmed' ? <FailedPublishNotice key={comment.publishAttemptId} comment={comment} /> : null;

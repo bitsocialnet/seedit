@@ -577,5 +577,8 @@
   "block_directory_help": "Cũng chặn các cộng đồng mà danh mục này đề xuất sau này",
   "you_blocked_directory": "Bạn đã chặn danh mục s/{{directoryCode}}",
   "directory_vote_for_favorite": "Bình chọn s/{{directoryCode}} yêu thích của bạn",
-  "go_to_post": "đi đến bài viết"
+  "go_to_post": "đi đến bài viết",
+  "publish_unconfirmed_notice": "Chưa xác nhận được việc đăng bài. Hãy kiểm tra xem nội dung đã hiển thị chưa trước khi đăng lại.",
+  "retry_needs_locks": "Trình duyệt này không thể ngăn các lần thử đăng lại bị trùng lặp. Bạn vẫn có thể sao chép văn bản.",
+  "retry_missing_identity": "Không thể xác minh bản nháp gốc hoặc tác giả. Bạn vẫn có thể sao chép văn bản."
 }

@@ -155,6 +155,8 @@ export const isPendingPostPath = (pathname: string): boolean => {
 };
 
 export interface RenderedPendingPost {
+  accountId?: string;
+  publishAttemptId?: string;
   accountCommentIndex?: string;
   key?: string;
 }
@@ -175,7 +177,9 @@ export const getPendingPostRedirect = (
   isValidAccountCommentIndex: boolean,
 ): 'back' | 'not-found' | undefined => {
   const wasRenderedHere = rendered.key !== undefined && rendered.accountCommentIndex === current.accountCommentIndex;
-  if (isValidAccountCommentIndex && !(wasRenderedHere && rendered.key !== current.key)) {
+  // A newly published row loses its local ID. Compare the original fields only across that transition or on legacy rows.
+  const samePost = rendered.publishAttemptId && current.publishAttemptId ? rendered.publishAttemptId === current.publishAttemptId : rendered.key === current.key;
+  if (isValidAccountCommentIndex && (!wasRenderedHere || (rendered.accountId === current.accountId && samePost))) {
     return undefined;
   }
   return wasRenderedHere ? 'back' : 'not-found';

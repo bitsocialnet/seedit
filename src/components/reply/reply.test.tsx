@@ -148,9 +148,14 @@ describe('Nested Reply identity', () => {
     expect(labels()).toEqual([]);
     expect(toolsFailed()).toBe('false');
 
-    await act(async () => root.render(createElement(Reply, { reply: { ...parent, cid: undefined, state: 'failed', index: 2 } as any })));
+    await act(async () => root.render(createElement(Reply, { reply: { ...parent, cid: undefined, state: 'failed', publishingState: 'failed', index: 2 } as any })));
     expect(labels()).toEqual(['failed']);
     expect(toolsFailed()).toBe('true');
+
+    for (const state of ['unconfirmed', 'failed', 'succeeded']) {
+      await act(async () => root.render(createElement(Reply, { reply: { ...parent, cid: undefined, state, index: 2 } })));
+      expect(labels()).toEqual([]);
+    }
   });
 
   it('says the author was banned only on the comment the ban was published on', async () => {
@@ -180,7 +185,7 @@ describe('Nested Reply identity', () => {
     await act(async () => root.render(createElement(Reply, { reply: failedLoad as any, isSingleComment: true })));
     expect(container.textContent).not.toContain('Invalid signature');
 
-    const failedPublication = { ...parent, cid: undefined, state: 'failed', index: 2, error: new Error('publication rejected') };
+    const failedPublication = { ...parent, cid: undefined, state: 'failed', publishingState: 'failed', index: 2, error: new Error('publication rejected') };
     await act(async () => root.render(createElement(Reply, { reply: failedPublication as any })));
     expect(container.textContent).not.toContain('publication rejected');
   });

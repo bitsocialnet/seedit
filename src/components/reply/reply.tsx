@@ -4,7 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getProfileLinkState, getProfilePath, isInboxView, isPostContextView, isPostPageView } from '../../lib/utils/view-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommentCommunityAddress, isAuthorBannedForComment, isCommentLoadFailed, isCommentPublicationFailed } from '../../lib/utils/comment-utils';
+import {
+  getCommentCommunityAddress,
+  isAuthorBannedForComment,
+  isCommentLoadFailed,
+  isCommentPublicationFailed,
+  isPendingPublication,
+  isUnconfirmedPublication,
+} from '../../lib/utils/comment-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import useCommentTripcode from '../../hooks/use-comment-tripcode';
@@ -498,12 +505,12 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   // only the account's own reply, which carries its index, can be pending or fail to publish; a reply that is loading or
   // failed to load gets neither label and keeps its links
   const publicationFailed = isCommentPublicationFailed(reply);
-  const publicationPending = cid === undefined && typeof reply?.index === 'number' && !publicationFailed;
+  const publicationPending = cid === undefined && typeof reply?.index === 'number' && isPendingPublication(state);
   // a reply that failed to load says why it is empty, unless it is the post page's own comment, whose error the page shows
   const showLoadFailure = isCommentLoadFailed(reply) && !isSingleComment;
   const stateLabel = (
     <span className={styles.stateLabel}>
-      {publicationFailed && <Label color='red' text={t('failed')} />}
+      {publicationFailed && !isUnconfirmedPublication(reply) && <Label color='red' text={t('failed')} />}
       {publicationPending && <Label color='yellow' text={t('pending')} />}
       {pendingApproval === true && <Label color='yellow' text={t('pending_approval')} />}
       {editState === 'failed' && <Label color='red' text={t('failed_edit')} />}

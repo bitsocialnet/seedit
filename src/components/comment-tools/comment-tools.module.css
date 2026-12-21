@@ -16,6 +16,11 @@
   white-space: nowrap;
 }
 
+.buttons .publishNotice {
+  color: var(--text-info);
+  white-space: normal;
+}
+
 .buttons li a {
   color: var(--text-info);
   font-weight: bold;

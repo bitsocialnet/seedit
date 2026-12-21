@@ -577,5 +577,8 @@
   "block_directory_help": "يحظر أيضًا المجتمعات التي يوصي بها لاحقًا",
   "you_blocked_directory": "لقد حظرت الدليل s/{{directoryCode}}",
   "directory_vote_for_favorite": "صوّت لـ s/{{directoryCode}} المفضل لديك",
-  "go_to_post": "انتقل إلى المنشور"
+  "go_to_post": "انتقل إلى المنشور",
+  "publish_unconfirmed_notice": "لم يتأكد النشر بعد. تحقّق مما إذا كان المحتوى قد ظهر قبل نشره مجددًا.",
+  "retry_needs_locks": "لا يستطيع هذا المتصفح منع تكرار محاولات إعادة النشر. لا يزال بإمكانك نسخ النص.",
+  "retry_missing_identity": "تعذّر التحقق من المسودة الأصلية أو الكاتب. لا يزال بإمكانك نسخ النص."
 }

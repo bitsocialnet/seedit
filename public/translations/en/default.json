@@ -587,5 +587,8 @@
   "block_directory_help": "Also blocks communities it recommends later",
   "you_blocked_directory": "You blocked the s/{{directoryCode}} directory",
   "directory_vote_for_favorite": "Vote for your favorite s/{{directoryCode}}",
-  "go_to_post": "go to post"
+  "go_to_post": "go to post",
+  "publish_unconfirmed_notice": "Publication is unconfirmed. Check whether it appeared before posting again.",
+  "retry_needs_locks": "This browser can’t prevent duplicate retries. You can still copy the text.",
+  "retry_missing_identity": "The original draft or author could not be verified. You can still copy the text."
 }

@@ -577,5 +577,8 @@
   "block_directory_help": "Blochează și comunitățile pe care le va recomanda mai târziu",
   "you_blocked_directory": "Ați blocat directorul s/{{directoryCode}}",
   "directory_vote_for_favorite": "Votează comunitatea ta preferată pentru s/{{directoryCode}}",
-  "go_to_post": "mergi la postare"
+  "go_to_post": "mergi la postare",
+  "publish_unconfirmed_notice": "Publicarea nu a fost confirmată. Verifică dacă a apărut deja conținutul înainte de a publica din nou.",
+  "retry_needs_locks": "Acest browser nu poate împiedica dublarea încercărilor de republicare. Poți copia în continuare textul.",
+  "retry_missing_identity": "Nu s-a putut verifica schița inițială sau autorul. Poți copia în continuare textul."
 }

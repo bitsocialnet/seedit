@@ -24,7 +24,6 @@ import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
 import ModernSearch from './views/modern-search';
 import AccountBar from './components/account-bar/';
-import ChallengeModal from './components/challenge-modal';
 import Header from './components/header';
 import LoadingEllipsis from './components/loading-ellipsis';
 import ModernLayout, { ModernPageSkeleton } from './components/modern-layout';
@@ -47,6 +46,14 @@ initializeNotificationSystem();
 
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
+// Start loading the dialog on mount. The challenge queue owns the exchange while the chunk loads.
+const LazyChallengeModal = lazy(() => import('./components/challenge-modal'));
+const ChallengeModal = ({ modern = false }) => (
+  <Suspense fallback={null}>
+    <LazyChallengeModal modern={modern} />
+  </Suspense>
+);
+
 const LazyViewLoading = () => {
   const { t } = useTranslation();
   return (

@@ -1,87 +1,59 @@
 // @vitest-environment jsdom
 
-import * as React from 'react';
-import { createElement } from 'react';
+import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { AccountComment, Comment, PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
-import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import useFailedCommentActions, { getFailedCommentRetryOptions } from './use-failed-comment-actions';
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
-
-const testState = vi.hoisted(() => ({
-  rows: [] as Comment[],
-  beforeSave: vi.fn(),
-  calls: [] as string[],
-  deleteComment: vi.fn(),
+const fixture = vi.hoisted(() => ({
+  activeAccountId: 'alice',
+  rows: [] as AccountComment[],
+  pathname: '/profile/1',
   navigate: vi.fn(),
-  pathname: '/s/a.bso/comments/post',
-  publishError: undefined as Error | undefined,
-  publishOptions: undefined as Record<string, any> | undefined,
-  signedIn: true,
+  remove: vi.fn(),
+  retry: vi.fn(),
+  signIn: vi.fn(),
 }));
-const alertMock = vi.fn();
-vi.stubGlobal('alert', alertMock);
+
+let currentAuthor = { publicKey: 'key' };
+const getState = () => ({
+  activeAccountId: fixture.activeAccountId,
+  accounts: { alice: { author: currentAuthor } },
+  accountsComments: { alice: fixture.rows },
+});
 
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
-  default: { getState: () => ({ activeAccountId: 'account', accountsComments: { account: testState.rows } }) },
+  default: Object.assign((select: (state: ReturnType<typeof getState>) => unknown) => select(getState()), { getState: () => getState() }),
 }));
-
-const removeRow = (index: number) => {
-  testState.rows.splice(index, 1);
-  testState.rows = testState.rows.map((row, i) => ({ ...row, index: i }));
-};
-
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  deleteComment: (index: number) => {
-    testState.calls.push(`delete ${index}`);
-    return testState.deleteComment(index);
-  },
-}));
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ deleteComment: fixture.remove }));
 vi.mock('react-router-dom', () => ({
-  useLocation: () => ({ pathname: testState.pathname }),
-  useNavigate: () => testState.navigate,
+  useLocation: () => ({ pathname: fixture.pathname, key: 'page' }),
+  useNavigate: () => fixture.navigate,
 }));
-// the real check reads the account; signed out, it opens sign-up and refuses
-vi.mock('./use-sign-in', () => ({
-  useRequireSignIn: () => () => {
-    if (testState.signedIn) return true;
-    useSignInModalStore.getState().open('signup');
-    return false;
-  },
-}));
+vi.mock('./use-sign-in', () => ({ useRequireSignIn: () => fixture.signIn }));
 vi.mock('./use-publish-comment-with-challenge-abandon', () => ({
-  default: (options: Record<string, any>) => ({
-    publishComment: async () => {
-      testState.publishOptions = options;
-      testState.calls.push('publish');
-      // the store validates the options before it adds the new attempt
-      if (testState.publishError) throw testState.publishError;
-      // the new attempt is stored at the end of the account's comments
-      await testState.beforeSave();
-      const pending = { accountId: 'account', index: testState.rows.length, author: {}, timestamp: 200, content: options.content };
-      options.onPendingComment?.(pending.index, pending);
-      testState.rows.push(pending);
-    },
+  default: (options: PublishCommentOptions) => ({
+    retryFailedComment: (failed: AccountComment) => fixture.retry(failed, options),
   }),
 }));
 
-const failedReply = {
-  index: 3,
-  accountId: 'account',
-  state: 'failed',
+const draft = (index: number): AccountComment => ({
+  index,
+  accountId: 'alice',
+  publishAttemptId: 'attempt-' + index,
+  state: 'stopped',
   publishingState: 'failed',
   timestamp: 100,
-  error: new Error('no reply'),
   communityAddress: 'a.bso',
-  parentCid: 'parent',
-  postCid: 'post',
-  content: 'my reply',
-  author: { address: 'me.bso', shortAddress: 'me.bso', displayName: 'me' },
-} as unknown as Comment;
+  content: 'same body',
+  author: { address: 'me.bso', publicKey: 'key', shortAddress: 'me.bso', displayName: 'me' },
+});
+const display = (row: AccountComment) => ({ ...row, state: 'failed' });
+const removeEarlier = () => {
+  fixture.rows = fixture.rows.slice(1).map((row, index) => ({ ...row, index }));
+};
 
 let actions: ReturnType<typeof useFailedCommentActions>;
 const Harness = ({ comment }: { comment: Comment }) => {
@@ -89,192 +61,177 @@ const Harness = ({ comment }: { comment: Comment }) => {
   return null;
 };
 
-let container: HTMLDivElement;
 let root: Root;
+const render = (comment: Comment = display(fixture.rows[1])) => act(() => root.render(<Harness comment={comment} />));
 
 describe('useFailedCommentActions', () => {
   beforeEach(() => {
-    testState.calls = [];
-    testState.rows = Array.from({ length: 7 }, (_, index) => (index === 3 ? failedReply : { index, accountId: 'account', timestamp: index, author: {} }));
-    testState.beforeSave.mockReset();
-    testState.deleteComment.mockReset().mockImplementation(async (index: number) => removeRow(index));
-    testState.navigate.mockReset();
-    testState.pathname = '/s/a.bso/comments/post';
-    testState.publishError = undefined;
-    testState.publishOptions = undefined;
-    testState.signedIn = true;
-    useSignInModalStore.getState().close();
-    alertMock.mockReset();
-    container = document.createElement('div');
-    root = createRoot(container);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.stubGlobal('alert', vi.fn());
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: vi.fn() } });
+    fixture.activeAccountId = 'alice';
+    fixture.rows = [draft(0), draft(1), draft(2)];
+    fixture.pathname = '/profile/1';
+    fixture.signIn.mockReturnValue(true);
+    root = createRoot(document.createElement('div'));
   });
 
-  afterEach(async () => {
-    await act(async () => root.unmount());
+  afterEach(() => {
+    act(() => root.unmount());
+    expect(useFailedCommentRetryStore.getState().retrying).toHaveLength(0);
+    Reflect.deleteProperty(navigator, 'locks');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.resetAllMocks();
     window.history.replaceState(null, '', '/');
   });
 
-  it('publishes the failed comment again, without what the account recorded about the failure', () => {
-    const options = getFailedCommentRetryOptions(failedReply) as Record<string, any>;
-    expect(options).toEqual({
-      communityAddress: 'a.bso',
+  it('preserves explicit reply roots, media, labels, original author proofs and keyed answers without local metadata', () => {
+    const fields = {
       parentCid: 'parent',
-      postCid: 'post',
-      content: 'my reply',
-      author: { address: 'me.bso', displayName: 'me' },
+      postCid: 'root',
+      link: 'https://example.org/story',
+      gallery: [{ link: 'https://example.org/image' }],
+      flairs: [{ text: 'music' }],
+      spoiler: true,
+      nsfw: false,
+      quotedCids: ['a'],
+      challengeRequest: { challengeAnswers: { 3: 'answer' } },
+    };
+    const author = { ...draft(1).author, wallets: { eth: { signature: 'proof' } } };
+    const original = { ...draft(1), ...fields, author, error: new Error('failed'), clients: {} };
+    const options = getFailedCommentRetryOptions(original);
+    expect(options).toEqual({ ...fields, content: 'same body', communityAddress: 'a.bso', author: { ...author, shortAddress: undefined } });
+    expect(author.shortAddress).toBe('me.bso');
+    expect(getFailedCommentRetryOptions({ ...original, challengeRequest: { challengeAnswers: ['old'] } })).not.toHaveProperty('challengeRequest');
+    expect(getFailedCommentRetryOptions({ ...original, state: 'succeeded' })).toBeUndefined();
+  });
+
+  it.each([true, false])('follows only the chosen attempt after compaction (claim successful = %s)', async (claimed) => {
+    const failed = display(fixture.rows[1]);
+    await render(failed);
+    fixture.retry.mockImplementation(async (selected: AccountComment, options: PublishCommentOptions) => {
+      expect(selected).toEqual(failed);
+      if (claimed) {
+        const pending = { ...selected, publishAttemptId: 'replacement', state: 'publishing' };
+        fixture.rows[1] = pending;
+        options.onPendingComment(1, pending);
+      }
+      removeEarlier();
     });
-    expect(getFailedCommentRetryOptions({ ...failedReply, state: 'succeeded' } as Comment)).toBeUndefined();
+    await act(() => actions.retry());
+    expect(fixture.navigate).toHaveBeenCalledWith('/profile/0', { replace: true });
+    expect(fixture.remove).not.toHaveBeenCalled();
+    expect(fixture.rows[1].publishAttemptId).toBe('attempt-2');
   });
 
-  it('retries by publishing the failed comment again, then removing the failed copy', async () => {
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-    expect(actions.canRetry).toBe(true);
-
-    await act(async () => actions.retry());
-    expect(testState.calls).toEqual(['publish', 'delete 3']);
-    expect(testState.publishOptions).toMatchObject({ content: 'my reply', parentCid: 'parent' });
-    expect(testState.publishOptions).not.toHaveProperty('index');
-    expect(testState.publishOptions).not.toHaveProperty('state');
-    // a reply shows in its thread, so nothing moves
-    expect(testState.navigate).not.toHaveBeenCalled();
-  });
-
-  it("follows a retried post from its own page to the new attempt's page", async () => {
-    testState.pathname = '/profile/3';
-    const failedPost = { ...failedReply, parentCid: undefined, postCid: undefined, title: 'my post' } as unknown as Comment;
-    await act(async () => root.render(createElement(Harness, { comment: failedPost })));
-
-    await act(async () => actions.retry());
-    // stored at 7, then moved down to 6 when the failed copy at 3 was removed
-    expect(testState.navigate).toHaveBeenCalledWith('/profile/6', { replace: true });
-  });
-
-  it('follows the failed row and its replacement when challenges are cancelled during both writes', async () => {
-    testState.pathname = '/profile/3';
-    const unrelated = { ...failedReply, index: 4, author: { ...failedReply.author } };
-    testState.rows[4] = unrelated;
-    testState.beforeSave.mockImplementation(() => removeRow(0));
-    testState.deleteComment.mockImplementation(async (index: number) => {
-      removeRow(index);
-      removeRow(0);
+  it.each(['account switch', 'other route', 'new visit', 'missing replacement', 'thread reply'])('does not take over navigation after %s', async (change) => {
+    if (change === 'thread reply') fixture.pathname = '/s/a.bso/comments/root';
+    await render();
+    fixture.retry.mockImplementation(async (selected: AccountComment, options: PublishCommentOptions) => {
+      const replacement = { ...selected, publishAttemptId: 'replacement' };
+      fixture.rows[1] = replacement;
+      options.onPendingComment(1, replacement);
+      if (change === 'account switch') fixture.activeAccountId = 'bob';
+      if (change === 'other route') window.history.pushState(null, '', '/elsewhere');
+      if (change === 'new visit') window.history.pushState({ key: 'another' }, '', '/');
+      if (change === 'missing replacement') fixture.rows.splice(1, 1);
     });
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-
-    await act(async () => actions.retry());
-    expect(testState.deleteComment).toHaveBeenCalledExactlyOnceWith(2);
-    expect(testState.rows[1].author).toBe(unrelated.author);
-    expect(testState.navigate).toHaveBeenCalledWith('/profile/4', { replace: true });
+    await act(() => actions.retry());
+    expect(fixture.retry).toHaveBeenCalledOnce();
+    expect(fixture.navigate).not.toHaveBeenCalled();
+    expect(fixture.remove).not.toHaveBeenCalled();
   });
 
-  it('follows a retry that advances its publishing state while the deletion is being saved', async () => {
-    testState.pathname = '/profile/3';
-    testState.deleteComment.mockImplementation(async (index: number) => {
-      removeRow(index);
-      testState.rows[6] = { ...testState.rows[6], publishingState: 'waiting-challenge-verification' };
-    });
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-
-    await act(async () => actions.retry());
-    expect(testState.navigate).toHaveBeenCalledWith('/profile/6', { replace: true });
-  });
-
-  it('does not remove a replacement row when the failed copy has already gone', async () => {
-    testState.beforeSave.mockImplementation(() => removeRow(3));
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-
-    await act(async () => actions.retry());
-    expect(testState.deleteComment).not.toHaveBeenCalled();
-  });
-
-  it('prevents remounting the retry button from submitting the same row twice', async () => {
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-    const pending = Promise.withResolvers<void>();
-    testState.beforeSave.mockReturnValueOnce(pending.promise);
-    let first!: Promise<void>;
+  it('shares the busy guard before React renders and releases it after a rejected creation', async () => {
+    const error = new Error('creation failed');
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    fixture.retry.mockRejectedValueOnce(error);
+    await render();
     await act(async () => {
-      first = actions.retry();
+      await Promise.all([actions.retry(), actions.retry(), actions.abandon()]);
     });
-    await act(async () => root.render(createElement(Harness, { key: 'again', comment: failedReply })));
-    const busy = actions.isBusy;
-    await act(async () => actions.retry());
-    pending.resolve();
-    await act(async () => first);
-    expect(busy).toBe(true);
-    expect(testState.calls).toEqual(['publish', 'delete 3']);
-  });
-
-  it('finishes the retry without navigating away from a page the user has since opened', async () => {
-    testState.pathname = '/profile/3';
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-    testState.beforeSave.mockImplementation(() => window.history.replaceState(null, '', '#/elsewhere'));
-    await act(async () => actions.retry());
-    expect(testState.calls).toEqual(['publish', 'delete 3']);
-    expect(testState.navigate).not.toHaveBeenCalled();
-  });
-
-  it('does not guess between indistinguishable rows after a deletion', async () => {
-    testState.rows[4] = { ...failedReply, index: 4 };
-    testState.beforeSave.mockImplementation(() => removeRow(0));
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-    await act(async () => actions.retry());
-    expect(testState.deleteComment).not.toHaveBeenCalled();
-  });
-
-  it('does not delete the remaining twin if another action removed the retry target', async () => {
-    testState.rows[4] = { ...failedReply, index: 4 };
-    testState.beforeSave.mockImplementation(() => removeRow(3));
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-    await act(async () => actions.retry());
-    expect(testState.deleteComment).not.toHaveBeenCalled();
-  });
-
-  it('keeps the failed copy when publishing it again throws', async () => {
-    testState.pathname = '/profile/3';
-    testState.publishError = new Error('invalid options');
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-
-    await act(async () => actions.retry());
-    expect(testState.calls).toEqual(['publish']);
-    expect(alertMock).toHaveBeenCalledWith('invalid options');
-    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(fixture.retry).toHaveBeenCalledOnce();
+    expect(fixture.remove).not.toHaveBeenCalled();
+    expect(window.alert).toHaveBeenCalledWith(error.message);
     expect(actions.isBusy).toBe(false);
-    expect(useFailedCommentRetryStore.getState().retrying).toHaveLength(0);
+    expect(actions.canRetry).toBe(true);
   });
 
-  it('opens sign-up instead of retrying when signed out, keeping the failed copy', async () => {
-    testState.signedIn = false;
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-
-    await act(async () => actions.retry());
-    expect(testState.calls).toEqual([]);
-    expect(useSignInModalStore.getState().mode).toBe('signup');
-    expect(actions.isBusy).toBe(false);
+  it('leaves the draft when sign-in is declined', async () => {
+    fixture.signIn.mockReturnValue(false);
+    await render();
+    await act(() => actions.retry());
+    expect(fixture.signIn).toHaveBeenCalledOnce();
+    expect(fixture.retry).not.toHaveBeenCalled();
+    expect(fixture.remove).not.toHaveBeenCalled();
   });
 
-  it('abandons by removing the failed copy', async () => {
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-
-    await act(async () => actions.abandon());
-    expect(testState.calls).toEqual(['delete 3']);
+  it.each([true, false])('rejects a stale Delete even after rerender with an equal twin (IDs present = %s)', async (identified) => {
+    if (!identified) for (const row of fixture.rows) delete row.publishAttemptId;
+    const stale = display(fixture.rows[1]);
+    await render(stale);
+    const first = actions;
+    removeEarlier();
+    await render(stale);
+    await act(() => first.abandon());
+    await act(() => actions.abandon());
+    expect(fixture.remove).not.toHaveBeenCalled();
+    await render(display(fixture.rows[0]));
+    await act(() => actions.abandon());
+    expect(fixture.remove).toHaveBeenCalledExactlyOnceWith(0);
   });
 
-  it("marks the retry while it runs, so the post's page does not take the gap for an abandonment", async () => {
-    await act(async () => root.render(createElement(Harness, { comment: failedReply })));
-    let retryingDuringPublish: number | null = null;
-    testState.deleteComment.mockImplementation(async () => {
-      retryingDuringPublish = useFailedCommentRetryStore.getState().retrying[0]?.index;
-    });
-
-    await act(async () => actions.retry());
-    expect(retryingDuringPublish).toBe(3);
-    expect(useFailedCommentRetryStore.getState().retrying).toHaveLength(0);
+  it('keeps a legacy draft readable when neither an ID nor its original author is available', async () => {
+    const row = fixture.rows[1];
+    delete row.publishAttemptId;
+    delete row.author;
+    await render({ ...display(row), author: { publicKey: 'key' } });
+    expect(actions).toMatchObject({ canRetry: false, canAbandon: false, notice: 'retry_missing_identity' });
+    await act(() => actions.abandon());
+    expect(fixture.remove).not.toHaveBeenCalled();
   });
 
-  it('offers nothing for a comment that did not fail', async () => {
-    await act(async () => root.render(createElement(Harness, { comment: { ...failedReply, state: 'pending' } as Comment })));
-    expect(actions.canAbandon).toBe(false);
-    expect(actions.canRetry).toBe(false);
-    await act(async () => actions.abandon());
-    expect(testState.calls).toEqual([]);
+  it('does not send with a profile changed between rendering and activation', async () => {
+    await render();
+    currentAuthor = { ...currentAuthor };
+    await act(() => actions.retry());
+    expect(fixture.retry).not.toHaveBeenCalled();
+    await render();
+    await act(() => actions.retry());
+    expect(fixture.retry).toHaveBeenCalledOnce();
+  });
+
+  it('does not delete or retry after a change of active account', async () => {
+    await render();
+    fixture.activeAccountId = 'bob';
+    await act(() => actions.abandon());
+    await act(() => actions.retry());
+    expect(fixture.retry).not.toHaveBeenCalled();
+    expect(fixture.remove).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['missing ID', { publishAttemptId: undefined }, 'retry_missing_identity'],
+    ['different signer', { author: { publicKey: 'another' } }, 'retry_missing_identity'],
+    ['no locks', { publishAttemptId: undefined }, 'retry_needs_locks'],
+    ['expired', { publishingState: 'waiting-challenge-answers' }, 'publish_unconfirmed_notice'],
+    ['still publishing', { state: 'publishing' }, 'publish_unconfirmed_notice'],
+  ] as const)('explains why Retry is unavailable for %s and keeps explicit Delete', async (reason, override, notice) => {
+    if (reason === 'no locks') Reflect.deleteProperty(navigator, 'locks');
+    Object.assign(fixture.rows[1], override);
+    await render();
+    expect(actions).toMatchObject({ canAbandon: true, canRetry: false, notice });
+    await act(() => actions.retry());
+    expect(fixture.retry).not.toHaveBeenCalled();
+    await act(() => actions.abandon());
+    expect(fixture.remove).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it.each(['pending', 'unconfirmed', 'succeeded'])('offers neither action for %s', async (state) => {
+    fixture.rows[1].publishingState = state;
+    await render({ ...fixture.rows[1], state });
+    expect(actions).toMatchObject({ canRetry: false, canAbandon: false });
+    expect(actions.notice).toBe(state === 'unconfirmed' ? 'publish_unconfirmed_notice' : undefined);
   });
 });
