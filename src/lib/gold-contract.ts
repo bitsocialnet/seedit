@@ -96,8 +96,11 @@ export const goldAbi = [
   },
 ] as const;
 
+// Tried in order. The page sends its reads as JSON-RPC batches. Checked 2026-12-22 with such batches from a script and
+// from Chrome: blastapi and publicnode answered every one, tenderly all but one (429). drpc's free plan refuses batches of
+// more than three calls and soon answers 429, so it is the last resort; 1rpc.io/eth failed most calls, so it is absent.
 const RPC_URLS: Record<number, readonly string[]> = {
-  [mainnet.id]: ['https://eth.drpc.org', 'https://mainnet.gateway.tenderly.co', 'https://1rpc.io/eth', 'https://eth-mainnet.public.blastapi.io'],
+  [mainnet.id]: ['https://eth-mainnet.public.blastapi.io', 'https://mainnet.gateway.tenderly.co', 'https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org'],
   [sepolia.id]: ['https://ethereum-sepolia-rpc.publicnode.com', 'https://sepolia.drpc.org', 'https://1rpc.io/sepolia'],
 };
 
