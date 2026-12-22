@@ -79,7 +79,7 @@ The search box matches communities from the lists Seedit ships, from your own su
 
 ### Seedit Gold
 
-`seedit gold` is a planned yearly supporter subscription. It is **not available yet** — there is nothing to buy, activate, or renew today. When it launches, gold holders will publish without solving a challenge on communities that support the gold challenge, and will be eligible to vote on directory pages. The in-app `/gold` page is the maintained FAQ.
+`seedit gold` is a supporter subscription, sold for ETH on the in-app `/gold` page: 1 year for $30 or 3 years for $60, and buying again adds time. It is a non-transferable [MintPass](https://github.com/bitsocialnet/mintpass) NFT on Ethereum mainnet, issued to your account's address, and it counts until its expiry date. Gold holders publish without solving a challenge on communities whose owners accept gold, and can vote on directory pages where voting with gold is open. The in-app `/gold` page is the maintained FAQ.
 
 **Restoring an older account?** Keep a full account backup before switching devices. A login or bare key restores the signer but carries no wallet history. On a new device the built-in ETH address can differ from a legacy address. Check the address before using it. Signing in to an existing local account preserves its saved wallet.
 
