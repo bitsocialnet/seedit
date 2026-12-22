@@ -1395,9 +1395,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.11.0":
-  version: 0.11.0
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.11.0"
+"@bitsocial/bitsocial-react-hooks@npm:0.11.1":
+  version: 0.11.1
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.11.1"
   dependencies:
     "@bitsocial/bso-resolver": "npm:0.3.2"
     "@bitsocial/wordfilter-challenge": "npm:0.5.4"
@@ -1417,7 +1417,7 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/9eeec044e929cc4b6bded9a43fe2f8d894099ba72616113ee0eecfadafcc8cd70ea39f34888761a38bfd4d183dfb2194253c1248f2396c1a5a5f5f7e3aa9b381
+  checksum: 10c0/81d43da9270d749a16f128a41971ee35f8c82078fdb61f1bab810e7c18bc90330ce1eab8657c202eab334a0d90562b19b4ea6e5b131dfa671188ce4de4f9b3ae
   languageName: node
   linkType: hard
 
@@ -19736,7 +19736,7 @@ __metadata:
   resolution: "seedit@workspace:."
   dependencies:
     "@babel/core": "npm:7.29.7"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.11.0"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.11.1"
     "@bitsocial/bso-resolver": "npm:0.3.2"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"
