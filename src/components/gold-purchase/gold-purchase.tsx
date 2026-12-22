@@ -68,6 +68,15 @@ const TransactionLink = ({ deployment, hash }: { deployment: GoldDeployment; has
   );
 };
 
+/** Why a payment failed: in plain words when the contract refused it, else in the error's own. */
+const PaymentFailure = ({ error }: { error: Error }) => {
+  const { t } = useTranslation();
+  const problem = getGoldPurchaseProblem(error);
+  if (problem === 'prepaid-limit') return t('gold_buy_prepaid_limit');
+  if (problem === 'price-unavailable') return t('gold_buy_price_unavailable');
+  return t('gold_buy_failed', { error: getGoldErrorMessage(error), interpolation: { escapeValue: false } });
+};
+
 const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, onForget }: PurchaseNoticeProps) => {
   const { t } = useTranslation();
   if (purchase.status === 'idle') return null;
@@ -121,19 +130,10 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, on
       </div>
     );
   }
-  const problem = purchase.status === 'failed' ? getGoldPurchaseProblem(purchase.error) : undefined;
   return (
     <div className={classes.notice} role='alert'>
       <strong>
-        {purchase.status === 'no-wallet'
-          ? t('gold_buy_no_wallet')
-          : purchase.status === 'rejected'
-            ? t('gold_buy_rejected')
-            : problem === 'prepaid-limit'
-              ? t('gold_buy_prepaid_limit')
-              : problem === 'price-unavailable'
-                ? t('gold_buy_price_unavailable')
-                : t('gold_buy_failed', { error: getGoldErrorMessage(purchase.error), interpolation: { escapeValue: false } })}
+        {purchase.status === 'no-wallet' ? t('gold_buy_no_wallet') : purchase.status === 'rejected' ? t('gold_buy_rejected') : <PaymentFailure error={purchase.error} />}
       </strong>
     </div>
   );
