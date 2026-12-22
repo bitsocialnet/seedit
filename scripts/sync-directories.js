@@ -3,12 +3,14 @@
 // still select the published snapshot's deterministic winner without local failover.
 // The 5chan copy holds only the directories whose boards' posts carry 5chan fortune and dice
 // markers (see src/lib/utils/fivechan-post-options.ts).
+// The directory voting manifest is mirrored too (see syncVoteCriteria).
 // Set DIRECTORIES_SOURCE_PATH to a local lists checkout (or its seedit-directories folder) for an offline,
 // byte-for-byte sync.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import stripJsonComments from 'strip-json-comments';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -30,6 +32,8 @@ const MIRRORS = [
       isRecord(json) && Array.isArray(json.boards) && json.boards.every((board) => isRecord(board) && (board.address === undefined || typeof board.address === 'string')),
   },
 ];
+
+const VOTE_CRITERIA_FILE_NAME = 'seedit-directory-criteria.jsonc';
 
 // Remote filenames are joined into the output folder, so accept only flat JSON basenames.
 const isJsonFile = (fileName) =>
@@ -138,18 +142,42 @@ const writeMirror = (mirror, files) => {
   }
 };
 
+// Byte-for-byte, because the vote topics are hashes of the values in this manifest: a client and a seeder that
+// read different values never see each other's votes.
+const syncVoteCriteria = async (loadText) => {
+  try {
+    const text = await loadText();
+    let manifest;
+    try {
+      manifest = JSON.parse(stripJsonComments(text));
+    } catch {
+      throw new Error('Invalid JSONC');
+    }
+    if (!isRecord(manifest) || !isRecord(manifest.defaults) || !Array.isArray(manifest.contests) || manifest.contests.length === 0) {
+      throw new Error('Manifest is missing `defaults` or a non-empty `contests` array');
+    }
+    writeFileSync(join(DATA_DIR, VOTE_CRITERIA_FILE_NAME), text, 'utf8');
+    console.log(`Mirrored ${VOTE_CRITERIA_FILE_NAME} (${manifest.contests.length} contests)`);
+  } catch (error) {
+    console.warn(`Could not mirror ${VOTE_CRITERIA_FILE_NAME} from ${getSourceLabel()} (keeping the existing file): ${getErrorMessage(error)}`);
+  }
+};
+
 const sync = async () => {
   let loadMirror;
+  let loadVoteCriteria;
   try {
     if (DIRECTORIES_SOURCE_PATH) {
       const checkoutRoot = getLocalCheckoutRoot();
       console.log(`Mirroring directories from local lists checkout: ${checkoutRoot}`);
       loadMirror = async (mirror) => loadFromLocalCheckout(checkoutRoot, mirror);
+      loadVoteCriteria = async () => readFileSync(join(checkoutRoot, VOTE_CRITERIA_FILE_NAME), 'utf8');
     } else {
       // One commit for every mirror, so they come from the same snapshot.
       const snapshotRef = await getGitHubSnapshotRef();
       console.log(`Mirroring directories from GitHub commit: ${snapshotRef}`);
       loadMirror = (mirror) => loadFromGitHub(snapshotRef, mirror);
+      loadVoteCriteria = () => fetchWithTimeout(`${GITHUB_RAW_BASE_URL}/${snapshotRef}/${VOTE_CRITERIA_FILE_NAME}`, false);
     }
   } catch (error) {
     console.warn(`Could not mirror directories from ${getSourceLabel()} (keeping existing files): ${getErrorMessage(error)}`);
@@ -157,8 +185,9 @@ const sync = async () => {
   }
 
   // The mirrors are unrelated, so one that fails to load or validate keeps only its own fallback.
-  await Promise.all(
-    MIRRORS.map(async (mirror) => {
+  await Promise.all([
+    syncVoteCriteria(loadVoteCriteria),
+    ...MIRRORS.map(async (mirror) => {
       try {
         const files = await loadMirror(mirror);
         validateMirror(mirror, files);
@@ -167,7 +196,7 @@ const sync = async () => {
         console.warn(`Could not mirror ${mirror.folder} from ${getSourceLabel()} (keeping its existing files): ${getErrorMessage(error)}`);
       }
     }),
-  );
+  ]);
 };
 
 void sync();
