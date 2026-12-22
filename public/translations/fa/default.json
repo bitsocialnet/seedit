@@ -607,5 +607,20 @@
   "gold_buy_check_again": "بررسی دوباره",
   "gold_buy_forget_payment": "لغو یا حذف شد، بگذارید دوباره پرداخت کنم",
   "gold_buy_prepaid_limit": "این طرح seedit gold شما را بیش از ۱۰ سال آینده تمدید می‌کرد که سقف مجاز است. چیزی پرداخت نشد.",
-  "gold_buy_price_unavailable": "قیمت ETH در حال حاضر در دسترس نیست، بنابراین چیزی پرداخت نشد. بعداً دوباره امتحان کنید."
+  "gold_buy_price_unavailable": "قیمت ETH در حال حاضر در دسترس نیست، بنابراین چیزی پرداخت نشد. بعداً دوباره امتحان کنید.",
+  "directory_nominated": "نامزدشده با رأی",
+  "directory_test_votes": "رأی‌های آزمایشی",
+  "directory_unvote": "حذف رأی",
+  "directory_vote_community_not_found": "رأی شما ارسال نشد: {{address}} پیدا یا بارگیری نشد.",
+  "directory_vote_failed": "رأی‌گیری انجام نشد: {{error}}",
+  "directory_vote_holders": "دارندگان <goldLink>Seedit Gold</goldLink> می‌توانند رأی دهند؛ یک رأی برای هر فهرست.",
+  "directory_vote_needs_gold": "رأی شما ارسال نشد: نشانی رأی‌دهی شما <address>{{address}}</address> دارای <goldLink>Seedit Gold</goldLink> نیست.",
+  "directory_vote_needs_test_pass": "رأی شما ارسال نشد: نشانی رأی‌دهی شما <address>{{address}}</address> پاس آزمایشی ندارد. برای امتحان رأی‌گیری <faucetLink>یکی رایگان بگیرید</faucetLink>. وقتی رأی‌گیری از شبکهٔ آزمایشی خارج شود، به <goldLink>Seedit Gold</goldLink> نیاز خواهد داشت.",
+  "directory_vote_unlisted": "به انجمنی که در فهرست نیست رأی دهید",
+  "directory_vote_winner_pending": "s/{{directoryCode}} تا زمانی که فهرست با این نتیجه به‌روزرسانی شود همچنان {{address}} را باز می‌کند.",
+  "directory_voted": "رأی شما تا زمانی شمرده می‌شود که از این فهرست یا انجمنی که به آن رأی داده‌اید بازدید کنید، و اگر دست بردارید منقضی می‌شود.",
+  "directory_votes_loading": "در حال بارگیری رأی‌ها…",
+  "directory_votes_testnet": "رأی‌گیری فعلاً روی شبکهٔ آزمایشی است: رأی‌ها شمرده و نمایش داده می‌شوند، اما رتبه‌بندی یا برنده را تغییر نمی‌دهند. یک پاس آزمایشی رایگان جای <goldLink>Seedit Gold</goldLink> را می‌گیرد.",
+  "directory_voting_no_contest": "هنوز رأی‌گیری‌ای برای s/{{directoryCode}} وجود ندارد.",
+  "directory_voting_unavailable": "رأی دادن به اتصال همتا به همتای Seedit نیاز دارد که اکنون در دسترس نیست."
 }

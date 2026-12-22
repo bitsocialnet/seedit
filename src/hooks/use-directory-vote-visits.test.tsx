@@ -72,6 +72,13 @@ describe('useDirectoryVoteVisits', () => {
     expect(getDirectoryVoteVisits()).toEqual({ memes: 1_000 });
   });
 
+  it('matches the short route of a .bso community to its vote', () => {
+    useDirectoryVotesStore.getState().setVote(vote);
+    mount('challenger');
+
+    expect(getDirectoryVoteVisits()).toEqual({ memes: 1_000 });
+  });
+
   it('records a visit to a community voted for by public key alone, browsed by name, once its record loads', () => {
     useDirectoryVotesStore.getState().setVote({ ...vote, community: { publicKey: '12D3KooWUnlisted' } });
     mount('unlisted.bso');

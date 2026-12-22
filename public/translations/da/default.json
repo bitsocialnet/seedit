@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Tjek igen",
   "gold_buy_forget_payment": "Den blev annulleret eller droppet, lad mig betale igen",
   "gold_buy_prepaid_limit": "Denne plan ville forlænge dit seedit gold mere end 10 år frem, hvilket er grænsen. Intet blev betalt.",
-  "gold_buy_price_unavailable": "ETH-prisen er ikke tilgængelig lige nu, så intet blev betalt. Prøv igen senere."
+  "gold_buy_price_unavailable": "ETH-prisen er ikke tilgængelig lige nu, så intet blev betalt. Prøv igen senere.",
+  "directory_nominated": "nomineret ved afstemning",
+  "directory_test_votes": "teststemmer",
+  "directory_unvote": "fjern stemme",
+  "directory_vote_community_not_found": "Din stemme blev ikke sendt: {{address}} kunne ikke findes eller indlæses.",
+  "directory_vote_failed": "Afstemningen mislykkedes: {{error}}",
+  "directory_vote_holders": "Indehavere af <goldLink>Seedit Gold</goldLink> kan stemme, med én stemme pr. katalog.",
+  "directory_vote_needs_gold": "Din stemme blev ikke sendt: din stemmeadresse <address>{{address}}</address> har ikke <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "Din stemme blev ikke sendt: din stemmeadresse <address>{{address}}</address> har ikke et testpas. <faucetLink>Få et gratis</faucetLink> for at prøve afstemningen. Når afstemningen forlader testnettet, kræver den <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "Stem på et fællesskab, der ikke er på listen",
+  "directory_vote_winner_pending": "s/{{directoryCode}} åbner stadig {{address}}, indtil kataloglisten er opdateret med dette resultat.",
+  "directory_voted": "Din stemme tæller, så længe du besøger dette katalog eller det fællesskab, du stemte på, og udløber, hvis du holder op.",
+  "directory_votes_loading": "Indlæser stemmer…",
+  "directory_votes_testnet": "Afstemningen kører foreløbig på testnet: stemmer tælles og vises, men de ændrer hverken rækkefølgen eller vinderen. Et gratis testpas træder i stedet for <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "Der er ingen afstemning om s/{{directoryCode}} endnu.",
+  "directory_voting_unavailable": "Afstemning kræver Seedits peer-to-peer-forbindelse, som ikke er tilgængelig lige nu."
 }

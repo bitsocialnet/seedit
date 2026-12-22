@@ -607,5 +607,20 @@
   "gold_buy_check_again": "ตรวจสอบอีกครั้ง",
   "gold_buy_forget_payment": "รายการถูกยกเลิกหรือหลุดไปแล้ว ขอจ่ายใหม่",
   "gold_buy_prepaid_limit": "แพ็กเกจนี้จะขยายอายุ seedit gold ของคุณเกินขีดจำกัด 10 ปีล่วงหน้า ไม่มีการชำระเงินใด ๆ",
-  "gold_buy_price_unavailable": "ขณะนี้ไม่มีข้อมูลราคา ETH จึงไม่มีการชำระเงินใด ๆ โปรดลองอีกครั้งภายหลัง"
+  "gold_buy_price_unavailable": "ขณะนี้ไม่มีข้อมูลราคา ETH จึงไม่มีการชำระเงินใด ๆ โปรดลองอีกครั้งภายหลัง",
+  "directory_nominated": "เสนอชื่อโดยการโหวต",
+  "directory_test_votes": "โหวตทดสอบ",
+  "directory_unvote": "ลบโหวต",
+  "directory_vote_community_not_found": "ไม่ได้ส่งโหวตของคุณ: ไม่พบหรือโหลด {{address}} ไม่ได้",
+  "directory_vote_failed": "โหวตไม่สำเร็จ: {{error}}",
+  "directory_vote_holders": "ผู้ถือ <goldLink>Seedit Gold</goldLink> โหวตได้ หนึ่งเสียงต่อหนึ่งไดเรกทอรี",
+  "directory_vote_needs_gold": "ไม่ได้ส่งโหวตของคุณ: ที่อยู่สำหรับโหวตของคุณ <address>{{address}}</address> ไม่มี <goldLink>Seedit Gold</goldLink>",
+  "directory_vote_needs_test_pass": "ไม่ได้ส่งโหวตของคุณ: ที่อยู่สำหรับโหวตของคุณ <address>{{address}}</address> ไม่มีพาสทดสอบ <faucetLink>รับฟรี</faucetLink>เพื่อลองโหวต เมื่อการโหวตออกจากเทสต์เน็ตแล้ว จะต้องใช้ <goldLink>Seedit Gold</goldLink>",
+  "directory_vote_unlisted": "โหวตให้ชุมชนที่ไม่อยู่ในรายการ",
+  "directory_vote_winner_pending": "s/{{directoryCode}} ยังคงเปิด {{address}} จนกว่ารายการไดเรกทอรีจะอัปเดตตามผลนี้",
+  "directory_voted": "คะแนนโหวตของคุณจะถูกนับตราบเท่าที่คุณยังเข้าชมไดเรกทอรีนี้หรือชุมชนที่คุณโหวต และจะหมดอายุหากคุณหยุดเข้าชม",
+  "directory_votes_loading": "กำลังโหลดคะแนนโหวต…",
+  "directory_votes_testnet": "ขณะนี้การโหวตอยู่บนเทสต์เน็ต: มีการนับและแสดงคะแนนโหวต แต่ไม่เปลี่ยนอันดับหรือผู้ชนะ ใช้พาสทดสอบฟรีแทน <goldLink>Seedit Gold</goldLink>",
+  "directory_voting_no_contest": "ยังไม่มีการโหวตสำหรับ s/{{directoryCode}}",
+  "directory_voting_unavailable": "การโหวตต้องใช้การเชื่อมต่อแบบเพียร์ทูเพียร์ของ Seedit ซึ่งไม่พร้อมใช้งานในขณะนี้"
 }

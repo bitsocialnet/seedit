@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Opnieuw controleren",
   "gold_buy_forget_payment": "De betaling is geannuleerd of verdwenen, laat me opnieuw betalen",
   "gold_buy_prepaid_limit": "Dit pakket zou je seedit gold meer dan 10 jaar vooruit verlengen, en dat is de limiet. Er is niets betaald.",
-  "gold_buy_price_unavailable": "De ETH-prijs is nu niet beschikbaar, dus er is niets betaald. Probeer het later opnieuw."
+  "gold_buy_price_unavailable": "De ETH-prijs is nu niet beschikbaar, dus er is niets betaald. Probeer het later opnieuw.",
+  "directory_nominated": "genomineerd door stemming",
+  "directory_test_votes": "teststemmen",
+  "directory_unvote": "stem intrekken",
+  "directory_vote_community_not_found": "Je stem is niet verzonden: {{address}} kon niet worden gevonden of geladen.",
+  "directory_vote_failed": "Stemmen is niet gelukt: {{error}}",
+  "directory_vote_holders": "Houders van <goldLink>Seedit Gold</goldLink> kunnen stemmen, met één stem per directory.",
+  "directory_vote_needs_gold": "Je stem is niet verzonden: je stemadres <address>{{address}}</address> heeft geen <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "Je stem is niet verzonden: je stemadres <address>{{address}}</address> heeft geen testpas. <faucetLink>Haal er gratis een</faucetLink> om het stemmen te proberen. Zodra het stemmen het testnet verlaat, is <goldLink>Seedit Gold</goldLink> nodig.",
+  "directory_vote_unlisted": "Stem op een community die niet in de lijst staat",
+  "directory_vote_winner_pending": "s/{{directoryCode}} opent nog steeds {{address}} totdat de directorylijst met deze uitslag is bijgewerkt.",
+  "directory_voted": "Je stem telt zolang je deze directory of de community waarop je stemde blijft bezoeken, en vervalt als je stopt.",
+  "directory_votes_loading": "Stemmen laden…",
+  "directory_votes_testnet": "Het stemmen loopt voorlopig op een testnet: stemmen worden geteld en getoond, maar veranderen de rangschikking of de winnaar niet. Een gratis testpas vervangt <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "Er is nog geen stemming voor s/{{directoryCode}}.",
+  "directory_voting_unavailable": "Voor stemmen is de peer-to-peerverbinding van Seedit nodig, die nu niet beschikbaar is."
 }

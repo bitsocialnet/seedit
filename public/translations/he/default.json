@@ -607,5 +607,20 @@
   "gold_buy_check_again": "בדיקה חוזרת",
   "gold_buy_forget_payment": "הוא בוטל או נזרק, אפשרו לי לשלם שוב",
   "gold_buy_prepaid_limit": "תוכנית זו הייתה מאריכה את ה-seedit gold שלכם מעבר למגבלה של 10 שנים קדימה. לא שולם דבר.",
-  "gold_buy_price_unavailable": "מחיר ה-ETH אינו זמין כרגע, ולכן לא שולם דבר. נסו שוב מאוחר יותר."
+  "gold_buy_price_unavailable": "מחיר ה-ETH אינו זמין כרגע, ולכן לא שולם דבר. נסו שוב מאוחר יותר.",
+  "directory_nominated": "הועמדה בהצבעה",
+  "directory_test_votes": "קולות ניסיון",
+  "directory_unvote": "הסר הצבעה",
+  "directory_vote_community_not_found": "הקול שלך לא נשלח: לא ניתן היה למצוא או לטעון את {{address}}.",
+  "directory_vote_failed": "ההצבעה לא הצליחה: {{error}}",
+  "directory_vote_holders": "מחזיקי <goldLink>Seedit Gold</goldLink> יכולים להצביע, הצבעה אחת לכל ספרייה.",
+  "directory_vote_needs_gold": "הקול שלך לא נשלח: לכתובת ההצבעה שלך <address>{{address}}</address> אין <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "הקול שלך לא נשלח: לכתובת ההצבעה שלך <address>{{address}}</address> אין כרטיס ניסיון. <faucetLink>קבל אחד בחינם</faucetLink> כדי לנסות להצביע. כשההצבעה תעזוב את רשת הניסוי, היא תדרוש <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "הצבע לקהילה שאינה ברשימה",
+  "directory_vote_winner_pending": "s/{{directoryCode}} עדיין פותח את {{address}} עד שרשימת הספרייה תעודכן בתוצאה הזו.",
+  "directory_voted": "הקול שלך נספר כל עוד אתה מבקר בספרייה הזו או בקהילה שהצבעת לה, ופג אם תפסיק.",
+  "directory_votes_loading": "טוען קולות…",
+  "directory_votes_testnet": "ההצבעה מתקיימת בינתיים ברשת ניסוי: הקולות נספרים ומוצגים, אך אינם משנים את הדירוג או את המנצח. כרטיס ניסיון חינמי בא במקום <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "אין עדיין הצבעה על s/{{directoryCode}}.",
+  "directory_voting_unavailable": "ההצבעה דורשת את חיבור העמית-לעמית של Seedit, שאינו זמין כרגע."
 }

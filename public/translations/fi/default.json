@@ -606,5 +606,20 @@
   "gold_buy_check_again": "Tarkista uudelleen",
   "gold_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen",
   "gold_buy_prepaid_limit": "Tämä paketti jatkaisi seedit goldiasi yli 10 vuoden päähän, mikä on yläraja. Mitään ei maksettu.",
-  "gold_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen."
+  "gold_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen.",
+  "directory_nominated": "äänestyksellä ehdotettu",
+  "directory_test_votes": "testiääniä",
+  "directory_unvote": "poista ääni",
+  "directory_vote_community_not_found": "Ääntäsi ei lähetetty: osoitetta {{address}} ei löytynyt tai sitä ei voitu ladata.",
+  "directory_vote_failed": "Äänestys ei onnistunut: {{error}}",
+  "directory_vote_holders": "<goldLink>Seedit Gold</goldLink> -haltijat voivat äänestää, yksi ääni hakemistoa kohti.",
+  "directory_vote_needs_gold": "Ääntäsi ei lähetetty: äänestysosoitteellasi <address>{{address}}</address> ei ole <goldLink>Seedit Gold</goldLink> -jäsenyyttä.",
+  "directory_vote_needs_test_pass": "Ääntäsi ei lähetetty: äänestysosoitteellasi <address>{{address}}</address> ei ole testipassia. <faucetLink>Hanki sellainen ilmaiseksi</faucetLink> ja kokeile äänestämistä. Kun äänestys siirtyy pois testiverkosta, siihen tarvitaan <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "Äänestä yhteisöä, joka ei ole luettelossa",
+  "directory_vote_winner_pending": "s/{{directoryCode}} avaa edelleen osoitteen {{address}}, kunnes hakemistoluettelo päivitetään tällä tuloksella.",
+  "directory_voted": "Äänesi lasketaan niin kauan kuin käyt tässä hakemistossa tai äänestämässäsi yhteisössä, ja se vanhenee, jos lopetat.",
+  "directory_votes_loading": "Ladataan ääniä…",
+  "directory_votes_testnet": "Äänestys on toistaiseksi testiverkossa: äänet lasketaan ja näytetään, mutta ne eivät muuta järjestystä tai voittajaa. Ilmainen testipassi korvaa <goldLink>Seedit Gold</goldLink> -jäsenyyden.",
+  "directory_voting_no_contest": "Hakemistosta s/{{directoryCode}} ei vielä äänestetä.",
+  "directory_voting_unavailable": "Äänestämiseen tarvitaan Seeditin vertaisyhteys, joka ei ole juuri nyt käytettävissä."
 }

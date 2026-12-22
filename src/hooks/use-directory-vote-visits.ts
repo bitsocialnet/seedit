@@ -3,6 +3,7 @@ import type { Community } from '@bitsocial/bitsocial-react-hooks';
 import useCommunitiesStore from '@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js';
 import { getVisitedDirectoryCodes } from '../lib/directory-vote-engagement';
 import { recordDirectoryVoteVisits } from '../lib/directory-vote-visits';
+import { resolveCommunityRouteAddress } from '../lib/utils/community-route-utils';
 import { isDirectoryCode } from '../lib/utils/directory-codes';
 import { vendoredDirectoryLists } from '../lib/utils/vendored-directory-lists';
 import useDirectoryVotesStore from '../stores/use-directory-votes-store';
@@ -15,11 +16,13 @@ const getListedDirectoryCode = (address: string): string | undefined =>
 
 /**
  * Records a visit to each directory the user votes in that this route belongs to, on arrival and whenever the tab comes
- * back into view, so those votes keep being refreshed (see refreshDueDirectoryVotes). The route names a directory code or
- * a full community address.
+ * back into view, so those votes keep being refreshed (see refreshDueDirectoryVotes). `routeSegment` is a
+ * directory code or a community as its /s/ route names it.
  */
-export const useDirectoryVoteVisits = (routeIdentifier: string | undefined): void => {
+export const useDirectoryVoteVisits = (routeSegment: string | undefined): void => {
   const { codes: directoryCodes } = useDirectoryRegistry();
+  const isDirectory = isDirectoryCode(routeSegment, directoryCodes);
+  const routeIdentifier = isDirectory ? routeSegment : resolveCommunityRouteAddress(routeSegment);
   const votes = useDirectoryVotesStore((state) => state.votes);
   const hasVotes = Object.keys(votes).length > 0;
   // The key of the record the community view loads, read from the store without fetching, so a vote cast by key alone
@@ -30,9 +33,9 @@ export const useDirectoryVoteVisits = (routeIdentifier: string | undefined): voi
   // Joined into a string so a vote refresh, which leaves the codes unchanged, does not record again.
   const visitedCodes = useMemo(() => {
     if (!routeIdentifier) return '';
-    const routeDirectoryCode = isDirectoryCode(routeIdentifier, directoryCodes) ? routeIdentifier : getListedDirectoryCode(routeIdentifier);
+    const routeDirectoryCode = isDirectory ? routeIdentifier : getListedDirectoryCode(routeIdentifier);
     return getVisitedDirectoryCodes(routeIdentifier, routeDirectoryCode, Object.values(votes), communityPublicKey).join(' ');
-  }, [routeIdentifier, communityPublicKey, directoryCodes, votes]);
+  }, [routeIdentifier, isDirectory, communityPublicKey, votes]);
   const arrival = useRef<{ routeIdentifier?: string; codes: string[] }>({ codes: [] });
 
   useEffect(() => {

@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Перевірити знову",
   "gold_buy_forget_payment": "Його скасовано або відкинуто, я хочу заплатити знову",
   "gold_buy_prepaid_limit": "Цей тариф продовжив би ваш seedit gold більш ніж на 10 років уперед, а це межа. Нічого не сплачено.",
-  "gold_buy_price_unavailable": "Ціна ETH зараз недоступна, тому нічого не сплачено. Спробуйте пізніше."
+  "gold_buy_price_unavailable": "Ціна ETH зараз недоступна, тому нічого не сплачено. Спробуйте пізніше.",
+  "directory_nominated": "висунуто голосуванням",
+  "directory_test_votes": "тестові голоси",
+  "directory_unvote": "відкликати голос",
+  "directory_vote_community_not_found": "Ваш голос не надіслано: не вдалося знайти або завантажити {{address}}.",
+  "directory_vote_failed": "Проголосувати не вдалося: {{error}}",
+  "directory_vote_holders": "Голосувати можуть власники <goldLink>Seedit Gold</goldLink>, один голос на каталог.",
+  "directory_vote_needs_gold": "Ваш голос не надіслано: на вашій адресі для голосування <address>{{address}}</address> немає <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "Ваш голос не надіслано: на вашій адресі для голосування <address>{{address}}</address> немає тестової перепустки. <faucetLink>Отримайте її безкоштовно</faucetLink>, щоб спробувати голосування. Коли голосування залишить тестову мережу, знадобиться <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "Проголосувати за спільноту не зі списку",
+  "directory_vote_winner_pending": "s/{{directoryCode}} і далі відкриває {{address}}, доки список каталогу не оновлять за цим результатом.",
+  "directory_voted": "Ваш голос враховується, поки ви відвідуєте цей каталог або спільноту, за яку проголосували, і спливає, якщо ви припините.",
+  "directory_votes_loading": "Завантаження голосів…",
+  "directory_votes_testnet": "Голосування поки що відбувається в тестовій мережі: голоси рахуються й показуються, але не змінюють рейтинг чи переможця. Замість <goldLink>Seedit Gold</goldLink> підійде безкоштовна тестова перепустка.",
+  "directory_voting_no_contest": "Голосування за s/{{directoryCode}} ще немає.",
+  "directory_voting_unavailable": "Для голосування потрібне P2P-з'єднання Seedit, яке зараз недоступне."
 }

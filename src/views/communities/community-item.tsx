@@ -20,11 +20,16 @@ interface CommunityProps {
   tags?: string[];
   isUnsubscribed?: boolean;
   onUnsubscribe?: (address: string) => void;
-  /** Published directory score. Falls back to the neutral marker while directories are unvoted. */
-  score?: number;
+  /** Published directory score, or live votes. Falls back to the neutral marker while a directory has neither. */
+  score?: number | string;
   /** Directory candidate owner, kept visible so it stays clear who a route would resolve to. */
   owner?: string;
   isWinner?: boolean;
+  winnerTitle?: string;
+  /** Not in the directory's published list; someone voted for it. */
+  isNominated?: boolean;
+  /** Only a directory's candidates take votes; other lists show inert arrows. */
+  vote?: { isVoted: boolean; isPending: boolean; isCountPending: boolean; isTestnet: boolean; disabled: boolean; onVote: () => void };
   /** Tag and nsfw links filter the current list, so views without tag filtering render them as plain text. */
   linkTags?: boolean;
 }
@@ -34,7 +39,21 @@ export const NoCommunitiesMessage = () => {
   return <div className={styles.noSubsMessage}>{t('nothing_found')}</div>;
 };
 
-const CommunityItem = ({ community, nsfw, tags, index, isUnsubscribed, onUnsubscribe, score, owner, isWinner, linkTags = true }: CommunityProps) => {
+const CommunityItem = ({
+  community,
+  nsfw,
+  tags,
+  index,
+  isUnsubscribed,
+  onUnsubscribe,
+  score,
+  owner,
+  isWinner,
+  winnerTitle,
+  isNominated,
+  vote,
+  linkTags = true,
+}: CommunityProps) => {
   const { t } = useTranslation();
   const { address, createdAt, description, roles, shortAddress, settings, title } = community || {};
   const location = useLocation();
@@ -49,9 +68,6 @@ const CommunityItem = ({ community, nsfw, tags, index, isUnsubscribed, onUnsubsc
     return `${pathname}?tag=${encodeURIComponent(tag)}`;
   };
 
-  // TODO: make arrows functional when token voting is implemented in the API
-  const upvoted = false;
-  const downvoted = false;
   const voteUnavailableTitle = t('vote_not_available_yet');
 
   const postScore = score ?? '•';
@@ -76,23 +92,47 @@ const CommunityItem = ({ community, nsfw, tags, index, isUnsubscribed, onUnsubsc
         {!isMobile && <div className={styles.rank}>{(index ?? 0) + 1}</div>}
         <div className={styles.leftcol}>
           <div className={styles.midcol}>
-            <div className={styles.arrowWrapper}>
-              <div
-                className={`${styles.arrowCommon} ${upvoted ? styles.upvoted : styles.arrowUp}`}
-                style={{ cursor: 'not-allowed' }}
-                title={voteUnavailableTitle}
-                onClick={(e) => e.preventDefault()}
-              />
+            {vote ? (
+              <div className={styles.arrowWrapper}>
+                <button
+                  type='button'
+                  className={`${styles.arrowCommon} ${styles.voteButton} ${vote.isVoted ? styles.upvoted : styles.arrowUp}`}
+                  title={t(vote.isVoted ? 'directory_unvote' : 'upvote')}
+                  aria-label={t(vote.isVoted ? 'directory_unvote' : 'upvote')}
+                  aria-pressed={vote.isVoted}
+                  aria-busy={vote.isPending}
+                  disabled={vote.disabled}
+                  onClick={vote.onVote}
+                />
+              </div>
+            ) : (
+              <div className={styles.arrowWrapper}>
+                <div
+                  className={`${styles.arrowCommon} ${styles.arrowUp}`}
+                  style={{ cursor: 'not-allowed' }}
+                  title={voteUnavailableTitle}
+                  onClick={(e) => e.preventDefault()}
+                />
+              </div>
+            )}
+            <div className={styles.score} title={vote?.isTestnet ? t('directory_test_votes') : undefined}>
+              {vote?.isPending ? '…' : postScore}
+              {vote?.isCountPending && (
+                <sup title={t('pending')} aria-label={t('pending')}>
+                  ?
+                </sup>
+              )}
             </div>
-            <div className={styles.score}>{postScore}</div>
-            <div className={styles.arrowWrapper}>
-              <div
-                className={`${styles.arrowCommon} ${downvoted ? styles.downvoted : styles.arrowDown}`}
-                style={{ cursor: 'not-allowed' }}
-                title={voteUnavailableTitle}
-                onClick={(e) => e.preventDefault()}
-              />
-            </div>
+            {!vote && (
+              <div className={styles.arrowWrapper}>
+                <div
+                  className={`${styles.arrowCommon} ${styles.arrowDown}`}
+                  style={{ cursor: 'not-allowed' }}
+                  title={voteUnavailableTitle}
+                  onClick={(e) => e.preventDefault()}
+                />
+              </div>
+            )}
           </div>
         </div>
         <div className={styles.entry}>
@@ -102,7 +142,7 @@ const CommunityItem = ({ community, nsfw, tags, index, isUnsubscribed, onUnsubsc
                 s/{getDisplayAddress(address?.includes('.') ? address : shortAddress || '')}
                 {title && `: ${title}`}
               </Link>
-              {isWinner && <Label color='green' text='winner' title={t('directory_winner_explanation')} />}
+              {isWinner && <Label color='green' text='winner' title={winnerTitle} />}
             </div>
           </div>
           <div className={styles.tagline}>
@@ -112,6 +152,7 @@ const CommunityItem = ({ community, nsfw, tags, index, isUnsubscribed, onUnsubsc
                 , {t('owner')}: {getDisplayAddress(owner)}
               </>
             )}
+            {isNominated && <>, {t('directory_nominated')}</>}
             <div className={styles.taglineSecondLine}>
               <span className={styles.subscribeButton}>
                 <SubscribeButton address={address} onUnsubscribe={onUnsubscribe} />

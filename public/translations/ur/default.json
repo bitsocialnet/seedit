@@ -607,5 +607,20 @@
   "gold_buy_check_again": "دوبارہ چیک کریں",
   "gold_buy_forget_payment": "یہ منسوخ یا خارج ہو گئی، مجھے دوبارہ ادائیگی کرنے دیں",
   "gold_buy_prepaid_limit": "یہ پلان آپ کے seedit gold کی مدت 10 سال کی حد سے آگے بڑھا دیتا۔ کوئی ادائیگی نہیں ہوئی۔",
-  "gold_buy_price_unavailable": "ETH کی قیمت اس وقت دستیاب نہیں، اس لیے کوئی ادائیگی نہیں ہوئی۔ بعد میں دوبارہ کوشش کریں۔"
+  "gold_buy_price_unavailable": "ETH کی قیمت اس وقت دستیاب نہیں، اس لیے کوئی ادائیگی نہیں ہوئی۔ بعد میں دوبارہ کوشش کریں۔",
+  "directory_nominated": "ووٹ سے نامزد",
+  "directory_test_votes": "آزمائشی ووٹ",
+  "directory_unvote": "ووٹ ہٹائیں",
+  "directory_vote_community_not_found": "آپ کا ووٹ نہیں بھیجا گیا: {{address}} نہیں ملا یا لوڈ نہیں ہو سکا۔",
+  "directory_vote_failed": "ووٹنگ نہیں ہو سکی: {{error}}",
+  "directory_vote_holders": "<goldLink>Seedit Gold</goldLink> رکھنے والے ووٹ دے سکتے ہیں، فی ڈائریکٹری ایک ووٹ۔",
+  "directory_vote_needs_gold": "آپ کا ووٹ نہیں بھیجا گیا: آپ کے ووٹنگ پتے <address>{{address}}</address> کے پاس <goldLink>Seedit Gold</goldLink> نہیں ہے۔",
+  "directory_vote_needs_test_pass": "آپ کا ووٹ نہیں بھیجا گیا: آپ کے ووٹنگ پتے <address>{{address}}</address> کے پاس ٹیسٹ پاس نہیں ہے۔ ووٹنگ آزمانے کے لیے <faucetLink>ایک مفت حاصل کریں</faucetLink>۔ ووٹنگ کے ٹیسٹ نیٹ سے نکلنے پر <goldLink>Seedit Gold</goldLink> درکار ہوگا۔",
+  "directory_vote_unlisted": "ایسی کمیونٹی کو ووٹ دیں جو فہرست میں نہیں",
+  "directory_vote_winner_pending": "ڈائریکٹری کی فہرست اس نتیجے سے اپ ڈیٹ ہونے تک s/{{directoryCode}} اب بھی {{address}} کھولتا ہے۔",
+  "directory_voted": "آپ کا ووٹ اس وقت تک گنا جاتا ہے جب تک آپ یہ ڈائریکٹری یا اپنے ووٹ والی کمیونٹی دیکھتے رہیں، اور رکنے پر ختم ہو جاتا ہے۔",
+  "directory_votes_loading": "ووٹ لوڈ ہو رہے ہیں…",
+  "directory_votes_testnet": "ووٹنگ فی الحال ٹیسٹ نیٹ پر ہے: ووٹ گنے اور دکھائے جاتے ہیں، لیکن درجہ بندی یا فاتح نہیں بدلتے۔ <goldLink>Seedit Gold</goldLink> کی جگہ ایک مفت ٹیسٹ پاس کام آتا ہے۔",
+  "directory_voting_no_contest": "s/{{directoryCode}} کے لیے ابھی کوئی ووٹنگ نہیں ہے۔",
+  "directory_voting_unavailable": "ووٹ دینے کے لیے Seedit کا پیئر ٹو پیئر کنکشن درکار ہے، جو اس وقت دستیاب نہیں۔"
 }

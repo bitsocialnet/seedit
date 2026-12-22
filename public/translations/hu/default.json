@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Ellenőrzés újra",
   "gold_buy_forget_payment": "Megszakították vagy eldobták, hadd fizessek újra",
   "gold_buy_prepaid_limit": "Ez a csomag a 10 éves korláton túlra hosszabbítaná meg a seedit goldodat. Nem történt fizetés.",
-  "gold_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később."
+  "gold_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később.",
+  "directory_nominated": "szavazással jelölve",
+  "directory_test_votes": "tesztszavazatok",
+  "directory_unvote": "szavazat visszavonása",
+  "directory_vote_community_not_found": "A szavazatodat nem küldtük el: {{address}} nem található vagy nem tölthető be.",
+  "directory_vote_failed": "A szavazás nem sikerült: {{error}}",
+  "directory_vote_holders": "A <goldLink>Seedit Gold</goldLink> tulajdonosai szavazhatnak, címtáranként egy szavazattal.",
+  "directory_vote_needs_gold": "A szavazatodat nem küldtük el: a szavazócímeden (<address>{{address}}</address>) nincs <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "A szavazatodat nem küldtük el: a szavazócímeden (<address>{{address}}</address>) nincs tesztbelépő. A szavazás kipróbálásához <faucetLink>szerezz egyet ingyen</faucetLink>. Ha a szavazás elhagyja a teszthálózatot, <goldLink>Seedit Gold</goldLink> kell majd hozzá.",
+  "directory_vote_unlisted": "Szavazz egy listán nem szereplő közösségre",
+  "directory_vote_winner_pending": "s/{{directoryCode}} továbbra is ezt nyitja meg: {{address}}, amíg a címtár listája nem frissül ezzel az eredménnyel.",
+  "directory_voted": "A szavazatod addig számít, amíg látogatod ezt a címtárat vagy a közösséget, amelyre szavaztál, és lejár, ha abbahagyod.",
+  "directory_votes_loading": "Szavazatok betöltése…",
+  "directory_votes_testnet": "A szavazás egyelőre teszthálózaton fut: a szavazatokat számoljuk és megjelenítjük, de nem változtatják meg a sorrendet vagy a győztest. A <goldLink>Seedit Gold</goldLink> helyett egy ingyenes tesztbelépő is elég.",
+  "directory_voting_no_contest": "Még nincs szavazás erről: s/{{directoryCode}}.",
+  "directory_voting_unavailable": "A szavazáshoz a Seedit peer-to-peer kapcsolata kell, amely most nem érhető el."
 }

@@ -607,5 +607,20 @@
   "gold_buy_check_again": "మళ్లీ తనిఖీ చేయండి",
   "gold_buy_forget_payment": "అది రద్దయింది లేదా తొలగించబడింది, నన్ను మళ్లీ చెల్లించనివ్వండి",
   "gold_buy_prepaid_limit": "ఈ ప్లాన్ మీ seedit gold‌ను 10 సంవత్సరాల పరిమితికి మించి పొడిగిస్తుంది. ఏమీ చెల్లించబడలేదు.",
-  "gold_buy_price_unavailable": "ETH ధర ప్రస్తుతం అందుబాటులో లేదు, కాబట్టి ఏమీ చెల్లించబడలేదు. తర్వాత మళ్లీ ప్రయత్నించండి."
+  "gold_buy_price_unavailable": "ETH ధర ప్రస్తుతం అందుబాటులో లేదు, కాబట్టి ఏమీ చెల్లించబడలేదు. తర్వాత మళ్లీ ప్రయత్నించండి.",
+  "directory_nominated": "ఓటు ద్వారా నామినేట్ అయింది",
+  "directory_test_votes": "టెస్ట్ ఓట్లు",
+  "directory_unvote": "ఓటు తీసివేయి",
+  "directory_vote_community_not_found": "మీ ఓటు పంపబడలేదు: {{address}} కనుగొనబడలేదు లేదా లోడ్ కాలేదు.",
+  "directory_vote_failed": "ఓటింగ్ పని చేయలేదు: {{error}}",
+  "directory_vote_holders": "<goldLink>Seedit Gold</goldLink> ఉన్నవారు ఓటు వేయవచ్చు, ఒక్కో డైరెక్టరీకి ఒక ఓటు.",
+  "directory_vote_needs_gold": "మీ ఓటు పంపబడలేదు: మీ ఓటింగ్ చిరునామా <address>{{address}}</address> వద్ద <goldLink>Seedit Gold</goldLink> లేదు.",
+  "directory_vote_needs_test_pass": "మీ ఓటు పంపబడలేదు: మీ ఓటింగ్ చిరునామా <address>{{address}}</address> వద్ద టెస్ట్ పాస్ లేదు. ఓటింగ్ ప్రయత్నించడానికి <faucetLink>ఉచితంగా ఒకటి పొందండి</faucetLink>. ఓటింగ్ టెస్ట్‌నెట్ నుండి బయటకు వచ్చాక <goldLink>Seedit Gold</goldLink> అవసరం.",
+  "directory_vote_unlisted": "జాబితాలో లేని కమ్యూనిటీకి ఓటు వేయండి",
+  "directory_vote_winner_pending": "డైరెక్టరీ జాబితా ఈ ఫలితంతో నవీకరించబడే వరకు s/{{directoryCode}} ఇంకా {{address}} ను తెరుస్తుంది.",
+  "directory_voted": "మీరు ఈ డైరెక్టరీని లేదా ఓటు వేసిన కమ్యూనిటీని సందర్శిస్తున్నంత కాలం మీ ఓటు లెక్కించబడుతుంది, ఆపితే గడువు ముగుస్తుంది.",
+  "directory_votes_loading": "ఓట్లు లోడ్ అవుతున్నాయి…",
+  "directory_votes_testnet": "ఓటింగ్ ప్రస్తుతానికి టెస్ట్‌నెట్‌లో ఉంది: ఓట్లు లెక్కించి చూపిస్తారు, కానీ అవి ర్యాంకింగ్‌ను లేదా విజేతను మార్చవు. <goldLink>Seedit Gold</goldLink> బదులు ఉచిత టెస్ట్ పాస్ సరిపోతుంది.",
+  "directory_voting_no_contest": "s/{{directoryCode}} కోసం ఇంకా ఓటింగ్ లేదు.",
+  "directory_voting_unavailable": "ఓటు వేయడానికి Seedit పీర్-టు-పీర్ కనెక్షన్ అవసరం, అది ప్రస్తుతం అందుబాటులో లేదు."
 }

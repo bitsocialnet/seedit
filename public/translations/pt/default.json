@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Verificar de novo",
   "gold_buy_forget_payment": "Ele foi cancelado ou descartado, quero pagar de novo",
   "gold_buy_prepaid_limit": "Este plano estenderia seu seedit gold para mais de 10 anos à frente, que é o limite. Nada foi pago.",
-  "gold_buy_price_unavailable": "O preço do ETH não está disponível no momento, então nada foi pago. Tente novamente mais tarde."
+  "gold_buy_price_unavailable": "O preço do ETH não está disponível no momento, então nada foi pago. Tente novamente mais tarde.",
+  "directory_nominated": "indicada por voto",
+  "directory_test_votes": "votos de teste",
+  "directory_unvote": "remover voto",
+  "directory_vote_community_not_found": "Seu voto não foi enviado: não foi possível encontrar ou carregar {{address}}.",
+  "directory_vote_failed": "A votação não funcionou: {{error}}",
+  "directory_vote_holders": "Quem tem <goldLink>Seedit Gold</goldLink> pode votar, com um voto por diretório.",
+  "directory_vote_needs_gold": "Seu voto não foi enviado: seu endereço de votação <address>{{address}}</address> não tem <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "Seu voto não foi enviado: seu endereço de votação <address>{{address}}</address> não tem um passe de teste. <faucetLink>Obtenha um grátis</faucetLink> para experimentar a votação. Quando a votação sair da rede de teste, será necessário o <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "Vote em uma comunidade que não está na lista",
+  "directory_vote_winner_pending": "s/{{directoryCode}} ainda abre {{address}} até que a lista do diretório seja atualizada com este resultado.",
+  "directory_voted": "Seu voto conta enquanto você continuar visitando este diretório ou a comunidade em que votou, e expira se você parar.",
+  "directory_votes_loading": "Carregando votos…",
+  "directory_votes_testnet": "Por enquanto a votação está em uma rede de teste: os votos são contados e exibidos, mas não mudam a classificação nem o vencedor. Um passe de teste gratuito substitui o <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "Ainda não há votação para s/{{directoryCode}}.",
+  "directory_voting_unavailable": "Para votar é preciso a conexão ponto a ponto do Seedit, que não está disponível no momento."
 }

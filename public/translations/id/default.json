@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Periksa lagi",
   "gold_buy_forget_payment": "Pembayaran dibatalkan atau hilang, izinkan saya membayar lagi",
   "gold_buy_prepaid_limit": "Paket ini akan memperpanjang seedit gold Anda melebihi batas 10 tahun ke depan. Tidak ada yang dibayar.",
-  "gold_buy_price_unavailable": "Harga ETH sedang tidak tersedia, jadi tidak ada yang dibayar. Coba lagi nanti."
+  "gold_buy_price_unavailable": "Harga ETH sedang tidak tersedia, jadi tidak ada yang dibayar. Coba lagi nanti.",
+  "directory_nominated": "dinominasikan lewat suara",
+  "directory_test_votes": "suara uji coba",
+  "directory_unvote": "hapus suara",
+  "directory_vote_community_not_found": "Suara Anda tidak terkirim: {{address}} tidak dapat ditemukan atau dimuat.",
+  "directory_vote_failed": "Pemungutan suara gagal: {{error}}",
+  "directory_vote_holders": "Pemegang <goldLink>Seedit Gold</goldLink> dapat memberikan suara, satu suara per direktori.",
+  "directory_vote_needs_gold": "Suara Anda tidak terkirim: alamat suara Anda <address>{{address}}</address> tidak memiliki <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "Suara Anda tidak terkirim: alamat suara Anda <address>{{address}}</address> tidak memiliki pas uji coba. <faucetLink>Dapatkan gratis</faucetLink> untuk mencoba memberikan suara. Setelah pemungutan suara keluar dari testnet, <goldLink>Seedit Gold</goldLink> akan diperlukan.",
+  "directory_vote_unlisted": "Pilih komunitas yang tidak ada di daftar",
+  "directory_vote_winner_pending": "s/{{directoryCode}} masih membuka {{address}} sampai daftar direktori diperbarui dengan hasil ini.",
+  "directory_voted": "Suara Anda dihitung selama Anda terus mengunjungi direktori ini atau komunitas yang Anda pilih, dan kedaluwarsa jika Anda berhenti.",
+  "directory_votes_loading": "Memuat suara…",
+  "directory_votes_testnet": "Pemungutan suara masih di testnet: suara dihitung dan ditampilkan, tetapi tidak mengubah peringkat atau pemenang. Pas uji coba gratis menggantikan <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "Belum ada pemungutan suara untuk s/{{directoryCode}}.",
+  "directory_voting_unavailable": "Memberikan suara memerlukan koneksi peer-to-peer Seedit, yang sedang tidak tersedia."
 }

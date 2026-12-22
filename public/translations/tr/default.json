@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Yeniden kontrol et",
   "gold_buy_forget_payment": "İptal edildi veya düştü, yeniden ödememe izin ver",
   "gold_buy_prepaid_limit": "Bu plan seedit gold'unuzu 10 yıllık sınırın ötesine uzatırdı. Hiçbir ödeme yapılmadı.",
-  "gold_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin."
+  "gold_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin.",
+  "directory_nominated": "oyla aday gösterildi",
+  "directory_test_votes": "test oyları",
+  "directory_unvote": "oyu geri al",
+  "directory_vote_community_not_found": "Oyunuz gönderilmedi: {{address}} bulunamadı veya yüklenemedi.",
+  "directory_vote_failed": "Oylama çalışmadı: {{error}}",
+  "directory_vote_holders": "<goldLink>Seedit Gold</goldLink> sahipleri her dizin için bir oy kullanabilir.",
+  "directory_vote_needs_gold": "Oyunuz gönderilmedi: oy adresiniz <address>{{address}}</address> <goldLink>Seedit Gold</goldLink> sahibi değil.",
+  "directory_vote_needs_test_pass": "Oyunuz gönderilmedi: oy adresiniz <address>{{address}}</address> bir test kartına sahip değil. Oylamayı denemek için <faucetLink>ücretsiz bir tane alın</faucetLink>. Oylama test ağından çıktığında <goldLink>Seedit Gold</goldLink> gerekecek.",
+  "directory_vote_unlisted": "Listede olmayan bir topluluğa oy verin",
+  "directory_vote_winner_pending": "s/{{directoryCode}}, dizin listesi bu sonuçla güncellenene kadar {{address}} topluluğunu açmaya devam eder.",
+  "directory_voted": "Bu dizini veya oy verdiğiniz topluluğu ziyaret ettiğiniz sürece oyunuz sayılır, bırakırsanız süresi dolar.",
+  "directory_votes_loading": "Oylar yükleniyor…",
+  "directory_votes_testnet": "Oylama şimdilik test ağında: oylar sayılıp gösterilir ama sıralamayı veya kazananı değiştirmez. <goldLink>Seedit Gold</goldLink> yerine ücretsiz bir test kartı kullanılır.",
+  "directory_voting_no_contest": "s/{{directoryCode}} için henüz oylama yok.",
+  "directory_voting_unavailable": "Oy vermek için Seedit'in eşler arası bağlantısı gerekir, şu anda kullanılamıyor."
 }

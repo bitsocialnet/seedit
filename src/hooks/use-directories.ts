@@ -1,7 +1,9 @@
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useCommunities, type Community } from '@bitsocial/bitsocial-react-hooks';
 import { isDirectoryCode, isWellFormedDirectoryCode, type SeeditDirectoryCode } from '../lib/utils/directory-codes';
-import { pickDirectoryWinner, sortDirectoryCommunitiesByRank, type DirectoryListCommunity } from '../lib/utils/directory-list-utils';
+import type { ContestTally } from '@bitsocial/pubsub-voting';
+import { isVoteCountPending, pickVoteWinner, rankDirectoryCommunitiesByVoteTally } from '../lib/directory-vote-ranking';
+import { pickDirectoryWinner, type DirectoryListCommunity } from '../lib/utils/directory-list-utils';
 import { communityMatchesSearch, directoryMatchesSearch, getDirectoryMetadata, getDirectorySearchTags } from '../lib/utils/directory-search-utils';
 import { getCommunityIdentifiers } from './use-community-identifier';
 import { useDirectoryList } from './use-directory-list';
@@ -63,12 +65,31 @@ export interface DirectoryCandidate {
   community: Community;
   /** Position in the ranking, counting candidates the search hides. */
   rankIndex: number;
+  isWinner: boolean;
+  /** Votes for the candidate; undefined while the directory has no live tally. */
+  votes?: bigint;
+  /** The network has not confirmed the candidate's votes yet. */
+  isVoteCountPending: boolean;
+  /** In the page because someone voted for it, not in the published list. */
+  nominated: boolean;
 }
 
-/** A directory's candidates in rank order, loaded as communities, with those matching the search text. */
-export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query: string) => {
-  const entry = useDirectoryEntry(directoryCode);
-  const ranked = entry.list ? sortDirectoryCommunitiesByRank(entry.list.communities) : [];
+interface DirectoryVotes {
+  tally?: ContestTally;
+  /** Whether votes order the candidates and pick the winner. Testnet votes are only shown. */
+  orderByVotes?: boolean;
+}
+
+/**
+ * A directory's candidates in rank order, loaded as communities, with those matching the search text. `winner` is the
+ * vote's winner where votes decide; `listedWinner` is the published list's, which the /s/ route and subscriptions keep
+ * following until a new list revision names another (see docs/architecture/directory-routes.md).
+ */
+export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query: string, { tally, orderByVotes = false }: DirectoryVotes = {}) => {
+  const { winner: listedWinner, ...entry } = useDirectoryEntry(directoryCode);
+  const rows = entry.list ? rankDirectoryCommunitiesByVoteTally(entry.list.communities, tally, { orderByVotes }) : [];
+  const ranked = rows.map(({ community }) => community);
+  const winner = (orderByVotes && pickVoteWinner(rows)) || listedWinner;
   const { communities } = useCommunities({ communities: getCommunityIdentifiers(ranked.map(({ address }) => address)) });
   // Index by address rather than by request position: a candidate that has not loaded yet must keep
   // its rank instead of dropping out of the competition, and must never inherit a neighbour's data.
@@ -77,10 +98,21 @@ export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query
       .filter((community): community is Community => Boolean(community?.address))
       .map((community) => [community.address, community]),
   );
-  const visibleCandidates = ranked.reduce<DirectoryCandidate[]>((matches, candidate, rankIndex) => {
+  const visibleCandidates = rows.reduce<DirectoryCandidate[]>((matches, row, rankIndex) => {
+    const candidate = row.community;
     const community = loadedCommunities.get(candidate.address) ?? ({ address: candidate.address } as Community);
-    if (communityMatchesSearch(query, candidate, community)) matches.push({ candidate, community, rankIndex });
+    if (communityMatchesSearch(query, candidate, community)) {
+      matches.push({
+        candidate,
+        community,
+        rankIndex,
+        isWinner: candidate.address === winner?.address,
+        votes: row.weight,
+        isVoteCountPending: isVoteCountPending(row),
+        nominated: Boolean(row.nominated),
+      });
+    }
     return matches;
   }, []);
-  return { ...entry, ranked, visibleCandidates };
+  return { ...entry, ranked, winner, listedWinner, visibleCandidates };
 };

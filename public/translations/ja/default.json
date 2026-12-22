@@ -607,5 +607,20 @@
   "gold_buy_check_again": "もう一度確認",
   "gold_buy_forget_payment": "キャンセルまたは破棄されたので、もう一度支払う",
   "gold_buy_prepaid_limit": "このプランでは、seedit gold の期限が上限の10年先を超えてしまいます。支払いは行われていません。",
-  "gold_buy_price_unavailable": "現在 ETH の価格を取得できないため、支払いは行われていません。後でもう一度お試しください。"
+  "gold_buy_price_unavailable": "現在 ETH の価格を取得できないため、支払いは行われていません。後でもう一度お試しください。",
+  "directory_nominated": "投票による推薦",
+  "directory_test_votes": "テスト票",
+  "directory_unvote": "投票を取り消す",
+  "directory_vote_community_not_found": "投票は送信されませんでした。{{address}} が見つからないか、読み込めませんでした。",
+  "directory_vote_failed": "投票できませんでした: {{error}}",
+  "directory_vote_holders": "<goldLink>Seedit Gold</goldLink> の保有者は、ディレクトリごとに 1 票を投票できます。",
+  "directory_vote_needs_gold": "投票は送信されませんでした。投票用アドレス <address>{{address}}</address> は <goldLink>Seedit Gold</goldLink> を保有していません。",
+  "directory_vote_needs_test_pass": "投票は送信されませんでした。投票用アドレス <address>{{address}}</address> はテストパスを保有していません。投票を試すには<faucetLink>無料で入手</faucetLink>してください。投票がテストネットを離れると <goldLink>Seedit Gold</goldLink> が必要になります。",
+  "directory_vote_unlisted": "リストにないコミュニティに投票する",
+  "directory_vote_winner_pending": "ディレクトリのリストがこの結果で更新されるまで、s/{{directoryCode}} は引き続き {{address}} を開きます。",
+  "directory_voted": "このディレクトリか投票したコミュニティを訪れている間、あなたの票は有効です。訪れなくなると失効します。",
+  "directory_votes_loading": "投票を読み込み中…",
+  "directory_votes_testnet": "投票は現在テストネットで行われています。票は集計・表示されますが、順位や勝者は変わりません。<goldLink>Seedit Gold</goldLink> の代わりに無料のテストパスを使います。",
+  "directory_voting_no_contest": "s/{{directoryCode}} の投票はまだありません。",
+  "directory_voting_unavailable": "投票には Seedit の P2P 接続が必要ですが、現在利用できません。"
 }

@@ -607,5 +607,20 @@
   "gold_buy_check_again": "تحقق مرة أخرى",
   "gold_buy_forget_payment": "أُلغيت أو أُسقطت، دعني أدفع مرة أخرى",
   "gold_buy_prepaid_limit": "ستمدد هذه الخطة seedit gold الخاص بك لأكثر من 10 سنوات مقبلة، وهو الحد الأقصى. لم يُدفع أي شيء.",
-  "gold_buy_price_unavailable": "سعر ETH غير متاح حاليًا، لذلك لم يُدفع أي شيء. حاول مرة أخرى لاحقًا."
+  "gold_buy_price_unavailable": "سعر ETH غير متاح حاليًا، لذلك لم يُدفع أي شيء. حاول مرة أخرى لاحقًا.",
+  "directory_nominated": "مرشح بالتصويت",
+  "directory_test_votes": "أصوات اختبارية",
+  "directory_unvote": "إزالة الصوت",
+  "directory_vote_community_not_found": "لم يُرسل صوتك: تعذّر العثور على {{address}} أو تحميله.",
+  "directory_vote_failed": "لم ينجح التصويت: {{error}}",
+  "directory_vote_holders": "يمكن لحاملي <goldLink>Seedit Gold</goldLink> التصويت، بصوت واحد لكل دليل.",
+  "directory_vote_needs_gold": "لم يُرسل صوتك: عنوان التصويت الخاص بك <address>{{address}}</address> لا يحمل <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "لم يُرسل صوتك: عنوان التصويت الخاص بك <address>{{address}}</address> لا يحمل بطاقة اختبار. <faucetLink>احصل على واحدة مجانًا</faucetLink> لتجربة التصويت. عندما يغادر التصويت شبكة الاختبار، سيتطلب <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "صوّت لمجتمع غير مدرج",
+  "directory_vote_winner_pending": "لا يزال s/{{directoryCode}} يفتح {{address}} إلى أن تُحدَّث قائمة الدليل بهذه النتيجة.",
+  "directory_voted": "يُحتسب صوتك ما دمت تزور هذا الدليل أو المجتمع الذي صوّتَّ له، وتنتهي صلاحيته إذا توقفت.",
+  "directory_votes_loading": "جارٍ تحميل الأصوات…",
+  "directory_votes_testnet": "التصويت على شبكة اختبار حاليًا: تُحتسب الأصوات وتُعرض، لكنها لا تغيّر الترتيب ولا الفائز. تحل بطاقة اختبار مجانية محل <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "لا يوجد تصويت على s/{{directoryCode}} بعد.",
+  "directory_voting_unavailable": "يحتاج التصويت إلى اتصال Seedit من نظير إلى نظير، وهو غير متاح حاليًا."
 }

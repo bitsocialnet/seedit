@@ -607,5 +607,20 @@
   "gold_buy_check_again": "Έλεγχος ξανά",
   "gold_buy_forget_payment": "Ακυρώθηκε ή απορρίφθηκε, θέλω να πληρώσω ξανά",
   "gold_buy_prepaid_limit": "Αυτό το πρόγραμμα θα παρέτεινε το seedit gold σας πέρα από το όριο των 10 ετών. Δεν πληρώθηκε τίποτα.",
-  "gold_buy_price_unavailable": "Η τιμή του ETH δεν είναι διαθέσιμη αυτή τη στιγμή, οπότε δεν πληρώθηκε τίποτα. Δοκιμάστε ξανά αργότερα."
+  "gold_buy_price_unavailable": "Η τιμή του ETH δεν είναι διαθέσιμη αυτή τη στιγμή, οπότε δεν πληρώθηκε τίποτα. Δοκιμάστε ξανά αργότερα.",
+  "directory_nominated": "υποψήφια μέσω ψήφου",
+  "directory_test_votes": "δοκιμαστικές ψήφοι",
+  "directory_unvote": "αφαίρεση ψήφου",
+  "directory_vote_community_not_found": "Η ψήφος σου δεν στάλθηκε: το {{address}} δεν βρέθηκε ή δεν φορτώθηκε.",
+  "directory_vote_failed": "Η ψηφοφορία απέτυχε: {{error}}",
+  "directory_vote_holders": "Οι κάτοχοι <goldLink>Seedit Gold</goldLink> μπορούν να ψηφίσουν, με μία ψήφο ανά κατάλογο.",
+  "directory_vote_needs_gold": "Η ψήφος σου δεν στάλθηκε: η διεύθυνση ψηφοφορίας σου <address>{{address}}</address> δεν έχει <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_needs_test_pass": "Η ψήφος σου δεν στάλθηκε: η διεύθυνση ψηφοφορίας σου <address>{{address}}</address> δεν έχει δοκιμαστικό πάσο. <faucetLink>Πάρε ένα δωρεάν</faucetLink> για να δοκιμάσεις την ψηφοφορία. Όταν η ψηφοφορία φύγει από το δοκιμαστικό δίκτυο, θα χρειάζεται <goldLink>Seedit Gold</goldLink>.",
+  "directory_vote_unlisted": "Ψήφισε μια κοινότητα που δεν είναι στη λίστα",
+  "directory_vote_winner_pending": "Το s/{{directoryCode}} ανοίγει ακόμη το {{address}} μέχρι να ενημερωθεί η λίστα του καταλόγου με αυτό το αποτέλεσμα.",
+  "directory_voted": "Η ψήφος σου μετράει όσο επισκέπτεσαι αυτόν τον κατάλογο ή την κοινότητα που ψήφισες, και λήγει αν σταματήσεις.",
+  "directory_votes_loading": "Φόρτωση ψήφων…",
+  "directory_votes_testnet": "Η ψηφοφορία γίνεται προς το παρόν σε δοκιμαστικό δίκτυο: οι ψήφοι μετρώνται και εμφανίζονται, αλλά δεν αλλάζουν την κατάταξη ή τον νικητή. Ένα δωρεάν δοκιμαστικό πάσο παίρνει τη θέση του <goldLink>Seedit Gold</goldLink>.",
+  "directory_voting_no_contest": "Δεν υπάρχει ακόμη ψηφοφορία για το s/{{directoryCode}}.",
+  "directory_voting_unavailable": "Η ψηφοφορία χρειάζεται τη σύνδεση peer-to-peer του Seedit, που δεν είναι διαθέσιμη αυτή τη στιγμή."
 }

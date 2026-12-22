@@ -48,6 +48,8 @@ initializeNotificationSystem();
 
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
+// Renders nothing and only keeps the account's directory votes counted, so it loads after the first render.
+const DirectoryVoteKeeper = lazy(() => import('./components/directory-vote-keeper'));
 const LazyViewLoading = () => {
   const { t } = useTranslation();
   return (
@@ -164,6 +166,9 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
       <DirectorySubscriptionReconciler />
       <Suspense fallback={null}>
         <DirectoryBlockReconciler />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DirectoryVoteKeeper />
       </Suspense>
       <Outlet />
     </>
