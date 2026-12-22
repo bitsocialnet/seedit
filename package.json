@@ -54,6 +54,7 @@
     "remark-gfm": "4.0.1",
     "remark-supersub": "1.0.0",
     "tcp-port-used": "1.0.2",
+    "viem": "2.58.10",
     "zustand": "4.5.7"
   },
   "scripts": {
