@@ -622,5 +622,7 @@
   "directory_votes_loading": "投票を読み込み中…",
   "directory_votes_testnet": "投票は現在テストネットで行われています。票は集計・表示されますが、順位や勝者は変わりません。<goldLink>Seedit Gold</goldLink> の代わりに無料のテストパスを使います。",
   "directory_voting_no_contest": "s/{{directoryCode}} の投票はまだありません。",
-  "directory_voting_unavailable": "投票には Seedit の P2P 接続が必要ですが、現在利用できません。"
+  "directory_voting_unavailable": "投票には Seedit の P2P 接続が必要ですが、現在利用できません。",
+  "gold_buy_legacy_wallet": "このアカウントには seedit gold はまだ販売されていません。このアカウントは古い内蔵ウォレットを使用しています。別の端末で鍵から、またはログインして復元すると別のアドレスになりますが、seedit gold を別のアドレスに移すことは一切できません。このページがこのアカウントの支払いを受け付けることはありません。",
+  "gold_buy_legacy_expiry": "このアカウントの seedit gold の有効期限: {{date}}"
 }

@@ -622,5 +622,7 @@
   "directory_votes_loading": "Nilo-load ang mga boto…",
   "directory_votes_testnet": "Nasa testnet muna ang botohan: binibilang at ipinapakita ang mga boto, pero hindi nito binabago ang ranggo o ang panalo. Isang libreng test pass ang pamalit sa <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "Wala pang botohan para sa s/{{directoryCode}}.",
-  "directory_voting_unavailable": "Kailangan ng pagboto ang peer-to-peer na koneksyon ng Seedit, na hindi available ngayon."
+  "directory_voting_unavailable": "Kailangan ng pagboto ang peer-to-peer na koneksyon ng Seedit, na hindi available ngayon.",
+  "gold_buy_legacy_wallet": "Hindi pa ibinebenta ang seedit gold para sa account na ito. Gumagamit ang account ng mas lumang built-in na wallet: kapag ni-restore ito sa ibang device, gamit ang susi nito o sa pag-log in, magkakaroon ito ng ibang address, at hindi kailanman maililipat ang seedit gold sa ibang address. Walang tinatanggap na bayad ang page na ito para sa account.",
+  "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}"
 }

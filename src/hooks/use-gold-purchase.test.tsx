@@ -104,6 +104,7 @@ describe('useGoldPurchase', () => {
     expect(readGoldState).toHaveBeenCalledWith(deployment, HOLDER);
     expect(latest.gold).toBe(gold);
     expect(latest.needsSignIn).toBe(false);
+    expect(latest.isLegacyWallet).toBe(false);
   });
 
   it('keeps a legacy account on the wallet its posts already carry', async () => {
@@ -111,6 +112,53 @@ describe('useGoldPurchase', () => {
     await render();
 
     expect(latest.holder).toBe(LEGACY_HOLDER);
+  });
+
+  // Gold cannot be moved, and restoring this account from its key gives it another address: see use-sign-in.test.tsx.
+  describe('for an account on the legacy wallet', () => {
+    beforeEach(() => {
+      testState.account = { ...(testState.account as object), ethWalletDerivation: 'legacy', signerSeedExposed: true };
+      removeGoldPayment(deployment, LEGACY_HOLDER, HASH);
+    });
+
+    it('takes no payment, neither the first one nor a renewal, and still reads the gold it has', async () => {
+      await render();
+      expect(latest.isLegacyWallet).toBe(true);
+      await act(() => latest.buy(0));
+
+      vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: PAID_EXPIRY });
+      await act(async () => latest.reload());
+      expect(readGoldState).toHaveBeenLastCalledWith(deployment, LEGACY_HOLDER);
+      expect(latest.gold?.expiresAt).toBe(PAID_EXPIRY);
+      expect(latest.goldIsValid).toBe(true);
+      await act(() => latest.buy(1));
+
+      expect(purchaseGold).not.toHaveBeenCalled();
+      expect(latest.purchase).toEqual({ status: 'idle' });
+    });
+
+    it('takes no payment after an earlier one was given up on, but can still confirm the earlier one', async () => {
+      storeGoldPayment(deployment, LEGACY_HOLDER, SENT);
+      await render();
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      vi.mocked(confirmGoldPurchase).mockRejectedValueOnce(new GoldPurchaseUnconfirmedError(SENT, new Error('still pending')));
+      await act(() => latest.checkPayment());
+      expect(confirmGoldPurchase).toHaveBeenCalledTimes(1);
+
+      await act(() => latest.forgetPayment());
+      expect(latest.purchase).toEqual({ status: 'idle' });
+      await act(() => latest.buy(0));
+      expect(purchaseGold).not.toHaveBeenCalled();
+    });
+
+    it('asks a signed-out visitor to sign in first, as for any other account', async () => {
+      testState.signIn = { available: true, signedIn: false };
+      await render();
+      expect(latest.isLegacyWallet).toBe(false);
+      await act(() => latest.buy(0));
+      expect(purchaseGold).not.toHaveBeenCalled();
+      expect(useSignInModalStore.getState().mode).toBe('signup');
+    });
   });
 
   it('issues nothing to the guest key of a signed-out device: it reads only the prices, and paying opens sign-up instead', async () => {

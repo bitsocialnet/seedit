@@ -622,5 +622,7 @@
   "directory_votes_loading": "正在加载投票…",
   "directory_votes_testnet": "投票目前在测试网上进行：选票会被统计和显示，但不会改变排名或获胜者。可用免费的测试通行证代替 <goldLink>Seedit Gold</goldLink>。",
   "directory_voting_no_contest": "s/{{directoryCode}} 还没有投票。",
-  "directory_voting_unavailable": "投票需要 Seedit 的点对点连接，目前不可用。"
+  "directory_voting_unavailable": "投票需要 Seedit 的点对点连接，目前不可用。",
+  "gold_buy_legacy_wallet": "此账号目前还不能购买 seedit gold。该账号使用较旧的内置钱包：在其他设备上用密钥或通过登录恢复后，它的地址会不同，而 seedit gold 永远无法转移到其他地址。本页面不会为此账号收取任何付款。",
+  "gold_buy_legacy_expiry": "此账号的 seedit gold 到期日期：{{date}}"
 }

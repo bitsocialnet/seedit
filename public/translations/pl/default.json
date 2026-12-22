@@ -622,5 +622,7 @@
   "directory_votes_loading": "Ładowanie głosów…",
   "directory_votes_testnet": "Głosowanie odbywa się na razie w sieci testowej: głosy są liczone i pokazywane, ale nie zmieniają rankingu ani zwycięzcy. Zamiast <goldLink>Seedit Gold</goldLink> wystarczy darmowa przepustka testowa.",
   "directory_voting_no_contest": "Nie ma jeszcze głosowania na s/{{directoryCode}}.",
-  "directory_voting_unavailable": "Głosowanie wymaga połączenia peer-to-peer Seedit, które jest teraz niedostępne."
+  "directory_voting_unavailable": "Głosowanie wymaga połączenia peer-to-peer Seedit, które jest teraz niedostępne.",
+  "gold_buy_legacy_wallet": "Seedit gold nie jest jeszcze sprzedawany dla tego konta. Konto używa starszego wbudowanego portfela: przywrócenie go na innym urządzeniu, z klucza lub przez zalogowanie, dałoby mu inny adres, a seedit gold nigdy nie można przenieść na inny adres. Ta strona nie przyjmuje za nie żadnej płatności.",
+  "gold_buy_legacy_expiry": "Data wygaśnięcia seedit gold tego konta: {{date}}"
 }

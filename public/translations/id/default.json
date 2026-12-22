@@ -622,5 +622,7 @@
   "directory_votes_loading": "Memuat suara…",
   "directory_votes_testnet": "Pemungutan suara masih di testnet: suara dihitung dan ditampilkan, tetapi tidak mengubah peringkat atau pemenang. Pas uji coba gratis menggantikan <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "Belum ada pemungutan suara untuk s/{{directoryCode}}.",
-  "directory_voting_unavailable": "Memberikan suara memerlukan koneksi peer-to-peer Seedit, yang sedang tidak tersedia."
+  "directory_voting_unavailable": "Memberikan suara memerlukan koneksi peer-to-peer Seedit, yang sedang tidak tersedia.",
+  "gold_buy_legacy_wallet": "Seedit gold belum dijual untuk akun ini. Akun ini memakai dompet bawaan yang lebih lama: memulihkannya di perangkat lain, dari kuncinya atau dengan masuk, akan memberinya alamat yang berbeda, dan seedit gold tidak akan pernah bisa dipindahkan ke alamat lain. Halaman ini tidak menerima pembayaran apa pun untuk akun ini.",
+  "gold_buy_legacy_expiry": "Tanggal kedaluwarsa seedit gold akun ini: {{date}}"
 }

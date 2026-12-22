@@ -622,5 +622,7 @@
   "directory_votes_loading": "Se încarcă voturile…",
   "directory_votes_testnet": "Votul este deocamdată pe o rețea de test: voturile sunt numărate și afișate, dar nu schimbă clasamentul sau câștigătorul. Un permis de test gratuit ține locul <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "Nu există încă un vot pentru s/{{directoryCode}}.",
-  "directory_voting_unavailable": "Votul are nevoie de conexiunea peer-to-peer a Seedit, care nu este disponibilă acum."
+  "directory_voting_unavailable": "Votul are nevoie de conexiunea peer-to-peer a Seedit, care nu este disponibilă acum.",
+  "gold_buy_legacy_wallet": "Seedit gold nu se vinde încă pentru acest cont. Contul folosește un portofel integrat mai vechi: restaurarea lui pe alt dispozitiv, din cheie sau prin autentificare, i-ar da o adresă diferită, iar seedit gold nu poate fi mutat niciodată pe altă adresă. Această pagină nu acceptă nicio plată pentru el.",
+  "gold_buy_legacy_expiry": "Data expirării seedit gold pentru acest cont: {{date}}"
 }

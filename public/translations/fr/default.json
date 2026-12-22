@@ -622,5 +622,7 @@
   "directory_votes_loading": "Chargement des votes…",
   "directory_votes_testnet": "Le vote est pour l'instant sur un réseau de test : les votes sont comptés et affichés, mais ils ne changent ni le classement ni le gagnant. Un pass de test gratuit remplace <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "Il n'y a pas encore de vote pour s/{{directoryCode}}.",
-  "directory_voting_unavailable": "Le vote nécessite la connexion pair à pair de Seedit, qui n'est pas disponible pour le moment."
+  "directory_voting_unavailable": "Le vote nécessite la connexion pair à pair de Seedit, qui n'est pas disponible pour le moment.",
+  "gold_buy_legacy_wallet": "Seedit gold n'est pas encore vendu pour ce compte. Le compte utilise un ancien portefeuille intégré : le restaurer sur un autre appareil, avec sa clé ou en se connectant, lui donnerait une adresse différente, et seedit gold ne peut jamais être transféré vers une autre adresse. Cette page n'accepte aucun paiement pour lui.",
+  "gold_buy_legacy_expiry": "Date d'expiration du seedit gold de ce compte : {{date}}"
 }

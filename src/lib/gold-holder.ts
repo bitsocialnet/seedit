@@ -9,8 +9,15 @@ export interface GoldAccount {
   signerSeedExposed?: boolean;
 }
 
+/**
+ * The account still has the wallet from before the current derivation. Every way to restore an account, a key import
+ * or an email log-in on another device, gives it the current one, which is another address. Gold can never be moved,
+ * so none is sold to such an account.
+ */
+export const isLegacyWalletAccount = (account: GoldAccount | undefined): boolean => account?.ethWalletDerivation === 'legacy';
+
 // Only a migrated legacy account still has the account key itself as its wallet key.
-const isLegacyWallet = (account: GoldAccount | undefined): boolean => account?.ethWalletDerivation === 'legacy' && account.signerSeedExposed === true;
+const usesAccountKeyAsWallet = (account: GoldAccount | undefined): boolean => account?.ethWalletDerivation === 'legacy' && account.signerSeedExposed === true;
 
 const holders = new Map<string, Address | undefined>();
 
@@ -22,7 +29,7 @@ export const getGoldHolderPrivateKey = (account: GoldAccount | undefined): Hex |
   const privateKey = account?.signer?.privateKey;
   if (typeof privateKey !== 'string' || !privateKey) return undefined;
   try {
-    const key = isLegacyWallet(account) ? toHex(Uint8Array.from(atob(privateKey), (char) => char.charCodeAt(0))) : deriveEthPrivateKey(privateKey);
+    const key = usesAccountKeyAsWallet(account) ? toHex(Uint8Array.from(atob(privateKey), (char) => char.charCodeAt(0))) : deriveEthPrivateKey(privateKey);
     return key.length === 66 ? key : undefined;
   } catch {
     return undefined;
@@ -38,7 +45,7 @@ export const getGoldHolderPrivateKey = (account: GoldAccount | undefined): Hex |
 export const getGoldHolderAddress = (account: GoldAccount | undefined): Address | undefined => {
   const privateKey = account?.signer?.privateKey;
   if (typeof privateKey !== 'string' || !privateKey) return undefined;
-  const cacheKey = `${isLegacyWallet(account)}:${privateKey}`;
+  const cacheKey = `${usesAccountKeyAsWallet(account)}:${privateKey}`;
   if (holders.has(cacheKey)) return holders.get(cacheKey);
 
   let holder: Address | undefined;

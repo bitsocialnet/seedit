@@ -630,5 +630,7 @@
   "directory_votes_loading": "Loading votes…",
   "directory_votes_testnet": "Voting is on testnet for now: votes are counted and shown, but they don't change the ranking or the winner. A free test pass stands in for <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "There is no vote for s/{{directoryCode}} yet.",
-  "directory_voting_unavailable": "Voting needs Seedit's peer-to-peer connection, which isn't available right now."
+  "directory_voting_unavailable": "Voting needs Seedit's peer-to-peer connection, which isn't available right now.",
+  "gold_buy_legacy_wallet": "Gold is not sold for this account yet. The account uses an older built-in wallet: restoring it on another device, from its key or by logging in, would give it a different address, and gold can never be moved to another address. This page takes no payment for it.",
+  "gold_buy_legacy_expiry": "Expiry date of this account's seedit gold: {{date}}"
 }

@@ -15,7 +15,7 @@ import {
   type GoldPurchaseStep,
   type GoldState,
 } from '../lib/gold-contract';
-import { getGoldHolderAddress } from '../lib/gold-holder';
+import { getGoldHolderAddress, isLegacyWalletAccount } from '../lib/gold-holder';
 import {
   giveUpGoldPayment,
   parseGoldPayment,
@@ -46,6 +46,8 @@ export interface GoldPurchaseState {
   needsSignIn: boolean;
   /** The address that receives the gold: the account's built-in wallet. Undefined while `needsSignIn`. */
   holder?: Address;
+  /** Restoring this account elsewhere would lose its gold, so no payment is taken from it. False while `needsSignIn`. */
+  isLegacyWallet: boolean;
   /** Undefined while the first read is in flight. */
   gold?: GoldState;
   /** The account's gold had not expired when it was read. */
@@ -87,6 +89,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   const openSignIn = useSignInModalStore((state) => state.open);
   const needsSignIn = available && !signedIn;
   const holder = needsSignIn ? undefined : getGoldHolderAddress(account);
+  const isLegacyWallet = !needsSignIn && isLegacyWalletAccount(account);
   const [loaded, setLoaded] = useState<{ key: string; gold?: GoldState; valid?: boolean; error?: Error }>();
   const [reloadCount, setReloadCount] = useState(0);
   // A payment's steps and result belong to the account that paid: another account on the same page starts idle, and
@@ -131,7 +134,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
 
   const buy = async (planId: number) => {
     if (needsSignIn) return openSignIn('signup');
-    if (!deployment || !holder || purchase.status === 'unconfirmed') return;
+    if (!deployment || !holder || isLegacyWallet || purchase.status === 'unconfirmed') return;
     // A payment given up on can still have landed since: a replacement may have been pending back then.
     const givenUp = parseGoldPayment(readGoldPayment(deployment, holder));
     if (givenUp && !givenUp.isGivenUp) return;
@@ -195,6 +198,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   return {
     needsSignIn,
     holder,
+    isLegacyWallet,
     gold,
     goldIsValid: isPurchased || (current?.valid ?? false),
     loadError: current?.error,

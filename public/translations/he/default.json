@@ -622,5 +622,7 @@
   "directory_votes_loading": "טוען קולות…",
   "directory_votes_testnet": "ההצבעה מתקיימת בינתיים ברשת ניסוי: הקולות נספרים ומוצגים, אך אינם משנים את הדירוג או את המנצח. כרטיס ניסיון חינמי בא במקום <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "אין עדיין הצבעה על s/{{directoryCode}}.",
-  "directory_voting_unavailable": "ההצבעה דורשת את חיבור העמית-לעמית של Seedit, שאינו זמין כרגע."
+  "directory_voting_unavailable": "ההצבעה דורשת את חיבור העמית-לעמית של Seedit, שאינו זמין כרגע.",
+  "gold_buy_legacy_wallet": "seedit gold עדיין לא נמכר לחשבון הזה. החשבון משתמש בארנק מובנה ישן יותר: שחזור שלו במכשיר אחר, מהמפתח או בהתחברות, ייתן לו כתובת אחרת, ולעולם לא ניתן להעביר את seedit gold לכתובת אחרת. הדף הזה לא מקבל שום תשלום עבורו.",
+  "gold_buy_legacy_expiry": "תאריך התפוגה של seedit gold בחשבון הזה: {{date}}"
 }

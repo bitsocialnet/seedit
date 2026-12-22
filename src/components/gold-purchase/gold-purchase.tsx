@@ -52,7 +52,8 @@ interface PurchaseNoticeProps {
   /** The gold's expiry as read after the payment; undefined until that read returns. */
   validUntil?: string;
   onCheck: () => Promise<void>;
-  onForget: () => Promise<void>;
+  /** Undefined for an account that could not pay again. */
+  onForget?: () => Promise<void>;
 }
 
 const TransactionLink = ({ deployment, hash }: { deployment: GoldDeployment; hash: `0x${string}` }) => {
@@ -122,11 +123,13 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, on
             {t('gold_buy_check_again')}
           </button>
         </div>
-        <div>
-          <button type='button' className={classes.retryButton} onClick={() => void onForget()}>
-            {t('gold_buy_forget_payment')}
-          </button>
-        </div>
+        {onForget && (
+          <div>
+            <button type='button' className={classes.retryButton} onClick={() => void onForget()}>
+              {t('gold_buy_forget_payment')}
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -143,13 +146,14 @@ interface GoldHolderProps {
   classes: GoldPurchaseClasses;
   needsSignIn: boolean;
   holder?: string;
+  isLegacyWallet: boolean;
   /** The existing gold's status line, when there is one to show here. */
   status?: string;
   isValid: boolean;
 }
 
-/** Who the gold is issued to, and what to do before paying: sign in, or back the account up. */
-const GoldHolder = ({ classes, needsSignIn, holder, status, isValid }: GoldHolderProps) => {
+/** Who the gold is issued to, and what to do before paying: sign in, or back the account up. Or why it is not sold to this account. */
+const GoldHolder = ({ classes, needsSignIn, holder, isLegacyWallet, status, isValid }: GoldHolderProps) => {
   const { t } = useTranslation();
   const openSignIn = useSignInModalStore((state) => state.open);
   if (needsSignIn) {
@@ -163,6 +167,15 @@ const GoldHolder = ({ classes, needsSignIn, holder, status, isValid }: GoldHolde
           }}
         />
       </p>
+    );
+  }
+  const statusLine = status && <p className={isValid ? classes.valid : classes.expired}>{status}</p>;
+  if (isLegacyWallet) {
+    return (
+      <>
+        <p>{t('gold_buy_legacy_wallet')}</p>
+        {statusLine}
+      </>
     );
   }
   if (!holder) {
@@ -182,7 +195,7 @@ const GoldHolder = ({ classes, needsSignIn, holder, status, isValid }: GoldHolde
           <Trans i18nKey='gold_buy_backup' components={{ 1: <Link to='/settings#exportAccount' /> }} />
         </strong>
       </p>
-      {status && <p className={isValid ? classes.valid : classes.expired}>{status}</p>}
+      {statusLine}
     </>
   );
 };
@@ -249,12 +262,16 @@ const GoldPlans = ({ classes, plans, loadError, reload, isPending, buy }: GoldPl
 
 const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; deployment: GoldDeployment }) => {
   const { t, i18n } = useTranslation();
-  const { needsSignIn, holder, gold, goldIsValid, loadError, reload, purchase, buy, checkPayment, forgetPayment } = useGoldPurchase(deployment);
+  const { needsSignIn, holder, isLegacyWallet, gold, goldIsValid, loadError, reload, purchase, buy, checkPayment, forgetPayment } = useGoldPurchase(deployment);
   // A payment that was sent but not confirmed can still be included, so the form stays locked like a pending one.
   const isLocked = purchase.status === 'pending' || purchase.status === 'unconfirmed';
   const expiryDate = gold?.expiresAt === undefined ? undefined : formatDate(gold.expiresAt, i18n.language);
-  const goldStatus =
-    expiryDate === undefined ? undefined : goldIsValid ? t('gold_buy_status_valid', { date: expiryDate }) : t('gold_buy_status_expired', { date: expiryDate });
+  const getGoldStatus = (date: string) => {
+    // The other two say that buying again extends or renews the gold.
+    if (isLegacyWallet) return t('gold_buy_legacy_expiry', { date });
+    return goldIsValid ? t('gold_buy_status_valid', { date }) : t('gold_buy_status_expired', { date });
+  };
+  const goldStatus = expiryDate === undefined ? undefined : getGoldStatus(expiryDate);
   // After a payment the new expiry is the result, so it is shown with the confirmation instead of above the form.
   const showsStatusInNotice = purchase.status === 'purchased' && goldIsValid;
 
@@ -265,16 +282,26 @@ const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; d
           <strong>{t('gold_buy_testnet', { network: deployment.chain.name })}</strong>
         </p>
       )}
-      <GoldHolder classes={classes} needsSignIn={needsSignIn} holder={holder} status={showsStatusInNotice ? undefined : goldStatus} isValid={goldIsValid} />
-      {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices. */}
-      {(needsSignIn || holder) && <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={isLocked} buy={buy} />}
+      <GoldHolder
+        classes={classes}
+        needsSignIn={needsSignIn}
+        holder={holder}
+        isLegacyWallet={isLegacyWallet}
+        status={showsStatusInNotice ? undefined : goldStatus}
+        isValid={goldIsValid}
+      />
+      {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices.
+          A legacy account gets no plans, only the failed read and its retry. */}
+      {(!isLegacyWallet || loadError) && (needsSignIn || holder) && (
+        <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={isLocked} buy={buy} />
+      )}
       <PurchaseNotice
         classes={classes}
         deployment={deployment}
         purchase={purchase}
         validUntil={showsStatusInNotice ? goldStatus : undefined}
         onCheck={checkPayment}
-        onForget={forgetPayment}
+        onForget={isLegacyWallet ? undefined : forgetPayment}
       />
     </>
   );

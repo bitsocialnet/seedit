@@ -622,5 +622,7 @@
   "directory_votes_loading": "Läser in röster…",
   "directory_votes_testnet": "Omröstningen körs tills vidare på ett testnät: röster räknas och visas, men de ändrar varken rankningen eller vinnaren. Ett gratis testpass ersätter <goldLink>Seedit Gold</goldLink>.",
   "directory_voting_no_contest": "Det finns ingen omröstning om s/{{directoryCode}} ännu.",
-  "directory_voting_unavailable": "Röstning kräver Seedits peer-to-peer-anslutning, som inte är tillgänglig just nu."
+  "directory_voting_unavailable": "Röstning kräver Seedits peer-to-peer-anslutning, som inte är tillgänglig just nu.",
+  "gold_buy_legacy_wallet": "Seedit gold säljs inte till det här kontot ännu. Kontot använder en äldre inbyggd plånbok: om det återställs på en annan enhet, från nyckeln eller genom inloggning, får det en annan adress, och seedit gold kan aldrig flyttas till en annan adress. Den här sidan tar inte emot någon betalning för kontot.",
+  "gold_buy_legacy_expiry": "Utgångsdatum för det här kontots seedit gold: {{date}}"
 }
