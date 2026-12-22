@@ -35,6 +35,15 @@ Clients do not rotate to another candidate based on local availability. Every cl
 
 The current `bitsocialnet/lists` publication is a bootstrap transport for these snapshots. It does not define the eventual decentralized voting or finalization protocol.
 
+## Votes
+
+Directory pages count live votes over pubsub, one per address that passes the gate in `src/data/seedit-directory-criteria.jsonc` (the published copy in `bitsocialnet/lists` takes precedence).
+
+- While the contests are gated by a testnet contract, votes are shown but change neither the order nor the winner.
+- Once they are gated on Ethereum mainnet, a directory page orders candidates by votes and names the confirmed leader as the winner.
+- `/s/<code>`, subscriptions and winner-change prompts keep following the published snapshot, never a live tally: a tally differs between clients while votes arrive, and only a new revision triggers the winner review. When the two disagree, the page says which community the route still opens.
+- A community that is only nominated by votes is joined as an exact address, without directory provenance.
+
 ## Subscription provenance
 
 Seedit stores directory provenance separately from the portable exact subscription array. Each tracked slot records:
