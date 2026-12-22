@@ -2,6 +2,7 @@
 
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import type { EIP1193Provider, PublicClient } from 'viem';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -277,6 +278,42 @@ describe('useGoldPurchase', () => {
     expect(readGoldState).toHaveBeenCalledTimes(2);
     expect(latest.gold?.expiresAt).toBe(PAID_EXPIRY);
     expect(latest.goldIsValid).toBe(true);
+  });
+
+  // The real contract client, so that what the page passes on decides the outcome.
+  it.each([
+    ['right after a confirmed purchase', false],
+    ['after a payment declined since that purchase', true],
+  ])('keeps a renewal unconfirmed while it is pending, %s, when the node asked just before paying is a block behind', async (_when, declinesFirst) => {
+    const { purchaseGold: realPurchaseGold } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+    const EXPIRY_BEFORE_BOTH = 1_800_000_000;
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: EXPIRY_BEFORE_BOTH });
+    let expiresAt = EXPIRY_BEFORE_BOTH;
+    const client = {
+      readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
+      simulateContract: async () => ({}),
+      getTransactionReceipt: async () => Promise.reject(new Error('not found')),
+      waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
+    } as unknown as PublicClient;
+    const request = async ({ method }: { method: string }) => {
+      if (method === 'eth_requestAccounts') return [LEGACY_HOLDER];
+      if (method === 'eth_chainId') return `0x${sepolia.id.toString(16)}`;
+      // By now the node has caught up with the first purchase.
+      expiresAt = PAID_EXPIRY;
+      return NEWER_HASH;
+    };
+    await render();
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
+    if (declinesFirst) {
+      vi.mocked(purchaseGold).mockRejectedValueOnce(Object.assign(new Error('User rejected'), { code: 4001 }));
+      await act(() => latest.buy(0));
+    }
+
+    vi.mocked(purchaseGold).mockImplementationOnce((options) => realPurchaseGold({ ...options, client, provider: { request } as unknown as EIP1193Provider }));
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: NEWER_HASH, expiryBefore: PAID_EXPIRY });
+    removeGoldPayment(deployment, HOLDER, NEWER_HASH);
   });
 
   describe('a payment that was sent but not confirmed', () => {

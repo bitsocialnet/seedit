@@ -261,6 +261,18 @@ describe('purchaseGold', () => {
     expect(onSent).toHaveBeenCalledWith({ hash: HASH, expiryBefore: 1_800_000_000 });
   });
 
+  it('does not take the gold of the purchase before for a pending renewal when a node that is a block behind is asked just before paying', async () => {
+    const { client, readContract, waitForTransactionReceipt } = createClient({ tokenId: BigInt(7), expiresAt: BigInt(PAID_EXPIRY) });
+    readContract.mockImplementationOnce(async () => BigInt(1000)); // quote
+    readContract.mockImplementationOnce(async () => BigInt(7)); // tokenOf
+    readContract.mockImplementationOnce(async () => BigInt(1_800_000_000)); // expiresAt, from before the last purchase
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    const onSent = vi.fn();
+    const renewal = purchaseGold({ deployment, holder: HOLDER, planId: 0, expiryKnown: PAID_EXPIRY, provider: createProvider().provider, client, onSent });
+    await expect(renewal).rejects.toBeInstanceOf(GoldPurchaseUnconfirmedError);
+    expect(onSent).toHaveBeenCalledWith({ hash: HASH, expiryBefore: PAID_EXPIRY });
+  });
+
   // viem finds a replacement only when it is included during the wait, so the hash alone times out on every check.
   it('confirms a payment whose replacement was included before the check started', async () => {
     const { client, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });

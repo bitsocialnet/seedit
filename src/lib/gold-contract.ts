@@ -234,6 +234,8 @@ interface PurchaseGoldOptions {
   /** Who receives the gold; the paying wallet can be any other address. */
   holder: Address;
   planId: number;
+  /** The latest expiry of the holder's gold that the caller has seen, in unix seconds. The read before the payment can be answered by a node that is a block behind. */
+  expiryKnown?: number;
   provider?: EIP1193Provider;
   client?: PublicClient;
   onStep?: (step: GoldPurchaseStep) => void;
@@ -295,6 +297,7 @@ export const purchaseGold = async ({
   deployment,
   holder,
   planId,
+  expiryKnown = 0,
   provider = getInjectedWallet(),
   client = getGoldPublicClient(deployment),
   onStep,
@@ -317,7 +320,7 @@ export const purchaseGold = async ({
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
-  const [quoteWei, expiryBefore = 0] = await Promise.all([
+  const [quoteWei, expiryRead = 0] = await Promise.all([
     client.readContract({ address: deployment.address, abi: goldAbi, functionName: 'quote', args: [BigInt(planId)] }),
     readGoldExpiry(deployment, holder, client),
   ]);
@@ -335,7 +338,7 @@ export const purchaseGold = async ({
   const hash = await wallet.writeContract(purchase);
 
   onStep?.('mining');
-  const payment: SentGoldPayment = { hash, expiryBefore };
+  const payment: SentGoldPayment = { hash, expiryBefore: Math.max(expiryRead, expiryKnown) };
   onSent?.(payment);
   return confirmGoldPurchase({ deployment, holder, client, ...payment });
 };
