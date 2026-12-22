@@ -195,6 +195,12 @@ describe('GoldPurchase', () => {
       expect(container.textContent).not.toContain('Buying again');
     });
 
+    it('offers a retry when the gold it may have cannot be read', async () => {
+      await render(legacyState({ gold: undefined, loadError: new Error('rpc down') }));
+      await act(async () => container.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
     it('can still look for a payment that was already sent', async () => {
       await render(legacyState({ purchase: { status: 'unconfirmed', hash: HASH, expiryBefore: 0 } }));
       await act(async () => buttonNamed(strings.gold_buy_check_again).click());

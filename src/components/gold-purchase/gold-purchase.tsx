@@ -290,8 +290,9 @@ const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; d
         status={showsStatusInNotice ? undefined : goldStatus}
         isValid={goldIsValid}
       />
-      {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices. */}
-      {!isLegacyWallet && (needsSignIn || holder) && (
+      {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices.
+          A legacy account gets no plans, only the failed read and its retry. */}
+      {(!isLegacyWallet || loadError) && (needsSignIn || holder) && (
         <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={isLocked} buy={buy} />
       )}
       <PurchaseNotice
