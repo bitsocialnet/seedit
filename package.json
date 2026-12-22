@@ -13,6 +13,7 @@
   "dependencies": {
     "@bitsocial/bitsocial-react-hooks": "0.11.1",
     "@bitsocial/bso-resolver": "0.3.2",
+    "@bitsocial/pubsub-voting": "0.7.17",
     "@capacitor/app": "7.0.1",
     "@capacitor/filesystem": "7.1.4",
     "@capacitor/local-notifications": "7.0.1",
@@ -23,6 +24,7 @@
     "@noble/curves": "2.0.1",
     "@noble/hashes": "2.0.1",
     "@pkcprotocol/pkc-js": "0.0.198",
+    "@pkcprotocol/pkc-logger": "0.3.1",
     "@ui-sdk/core": "0.1.0-beta.6",
     "@ui-sdk/react": "0.1.0-beta.6",
     "@vercel/analytics": "1.6.1",
@@ -53,6 +55,7 @@
     "rehype-sanitize": "5.0.1",
     "remark-gfm": "4.0.1",
     "remark-supersub": "1.0.0",
+    "strip-json-comments": "5.0.3",
     "tcp-port-used": "1.0.2",
     "viem": "2.58.10",
     "zustand": "4.5.7"
@@ -255,6 +258,7 @@
     "@libp2p/gossipsub": "17.2.1",
     "multiformats@npm:^14.0.0": "14.0.5",
     "@pkcprotocol/pkc-js": "0.0.198",
+    "viem": "2.58.10",
     "@libp2p/kad-dht": "16.4.4",
     "@protobufjs/utf8": "1.1.1",
     "bn.js@npm:^4.0.0": "4.12.3",
