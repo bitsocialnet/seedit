@@ -601,5 +601,6 @@
   "gold_buy_no_wallet": "Selainlompakkoa ei löytynyt. Asenna sellainen tai avaa tämä sivu lompakkosi selaimessa.",
   "gold_buy_rejected": "Maksu peruutettiin lompakossa.",
   "gold_buy_failed": "Maksu epäonnistui: {{error}}",
-  "gold_buy_load_failed": "Seedit goldin hintoja ei voitu ladata."
+  "gold_buy_load_failed": "Seedit goldin hintoja ei voitu ladata.",
+  "gold_buy_unconfirmed": "Maksu lähetettiin, mutta sitä ei ole vielä vahvistettu. Älä maksa uudelleen. Lataa tämä sivu uudelleen muutaman minuutin kuluttua nähdäksesi, onko gold saapunut."
 }

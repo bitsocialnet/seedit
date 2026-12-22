@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Nebyla nalezena žádná peněženka v prohlížeči. Nainstalujte si ji, nebo tuto stránku otevřete v prohlížeči své peněženky.",
   "gold_buy_rejected": "Platba byla v peněžence zrušena.",
   "gold_buy_failed": "Platba se nezdařila: {{error}}",
-  "gold_buy_load_failed": "Ceny seedit gold se nepodařilo načíst."
+  "gold_buy_load_failed": "Ceny seedit gold se nepodařilo načíst.",
+  "gold_buy_unconfirmed": "Platba byla odeslána, ale ještě není potvrzena. Neplaťte znovu. Za několik minut tuto stránku načtěte znovu a uvidíte, zda váš gold dorazil."
 }

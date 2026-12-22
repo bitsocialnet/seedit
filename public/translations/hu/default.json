@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Nem található böngészős tárca. Telepíts egyet, vagy nyisd meg ezt az oldalt a tárcád böngészőjében.",
   "gold_buy_rejected": "A fizetést megszakították a tárcában.",
   "gold_buy_failed": "A fizetés sikertelen: {{error}}",
-  "gold_buy_load_failed": "Nem sikerült betölteni a seedit gold árait."
+  "gold_buy_load_failed": "Nem sikerült betölteni a seedit gold árait.",
+  "gold_buy_unconfirmed": "A fizetés el lett küldve, de még nincs megerősítve. Ne fizess újra. Néhány perc múlva töltsd újra ezt az oldalt, hogy lásd, megérkezett-e a goldod."
 }

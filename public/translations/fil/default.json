@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Walang nakitang browser wallet. Mag-install ng isa, o buksan ang page na ito sa browser ng wallet mo.",
   "gold_buy_rejected": "Kinansela ang pagbabayad sa wallet.",
   "gold_buy_failed": "Nabigo ang pagbabayad: {{error}}",
-  "gold_buy_load_failed": "Hindi ma-load ang mga presyo ng seedit gold."
+  "gold_buy_load_failed": "Hindi ma-load ang mga presyo ng seedit gold.",
+  "gold_buy_unconfirmed": "Naipadala ang bayad pero hindi pa ito kumpirmado. Huwag magbayad ulit. I-reload ang page na ito pagkalipas ng ilang minuto para makita kung dumating na ang iyong gold."
 }

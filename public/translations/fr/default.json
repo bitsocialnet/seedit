@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Aucun portefeuille de navigateur détecté. Installez-en un ou ouvrez cette page dans le navigateur de votre portefeuille.",
   "gold_buy_rejected": "Le paiement a été annulé dans le wallet.",
   "gold_buy_failed": "Le paiement a échoué : {{error}}",
-  "gold_buy_load_failed": "Impossible de charger les prix de seedit gold."
+  "gold_buy_load_failed": "Impossible de charger les prix de seedit gold.",
+  "gold_buy_unconfirmed": "Le paiement a été envoyé, mais il n'est pas encore confirmé. Ne payez pas une seconde fois. Rechargez cette page dans quelques minutes pour voir si votre gold est arrivé."
 }

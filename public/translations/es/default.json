@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "No se encontró ninguna billetera de navegador. Instala una o abre esta página en el navegador de tu billetera.",
   "gold_buy_rejected": "El pago se canceló en la billetera.",
   "gold_buy_failed": "El pago falló: {{error}}",
-  "gold_buy_load_failed": "No se pudieron cargar los precios de seedit gold."
+  "gold_buy_load_failed": "No se pudieron cargar los precios de seedit gold.",
+  "gold_buy_unconfirmed": "El pago se envió, pero aún no está confirmado. No pagues otra vez. Recarga esta página en unos minutos para ver si llegó tu gold."
 }

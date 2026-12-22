@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Nenhuma carteira de navegador encontrada. Instale uma ou abra esta página no navegador da sua carteira.",
   "gold_buy_rejected": "O pagamento foi cancelado na carteira.",
   "gold_buy_failed": "O pagamento falhou: {{error}}",
-  "gold_buy_load_failed": "Não foi possível carregar os preços do seedit gold."
+  "gold_buy_load_failed": "Não foi possível carregar os preços do seedit gold.",
+  "gold_buy_unconfirmed": "O pagamento foi enviado, mas ainda não foi confirmado. Não pague de novo. Recarregue esta página em alguns minutos para ver se seu gold chegou."
 }

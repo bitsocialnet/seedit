@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Nie znaleziono portfela w przeglądarce. Zainstaluj go lub otwórz tę stronę w przeglądarce swojego portfela.",
   "gold_buy_rejected": "Płatność została anulowana w portfelu.",
   "gold_buy_failed": "Płatność nie powiodła się: {{error}}",
-  "gold_buy_load_failed": "Nie udało się wczytać cen seedit gold."
+  "gold_buy_load_failed": "Nie udało się wczytać cen seedit gold.",
+  "gold_buy_unconfirmed": "Płatność została wysłana, ale nie jest jeszcze potwierdzona. Nie płać ponownie. Odśwież tę stronę za kilka minut, aby sprawdzić, czy twój gold dotarł."
 }

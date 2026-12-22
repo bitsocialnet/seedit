@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "לא נמצא ארנק דפדפן. התקן אחד, או פתח את הדף הזה בדפדפן של הארנק שלך.",
   "gold_buy_rejected": "התשלום בוטל בארנק.",
   "gold_buy_failed": "התשלום נכשל: {{error}}",
-  "gold_buy_load_failed": "לא ניתן היה לטעון את מחירי seedit gold."
+  "gold_buy_load_failed": "לא ניתן היה לטעון את מחירי seedit gold.",
+  "gold_buy_unconfirmed": "התשלום נשלח אך עדיין לא אושר. אל תשלמו שוב. טענו מחדש את הדף בעוד כמה דקות כדי לראות אם ה-gold שלכם הגיע."
 }

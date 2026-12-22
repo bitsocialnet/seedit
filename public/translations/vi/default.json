@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Không tìm thấy ví trình duyệt. Hãy cài đặt một ví, hoặc mở trang này trong trình duyệt của ví.",
   "gold_buy_rejected": "Thanh toán đã bị hủy trong ví.",
   "gold_buy_failed": "Thanh toán thất bại: {{error}}",
-  "gold_buy_load_failed": "Không thể tải giá seedit gold."
+  "gold_buy_load_failed": "Không thể tải giá seedit gold.",
+  "gold_buy_unconfirmed": "Thanh toán đã được gửi nhưng chưa được xác nhận. Đừng thanh toán lại. Hãy tải lại trang này sau vài phút để xem gold của bạn đã đến chưa."
 }

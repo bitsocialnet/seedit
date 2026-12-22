@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "未找到浏览器钱包。请安装一个，或在钱包的内置浏览器中打开此页面。",
   "gold_buy_rejected": "支付已在钱包中取消。",
   "gold_buy_failed": "支付失败：{{error}}",
-  "gold_buy_load_failed": "无法加载 seedit gold 价格。"
+  "gold_buy_load_failed": "无法加载 seedit gold 价格。",
+  "gold_buy_unconfirmed": "付款已发送，但尚未确认。请不要再次付款。几分钟后重新加载此页面，查看你的 gold 是否已到账。"
 }

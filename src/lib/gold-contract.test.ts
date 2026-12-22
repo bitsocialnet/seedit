@@ -6,7 +6,9 @@ import {
   getGoldPaymentWei,
   getGoldTransactionUrl,
   goldAbi,
+  GoldPurchaseCancelledError,
   GoldPurchaseRevertedError,
+  GoldPurchaseUnconfirmedError,
   GoldWalletMissingError,
   isTestnetGoldDeployment,
   isUserRejection,
@@ -21,11 +23,20 @@ const GOLD = '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512';
 const HOLDER = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
 const PAYER = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
 const HASH = `0x${'ab'.repeat(32)}` as const;
+const REPLACEMENT_HASH = `0x${'cd'.repeat(32)}` as const;
 const YEAR = 365 * 24 * 60 * 60;
 
 const deployment: GoldDeployment = { chain: sepolia, address: GOLD, rpcUrls: ['http://rpc.invalid'] };
 
-const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receiptStatus = 'success' as 'success' | 'reverted' } = {}) => {
+type Replacement = 'cancelled' | 'replaced' | 'repriced';
+
+const createClient = ({
+  tokenId = BigInt(0),
+  expiresAt = BigInt(0),
+  receiptStatus = 'success' as 'success' | 'reverted',
+  receiptError = undefined as Error | undefined,
+  replacement = undefined as Replacement | undefined,
+} = {}) => {
   const readContract = vi.fn(async ({ functionName, args }: { functionName: string; args?: readonly bigint[] }) => {
     if (functionName === 'plans')
       return [
@@ -37,7 +48,12 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receiptStatu
     if (functionName === 'expiresAt') return expiresAt;
     throw new Error(`unexpected read ${functionName}`);
   });
-  const waitForTransactionReceipt = vi.fn(async () => ({ status: receiptStatus }));
+  // Like viem: a transaction replaced in the wallet resolves with the receipt of whatever took its nonce.
+  const waitForTransactionReceipt = vi.fn(async ({ onReplaced }: { onReplaced?: (replaced: { reason: Replacement }) => void }) => {
+    if (receiptError) throw receiptError;
+    if (replacement) onReplaced?.({ reason: replacement });
+    return { status: receiptStatus, transactionHash: replacement ? REPLACEMENT_HASH : HASH };
+  });
   return { client: { readContract, waitForTransactionReceipt } as unknown as PublicClient, readContract, waitForTransactionReceipt };
 };
 
@@ -127,7 +143,8 @@ describe('purchaseGold', () => {
     expect(transaction.to.toLowerCase()).toBe(GOLD.toLowerCase());
     expect(BigInt(transaction.value)).toBe(BigInt(2040));
     expect(decodeFunctionData({ abi: goldAbi, data: transaction.data })).toEqual({ functionName: 'purchase', args: [HOLDER, BigInt(1)] });
-    expect(waitForTransactionReceipt).toHaveBeenCalledWith({ hash: HASH });
+    // The wait now also passes a replacement callback, covered by its own test below.
+    expect(waitForTransactionReceipt).toHaveBeenCalledWith(expect.objectContaining({ hash: HASH }));
     expect(steps).toEqual(['connecting', 'confirming', 'mining']);
     expect(calls.some((call) => call.method === 'wallet_switchEthereumChain')).toBe(false);
   });
@@ -166,6 +183,22 @@ describe('purchaseGold', () => {
     await expect(
       purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client: createClient({ receiptStatus: 'reverted' }).client }),
     ).rejects.toBeInstanceOf(GoldPurchaseRevertedError);
+  });
+
+  it('does not call a payment that was sent failed when its receipt cannot be read: it can still be included', async () => {
+    const client = createClient({ receiptError: new Error('Timed out while waiting for transaction') }).client;
+    const error = await purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client }).catch((caught) => caught);
+    expect(error).toBeInstanceOf(GoldPurchaseUnconfirmedError);
+    expect(error.hash).toBe(HASH);
+  });
+
+  it('follows a payment replaced in the wallet: a speed-up is the purchase under its new hash, a cancellation is no purchase', async () => {
+    const purchase = (replacement: Replacement) =>
+      purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client: createClient({ replacement }).client });
+    await expect(purchase('repriced')).resolves.toBe(REPLACEMENT_HASH);
+    // The replacement's receipt is a success, but it is the wallet's cancel transaction or an unrelated one.
+    await expect(purchase('cancelled')).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
+    await expect(purchase('replaced')).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
   });
 });
 

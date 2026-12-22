@@ -198,6 +198,15 @@ describe('GoldPurchase', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: Not enough ETH for the payment.');
   });
 
+  it('says a sent payment is not confirmed yet, links it, and keeps the form locked so it is not paid twice', async () => {
+    await render(loadedState({ purchase: { status: 'unconfirmed', hash: HASH } }));
+    const alert = container.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain(strings.gold_buy_unconfirmed);
+    expect(alert?.querySelector('a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
+    expect(container.querySelector('fieldset')?.disabled).toBe(true);
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+  });
+
   it('offers a retry when the prices cannot be read', async () => {
     await render(loadedState({ gold: undefined, loadError: new Error('rpc down') }));
     expect(container.querySelector('form')).toBeNull();

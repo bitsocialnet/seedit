@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Ingen webbläsarplånbok hittades. Installera en, eller öppna den här sidan i din plånboks webbläsare.",
   "gold_buy_rejected": "Betalningen avbröts i plånboken.",
   "gold_buy_failed": "Betalningen misslyckades: {{error}}",
-  "gold_buy_load_failed": "Det gick inte att läsa in priserna för seedit gold."
+  "gold_buy_load_failed": "Det gick inte att läsa in priserna för seedit gold.",
+  "gold_buy_unconfirmed": "Betalningen har skickats men är inte bekräftad ännu. Betala inte igen. Ladda om sidan om några minuter för att se om ditt gold har kommit."
 }

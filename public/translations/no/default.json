@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Fant ingen nettleserlommebok. Installer en, eller åpne denne siden i nettleseren til lommeboken din.",
   "gold_buy_rejected": "Betalingen ble avbrutt i lommeboken.",
   "gold_buy_failed": "Betalingen mislyktes: {{error}}",
-  "gold_buy_load_failed": "Kunne ikke laste inn prisene for seedit gold."
+  "gold_buy_load_failed": "Kunne ikke laste inn prisene for seedit gold.",
+  "gold_buy_unconfirmed": "Betalingen er sendt, men er ikke bekreftet ennå. Ikke betal på nytt. Last inn siden på nytt om noen minutter for å se om ditt gold har kommet."
 }

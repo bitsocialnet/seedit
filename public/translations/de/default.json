@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Keine Browser-Wallet gefunden. Installiere eine oder öffne diese Seite im Browser deiner Wallet.",
   "gold_buy_rejected": "Die Zahlung wurde in der Wallet abgebrochen.",
   "gold_buy_failed": "Die Zahlung ist fehlgeschlagen: {{error}}",
-  "gold_buy_load_failed": "Die Preise für seedit gold konnten nicht geladen werden."
+  "gold_buy_load_failed": "Die Preise für seedit gold konnten nicht geladen werden.",
+  "gold_buy_unconfirmed": "Die Zahlung wurde gesendet, ist aber noch nicht bestätigt. Zahle nicht noch einmal. Lade diese Seite in ein paar Minuten neu, um zu sehen, ob dein gold angekommen ist."
 }

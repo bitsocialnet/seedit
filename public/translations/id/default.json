@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Dompet browser tidak ditemukan. Pasang salah satu, atau buka halaman ini di browser dompet Anda.",
   "gold_buy_rejected": "Pembayaran dibatalkan di dompet.",
   "gold_buy_failed": "Pembayaran gagal: {{error}}",
-  "gold_buy_load_failed": "Tidak dapat memuat harga seedit gold."
+  "gold_buy_load_failed": "Tidak dapat memuat harga seedit gold.",
+  "gold_buy_unconfirmed": "Pembayaran sudah dikirim tetapi belum dikonfirmasi. Jangan membayar lagi. Muat ulang halaman ini beberapa menit lagi untuk melihat apakah gold Anda sudah masuk."
 }

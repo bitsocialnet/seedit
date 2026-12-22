@@ -45,6 +45,19 @@ interface PurchaseNoticeProps {
   validUntil?: string;
 }
 
+const TransactionLink = ({ deployment, hash }: { deployment: GoldDeployment; hash: `0x${string}` }) => {
+  const { t } = useTranslation();
+  const transactionUrl = getGoldTransactionUrl(deployment, hash);
+  if (!transactionUrl) return null;
+  return (
+    <div>
+      <a href={transactionUrl} target='_blank' rel='noopener noreferrer'>
+        {t('gold_buy_view_transaction')}
+      </a>
+    </div>
+  );
+};
+
 const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseNoticeProps) => {
   const { t } = useTranslation();
   if (purchase.status === 'idle') return null;
@@ -72,18 +85,19 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseN
     );
   }
   if (purchase.status === 'purchased') {
-    const transactionUrl = getGoldTransactionUrl(deployment, purchase.hash);
     return (
       <div className={classes.notice} role='status'>
         <strong>{t('gold_buy_success')}</strong>
         {validUntil && <div>{validUntil}</div>}
-        {transactionUrl && (
-          <div>
-            <a href={transactionUrl} target='_blank' rel='noopener noreferrer'>
-              {t('gold_buy_view_transaction')}
-            </a>
-          </div>
-        )}
+        <TransactionLink deployment={deployment} hash={purchase.hash} />
+      </div>
+    );
+  }
+  if (purchase.status === 'unconfirmed') {
+    return (
+      <div className={classes.notice} role='alert'>
+        <strong>{t('gold_buy_unconfirmed')}</strong>
+        <TransactionLink deployment={deployment} hash={purchase.hash} />
       </div>
     );
   }
@@ -211,6 +225,8 @@ const GoldPlans = ({ classes, plans, loadError, reload, isPending, buy }: GoldPl
 const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; deployment: GoldDeployment }) => {
   const { t, i18n } = useTranslation();
   const { needsSignIn, holder, gold, goldIsValid, loadError, reload, purchase, buy } = useGoldPurchase(deployment);
+  // A payment that was sent but not confirmed can still be included, so the form stays locked like a pending one.
+  const isLocked = purchase.status === 'pending' || purchase.status === 'unconfirmed';
   const expiryDate = gold?.expiresAt === undefined ? undefined : formatDate(gold.expiresAt, i18n.language);
   const goldStatus =
     expiryDate === undefined ? undefined : goldIsValid ? t('gold_buy_status_valid', { date: expiryDate }) : t('gold_buy_status_expired', { date: expiryDate });
@@ -226,9 +242,7 @@ const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; d
       )}
       <GoldHolder classes={classes} needsSignIn={needsSignIn} holder={holder} status={showsStatusInNotice ? undefined : goldStatus} isValid={goldIsValid} />
       {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices. */}
-      {(needsSignIn || holder) && (
-        <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={purchase.status === 'pending'} buy={buy} />
-      )}
+      {(needsSignIn || holder) && <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={isLocked} buy={buy} />}
       <PurchaseNotice classes={classes} deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? goldStatus : undefined} />
     </>
   );

@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "ブラウザウォレットが見つかりません。インストールするか、ウォレットのブラウザでこのページを開いてください。",
   "gold_buy_rejected": "ウォレットで支払いがキャンセルされました。",
   "gold_buy_failed": "支払いに失敗しました: {{error}}",
-  "gold_buy_load_failed": "seedit gold の価格を読み込めませんでした。"
+  "gold_buy_load_failed": "seedit gold の価格を読み込めませんでした。",
+  "gold_buy_unconfirmed": "支払いは送信されましたが、まだ確認されていません。もう一度支払わないでください。数分後にこのページを再読み込みして、gold が届いたか確認してください。"
 }

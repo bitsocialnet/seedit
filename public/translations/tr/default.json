@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Tarayıcı cüzdanı bulunamadı. Bir tane yükleyin veya bu sayfayı cüzdanınızın tarayıcısında açın.",
   "gold_buy_rejected": "Ödeme cüzdanda iptal edildi.",
   "gold_buy_failed": "Ödeme başarısız oldu: {{error}}",
-  "gold_buy_load_failed": "Seedit gold fiyatları yüklenemedi."
+  "gold_buy_load_failed": "Seedit gold fiyatları yüklenemedi.",
+  "gold_buy_unconfirmed": "Ödeme gönderildi ancak henüz onaylanmadı. Tekrar ödeme yapmayın. Gold'unuzun gelip gelmediğini görmek için birkaç dakika sonra bu sayfayı yeniden yükleyin."
 }

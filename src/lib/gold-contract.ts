@@ -154,6 +154,25 @@ export class GoldPurchaseRevertedError extends Error {
  */
 export const getGoldErrorMessage = (error: Error): string => (error instanceof BaseError ? error.shortMessage : error.message);
 
+/** The buyer replaced the pending payment in the wallet with a transaction that is not this purchase. */
+export class GoldPurchaseCancelledError extends Error {
+  constructor(public readonly hash: Hex) {
+    super(`The purchase transaction ${hash} was replaced in the wallet`);
+    this.name = 'GoldPurchaseCancelledError';
+  }
+}
+
+/** The payment was sent, but its receipt could not be read. It has not failed: it can still be included. */
+export class GoldPurchaseUnconfirmedError extends Error {
+  constructor(
+    public readonly hash: Hex,
+    public readonly receiptError: unknown,
+  ) {
+    super(`The purchase transaction ${hash} was sent but is not confirmed yet`);
+    this.name = 'GoldPurchaseUnconfirmedError';
+  }
+}
+
 export const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
 
 /** EIP-1193 code 4001, wherever the wallet or viem nests it. */
@@ -175,8 +194,8 @@ interface PurchaseGoldOptions {
 }
 
 /**
- * Buy or renew gold for `holder`, paid by the browser wallet. Resolves once the transaction is
- * included; the wallet is asked to switch to gold's chain first.
+ * Buy or renew gold for `holder`, paid by the browser wallet. Resolves with the hash of the included
+ * transaction; the wallet is asked to switch to gold's chain first.
  */
 export const purchaseGold = async ({
   deployment,
@@ -215,9 +234,28 @@ export const purchaseGold = async ({
   });
 
   onStep?.('mining');
-  const receipt = await client.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(hash);
-  return hash;
+  // viem resolves with the receipt of whatever took the payment's nonce, so a replacement is told apart here.
+  const replaced: { reason?: 'cancelled' | 'replaced' | 'repriced' } = {};
+  const receipt = await client
+    .waitForTransactionReceipt({
+      hash,
+      onReplaced: ({ reason }) => {
+        replaced.reason = reason;
+      },
+    })
+    .then(
+      (included) => {
+        if (replaced.reason === 'cancelled' || replaced.reason === 'replaced') throw new GoldPurchaseCancelledError(hash);
+        return included;
+      },
+      (error: unknown) => {
+        // Sent already: a timeout or an unreachable RPC says nothing about whether it will be included.
+        throw new GoldPurchaseUnconfirmedError(hash, error);
+      },
+    );
+  if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(receipt.transactionHash);
+  // A sped-up payment is included under its own hash.
+  return receipt.transactionHash;
 };
 
 export const getGoldTransactionUrl = (deployment: GoldDeployment, hash: Hex): string | undefined => {

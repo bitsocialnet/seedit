@@ -4,7 +4,16 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GoldPurchaseRevertedError, GoldWalletMissingError, purchaseGold, readGoldState, type GoldDeployment, type GoldState } from '../lib/gold-contract';
+import {
+  GoldPurchaseCancelledError,
+  GoldPurchaseRevertedError,
+  GoldPurchaseUnconfirmedError,
+  GoldWalletMissingError,
+  purchaseGold,
+  readGoldState,
+  type GoldDeployment,
+  type GoldState,
+} from '../lib/gold-contract';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { useGoldPurchase, type GoldPurchaseState } from './use-gold-purchase';
 
@@ -157,6 +166,11 @@ describe('useGoldPurchase', () => {
     await act(() => latest.buy(0));
     expect(latest.purchase).toEqual({ status: 'rejected' });
 
+    // Cancelled later, by replacing the pending transaction in the wallet.
+    vi.mocked(purchaseGold).mockRejectedValueOnce(new GoldPurchaseCancelledError(HASH));
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'rejected' });
+
     const reverted = new GoldPurchaseRevertedError(HASH);
     vi.mocked(purchaseGold).mockRejectedValueOnce(reverted);
     await act(() => latest.buy(0));
@@ -167,6 +181,36 @@ describe('useGoldPurchase', () => {
     expect(latest.purchase).toMatchObject({ status: 'failed', error: { message: 'insufficient funds' } });
     // None of them is a purchase, so the expiry is not read again.
     expect(readGoldState).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a payment that was sent but not confirmed apart from a failed one, and does not pay a second time', async () => {
+    await render();
+
+    vi.mocked(purchaseGold).mockRejectedValueOnce(new GoldPurchaseUnconfirmedError(HASH, new Error('timed out')));
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+
+    // The first transaction can still be included, so paying again could charge twice.
+    await act(() => latest.buy(0));
+    expect(purchaseGold).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a payment's result only to the account that paid", async () => {
+    await render();
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'purchased', hash: HASH });
+
+    // Logging out and in as another account keeps the gold page mounted.
+    testState.account = {
+      id: 'account-2',
+      signer: { privateKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI=' },
+      ethWalletDerivation: 'hkdf-v1',
+      signerSeedExposed: false,
+    };
+    await render();
+    expect(latest.holder).toBeDefined();
+    expect(latest.holder).not.toBe(HOLDER);
+    expect(latest.purchase).toEqual({ status: 'idle' });
   });
 
   it('reports a failed read and reads again on reload', async () => {

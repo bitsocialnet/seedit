@@ -602,5 +602,6 @@
   "gold_buy_no_wallet": "Nu a fost găsit niciun portofel de browser. Instalează unul sau deschide această pagină în browserul portofelului tău.",
   "gold_buy_rejected": "Plata a fost anulată în portofel.",
   "gold_buy_failed": "Plata a eșuat: {{error}}",
-  "gold_buy_load_failed": "Nu s-au putut încărca prețurile seedit gold."
+  "gold_buy_load_failed": "Nu s-au putut încărca prețurile seedit gold.",
+  "gold_buy_unconfirmed": "Plata a fost trimisă, dar nu este încă confirmată. Nu plăti din nou. Reîncarcă această pagină peste câteva minute pentru a vedea dacă gold al tău a sosit."
 }
