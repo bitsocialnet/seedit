@@ -135,6 +135,8 @@ describe('GoldFaq', () => {
         'nothing to buy',
         'no purchase, activation, or renewal flow yet',
         'planned',
+        // The contract also sells longer terms than a year.
+        'yearly',
         'upcoming',
         'When it launches',
         'When gold launches',

@@ -23,8 +23,8 @@ const GoldFaq = ({ classes, onSale = false, children }: GoldFaqProps) => (
   <div className={classes.page}>
     {onSale ? (
       <div className={classes.notice}>
-        <span className={classes.goldName}>seedit gold</span> is a yearly supporter subscription. Gold holders publish without solving a challenge on communities that
-        support the gold challenge, and are eligible to vote on <Link to={DIRECTORY_INDEX_PATH}>directory pages</Link>. Checkout is crypto only.
+        <span className={classes.goldName}>seedit gold</span> is a supporter subscription. Gold holders publish without solving a challenge on communities that support
+        the gold challenge, and are eligible to vote on <Link to={DIRECTORY_INDEX_PATH}>directory pages</Link>. Checkout is crypto only.
       </div>
     ) : (
       <div className={classes.notice}>
