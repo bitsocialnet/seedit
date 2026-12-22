@@ -1,0 +1,77 @@
+{
+    "name": "Seedit directories vote (test)",
+    "description": "One contest per Seedit directory: the communities competing for each s/ route. One contest for each directory code in https://raw.githubusercontent.com/bitsocialnet/lists/master/seedit-directories/seedit-directories-defaults.json",
+    "defaults": {
+        "voteSchema": {
+            "min": 1,
+            "max": 1
+        },
+        "maxVotesPerAddress": 1,
+        "bucketChainId": 84532,
+        "blocksPerBucket": 18000,
+        "voteExpiryBuckets": 720,
+        "gate": {
+            "rule": {
+                "type": "erc5192-min-balance",
+                "contract": "0xA8e0155E0e7d014EAF3917982db6a9A4dF98C852",
+                "min": 1
+            }
+        },
+        "weight": {
+            "type": "constant",
+            "value": 1
+        },
+        "requires": {
+            "rules": [
+                "erc5192-min-balance",
+                "constant"
+            ]
+        }
+    },
+    "contests": [
+        {
+            "name": "s/askseedit - AskSeedit directory (test)",
+            "contestId": "seedit-dir-askseedit-vote-test-1"
+        },
+        {
+            "name": "s/aww - Aww directory (test)",
+            "contestId": "seedit-dir-aww-vote-test-1"
+        },
+        {
+            "name": "s/cats - Cats directory (test)",
+            "contestId": "seedit-dir-cats-vote-test-1"
+        },
+        {
+            "name": "s/funny - Funny directory (test)",
+            "contestId": "seedit-dir-funny-vote-test-1"
+        },
+        {
+            "name": "s/gaming - Gaming directory (test)",
+            "contestId": "seedit-dir-gaming-vote-test-1"
+        },
+        {
+            "name": "s/interestingasfuck - Interesting As Fuck directory (test)",
+            "contestId": "seedit-dir-interestingasfuck-vote-test-1"
+        },
+        {
+            "name": "s/memes - Memes directory (test)",
+            "contestId": "seedit-dir-memes-vote-test-1"
+        },
+        {
+            "name": "s/news - News directory (test)",
+            "contestId": "seedit-dir-news-vote-test-1"
+        },
+        {
+            "name": "s/pics - Pics directory (test)",
+            "contestId": "seedit-dir-pics-vote-test-1"
+        },
+        {
+            "name": "s/todayilearned - Today I Learned directory (test)",
+            "contestId": "seedit-dir-todayilearned-vote-test-1"
+        },
+        {
+            "name": "s/videos - Videos directory (test)",
+            "contestId": "seedit-dir-videos-vote-test-1"
+        }
+    ]
+}
