@@ -14,12 +14,16 @@ export const BASE_SEPOLIA_VOTING_RPC_URLS = [
   'https://base-sepolia.gateway.tenderly.co',
   'https://84532.rpc.thirdweb.com',
 ] as const;
-// On Ethereum, publicnode and cloudflare refuse those historical calls without a key.
+// On Ethereum the window is 216,300 blocks. Checked 2026-12-22 at that depth with balanceOf calls and 200-read
+// multicalls: blastapi answered every one; tenderly answered all at a visitor's pace and 429 to some of a burst;
+// mevblocker answered about nine in ten and timed out on the rest; drpc serves the state but soon answers 429, so it is
+// the last resort. All four pass the CORS preflight. 1rpc.io/eth and publicnode refuse state that old, so they are
+// deliberately absent.
 export const ETHEREUM_VOTING_RPC_URLS = [
-  'https://eth.drpc.org',
-  'https://mainnet.gateway.tenderly.co',
-  'https://1rpc.io/eth',
   'https://eth-mainnet.public.blastapi.io',
+  'https://mainnet.gateway.tenderly.co',
+  'https://rpc.mevblocker.io',
+  'https://eth.drpc.org',
 ] as const;
 
 const createVotingChainClient = (chain: typeof baseSepolia | typeof mainnet, urls: readonly string[]) =>
