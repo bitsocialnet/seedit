@@ -87,6 +87,21 @@ describe('GoldFaq', () => {
     expect(directoryLinks.length).toBeGreaterThan(0);
   });
 
+  it.each([undefined, '31337:0x5FbDB2315678afecffa0e53a2eb9c2A0e5c1D3'])(
+    'says votes do not move the s/ routes or the default communities (deployment %s)',
+    async (deploymentId) => {
+      testState.deploymentId = deploymentId;
+      await act(async () => {
+        root.render(createElement(HashRouter, null, createElement(GoldFaq)));
+        await vi.dynamicImportSettled();
+      });
+
+      expect(container.textContent).toContain('The s/ routes and the default community list do not follow votes');
+      expect(container.textContent).not.toContain("decide Seedit's default community list");
+      expect(container.textContent).not.toContain('voted toward being listed');
+    },
+  );
+
   it('gives every question in the table of contents a matching section anchor', () => {
     renderGoldFaq();
 
@@ -142,6 +157,7 @@ describe('GoldFaq', () => {
         'When gold launches',
         'will be sold',
         'Pricing is not final',
+        'Purchases will',
       ]) {
         expect(container.textContent).not.toContain(stale);
       }
@@ -161,6 +177,22 @@ describe('GoldFaq', () => {
       expect(container.textContent).toContain('counts only until its expiry date');
       // Prices come from the contract, so the page does not repeat figures that could differ from it.
       expect(container.textContent).not.toContain('$30 for 1 year');
+    });
+
+    it('promises neither benefit where it does not exist yet: a community must accept gold, and a directory must have opened voting with it', async () => {
+      await renderOnSale();
+
+      const notice = container.querySelector('[data-gold-purchase]')!.previousElementSibling!;
+      expect(notice.textContent).toContain('where voting with gold is open; each directory page says whether it is');
+      expect(container.textContent).toContain('No community accepts gold by default');
+      expect(container.textContent).toContain('Where voting with gold is open, an account that holds gold');
+      expect(container.textContent).not.toContain('makes an account eligible');
+    });
+
+    it('warns that an account on the older built-in wallet cannot buy it', async () => {
+      await renderOnSale();
+
+      expect(container.querySelector('#available + p')!.textContent).toContain('older built-in wallet cannot buy it yet');
     });
 
     it('keeps what does not depend on the sale: the benefits, the proceeds and every question anchor', async () => {
