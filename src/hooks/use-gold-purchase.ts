@@ -24,6 +24,8 @@ export interface GoldPurchaseState {
   holder?: Address;
   /** Undefined while the first read is in flight. */
   gold?: GoldState;
+  /** The account's gold had not expired when it was read. */
+  goldIsValid: boolean;
   loadError?: Error;
   reload: () => void;
   purchase: GoldPurchaseStatus;
@@ -39,7 +41,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   const openSignIn = useSignInModalStore((state) => state.open);
   const needsSignIn = available && !signedIn;
   const holder = needsSignIn ? undefined : getGoldHolderAddress(account);
-  const [loaded, setLoaded] = useState<{ key: string; gold?: GoldState; error?: Error }>();
+  const [loaded, setLoaded] = useState<{ key: string; gold?: GoldState; valid?: boolean; error?: Error }>();
   const [reloadCount, setReloadCount] = useState(0);
   const [purchase, setPurchase] = useState<GoldPurchaseStatus>({ status: 'idle' });
 
@@ -52,7 +54,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
     if (!deployment) return;
     let cancelled = false;
     readGoldState(deployment, holder).then(
-      (gold) => !cancelled && setLoaded({ key, gold }),
+      (gold) => !cancelled && setLoaded({ key, gold, valid: gold.expiresAt !== undefined && gold.expiresAt > Date.now() / 1000 }),
       (error) => !cancelled && setLoaded({ key, error: asError(error) }),
     );
     return () => {
@@ -79,5 +81,5 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
     }
   };
 
-  return { needsSignIn, holder, gold: current?.gold, loadError: current?.error, reload, purchase, buy };
+  return { needsSignIn, holder, gold: current?.gold, goldIsValid: current?.valid ?? false, loadError: current?.error, reload, purchase, buy };
 };

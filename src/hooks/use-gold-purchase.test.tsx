@@ -129,6 +129,21 @@ describe('useGoldPurchase', () => {
     expect(latest.purchase).toEqual({ status: 'purchased', hash: HASH });
     expect(readGoldState).toHaveBeenCalledTimes(2);
     expect(latest.gold).toBe(renewed);
+    expect(latest.goldIsValid).toBe(true);
+  });
+
+  it('says whether the gold it read is still valid: not without gold, and not past its expiry', async () => {
+    await render();
+    expect(latest.goldIsValid).toBe(false);
+
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: Math.floor(Date.now() / 1000) - 60 });
+    await act(async () => latest.reload());
+    expect(latest.gold?.expiresAt).toBeDefined();
+    expect(latest.goldIsValid).toBe(false);
+
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: Math.floor(Date.now() / 1000) + 3600 });
+    await act(async () => latest.reload());
+    expect(latest.goldIsValid).toBe(true);
   });
 
   it('tells a missing wallet, a payment declined in the wallet and a failed or reverted one apart', async () => {

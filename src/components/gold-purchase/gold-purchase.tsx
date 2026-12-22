@@ -100,6 +100,140 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseN
   );
 };
 
+interface GoldHolderProps {
+  classes: GoldPurchaseClasses;
+  needsSignIn: boolean;
+  holder?: string;
+  /** The existing gold's status line, when there is one to show here. */
+  status?: string;
+  isValid: boolean;
+}
+
+/** Who the gold is issued to, and what to do before paying: sign in, or back the account up. */
+const GoldHolder = ({ classes, needsSignIn, holder, status, isValid }: GoldHolderProps) => {
+  const { t } = useTranslation();
+  const openSignIn = useSignInModalStore((state) => state.open);
+  if (needsSignIn) {
+    return (
+      <p>
+        <Trans
+          i18nKey='gold_buy_sign_in'
+          components={{
+            1: <button type='button' className={classes.textButton} onClick={() => openSignIn('login')} />,
+            2: <button type='button' className={classes.textButton} onClick={() => openSignIn('signup')} />,
+          }}
+        />
+      </p>
+    );
+  }
+  if (!holder) {
+    return (
+      <p>
+        <LoadingEllipsis string={t('loading')} />
+      </p>
+    );
+  }
+  return (
+    <>
+      <p>
+        {t('gold_buy_holder')} <code className={classes.address}>{holder}</code>
+      </p>
+      <p>
+        <strong>
+          <Trans i18nKey='gold_buy_backup' components={{ 1: <Link to='/settings#exportAccount' /> }} />
+        </strong>
+      </p>
+      {status && <p className={isValid ? classes.valid : classes.expired}>{status}</p>}
+    </>
+  );
+};
+
+interface GoldPlansProps {
+  classes: GoldPurchaseClasses;
+  /** Undefined while the plans are loading. */
+  plans?: GoldPlan[];
+  loadError?: Error;
+  reload: () => void;
+  isPending: boolean;
+  buy: (planId: number) => Promise<void>;
+}
+
+/** The plans on sale with their live price, and the button that pays for the chosen one. */
+const GoldPlans = ({ classes, plans, loadError, reload, isPending, buy }: GoldPlansProps) => {
+  const { t } = useTranslation();
+  const [selectedPlanId, setSelectedPlanId] = useState(0);
+  if (loadError) {
+    return (
+      <p role='alert'>
+        {t('gold_buy_load_failed')}{' '}
+        <button type='button' className={classes.retryButton} onClick={reload}>
+          {t('retry')}
+        </button>
+      </p>
+    );
+  }
+  if (!plans) {
+    return (
+      <p>
+        <LoadingEllipsis string={t('loading')} />
+      </p>
+    );
+  }
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void buy(selectedPlanId);
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <fieldset disabled={isPending}>
+        <legend>{t('gold_buy_choose_plan')}</legend>
+        {plans.map((plan) => (
+          <label key={plan.id}>
+            <input type='radio' name='gold-plan' checked={selectedPlanId === plan.id} onChange={() => setSelectedPlanId(plan.id)} />{' '}
+            {t('gold_buy_plan', {
+              days: Math.round(plan.durationSeconds / SECONDS_PER_DAY),
+              price: (plan.priceUsdCents / 100).toFixed(2).replace(/\.00$/, ''),
+              eth: formatEth(plan.quoteWei),
+            })}
+          </label>
+        ))}
+      </fieldset>
+      <button type='submit' className={classes.payButton} disabled={isPending}>
+        {t('gold_buy_button')}
+      </button>
+      <p>{t('gold_buy_payer_note')}</p>
+    </form>
+  );
+};
+
+const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; deployment: GoldDeployment }) => {
+  const { t, i18n } = useTranslation();
+  const { needsSignIn, holder, gold, goldIsValid, loadError, reload, purchase, buy } = useGoldPurchase(deployment);
+  const expiryDate = gold?.expiresAt === undefined ? undefined : formatDate(gold.expiresAt, i18n.language);
+  const goldStatus =
+    expiryDate === undefined ? undefined : goldIsValid ? t('gold_buy_status_valid', { date: expiryDate }) : t('gold_buy_status_expired', { date: expiryDate });
+  // After a payment the new expiry is the result, so it is shown with the confirmation instead of above the form.
+  const showsStatusInNotice = purchase.status === 'purchased' && goldIsValid;
+
+  return (
+    <>
+      {isTestnetGoldDeployment(deployment) && (
+        <p>
+          <strong>{t('gold_buy_testnet', { network: deployment.chain.name })}</strong>
+        </p>
+      )}
+      <GoldHolder classes={classes} needsSignIn={needsSignIn} holder={holder} status={showsStatusInNotice ? undefined : goldStatus} isValid={goldIsValid} />
+      {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices. */}
+      {(needsSignIn || holder) && (
+        <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={purchase.status === 'pending'} buy={buy} />
+      )}
+      <PurchaseNotice classes={classes} deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? goldStatus : undefined} />
+    </>
+  );
+};
+
 interface GoldPurchaseProps {
   classes: GoldPurchaseClasses;
   /** Undefined when the configured deployment id is unusable: the box then says prices cannot be loaded. */
@@ -111,102 +245,11 @@ interface GoldPurchaseProps {
  * pages load it on demand, and only once a deployment is configured.
  */
 const GoldPurchase = ({ classes, deployment = GOLD_DEPLOYMENT }: GoldPurchaseProps) => {
-  const { t, i18n } = useTranslation();
-  const { needsSignIn, holder, gold, loadError, reload, purchase, buy } = useGoldPurchase(deployment);
-  const openSignIn = useSignInModalStore((state) => state.open);
-  const [selectedPlanId, setSelectedPlanId] = useState(0);
-  const isPending = purchase.status === 'pending';
-  const now = Math.floor(Date.now() / 1000);
-  const isValid = gold?.expiresAt !== undefined && gold.expiresAt > now;
-  const expiryDate = gold?.expiresAt === undefined ? undefined : formatDate(gold.expiresAt, i18n.language);
-  const goldStatus =
-    expiryDate === undefined ? undefined : isValid ? t('gold_buy_status_valid', { date: expiryDate }) : t('gold_buy_status_expired', { date: expiryDate });
-  // After a payment the new expiry is the result, so it is shown with the confirmation instead of above the form.
-  const showsStatusInNotice = purchase.status === 'purchased' && isValid;
-
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    void buy(selectedPlanId);
-  };
-
-  const planLabel = (plan: GoldPlan) =>
-    t('gold_buy_plan', {
-      days: Math.round(plan.durationSeconds / SECONDS_PER_DAY),
-      price: (plan.priceUsdCents / 100).toFixed(2).replace(/\.00$/, ''),
-      eth: formatEth(plan.quoteWei),
-    });
-
+  const { t } = useTranslation();
   return (
     <section className={classes.box} aria-labelledby='buy'>
       <h3 id='buy'>{t('gold_buy_heading')}</h3>
-      {!deployment ? (
-        <p role='alert'>{t('gold_buy_load_failed')}</p>
-      ) : (
-        <>
-          {isTestnetGoldDeployment(deployment) && (
-            <p>
-              <strong>{t('gold_buy_testnet', { network: deployment.chain.name })}</strong>
-            </p>
-          )}
-          {needsSignIn ? (
-            <p>
-              <Trans
-                i18nKey='gold_buy_sign_in'
-                components={{
-                  1: <button type='button' className={classes.textButton} onClick={() => openSignIn('login')} />,
-                  2: <button type='button' className={classes.textButton} onClick={() => openSignIn('signup')} />,
-                }}
-              />
-            </p>
-          ) : !holder ? (
-            <p>
-              <LoadingEllipsis string={t('loading')} />
-            </p>
-          ) : (
-            <>
-              <p>
-                {t('gold_buy_holder')} <code className={classes.address}>{holder}</code>
-              </p>
-              <p>
-                <strong>
-                  <Trans i18nKey='gold_buy_backup' components={{ 1: <Link to='/settings#exportAccount' /> }} />
-                </strong>
-              </p>
-              {goldStatus && !showsStatusInNotice && <p className={isValid ? classes.valid : classes.expired}>{goldStatus}</p>}
-            </>
-          )}
-          {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices. */}
-          {(needsSignIn || holder) &&
-            (loadError ? (
-              <p role='alert'>
-                {t('gold_buy_load_failed')}{' '}
-                <button type='button' className={classes.retryButton} onClick={reload}>
-                  {t('retry')}
-                </button>
-              </p>
-            ) : !gold ? (
-              <p>
-                <LoadingEllipsis string={t('loading')} />
-              </p>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <fieldset disabled={isPending}>
-                  <legend>{t('gold_buy_choose_plan')}</legend>
-                  {gold.plans.map((plan) => (
-                    <label key={plan.id}>
-                      <input type='radio' name='gold-plan' checked={selectedPlanId === plan.id} onChange={() => setSelectedPlanId(plan.id)} /> {planLabel(plan)}
-                    </label>
-                  ))}
-                </fieldset>
-                <button type='submit' className={classes.payButton} disabled={isPending}>
-                  {t('gold_buy_button')}
-                </button>
-                <p>{t('gold_buy_payer_note')}</p>
-              </form>
-            ))}
-          <PurchaseNotice classes={classes} deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? goldStatus : undefined} />
-        </>
-      )}
+      {deployment ? <GoldCheckout classes={classes} deployment={deployment} /> : <p role='alert'>{t('gold_buy_load_failed')}</p>}
     </section>
   );
 };

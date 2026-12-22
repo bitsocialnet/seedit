@@ -72,6 +72,7 @@ vi.mock('react-i18next', () => ({
 const loadedState = (overrides: Partial<GoldPurchaseState> = {}): GoldPurchaseState => ({
   needsSignIn: false,
   holder: HOLDER,
+  goldIsValid: false,
   gold: {
     plans: [
       { id: 0, durationSeconds: YEAR, priceUsdCents: 3000, quoteWei: BigInt('10000000000000000') },
@@ -145,8 +146,9 @@ describe('GoldPurchase', () => {
   });
 
   it('says whether existing gold is valid or expired', async () => {
-    await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR } }));
+    await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR }, goldIsValid: true }));
     expect(container.querySelector('.valid')?.textContent).toContain('valid until');
+    expect(container.querySelector('.expired')).toBeNull();
 
     // Local noon, so the day shown is the same in every time zone.
     await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(new Date(2023, 10, 14, 12).getTime() / 1000) } }));
@@ -173,7 +175,7 @@ describe('GoldPurchase', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.gold_buy_success);
 
     // The expiry read after the payment moves into the confirmation, and is not repeated above the form.
-    await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR }, purchase: { status: 'purchased', hash: HASH } }));
+    await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR }, goldIsValid: true, purchase: { status: 'purchased', hash: HASH } }));
     expect(container.querySelector('[role="status"]')?.textContent).toContain('valid until');
     expect(container.textContent!.split('valid until')).toHaveLength(2);
 
