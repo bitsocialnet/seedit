@@ -17,7 +17,16 @@ import { env } from 'node:process';
 import { createPublicClient, createWalletClient, http, parseEther, parseUnits, type Abi, type Address, type EIP1193Provider, type Hex } from 'viem';
 import { hardhat } from 'viem/chains';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { getGoldPaymentWei, purchaseGold, readGoldState, type GoldDeployment, type GoldPurchaseStep } from './gold-contract';
+import {
+  confirmGoldPurchase,
+  getGoldPaymentWei,
+  getGoldPurchaseProblem,
+  GoldPurchaseCancelledError,
+  purchaseGold,
+  readGoldState,
+  type GoldDeployment,
+  type GoldPurchaseStep,
+} from './gold-contract';
 import { getGoldHolderAddress } from './gold-holder';
 
 const RPC_URL = env.GOLD_LOCAL_CHAIN_RPC_URL;
@@ -118,7 +127,7 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
     const steps: GoldPurchaseStep[] = [];
     const [payoutBefore, payerBefore] = await Promise.all([client.getBalance({ address: payout }), client.getBalance({ address: payer })]);
 
-    const hash = await purchaseGold({ deployment, holder, planId: 0, provider, onStep: (step) => steps.push(step) });
+    const { hash, expiresAt } = await purchaseGold({ deployment, holder, planId: 0, provider, onStep: (step) => steps.push(step) });
 
     expect(steps).toEqual(['connecting', 'confirming', 'mining']);
     const [transaction, receipt] = await Promise.all([client.getTransaction({ hash }), client.getTransactionReceipt({ hash })]);
@@ -149,6 +158,8 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
     expect(contractBalance).toBe(BigInt(0));
 
     expect((await readGoldState(deployment, holder)).expiresAt).toBe(Number(block.timestamp) + 365 * DAY);
+    // The expiry reported with the payment, from its event, is the one the contract keeps.
+    expect(expiresAt).toBe(Number(block.timestamp) + 365 * DAY);
   });
 
   it('renews the same gold: buying again adds the plan to the expiry', async () => {
@@ -170,6 +181,30 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
     expect(requests.indexOf('eth_sendTransaction')).toBeGreaterThan(switched);
   });
 
+  it("explains the contract's 10 year limit instead of sending a renewal that would revert and cost its gas", async () => {
+    // The account has 5 years by now, so one more 3 year plan fits and the next does not.
+    await purchaseGold({ deployment, holder, planId: 1, provider: createWallet().provider });
+    const { provider, requests } = createWallet();
+    const [payerBefore, before] = await Promise.all([client.getBalance({ address: payer }), readGoldState(deployment, holder)]);
+
+    const error = await purchaseGold({ deployment, holder, planId: 1, provider }).catch((caught) => caught);
+
+    expect(getGoldPurchaseProblem(error)).toBe('prepaid-limit');
+    expect(requests).not.toContain('eth_sendTransaction');
+    expect(await client.getBalance({ address: payer })).toBe(payerBefore);
+    expect((await readGoldState(deployment, holder)).expiresAt).toBe(before.expiresAt);
+  });
+
+  it('does not take the transaction a wallet cancels a payment with for a purchase, and confirms a payment by its hash alone', async () => {
+    const wallet = createWalletClient({ chain: hardhat, transport: http(RPC_URL) });
+    // What a wallet's Cancel button sends: nothing, to the payer itself.
+    const cancellation = await wallet.sendTransaction({ account: payer, to: payer, value: BigInt(0) });
+    await expect(confirmGoldPurchase({ deployment, holder, hash: cancellation })).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
+
+    const paid = await purchaseGold({ deployment, holder: payout, planId: 0, provider: createWallet().provider });
+    expect(await confirmGoldPurchase({ deployment, holder: payout, hash: paid.hash })).toEqual(paid);
+  });
+
   // Last: it moves the chain's clock past the price feed's staleness limit.
   it('fails without sending a transaction when the contract cannot quote', async () => {
     await rpc('evm_increaseTime', [MAX_STALENESS + 1]);
@@ -177,7 +212,7 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
     const { provider, requests } = createWallet();
     const payoutBefore = await client.getBalance({ address: payout });
 
-    await expect(purchaseGold({ deployment, holder, planId: 0, provider })).rejects.toThrow(/StalePrice|revert/i);
+    await expect(purchaseGold({ deployment, holder, planId: 0, provider })).rejects.toSatisfy((error) => getGoldPurchaseProblem(error) === 'price-unavailable');
 
     expect(requests).not.toContain('eth_sendTransaction');
     expect(await client.getBalance({ address: payout })).toBe(payoutBefore);
