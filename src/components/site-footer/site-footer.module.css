@@ -36,11 +36,7 @@
 .heading {
   margin: 0 0 5px;
   color: var(--footer-heading-text);
-  font:
-    normal 18px arial,
-    verdana,
-    helvetica,
-    sans-serif;
+  font: normal 18px arial, verdana, helvetica, sans-serif;
 }
 
 .column ul {

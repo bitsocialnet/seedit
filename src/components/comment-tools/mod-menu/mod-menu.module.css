@@ -17,7 +17,7 @@
   min-width: 200px;
 }
 
-.modal input[type='checkbox'] {
+.modal input[type="checkbox"] {
   margin-right: 3px;
   outline: none;
   cursor: pointer;
@@ -33,7 +33,7 @@
   padding-bottom: 2px;
 }
 
-.menuItem input[type='text'] {
+.menuItem input[type="text"] {
   padding: 2px;
   box-shadow: var(--box-shadow-input);
   margin-top: 2px;
@@ -72,7 +72,7 @@
   color: var(--red);
 }
 
-.modal input[type='radio'] {
+.modal input[type="radio"] {
   margin: 0 3px 0 0;
   vertical-align: middle;
   cursor: pointer;

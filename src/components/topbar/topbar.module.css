@@ -68,8 +68,7 @@
   text-transform: uppercase;
 }
 
-.dropChoices a,
-.dropChoices span {
+.dropChoices a, .dropChoices span {
   text-decoration: none;
   color: var(--text-primary);
 }
@@ -98,7 +97,7 @@
 
 .selectedTitle {
   background: none no-repeat scroll center right;
-  background-image: url('/assets/buttons/droparrowgray.gif');
+  background-image: url("/assets/buttons/droparrowgray.gif");
   display: inline-block;
   vertical-align: bottom;
   padding-right: 21px;
@@ -149,7 +148,7 @@
 }
 
 .srList .srBar .separator {
-  margin: 0px 0.7ex 0px 0.7ex;
+  margin: 0px .7ex 0px .7ex;
 }
 
 .homeButton {
@@ -178,7 +177,7 @@
 .srList {
   overflow-x: auto;
   scrollbar-width: none; /* Hides the scrollbar in Firefox */
-  -ms-overflow-style: none; /* Hides the scrollbar in IE and Edge */
+  -ms-overflow-style: none;  /* Hides the scrollbar in IE and Edge */
 }
 
 .srList::-webkit-scrollbar {

@@ -29,20 +29,14 @@
   height: 100px;
   background-color: var(--background);
   color: var(--text-markdown);
-  font:
-    normal small verdana,
-    arial,
-    helvetica,
-    sans-serif;
+  font: normal small verdana,arial,helvetica,sans-serif;
   line-height: 1.42em;
   font-size: 14px;
   word-wrap: break-word;
   box-sizing: border-box;
 }
 
-.save,
-.cancel,
-.previewButton {
+.save, .cancel, .previewButton {
   margin: 5px 5px 0 0;
   -webkit-appearance: button;
   appearance: button;

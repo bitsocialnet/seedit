@@ -33,6 +33,7 @@
   flex-shrink: 0;
 }
 
+
 .rank {
   padding-right: 3px;
   padding-left: 3px;
@@ -89,7 +90,7 @@
 }
 
 .arrowUp {
-  background-image: url('/assets/buttons/arrow-up.png');
+  background-image: url("/assets/buttons/arrow-up.png");
 }
 
 .voteButton {
@@ -109,15 +110,15 @@
 }
 
 .upvoted {
-  background-image: url('/assets/buttons/arrow-upvoted.png') !important;
+  background-image: url("/assets/buttons/arrow-upvoted.png") !important;
 }
 
 .arrowDown {
-  background-image: url('/assets/buttons/arrow-down.png');
+  background-image: url("/assets/buttons/arrow-down.png");
 }
 
 .downvoted {
-  background-image: url('/assets/buttons/arrow-downvoted.png') !important;
+  background-image: url("/assets/buttons/arrow-downvoted.png") !important;
 }
 
 .score {
@@ -248,7 +249,7 @@
 
 .separator {
   color: var(--gray);
-  margin: 0px 0.7ex 0px 0.7ex;
+  margin: 0px .7ex 0px .7ex;
   cursor: default;
 }
 

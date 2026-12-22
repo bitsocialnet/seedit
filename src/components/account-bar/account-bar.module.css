@@ -17,9 +17,9 @@
 }
 
 .separator {
-  color: var(--gray-contrast);
-  margin: 0px 0.7ex 0px 0.7ex;
-  cursor: default;
+ color: var(--gray-contrast);
+ margin: 0px .7ex 0px .7ex;
+ cursor: default; 
 }
 
 .textButton {
@@ -124,7 +124,7 @@
 
 .mailUnreadCount {
   background-color: var(--orange);
-  color: #fff;
+  color: #FFF;
   font-size: 8px;
   font-weight: bold;
   padding: 0px 3px;

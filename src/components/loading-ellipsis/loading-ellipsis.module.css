@@ -12,41 +12,41 @@
   vertical-align: bottom;
   -webkit-animation: ellipsis 1500ms steps(4, end) infinite;
   animation: ellipsis 1500ms steps(4, end) infinite;
-  content: '';
+  content: "";
 }
 
 @keyframes ellipsis {
   0% {
-    content: '';
+    content: "";
   }
   25% {
-    content: '.';
+    content: ".";
   }
   50% {
-    content: '..';
+    content: "..";
   }
   75% {
-    content: '...';
+    content: "...";
   }
   100% {
-    content: '';
+    content: "";
   }
 }
 
 @-webkit-keyframes ellipsis {
   0% {
-    content: '';
+    content: "";
   }
   25% {
-    content: '.';
+    content: ".";
   }
   50% {
-    content: '..';
+    content: "..";
   }
   75% {
-    content: '...';
+    content: "...";
   }
   100% {
-    content: '';
+    content: "";
   }
 }

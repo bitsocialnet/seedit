@@ -47,19 +47,19 @@
 }
 
 .arrowUp {
-  background-image: url('/assets/buttons/arrow-up.png');
+  background-image: url("/assets/buttons/arrow-up.png");
 }
 
 .upvoted {
-  background-image: url('/assets/buttons/arrow-upvoted.png') !important;
+  background-image: url("/assets/buttons/arrow-upvoted.png") !important;
 }
 
 .arrowDown {
-  background-image: url('/assets/buttons/arrow-down.png');
+  background-image: url("/assets/buttons/arrow-down.png");
 }
 
 .downvoted {
-  background-image: url('/assets/buttons/arrow-downvoted.png') !important;
+  background-image: url("/assets/buttons/arrow-downvoted.png") !important;
 }
 
 .score {
@@ -151,8 +151,7 @@
   font-style: italic;
 }
 
-.community:hover,
-.author:hover span {
+.community:hover, .author:hover span {
   text-decoration: underline;
 }
 
@@ -191,9 +190,7 @@
   animation-iteration-count: 1;
 }
 
-.moderator,
-.admin,
-.owner {
+.moderator, .admin, .owner {
   color: var(--green) !important;
 }
 
@@ -223,7 +220,7 @@
 
 .hiddenPostText {
   font-size: 14px;
-  color: var(--text);
+  color: var(--text)
 }
 
 .undoHiddenPost {
@@ -254,17 +251,17 @@
 }
 
 .buttonSubscribe {
-  background-image: url('/assets/buttons/all_feed_subscribe.png');
+  background-image: url("/assets/buttons/all_feed_subscribe.png");
   cursor: pointer;
 }
 
 .buttonSubscribe:hover {
-  background-image: url('/assets/buttons/all_feed_subscribe_hover.png');
+  background-image: url("/assets/buttons/all_feed_subscribe_hover.png");
   cursor: pointer;
 }
 
 .buttonSubscribed {
-  background-image: url('/assets/buttons/all_feed_subscribed.png');
+  background-image: url("/assets/buttons/all_feed_subscribed.png");
 }
 
 .greenCommunityAddress {
@@ -284,16 +281,14 @@
   width: 10px;
   height: 10px;
   margin-left: 5px;
-  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAsElEQVR4AX2QAeYCURjE/386UCgEIIiAYEFBQEAo0BnSCQLfzPdadIUVIQQQHaATVErQa2iRenYZM3y/Gev9VX2BNAL7GON/EnD3Ls3W0hVmUb77gUhOdLwDmCufBD3l029oROAh75TLWe4+fB8BB7DVylH5EoBe+n/MMpFjqa+FBlQKITTLxXYO1JNFAgutn1WcyQ9QJtlKwgAG0obATWCULyvfkWaUVkVR1CrBT+AFO2B3/vHNAQgAAAAASUVORK5CYII=')
-    top center;
+  background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAsElEQVR4AX2QAeYCURjE/386UCgEIIiAYEFBQEAo0BnSCQLfzPdadIUVIQQQHaATVErQa2iRenYZM3y/Gev9VX2BNAL7GON/EnD3Ls3W0hVmUb77gUhOdLwDmCufBD3l029oROAh75TLWe4+fB8BB7DVylH5EoBe+n/MMpFjqa+FBlQKITTLxXYO1JNFAgutn1WcyQ9QJtlKwgAG0obATWCULyvfkWaUVkVR1CrBT+AFO2B3/vHNAQgAAAAASUVORK5CYII=') top center;
   background-size: contain;
   vertical-align: middle;
 }
 
 @media only screen and (min-resolution: 2dppx), only screen and (-webkit-min-device-pixel-ratio: 2) {
   .crosspostBadge {
-    background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAABY0lEQVR4AbWUAURDQRjH36KoiAJIgAUJRQFCEYACAFIiEEhEAiIACAwx97tbA2UMREIa3gQQoQkqgRpkpdd33OPMyu1NHx/Pefe7//f/vrsoaxhjZrRSTwZuisXicNRrCGwPpRJswnMmaKVSGRJlSwLblaxZmA8tl8uD4Yq0XgQaPqQ9DZyF+QU7Gr7TjRqakq9tCluicDoEtuFtapRKpeUkSfqk5AMfBsyHdHJVw1cKEwXjngUrbv09DAZrGj6cihcg38HXKTlkIPJDSpgzcAgc2ZRSjgVQ9/x5k39mw7sHj792DmKBTXY38bCv4cGCHfxe8sLAdhzH/eLjuqg+tzPYaS6lQbnww5TaTNUK9NKHnsKCrLeAq2q1OhIEtOMBnHjQGpBPK/PXs0PhE7iV7zvJJCs0J+VvaWj+dfU0FLp9siYcuOCa5wPrwGiUNZyHvcP818f6Kd5dO1jvIdduLPrv+AEaB6fwfGHytQAAAABJRU5ErkJggg==')
-      top center;
+    background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAABY0lEQVR4AbWUAURDQRjH36KoiAJIgAUJRQFCEYACAFIiEEhEAiIACAwx97tbA2UMREIa3gQQoQkqgRpkpdd33OPMyu1NHx/Pefe7//f/vrsoaxhjZrRSTwZuisXicNRrCGwPpRJswnMmaKVSGRJlSwLblaxZmA8tl8uD4Yq0XgQaPqQ9DZyF+QU7Gr7TjRqakq9tCluicDoEtuFtapRKpeUkSfqk5AMfBsyHdHJVw1cKEwXjngUrbv09DAZrGj6cihcg38HXKTlkIPJDSpgzcAgc2ZRSjgVQ9/x5k39mw7sHj792DmKBTXY38bCv4cGCHfxe8sLAdhzH/eLjuqg+tzPYaS6lQbnww5TaTNUK9NKHnsKCrLeAq2q1OhIEtOMBnHjQGpBPK/PXs0PhE7iV7zvJJCs0J+VvaWj+dfU0FLp9siYcuOCa5wPrwGiUNZyHvcP818f6Kd5dO1jvIdduLPrv+AEaB6fwfGHytQAAAABJRU5ErkJggg==') top center;
     background-size: contain;
   }
 }

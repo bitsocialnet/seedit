@@ -204,9 +204,7 @@ a {
   list-style: none;
 }
 
-.modsList li,
-.modsList li a,
-.bottom a {
+.modsList li, .modsList li a, .bottom a {
   text-decoration: none;
   color: var(--text-primary);
   cursor: pointer;
@@ -267,7 +265,7 @@ a {
   padding: 5px;
   border: 1px solid var(--border-primary);
   background-color: var(--background-secondary);
-  font-family: arial, helvetica, sans-serif;
+  font-family: arial,helvetica,sans-serif;
   font-size: larger;
   border-radius: 3px;
   color: var(--text);
@@ -323,11 +321,7 @@ a {
 }
 
 .footer {
-  font:
-    normal x-small verdana,
-    arial,
-    helvetica,
-    sans-serif;
+  font: normal x-small verdana, arial, helvetica, sans-serif;
   width: 100%;
   box-sizing: border-box;
   background-color: var(--background);
@@ -337,7 +331,7 @@ a {
 .communityFooterMargin {
   margin-top: 15px;
   margin-bottom: 15px;
-}
+} 
 
 .footerLinks {
   overflow: hidden;

@@ -26,8 +26,7 @@
   padding-top: 5px;
 }
 
-.title,
-.subTitle {
+.title, .subTitle {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -16,13 +16,11 @@
   margin-left: 25px;
 }
 
-.urlHidden,
-.spoilerHidden {
+.urlHidden, .spoilerHidden {
   display: none;
 }
 
-.urlVisible,
-.spoilerVisible {
+.urlVisible, .spoilerVisible {
   display: inline-block;
 }
 
@@ -74,7 +72,7 @@
   .markdownHelp table {
     font-size: 13px;
   }
-
+  
   .markdownHelp td {
     padding: 3px 5px;
     word-break: break-word;

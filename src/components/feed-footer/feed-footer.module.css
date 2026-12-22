@@ -13,8 +13,7 @@
   }
 }
 
-.stateString,
-.morePostsSuggestion {
+.stateString, .morePostsSuggestion {
   text-transform: lowercase;
 }
 
@@ -34,8 +33,7 @@
   }
 }
 
-.morePostsSuggestion a,
-.link {
+.morePostsSuggestion a, .link {
   color: var(--text-primary);
   text-decoration: none;
   padding: 1px 4px;
@@ -48,8 +46,7 @@
   color: var(--link-primary);
 }
 
-.morePostsSuggestion a:hover,
-.link:hover {
+.morePostsSuggestion a:hover, .link:hover {
   border: var(--pagination-button-border-hover);
 }
 

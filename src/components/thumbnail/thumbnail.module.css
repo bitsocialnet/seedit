@@ -49,8 +49,7 @@
   display: block;
 }
 
-.thumbnail img,
-.thumbnail video {
+.thumbnail img, .thumbnail video {
   width: 100%;
   max-height: 70px;
   object-fit: cover;
@@ -115,3 +114,4 @@
 .nsfwIcon {
   background-image: var(--thumbnail-icon-nsfw);
 }
+
