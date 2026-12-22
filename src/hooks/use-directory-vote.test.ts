@@ -17,9 +17,14 @@ const testState = vi.hoisted(() => ({
   account: undefined as unknown,
   resolveDirectoryCommunity: undefined as unknown as (address: string) => Promise<unknown>,
   publishDirectoryVote: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  voter: {} as unknown,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
+
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
+  default: { getState: () => ({ activeAccountId: (testState.account as { id?: string } | undefined)?.id }) },
+}));
 
 vi.mock('../lib/directory-vote-signer', () => ({
   getAccountVoteSigner: (account: unknown) => (account ? { address: (account as { voter?: string }).voter ?? '0xvoter', signer: {} } : undefined),
@@ -31,7 +36,7 @@ vi.mock('../lib/browser-libp2p-account', () => ({
 }));
 
 vi.mock('../lib/pubsub-voter', () => ({
-  getOrCreateBrowserPubsubVoter: () => ({}),
+  getOrCreateBrowserPubsubVoter: () => testState.voter,
   isTestnetVotingChain: () => false,
 }));
 
@@ -118,6 +123,67 @@ describe('useDirectoryVote voteForAddress', () => {
 
     expect(outcome).toEqual({ status: 'voted' });
     expect(useDirectoryVotesStore.getState().votes[key]).toEqual({ ...base, address: '0xvoter', community: other, blockNumber: 2 * 1800 + 3, resignNextBucket: true });
+  });
+});
+
+describe('useDirectoryVote toggleVote', () => {
+  const voteTally = { state: 'joining', criteria: { ...criteria, bucketChainId: 84532 } } as VoteTallyState;
+  const key = `0xvoter:${criteria.contestId}`;
+
+  const voteDuringEligibilityCheck = async (meanwhile: (root: ReturnType<typeof createRoot>, rerender: () => Promise<void>) => Promise<void>) => {
+    const { publishDirectoryVote } = await vi.importActual<typeof import('../lib/directory-vote-publishing')>('../lib/directory-vote-publishing');
+    testState.publishDirectoryVote.mockReset();
+    testState.publishDirectoryVote.mockImplementation((options) => publishDirectoryVote(options as Parameters<typeof publishDirectoryVote>[0]));
+    let finishCheck: (result: unknown) => void = () => {};
+    const createContestVote = vi.fn(async () => ({ publish: async () => ({ bundle: { blockNumber: 1800 } }) }));
+    testState.voter = {
+      createContest: async () => ({ topic: 'topic-a', checkEligibility: () => new Promise((resolve) => (finishCheck = resolve)) }),
+      createContestVote,
+    };
+    useDirectoryVotesStore.setState({ votes: {} });
+    testState.account = { id: 'account-a', pkc: {} };
+    let state: DirectoryVoteState | undefined;
+    const Harness = () => {
+      state = useDirectoryVote(voteTally);
+      return null;
+    };
+    const root = createRoot(document.createElement('div'));
+    const rerender = () => act(async () => root.render(createElement(Harness))) as Promise<void>;
+    await rerender();
+
+    let pending: Promise<unknown> | undefined;
+    await act(async () => {
+      pending = state!.toggleVote(community);
+    });
+    await meanwhile(root, rerender);
+    let outcome: unknown;
+    await act(async () => {
+      finishCheck({ eligible: true });
+      outcome = await pending;
+    });
+    act(() => root.unmount());
+    return { outcome, createContestVote };
+  };
+
+  it('signs nothing for an account the user switched away from during the eligibility check', async () => {
+    const { outcome, createContestVote } = await voteDuringEligibilityCheck(async (_root, rerender) => {
+      testState.account = { id: 'account-b', voter: '0xother', pkc: {} };
+      await rerender();
+    });
+
+    expect(outcome).toEqual({ status: 'cancelled' });
+    expect(createContestVote).not.toHaveBeenCalled();
+    expect(useDirectoryVotesStore.getState().votes[key]).toBeUndefined();
+  });
+
+  it('still sends the vote when only the page is left during the eligibility check', async () => {
+    const { outcome, createContestVote } = await voteDuringEligibilityCheck(async (root) => {
+      await act(async () => root.render(null));
+    });
+
+    expect(outcome).toEqual({ status: 'voted' });
+    expect(createContestVote).toHaveBeenCalledTimes(1);
+    expect(useDirectoryVotesStore.getState().votes[key]?.community).toEqual(community);
   });
 });
 

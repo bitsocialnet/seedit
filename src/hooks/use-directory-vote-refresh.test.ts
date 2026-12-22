@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => mocks.account }));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({ default: { getState: () => ({}) } }));
 
 vi.mock('./use-directory-vote', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./use-directory-vote')>()),

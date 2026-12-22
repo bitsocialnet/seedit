@@ -47,6 +47,20 @@ describe('publishDirectoryVote', () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
+  it('signs nothing when it is cancelled during the eligibility check', async () => {
+    const { voter, createContestVote, checkEligibility } = createVoter(true);
+    let cancelled = false;
+    checkEligibility.mockImplementationOnce(async () => {
+      cancelled = true;
+      return { eligible: true };
+    });
+
+    await expect(
+      publishDirectoryVote({ voter, criteria, signer, address: '0xabc', community: { publicKey: PUBLIC_KEY }, isCancelled: () => cancelled }),
+    ).resolves.toEqual({ status: 'cancelled' });
+    expect(createContestVote).not.toHaveBeenCalled();
+  });
+
   it('withdraws with an empty ballot without an eligibility read', async () => {
     const { voter, createContestVote, checkEligibility } = createVoter(false);
 

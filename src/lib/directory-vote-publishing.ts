@@ -9,7 +9,7 @@ export interface DirectoryVoteTarget {
   publicKey: string;
 }
 
-export type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible'; error: string };
+export type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible'; error: string } | { status: 'cancelled' };
 
 interface PublishDirectoryVoteOptions {
   voter: PubsubVoter;
@@ -18,19 +18,29 @@ interface PublishDirectoryVoteOptions {
   address: string;
   /** The community to vote for; `undefined` publishes an empty ballot, which withdraws the vote. */
   community: DirectoryVoteTarget | undefined;
+  /** Asked once the slow checks are done; true signs and broadcasts nothing. */
+  isCancelled?: () => boolean;
 }
 
 /**
  * Sign and broadcast one directory ballot. Eligibility is checked first because gossipsub gives
  * no acceptance feedback: a vote from a wallet without Seedit Gold would look published and never count.
  */
-export const publishDirectoryVote = async ({ voter, criteria, signer, address, community }: PublishDirectoryVoteOptions): Promise<DirectoryVotePublishResult> => {
+export const publishDirectoryVote = async ({
+  voter,
+  criteria,
+  signer,
+  address,
+  community,
+  isCancelled,
+}: PublishDirectoryVoteOptions): Promise<DirectoryVotePublishResult> => {
   const contest = await voter.createContest({ criteria });
   if (community) {
     const eligibility = await contest.checkEligibility({ address });
     if (!eligibility.eligible) return { status: 'ineligible', error: eligibility.error };
   }
 
+  if (isCancelled?.()) return { status: 'cancelled' };
   const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer });
   const { bundle } = await vote.publish();
   return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };

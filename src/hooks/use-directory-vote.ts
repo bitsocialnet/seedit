@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
+import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import { topicFor, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
 import { loadDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
 import { getAccountVoteSigner, type AccountVoteSigner } from '../lib/directory-vote-signer';
@@ -27,7 +28,7 @@ export type DirectoryVoteOutcome =
   | { status: 'community-not-found' }
   /** The community's record could not be loaded, and a vote would list a community nobody can open. */
   | { status: 'community-unreachable' }
-  /** The directory or the account was left while the community was resolving or its record loading, so nothing was published. */
+  /** The account was left before the ballot was signed, or the directory while the community was resolving or its record loading, so nothing was published. */
   | { status: 'cancelled' }
   | { status: 'ineligible'; address: string; error: string; testnet: boolean }
   | { status: 'failed'; error: Error };
@@ -100,7 +101,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   const directoryScopeRef = useRef<AbortController>(undefined);
 
   // Leaving the directory, moving to another one, or switching accounts cancels a vote still resolving its
-  // community or checking its record, so it is never published for a directory or by an account the user left.
+  // community or checking its record. Past that, publish() goes on without the page but not without the account.
   useEffect(() => {
     const scope = new AbortController();
     directoryScopeRef.current = scope;
@@ -118,7 +119,16 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       const voter = getOrCreateBrowserPubsubVoter({ helia, nameResolvers });
       const lockKey = getDirectoryVoteKey(voteSigner.address, criteria.contestId);
       return await withDirectoryVoteLock(lockKey, async (): Promise<DirectoryVoteOutcome> => {
-        const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: target });
+        const result = await publishDirectoryVote({
+          voter,
+          criteria,
+          signer: voteSigner.signer,
+          address: voteSigner.address,
+          community: target,
+          // Read from the store, because the account can also change after this page was left.
+          isCancelled: () => accountsStore.getState().activeAccountId !== account?.id,
+        });
+        if (result.status === 'cancelled') return result;
         if (result.status === 'ineligible') {
           return { status: 'ineligible', address: voteSigner.address, error: result.error, testnet: isTestnetVotingChain(criteria.bucketChainId) };
         }
