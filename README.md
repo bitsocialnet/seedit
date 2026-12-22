@@ -39,7 +39,7 @@ Short discovery routes are separate from subscriptions. A route such as `/s/pics
 
 Joining from that route subscribes to the winner's **exact** community address. A later winner change never silently replaces the subscription: Seedit offers to switch, keep both, or keep the current community, and automatic switching is an explicit per-directory preference that leaves an undoable notice. Post permalinks also use exact addresses, so shared links stay durable.
 
-The directory model is designed for decentralized voting. During bootstrap, finalized snapshots are published through [bitsocialnet/lists](https://github.com/bitsocialnet/lists). See the [directory routes architecture decision](docs/architecture/directory-routes.md) for the complete model, including snapshot rules and rejected alternatives.
+Holders of Seedit Gold vote on each directory's page: votes order the page and name its winner. The routes and the default subscriptions follow finalized snapshots published through [bitsocialnet/lists](https://github.com/bitsocialnet/lists). See the [directory routes architecture decision](docs/architecture/directory-routes.md) for the complete model, including snapshot rules and rejected alternatives.
 
 ### Search
 

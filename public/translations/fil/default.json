@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "Wala pang botohan para sa s/{{directoryCode}}.",
   "directory_voting_unavailable": "Kailangan ng pagboto ang peer-to-peer na koneksyon ng Seedit, na hindi available ngayon.",
   "gold_buy_legacy_wallet": "Hindi pa ibinebenta ang seedit gold para sa account na ito. Gumagamit ang account ng mas lumang built-in na wallet: kapag ni-restore ito sa ibang device, gamit ang susi nito o sa pag-log in, magkakaroon ito ng ibang address, at hindi kailanman maililipat ang seedit gold sa ibang address. Walang tinatanggap na bayad ang page na ito para sa account.",
-  "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}"
+  "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}",
+  "directory_vote_explanation": "Ang maiikling rutang s/ ng Seedit ay mga direktoryo: nagpapaligsahan ang mga komunidad para sa bawat ruta. Ang mga boto ang nag-aayos ng pahina ng direktoryo at nagtatakda ng panalo nito, habang ang ruta mismo ay nagbubukas sa panalo sa nailathalang listahan ng direktoryo."
 }

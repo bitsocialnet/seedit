@@ -387,7 +387,7 @@
   "directory_candidates_count": "candidates: {{count}}",
   "directory_list_revision": "directory revision {{revision}}",
   "directory_winner_explanation": "Highest rated candidate, so it currently resolves this route.",
-  "directory_vote_explanation": "Seedit's short s/ routes are directories: communities compete for each route, and the highest rated candidate resolves it.",
+  "directory_vote_explanation": "Seedit's short s/ routes are directories: communities compete for each route. Votes order a directory's page and name its winner, while the route itself opens the winner of the published directory list.",
   "dismiss": "dismiss",
   "load_more": "Load more",
   "enable_infinite_feed": "Enable infinite feed",

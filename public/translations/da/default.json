@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "Der er ingen afstemning om s/{{directoryCode}} endnu.",
   "directory_voting_unavailable": "Afstemning kræver Seedits peer-to-peer-forbindelse, som ikke er tilgængelig lige nu.",
   "gold_buy_legacy_wallet": "Seedit gold sælges endnu ikke til denne konto. Kontoen bruger en ældre indbygget wallet: Hvis den gendannes på en anden enhed, fra nøglen eller ved at logge ind, får den en anden adresse, og seedit gold kan aldrig flyttes til en anden adresse. Denne side tager ingen betaling for kontoen.",
-  "gold_buy_legacy_expiry": "Udløbsdato for denne kontos seedit gold: {{date}}"
+  "gold_buy_legacy_expiry": "Udløbsdato for denne kontos seedit gold: {{date}}",
+  "directory_vote_explanation": "Seedits korte s/-ruter er kataloger: fællesskaber konkurrerer om hver rute. Stemmer bestemmer rækkefølgen på katalogets side og dens vinder, mens selve ruten åbner vinderen på den offentliggjorte katalogliste."
 }

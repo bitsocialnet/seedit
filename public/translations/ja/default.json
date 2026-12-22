@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "s/{{directoryCode}} の投票はまだありません。",
   "directory_voting_unavailable": "投票には Seedit の P2P 接続が必要ですが、現在利用できません。",
   "gold_buy_legacy_wallet": "このアカウントには seedit gold はまだ販売されていません。このアカウントは古い内蔵ウォレットを使用しています。別の端末で鍵から、またはログインして復元すると別のアドレスになりますが、seedit gold を別のアドレスに移すことは一切できません。このページがこのアカウントの支払いを受け付けることはありません。",
-  "gold_buy_legacy_expiry": "このアカウントの seedit gold の有効期限: {{date}}"
+  "gold_buy_legacy_expiry": "このアカウントの seedit gold の有効期限: {{date}}",
+  "directory_vote_explanation": "Seedit の短い s/ ルートはディレクトリです。各ルートをめぐってコミュニティが競い合います。票はディレクトリのページの順位と勝者を決めますが、ルート自体は公開されたディレクトリのリストの勝者を開きます。"
 }

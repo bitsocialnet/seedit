@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "Nie ma jeszcze głosowania na s/{{directoryCode}}.",
   "directory_voting_unavailable": "Głosowanie wymaga połączenia peer-to-peer Seedit, które jest teraz niedostępne.",
   "gold_buy_legacy_wallet": "Seedit gold nie jest jeszcze sprzedawany dla tego konta. Konto używa starszego wbudowanego portfela: przywrócenie go na innym urządzeniu, z klucza lub przez zalogowanie, dałoby mu inny adres, a seedit gold nigdy nie można przenieść na inny adres. Ta strona nie przyjmuje za nie żadnej płatności.",
-  "gold_buy_legacy_expiry": "Data wygaśnięcia seedit gold tego konta: {{date}}"
+  "gold_buy_legacy_expiry": "Data wygaśnięcia seedit gold tego konta: {{date}}",
+  "directory_vote_explanation": "Krótkie trasy s/ w Seedit to katalogi: społeczności rywalizują o każdą trasę. Głosy ustalają kolejność na stronie katalogu i jej zwycięzcę, a sama trasa otwiera zwycięzcę z opublikowanej listy katalogu."
 }

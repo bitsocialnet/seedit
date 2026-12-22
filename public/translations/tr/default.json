@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "s/{{directoryCode}} için henüz oylama yok.",
   "directory_voting_unavailable": "Oy vermek için Seedit'in eşler arası bağlantısı gerekir, şu anda kullanılamıyor.",
   "gold_buy_legacy_wallet": "Seedit gold bu hesap için henüz satılmıyor. Hesap daha eski bir yerleşik cüzdan kullanıyor: başka bir cihazda anahtarıyla veya giriş yapılarak geri yüklenirse farklı bir adres alır ve seedit gold asla başka bir adrese taşınamaz. Bu sayfa bu hesap için hiçbir ödeme almaz.",
-  "gold_buy_legacy_expiry": "Bu hesabın seedit gold bitiş tarihi: {{date}}"
+  "gold_buy_legacy_expiry": "Bu hesabın seedit gold bitiş tarihi: {{date}}",
+  "directory_vote_explanation": "Seedit'in kısa s/ yolları dizinlerdir: topluluklar her yol için yarışır. Oylar dizin sayfasının sırasını ve kazananını belirler; yolun kendisi ise yayımlanan dizin listesinin kazananını açar."
 }

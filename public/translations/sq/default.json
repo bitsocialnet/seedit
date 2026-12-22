@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "Ende nuk ka votim për s/{{directoryCode}}.",
   "directory_voting_unavailable": "Votimi kërkon lidhjen peer-to-peer të Seedit, e cila nuk është e disponueshme tani.",
   "gold_buy_legacy_wallet": "Seedit gold nuk shitet ende për këtë llogari. Llogaria përdor një portofol të integruar më të vjetër: rikthimi i saj në një pajisje tjetër, nga çelësi ose duke hyrë, do t'i jepte një adresë të ndryshme, dhe seedit gold nuk mund të zhvendoset kurrë te një adresë tjetër. Kjo faqe nuk pranon asnjë pagesë për të.",
-  "gold_buy_legacy_expiry": "Data e skadimit të seedit gold të kësaj llogarie: {{date}}"
+  "gold_buy_legacy_expiry": "Data e skadimit të seedit gold të kësaj llogarie: {{date}}",
+  "directory_vote_explanation": "Rrugët e shkurtra s/ të Seedit janë drejtori: komunitetet konkurrojnë për çdo rrugë. Votat përcaktojnë renditjen e faqes së drejtorisë dhe fituesin e saj, ndërsa vetë rruga hap fituesin e listës së publikuar të drejtorisë."
 }

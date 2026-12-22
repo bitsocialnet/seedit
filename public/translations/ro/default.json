@@ -624,5 +624,6 @@
   "directory_voting_no_contest": "Nu există încă un vot pentru s/{{directoryCode}}.",
   "directory_voting_unavailable": "Votul are nevoie de conexiunea peer-to-peer a Seedit, care nu este disponibilă acum.",
   "gold_buy_legacy_wallet": "Seedit gold nu se vinde încă pentru acest cont. Contul folosește un portofel integrat mai vechi: restaurarea lui pe alt dispozitiv, din cheie sau prin autentificare, i-ar da o adresă diferită, iar seedit gold nu poate fi mutat niciodată pe altă adresă. Această pagină nu acceptă nicio plată pentru el.",
-  "gold_buy_legacy_expiry": "Data expirării seedit gold pentru acest cont: {{date}}"
+  "gold_buy_legacy_expiry": "Data expirării seedit gold pentru acest cont: {{date}}",
+  "directory_vote_explanation": "Rutele scurte s/ din Seedit sunt directoare: comunitățile concurează pentru fiecare rută. Voturile ordonează pagina unui director și îi stabilesc câștigătorul, în timp ce ruta în sine deschide câștigătorul din lista publicată a directorului."
 }
