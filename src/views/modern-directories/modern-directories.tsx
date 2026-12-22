@@ -154,7 +154,8 @@ const voteFormClasses = {
   form: styles.voteForm,
   label: styles.voteFormLabel,
   input: styles.voteFormInput,
-  button: `${modernStyles.secondaryButton} ${modernStyles.sentenceCase}`,
+  button: modernStyles.secondaryButton,
+  buttonText: modernStyles.sentenceCase,
 };
 
 interface VoteButtonProps {

@@ -10,12 +10,16 @@
   pointer-events: none;
   padding: 3px 6px;
   z-index: 100000;
-  font: normal x-small verdana, arial, helvetica, sans-serif;
+  font:
+    normal x-small verdana,
+    arial,
+    helvetica,
+    sans-serif;
 }
 
 .tooltip::before {
   position: absolute;
-  content: "";
+  content: '';
   display: block;
   left: 0;
   height: 0;
@@ -27,7 +31,7 @@
 
 .tooltip::after {
   position: absolute;
-  content: "";
+  content: '';
   display: block;
   left: 0;
   margin-left: 9px;

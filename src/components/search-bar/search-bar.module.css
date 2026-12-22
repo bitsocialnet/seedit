@@ -4,7 +4,7 @@
   min-width: 300px;
 }
 
-.searchBar input[type="text"] {
+.searchBar input[type='text'] {
   position: relative;
   border: 1px solid gray;
   background-color: var(--background);
@@ -20,16 +20,16 @@
 }
 
 @media (max-width: 639px) {
-  .mobileInfobar input[type="text"] {
+  .mobileInfobar input[type='text'] {
     width: 100%;
   }
 
   .mobileInfobar .infobar {
-    width: calc(100% - 22px);  
+    width: calc(100% - 22px);
   }
 }
 
-.searchBar input[type="submit"] {
+.searchBar input[type='submit'] {
   background-color: transparent;
   background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAMAAACelLz8AAAAb1BMVEUAAACJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYm4Po3NAAAAJXRSTlMAAQIEDBAREhMUJS0uQ09QV19hZG1udHmbnJ64xMXGx8jOz9DUayO31AAAANNJREFUeAGF0fFugjAUhfGDg3W1blMEC2IV8Lz/My4nEnK7jOz3380nN7XFy0fdJzL1tUeujBMXUyxh7Acaw96UBzPj2sqBmtuDc6Edqe+0U6Km/v01VJ2muJxtUnnDYqc2e0itbRVWlXbWkJ5kC6MleYUkkgcYgWSCkKSD4Uiy+CdpYfi98Pb3MRqS3fbhzxA/61e77C8/vbmorrIXdcmvtwnOhWaknNZH0Zw7mqfcbGWcuXheTqaJr6+JvHVnDxzzJkUBUZNvZGy7Y7PZZH097p8/V4YmEaKXKKIAAAAASUVORK5CYII=');
   background-size: 13px 13px;
@@ -44,7 +44,7 @@
   font-size: 0px;
 }
 
-.searchBar input[type="submit"]:hover {
+.searchBar input[type='submit']:hover {
   background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAMAAACelLz8AAAAeFBMVEUAAACJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYl3r/6iAAAAJ3RSTlMAAQMFDhMUFhcYLC02N1FfYGlydXiDhIuRuru8vt3s7e7v8PH4+fpBQVyrAAAA1ElEQVR4AYXQcW+CMBBA8cPBuk7cpgiCiFUE3/f/hksuDbmakf3+uuSl5DhR8lH1AUJfeUnl7UQ0tbktnwPGsDXlTuKxtFzfjM3OubIZ9V0eUwvQv4sqOoA27jYB/ZtEmw6Yvc4VMBayKEag0rEHGjEa4KJTAHY2lUDQCcDZ5ACyf1IAytcPXv9eowbO68sfdfQz0G2SX356c6iusIc6peetS+fKegTgINH2wav90ob1lrcz0fN0SJv46hLgej56kb1pUZaJiu1HUqbdZLXZZH3fb1+/i3YpBcVhtqwAAAAASUVORK5CYII=');
   cursor: pointer;
 }
@@ -65,7 +65,10 @@
   margin-top: 5px;
   margin-bottom: 12px;
   will-change: transform;
-  transition: transform 0.3s linear, visibility 0.3s linear, height 0.3s linear;
+  transition:
+    transform 0.3s linear,
+    visibility 0.3s linear,
+    height 0.3s linear;
   transform-origin: top;
 }
 
@@ -98,8 +101,8 @@
   padding-bottom: 10px;
 }
 
-.infobar input[type="checkbox"] {
-  margin: 2px .5em 0 0;
+.infobar input[type='checkbox'] {
+  margin: 2px 0.5em 0 0;
 }
 
 .searchBarWrapper {
@@ -136,7 +139,8 @@
   overflow: hidden;
 }
 
-.dropdownItem:hover, .activeDropdownItem {
+.dropdownItem:hover,
+.activeDropdownItem {
   background-color: var(--text-primary);
   color: var(--background);
 }
@@ -198,7 +202,6 @@
   font-family: monospace, monospace;
   word-break: break-word;
 }
-
 
 /* The page variant: old.reddit's .searchpane above its search results, with its
    15px box, the blue magnifier button and the options listed under the box. */

@@ -52,9 +52,13 @@
 
 .tooltipContent {
   white-space: pre-wrap;
-  font: 10px verdana, arial, helvetica, sans-serif;
+  font:
+    10px verdana,
+    arial,
+    helvetica,
+    sans-serif;
   color: var(--info-tooltip-text);
-  margin: .5em;
+  margin: 0.5em;
 }
 
 .tooltipInner::before {

@@ -7,6 +7,7 @@ interface DirectoryVoteFormClasses {
   label: string;
   input: string;
   button: string;
+  buttonText?: string;
 }
 
 /** Votes for a community the directory does not list yet, which adds it to the page. */
@@ -38,7 +39,7 @@ const DirectoryVoteForm = ({ voting, classes }: { voting: DirectoryVotingState; 
         spellCheck={false}
       />
       <button type='submit' className={classes.button} disabled={!voting.canVote}>
-        {voting.isFormPending ? '…' : t('upvote')}
+        <span className={classes.buttonText}>{voting.isFormPending ? '…' : t('upvote')}</span>
       </button>
     </form>
   );

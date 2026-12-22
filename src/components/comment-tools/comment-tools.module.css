@@ -92,13 +92,16 @@
 }
 
 @media (min-width: 640px) {
-  .reportButton, .crosspostButton, .embedButton {
+  .reportButton,
+  .crosspostButton,
+  .embedButton {
     display: block;
   }
 }
 
 @media (max-width: 640px) {
-  .reportButton, .embedButton {
+  .reportButton,
+  .embedButton {
     display: none !important;
   }
 }

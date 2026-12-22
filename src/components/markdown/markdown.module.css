@@ -51,7 +51,8 @@
   margin-bottom: 15px;
 }
 
-.markdown h3, .markdown h4 {
+.markdown h3,
+.markdown h4 {
   font-size: 16px;
   margin-bottom: 10px;
 }
@@ -60,7 +61,8 @@
   font-weight: normal;
 }
 
-.markdown h5, .markdown h6 {
+.markdown h5,
+.markdown h6 {
   font-size: 14px;
   margin-bottom: 10px;
 }
@@ -74,7 +76,8 @@
   margin-bottom: 5px;
 }
 
-.markdown pre, .markdown code:not(pre code) {
+.markdown pre,
+.markdown code:not(pre code) {
   border: 1px solid var(--code-border);
   background-color: var(--code-background);
   border-radius: 2px;
