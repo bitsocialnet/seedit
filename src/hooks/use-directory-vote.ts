@@ -27,7 +27,7 @@ export type DirectoryVoteOutcome =
   | { status: 'community-not-found' }
   /** The community's record could not be loaded, and a vote would list a community nobody can open. */
   | { status: 'community-unreachable' }
-  /** The directory was left while the community was resolving or its record loading, so nothing was published. */
+  /** The directory or the account was left while the community was resolving or its record loading, so nothing was published. */
   | { status: 'cancelled' }
   | { status: 'ineligible'; address: string; error: string; testnet: boolean }
   | { status: 'failed'; error: Error };
@@ -99,13 +99,13 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   const [pendingVote, setPendingVote] = useState<PendingDirectoryVote>();
   const directoryScopeRef = useRef<AbortController>(undefined);
 
-  // Leaving the directory, or moving to another one, cancels a vote still resolving its community or
-  // checking its record, so it is never published for a directory the user left.
+  // Leaving the directory, moving to another one, or switching accounts cancels a vote still resolving its
+  // community or checking its record, so it is never published for a directory or by an account the user left.
   useEffect(() => {
     const scope = new AbortController();
     directoryScopeRef.current = scope;
     return () => scope.abort();
-  }, [criteria?.contestId]);
+  }, [criteria?.contestId, voteSigner?.address]);
 
   // A vote stored for an older manifest revision lives on a dead topic, so it is not this contest's vote.
   const votedCommunity = storedVote && contest && storedVote.topic === contest.topic ? storedVote.community : undefined;

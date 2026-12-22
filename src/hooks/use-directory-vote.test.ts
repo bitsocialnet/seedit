@@ -22,7 +22,7 @@ const testState = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
 
 vi.mock('../lib/directory-vote-signer', () => ({
-  getAccountVoteSigner: (account: unknown) => (account ? { address: '0xvoter', signer: {} } : undefined),
+  getAccountVoteSigner: (account: unknown) => (account ? { address: (account as { voter?: string }).voter ?? '0xvoter', signer: {} } : undefined),
 }));
 
 vi.mock('../lib/browser-libp2p-account', () => ({
@@ -216,6 +216,26 @@ describe('useDirectoryVote submitCommunity', () => {
 
     expect(await pending).toEqual({ status: 'cancelled' });
     expect((testState.account as { pkc: { getCommunity: ReturnType<typeof vi.fn> } }).pkc.getCommunity).not.toHaveBeenCalled();
+    expect(testState.publishDirectoryVote).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it('cancels without voting when the user switches accounts while the community resolves', async () => {
+    let finishResolving: () => void = () => {};
+    const { submitCommunity, switchDirectory, unmount } = await mount(
+      async () => ({ address: 'new-community.bso' }),
+      (address) =>
+        new Promise((resolve) => {
+          finishResolving = () => resolve({ status: 'resolved', target: { name: address, publicKey: '12D3KooWNewCommunity' } });
+        }),
+    );
+
+    const pending = submitCommunity();
+    testState.account = { ...(testState.account as object), voter: '0xother' };
+    await switchDirectory({ ...voteTally });
+    finishResolving();
+
+    expect(await pending).toEqual({ status: 'cancelled' });
     expect(testState.publishDirectoryVote).not.toHaveBeenCalled();
     unmount();
   });
