@@ -42,7 +42,7 @@ Directory pages count live votes over pubsub, one per address that passes the ga
 - While the contests are gated by a testnet contract, votes are shown but change neither the order nor the winner.
 - Once they are gated on Ethereum mainnet, a directory page orders candidates by votes and names the confirmed leader as the winner.
 - `/s/<code>`, subscriptions and winner-change prompts keep following the published snapshot, never a live tally: a tally differs between clients while votes arrive, and only a new revision triggers the winner review. When the two disagree, the page says which community the route still opens.
-- A community that is only nominated by votes is joined as an exact address, without directory provenance.
+- Only the published winner is joined with directory provenance. Any other community on the page, including one that leads the votes or is only nominated by them, is joined as an exact address.
 
 ## Subscription provenance
 

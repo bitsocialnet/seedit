@@ -232,6 +232,8 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
         <ol className={styles.candidates}>
           {visibleCandidates.map((row) => {
             const { candidate, community, rankIndex, isWinner, nominated } = row;
+            // Only the published winner is joined as the directory's choice, so any other row subscribes to its exact address.
+            const isListedWinner = candidate.address === listedWinner?.address;
             return (
               <li key={candidate.address} className={styles.candidate}>
                 <span className={styles.rank} aria-label={`Rank ${rankIndex + 1}`}>
@@ -243,7 +245,7 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
                   community={community.createdAt ? community : undefined}
                   nsfw={deriveCommunityNsfw(community, candidate) === true}
                   tags={candidate.tags}
-                  directoryCode={nominated ? undefined : directoryCode}
+                  directoryCode={isListedWinner ? directoryCode : undefined}
                   directoryRevision={list.revision}
                   facts={
                     <>

@@ -170,6 +170,8 @@ describe('ModernDirectories', () => {
       ['first.bso', false],
     ]);
     expect(container.textContent).toContain('directory_vote_winner_pending first.bso');
+    // Only the published winner is joined as the directory's choice; the voted one is not that list revision's winner.
+    expect(Array.from(container.querySelectorAll('article')).map((row) => row.getAttribute('data-directory'))).toEqual([null, null, 'memes']);
   });
 
   it('shows not found for a code that names no directory', async () => {
