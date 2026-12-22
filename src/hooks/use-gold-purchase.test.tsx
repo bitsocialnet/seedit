@@ -282,9 +282,10 @@ describe('useGoldPurchase', () => {
 
   // The real contract client, so that what the page passes on decides the outcome.
   it.each([
-    ['right after a confirmed purchase', false],
-    ['after a payment declined since that purchase', true],
-  ])('keeps a renewal unconfirmed while it is pending, %s, when the node asked just before paying is a block behind', async (_when, declinesFirst) => {
+    ['right after a confirmed purchase', false, false],
+    ['after a payment declined since that purchase', true, false],
+    ['after leaving the page and coming back since that purchase', false, true],
+  ])('keeps a renewal unconfirmed while it is pending, %s, when the node asked just before paying is a block behind', async (_when, declinesFirst, comesBack) => {
     const { purchaseGold: realPurchaseGold } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
     const EXPIRY_BEFORE_BOTH = 1_800_000_000;
     vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: EXPIRY_BEFORE_BOTH });
@@ -308,6 +309,13 @@ describe('useGoldPurchase', () => {
     if (declinesFirst) {
       vi.mocked(purchaseGold).mockRejectedValueOnce(Object.assign(new Error('User rejected'), { code: 4001 }));
       await act(() => latest.buy(0));
+    }
+    if (comesBack) {
+      // The app keeps running: only the page is closed and opened again, and its read is still the stale one.
+      act(() => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(latest.purchase).toEqual({ status: 'idle' });
     }
 
     vi.mocked(purchaseGold).mockImplementationOnce((options) => realPurchaseGold({ ...options, client, provider: { request } as unknown as EIP1193Provider }));

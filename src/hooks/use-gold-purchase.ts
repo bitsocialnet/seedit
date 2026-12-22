@@ -28,6 +28,13 @@ import {
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { useSignIn } from './use-sign-in';
 
+/**
+ * The expiry each confirmed payment bought. Kept apart from the status, which a later payment replaces, and outside
+ * the hook, so that leaving the page and coming back does not forget it.
+ */
+const confirmedExpiries = new Map<string, number>();
+const getConfirmedExpiryKey = ({ chain, address }: GoldDeployment, holder: Address) => `${chain.id}:${address}:${holder}`;
+
 export type GoldPurchaseStatus =
   | { status: 'idle' }
   | { status: 'pending'; step: GoldPurchaseStep }
@@ -121,8 +128,6 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
 
   // The status only blocks a second click once it has rendered, so the lock is kept apart from it.
   const paying = useRef(new Set<Address>());
-  // Kept apart from the status, which a later payment replaces.
-  const confirmedExpiry = useRef(new Map<Address, number>());
   const run = async (payer: Address, pay: (onStatus: (status: GoldPurchaseStatus) => void) => Promise<GoldPurchaseStatus>) => {
     if (paying.current.has(payer)) return;
     paying.current.add(payer);
@@ -131,7 +136,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
     paying.current.delete(payer);
     onStatus(result);
     if (result.status === 'purchased') {
-      confirmedExpiry.current.set(payer, result.expiresAt);
+      if (deployment) confirmedExpiries.set(getConfirmedExpiryKey(deployment, payer), result.expiresAt);
       reload();
     }
     return result;
@@ -156,7 +161,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
           deployment,
           holder,
           planId,
-          expiryKnown: Math.max(gold?.expiresAt ?? 0, confirmedExpiry.current.get(holder) ?? 0),
+          expiryKnown: Math.max(gold?.expiresAt ?? 0, confirmedExpiries.get(getConfirmedExpiryKey(deployment, holder)) ?? 0),
           onStep: (step) => onStatus({ status: 'pending', step }),
           onSent: (payment) => {
             settling = payment;
