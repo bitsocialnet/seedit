@@ -78,9 +78,13 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
     throw new Error(`unexpected read ${functionName}`);
   });
   const waitForTransactionReceipt = vi.fn(async () => ({ status: 'success', transactionHash: HASH, logs: [purchasedLog()], ...receipt }));
+  // Not included yet when the payment has just been sent, unless a test says otherwise.
+  const getTransactionReceipt = vi.fn(async () => {
+    throw new Error('The transaction receipt could not be found');
+  });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
-    client: { readContract, simulateContract, waitForTransactionReceipt } as unknown as PublicClient,
+    client: { readContract, simulateContract, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
     readContract,
     simulateContract,
     waitForTransactionReceipt,
@@ -242,10 +246,47 @@ describe('purchaseGold', () => {
     const onSent = vi.fn();
     const error = await purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent }).catch((caught) => caught);
     expect(error).toBeInstanceOf(GoldPurchaseUnconfirmedError);
-    expect(error.hash).toBe(HASH);
-    expect(onSent).toHaveBeenCalledWith(HASH);
+    const payment = { hash: HASH, expiryBefore: 0 } as const;
+    expect(error.payment).toEqual(payment);
+    expect(onSent).toHaveBeenCalledWith(payment);
 
-    expect(await confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, client })).toEqual({ hash: HASH, expiresAt: PAID_EXPIRY });
+    expect(await confirmGoldPurchase({ deployment, holder: HOLDER, client, ...payment })).toEqual({ hash: HASH, expiresAt: PAID_EXPIRY });
+  });
+
+  it("hands over the expiry of the holder's gold from before a renewal", async () => {
+    const onSent = vi.fn();
+    const { client } = createClient({ tokenId: BigInt(7), expiresAt: BigInt(1_800_000_000) });
+    // The contract keeps answering 1_800_000_000, so only the receipt can confirm it.
+    await purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent });
+    expect(onSent).toHaveBeenCalledWith({ hash: HASH, expiryBefore: 1_800_000_000 });
+  });
+
+  // viem finds a replacement only when it is included during the wait, so the hash alone times out on every check.
+  it('confirms a payment whose replacement was included before the check started', async () => {
+    const { client, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    for (const expiryBefore of [0, 1_800_000_000]) {
+      expect(await confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore, client })).toEqual({ expiresAt: PAID_EXPIRY });
+    }
+    expect(waitForTransactionReceipt).not.toHaveBeenCalled();
+    // The gold the holder already had is no sign of a payment.
+    await expect(confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: PAID_EXPIRY, client })).rejects.toBeInstanceOf(GoldPurchaseUnconfirmedError);
+  });
+
+  it('confirms a payment whose replacement the wait missed', async () => {
+    const { client, readContract, waitForTransactionReceipt } = createClient();
+    waitForTransactionReceipt.mockImplementationOnce(async () => {
+      readContract.mockResolvedValue(BigInt(PAID_EXPIRY));
+      throw new Error('Timed out while waiting for transaction');
+    });
+    expect(await confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toEqual({ expiresAt: PAID_EXPIRY });
+  });
+
+  it('leaves a payment unconfirmed when neither its receipt nor the contract can be read', async () => {
+    const { client, readContract, waitForTransactionReceipt } = createClient();
+    readContract.mockRejectedValue(new Error('HTTP request failed'));
+    waitForTransactionReceipt.mockRejectedValue(new Error('HTTP request failed'));
+    await expect(confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).rejects.toBeInstanceOf(GoldPurchaseUnconfirmedError);
   });
 
   // viem resolves with the receipt of whatever transaction took the payment's nonce in the wallet.

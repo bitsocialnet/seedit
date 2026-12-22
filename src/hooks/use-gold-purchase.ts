@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
-import type { Address, Hex } from 'viem';
+import type { Address } from 'viem';
 import {
   confirmGoldPurchase,
+  findLandedGoldPayment,
   GoldPurchaseCancelledError,
   GoldPurchaseUnconfirmedError,
   GoldWalletMissingError,
@@ -15,7 +16,15 @@ import {
   type GoldState,
 } from '../lib/gold-contract';
 import { getGoldHolderAddress } from '../lib/gold-holder';
-import { readGoldPayment, removeGoldPayment, storeGoldPayment, subscribeToGoldPayments } from '../lib/gold-payment';
+import {
+  giveUpGoldPayment,
+  parseGoldPayment,
+  readGoldPayment,
+  removeGoldPayment,
+  storeGoldPayment,
+  subscribeToGoldPayments,
+  type SentGoldPayment,
+} from '../lib/gold-payment';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { useSignIn } from './use-sign-in';
 
@@ -24,7 +33,7 @@ export type GoldPurchaseStatus =
   | { status: 'pending'; step: GoldPurchaseStep }
   | ({ status: 'purchased' } & GoldPayment)
   /** Sent, but its receipt could not be read. It can still be included, so it must not be paid a second time. */
-  | { status: 'unconfirmed'; hash: Hex }
+  | ({ status: 'unconfirmed' } & SentGoldPayment)
   | { status: 'no-wallet' }
   | { status: 'rejected' }
   | { status: 'failed'; error: Error };
@@ -47,8 +56,8 @@ export interface GoldPurchaseState {
   buy: (planId: number) => Promise<void>;
   /** Looks again for an unconfirmed payment. */
   checkPayment: () => Promise<void>;
-  /** Drops an unconfirmed payment that the buyer knows will never be included, so that they can pay again. */
-  forgetPayment: () => void;
+  /** Gives up on an unconfirmed payment that the buyer says will never be included, so that they can pay again unless their gold shows that it was. */
+  forgetPayment: () => Promise<void>;
 }
 
 const IDLE: GoldPurchaseStatus = { status: 'idle' };
@@ -63,8 +72,8 @@ const settlePayment = async (payment: Promise<GoldPayment>): Promise<GoldPurchas
     if (error instanceof GoldWalletMissingError) return { status: 'no-wallet' };
     if (isUserRejection(error) || error instanceof GoldPurchaseCancelledError) return { status: 'rejected' };
     if (error instanceof GoldPurchaseUnconfirmedError) {
-      console.warn('Could not confirm the seedit gold payment', error.hash, error.receiptError);
-      return { status: 'unconfirmed', hash: error.hash };
+      console.warn('Could not confirm the seedit gold payment', error.payment.hash, error.receiptError);
+      return { status: 'unconfirmed', ...error.payment };
     }
     console.error('Failed to purchase seedit gold', error);
     return { status: 'failed', error: asError(error) };
@@ -85,8 +94,8 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   const [payments, setPayments] = useState<Partial<Record<Address, GoldPurchaseStatus>>>({});
   const payment = (holder && payments[holder]) ?? IDLE;
   // A payment sent before a reload, or by another tab, is still to be confirmed.
-  const sentHash = useSyncExternalStore(subscribeToGoldPayments, () => readGoldPayment(deployment, holder));
-  const purchase: GoldPurchaseStatus = sentHash && payment.status !== 'pending' ? { status: 'unconfirmed', hash: sentHash } : payment;
+  const sentPayment = parseGoldPayment(useSyncExternalStore(subscribeToGoldPayments, () => readGoldPayment(deployment, holder)));
+  const purchase: GoldPurchaseStatus = sentPayment && !sentPayment.isGivenUp && payment.status !== 'pending' ? { status: 'unconfirmed', ...sentPayment } : payment;
 
   // A result read for another account or an earlier reload is stale, so it reads as still loading.
   const key = `${holder}:${reloadCount}`;
@@ -109,11 +118,11 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
 
   // The status only blocks a second click once it has rendered, so the lock is kept apart from it.
   const paying = useRef(new Set<Address>());
-  const run = async (payer: Address, pay: (onStatus: (status: GoldPurchaseStatus) => void) => Promise<GoldPayment>) => {
+  const run = async (payer: Address, pay: (onStatus: (status: GoldPurchaseStatus) => void) => Promise<GoldPurchaseStatus>) => {
     if (paying.current.has(payer)) return;
     paying.current.add(payer);
     const onStatus = (status: GoldPurchaseStatus) => setPayments((current) => ({ ...current, [payer]: status }));
-    const result = await settlePayment(pay(onStatus));
+    const result = await pay(onStatus);
     paying.current.delete(payer);
     onStatus(result);
     if (result.status === 'purchased') reload();
@@ -123,36 +132,60 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   const buy = async (planId: number) => {
     if (needsSignIn) return openSignIn('signup');
     if (!deployment || !holder || purchase.status === 'unconfirmed') return;
-    let sent: Hex | undefined;
-    const result = await run(holder, (onStatus) =>
-      purchaseGold({
-        deployment,
-        holder,
-        planId,
-        onStep: (step) => onStatus({ status: 'pending', step }),
-        onSent: (hash) => {
-          sent = hash;
-          storeGoldPayment(deployment, holder, hash);
-        },
-      }),
-    );
-    if (sent && result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, sent);
+    // A payment given up on can still have landed since: a replacement may have been pending back then.
+    const givenUp = parseGoldPayment(readGoldPayment(deployment, holder));
+    if (givenUp && !givenUp.isGivenUp) return;
+    let settling: SentGoldPayment | undefined;
+    const result = await run(holder, (onStatus) => {
+      const pay = async () => {
+        if (givenUp) {
+          onStatus({ status: 'pending', step: 'connecting' });
+          const landed = await findLandedGoldPayment({ deployment, holder, ...givenUp });
+          settling = landed && givenUp;
+          if (landed) return landed;
+        }
+        return purchaseGold({
+          deployment,
+          holder,
+          planId,
+          onStep: (step) => onStatus({ status: 'pending', step }),
+          onSent: (payment) => {
+            settling = payment;
+            storeGoldPayment(deployment, holder, payment);
+          },
+        });
+      };
+      return settlePayment(pay());
+    });
+    if (settling && result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, settling.hash);
   };
 
   const checkPayment = async () => {
     if (!deployment || !holder || purchase.status !== 'unconfirmed') return;
-    const { hash } = purchase;
+    const { status: _status, ...sent } = purchase;
     const result = await run(holder, (onStatus) => {
       onStatus({ status: 'pending', step: 'mining' });
-      return confirmGoldPurchase({ deployment, holder, hash });
+      return settlePayment(confirmGoldPurchase({ deployment, holder, ...sent }));
     });
-    if (result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, hash);
+    if (result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, sent.hash);
   };
 
-  const forgetPayment = () => {
+  const forgetPayment = async () => {
     if (!deployment || !holder || purchase.status !== 'unconfirmed') return;
-    setPayments((current) => ({ ...current, [holder]: IDLE }));
-    removeGoldPayment(deployment, holder, purchase.hash);
+    const { status: _status, ...sent } = purchase;
+    const result = await run(holder, async (onStatus) => {
+      onStatus({ status: 'pending', step: 'mining' });
+      try {
+        const landed = await findLandedGoldPayment({ deployment, holder, ...sent });
+        return landed ? { status: 'purchased', ...landed } : IDLE;
+      } catch (error) {
+        // Not known to be unpaid, so there is still no second payment.
+        console.warn('Could not give up on the seedit gold payment', sent.hash, error);
+        return { status: 'unconfirmed', ...sent };
+      }
+    });
+    if (result?.status === 'purchased') removeGoldPayment(deployment, holder, sent.hash);
+    if (result?.status === 'idle') giveUpGoldPayment(deployment, holder, sent);
   };
 
   // The payment's own event says what it bought. The read after it can be answered by a node that is a block behind.

@@ -16,9 +16,10 @@ import path from 'node:path';
 import { env } from 'node:process';
 import { createPublicClient, createWalletClient, http, parseEther, parseUnits, type Abi, type Address, type EIP1193Provider, type Hex } from 'viem';
 import { hardhat } from 'viem/chains';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   confirmGoldPurchase,
+  findLandedGoldPayment,
   getGoldPaymentWei,
   getGoldPurchaseProblem,
   GoldPurchaseCancelledError,
@@ -28,6 +29,7 @@ import {
   type GoldPurchaseStep,
 } from './gold-contract';
 import { getGoldHolderAddress } from './gold-holder';
+import type { SentGoldPayment } from './gold-payment';
 
 const RPC_URL = env.GOLD_LOCAL_CHAIN_RPC_URL;
 const ARTIFACTS = env.GOLD_LOCAL_CHAIN_ARTIFACTS;
@@ -130,7 +132,7 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
     const { hash, expiresAt } = await purchaseGold({ deployment, holder, planId: 0, provider, onStep: (step) => steps.push(step) });
 
     expect(steps).toEqual(['connecting', 'confirming', 'mining']);
-    const [transaction, receipt] = await Promise.all([client.getTransaction({ hash }), client.getTransactionReceipt({ hash })]);
+    const [transaction, receipt] = await Promise.all([client.getTransaction({ hash: hash! }), client.getTransactionReceipt({ hash: hash! })]);
     expect(receipt.status).toBe('success');
     expect(transaction.from.toLowerCase()).toBe(payer.toLowerCase());
     // Sent: the quote plus the 2% buffer.
@@ -199,10 +201,47 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
     const wallet = createWalletClient({ chain: hardhat, transport: http(RPC_URL) });
     // What a wallet's Cancel button sends: nothing, to the payer itself.
     const cancellation = await wallet.sendTransaction({ account: payer, to: payer, value: BigInt(0) });
-    await expect(confirmGoldPurchase({ deployment, holder, hash: cancellation })).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
+    await expect(confirmGoldPurchase({ deployment, holder, hash: cancellation, expiryBefore: 0 })).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
 
     const paid = await purchaseGold({ deployment, holder: payout, planId: 0, provider: createWallet().provider });
-    expect(await confirmGoldPurchase({ deployment, holder: payout, hash: paid.hash })).toEqual(paid);
+    expect(await confirmGoldPurchase({ deployment, holder: payout, hash: paid.hash!, expiryBefore: 0 })).toEqual(paid);
+  });
+
+  // The wallet's Speed up button, pressed after the page stopped waiting: the same payment, nonce included, for more gas.
+  it('confirms a payment sped up before the check starts by the gold it bought, and finds none before it is included', async () => {
+    const buyer = payer;
+    let sent: SentGoldPayment | undefined;
+    // Nothing is mined, so the page's own wait goes on; the check below starts as it would after a reload.
+    await rpc('evm_setAutomine', [false]);
+    try {
+      void purchaseGold({ deployment, holder: buyer, planId: 0, provider: createWallet().provider, onSent: (payment) => (sent = payment) }).catch(() => {});
+      await vi.waitFor(() => expect(sent).toBeDefined(), { timeout: 5000 });
+      const { nonce, maxFeePerGas, maxPriorityFeePerGas, gas, value, input } = await client.getTransaction({ hash: sent!.hash });
+      expect(await findLandedGoldPayment({ deployment, holder: buyer, ...sent! })).toBeUndefined();
+
+      const wallet = createWalletClient({ chain: hardhat, transport: http(RPC_URL) });
+      const spedUp = await wallet.sendTransaction({
+        account: payer,
+        to: deployment.address,
+        data: input,
+        value,
+        gas,
+        nonce,
+        maxFeePerGas: maxFeePerGas! * BigInt(2),
+        maxPriorityFeePerGas: maxPriorityFeePerGas! * BigInt(2),
+      });
+      await rpc('evm_mine');
+      expect((await client.getTransactionReceipt({ hash: spedUp })).status).toBe('success');
+      await expect(client.getTransactionReceipt({ hash: sent!.hash })).rejects.toThrow();
+    } finally {
+      await rpc('evm_setAutomine', [true]);
+    }
+
+    const { expiresAt } = await readGoldState(deployment, buyer);
+    expect(sent!.expiryBefore).toBe(0);
+    // Well under viem's 180 s wait, which would end without the replacement.
+    expect(await confirmGoldPurchase({ deployment, holder: buyer, ...sent! })).toEqual({ expiresAt });
+    expect(await findLandedGoldPayment({ deployment, holder: buyer, ...sent! })).toEqual({ expiresAt });
   });
 
   // Last: it moves the chain's clock past the price feed's staleness limit.

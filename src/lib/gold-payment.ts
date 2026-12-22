@@ -3,6 +3,15 @@
 // another tab overwrites it, and a hash of one chain is never looked for on another.
 import { isHash, type Address, type Hex } from 'viem';
 
+export interface SentGoldPayment {
+  /** As the wallet first sent it. Speeding it up in the wallet makes it land under another hash. */
+  hash: Hex;
+  /** When the holder's gold expired just before the payment, in unix seconds; 0 without gold. A later expiry means that the payment landed. */
+  expiryBefore: number;
+  /** The buyer said that it will never be included. Kept, because it can still land before they pay again. */
+  isGivenUp?: boolean;
+}
+
 interface PaymentTarget {
   chain: { id: number };
   address: Address;
@@ -10,6 +19,9 @@ interface PaymentTarget {
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
+
+// What the browser refused to store (full or blocked storage), kept until the page is closed.
+const unstored = new Map<string, string>();
 
 const getPaymentKey = ({ chain, address }: PaymentTarget, holder: Address) => `seedit-gold-payment:${chain.id}:${address}:${holder}`;
 
@@ -23,32 +35,50 @@ export const subscribeToGoldPayments = (listener: () => void): (() => void) => {
   };
 };
 
-export const readGoldPayment = (deployment: PaymentTarget | undefined, holder: Address | undefined): Hex | undefined => {
-  if (!deployment || !holder) return undefined;
+/** The stored text and not the payment it describes, so that useSyncExternalStore sees the same value until it changes. */
+export const readGoldPayment = (deployment: PaymentTarget | undefined, holder: Address | undefined): string => {
+  if (!deployment || !holder) return '';
+  const key = getPaymentKey(deployment, holder);
   try {
-    const stored = localStorage.getItem(getPaymentKey(deployment, holder));
-    return stored && isHash(stored) ? stored : undefined;
+    return unstored.get(key) ?? localStorage.getItem(key) ?? '';
   } catch {
-    return undefined;
+    return '';
   }
 };
 
-export const storeGoldPayment = (deployment: PaymentTarget, holder: Address, hash: Hex): void => {
+export const parseGoldPayment = (stored: string): SentGoldPayment | undefined => {
+  const [hash, expiryBefore, givenUp] = stored.split(':');
+  return hash && expiryBefore && isHash(hash) && /^\d+$/.test(expiryBefore)
+    ? { hash, expiryBefore: Number(expiryBefore), ...(givenUp && { isGivenUp: true }) }
+    : undefined;
+};
+
+export const storeGoldPayment = (deployment: PaymentTarget, holder: Address, { hash, expiryBefore, isGivenUp }: SentGoldPayment): void => {
+  const key = getPaymentKey(deployment, holder);
+  const value = `${hash}:${expiryBefore}${isGivenUp ? ':given-up' : ''}`;
   try {
-    localStorage.setItem(getPaymentKey(deployment, holder), hash);
+    localStorage.setItem(key, value);
+    unstored.delete(key);
   } catch {
-    // Storage can be full or blocked; the page still tracks the payment until it is closed.
+    unstored.set(key, value);
   }
   notify();
 };
 
 /** Drops this payment's record only: another tab may have stored a newer payment since. */
 export const removeGoldPayment = (deployment: PaymentTarget, holder: Address, hash: Hex): void => {
-  if (readGoldPayment(deployment, holder) !== hash) return;
+  if (parseGoldPayment(readGoldPayment(deployment, holder))?.hash !== hash) return;
+  const key = getPaymentKey(deployment, holder);
+  unstored.delete(key);
   try {
-    localStorage.removeItem(getPaymentKey(deployment, holder));
+    localStorage.removeItem(key);
   } catch {
     // Blocked storage never kept it.
   }
   notify();
+};
+
+/** Marks this payment's record only, for the same reason. */
+export const giveUpGoldPayment = (deployment: PaymentTarget, holder: Address, payment: SentGoldPayment): void => {
+  if (parseGoldPayment(readGoldPayment(deployment, holder))?.hash === payment.hash) storeGoldPayment(deployment, holder, { ...payment, isGivenUp: true });
 };

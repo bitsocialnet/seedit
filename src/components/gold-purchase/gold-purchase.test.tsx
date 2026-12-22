@@ -38,7 +38,7 @@ const classes: GoldPurchaseClasses = {
 const buy = vi.fn(async () => {});
 const reload = vi.fn();
 const checkPayment = vi.fn(async () => {});
-const forgetPayment = vi.fn();
+const forgetPayment = vi.fn(async () => {});
 let hookState: GoldPurchaseState;
 
 vi.mock('../../hooks/use-gold-purchase', () => ({ useGoldPurchase: () => hookState }));
@@ -190,6 +190,11 @@ describe('GoldPurchase', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain('valid until');
     expect(container.textContent!.split('valid until')).toHaveLength(2);
 
+    // A payment that landed under a hash this device never saw has no transaction to link.
+    await render(loadedState({ purchase: { status: 'purchased', expiresAt: Math.floor(Date.now() / 1000) + YEAR } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.gold_buy_success);
+    expect(container.querySelector('[role="status"] a')).toBeNull();
+
     await render(loadedState({ purchase: { status: 'no-wallet' } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.gold_buy_no_wallet);
 
@@ -219,7 +224,7 @@ describe('GoldPurchase', () => {
   });
 
   it('says a sent payment is not confirmed yet, links it, and keeps the form locked so it is not paid twice', async () => {
-    await render(loadedState({ purchase: { status: 'unconfirmed', hash: HASH } }));
+    await render(loadedState({ purchase: { status: 'unconfirmed', hash: HASH, expiryBefore: 0 } }));
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain(strings.gold_buy_unconfirmed);
     expect(alert?.querySelector('a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);

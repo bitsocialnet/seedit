@@ -17,6 +17,7 @@ import {
 } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { GOLD_DEPLOYMENT_ID } from './gold-deployment-id';
+import type { SentGoldPayment } from './gold-payment';
 
 /** Where seedit gold (a MintPass contract, https://github.com/bitsocialnet/mintpass) is on sale. */
 export interface GoldDeployment {
@@ -135,22 +136,24 @@ const getGoldPublicClient = (deployment: GoldDeployment): PublicClient => {
   return client;
 };
 
+/** Unix seconds; undefined when the holder never had gold. */
+const readGoldExpiry = async (deployment: GoldDeployment, holder: Address, client: PublicClient): Promise<number | undefined> => {
+  const contract = { address: deployment.address, abi: goldAbi } as const;
+  const tokenId = await client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] });
+  // Token ids start at 1; 0 means the holder has no gold.
+  return tokenId > BigInt(0) ? Number(await client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] })) : undefined;
+};
+
 /** The plans on sale with their current price, and the holder's expiry when it has gold. */
 export const readGoldState = async (deployment: GoldDeployment, holder: Address | undefined, client = getGoldPublicClient(deployment)): Promise<GoldState> => {
   const contract = { address: deployment.address, abi: goldAbi } as const;
-  const [plans, tokenId] = await Promise.all([
-    client.readContract({ ...contract, functionName: 'plans' }),
-    holder ? client.readContract({ ...contract, functionName: 'tokenOf', args: [holder] }) : BigInt(0),
-  ]);
-  const [quotes, expiresAt] = await Promise.all([
-    Promise.all(plans.map((_plan, id) => client.readContract({ ...contract, functionName: 'quote', args: [BigInt(id)] }))),
-    // Token ids start at 1; 0 means the holder has no gold.
-    tokenId > BigInt(0) ? client.readContract({ ...contract, functionName: 'expiresAt', args: [tokenId] }) : undefined,
-  ]);
-  return {
-    plans: plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] })),
-    expiresAt: expiresAt === undefined ? undefined : Number(expiresAt),
+  const readPlans = async () => {
+    const plans = await client.readContract({ ...contract, functionName: 'plans' });
+    const quotes = await Promise.all(plans.map((_plan, id) => client.readContract({ ...contract, functionName: 'quote', args: [BigInt(id)] })));
+    return plans.map((plan, id) => ({ id, durationSeconds: Number(plan.duration), priceUsdCents: Number(plan.priceUsdCents), quoteWei: quotes[id] }));
   };
+  const [plans, expiresAt] = await Promise.all([readPlans(), holder ? readGoldExpiry(deployment, holder, client) : undefined]);
+  return { plans, expiresAt };
 };
 
 /**
@@ -190,10 +193,10 @@ export class GoldPurchaseCancelledError extends Error {
 /** The payment was sent, but its receipt could not be read. It has not failed: it can still be included. */
 export class GoldPurchaseUnconfirmedError extends Error {
   constructor(
-    public readonly hash: Hex,
+    public readonly payment: SentGoldPayment,
     public readonly receiptError: unknown,
   ) {
-    super(`The purchase transaction ${hash} was sent but is not confirmed yet`);
+    super(`The purchase transaction ${payment.hash} was sent but is not confirmed yet`);
     this.name = 'GoldPurchaseUnconfirmedError';
   }
 }
@@ -217,8 +220,11 @@ export const getGoldPurchaseProblem = (error: unknown): 'prepaid-limit' | 'price
 };
 
 export interface GoldPayment {
-  /** The transaction that paid; not the one first sent when the wallet sped it up. */
-  hash: Hex;
+  /**
+   * The transaction that paid; not the one first sent when the wallet sped it up. Undefined when only the holder's
+   * gold shows that the payment landed, under a hash this device never saw.
+   */
+  hash?: Hex;
   /** Unix seconds; when the holder's gold expires after this payment. */
   expiresAt: number;
 }
@@ -232,21 +238,47 @@ interface PurchaseGoldOptions {
   client?: PublicClient;
   onStep?: (step: GoldPurchaseStep) => void;
   /** The wallet has sent the payment: whatever fails after this, it can still be included. */
-  onSent?: (hash: Hex) => void;
+  onSent?: (payment: SentGoldPayment) => void;
 }
+
+type SentGoldPurchase = Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'client'> & SentGoldPayment;
+
+/** The payment as the holder's gold shows it, whichever transaction paid: the gold expires later than just before it. */
+export const findLandedGoldPayment = async ({
+  deployment,
+  holder,
+  expiryBefore,
+  client = getGoldPublicClient(deployment),
+}: SentGoldPurchase): Promise<GoldPayment | undefined> => {
+  const expiresAt = await readGoldExpiry(deployment, holder, client);
+  return expiresAt !== undefined && expiresAt > expiryBefore ? { expiresAt } : undefined;
+};
 
 /** Wait for a payment the wallet has sent. Resolves once `holder` has been issued its gold. */
 export const confirmGoldPurchase = async ({
   deployment,
   holder,
   hash,
+  expiryBefore,
   client = getGoldPublicClient(deployment),
-}: Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'client'> & { hash: Hex }): Promise<GoldPayment> => {
-  // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
-  const receipt = await client.waitForTransactionReceipt({ hash }).catch((error: unknown) => {
-    // Sent already: a timeout or an unreachable RPC says nothing about whether it will be included.
-    throw new GoldPurchaseUnconfirmedError(hash, error);
-  });
+}: SentGoldPurchase): Promise<GoldPayment> => {
+  // A payment sped up in the wallet lands under another hash. The wait finds that one only when it is included during
+  // the wait itself, so a check that starts later would never end without a look at the holder's gold.
+  const findLanded = () => findLandedGoldPayment({ deployment, holder, hash, expiryBefore, client }).catch(() => undefined);
+  let receipt = await client.getTransactionReceipt({ hash }).catch(() => undefined);
+  if (!receipt) {
+    const landedBefore = await findLanded();
+    if (landedBefore) return landedBefore;
+    try {
+      // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
+      receipt = await client.waitForTransactionReceipt({ hash });
+    } catch (error) {
+      const landedMeanwhile = await findLanded();
+      if (landedMeanwhile) return landedMeanwhile;
+      // Sent already: a timeout or an unreachable RPC says nothing about whether it will be included.
+      throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, error);
+    }
+  }
   if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(receipt.transactionHash);
   const purchased = parseEventLogs({ abi: goldAbi, eventName: 'Purchased', logs: receipt.logs }).find(
     (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
@@ -285,7 +317,10 @@ export const purchaseGold = async ({
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
-  const quoteWei = await client.readContract({ address: deployment.address, abi: goldAbi, functionName: 'quote', args: [BigInt(planId)] });
+  const [quoteWei, expiryBefore = 0] = await Promise.all([
+    client.readContract({ address: deployment.address, abi: goldAbi, functionName: 'quote', args: [BigInt(planId)] }),
+    readGoldExpiry(deployment, holder, client),
+  ]);
   const purchase = {
     account: payer,
     address: deployment.address,
@@ -300,8 +335,9 @@ export const purchaseGold = async ({
   const hash = await wallet.writeContract(purchase);
 
   onStep?.('mining');
-  onSent?.(hash);
-  return confirmGoldPurchase({ deployment, holder, hash, client });
+  const payment: SentGoldPayment = { hash, expiryBefore };
+  onSent?.(payment);
+  return confirmGoldPurchase({ deployment, holder, client, ...payment });
 };
 
 export const getGoldTransactionUrl = (deployment: GoldDeployment, hash: Hex): string | undefined => {

@@ -52,7 +52,7 @@ interface PurchaseNoticeProps {
   /** The gold's expiry as read after the payment; undefined until that read returns. */
   validUntil?: string;
   onCheck: () => Promise<void>;
-  onForget: () => void;
+  onForget: () => Promise<void>;
 }
 
 const TransactionLink = ({ deployment, hash }: { deployment: GoldDeployment; hash: `0x${string}` }) => {
@@ -108,7 +108,7 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, on
       <div className={classes.notice} role='status'>
         <strong>{t('gold_buy_success')}</strong>
         {validUntil && <div>{validUntil}</div>}
-        <TransactionLink deployment={deployment} hash={purchase.hash} />
+        {purchase.hash && <TransactionLink deployment={deployment} hash={purchase.hash} />}
       </div>
     );
   }
@@ -123,7 +123,7 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, on
           </button>
         </div>
         <div>
-          <button type='button' className={classes.retryButton} onClick={onForget}>
+          <button type='button' className={classes.retryButton} onClick={() => void onForget()}>
             {t('gold_buy_forget_payment')}
           </button>
         </div>
