@@ -580,5 +580,7 @@
   "go_to_post": "shko te postimi",
   "publish_unconfirmed_notice": "Publikimi nuk është konfirmuar. Kontrollo nëse përmbajtja është shfaqur para se ta publikosh sërish.",
   "retry_needs_locks": "Ky shfletues nuk mund të parandalojë dyfishimin e përpjekjeve për ripublikim. Mund ta kopjosh ende tekstin.",
-  "retry_missing_identity": "Nuk u verifikua dot drafti fillestar ose autori. Mund ta kopjosh ende tekstin."
+  "retry_missing_identity": "Nuk u verifikua dot drafti fillestar ose autori. Mund ta kopjosh ende tekstin.",
+  "try_saving_again": "Provo ta ruash përsëri",
+  "cancelled_draft_save_error": "Anulimi nuk u ruajt dot. Provo përsëri ta ruash këtë draft në këtë pajisje pa e ridërguar."
 }

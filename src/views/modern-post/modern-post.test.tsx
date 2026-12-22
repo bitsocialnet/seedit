@@ -84,6 +84,25 @@ describe('ModernPost', () => {
     container.remove();
   });
 
+  it('shows progress for sending or fetching replies, not for saving a cancellation', async () => {
+    testState.replies = [];
+    const draft = { cid: undefined, replyCount: undefined, index: 0, state: 'pending' };
+    const status = () => container.querySelector('[role="status"]');
+    testState.page.post = post(draft);
+    await render();
+    expect(status()?.textContent).toContain('post_is_pending');
+    testState.page.post = post({ ...draft, publishingState: 'cancellation-pending' });
+    await render();
+    expect(status()).toBeNull();
+    testState.page.post = post({ ...draft, state: 'unconfirmed' });
+    await render();
+    expect(status()).toBeNull();
+    expect(container.textContent).not.toContain('post_has_failed');
+    testState.page.post = post({ state: 'succeeded', replyCount: undefined });
+    await render();
+    expect(status()?.textContent).toContain('downloading_comments');
+  });
+
   it('shows an open post with a comment form and replyable comments', async () => {
     await render();
 

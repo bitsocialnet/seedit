@@ -152,6 +152,12 @@ describe('Nested Reply identity', () => {
     expect(labels()).toEqual(['failed']);
     expect(toolsFailed()).toBe('true');
 
+    const pending = { ...parent, cid: undefined, state: 'pending', index: 2 };
+    await act(async () => root.render(createElement(Reply, { reply: pending })));
+    expect(labels()).toEqual(['pending']);
+    await act(async () => root.render(createElement(Reply, { reply: { ...pending, publishingState: 'cancellation-pending' } })));
+    expect(labels()).toEqual([]);
+
     for (const state of ['unconfirmed', 'failed', 'succeeded']) {
       await act(async () => root.render(createElement(Reply, { reply: { ...parent, cid: undefined, state, index: 2 } })));
       expect(labels()).toEqual([]);

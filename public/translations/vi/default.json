@@ -580,5 +580,7 @@
   "go_to_post": "đi đến bài viết",
   "publish_unconfirmed_notice": "Chưa xác nhận được việc đăng bài. Hãy kiểm tra xem nội dung đã hiển thị chưa trước khi đăng lại.",
   "retry_needs_locks": "Trình duyệt này không thể ngăn các lần thử đăng lại bị trùng lặp. Bạn vẫn có thể sao chép văn bản.",
-  "retry_missing_identity": "Không thể xác minh bản nháp gốc hoặc tác giả. Bạn vẫn có thể sao chép văn bản."
+  "retry_missing_identity": "Không thể xác minh bản nháp gốc hoặc tác giả. Bạn vẫn có thể sao chép văn bản.",
+  "try_saving_again": "Thử lưu lại",
+  "cancelled_draft_save_error": "Không thể lưu trạng thái hủy. Hãy thử lưu lại bản nháp này trên thiết bị này mà không gửi lại."
 }

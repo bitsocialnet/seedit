@@ -580,5 +580,7 @@
   "go_to_post": "přejít na příspěvek",
   "publish_unconfirmed_notice": "Zveřejnění není potvrzené. Než zkusíte obsah publikovat znovu, zkontrolujte, zda se už nezobrazuje.",
   "retry_needs_locks": "Tento prohlížeč nedokáže zabránit duplicitním pokusům o opětovné publikování. Text můžete stále zkopírovat.",
-  "retry_missing_identity": "Původní koncept nebo autora se nepodařilo ověřit. Text můžete stále zkopírovat."
+  "retry_missing_identity": "Původní koncept nebo autora se nepodařilo ověřit. Text můžete stále zkopírovat.",
+  "try_saving_again": "Zkusit uložit znovu",
+  "cancelled_draft_save_error": "Zrušení se nepodařilo uložit. Zkuste tento koncept znovu uložit na tomto zařízení bez opětovného odeslání."
 }

@@ -580,5 +580,7 @@
   "go_to_post": "ugrás a bejegyzésre",
   "publish_unconfirmed_notice": "A közzététel nincs megerősítve. Mielőtt újra közzéteszed, ellenőrizd, hogy megjelent-e már.",
   "retry_needs_locks": "Ez a böngésző nem tudja megakadályozni a többszörös újrapróbálkozást. A szöveget továbbra is kimásolhatod.",
-  "retry_missing_identity": "Nem sikerült ellenőrizni az eredeti piszkozatot vagy a szerzőt. A szöveget továbbra is kimásolhatod."
+  "retry_missing_identity": "Nem sikerült ellenőrizni az eredeti piszkozatot vagy a szerzőt. A szöveget továbbra is kimásolhatod.",
+  "try_saving_again": "Mentés újrapróbálása",
+  "cancelled_draft_save_error": "Nem sikerült menteni a megszakítást. Próbáld meg újra menteni ezt a piszkozatot ezen az eszközön anélkül, hogy újra elküldenéd."
 }

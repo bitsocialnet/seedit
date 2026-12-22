@@ -21,6 +21,11 @@
   white-space: normal;
 }
 
+.buttons .saveError {
+  color: var(--text);
+  white-space: normal;
+}
+
 .buttons li a {
   color: var(--text-info);
   font-weight: bold;
@@ -47,6 +52,12 @@
   cursor: pointer;
   font: inherit;
   font-weight: inherit;
+}
+
+.saveError .actionButton {
+  color: var(--link);
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 .actionButton:hover,

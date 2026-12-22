@@ -24,7 +24,33 @@ export const isCommentPublicationFailed = (comment?: { state?: string; index?: n
 export const isUnconfirmedPublication = (comment?: { state?: string; publishingState?: string; index?: number }): boolean =>
   comment?.state === 'unconfirmed' || (isCommentPublicationFailed(comment) && comment?.publishingState !== 'failed');
 
-export const isPendingPublication = (state?: string) => state !== 'failed' && state !== 'unconfirmed' && state !== 'succeeded';
+type DraftIdentity = { accountId?: string; publishAttemptId?: string };
+
+// A slow write can finish between taps, even across a remount. WebKit counts each tap as a
+// single click, so protect the save location through settlement and the next 500 ms.
+const saveLocations = new Set<DraftIdentity & { x: number; y: number }>();
+export const onDraftAction =
+  ({ accountId, publishAttemptId }: DraftIdentity, action: () => Promise<void>, kind?: 'save') =>
+  async ({ detail, clientX, clientY }: { detail: number; clientX: number; clientY: number }) => {
+    if (detail > 1) return;
+    if (!detail || !publishAttemptId) return action(); // Keyboard activation has detail 0.
+    for (const save of saveLocations) {
+      if (save.accountId === accountId && save.publishAttemptId === publishAttemptId && Math.hypot(clientX - save.x, clientY - save.y) <= 24) return;
+    }
+    if (kind !== 'save') return action();
+
+    const location = { accountId, publishAttemptId, x: clientX, y: clientY };
+    saveLocations.add(location);
+    try {
+      await action();
+    } finally {
+      setTimeout(() => saveLocations.delete(location), 500);
+    }
+  };
+
+// The account view reports a pending local cancellation save as pending, even though the exchange stopped.
+export const isPendingPublication = (comment?: { state?: string; publishingState?: string }) =>
+  comment?.publishingState !== 'cancellation-pending' && comment?.state !== 'failed' && comment?.state !== 'unconfirmed' && comment?.state !== 'succeeded';
 
 /**
  * Whether a moderator banned the author for this comment. pkc-js 0.0.158+ sets authorBanExpiresAt only on the comment a

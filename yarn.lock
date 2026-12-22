@@ -1395,12 +1395,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/bitsocial-react-hooks@npm:0.10.0":
-  version: 0.10.0
-  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.10.0"
+"@bitsocial/bitsocial-react-hooks@npm:0.11.1":
+  version: 0.11.1
+  resolution: "@bitsocial/bitsocial-react-hooks@npm:0.11.1"
   dependencies:
     "@bitsocial/bso-resolver": "npm:0.3.2"
-    "@bitsocial/wordfilter-challenge": "npm:0.5.0"
+    "@bitsocial/wordfilter-challenge": "npm:0.5.4"
     "@noble/curves": "npm:2.4.0"
     "@noble/hashes": "npm:2.4.0"
     "@pkcprotocol/pkc-js": "npm:0.0.198"
@@ -1417,7 +1417,7 @@ __metadata:
     zustand: "npm:4.5.7"
   peerDependencies:
     react: ">=16.8"
-  checksum: 10c0/86540c0290951d2dc4ea7f56b79e4c269877170ab5d89a9f5f76a9144ae721d2260ca8d24ebb4f62791434e16332e3d2a3903aecf78f4bec6e206ec3cd49d485
+  checksum: 10c0/81d43da9270d749a16f128a41971ee35f8c82078fdb61f1bab810e7c18bc90330ce1eab8657c202eab334a0d90562b19b4ea6e5b131dfa671188ce4de4f9b3ae
   languageName: node
   linkType: hard
 
@@ -1435,15 +1435,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/wordfilter-challenge@npm:0.5.0":
-  version: 0.5.0
-  resolution: "@bitsocial/wordfilter-challenge@npm:0.5.0"
+"@bitsocial/wordfilter-challenge@npm:0.5.4":
+  version: 0.5.4
+  resolution: "@bitsocial/wordfilter-challenge@npm:0.5.4"
   peerDependencies:
     "@pkcprotocol/pkc-js": ">=0.0.171"
   peerDependenciesMeta:
     "@pkcprotocol/pkc-js":
       optional: true
-  checksum: 10c0/6a8f1e79fd4f7c639e3d1bfe7bbadf820720897962ad5ce4ffe0b1975b709413ab857244131a64b56c78c1e8fd98b5d7cc4bdb62c07e782aca71c18142a266f6
+  checksum: 10c0/4a6efe5ae00619a7749e93f04ea621d07a2525f6e566c08423ad322ce3a0f5248f966ba70603bd00a223274a7c790b3cdafc087f702e41f896e3afe08f70299a
   languageName: node
   linkType: hard
 
@@ -19736,7 +19736,7 @@ __metadata:
   resolution: "seedit@workspace:."
   dependencies:
     "@babel/core": "npm:7.29.7"
-    "@bitsocial/bitsocial-react-hooks": "npm:0.10.0"
+    "@bitsocial/bitsocial-react-hooks": "npm:0.11.1"
     "@bitsocial/bso-resolver": "npm:0.3.2"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"

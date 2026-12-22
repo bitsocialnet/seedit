@@ -9,6 +9,7 @@ import CommentTools from './comment-tools';
 const testState = vi.hoisted(() => ({
   abandon: vi.fn(),
   retry: vi.fn(),
+  saveAgain: vi.fn(),
   saved: false,
   saveComment: vi.fn(),
   unsaveComment: vi.fn(),
@@ -38,11 +39,13 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 
 vi.mock('../../hooks/use-failed-comment-actions', () => ({
   default: (comment: { state?: string }) => ({
-    canAbandon: comment.state === 'failed',
+    canAbandon: comment.state === 'failed' || comment.state === 'unconfirmed',
+    notice: comment.state === 'unconfirmed' ? 'publish_unconfirmed_notice' : undefined,
     canRetry: comment.state === 'failed',
     isBusy: false,
     abandon: testState.abandon,
     retry: testState.retry,
+    saveAgain: comment.state !== 'failed' ? testState.saveAgain : undefined,
   }),
 }));
 vi.mock('./hide-menu', () => ({ default: () => <li>hide</li> }));
@@ -75,6 +78,7 @@ describe('CommentTools', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -102,7 +106,7 @@ describe('CommentTools', () => {
   });
 
   it('labels only the account post without a CID as pending, not a post that is loading or failed to load', async () => {
-    const renderPostWithoutCid = (props: { index?: number; failed?: boolean }) =>
+    const renderPostWithoutCid = (props: { index?: number; failed?: boolean; comment?: { state: string; publishingState: string } }) =>
       act(async () => {
         root.render(
           <MemoryRouter>
@@ -117,6 +121,9 @@ describe('CommentTools', () => {
 
     await renderPostWithoutCid({ index: 0 });
     expect(labels()).toEqual(['pending']);
+
+    await renderPostWithoutCid({ index: 0, comment: { state: 'pending', publishingState: 'cancellation-pending' } });
+    expect(labels()).toEqual([]);
 
     await renderPostWithoutCid({ index: 0, failed: true });
     expect(labels()).toEqual(['failed']);
@@ -140,10 +147,75 @@ describe('CommentTools', () => {
     });
 
     const button = (label: string) => Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label)!;
+    await act(() => {
+      for (const label of ['retry_publish', 'abandon_publish']) {
+        button(label).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      }
+    });
+    expect(testState.retry).not.toHaveBeenCalled();
+    expect(testState.abandon).not.toHaveBeenCalled();
     await act(async () => button('retry_publish').click());
     expect(testState.retry).toHaveBeenCalled();
     await act(async () => button('abandon_publish').click());
     expect(testState.abandon).toHaveBeenCalled();
+  });
+
+  it.each(['pending', 'unconfirmed'])('offers a local save without resending a %s reply', async (state) => {
+    const comment = { index: 2, state, publishingState: state === 'pending' ? 'cancellation-pending' : 'unconfirmed' };
+    await act(() =>
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} isReply />
+        </MemoryRouter>,
+      ),
+    );
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('cancelled_draft_save_error');
+    const button = (label: string) => Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label);
+    expect(button('retry_publish')).toBeUndefined();
+    expect(Boolean(button('abandon_publish'))).toBe(state === 'unconfirmed');
+    expect(container.textContent?.includes('publish_unconfirmed_notice')).toBe(state === 'unconfirmed');
+    testState.saveAgain.mockClear();
+    await act(() => button('try_saving_again')?.click());
+    expect(testState.saveAgain).toHaveBeenCalledOnce();
+  });
+
+  it('ignores a second tap on a replacement action only on the draft being saved', async () => {
+    const renderDraft = (accountId: string, publishAttemptId: string, failed: boolean) =>
+      act(() => {
+        const comment = { accountId, publishAttemptId, index: 2, state: failed ? 'failed' : 'pending', publishingState: failed ? 'failed' : 'cancellation-pending' };
+        root.render(
+          <MemoryRouter>
+            <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} failed={failed} isReply />
+          </MemoryRouter>,
+        );
+      });
+    const tap = (label: string) =>
+      act(() => {
+        const button = Array.from(container.querySelectorAll('button')).find((element) => element.textContent === label)!;
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: 60, clientY: 90 }));
+      });
+    vi.useFakeTimers();
+    testState.retry.mockClear();
+    testState.abandon.mockClear();
+    await renderDraft('owner', 'draft', false);
+    await tap('try_saving_again');
+    await vi.advanceTimersByTimeAsync(80);
+    await renderDraft('owner', 'draft', true);
+    await tap('retry_publish');
+    await tap('abandon_publish');
+    expect(testState.retry).not.toHaveBeenCalled();
+    expect(testState.abandon).not.toHaveBeenCalled();
+    await renderDraft('other', 'draft', true);
+    await tap('retry_publish');
+    await renderDraft('owner', 'new', true);
+    await tap('abandon_publish');
+    expect(testState.retry).toHaveBeenCalledOnce();
+    expect(testState.abandon).toHaveBeenCalledOnce();
+
+    await vi.advanceTimersByTimeAsync(420);
+    await renderDraft('owner', 'draft', true);
+    await tap('retry_publish');
+    expect(testState.retry).toHaveBeenCalledTimes(2);
   });
 
   it('alerts that reporting is not available yet', async () => {

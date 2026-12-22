@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Author, Comment, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
-import { isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
+import { isPendingPublication, isUnconfirmedPublication, onDraftAction } from '../../lib/utils/comment-utils';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
 import styles from './comment-tools.module.css';
@@ -110,22 +110,33 @@ const ShareButton = ({ cid, communityAddress }: { cid: string; communityAddress:
 
 const FailedPublishActions = ({ comment }: { comment: Comment }) => {
   const { t } = useTranslation();
-  const { canAbandon, canRetry, notice, isBusy, abandon, retry } = useFailedCommentActions(comment);
-  if (!canAbandon && !notice) return null;
+  const { canAbandon, canRetry, notice, isBusy, abandon, retry, saveAgain } = useFailedCommentActions(comment);
+  const errorId = useId();
+  if (!canAbandon && !notice && !saveAgain) return null;
 
   return (
     <>
       {notice && <li className={styles.publishNotice}>{t(notice)}</li>}
+      {saveAgain && (
+        <li className={styles.saveError}>
+          <span id={errorId} role='alert'>
+            {t('cancelled_draft_save_error')}
+          </span>{' '}
+          <button type='button' className={styles.actionButton} aria-describedby={errorId} disabled={isBusy} onClick={onDraftAction(comment, saveAgain, 'save')}>
+            {t('try_saving_again')}
+          </button>
+        </li>
+      )}
       {canRetry && (
         <li className={styles.button}>
-          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void retry()}>
+          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={onDraftAction(comment, retry)}>
             {t('retry_publish')}
           </button>
         </li>
       )}
       {canAbandon && (
         <li className={styles.button}>
-          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={() => void abandon()}>
+          <button type='button' className={styles.actionButton} disabled={isBusy} onClick={onDraftAction(comment, abandon)}>
             {t('abandon_publish')}
           </button>
         </li>
@@ -136,7 +147,9 @@ const FailedPublishActions = ({ comment }: { comment: Comment }) => {
 
 /** Retry or abandon the account's own post or reply that failed to publish; only its author sees it. */
 const FailedPublishTools = ({ comment, failed }: { comment?: Comment; failed?: boolean }) =>
-  comment && (failed || comment.state === 'unconfirmed') ? <FailedPublishActions key={comment.publishAttemptId} comment={comment} /> : null;
+  comment && (failed || comment.state === 'unconfirmed' || comment.publishingState === 'cancellation-pending') ? (
+    <FailedPublishActions key={comment.publishAttemptId} comment={comment} />
+  ) : null;
 
 const PostTools = ({
   author,
@@ -300,7 +313,7 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
   const { t } = useTranslation();
   // only the account's own post, which carries its index, is pending publication; a post without a CID that is still
   // loading or failed to load is not
-  const pending = cid === undefined && typeof index === 'number' && !isReply && !failed && isPendingPublication(comment?.state);
+  const pending = cid === undefined && typeof index === 'number' && !isReply && !failed && isPendingPublication(comment);
   const failedEdit = editState === 'failed';
   const pendingEdit = editState === 'pending';
 

@@ -11,6 +11,7 @@ import accounts from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/acco
 import { resetPublications } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/publish-with-recovery.js';
 import communities from '@bitsocial/bitsocial-react-hooks/dist/stores/communities/index.js';
 import useChallengesStore from '../stores/use-challenges-store';
+import useRetryCancellationStore from '../stores/use-retry-cancellation-store';
 import useFailedCommentActions from './use-failed-comment-actions';
 
 // Skip automatic account creation. The SDK's LocalForage database uses this jsdom window's private storage.
@@ -74,13 +75,9 @@ const profile = (name: string) => ({
   flairs: [{ text: name }],
 });
 
-it.each([
-  { scenario: 'changed profile', original: { ...profile('original'), address: 'original.bso' }, expected: profile('original') },
-  { scenario: 'new profile', original: { address: 'local' }, expected: {} },
-  { scenario: 'missing address', original: {}, expected: {} },
-  { scenario: 'legacy name', original: { address: 'legacy.bso' }, expected: { name: 'legacy.bso' } },
-  { scenario: 'failed claim', original: { address: 'local' }, expected: {} },
-])('retains the moved draft across a retry remount ($scenario)', async ({ scenario, original, expected }) => {
+type DraftActions = ReturnType<typeof useFailedCommentActions>;
+
+const prepareRetry = async (scenario: string, original: object, observe: (actions: DraftActions) => void) => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('alert', vi.fn());
   grantLocks();
@@ -113,9 +110,8 @@ it.each([
     accountsComments: { [id]: rows },
   });
 
-  let actions!: ReturnType<typeof useFailedCommentActions>;
   const Controls = ({ index }: { index: number }) => {
-    actions = useFailedCommentActions(useAccountComment({ commentIndex: index }));
+    observe(useFailedCommentActions(useAccountComment({ commentIndex: index })));
     return null;
   };
   const root = createRoot(document.createElement('div'));
@@ -125,6 +121,20 @@ it.each([
         <Controls key={index} index={index} />
       </MemoryRouter>,
     );
+  return { id, draft, failed, twin, root, render, entered, release, sent };
+};
+
+it.each([
+  { scenario: 'changed profile', original: { ...profile('original'), address: 'original.bso' }, expected: profile('original') },
+  { scenario: 'new profile', original: { address: 'local' }, expected: {} },
+  { scenario: 'missing address', original: {}, expected: {} },
+  { scenario: 'legacy name', original: { address: 'legacy.bso' }, expected: { name: 'legacy.bso' } },
+  { scenario: 'failed claim', original: { address: 'local' }, expected: {} },
+])('retains the moved draft across a retry remount ($scenario)', async ({ scenario, original, expected }) => {
+  let actions!: DraftActions;
+  const { id, draft, failed, twin, root, render, entered, release, sent } = await prepareRetry(scenario, original, (next) => {
+    actions = next;
+  });
   try {
     await act(() => render(1));
     expect(actions.canRetry).toBe(true);
@@ -203,6 +213,181 @@ it.each([
     expect(await database.getAccountComments(id)).toEqual([{ ...neighbor, index: 0 }]);
   } finally {
     release.resolve();
+    await act(() => root.unmount());
+  }
+});
+
+it.each(['transient', 'persistent'])('retains a cancelled retry through a %s storage failure', async (failure) => {
+  let actions!: DraftActions;
+  const { id, draft, twin, root, render, release, sent } = await prepareRetry(`cancel-${failure}`, { address: 'local' }, (next) => {
+    actions = next;
+  });
+  release.resolve();
+  try {
+    await act(() => render(1));
+    await act(() => actions.retry());
+    const claimed = await database.getAccountComments(id);
+    expect(claimed[1]).toMatchObject(draft);
+    expect(sent).toHaveLength(1);
+    const add = database.addAccountComment;
+    const writes = vi.spyOn(database, 'addAccountComment');
+    const full = new Error('Storage full');
+    writes.mockRejectedValueOnce(full);
+    if (failure === 'persistent') writes.mockRejectedValueOnce(full);
+    await act(() => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(writes).toHaveBeenCalledTimes(2);
+    expect(window.alert).not.toHaveBeenCalled();
+    expect(useChallengesStore.getState().challenges).toHaveLength(0);
+    expect(sent).toHaveLength(1);
+    if (failure === 'transient') {
+      expect(actions.canRetry).toBe(true);
+      expect(actions.saveAgain).toBeUndefined();
+      expect((await database.getAccountComments(id))[1]).toMatchObject({ ...claimed[1], state: 'stopped', publishingState: 'failed' });
+      return;
+    }
+    expect(await database.getAccountComments(id)).toEqual(claimed);
+    expect(actions).toMatchObject({ canRetry: false, canAbandon: false, isBusy: false });
+    expect(actions.saveAgain).toBeTypeOf('function');
+    const stale = actions.saveAgain!;
+    await act(() => actions.retry());
+    expect(sent).toHaveLength(1);
+
+    // A second account can contain a copy of this attempt. Switching back must restore the original action.
+    await act(() => {
+      accounts.setState(({ accounts, accountsComments }) => ({
+        activeAccountId: 'other',
+        accounts: { ...accounts, other: { ...accounts[id], id: 'other' } },
+        accountsComments: { ...accountsComments, other: accountsComments[id].map((row) => ({ ...row, accountId: 'other' })) },
+      }));
+    });
+    expect(actions.saveAgain).toBeUndefined();
+    await act(() => stale());
+    await act(() => accounts.setState({ activeAccountId: id }));
+    await act(() => deleteComment(0));
+    expect(actions.saveAgain).toBeUndefined(); // The identical neighbor now occupies index 1.
+    await act(() => stale());
+    expect(writes).toHaveBeenCalledTimes(2);
+    await act(() => render(0));
+    expect(actions.saveAgain).toBeTypeOf('function');
+
+    // The SDK reports another unsuccessful save through onError and resolves its promise.
+    writes.mockRejectedValueOnce(full).mockRejectedValueOnce(full);
+    await act(() => actions.saveAgain!());
+    expect(window.alert).not.toHaveBeenCalled();
+    expect(writes).toHaveBeenCalledTimes(4);
+    expect(actions.saveAgain).toBeTypeOf('function');
+    expect(actions.isBusy).toBe(false);
+    expect(await database.getAccountComments(id)).toEqual([
+      { ...claimed[1], index: 0 },
+      { ...twin, index: 1 },
+    ]);
+
+    const resume = Promise.withResolvers<void>();
+    writes.mockImplementationOnce(async (...args) => {
+      await resume.promise;
+      return add(...args);
+    });
+    const save = actions.saveAgain!;
+    let saving!: Promise<void[]>;
+    await act(async () => {
+      saving = Promise.all([save(), save()]);
+    });
+    const pending = { busy: actions.isBusy, writes: writes.mock.calls.length };
+    resume.resolve();
+    await act(async () => {
+      await saving;
+    });
+    expect(pending).toEqual({ busy: true, writes: 5 });
+    expect(writes).toHaveBeenCalledTimes(5);
+    expect(actions.saveAgain).toBeUndefined();
+    expect(actions).toMatchObject({ canRetry: true, isBusy: false });
+    expect(await database.getAccountComments(id)).toEqual([
+      { ...claimed[1], index: 0, state: 'stopped', publishingState: 'failed' },
+      { ...twin, index: 1 },
+    ]);
+    expect(sent).toHaveLength(1);
+    await act(() => actions.retry());
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toMatchObject(draft);
+    writes.mockClear();
+    await act(save);
+    expect(writes).not.toHaveBeenCalled();
+    expect(useChallengesStore.getState().challenges).toHaveLength(1);
+    await act(() => useChallengesStore.getState().abandonCurrentChallenge());
+  } finally {
+    await act(() => root.unmount());
+  }
+});
+
+it('saves only the cancelled exchange and preserves uncertainty after an answer', async () => {
+  let actions!: DraftActions;
+  const { id, root, render, sent, release } = await prepareRetry('queued', { address: 'local' }, (next) => {
+    actions = next;
+  });
+  release.resolve();
+  try {
+    for (const index of [1, 2]) {
+      await act(() => render(index));
+      await act(() => actions.retry());
+    }
+    const [, second] = useChallengesStore.getState().challenges;
+    expect(sent).toHaveLength(2);
+    const writes = vi.spyOn(database, 'addAccountComment');
+    const full = new Error('Storage full');
+    writes.mockRejectedValueOnce(full).mockRejectedValueOnce(full);
+    await act(() => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(useChallengesStore.getState().challenges).toEqual([second]);
+    expect(actions.saveAgain).toBeUndefined();
+    await act(() => render(1));
+    await act(() => actions.saveAgain!());
+    expect((await database.getAccountComments(id))[1].publishingState).toBe('failed');
+    expect(useChallengesStore.getState().challenges).toEqual([second]);
+
+    await act(() => render(2));
+    writes.mockRejectedValueOnce(full).mockRejectedValueOnce(full);
+    await act(async () => {
+      await second.challenge[1].publishChallengeAnswers({ 0: 'answer' });
+      useChallengesStore.getState().removeChallenge();
+      await second.onAbandon?.();
+    });
+    const uncertain = { canRetry: false, canAbandon: true, notice: 'publish_unconfirmed_notice' };
+    expect(actions).toMatchObject(uncertain);
+    await act(() => actions.saveAgain!());
+    expect(actions).toMatchObject(uncertain);
+    expect(actions.saveAgain).toBeUndefined();
+    expect((await database.getAccountComments(id))[2].publishingState).toBe('unconfirmed');
+    expect(sent).toHaveLength(2);
+  } finally {
+    await act(() => root.unmount());
+  }
+});
+
+it.each(['confirmed', 'removed', 'unconfirmed', 'account deleted'])('forgets the cancellation when its attempt is %s', async (outcome) => {
+  let actions!: DraftActions;
+  const { id, root, render, sent, release } = await prepareRetry(outcome, { address: 'local' }, (next) => {
+    actions = next;
+  });
+  release.resolve();
+  try {
+    await act(() => render(1));
+    await act(() => actions.retry());
+    const full = new Error('Storage full');
+    const writes = vi.spyOn(database, 'addAccountComment').mockRejectedValueOnce(full).mockRejectedValueOnce(full);
+    await act(() => useChallengesStore.getState().abandonCurrentChallenge());
+    const save = actions.saveAgain!;
+    expect(save).toBeTypeOf('function');
+    await act(() => root.render(null));
+    const rows = accounts.getState().accountsComments[id];
+    if (outcome === 'account deleted') accounts.setState({ accounts: {}, activeAccountId: undefined });
+    else {
+      const verdict = outcome === 'unconfirmed' ? { publishingState: 'unconfirmed' } : { cid: 'accepted' };
+      accounts.setState({ accountsComments: { [id]: outcome === 'removed' ? [] : rows.map((row) => ({ ...row, ...verdict })) } });
+    }
+    expect(useRetryCancellationStore.getState().cancellations).toHaveLength(0);
+    await act(save);
+    expect(writes).toHaveBeenCalledTimes(2);
+    expect(sent).toHaveLength(1);
+  } finally {
     await act(() => root.unmount());
   }
 });

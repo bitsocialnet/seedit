@@ -580,5 +580,7 @@
   "go_to_post": "aller à la publication",
   "publish_unconfirmed_notice": "La publication n’est pas confirmée. Vérifiez si le contenu est déjà visible avant de le publier à nouveau.",
   "retry_needs_locks": "Ce navigateur ne peut pas empêcher que la même tentative soit lancée plusieurs fois. Vous pouvez toujours copier le texte.",
-  "retry_missing_identity": "Impossible de vérifier le brouillon d’origine ou l’auteur. Vous pouvez toujours copier le texte."
+  "retry_missing_identity": "Impossible de vérifier le brouillon d’origine ou l’auteur. Vous pouvez toujours copier le texte.",
+  "try_saving_again": "Réessayer d’enregistrer",
+  "cancelled_draft_save_error": "Impossible d’enregistrer l’annulation. Réessayez d’enregistrer ce brouillon sur cet appareil sans le renvoyer."
 }

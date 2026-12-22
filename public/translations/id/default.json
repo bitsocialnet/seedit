@@ -580,5 +580,7 @@
   "go_to_post": "buka postingan",
   "publish_unconfirmed_notice": "Penerbitan belum terkonfirmasi. Periksa apakah konten sudah muncul sebelum menerbitkannya lagi.",
   "retry_needs_locks": "Browser ini tidak dapat mencegah percobaan ulang ganda. Anda masih bisa menyalin teksnya.",
-  "retry_missing_identity": "Draf asli atau penulis tidak dapat diverifikasi. Anda masih bisa menyalin teksnya."
+  "retry_missing_identity": "Draf asli atau penulis tidak dapat diverifikasi. Anda masih bisa menyalin teksnya.",
+  "try_saving_again": "Coba simpan lagi",
+  "cancelled_draft_save_error": "Pembatalan tidak dapat disimpan. Coba lagi untuk menyimpan draf ini di perangkat ini tanpa mengirimnya ulang."
 }

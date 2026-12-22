@@ -580,5 +580,7 @@
   "go_to_post": "pumunta sa post",
   "publish_unconfirmed_notice": "Hindi pa kumpirmado ang pag-publish. Tingnan kung lumabas na ito bago muling mag-post.",
   "retry_needs_locks": "Hindi mapipigilan ng browser na ito na madoble ang muling pagsubok na mag-publish. Puwede mo pa ring kopyahin ang teksto.",
-  "retry_missing_identity": "Hindi ma-verify ang orihinal na draft o ang may-akda. Puwede mo pa ring kopyahin ang teksto."
+  "retry_missing_identity": "Hindi ma-verify ang orihinal na draft o ang may-akda. Puwede mo pa ring kopyahin ang teksto.",
+  "try_saving_again": "Subukang i-save ulit",
+  "cancelled_draft_save_error": "Hindi na-save ang pagkansela. Subukan ulit na i-save ang draft na ito sa device na ito nang hindi ito ipinapadalang muli."
 }

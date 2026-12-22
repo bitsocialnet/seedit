@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { type AccountComment, type Author, type ChallengeVerification, type Comment, deleteComment, type PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
@@ -7,6 +7,7 @@ import { isPublishing } from '@bitsocial/bitsocial-react-hooks/dist/stores/accou
 import { isSameAccountComment } from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/utils.js';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
 import useFailedCommentRetryStore, { isRetrying } from '../stores/use-failed-comment-retry-store';
+import useRetryCancellationStore, { rememberCancellation } from '../stores/use-retry-cancellation-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
 import { useRequireSignIn } from './use-sign-in';
 
@@ -103,6 +104,39 @@ const reportError = (error: unknown) => {
   alert(error instanceof Error ? error.message : String(error));
 };
 
+// Navigation and a queued challenge both belong to this claim, even after the controls remount.
+const createRetry = (accountId: string, selected?: AccountComment, currentAuthor?: Author) => {
+  let replacementId: string | undefined;
+  let cancellation: { failed: boolean } | undefined;
+  const publishOptions: PublishCommentOptions = {
+    ...getFailedCommentRetryOptions(selected, currentAuthor),
+    onPendingComment: (_: number, pending: AccountComment) => {
+      replacementId = pending.publishAttemptId;
+    },
+    onChallengeVerification: (verification: ChallengeVerification, publication: Comment) => {
+      alertChallengeVerificationFailed(verification, publication);
+    },
+    onError: (error: Error) => {
+      // The SDK reports a failed cancellation write through onError and resolves the promise.
+      if (cancellation) cancellation.failed = true;
+      else reportError(error);
+    },
+  };
+  const cancelRetry = async (abandon: () => Promise<void>) => {
+    const save = async () => {
+      cancellation = { failed: false };
+      try {
+        await abandon();
+        return !cancellation.failed;
+      } finally {
+        cancellation = undefined;
+      }
+    };
+    if (!(await save()) && replacementId) rememberCancellation(accountId, replacementId, save);
+  };
+  return { publishOptions, cancelRetry, getReplacementId: () => replacementId };
+};
+
 const useFailedCommentActions = (comment: Comment) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -114,23 +148,13 @@ const useFailedCommentActions = (comment: Comment) => {
   const observed = useMemo(() => getLegacyDraft(comment), [comment]);
   const currentAuthor = useAccountsStore((state) => state.accounts[accountId]?.author);
   const busy = useFailedCommentRetryStore((state) => isRetrying(state.retrying, comment));
-  const isBusy = isAbandoning || busy;
   const { selected, canAbandon, notice, canRetry } = getDraftActions(comment, row, observed, currentAuthor?.publicKey);
-  const retryIdRef = useRef<string | undefined>(undefined);
-  const publishOptions = useMemo<PublishCommentOptions>(
-    () => ({
-      ...getFailedCommentRetryOptions(selected, currentAuthor),
-      onPendingComment: (_: number, pending: AccountComment) => {
-        retryIdRef.current = pending.publishAttemptId;
-      },
-      onChallengeVerification: (challengeVerification: ChallengeVerification, publication: Comment) => {
-        alertChallengeVerificationFailed(challengeVerification, publication);
-      },
-      onError: reportError,
-    }),
-    [selected, currentAuthor],
+  const cancellation = useRetryCancellationStore(
+    (state) => selected && state.cancellations.find((item) => item.accountId === accountId && item.publishAttemptId === publishAttemptId),
   );
-  const { retryFailedComment } = usePublishCommentWithChallengeAbandon(publishOptions);
+  const isBusy = isAbandoning || busy || Boolean(cancellation?.saving);
+  const { publishOptions, cancelRetry, getReplacementId } = useMemo(() => createRetry(accountId, selected, currentAuthor), [accountId, selected, currentAuthor]);
+  const { retryFailedComment } = usePublishCommentWithChallengeAbandon(publishOptions, undefined, cancelRetry);
   const requireSignIn = useRequireSignIn();
 
   const stillSelected = () => {
@@ -160,7 +184,6 @@ const useFailedCommentActions = (comment: Comment) => {
     if (useAccountsStore.getState().accounts[accountId]?.author !== currentAuthor) return;
     const originalUrl = window.location.href;
     const originalKey = window.history.state?.key;
-    retryIdRef.current = undefined;
     const failed = { ...comment, accountId, index };
     useFailedCommentRetryStore.getState().startRetry(failed, key);
     try {
@@ -174,8 +197,9 @@ const useFailedCommentActions = (comment: Comment) => {
         accountId === activeAccountId
       ) {
         // An earlier challenge may have moved either the replacement or the still-recoverable draft.
-        const current = accountsComments[accountId]?.find((entry) => entry.publishAttemptId === (retryIdRef.current ?? publishAttemptId));
-        if (current && (retryIdRef.current || current.index !== index)) navigate(getPendingCommentPath(current.index), { replace: true });
+        const replacementId = getReplacementId();
+        const current = accountsComments[accountId]?.find((entry) => entry.publishAttemptId === (replacementId ?? publishAttemptId));
+        if (current && (replacementId || current.index !== index)) navigate(getPendingCommentPath(current.index), { replace: true });
       }
     } catch (error) {
       reportError(error);
@@ -183,7 +207,12 @@ const useFailedCommentActions = (comment: Comment) => {
     useFailedCommentRetryStore.getState().endRetry(failed);
   };
 
-  return { canAbandon, canRetry, notice, isBusy, abandon, retry };
+  const saveAgain =
+    cancellation &&
+    (async () => {
+      if (!isBusy && stillSelected()) await cancellation.save();
+    });
+  return { canAbandon, canRetry, notice, isBusy, abandon, retry, saveAgain };
 };
 
 export default useFailedCommentActions;

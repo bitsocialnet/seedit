@@ -580,5 +580,7 @@
   "go_to_post": "zum Beitrag",
   "publish_unconfirmed_notice": "Die Veröffentlichung ist nicht bestätigt. Prüfe vor dem erneuten Veröffentlichen, ob der Inhalt schon sichtbar ist.",
   "retry_needs_locks": "Dieser Browser kann doppelte Versuche beim erneuten Veröffentlichen nicht verhindern. Du kannst den Text weiterhin kopieren.",
-  "retry_missing_identity": "Der ursprüngliche Entwurf oder der Autor konnte nicht verifiziert werden. Du kannst den Text weiterhin kopieren."
+  "retry_missing_identity": "Der ursprüngliche Entwurf oder der Autor konnte nicht verifiziert werden. Du kannst den Text weiterhin kopieren.",
+  "try_saving_again": "Speichern erneut versuchen",
+  "cancelled_draft_save_error": "Der Abbruch konnte nicht gespeichert werden. Versuche erneut, diesen Entwurf auf diesem Gerät zu speichern, ohne ihn noch einmal zu senden."
 }

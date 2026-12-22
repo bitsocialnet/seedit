@@ -280,7 +280,7 @@ describe('Post NSFW gate', () => {
   });
 });
 
-describe('Post pending approval', () => {
+describe('Post publication and approval', () => {
   beforeEach(() => {
     testState.replies = [];
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
@@ -295,6 +295,24 @@ describe('Post pending approval', () => {
     testState.post = loadedPost;
     testState.ownCids = new Set();
     vi.restoreAllMocks();
+  });
+
+  it('distinguishes a local cancellation save from sending the post or downloading replies', async () => {
+    const draft = { ...loadedPost, cid: undefined, replyCount: undefined, index: 0, state: 'pending' };
+    testState.post = draft;
+    await render();
+    expect(container.textContent).toContain('post_is_pending');
+    testState.post = { ...draft, publishingState: 'cancellation-pending' };
+    await render();
+    expect(container.textContent).toContain('comments');
+    expect(container.textContent).not.toContain('post_is_pending');
+    testState.post = { ...draft, state: 'unconfirmed' };
+    await render();
+    expect(container.textContent).not.toContain('post_is_pending');
+    expect(container.textContent).not.toContain('post_has_failed');
+    testState.post = { ...loadedPost, state: 'succeeded', replyCount: undefined };
+    await render();
+    expect(container.textContent).toContain('downloading_comments');
   });
 
   it('tells the author that their post waits in the moderation queue', async () => {

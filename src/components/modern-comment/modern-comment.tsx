@@ -184,7 +184,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
           </span>
         )}
         {state === 'failed' && !isUnconfirmedPublication(reply) && <span className={styles.failed}>{t('failed')}</span>}
-        {!cid && isPendingPublication(state) && <span className={styles.badge}>{t('pending')}</span>}
+        {!cid && isPendingPublication(reply) && <span className={styles.badge}>{t('pending')}</span>}
         {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
         {editState === 'failed' && <span className={styles.failed}>{t('failed_edit')}</span>}
         {editState === 'pending' && <span className={styles.badge}>{t('pending_edit')}</span>}

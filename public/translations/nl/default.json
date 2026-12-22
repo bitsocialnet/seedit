@@ -580,5 +580,7 @@
   "go_to_post": "ga naar bericht",
   "publish_unconfirmed_notice": "De publicatie is niet bevestigd. Controleer of de inhoud al zichtbaar is voordat je opnieuw publiceert.",
   "retry_needs_locks": "Deze browser kan dubbele pogingen om opnieuw te publiceren niet voorkomen. Je kunt de tekst nog steeds kopiëren.",
-  "retry_missing_identity": "Het oorspronkelijke concept of de auteur kon niet worden geverifieerd. Je kunt de tekst nog steeds kopiëren."
+  "retry_missing_identity": "Het oorspronkelijke concept of de auteur kon niet worden geverifieerd. Je kunt de tekst nog steeds kopiëren.",
+  "try_saving_again": "Opnieuw proberen op te slaan",
+  "cancelled_draft_save_error": "De annulering kon niet worden opgeslagen. Probeer dit concept nogmaals op dit apparaat op te slaan zonder het opnieuw te versturen."
 }

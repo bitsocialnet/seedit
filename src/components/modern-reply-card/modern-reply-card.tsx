@@ -65,7 +65,7 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
           {getFormattedTimeAgo(timestamp)}
         </time>
         {state === 'failed' && !isUnconfirmedPublication(reply) && <span className={styles.failed}>{t('failed')}</span>}
-        {!cid && isPendingPublication(state) && <span className={styles.badge}>{t('pending')}</span>}
+        {!cid && isPendingPublication(reply) && <span className={styles.badge}>{t('pending')}</span>}
         {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
       </div>
 
