@@ -1,7 +1,8 @@
-import { decodeFunctionData, type EIP1193Provider, type PublicClient } from 'viem';
+import { ContractFunctionExecutionError, decodeFunctionData, InsufficientFundsError, type EIP1193Provider, type PublicClient } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  getGoldErrorMessage,
   getGoldPaymentWei,
   getGoldTransactionUrl,
   goldAbi,
@@ -177,6 +178,23 @@ describe('helpers', () => {
     expect(isUserRejection({ cause: { cause: { code: 4001 } } })).toBe(true);
     expect(isUserRejection(new Error('boom'))).toBe(false);
     expect(isUserRejection(undefined)).toBe(false);
+  });
+
+  it("gives a failed payment's reason as viem's one sentence, without the request and calldata viem appends", () => {
+    const error = new ContractFunctionExecutionError(new InsufficientFundsError(), {
+      abi: goldAbi,
+      functionName: 'purchase',
+      args: [HOLDER, BigInt(0)],
+      contractAddress: GOLD,
+      sender: PAYER,
+    });
+    // What the buyer would otherwise be shown.
+    expect(error.message).toContain('Contract Call:');
+    expect(error.message).toContain('Version: viem@');
+    expect(getGoldErrorMessage(error)).toBe('The total cost (gas * gas fee + value) of executing this transaction exceeds the balance of the account.');
+    // Errors that are not viem's keep their own message: a reverted purchase names its transaction.
+    expect(getGoldErrorMessage(new GoldPurchaseRevertedError(HASH))).toBe(`The purchase transaction ${HASH} reverted`);
+    expect(getGoldErrorMessage(new Error('boom'))).toBe('boom');
   });
 
   it('treats every chain but mainnet as a testnet and links transactions where an explorer exists', () => {

@@ -1,4 +1,5 @@
 import {
+  BaseError,
   createPublicClient,
   createWalletClient,
   custom,
@@ -146,6 +147,12 @@ export class GoldPurchaseRevertedError extends Error {
     this.name = 'GoldPurchaseRevertedError';
   }
 }
+
+/**
+ * What to tell the buyer about a failed payment. viem's full message appends the request, the calldata, a docs link
+ * and its version to the sentence that says what went wrong; the full error still goes to the console.
+ */
+export const getGoldErrorMessage = (error: Error): string => (error instanceof BaseError ? error.shortMessage : error.message);
 
 export const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
 

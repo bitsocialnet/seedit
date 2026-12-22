@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Fragment, cloneElement, createElement, isValidElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
+import { BaseError } from 'viem';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../public/translations/en/default.json';
@@ -187,6 +188,14 @@ describe('GoldPurchase', () => {
 
     await render(loadedState({ purchase: { status: 'failed', error: new Error('insufficient funds') } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: insufficient funds');
+
+    // The wallet library's errors carry the request, the calldata and a docs link after their first sentence.
+    const walletLibraryError = new BaseError('Not enough ETH for the payment.', {
+      metaMessages: ['Request Arguments:', '  data: 0x8de93222'],
+      docsPath: '/docs/contract/writeContract',
+    });
+    await render(loadedState({ purchase: { status: 'failed', error: walletLibraryError } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: Not enough ETH for the payment.');
   });
 
   it('offers a retry when the prices cannot be read', async () => {

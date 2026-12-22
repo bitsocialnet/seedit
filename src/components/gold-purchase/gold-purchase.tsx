@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { formatEther } from 'viem';
 import { useGoldPurchase, type GoldPurchaseStatus } from '../../hooks/use-gold-purchase';
-import { getGoldTransactionUrl, GOLD_DEPLOYMENT, isTestnetGoldDeployment, type GoldDeployment, type GoldPlan } from '../../lib/gold-contract';
+import { getGoldErrorMessage, getGoldTransactionUrl, GOLD_DEPLOYMENT, isTestnetGoldDeployment, type GoldDeployment, type GoldPlan } from '../../lib/gold-contract';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import LoadingEllipsis from '../loading-ellipsis';
 
@@ -94,7 +94,7 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseN
           ? t('gold_buy_no_wallet')
           : purchase.status === 'rejected'
             ? t('gold_buy_rejected')
-            : t('gold_buy_failed', { error: purchase.error.message, interpolation: { escapeValue: false } })}
+            : t('gold_buy_failed', { error: getGoldErrorMessage(purchase.error), interpolation: { escapeValue: false } })}
       </strong>
     </div>
   );
