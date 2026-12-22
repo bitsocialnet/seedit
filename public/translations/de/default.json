@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Die Zahlung wurde in der Wallet abgebrochen.",
   "gold_buy_failed": "Die Zahlung ist fehlgeschlagen: {{error}}",
   "gold_buy_load_failed": "Die Preise für seedit gold konnten nicht geladen werden.",
-  "gold_buy_unconfirmed": "Die Zahlung wurde gesendet, ist aber noch nicht bestätigt. Zahle nicht noch einmal. Lade diese Seite in ein paar Minuten neu, um zu sehen, ob dein gold angekommen ist."
+  "gold_buy_unconfirmed": "Die Zahlung wurde gesendet, ist aber noch nicht bestätigt. Zahle nicht noch einmal: Prüfe zuerst die Transaktion.",
+  "gold_buy_check_again": "Erneut prüfen",
+  "gold_buy_forget_payment": "Sie wurde abgebrochen oder verworfen, ich möchte erneut zahlen",
+  "gold_buy_prepaid_limit": "Dieser Tarif würde deinen seedit gold um mehr als die erlaubten 10 Jahre im Voraus verlängern. Es wurde nichts bezahlt.",
+  "gold_buy_price_unavailable": "Der ETH-Preis ist gerade nicht verfügbar, daher wurde nichts bezahlt. Versuche es später erneut."
 }

@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  confirmGoldPurchase,
   GoldPurchaseCancelledError,
   GoldPurchaseRevertedError,
   GoldPurchaseUnconfirmedError,
@@ -14,6 +15,7 @@ import {
   type GoldDeployment,
   type GoldState,
 } from '../lib/gold-contract';
+import { storeGoldPayment } from '../lib/gold-payment';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { useGoldPurchase, type GoldPurchaseState } from './use-gold-purchase';
 
@@ -24,6 +26,14 @@ const PRIVATE_KEY = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=';
 const HOLDER = '0xdBfdca8C361C5C77B654feb98faa3F52Ec6732Ac';
 const LEGACY_HOLDER = '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf';
 const HASH = `0x${'ab'.repeat(32)}` as const;
+const PAID_EXPIRY = 1_900_000_000;
+const PAID = { hash: HASH, expiresAt: PAID_EXPIRY };
+const SECOND_ACCOUNT = {
+  id: 'account-2',
+  signer: { privateKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI=' },
+  ethWalletDerivation: 'hkdf-v1',
+  signerSeedExposed: false,
+};
 const deployment: GoldDeployment = { chain: sepolia, address: '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512', rpcUrls: ['http://rpc.invalid'] };
 const gold: GoldState = { plans: [{ id: 0, durationSeconds: 365 * 24 * 60 * 60, priceUsdCents: 3000, quoteWei: BigInt(1000) }] };
 
@@ -39,6 +49,7 @@ vi.mock('../lib/gold-contract', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/gold-contract')>()),
   readGoldState: vi.fn(),
   purchaseGold: vi.fn(),
+  confirmGoldPurchase: vi.fn(),
 }));
 
 let latest: GoldPurchaseState;
@@ -50,6 +61,12 @@ const Harness = () => {
 describe('useGoldPurchase', () => {
   let container: HTMLDivElement;
   let root: Root;
+  // A reload keeps nothing but what the browser stored.
+  const reloadPage = async () => {
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+  };
   // Async, so the read started by the effect settles inside act.
   const render = () => act(async () => root.render(createElement(Harness)));
 
@@ -58,7 +75,9 @@ describe('useGoldPurchase', () => {
     testState.signIn = { available: true, signedIn: true };
     useSignInModalStore.setState({ mode: undefined });
     vi.mocked(readGoldState).mockReset().mockResolvedValue(gold);
-    vi.mocked(purchaseGold).mockReset().mockResolvedValue(HASH);
+    vi.mocked(purchaseGold).mockReset().mockResolvedValue(PAID);
+    vi.mocked(confirmGoldPurchase).mockReset();
+    localStorage.clear();
     vi.spyOn(console, 'error').mockImplementation(() => {});
     container = document.createElement('div');
     root = createRoot(container);
@@ -111,7 +130,7 @@ describe('useGoldPurchase', () => {
   });
 
   it('pays for the chosen plan to the holder, reports each step, then reads the new expiry', async () => {
-    let finish!: (hash: typeof HASH) => void;
+    let finish!: (paid: typeof PAID) => void;
     vi.mocked(purchaseGold).mockImplementation(({ onStep }) => {
       onStep?.('confirming');
       return new Promise((resolve) => (finish = resolve));
@@ -132,12 +151,12 @@ describe('useGoldPurchase', () => {
     const renewed: GoldState = { ...gold, expiresAt: 1_900_000_000 };
     vi.mocked(readGoldState).mockResolvedValue(renewed);
     await act(async () => {
-      finish(HASH);
+      finish(PAID);
       await buying;
     });
-    expect(latest.purchase).toEqual({ status: 'purchased', hash: HASH });
+    expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
     expect(readGoldState).toHaveBeenCalledTimes(2);
-    expect(latest.gold).toBe(renewed);
+    expect(latest.gold).toEqual(renewed);
     expect(latest.goldIsValid).toBe(true);
   });
 
@@ -183,34 +202,146 @@ describe('useGoldPurchase', () => {
     expect(readGoldState).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a payment that was sent but not confirmed apart from a failed one, and does not pay a second time', async () => {
+  it('takes one payment for two clicks that come before the box could lock', async () => {
+    vi.mocked(purchaseGold).mockReturnValue(new Promise(() => {}));
     await render();
-
-    vi.mocked(purchaseGold).mockRejectedValueOnce(new GoldPurchaseUnconfirmedError(HASH, new Error('timed out')));
-    await act(() => latest.buy(0));
-    expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
-
-    // The first transaction can still be included, so paying again could charge twice.
-    await act(() => latest.buy(0));
+    const { buy } = latest;
+    await act(async () => {
+      void buy(0);
+      void buy(0);
+    });
     expect(purchaseGold).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the expiry the payment bought even when the read after it is answered by a node that is a block behind', async () => {
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: 1_500_000_000 });
+    await render();
+    await act(() => latest.buy(0));
+
+    expect(readGoldState).toHaveBeenCalledTimes(2);
+    expect(latest.gold?.expiresAt).toBe(PAID_EXPIRY);
+    expect(latest.goldIsValid).toBe(true);
+  });
+
+  describe('a payment that was sent but not confirmed', () => {
+    // The wallet has sent it, then the wait for its receipt fails.
+    const sendWithoutReceipt = async () => {
+      vi.mocked(purchaseGold).mockImplementationOnce(async ({ onSent }) => {
+        onSent?.(HASH);
+        throw new GoldPurchaseUnconfirmedError(HASH, new Error('timed out'));
+      });
+      await act(() => latest.buy(0));
+    };
+
+    it('is not called failed, and is not paid a second time, not even after a reload', async () => {
+      await render();
+      await sendWithoutReceipt();
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+
+      await reloadPage();
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+      await act(() => latest.buy(0));
+      expect(purchaseGold).toHaveBeenCalledTimes(1);
+    });
+
+    it('locks only the account that paid', async () => {
+      await render();
+      await sendWithoutReceipt();
+      testState.account = SECOND_ACCOUNT;
+      await render();
+      expect(latest.purchase).toEqual({ status: 'idle' });
+      await act(() => latest.buy(0));
+      expect(purchaseGold).toHaveBeenCalledTimes(2);
+    });
+
+    it('is confirmed by a later check, and stays unconfirmed while the check cannot tell', async () => {
+      await render();
+      await sendWithoutReceipt();
+      await reloadPage();
+
+      vi.mocked(confirmGoldPurchase).mockRejectedValueOnce(new GoldPurchaseUnconfirmedError(HASH, new Error('still pending')));
+      await act(() => latest.checkPayment());
+      expect(confirmGoldPurchase).toHaveBeenCalledWith({ deployment, holder: HOLDER, hash: HASH });
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+
+      vi.mocked(confirmGoldPurchase).mockResolvedValueOnce(PAID);
+      await act(() => latest.checkPayment());
+      expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
+      await reloadPage();
+      expect(latest.purchase).toEqual({ status: 'idle' });
+    });
+
+    it('lets the account pay again once it is known to have reverted or been cancelled, or is given up on', async () => {
+      await render();
+      const reverted = new GoldPurchaseRevertedError(HASH);
+      for (const [error, status] of [
+        [reverted, { status: 'failed', error: reverted }],
+        [new GoldPurchaseCancelledError(HASH), { status: 'rejected' }],
+      ] as const) {
+        await sendWithoutReceipt();
+        vi.mocked(confirmGoldPurchase).mockRejectedValueOnce(error);
+        await act(() => latest.checkPayment());
+        expect(latest.purchase).toEqual(status);
+      }
+
+      await sendWithoutReceipt();
+      await act(async () => latest.forgetPayment());
+      expect(latest.purchase).toEqual({ status: 'idle' });
+      await act(() => latest.buy(0));
+      expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
+    });
+
+    it('is not forgotten when a payment another tab started meanwhile is declined in the wallet', async () => {
+      await render();
+      let decline!: (error: unknown) => void;
+      vi.mocked(purchaseGold).mockReturnValueOnce(new Promise((_resolve, reject) => (decline = reject)));
+      await act(async () => void latest.buy(0));
+      // The other tab, as this one sees it: the same storage.
+      storeGoldPayment(deployment, HOLDER, HASH);
+      await act(async () => decline({ code: 4001 }));
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+    });
+
+    it('is still tracked where the browser stores nothing', async () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('storage is blocked');
+      });
+      await render();
+      await sendWithoutReceipt();
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+    });
   });
 
   it("shows a payment's result only to the account that paid", async () => {
     await render();
     await act(() => latest.buy(0));
-    expect(latest.purchase).toEqual({ status: 'purchased', hash: HASH });
+    expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
 
     // Logging out and in as another account keeps the gold page mounted.
-    testState.account = {
-      id: 'account-2',
-      signer: { privateKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAI=' },
-      ethWalletDerivation: 'hkdf-v1',
-      signerSeedExposed: false,
-    };
+    testState.account = SECOND_ACCOUNT;
     await render();
     expect(latest.holder).toBeDefined();
     expect(latest.holder).not.toBe(HOLDER);
     expect(latest.purchase).toEqual({ status: 'idle' });
+  });
+
+  it("keeps one account's payment locked when another account's payment ends", async () => {
+    const finish: Record<string, (paid: typeof PAID) => void> = {};
+    vi.mocked(purchaseGold).mockImplementation(({ holder, onStep }) => {
+      onStep?.('mining');
+      return new Promise((resolve) => (finish[holder] = resolve));
+    });
+    await render();
+    await act(async () => void latest.buy(0));
+
+    testState.account = SECOND_ACCOUNT;
+    await render();
+    await act(async () => void latest.buy(0));
+    await act(async () => finish[HOLDER](PAID));
+
+    expect(latest.purchase).toEqual({ status: 'pending', step: 'mining' });
+    await act(async () => void latest.buy(0));
+    expect(purchaseGold).toHaveBeenCalledTimes(2);
   });
 
   it('reports a failed read and reads again on reload', async () => {

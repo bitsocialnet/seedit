@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Płatność została anulowana w portfelu.",
   "gold_buy_failed": "Płatność nie powiodła się: {{error}}",
   "gold_buy_load_failed": "Nie udało się wczytać cen seedit gold.",
-  "gold_buy_unconfirmed": "Płatność została wysłana, ale nie jest jeszcze potwierdzona. Nie płać ponownie. Odśwież tę stronę za kilka minut, aby sprawdzić, czy twój gold dotarł."
+  "gold_buy_unconfirmed": "Płatność została wysłana, ale nie jest jeszcze potwierdzona. Nie płać ponownie: najpierw sprawdź transakcję.",
+  "gold_buy_check_again": "Sprawdź ponownie",
+  "gold_buy_forget_payment": "Została anulowana lub odrzucona, chcę zapłacić ponownie",
+  "gold_buy_prepaid_limit": "Ten plan przedłużyłby twój seedit gold o ponad 10 lat naprzód, a to jest limit. Nic nie zapłacono.",
+  "gold_buy_price_unavailable": "Cena ETH jest teraz niedostępna, więc nic nie zapłacono. Spróbuj ponownie później."
 }

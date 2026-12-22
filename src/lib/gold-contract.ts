@@ -1,11 +1,14 @@
 import {
   BaseError,
+  ContractFunctionRevertedError,
   createPublicClient,
   createWalletClient,
   custom,
   fallback,
   http,
   isAddress,
+  isAddressEqual,
+  parseEventLogs,
   type Address,
   type Chain,
   type EIP1193Provider,
@@ -67,6 +70,28 @@ export const goldAbi = [
       { name: 'planId', type: 'uint256' },
     ],
     outputs: [{ name: 'tokenId', type: 'uint256' }],
+  },
+  {
+    type: 'event',
+    name: 'Purchased',
+    inputs: [
+      { name: 'payer', type: 'address', indexed: true },
+      { name: 'to', type: 'address', indexed: true },
+      { name: 'tokenId', type: 'uint256', indexed: true },
+      { name: 'planId', type: 'uint256' },
+      { name: 'paidWei', type: 'uint256' },
+      { name: 'expiresAt', type: 'uint256' },
+    ],
+  },
+  { type: 'error', name: 'InvalidPrice', inputs: [{ name: 'answer', type: 'int256' }] },
+  { type: 'error', name: 'StalePrice', inputs: [{ name: 'updatedAt', type: 'uint256' }] },
+  {
+    type: 'error',
+    name: 'PrepaidLimitExceeded',
+    inputs: [
+      { name: 'expiresAt', type: 'uint256' },
+      { name: 'limit', type: 'uint256' },
+    ],
   },
 ] as const;
 
@@ -154,10 +179,10 @@ export class GoldPurchaseRevertedError extends Error {
  */
 export const getGoldErrorMessage = (error: Error): string => (error instanceof BaseError ? error.shortMessage : error.message);
 
-/** The buyer replaced the pending payment in the wallet with a transaction that is not this purchase. */
+/** The transaction that took the payment's place in the wallet (its Cancel button, usually) bought nothing. */
 export class GoldPurchaseCancelledError extends Error {
   constructor(public readonly hash: Hex) {
-    super(`The purchase transaction ${hash} was replaced in the wallet`);
+    super(`The transaction ${hash} was included instead of the payment`);
     this.name = 'GoldPurchaseCancelledError';
   }
 }
@@ -183,6 +208,21 @@ export const isUserRejection = (error: unknown): boolean => {
   return false;
 };
 
+/** Why the contract refuses a purchase, when it is something the buyer can be told in plain words. */
+export const getGoldPurchaseProblem = (error: unknown): 'prepaid-limit' | 'price-unavailable' | undefined => {
+  const reverted = error instanceof BaseError ? error.walk((cause) => cause instanceof ContractFunctionRevertedError) : undefined;
+  const errorName = reverted instanceof ContractFunctionRevertedError ? reverted.data?.errorName : undefined;
+  if (errorName === 'PrepaidLimitExceeded') return 'prepaid-limit';
+  return errorName === 'StalePrice' || errorName === 'InvalidPrice' ? 'price-unavailable' : undefined;
+};
+
+export interface GoldPayment {
+  /** The transaction that paid; not the one first sent when the wallet sped it up. */
+  hash: Hex;
+  /** Unix seconds; when the holder's gold expires after this payment. */
+  expiresAt: number;
+}
+
 interface PurchaseGoldOptions {
   deployment: GoldDeployment;
   /** Who receives the gold; the paying wallet can be any other address. */
@@ -191,11 +231,33 @@ interface PurchaseGoldOptions {
   provider?: EIP1193Provider;
   client?: PublicClient;
   onStep?: (step: GoldPurchaseStep) => void;
+  /** The wallet has sent the payment: whatever fails after this, it can still be included. */
+  onSent?: (hash: Hex) => void;
 }
 
+/** Wait for a payment the wallet has sent. Resolves once `holder` has been issued its gold. */
+export const confirmGoldPurchase = async ({
+  deployment,
+  holder,
+  hash,
+  client = getGoldPublicClient(deployment),
+}: Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'client'> & { hash: Hex }): Promise<GoldPayment> => {
+  // The receipt is of the transaction that took this one's place when the wallet sped the payment up or cancelled it.
+  const receipt = await client.waitForTransactionReceipt({ hash }).catch((error: unknown) => {
+    // Sent already: a timeout or an unreachable RPC says nothing about whether it will be included.
+    throw new GoldPurchaseUnconfirmedError(hash, error);
+  });
+  if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(receipt.transactionHash);
+  const purchased = parseEventLogs({ abi: goldAbi, eventName: 'Purchased', logs: receipt.logs }).find(
+    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
+  );
+  if (!purchased) throw new GoldPurchaseCancelledError(receipt.transactionHash);
+  return { hash: receipt.transactionHash, expiresAt: Number(purchased.args.expiresAt) };
+};
+
 /**
- * Buy or renew gold for `holder`, paid by the browser wallet. Resolves with the hash of the included
- * transaction; the wallet is asked to switch to gold's chain first.
+ * Buy or renew gold for `holder`, paid by the browser wallet. Resolves once the transaction is included; the wallet
+ * is asked to switch to gold's chain first.
  */
 export const purchaseGold = async ({
   deployment,
@@ -204,7 +266,8 @@ export const purchaseGold = async ({
   provider = getInjectedWallet(),
   client = getGoldPublicClient(deployment),
   onStep,
-}: PurchaseGoldOptions): Promise<Hex> => {
+  onSent,
+}: PurchaseGoldOptions): Promise<GoldPayment> => {
   if (!provider) throw new GoldWalletMissingError();
   const wallet = createWalletClient({ chain: deployment.chain, transport: custom(provider) });
 
@@ -216,46 +279,29 @@ export const purchaseGold = async ({
     } catch (error) {
       // 4902: the wallet does not know the chain yet. Mainnet is always known.
       if (isUserRejection(error)) throw error;
-      await wallet.addChain({ chain: deployment.chain });
+      await wallet.addChain({ chain: { ...deployment.chain, rpcUrls: { default: { http: deployment.rpcUrls } } } });
       await wallet.switchChain({ id: deployment.chain.id });
     }
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
   const quoteWei = await client.readContract({ address: deployment.address, abi: goldAbi, functionName: 'quote', args: [BigInt(planId)] });
-  onStep?.('confirming');
-  const hash = await wallet.writeContract({
+  const purchase = {
     account: payer,
     address: deployment.address,
     abi: goldAbi,
     functionName: 'purchase',
     args: [holder, BigInt(planId)],
     value: getGoldPaymentWei(quoteWei),
-  });
+  } as const;
+  // A payment the contract is certain to refuse would still cost its gas, so it never reaches the wallet.
+  await client.simulateContract(purchase);
+  onStep?.('confirming');
+  const hash = await wallet.writeContract(purchase);
 
   onStep?.('mining');
-  // viem resolves with the receipt of whatever took the payment's nonce, so a replacement is told apart here.
-  const replaced: { reason?: 'cancelled' | 'replaced' | 'repriced' } = {};
-  const receipt = await client
-    .waitForTransactionReceipt({
-      hash,
-      onReplaced: ({ reason }) => {
-        replaced.reason = reason;
-      },
-    })
-    .then(
-      (included) => {
-        if (replaced.reason === 'cancelled' || replaced.reason === 'replaced') throw new GoldPurchaseCancelledError(hash);
-        return included;
-      },
-      (error: unknown) => {
-        // Sent already: a timeout or an unreachable RPC says nothing about whether it will be included.
-        throw new GoldPurchaseUnconfirmedError(hash, error);
-      },
-    );
-  if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(receipt.transactionHash);
-  // A sped-up payment is included under its own hash.
-  return receipt.transactionHash;
+  onSent?.(hash);
+  return confirmGoldPurchase({ deployment, holder, hash, client });
 };
 
 export const getGoldTransactionUrl = (deployment: GoldDeployment, hash: Hex): string | undefined => {

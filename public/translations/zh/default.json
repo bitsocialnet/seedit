@@ -603,5 +603,9 @@
   "gold_buy_rejected": "支付已在钱包中取消。",
   "gold_buy_failed": "支付失败：{{error}}",
   "gold_buy_load_failed": "无法加载 seedit gold 价格。",
-  "gold_buy_unconfirmed": "付款已发送，但尚未确认。请不要再次付款。几分钟后重新加载此页面，查看你的 gold 是否已到账。"
+  "gold_buy_unconfirmed": "支付已发送，但尚未确认。请勿再次支付：请先查看交易。",
+  "gold_buy_check_again": "再次检查",
+  "gold_buy_forget_payment": "支付已取消或被丢弃，让我重新支付",
+  "gold_buy_prepaid_limit": "此方案会使你的 seedit gold 有效期超过未来 10 年的上限。未支付任何款项。",
+  "gold_buy_price_unavailable": "目前无法获取 ETH 价格，因此未支付任何款项。请稍后再试。"
 }

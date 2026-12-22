@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Platba byla v peněžence zrušena.",
   "gold_buy_failed": "Platba se nezdařila: {{error}}",
   "gold_buy_load_failed": "Ceny seedit gold se nepodařilo načíst.",
-  "gold_buy_unconfirmed": "Platba byla odeslána, ale ještě není potvrzena. Neplaťte znovu. Za několik minut tuto stránku načtěte znovu a uvidíte, zda váš gold dorazil."
+  "gold_buy_unconfirmed": "Platba byla odeslána, ale ještě není potvrzena. Neplaťte znovu: nejprve zkontrolujte transakci.",
+  "gold_buy_check_again": "Zkontrolovat znovu",
+  "gold_buy_forget_payment": "Byla zrušena nebo zahozena, chci zaplatit znovu",
+  "gold_buy_prepaid_limit": "Tento tarif by prodloužil váš seedit gold na více než 10 let dopředu, což je limit. Nic nebylo zaplaceno.",
+  "gold_buy_price_unavailable": "Cena ETH teď není dostupná, takže nic nebylo zaplaceno. Zkuste to později."
 }

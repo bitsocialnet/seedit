@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Betalingen ble avbrutt i lommeboken.",
   "gold_buy_failed": "Betalingen mislyktes: {{error}}",
   "gold_buy_load_failed": "Kunne ikke laste inn prisene for seedit gold.",
-  "gold_buy_unconfirmed": "Betalingen er sendt, men er ikke bekreftet ennå. Ikke betal på nytt. Last inn siden på nytt om noen minutter for å se om ditt gold har kommet."
+  "gold_buy_unconfirmed": "Betalingen er sendt, men ikke bekreftet ennå. Ikke betal på nytt: sjekk transaksjonen først.",
+  "gold_buy_check_again": "Sjekk igjen",
+  "gold_buy_forget_payment": "Den ble avbrutt eller droppet, la meg betale på nytt",
+  "gold_buy_prepaid_limit": "Denne planen ville forlenget ditt seedit gold mer enn 10 år frem, som er grensen. Ingenting ble betalt.",
+  "gold_buy_price_unavailable": "ETH-prisen er ikke tilgjengelig akkurat nå, så ingenting ble betalt. Prøv igjen senere."
 }

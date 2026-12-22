@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Ödeme cüzdanda iptal edildi.",
   "gold_buy_failed": "Ödeme başarısız oldu: {{error}}",
   "gold_buy_load_failed": "Seedit gold fiyatları yüklenemedi.",
-  "gold_buy_unconfirmed": "Ödeme gönderildi ancak henüz onaylanmadı. Tekrar ödeme yapmayın. Gold'unuzun gelip gelmediğini görmek için birkaç dakika sonra bu sayfayı yeniden yükleyin."
+  "gold_buy_unconfirmed": "Ödeme gönderildi ancak henüz onaylanmadı. Yeniden ödeme yapmayın: önce işlemi kontrol edin.",
+  "gold_buy_check_again": "Yeniden kontrol et",
+  "gold_buy_forget_payment": "İptal edildi veya düştü, yeniden ödememe izin ver",
+  "gold_buy_prepaid_limit": "Bu plan seedit gold'unuzu 10 yıllık sınırın ötesine uzatırdı. Hiçbir ödeme yapılmadı.",
+  "gold_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin."
 }

@@ -602,5 +602,9 @@
   "gold_buy_rejected": "Maksu peruutettiin lompakossa.",
   "gold_buy_failed": "Maksu epäonnistui: {{error}}",
   "gold_buy_load_failed": "Seedit goldin hintoja ei voitu ladata.",
-  "gold_buy_unconfirmed": "Maksu lähetettiin, mutta sitä ei ole vielä vahvistettu. Älä maksa uudelleen. Lataa tämä sivu uudelleen muutaman minuutin kuluttua nähdäksesi, onko gold saapunut."
+  "gold_buy_unconfirmed": "Maksu lähetettiin, mutta sitä ei ole vielä vahvistettu. Älä maksa uudelleen: tarkista ensin transaktio.",
+  "gold_buy_check_again": "Tarkista uudelleen",
+  "gold_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen",
+  "gold_buy_prepaid_limit": "Tämä paketti jatkaisi seedit goldiasi yli 10 vuoden päähän, mikä on yläraja. Mitään ei maksettu.",
+  "gold_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen."
 }

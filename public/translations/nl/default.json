@@ -603,5 +603,9 @@
   "gold_buy_rejected": "De betaling is geannuleerd in de wallet.",
   "gold_buy_failed": "De betaling is mislukt: {{error}}",
   "gold_buy_load_failed": "De prijzen van seedit gold konden niet worden geladen.",
-  "gold_buy_unconfirmed": "De betaling is verstuurd, maar nog niet bevestigd. Betaal niet opnieuw. Laad deze pagina over een paar minuten opnieuw om te zien of je gold is aangekomen."
+  "gold_buy_unconfirmed": "De betaling is verzonden maar nog niet bevestigd. Betaal niet opnieuw: controleer eerst de transactie.",
+  "gold_buy_check_again": "Opnieuw controleren",
+  "gold_buy_forget_payment": "De betaling is geannuleerd of verdwenen, laat me opnieuw betalen",
+  "gold_buy_prepaid_limit": "Dit pakket zou je seedit gold meer dan 10 jaar vooruit verlengen, en dat is de limiet. Er is niets betaald.",
+  "gold_buy_price_unavailable": "De ETH-prijs is nu niet beschikbaar, dus er is niets betaald. Probeer het later opnieuw."
 }

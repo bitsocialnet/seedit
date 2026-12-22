@@ -1,9 +1,22 @@
-import { ContractFunctionExecutionError, decodeFunctionData, InsufficientFundsError, type EIP1193Provider, type PublicClient } from 'viem';
+import {
+  ContractFunctionExecutionError,
+  ContractFunctionRevertedError,
+  decodeFunctionData,
+  encodeAbiParameters,
+  encodeErrorResult,
+  encodeEventTopics,
+  InsufficientFundsError,
+  parseAbi,
+  type EIP1193Provider,
+  type PublicClient,
+} from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  confirmGoldPurchase,
   getGoldErrorMessage,
   getGoldPaymentWei,
+  getGoldPurchaseProblem,
   getGoldTransactionUrl,
   goldAbi,
   GoldPurchaseCancelledError,
@@ -28,15 +41,31 @@ const YEAR = 365 * 24 * 60 * 60;
 
 const deployment: GoldDeployment = { chain: sepolia, address: GOLD, rpcUrls: ['http://rpc.invalid'] };
 
-type Replacement = 'cancelled' | 'replaced' | 'repriced';
+// As MintPass.sol declares them.
+const purchasedAbi = parseAbi([
+  'event Purchased(address indexed payer, address indexed to, uint256 indexed tokenId, uint256 planId, uint256 paidWei, uint256 expiresAt)',
+]);
+const errorsAbi = parseAbi([
+  'error InsufficientPayment(uint256 required, uint256 sent)',
+  'error InvalidPrice(int256 answer)',
+  'error StalePrice(uint256 updatedAt)',
+  'error PrepaidLimitExceeded(uint256 expiresAt, uint256 limit)',
+]);
+const PAID_EXPIRY = 1_900_000_000;
+const purchasedLog = ({ address = GOLD, to = HOLDER }: { address?: string; to?: `0x${string}` } = {}) => ({
+  address,
+  topics: encodeEventTopics({ abi: purchasedAbi, eventName: 'Purchased', args: { payer: PAYER, to, tokenId: BigInt(1) } }),
+  data: encodeAbiParameters([{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }], [BigInt(0), BigInt(1000), BigInt(PAID_EXPIRY)]),
+});
 
-const createClient = ({
-  tokenId = BigInt(0),
-  expiresAt = BigInt(0),
-  receiptStatus = 'success' as 'success' | 'reverted',
-  receiptError = undefined as Error | undefined,
-  replacement = undefined as Replacement | undefined,
-} = {}) => {
+// What viem throws for a read or a simulation the contract reverts.
+const contractError = (errorName: 'InsufficientPayment' | 'InvalidPrice' | 'StalePrice' | 'PrepaidLimitExceeded', args: readonly bigint[]) =>
+  new ContractFunctionExecutionError(
+    new ContractFunctionRevertedError({ abi: goldAbi, functionName: 'purchase', data: encodeErrorResult({ abi: errorsAbi, errorName, args } as never) }),
+    { abi: goldAbi, args: [HOLDER, BigInt(0)], functionName: 'purchase' },
+  );
+
+const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {} }: { tokenId?: bigint; expiresAt?: bigint; receipt?: object } = {}) => {
   const readContract = vi.fn(async ({ functionName, args }: { functionName: string; args?: readonly bigint[] }) => {
     if (functionName === 'plans')
       return [
@@ -48,13 +77,14 @@ const createClient = ({
     if (functionName === 'expiresAt') return expiresAt;
     throw new Error(`unexpected read ${functionName}`);
   });
-  // Like viem: a transaction replaced in the wallet resolves with the receipt of whatever took its nonce.
-  const waitForTransactionReceipt = vi.fn(async ({ onReplaced }: { onReplaced?: (replaced: { reason: Replacement }) => void }) => {
-    if (receiptError) throw receiptError;
-    if (replacement) onReplaced?.({ reason: replacement });
-    return { status: receiptStatus, transactionHash: replacement ? REPLACEMENT_HASH : HASH };
-  });
-  return { client: { readContract, waitForTransactionReceipt } as unknown as PublicClient, readContract, waitForTransactionReceipt };
+  const waitForTransactionReceipt = vi.fn(async () => ({ status: 'success', transactionHash: HASH, logs: [purchasedLog()], ...receipt }));
+  const simulateContract = vi.fn(async (_call: object) => ({}));
+  return {
+    client: { readContract, simulateContract, waitForTransactionReceipt } as unknown as PublicClient,
+    readContract,
+    simulateContract,
+    waitForTransactionReceipt,
+  };
 };
 
 const createProvider = ({ chainId = sepolia.id, switchError, sendError }: { chainId?: number; switchError?: unknown; sendError?: unknown } = {}) => {
@@ -136,15 +166,17 @@ describe('purchaseGold', () => {
     const { provider, calls } = createProvider();
     const steps: string[] = [];
 
-    expect(await purchaseGold({ deployment, holder: HOLDER, planId: 1, provider, client, onStep: (step) => steps.push(step) })).toBe(HASH);
+    expect(await purchaseGold({ deployment, holder: HOLDER, planId: 1, provider, client, onStep: (step) => steps.push(step) })).toEqual({
+      hash: HASH,
+      expiresAt: PAID_EXPIRY,
+    });
 
     const [transaction] = calls.find((call) => call.method === 'eth_sendTransaction')!.params as [{ from: string; to: string; value: string; data: `0x${string}` }];
     expect(transaction.from.toLowerCase()).toBe(PAYER.toLowerCase());
     expect(transaction.to.toLowerCase()).toBe(GOLD.toLowerCase());
     expect(BigInt(transaction.value)).toBe(BigInt(2040));
     expect(decodeFunctionData({ abi: goldAbi, data: transaction.data })).toEqual({ functionName: 'purchase', args: [HOLDER, BigInt(1)] });
-    // The wait now also passes a replacement callback, covered by its own test below.
-    expect(waitForTransactionReceipt).toHaveBeenCalledWith(expect.objectContaining({ hash: HASH }));
+    expect(waitForTransactionReceipt).toHaveBeenCalledWith({ hash: HASH });
     expect(steps).toEqual(['connecting', 'confirming', 'mining']);
     expect(calls.some((call) => call.method === 'wallet_switchEthereumChain')).toBe(false);
   });
@@ -160,6 +192,9 @@ describe('purchaseGold', () => {
     const methods = unknown.calls.map((call) => call.method);
     expect(methods.indexOf('wallet_addEthereumChain')).toBeGreaterThan(methods.indexOf('wallet_switchEthereumChain'));
     expect(methods).toContain('eth_sendTransaction');
+    // The wallet is given the RPC gold is read through, which for a local chain is not viem's preset one.
+    const [added] = unknown.calls.find((call) => call.method === 'wallet_addEthereumChain')!.params as [{ rpcUrls: string[] }];
+    expect(added.rpcUrls).toEqual(deployment.rpcUrls);
   });
 
   it('does not add the chain or pay when the switch is declined', async () => {
@@ -181,28 +216,64 @@ describe('purchaseGold', () => {
       GoldWalletMissingError,
     );
     await expect(
-      purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client: createClient({ receiptStatus: 'reverted' }).client }),
+      purchaseGold({
+        deployment,
+        holder: HOLDER,
+        planId: 0,
+        provider: createProvider().provider,
+        client: createClient({ receipt: { status: 'reverted', logs: [] } }).client,
+      }),
     ).rejects.toBeInstanceOf(GoldPurchaseRevertedError);
   });
 
-  it('does not call a payment that was sent failed when its receipt cannot be read: it can still be included', async () => {
-    const client = createClient({ receiptError: new Error('Timed out while waiting for transaction') }).client;
-    const error = await purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client }).catch((caught) => caught);
-    expect(error).toBeInstanceOf(GoldPurchaseUnconfirmedError);
-    expect(error.hash).toBe(HASH);
+  it('tries the payment out first, and does not ask the wallet for one the contract is certain to refuse', async () => {
+    const { client, simulateContract } = createClient();
+    const { provider, calls } = createProvider();
+    const refused = contractError('PrepaidLimitExceeded', [BigInt(2), BigInt(1)]);
+    simulateContract.mockRejectedValueOnce(refused);
+    await expect(purchaseGold({ deployment, holder: HOLDER, planId: 1, provider, client })).rejects.toBe(refused);
+    expect(calls.map((call) => call.method)).not.toContain('eth_sendTransaction');
+    expect(simulateContract).toHaveBeenCalledWith(expect.objectContaining({ account: PAYER, functionName: 'purchase', args: [HOLDER, BigInt(1)], value: BigInt(2040) }));
   });
 
-  it('follows a payment replaced in the wallet: a speed-up is the purchase under its new hash, a cancellation is no purchase', async () => {
-    const purchase = (replacement: Replacement) =>
-      purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client: createClient({ replacement }).client });
-    await expect(purchase('repriced')).resolves.toBe(REPLACEMENT_HASH);
-    // The replacement's receipt is a success, but it is the wallet's cancel transaction or an unrelated one.
-    await expect(purchase('cancelled')).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
-    await expect(purchase('replaced')).rejects.toBeInstanceOf(GoldPurchaseCancelledError);
+  it('does not call a payment that was sent failed when its receipt cannot be read: it hands over the hash, and can confirm it later', async () => {
+    const { client, waitForTransactionReceipt } = createClient();
+    waitForTransactionReceipt.mockRejectedValueOnce(new Error('Timed out while waiting for transaction'));
+    const onSent = vi.fn();
+    const error = await purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client, onSent }).catch((caught) => caught);
+    expect(error).toBeInstanceOf(GoldPurchaseUnconfirmedError);
+    expect(error.hash).toBe(HASH);
+    expect(onSent).toHaveBeenCalledWith(HASH);
+
+    expect(await confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, client })).toEqual({ hash: HASH, expiresAt: PAID_EXPIRY });
+  });
+
+  // viem resolves with the receipt of whatever transaction took the payment's nonce in the wallet.
+  it('returns the transaction that paid when the wallet sped the payment up', async () => {
+    const { client } = createClient({ receipt: { transactionHash: REPLACEMENT_HASH } });
+    expect((await purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client })).hash).toBe(REPLACEMENT_HASH);
+  });
+
+  it('does not take a payment cancelled in the wallet, or replaced by another transaction, for a purchase', async () => {
+    // Successful receipts all of them: one without a purchase, one for another account, one of another contract.
+    for (const logs of [[], [purchasedLog({ to: PAYER })], [purchasedLog({ address: PAYER })]]) {
+      const { client } = createClient({ receipt: { transactionHash: REPLACEMENT_HASH, logs } });
+      await expect(purchaseGold({ deployment, holder: HOLDER, planId: 0, provider: createProvider().provider, client })).rejects.toBeInstanceOf(
+        GoldPurchaseCancelledError,
+      );
+    }
   });
 });
 
 describe('helpers', () => {
+  it("names the contract's reasons a buyer can act on, and leaves the rest to the error's own words", () => {
+    expect(getGoldPurchaseProblem(contractError('PrepaidLimitExceeded', [BigInt(2), BigInt(1)]))).toBe('prepaid-limit');
+    expect(getGoldPurchaseProblem(contractError('StalePrice', [BigInt(1)]))).toBe('price-unavailable');
+    expect(getGoldPurchaseProblem(contractError('InvalidPrice', [BigInt(0)]))).toBe('price-unavailable');
+    expect(getGoldPurchaseProblem(contractError('InsufficientPayment', [BigInt(2), BigInt(1)]))).toBeUndefined();
+    expect(getGoldPurchaseProblem(new Error('insufficient funds'))).toBeUndefined();
+  });
+
   it('adds a 2% buffer to the quote', () => {
     expect(getGoldPaymentWei(BigInt(10_000))).toBe(BigInt(10_200));
   });

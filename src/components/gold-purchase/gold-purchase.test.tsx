@@ -4,12 +4,12 @@ import * as React from 'react';
 import { Fragment, cloneElement, createElement, isValidElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import { BaseError } from 'viem';
+import { BaseError, ContractFunctionExecutionError, ContractFunctionRevertedError, encodeErrorResult } from 'viem';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../../public/translations/en/default.json';
 import type { GoldPurchaseState } from '../../hooks/use-gold-purchase';
-import type { GoldDeployment } from '../../lib/gold-contract';
+import { goldAbi, type GoldDeployment } from '../../lib/gold-contract';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import GoldPurchase, { type GoldPurchaseClasses } from './gold-purchase';
 
@@ -37,6 +37,8 @@ const classes: GoldPurchaseClasses = {
 
 const buy = vi.fn(async () => {});
 const reload = vi.fn();
+const checkPayment = vi.fn(async () => {});
+const forgetPayment = vi.fn();
 let hookState: GoldPurchaseState;
 
 vi.mock('../../hooks/use-gold-purchase', () => ({ useGoldPurchase: () => hookState }));
@@ -83,6 +85,8 @@ const loadedState = (overrides: Partial<GoldPurchaseState> = {}): GoldPurchaseSt
   reload,
   purchase: { status: 'idle' },
   buy,
+  checkPayment,
+  forgetPayment,
   ...overrides,
 });
 
@@ -171,12 +175,18 @@ describe('GoldPurchase', () => {
   });
 
   it('links the transaction after a purchase and reports failures as alerts', async () => {
-    await render(loadedState({ purchase: { status: 'purchased', hash: HASH } }));
+    await render(loadedState({ purchase: { status: 'purchased', hash: HASH, expiresAt: Math.floor(Date.now() / 1000) + YEAR } }));
     expect(container.querySelector<HTMLAnchorElement>('[role="status"] a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
     expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.gold_buy_success);
 
     // The expiry read after the payment moves into the confirmation, and is not repeated above the form.
-    await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR }, goldIsValid: true, purchase: { status: 'purchased', hash: HASH } }));
+    await render(
+      loadedState({
+        gold: { plans: [], expiresAt: Math.floor(Date.now() / 1000) + YEAR },
+        goldIsValid: true,
+        purchase: { status: 'purchased', hash: HASH, expiresAt: Math.floor(Date.now() / 1000) + YEAR },
+      }),
+    );
     expect(container.querySelector('[role="status"]')?.textContent).toContain('valid until');
     expect(container.textContent!.split('valid until')).toHaveLength(2);
 
@@ -196,6 +206,16 @@ describe('GoldPurchase', () => {
     });
     await render(loadedState({ purchase: { status: 'failed', error: walletLibraryError } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe('The payment failed: Not enough ETH for the payment.');
+
+    // The contract's refusal of a renewal too far ahead, as the simulation before the payment reports it.
+    const data = encodeErrorResult({ abi: goldAbi, errorName: 'PrepaidLimitExceeded', args: [BigInt(2), BigInt(1)] });
+    const refused = new ContractFunctionExecutionError(new ContractFunctionRevertedError({ abi: goldAbi, functionName: 'purchase', data }), {
+      abi: goldAbi,
+      functionName: 'purchase',
+      args: [HOLDER, BigInt(1)],
+    });
+    await render(loadedState({ purchase: { status: 'failed', error: refused } }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.gold_buy_prepaid_limit);
   });
 
   it('says a sent payment is not confirmed yet, links it, and keeps the form locked so it is not paid twice', async () => {
@@ -205,6 +225,13 @@ describe('GoldPurchase', () => {
     expect(alert?.querySelector('a')?.href).toBe(`https://sepolia.etherscan.io/tx/${HASH}`);
     expect(container.querySelector('fieldset')?.disabled).toBe(true);
     expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+
+    // The ways out of the lock: look for the transaction again, or say it will never be included.
+    await act(async () => buttonNamed(strings.gold_buy_check_again).click());
+    expect(checkPayment).toHaveBeenCalledTimes(1);
+    expect(forgetPayment).not.toHaveBeenCalled();
+    await act(async () => buttonNamed(strings.gold_buy_forget_payment).click());
+    expect(forgetPayment).toHaveBeenCalledTimes(1);
   });
 
   it('offers a retry when the prices cannot be read', async () => {

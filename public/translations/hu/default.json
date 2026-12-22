@@ -603,5 +603,9 @@
   "gold_buy_rejected": "A fizetést megszakították a tárcában.",
   "gold_buy_failed": "A fizetés sikertelen: {{error}}",
   "gold_buy_load_failed": "Nem sikerült betölteni a seedit gold árait.",
-  "gold_buy_unconfirmed": "A fizetés el lett küldve, de még nincs megerősítve. Ne fizess újra. Néhány perc múlva töltsd újra ezt az oldalt, hogy lásd, megérkezett-e a goldod."
+  "gold_buy_unconfirmed": "A fizetés elküldve, de még nincs megerősítve. Ne fizess újra: előbb ellenőrizd a tranzakciót.",
+  "gold_buy_check_again": "Ellenőrzés újra",
+  "gold_buy_forget_payment": "Megszakították vagy eldobták, hadd fizessek újra",
+  "gold_buy_prepaid_limit": "Ez a csomag a 10 éves korláton túlra hosszabbítaná meg a seedit goldodat. Nem történt fizetés.",
+  "gold_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később."
 }

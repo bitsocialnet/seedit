@@ -603,5 +603,9 @@
   "gold_buy_rejected": "O pagamento foi cancelado na carteira.",
   "gold_buy_failed": "O pagamento falhou: {{error}}",
   "gold_buy_load_failed": "Não foi possível carregar os preços do seedit gold.",
-  "gold_buy_unconfirmed": "O pagamento foi enviado, mas ainda não foi confirmado. Não pague de novo. Recarregue esta página em alguns minutos para ver se seu gold chegou."
+  "gold_buy_unconfirmed": "O pagamento foi enviado, mas ainda não foi confirmado. Não pague de novo: verifique a transação primeiro.",
+  "gold_buy_check_again": "Verificar de novo",
+  "gold_buy_forget_payment": "Ele foi cancelado ou descartado, quero pagar de novo",
+  "gold_buy_prepaid_limit": "Este plano estenderia seu seedit gold para mais de 10 anos à frente, que é o limite. Nada foi pago.",
+  "gold_buy_price_unavailable": "O preço do ETH não está disponível no momento, então nada foi pago. Tente novamente mais tarde."
 }

@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Pembayaran dibatalkan di dompet.",
   "gold_buy_failed": "Pembayaran gagal: {{error}}",
   "gold_buy_load_failed": "Tidak dapat memuat harga seedit gold.",
-  "gold_buy_unconfirmed": "Pembayaran sudah dikirim tetapi belum dikonfirmasi. Jangan membayar lagi. Muat ulang halaman ini beberapa menit lagi untuk melihat apakah gold Anda sudah masuk."
+  "gold_buy_unconfirmed": "Pembayaran sudah dikirim tetapi belum dikonfirmasi. Jangan bayar lagi: periksa transaksinya dulu.",
+  "gold_buy_check_again": "Periksa lagi",
+  "gold_buy_forget_payment": "Pembayaran dibatalkan atau hilang, izinkan saya membayar lagi",
+  "gold_buy_prepaid_limit": "Paket ini akan memperpanjang seedit gold Anda melebihi batas 10 tahun ke depan. Tidak ada yang dibayar.",
+  "gold_buy_price_unavailable": "Harga ETH sedang tidak tersedia, jadi tidak ada yang dibayar. Coba lagi nanti."
 }

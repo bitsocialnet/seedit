@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Pagesa u anulua në portofol.",
   "gold_buy_failed": "Pagesa dështoi: {{error}}",
   "gold_buy_load_failed": "Çmimet e seedit gold nuk u ngarkuan dot.",
-  "gold_buy_unconfirmed": "Pagesa u dërgua, por ende nuk është konfirmuar. Mos paguani përsëri. Ringarkojeni këtë faqe pas disa minutash për të parë nëse gold i juaj ka mbërritur."
+  "gold_buy_unconfirmed": "Pagesa u dërgua, por nuk është konfirmuar ende. Mos paguani përsëri: kontrolloni fillimisht transaksionin.",
+  "gold_buy_check_again": "Kontrollo përsëri",
+  "gold_buy_forget_payment": "U anulua ose u hodh poshtë, dua të paguaj përsëri",
+  "gold_buy_prepaid_limit": "Ky plan do ta zgjaste seedit gold tuaj përtej kufirit prej 10 vitesh. Nuk u pagua asgjë.",
+  "gold_buy_price_unavailable": "Çmimi i ETH nuk është i disponueshëm tani, prandaj nuk u pagua asgjë. Provoni përsëri më vonë."
 }

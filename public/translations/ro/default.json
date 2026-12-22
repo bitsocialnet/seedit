@@ -603,5 +603,9 @@
   "gold_buy_rejected": "Plata a fost anulată în portofel.",
   "gold_buy_failed": "Plata a eșuat: {{error}}",
   "gold_buy_load_failed": "Nu s-au putut încărca prețurile seedit gold.",
-  "gold_buy_unconfirmed": "Plata a fost trimisă, dar nu este încă confirmată. Nu plăti din nou. Reîncarcă această pagină peste câteva minute pentru a vedea dacă gold al tău a sosit."
+  "gold_buy_unconfirmed": "Plata a fost trimisă, dar nu este confirmată încă. Nu plăti din nou: verifică mai întâi tranzacția.",
+  "gold_buy_check_again": "Verifică din nou",
+  "gold_buy_forget_payment": "A fost anulată sau abandonată, vreau să plătesc din nou",
+  "gold_buy_prepaid_limit": "Acest plan ți-ar prelungi seedit gold cu peste 10 ani în avans, care este limita. Nu s-a plătit nimic.",
+  "gold_buy_price_unavailable": "Prețul ETH nu este disponibil acum, așa că nu s-a plătit nimic. Încearcă din nou mai târziu."
 }

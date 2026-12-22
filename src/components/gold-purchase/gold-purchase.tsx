@@ -3,7 +3,15 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { formatEther } from 'viem';
 import { useGoldPurchase, type GoldPurchaseStatus } from '../../hooks/use-gold-purchase';
-import { getGoldErrorMessage, getGoldTransactionUrl, GOLD_DEPLOYMENT, isTestnetGoldDeployment, type GoldDeployment, type GoldPlan } from '../../lib/gold-contract';
+import {
+  getGoldErrorMessage,
+  getGoldPurchaseProblem,
+  getGoldTransactionUrl,
+  GOLD_DEPLOYMENT,
+  isTestnetGoldDeployment,
+  type GoldDeployment,
+  type GoldPlan,
+} from '../../lib/gold-contract';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import LoadingEllipsis from '../loading-ellipsis';
 
@@ -43,6 +51,8 @@ interface PurchaseNoticeProps {
   purchase: GoldPurchaseStatus;
   /** The gold's expiry as read after the payment; undefined until that read returns. */
   validUntil?: string;
+  onCheck: () => Promise<void>;
+  onForget: () => void;
 }
 
 const TransactionLink = ({ deployment, hash }: { deployment: GoldDeployment; hash: `0x${string}` }) => {
@@ -58,7 +68,7 @@ const TransactionLink = ({ deployment, hash }: { deployment: GoldDeployment; has
   );
 };
 
-const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseNoticeProps) => {
+const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, onForget }: PurchaseNoticeProps) => {
   const { t } = useTranslation();
   if (purchase.status === 'idle') return null;
   if (purchase.status === 'pending') {
@@ -98,9 +108,20 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseN
       <div className={classes.notice} role='alert'>
         <strong>{t('gold_buy_unconfirmed')}</strong>
         <TransactionLink deployment={deployment} hash={purchase.hash} />
+        <div>
+          <button type='button' className={classes.retryButton} onClick={() => void onCheck()}>
+            {t('gold_buy_check_again')}
+          </button>
+        </div>
+        <div>
+          <button type='button' className={classes.retryButton} onClick={onForget}>
+            {t('gold_buy_forget_payment')}
+          </button>
+        </div>
       </div>
     );
   }
+  const problem = purchase.status === 'failed' ? getGoldPurchaseProblem(purchase.error) : undefined;
   return (
     <div className={classes.notice} role='alert'>
       <strong>
@@ -108,7 +129,11 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil }: PurchaseN
           ? t('gold_buy_no_wallet')
           : purchase.status === 'rejected'
             ? t('gold_buy_rejected')
-            : t('gold_buy_failed', { error: getGoldErrorMessage(purchase.error), interpolation: { escapeValue: false } })}
+            : problem === 'prepaid-limit'
+              ? t('gold_buy_prepaid_limit')
+              : problem === 'price-unavailable'
+                ? t('gold_buy_price_unavailable')
+                : t('gold_buy_failed', { error: getGoldErrorMessage(purchase.error), interpolation: { escapeValue: false } })}
       </strong>
     </div>
   );
@@ -224,7 +249,7 @@ const GoldPlans = ({ classes, plans, loadError, reload, isPending, buy }: GoldPl
 
 const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; deployment: GoldDeployment }) => {
   const { t, i18n } = useTranslation();
-  const { needsSignIn, holder, gold, goldIsValid, loadError, reload, purchase, buy } = useGoldPurchase(deployment);
+  const { needsSignIn, holder, gold, goldIsValid, loadError, reload, purchase, buy, checkPayment, forgetPayment } = useGoldPurchase(deployment);
   // A payment that was sent but not confirmed can still be included, so the form stays locked like a pending one.
   const isLocked = purchase.status === 'pending' || purchase.status === 'unconfirmed';
   const expiryDate = gold?.expiresAt === undefined ? undefined : formatDate(gold.expiresAt, i18n.language);
@@ -243,7 +268,14 @@ const GoldCheckout = ({ classes, deployment }: { classes: GoldPurchaseClasses; d
       <GoldHolder classes={classes} needsSignIn={needsSignIn} holder={holder} status={showsStatusInNotice ? undefined : goldStatus} isValid={goldIsValid} />
       {/* An account that is still loading has nothing to pay for yet; a signed-out visitor still sees the prices. */}
       {(needsSignIn || holder) && <GoldPlans classes={classes} plans={gold?.plans} loadError={loadError} reload={reload} isPending={isLocked} buy={buy} />}
-      <PurchaseNotice classes={classes} deployment={deployment} purchase={purchase} validUntil={showsStatusInNotice ? goldStatus : undefined} />
+      <PurchaseNotice
+        classes={classes}
+        deployment={deployment}
+        purchase={purchase}
+        validUntil={showsStatusInNotice ? goldStatus : undefined}
+        onCheck={checkPayment}
+        onForget={forgetPayment}
+      />
     </>
   );
 };
