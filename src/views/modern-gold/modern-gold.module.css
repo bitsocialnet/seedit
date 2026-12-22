@@ -1,0 +1,101 @@
+/* The purchase box on the modern gold page; the reading styles around it come from the shared static page. */
+
+.purchase {
+  margin: 0 0 16px;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--m-border);
+  border-radius: 12px;
+  background: var(--m-surface);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Outranks the static page's heading margin, which leaves room above a section that this box does not need. */
+section.purchase h3 {
+  margin-top: 0;
+}
+
+.purchase fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.purchase legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.purchase label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.purchase input[type='radio'] {
+  flex: none;
+  accent-color: var(--m-accent);
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+.valid,
+.expired {
+  font-weight: 600;
+}
+
+.valid {
+  color: var(--m-accent);
+}
+
+.expired {
+  color: var(--m-danger);
+}
+
+.payButton {
+  margin-bottom: 12px;
+}
+
+.payButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* A text action inside a sentence. Outranks the shell's control reset, which makes buttons inherit their text color. */
+.purchase .textButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--m-link);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.purchase .textButton:hover {
+  text-decoration: underline;
+}
+
+.purchaseNotice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--m-border);
+  border-radius: 10px;
+  background: var(--m-surface-raised);
+  list-style: none;
+}
+
+.currentStep {
+  font-weight: 600;
+}
+
+.otherStep {
+  color: var(--m-text-secondary);
+}
