@@ -201,6 +201,32 @@ describe('DirectoryVoting', () => {
     expect(container.querySelector('[role="status"] a[href="/gold"]')).not.toBeNull();
   });
 
+  it('keeps the result of a vote to the account that cast it, also when it arrives after a switch', async () => {
+    const guest = { ...withNode, id: 'guest' };
+    const holder = { ...withNode, id: 'holder' };
+    const switchTo = async (account: unknown, votedCommunity?: unknown) => {
+      testState.account = account;
+      testState.votedCommunity = votedCommunity;
+      await render();
+    };
+    const ineligible = { status: 'ineligible', address: '0xGUEST', error: 'balance is 0', testnet: false };
+    testState.toggleVote.mockResolvedValue(ineligible);
+    await switchTo(guest);
+    await click(listed.address);
+    expect(message()).toContain('directory_vote_needs_gold 0xGUEST');
+
+    await switchTo(holder, listed);
+    expect(message()).toBe('directory_voted');
+
+    let finish: (outcome: unknown) => void = () => {};
+    testState.toggleVote.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await switchTo(guest);
+    await click(listed.address);
+    await switchTo(holder, listed);
+    await act(async () => finish(ineligible));
+    expect(message()).toBe('directory_voted');
+  });
+
   it('votes for a typed address, clears the field once sent, and keeps it when the vote was not sent', async () => {
     await render();
     expect((await typeAndSubmit('new.bso')).value).toBe('');

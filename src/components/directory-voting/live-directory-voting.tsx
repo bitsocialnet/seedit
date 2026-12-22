@@ -33,16 +33,19 @@ const LiveDirectoryVoting = ({ directoryCode, children }: DirectoryVotingProps) 
   const account = useAccount();
   const voteTally = useVoteTally(directoryCode);
   const { votedCommunity, pendingVote, toggleVote, voteForAddress, submitCommunity } = useDirectoryVote(voteTally);
-  const [notice, setNotice] = useState<DirectoryVoteNotice>();
+  // Kept with the account that cast the vote: the page stays open when the user signs in or switches accounts.
+  const [lastResult, setLastResult] = useState<{ accountId?: string; notice?: DirectoryVoteNotice }>();
+  const notice = lastResult?.accountId === account?.id ? lastResult?.notice : undefined;
   const status = getStatus(voteTally, !account?.pkc);
 
   const isVoted = (community: DirectoryListCommunity) =>
     Boolean(votedCommunity && (community.publicKey ? community.publicKey === votedCommunity.publicKey : community.address === votedCommunity.name));
 
   const cast = async (address: string, send: () => Promise<DirectoryVoteOutcome>) => {
-    setNotice(undefined);
+    const accountId = account?.id;
+    setLastResult(undefined);
     const outcome = await send();
-    setNotice(getNotice(outcome, address));
+    setLastResult({ accountId, notice: getNotice(outcome, address) });
     return outcome.status === 'voted' || outcome.status === 'withdrawn';
   };
 
