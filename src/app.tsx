@@ -48,8 +48,14 @@ initializeNotificationSystem();
 
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
-// Renders nothing and only keeps the account's directory votes counted, so it loads after the first render.
-const DirectoryVoteKeeper = lazy(() => import('./components/directory-vote-keeper'));
+// Renders nothing and only keeps the account's directory votes counted, so it loads after the first render and a failed
+// download must not take the app down.
+const DirectoryVoteKeeper = lazy(() =>
+  import('./components/directory-vote-keeper').catch((error: unknown) => {
+    console.warn('Failed to load the directory vote keeper', error);
+    return { default: () => null };
+  }),
+);
 const LazyViewLoading = () => {
   const { t } = useTranslation();
   return (
