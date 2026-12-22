@@ -606,5 +606,7 @@
   "gold_buy_check_again": "Tarkista uudelleen",
   "gold_buy_forget_payment": "Se peruttiin tai hylättiin, haluan maksaa uudelleen",
   "gold_buy_prepaid_limit": "Tämä paketti jatkaisi seedit goldiasi yli 10 vuoden päähän, mikä on yläraja. Mitään ei maksettu.",
-  "gold_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen."
+  "gold_buy_price_unavailable": "ETH:n hinta ei ole juuri nyt saatavilla, joten mitään ei maksettu. Yritä myöhemmin uudelleen.",
+  "gold_buy_legacy_wallet": "Seedit goldia ei vielä myydä tälle tilille. Tili käyttää vanhempaa sisäänrakennettua lompakkoa: jos se palautettaisiin toisella laitteella avaimesta tai kirjautumalla, se saisi eri osoitteen, eikä seedit goldia voi koskaan siirtää toiseen osoitteeseen. Tämä sivu ei ota vastaan maksua tästä tilistä.",
+  "gold_buy_legacy_expiry": "Tämän tilin seedit goldin vanhenemispäivä: {{date}}"
 }

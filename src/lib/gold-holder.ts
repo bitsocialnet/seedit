@@ -9,6 +9,13 @@ interface GoldAccount {
   signerSeedExposed?: boolean;
 }
 
+/**
+ * The account still has the wallet from before the current derivation. Every way to restore an account, a key import
+ * or an email log-in on another device, gives it the current one, which is another address. Gold can never be moved,
+ * so none is sold to such an account.
+ */
+export const isLegacyWalletAccount = (account: GoldAccount | undefined): boolean => account?.ethWalletDerivation === 'legacy';
+
 const holders = new Map<string, Address | undefined>();
 
 /**

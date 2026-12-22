@@ -607,5 +607,7 @@
   "gold_buy_check_again": "Verifică din nou",
   "gold_buy_forget_payment": "A fost anulată sau abandonată, vreau să plătesc din nou",
   "gold_buy_prepaid_limit": "Acest plan ți-ar prelungi seedit gold cu peste 10 ani în avans, care este limita. Nu s-a plătit nimic.",
-  "gold_buy_price_unavailable": "Prețul ETH nu este disponibil acum, așa că nu s-a plătit nimic. Încearcă din nou mai târziu."
+  "gold_buy_price_unavailable": "Prețul ETH nu este disponibil acum, așa că nu s-a plătit nimic. Încearcă din nou mai târziu.",
+  "gold_buy_legacy_wallet": "Seedit gold nu se vinde încă pentru acest cont. Contul folosește un portofel integrat mai vechi: restaurarea lui pe alt dispozitiv, din cheie sau prin autentificare, i-ar da o adresă diferită, iar seedit gold nu poate fi mutat niciodată pe altă adresă. Această pagină nu acceptă nicio plată pentru el.",
+  "gold_buy_legacy_expiry": "Data expirării seedit gold pentru acest cont: {{date}}"
 }

@@ -607,5 +607,7 @@
   "gold_buy_check_again": "Erneut prüfen",
   "gold_buy_forget_payment": "Sie wurde abgebrochen oder verworfen, ich möchte erneut zahlen",
   "gold_buy_prepaid_limit": "Dieser Tarif würde deinen seedit gold um mehr als die erlaubten 10 Jahre im Voraus verlängern. Es wurde nichts bezahlt.",
-  "gold_buy_price_unavailable": "Der ETH-Preis ist gerade nicht verfügbar, daher wurde nichts bezahlt. Versuche es später erneut."
+  "gold_buy_price_unavailable": "Der ETH-Preis ist gerade nicht verfügbar, daher wurde nichts bezahlt. Versuche es später erneut.",
+  "gold_buy_legacy_wallet": "Seedit gold wird für dieses Konto noch nicht verkauft. Das Konto verwendet eine ältere integrierte Wallet: Würde es auf einem anderen Gerät wiederhergestellt, aus dem Schlüssel oder per Anmeldung, bekäme es eine andere Adresse, und seedit gold kann nie auf eine andere Adresse übertragen werden. Diese Seite nimmt für das Konto keine Zahlung an.",
+  "gold_buy_legacy_expiry": "Ablaufdatum von seedit gold dieses Kontos: {{date}}"
 }

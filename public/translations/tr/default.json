@@ -607,5 +607,7 @@
   "gold_buy_check_again": "Yeniden kontrol et",
   "gold_buy_forget_payment": "İptal edildi veya düştü, yeniden ödememe izin ver",
   "gold_buy_prepaid_limit": "Bu plan seedit gold'unuzu 10 yıllık sınırın ötesine uzatırdı. Hiçbir ödeme yapılmadı.",
-  "gold_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin."
+  "gold_buy_price_unavailable": "ETH fiyatı şu anda alınamıyor, bu yüzden hiçbir ödeme yapılmadı. Daha sonra tekrar deneyin.",
+  "gold_buy_legacy_wallet": "Seedit gold bu hesap için henüz satılmıyor. Hesap daha eski bir yerleşik cüzdan kullanıyor: başka bir cihazda anahtarıyla veya giriş yapılarak geri yüklenirse farklı bir adres alır ve seedit gold asla başka bir adrese taşınamaz. Bu sayfa bu hesap için hiçbir ödeme almaz.",
+  "gold_buy_legacy_expiry": "Bu hesabın seedit gold bitiş tarihi: {{date}}"
 }

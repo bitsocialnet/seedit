@@ -607,5 +607,7 @@
   "gold_buy_check_again": "Tjek igen",
   "gold_buy_forget_payment": "Den blev annulleret eller droppet, lad mig betale igen",
   "gold_buy_prepaid_limit": "Denne plan ville forlænge dit seedit gold mere end 10 år frem, hvilket er grænsen. Intet blev betalt.",
-  "gold_buy_price_unavailable": "ETH-prisen er ikke tilgængelig lige nu, så intet blev betalt. Prøv igen senere."
+  "gold_buy_price_unavailable": "ETH-prisen er ikke tilgængelig lige nu, så intet blev betalt. Prøv igen senere.",
+  "gold_buy_legacy_wallet": "Seedit gold sælges endnu ikke til denne konto. Kontoen bruger en ældre indbygget wallet: Hvis den gendannes på en anden enhed, fra nøglen eller ved at logge ind, får den en anden adresse, og seedit gold kan aldrig flyttes til en anden adresse. Denne side tager ingen betaling for kontoen.",
+  "gold_buy_legacy_expiry": "Udløbsdato for denne kontos seedit gold: {{date}}"
 }

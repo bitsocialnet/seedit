@@ -75,6 +75,7 @@ vi.mock('react-i18next', () => ({
 const loadedState = (overrides: Partial<GoldPurchaseState> = {}): GoldPurchaseState => ({
   needsSignIn: false,
   holder: HOLDER,
+  isLegacyWallet: false,
   goldIsValid: false,
   gold: {
     plans: [
@@ -126,6 +127,7 @@ describe('GoldPurchase', () => {
     expect(container.textContent).toContain('Sepolia');
     expect(container.textContent).toContain('365 days for $30 (about 0.0100 ETH)');
     expect(container.textContent).toContain('1095 days for $60 (about 0.0200 ETH)');
+    expect(container.textContent).not.toContain(strings.gold_buy_legacy_wallet);
 
     const radios = container.querySelectorAll<HTMLInputElement>('input[type="radio"]');
     expect(radios[0].checked).toBe(true);
@@ -158,6 +160,46 @@ describe('GoldPurchase', () => {
     // Local noon, so the day shown is the same in every time zone.
     await render(loadedState({ gold: { plans: [], expiresAt: Math.floor(new Date(2023, 10, 14, 12).getTime() / 1000) } }));
     expect(container.querySelector('.expired')?.textContent).toContain('expired on November 14, 2023');
+  });
+
+  describe('for an account on the legacy wallet', () => {
+    const YEAR_AHEAD = Math.floor(Date.now() / 1000) + YEAR;
+    const legacyState = (overrides: Partial<GoldPurchaseState> = {}) => loadedState({ isLegacyWallet: true, ...overrides });
+
+    it.each<[string, Partial<GoldPurchaseState>]>([
+      ['has no gold', {}],
+      ['has gold', { gold: { plans: loadedState().gold!.plans, expiresAt: YEAR_AHEAD }, goldIsValid: true }],
+      ['has an unconfirmed payment', { purchase: { status: 'unconfirmed', hash: HASH, expiryBefore: 0 } }],
+      ['has gold that just arrived', { purchase: { status: 'purchased', hash: HASH, expiresAt: YEAR_AHEAD } }],
+      ['cannot be read', { gold: undefined, loadError: new Error('rpc down') }],
+    ])('says why gold is not sold for it in place of the pay controls when it %s', async (_name, overrides) => {
+      await render(legacyState(overrides));
+      expect(container.textContent).toContain(strings.gold_buy_legacy_wallet);
+      expect(container.querySelector('form')).toBeNull();
+      expect(buttonNamed(strings.gold_buy_button)).toBeUndefined();
+      expect(buttonNamed(strings.gold_buy_forget_payment)).toBeUndefined();
+      // A key backup does not keep its gold, and nothing is issued to the address.
+      expect(container.textContent).not.toContain('Download your account key');
+      expect(container.querySelector('code')).toBeNull();
+      expect(buy).not.toHaveBeenCalled();
+    });
+
+    it('keeps showing the gold it has, without offering to buy again', async () => {
+      const expiresAt = Math.floor(new Date(2030, 10, 14, 12).getTime() / 1000);
+      await render(legacyState({ gold: { plans: [], expiresAt }, goldIsValid: true }));
+      expect(container.querySelector('.valid')?.textContent).toContain('November 14, 2030');
+      expect(container.textContent).not.toContain('Buying again');
+
+      await render(legacyState({ gold: { plans: [], expiresAt } }));
+      expect(container.querySelector('.expired')?.textContent).toContain('November 14, 2030');
+      expect(container.textContent).not.toContain('Buying again');
+    });
+
+    it('can still look for a payment that was already sent', async () => {
+      await render(legacyState({ purchase: { status: 'unconfirmed', hash: HASH, expiryBefore: 0 } }));
+      await act(async () => buttonNamed(strings.gold_buy_check_again).click());
+      expect(checkPayment).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('locks the form while a payment is pending and shows its step', async () => {
