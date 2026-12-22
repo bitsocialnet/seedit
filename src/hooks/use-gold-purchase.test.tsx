@@ -26,6 +26,7 @@ const PRIVATE_KEY = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=';
 const HOLDER = '0xdBfdca8C361C5C77B654feb98faa3F52Ec6732Ac';
 const LEGACY_HOLDER = '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf';
 const HASH = `0x${'ab'.repeat(32)}` as const;
+const NEWER_HASH = `0x${'cd'.repeat(32)}` as const;
 const PAID_EXPIRY = 1_900_000_000;
 const PAID = { hash: HASH, expiresAt: PAID_EXPIRY };
 const SECOND_ACCOUNT = {
@@ -300,6 +301,17 @@ describe('useGoldPurchase', () => {
       storeGoldPayment(deployment, HOLDER, HASH);
       await act(async () => decline({ code: 4001 }));
       expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: HASH });
+    });
+
+    it('is not forgotten when an older payment turns out to have been cancelled after another tab paid again', async () => {
+      await render();
+      await sendWithoutReceipt();
+      let settle!: (error: unknown) => void;
+      vi.mocked(confirmGoldPurchase).mockReturnValueOnce(new Promise((_resolve, reject) => (settle = reject)));
+      await act(async () => void latest.checkPayment());
+      storeGoldPayment(deployment, HOLDER, NEWER_HASH);
+      await act(async () => settle(new GoldPurchaseCancelledError(HASH)));
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: NEWER_HASH });
     });
 
     it('is still tracked where the browser stores nothing', async () => {

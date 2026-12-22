@@ -123,7 +123,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   const buy = async (planId: number) => {
     if (needsSignIn) return openSignIn('signup');
     if (!deployment || !holder || purchase.status === 'unconfirmed') return;
-    let sent = false;
+    let sent: Hex | undefined;
     const result = await run(holder, (onStatus) =>
       purchaseGold({
         deployment,
@@ -131,13 +131,12 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
         planId,
         onStep: (step) => onStatus({ status: 'pending', step }),
         onSent: (hash) => {
-          sent = true;
+          sent = hash;
           storeGoldPayment(deployment, holder, hash);
         },
       }),
     );
-    // Only this payment's own record: one that was never sent must not clear a payment from another tab.
-    if (sent && result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder);
+    if (sent && result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, sent);
   };
 
   const checkPayment = async () => {
@@ -147,13 +146,13 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
       onStatus({ status: 'pending', step: 'mining' });
       return confirmGoldPurchase({ deployment, holder, hash });
     });
-    if (result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder);
+    if (result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, hash);
   };
 
   const forgetPayment = () => {
-    if (!deployment || !holder) return;
+    if (!deployment || !holder || purchase.status !== 'unconfirmed') return;
     setPayments((current) => ({ ...current, [holder]: IDLE }));
-    removeGoldPayment(deployment, holder);
+    removeGoldPayment(deployment, holder, purchase.hash);
   };
 
   // The payment's own event says what it bought. The read after it can be answered by a node that is a block behind.

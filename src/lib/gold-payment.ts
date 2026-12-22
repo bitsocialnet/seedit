@@ -42,7 +42,9 @@ export const storeGoldPayment = (deployment: PaymentTarget, holder: Address, has
   notify();
 };
 
-export const removeGoldPayment = (deployment: PaymentTarget, holder: Address): void => {
+/** Drops this payment's record only: another tab may have stored a newer payment since. */
+export const removeGoldPayment = (deployment: PaymentTarget, holder: Address, hash: Hex): void => {
+  if (readGoldPayment(deployment, holder) !== hash) return;
   try {
     localStorage.removeItem(getPaymentKey(deployment, holder));
   } catch {
