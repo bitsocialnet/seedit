@@ -68,6 +68,7 @@
   background: none;
   color: var(--markdown-link);
   font: inherit;
+  text-align: start;
   cursor: pointer;
 }
 
