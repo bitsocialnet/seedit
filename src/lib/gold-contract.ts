@@ -201,7 +201,7 @@ export class GoldPurchaseUnconfirmedError extends Error {
   }
 }
 
-export const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
+const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
 
 /** EIP-1193 code 4001, wherever the wallet or viem nests it. */
 export const isUserRejection = (error: unknown): boolean => {
