@@ -12,7 +12,7 @@ const communities = [
 
 describe('rankDirectoryCommunitiesByVoteTally', () => {
   it('keeps static list ranking while no live tally is available', () => {
-    const ranked = rankDirectoryCommunitiesByVoteTally(communities, undefined);
+    const ranked = rankDirectoryCommunitiesByVoteTally(communities, undefined, { orderByVotes: true });
 
     expect(ranked.map(({ community }) => community.address)).toEqual(['manual-winner.bso', 'no-votes.bso', 'vote-winner.bso']);
     expect(ranked.every(({ weight }) => weight === undefined)).toBe(true);
@@ -28,7 +28,7 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
       ],
     };
 
-    const ranked = rankDirectoryCommunitiesByVoteTally(communities, tally);
+    const ranked = rankDirectoryCommunitiesByVoteTally(communities, tally, { orderByVotes: true });
 
     expect(ranked.map(({ community, weight }) => [community.address, weight?.toString()])).toEqual([
       ['not-allowlisted.bso', '99'],
@@ -47,7 +47,7 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
       ranking: communities.map((community) => ({ community: { publicKey: community.publicKey }, weight: BigInt(1), chainVerified: true })),
     };
 
-    expect(rankDirectoryCommunitiesByVoteTally(communities, tally).map(({ community }) => community.address)).toEqual([
+    expect(rankDirectoryCommunitiesByVoteTally(communities, tally, { orderByVotes: true }).map(({ community }) => community.address)).toEqual([
       'vote-winner.bso',
       'manual-winner.bso',
       'no-votes.bso',
@@ -65,7 +65,7 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
       ],
     };
 
-    const ranked = rankDirectoryCommunitiesByVoteTally(communities, tally);
+    const ranked = rankDirectoryCommunitiesByVoteTally(communities, tally, { orderByVotes: true });
 
     expect(ranked.filter(({ nominated }) => nominated).map(({ community }) => community.address)).toEqual(['nominee.bso', '12D3KooWKeyOnly']);
     expect(ranked.map(({ community }) => community.address)).toEqual(['nominee.bso', '12D3KooWKeyOnly', 'vote-winner.bso', 'manual-winner.bso', 'no-votes.bso']);
@@ -96,7 +96,7 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
       ranking: [{ community: { name: 'keyless.bso', publicKey: '12D3KooWKeyless' }, weight: BigInt(4), chainVerified: true, nameResolved: true }],
     };
 
-    const ranked = rankDirectoryCommunitiesByVoteTally([...communities, { address: 'keyless.bso', addedAt: 4 }], tally);
+    const ranked = rankDirectoryCommunitiesByVoteTally([...communities, { address: 'keyless.bso', addedAt: 4 }], tally, { orderByVotes: true });
 
     expect(ranked[0]).toMatchObject({ community: { address: 'keyless.bso' }, weight: BigInt(4) });
     expect(ranked.some(({ nominated }) => nominated)).toBe(false);
@@ -105,7 +105,7 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
 
 describe('pickVoteWinner', () => {
   const pick = (ranking: ContestTally['ranking']) =>
-    pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, { contestId: 'seedit-dir-memes-vote-1', ranking }))?.address;
+    pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, { contestId: 'seedit-dir-memes-vote-1', ranking }, { orderByVotes: true }))?.address;
 
   it('is the community with the most votes, listed or nominated', () => {
     const listed = { community: { publicKey: '12D3KooWVote' }, weight: BigInt(2), chainVerified: true };
@@ -117,7 +117,7 @@ describe('pickVoteWinner', () => {
 
   it('is nobody without votes, or while the leading votes are unconfirmed', () => {
     expect(pick([])).toBeUndefined();
-    expect(pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, undefined))).toBeUndefined();
+    expect(pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, undefined, { orderByVotes: true }))).toBeUndefined();
     expect(pick([{ community: { publicKey: '12D3KooWVote' }, weight: BigInt(2), chainVerified: false }])).toBeUndefined();
   });
 });

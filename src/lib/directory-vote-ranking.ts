@@ -1,7 +1,7 @@
 import type { ContestTally } from '@bitsocial/pubsub-voting';
 import { type DirectoryListCommunity, sortDirectoryCommunitiesByRank } from './utils/directory-list-utils';
 
-export interface RankedDirectoryVoteCommunity {
+interface RankedDirectoryVoteCommunity {
   community: DirectoryListCommunity;
   chainVerified?: boolean;
   nameResolved?: boolean;
@@ -21,7 +21,7 @@ const compareWeight = (first: RankedDirectoryVoteCommunity, second: RankedDirect
 export const rankDirectoryCommunitiesByVoteTally = (
   communities: DirectoryListCommunity[],
   tally: ContestTally | undefined,
-  { orderByVotes = true }: { orderByVotes?: boolean } = {},
+  { orderByVotes }: { orderByVotes: boolean },
 ): RankedDirectoryVoteCommunity[] => {
   if (!tally) return sortDirectoryCommunitiesByRank(communities).map((community) => ({ community }));
 

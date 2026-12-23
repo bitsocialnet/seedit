@@ -77,7 +77,7 @@ export interface DirectoryCandidate {
 interface DirectoryVotes {
   tally?: ContestTally;
   /** Whether votes order the candidates and pick the winner. Testnet votes are only shown. */
-  orderByVotes?: boolean;
+  orderByVotes: boolean;
 }
 
 /**
@@ -85,9 +85,9 @@ interface DirectoryVotes {
  * vote's winner where votes decide; `listedWinner` is the published list's, which the /s/ route and subscriptions keep
  * following until a new list revision names another (see docs/architecture/directory-routes.md).
  */
-export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query: string, { tally, orderByVotes = false }: DirectoryVotes = {}) => {
-  const { winner: listedWinner, ...entry } = useDirectoryEntry(directoryCode);
-  const rows = entry.list ? rankDirectoryCommunitiesByVoteTally(entry.list.communities, tally, { orderByVotes }) : [];
+export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query: string, { tally, orderByVotes }: DirectoryVotes) => {
+  const { list, error, winner: listedWinner } = useDirectoryEntry(directoryCode);
+  const rows = list ? rankDirectoryCommunitiesByVoteTally(list.communities, tally, { orderByVotes }) : [];
   const ranked = rows.map(({ community }) => community);
   const winner = (orderByVotes && pickVoteWinner(rows)) || listedWinner;
   const { communities } = useCommunities({ communities: getCommunityIdentifiers(ranked.map(({ address }) => address)) });
@@ -114,5 +114,5 @@ export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query
     }
     return matches;
   }, []);
-  return { ...entry, ranked, winner, listedWinner, visibleCandidates };
+  return { list, error, ranked, winner, listedWinner, visibleCandidates };
 };
