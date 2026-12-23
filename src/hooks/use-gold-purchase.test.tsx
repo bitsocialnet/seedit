@@ -2,6 +2,7 @@
 
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { TransactionNotFoundError, type EIP1193Provider, type PublicClient } from 'viem';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -66,7 +67,8 @@ const Harness = () => {
 describe('useGoldPurchase', () => {
   let container: HTMLDivElement;
   let root: Root;
-  // A reload keeps nothing but what the browser stored.
+  // Closes the page and opens it again. What the browser stored survives, and so does memory kept outside the hook,
+  // which a real reload would clear.
   const reloadPage = async () => {
     act(() => root.unmount());
     root = createRoot(container);
@@ -279,6 +281,103 @@ describe('useGoldPurchase', () => {
     expect(latest.goldIsValid).toBe(true);
   });
 
+  // The real contract client, so that what the page passes on decides the outcome.
+  it.each([
+    ['right after a confirmed purchase', false, false],
+    ['after a payment declined since that purchase', true, false],
+    ['after leaving the page and coming back since that purchase', false, true],
+  ])('keeps a renewal unconfirmed while it is pending, %s, when the node asked just before paying is a block behind', async (_when, declinesFirst, comesBack) => {
+    const { purchaseGold: realPurchaseGold } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+    const EXPIRY_BEFORE_BOTH = 1_800_000_000;
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: EXPIRY_BEFORE_BOTH });
+    let expiresAt = EXPIRY_BEFORE_BOTH;
+    const client = {
+      readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
+      simulateContract: async () => ({}),
+      // The error viem has for a transaction the node does not know: any other one is a failed lookup.
+      getTransaction: async () => Promise.reject(new TransactionNotFoundError({ hash: NEWER_HASH })),
+      getTransactionReceipt: async () => Promise.reject(new Error('not found')),
+      waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
+    } as unknown as PublicClient;
+    const request = async ({ method }: { method: string }) => {
+      if (method === 'eth_requestAccounts') return [LEGACY_HOLDER];
+      if (method === 'eth_chainId') return `0x${sepolia.id.toString(16)}`;
+      // By now the node has caught up with the first purchase.
+      expiresAt = PAID_EXPIRY;
+      return NEWER_HASH;
+    };
+    await render();
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
+    if (declinesFirst) {
+      vi.mocked(purchaseGold).mockRejectedValueOnce(Object.assign(new Error('User rejected'), { code: 4001 }));
+      await act(() => latest.buy(0));
+    }
+    if (comesBack) {
+      // The app keeps running: only the page is closed and opened again, and its read is still the stale one.
+      act(() => root.unmount());
+      root = createRoot(container);
+      await render();
+      expect(latest.purchase).toEqual({ status: 'idle' });
+    }
+
+    vi.mocked(purchaseGold).mockImplementationOnce((options) => realPurchaseGold({ ...options, client, provider: { request } as unknown as EIP1193Provider }));
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: NEWER_HASH, expiryBefore: PAID_EXPIRY });
+    removeGoldPayment(deployment, HOLDER, NEWER_HASH);
+  });
+
+  it('keeps the later expiry when an older payment, started before the page was left, is confirmed after a newer one', async () => {
+    const { purchaseGold: realPurchaseGold } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+    const EXPIRY_BEFORE_ALL = 1_800_000_000;
+    const LATER_EXPIRY = PAID_EXPIRY + 365 * 24 * 60 * 60;
+    const THIRD_HASH = `0x${'ef'.repeat(32)}` as const;
+    // Its own account: the expiry this test leaves in the hook's memory must not reach the tests around it.
+    testState.account = SECOND_ACCOUNT;
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: EXPIRY_BEFORE_ALL });
+    let settleOlder: (payment: typeof PAID) => void = () => {};
+    const older = new Promise<typeof PAID>((resolve) => (settleOlder = resolve));
+    vi.mocked(purchaseGold).mockImplementationOnce(() => older);
+    await render();
+    // Not inside act: it stays pending until the older payment settles below.
+    const olderRun = latest.buy(0);
+
+    // The page is left while the older payment waits, and opened again; the newer payment is confirmed there.
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    vi.mocked(purchaseGold).mockResolvedValueOnce({ hash: NEWER_HASH, expiresAt: LATER_EXPIRY });
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'purchased', hash: NEWER_HASH, expiresAt: LATER_EXPIRY });
+    await act(async () => {
+      settleOlder(PAID);
+      await olderRun;
+    });
+    // A declined payment, after which the page shows what its stale read says.
+    vi.mocked(purchaseGold).mockRejectedValueOnce(Object.assign(new Error('User rejected'), { code: 4001 }));
+    await act(() => latest.buy(0));
+
+    let expiresAt = EXPIRY_BEFORE_ALL;
+    const client = {
+      readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
+      simulateContract: async () => ({}),
+      // The error viem has for a transaction the node does not know: any other one is a failed lookup.
+      getTransaction: async () => Promise.reject(new TransactionNotFoundError({ hash: THIRD_HASH })),
+      getTransactionReceipt: async () => Promise.reject(new Error('not found')),
+      waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
+    } as unknown as PublicClient;
+    const request = async ({ method }: { method: string }) => {
+      if (method === 'eth_requestAccounts') return [LEGACY_HOLDER];
+      if (method === 'eth_chainId') return `0x${sepolia.id.toString(16)}`;
+      // By now the node has caught up with the newer payment.
+      expiresAt = LATER_EXPIRY;
+      return THIRD_HASH;
+    };
+    vi.mocked(purchaseGold).mockImplementationOnce((options) => realPurchaseGold({ ...options, client, provider: { request } as unknown as EIP1193Provider }));
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: THIRD_HASH, expiryBefore: LATER_EXPIRY });
+  });
+
   describe('a payment that was sent but not confirmed', () => {
     // The wallet has sent it, then the wait for its receipt fails.
     const sendWithoutReceipt = async () => {
@@ -369,6 +468,70 @@ describe('useGoldPurchase', () => {
       expect(purchaseGold).toHaveBeenCalledTimes(1);
     });
 
+    it('cannot be given up on, and is not paid again where it already was given up on, while its lookup fails', async () => {
+      const { findLandedGoldPayment: realFindLanded } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+      // The expiry is read and has not moved, so only the failed lookup says that the payment may still be pending.
+      const client = {
+        readContract: async () => BigInt(0),
+        getTransaction: async () => Promise.reject(new Error('The request took too long to respond')),
+      } as unknown as PublicClient;
+      vi.mocked(findLandedGoldPayment).mockImplementation((options) => realFindLanded({ ...options, client }));
+      storeGoldPayment(deployment, HOLDER, SENT);
+      await render();
+      await act(() => latest.forgetPayment());
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      await act(() => latest.buy(0));
+
+      act(() => storeGoldPayment(deployment, HOLDER, { ...SENT, isGivenUp: true }));
+      await reloadPage();
+      expect(latest.purchase).toEqual({ status: 'idle' });
+      await act(() => latest.buy(0));
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      expect(purchaseGold).not.toHaveBeenCalled();
+    });
+
+    describe('that the node still reports as pending', () => {
+      // The real contract client: what it makes of the node's answers decides the outcome.
+      const pendingClient = (expiresAt: number) =>
+        ({
+          readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
+          getTransaction: async () => ({ blockNumber: null }),
+          getTransactionReceipt: async () => Promise.reject(new Error('not found')),
+          waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
+        }) as unknown as PublicClient;
+
+      it('is not called confirmed, nor forgotten, when another payment for the account lands', async () => {
+        const { confirmGoldPurchase: realConfirm } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+        vi.mocked(purchaseGold).mockImplementationOnce(({ deployment, holder, onSent }) => {
+          onSent?.(SENT);
+          return realConfirm({ deployment, holder, ...SENT, client: pendingClient(PAID_EXPIRY) });
+        });
+        await render();
+        await act(() => latest.buy(0));
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+        await reloadPage();
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      });
+
+      it('cannot be given up on in another tab, and is not paid again where it already was given up on', async () => {
+        const { findLandedGoldPayment: realFindLanded } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+        vi.mocked(findLandedGoldPayment).mockImplementation((options) => realFindLanded({ ...options, client: pendingClient(0) }));
+        storeGoldPayment(deployment, HOLDER, SENT);
+        await render();
+        await act(() => latest.forgetPayment());
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+        await reloadPage();
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+
+        act(() => storeGoldPayment(deployment, HOLDER, { ...SENT, isGivenUp: true }));
+        await reloadPage();
+        expect(latest.purchase).toEqual({ status: 'idle' });
+        await act(() => latest.buy(0));
+        expect(purchaseGold).not.toHaveBeenCalled();
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      });
+    });
+
     it.each(['stores the payment', 'stores nothing'])(
       'takes no second payment when the one given up on lands before the buyer pays again, where the browser %s',
       async (storage) => {
@@ -441,6 +604,48 @@ describe('useGoldPurchase', () => {
       storeGoldPayment(deployment, HOLDER, { ...SENT, hash: NEWER_HASH });
       await act(async () => settle(new GoldPurchaseCancelledError(HASH)));
       expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT, hash: NEWER_HASH });
+    });
+
+    it('is not forgotten when the payment before it is confirmed after another tab paid again', async () => {
+      await render();
+      let confirm!: (paid: typeof PAID) => void;
+      vi.mocked(purchaseGold).mockImplementationOnce(({ onSent }) => {
+        onSent?.(SENT);
+        return new Promise((resolve) => (confirm = resolve));
+      });
+      await act(async () => void latest.buy(0));
+      storeGoldPayment(deployment, HOLDER, { ...SENT, hash: NEWER_HASH });
+      await act(async () => confirm(PAID));
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT, hash: NEWER_HASH });
+    });
+
+    it('is not forgotten where the browser refused to store it and another tab gives up on an older payment', async () => {
+      const key = `seedit-gold-payment:${sepolia.id}:${deployment.address}:${HOLDER}`;
+      // What another tab does: it writes the shared storage, and this tab is sent the event.
+      const writeInOtherTab = (newValue: string) => {
+        localStorage.setItem(key, newValue);
+        act(() => void window.dispatchEvent(new StorageEvent('storage', { key, newValue })));
+      };
+      await render();
+      let send!: () => void;
+      vi.mocked(purchaseGold).mockImplementationOnce(async ({ onSent }) => {
+        await new Promise<void>((resolve) => (send = resolve));
+        onSent?.(SENT);
+        throw new GoldPurchaseUnconfirmedError(SENT, new Error('timed out'));
+      });
+      await act(async () => void latest.buy(0));
+      writeInOtherTab(`${NEWER_HASH}:0`);
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+        throw new Error('storage is full');
+      });
+      await act(async () => send());
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+
+      writeInOtherTab(`${NEWER_HASH}:0:given-up`);
+      await reloadPage();
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      await act(() => latest.buy(0));
+      expect(purchaseGold).toHaveBeenCalledTimes(1);
     });
 
     it('is still tracked where the browser stores nothing', async () => {
