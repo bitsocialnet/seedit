@@ -162,6 +162,24 @@ describe('DirectoryVoting', () => {
     expect(message()).toBe('directory_vote_failed no peers');
   });
 
+  it('takes no vote until the standing vote can be shown, so a click meant to withdraw it cannot cast it again', async () => {
+    // The standing vote is matched against the joined contest. Until that exists its row reads as not voted.
+    for (const tally of [
+      { state: 'joining', criteria: { bucketChainId: 84532 } },
+      { state: 'failed', criteria: { bucketChainId: 84532 }, error: new Error('no peers') },
+    ]) {
+      testState.tally = tally;
+      await render();
+      expect(row(listed.address).disabled).toBe(true);
+      expect(container.querySelector<HTMLButtonElement>('form button')?.disabled).toBe(true);
+    }
+
+    testState.tally = ready();
+    await render();
+    expect(row(listed.address).disabled).toBe(false);
+    expect(container.querySelector<HTMLButtonElement>('form button')?.disabled).toBe(false);
+  });
+
   it('votes by public key, resolves a listed community without one, and marks the row while it is sent', async () => {
     await render();
     await click(listed.address);
