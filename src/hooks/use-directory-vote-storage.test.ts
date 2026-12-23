@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   headBlock: 0,
   /** Every ballot published, oldest first; `community` is undefined for a withdrawal. */
   ballots: [] as { blockNumber: number; community?: string }[],
+  whilePublishing: undefined as undefined | (() => void | Promise<void>),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => account }));
@@ -45,6 +46,7 @@ vi.mock('../lib/pubsub-voter', () => ({
         // The library signs the first block of the current bucket, so ballots in one bucket always tie.
         const blockNumber = Math.floor(mocks.headBlock / criteria.blocksPerBucket) * criteria.blocksPerBucket;
         mocks.ballots.push({ blockNumber, community: votes[0]?.community.publicKey });
+        await mocks.whilePublishing?.();
         return { bundle: { blockNumber } };
       },
     }),
@@ -54,14 +56,15 @@ vi.mock('../lib/pubsub-voter', () => ({
 const account = { id: 'account' };
 const helia = {} as PubsubVoterOptions['helia'];
 const voteSigner = { address: '0xAbC', signer: {} } as AccountVoteSigner;
-const [criteria] = getVendoredDirectoryVoteCriteria().criteria;
+const [criteria, otherCriteria] = getVendoredDirectoryVoteCriteria().criteria;
 const voteKey = getDirectoryVoteKey(voteSigner.address, criteria.contestId);
+const otherVoteKey = getDirectoryVoteKey(voteSigner.address, otherCriteria.contestId);
 const communityA = { name: 'a.bso', publicKey: '12D3KooWCommunityA' };
 const communityB = { name: 'b.bso', publicKey: '12D3KooWCommunityB' };
 
 const startOfBucket = (bucket: number) => bucket * criteria.blocksPerBucket;
 const storedVotes = (): Record<string, StoredDirectoryVote> => JSON.parse(localStorage.getItem('directory-votes') ?? '{}').state?.votes ?? {};
-const refresh = () => refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+const refresh = () => act(() => refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined }));
 
 let root: Root;
 let directory: DirectoryVoteState;
@@ -80,6 +83,7 @@ beforeEach(async () => {
   useDirectoryVotesStore.setState({ votes: {} });
   __resetDirectoryVoteVisitsForTests();
   mocks.ballots = [];
+  mocks.whilePublishing = undefined;
   mocks.headBlock = startOfBucket(100) + 5;
   const voteTally = { state: 'joining', criteria, contest: { topic: await topicFor(criteria) } } as unknown as VoteTallyState;
   const Directory = () => {
@@ -118,7 +122,7 @@ describe('a vote cast in the same bucket as a withdrawal', () => {
     await toggleVote(communityA);
     await toggleVote(communityA);
     mocks.headBlock = startOfBucket(101) + 5;
-    await act(refresh);
+    await refresh();
     expect(mocks.ballots.at(-1)).toEqual({ blockNumber: startOfBucket(101), community: undefined });
     expect(directory.votedCommunity).toBeUndefined();
 
@@ -161,5 +165,106 @@ describe('a settled withdrawal', () => {
     await refreshing;
 
     expect(storedVotes()[voteKey]).toMatchObject({ blockNumber: startOfBucket(120), resignNextBucket: true });
+  });
+});
+
+/** Web Locks shared by both tabs: exclusive and granted in order. */
+const createLockManager = () => {
+  const held = new Map<string, Promise<unknown>>();
+  return {
+    request: (name: string, callback: () => unknown): Promise<unknown> => {
+      const result = (held.get(name) ?? Promise.resolve()).then(callback);
+      const released = result.then(
+        () => undefined,
+        () => undefined,
+      );
+      held.set(name, released);
+      void released.then(() => held.get(name) === released && held.delete(name));
+      return result;
+    },
+  };
+};
+
+describe('two tabs saving votes of different directories at the same moment', () => {
+  const otherTabVote = { address: '0xabc', contestId: otherCriteria.contestId, topic: 'other-topic', community: communityB, blockNumber: startOfBucket(100) };
+
+  /** The other tab's save: it re-reads the stored map and writes it back with its own vote, under the lock both tabs share. */
+  const saveFromOtherTab = () =>
+    navigator.locks.request('seedit-directory-votes', async () => {
+      localStorage.setItem('directory-votes', JSON.stringify({ state: { votes: { ...storedVotes(), [otherVoteKey]: otherTabVote } }, version: 0 }));
+    });
+
+  /** Makes the other tab save right after this tab's next read of the stored map, so before this tab writes it. */
+  const saveFromOtherTabAfterNextRead = () => {
+    const saved = Promise.withResolvers<void>();
+    const getItem = Storage.prototype.getItem;
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, name: string) {
+      const value = getItem.call(this, name);
+      if (name === 'directory-votes') {
+        spy.mockRestore();
+        saveFromOtherTab().then(() => saved.resolve(), saved.reject);
+      }
+      return value;
+    });
+    return saved.promise;
+  };
+
+  beforeEach(() => {
+    Object.defineProperty(navigator, 'locks', { value: createLockManager(), configurable: true });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(navigator, 'locks');
+  });
+
+  it('keeps both when this tab casts a vote', async () => {
+    let otherTabSaved: Promise<void> | undefined;
+    mocks.whilePublishing = () => {
+      otherTabSaved = saveFromOtherTabAfterNextRead();
+    };
+
+    await toggleVote(communityA);
+    await otherTabSaved;
+
+    expect(storedVotes()).toEqual({ [voteKey]: expect.objectContaining({ community: communityA }), [otherVoteKey]: otherTabVote });
+  });
+
+  it('keeps both when this tab refreshes a vote', async () => {
+    await toggleVote(communityA);
+    mocks.headBlock = startOfBucket(500);
+    let otherTabSaved: Promise<void> | undefined;
+    mocks.whilePublishing = () => {
+      otherTabSaved = saveFromOtherTabAfterNextRead();
+    };
+
+    await refresh();
+    await otherTabSaved;
+
+    expect(storedVotes()).toEqual({ [voteKey]: expect.objectContaining({ blockNumber: startOfBucket(500) }), [otherVoteKey]: otherTabVote });
+  });
+
+  it("keeps the other tab's vote when this tab forgets a withdrawal", async () => {
+    await toggleVote(communityA);
+    mocks.headBlock = startOfBucket(120);
+    await toggleVote(communityA);
+    mocks.headBlock = startOfBucket(121);
+    const otherTabSaved = saveFromOtherTabAfterNextRead();
+
+    await refresh();
+    await otherTabSaved;
+
+    expect(storedVotes()).toEqual({ [otherVoteKey]: otherTabVote });
+  });
+
+  it('lets the other tab save while this tab is still publishing', async () => {
+    mocks.whilePublishing = async () => {
+      await saveFromOtherTab();
+      expect(storedVotes()).toEqual({ [otherVoteKey]: otherTabVote });
+    };
+
+    await expect(toggleVote(communityA)).resolves.toEqual({ status: 'voted' });
+
+    expect(Object.keys(storedVotes()).sort()).toEqual([voteKey, otherVoteKey].sort());
   });
 });

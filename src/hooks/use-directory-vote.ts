@@ -14,6 +14,7 @@ import {
   publishDirectoryVote,
   resolveDirectoryCommunity,
   withDirectoryVoteLock,
+  withStoredDirectoryVotesLock,
   type DirectoryVoteTarget,
 } from '../lib/directory-vote-publishing';
 import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingChain } from '../lib/pubsub-voter';
@@ -136,10 +137,12 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
         if (result.status === 'ineligible') {
           return { status: 'ineligible', address: voteSigner.address, error: result.error, testnet: isTestnetVotingChain(criteria.bucketChainId) };
         }
-        // Read after publishing: without Web Locks, another tab may have re-signed this vote meanwhile.
-        const previous = await readStoredDirectoryVote(lockKey);
         const published = { address: voteSigner.address, contestId: criteria.contestId, topic: result.topic, community: target, blockNumber: result.blockNumber };
-        setVote(nextDirectoryVoteRecord(previous, published, criteria));
+        await withStoredDirectoryVotesLock(async () => {
+          // Read after publishing: without Web Locks, another tab may have re-signed this vote meanwhile.
+          const previous = await readStoredDirectoryVote(lockKey);
+          setVote(nextDirectoryVoteRecord(previous, published, criteria));
+        });
         return { status: target ? 'voted' : 'withdrawn' };
       });
     } catch (error) {
@@ -251,10 +254,12 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
       // A same-bucket change is the user's own choice still settling, so it is re-signed regardless.
       if (isSettledWithdrawal || (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits()))) {
         if (isSettledWithdrawal || isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
-          await withDirectoryVoteLock(key, async () => {
-            if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
-              useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
-          });
+          await withDirectoryVoteLock(key, () =>
+            withStoredDirectoryVotesLock(async () => {
+              if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
+                useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
+            }),
+          );
         }
         continue;
       }
@@ -267,13 +272,15 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: storedVote.community });
         // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal.
         if (result.status !== 'published') return;
-        // Without Web Locks another tab can still change the vote during the publish; its choice wins.
-        if (!isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) return;
         const { address, contestId, community } = storedVote;
         // Settling a same-bucket change is not a refresh: the user's cast still counts as their visit.
         const refreshedAt = storedVote.resignNextBucket ? storedVote.refreshedAt : checkedAt;
         const refreshed = { address, contestId, topic: result.topic, community, blockNumber: result.blockNumber };
-        useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
+        await withStoredDirectoryVotesLock(async () => {
+          // Without Web Locks another tab can still change the vote during the publish; its choice wins.
+          if (!isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) return;
+          useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
+        });
       });
     } catch (error) {
       console.warn(`Failed to refresh directory vote for '${storedVote.contestId}'`, error);
