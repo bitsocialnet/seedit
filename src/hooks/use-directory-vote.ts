@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
-import { topicFor, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
+import { topicFor, type Community, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
 import { loadDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
 import { getAccountVoteSigner, type AccountVoteSigner } from '../lib/directory-vote-signer';
 import type { GoldAccount } from '../lib/gold-holder';
@@ -14,10 +14,10 @@ import {
   publishDirectoryVote,
   resolveDirectoryCommunity,
   withDirectoryVoteLock,
-  type DirectoryVoteTarget,
+  withStoredDirectoryVotesLock,
 } from '../lib/directory-vote-publishing';
 import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingChain } from '../lib/pubsub-voter';
-import useDirectoryVotesStore, { getDirectoryVoteKey, type DirectoryVoteCommunity, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
+import useDirectoryVotesStore, { getDirectoryVoteKey, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
 import { getBrowserHeliaNode, getBrowserNameResolvers } from '../lib/browser-libp2p-account';
 import type { VoteTallyState } from './use-vote-tally';
 
@@ -25,26 +25,25 @@ export type DirectoryVoteOutcome =
   | { status: 'voted' }
   | { status: 'withdrawn' }
   | { status: 'unavailable' }
+  /** The address names no community, or its record could not be loaded and a vote would list a community nobody can open. */
   | { status: 'community-not-found' }
-  /** The community's record could not be loaded, and a vote would list a community nobody can open. */
-  | { status: 'community-unreachable' }
   /** The account was left before the ballot was signed, or the directory while the community was resolving or its record loading, so nothing was published. */
   | { status: 'cancelled' }
-  | { status: 'ineligible'; address: string; error: string; testnet: boolean }
+  | { status: 'ineligible'; address: string; testnet: boolean }
   | { status: 'failed'; error: Error };
 
 /**
  * The ballot being resolved, signed, and broadcast: from a directory row (keyed by its public key,
  * or its address when the list has no key) or from the submit form.
  */
-export type PendingDirectoryVote = { source: 'row'; key: string } | { source: 'form' };
+type PendingDirectoryVote = { source: 'row'; key: string } | { source: 'form' };
 
 export interface DirectoryVoteState {
   /** The community this account's voting wallet currently votes for in this directory. */
-  votedCommunity?: DirectoryVoteCommunity;
+  votedCommunity?: Community;
   pendingVote?: PendingDirectoryVote;
   /** Vote for a community, or withdraw when it is already this account's vote. */
-  toggleVote: (target: DirectoryVoteTarget) => Promise<DirectoryVoteOutcome>;
+  toggleVote: (target: Community) => Promise<DirectoryVoteOutcome>;
   /** Resolve a community address, then vote for it; covers listed communities without a key. */
   voteForAddress: (address: string, pending: PendingDirectoryVote) => Promise<DirectoryVoteOutcome>;
   /** Resolve a typed community address and vote for it only once its record loads. */
@@ -52,7 +51,7 @@ export interface DirectoryVoteState {
 }
 
 interface AccountWithPkc {
-  pkc?: { getCommunity: (args: DirectoryVoteTarget & { abortSignal?: AbortSignal }) => Promise<unknown> };
+  pkc?: { getCommunity: (args: Community & { abortSignal?: AbortSignal }) => Promise<unknown> };
 }
 
 // pkc-js keeps retrying an unreachable community for minutes, and the form and every vote button wait on it.
@@ -70,20 +69,25 @@ const readStoredDirectoryVote = async (key: string): Promise<StoredDirectoryVote
 
 /** Compared by value: rehydrating from storage replaces every record object. */
 const isSameDirectoryVote = (stored: StoredDirectoryVote | undefined, expected: StoredDirectoryVote): boolean =>
-  !!stored && stored.topic === expected.topic && stored.blockNumber === expected.blockNumber && stored.community?.publicKey === expected.community?.publicKey;
+  !!stored &&
+  stored.topic === expected.topic &&
+  stored.blockNumber === expected.blockNumber &&
+  stored.community?.publicKey === expected.community?.publicKey &&
+  // Ballots of one bucket share a block number, so only the flag tells a repeated choice from the first.
+  !stored.resignNextBucket === !expected.resignNextBucket;
 
 /**
- * The record to keep after a ballot is published; undefined removes it. A ballot that replaces
- * another in the same bucket may lose the lowest-CID tie-break, so it stays flagged (a withdrawal
- * included) until it is re-signed in a later bucket.
+ * The record to keep after a ballot is published. A ballot that replaces another in the same bucket
+ * may lose the lowest-CID tie-break, so it stays flagged (a withdrawal included) until it is
+ * re-signed in a later bucket. An unflagged withdrawal is kept for its bucket only, so that a vote
+ * cast in that bucket is flagged.
  */
 export const nextDirectoryVoteRecord = (
   previous: StoredDirectoryVote | undefined,
   published: Omit<StoredDirectoryVote, 'resignNextBucket'>,
   criteria: Criteria,
-): StoredDirectoryVote | undefined => {
+): StoredDirectoryVote => {
   const replacedInSameBucket = !!previous && previous.topic === published.topic && isSameDirectoryVoteBucket(criteria, previous.blockNumber, published.blockNumber);
-  if (!published.community && !replacedInSameBucket) return undefined;
   return replacedInSameBucket ? { ...published, resignNextBucket: true } : published;
 };
 
@@ -96,7 +100,6 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   const { criteria, contest } = voteTally;
   const storedVote = useDirectoryVotesStore((state) => (voteSigner && criteria ? state.votes[getDirectoryVoteKey(voteSigner.address, criteria.contestId)] : undefined));
   const setVote = useDirectoryVotesStore((state) => state.setVote);
-  const removeVote = useDirectoryVotesStore((state) => state.removeVote);
   const [pendingVote, setPendingVote] = useState<PendingDirectoryVote>();
   const directoryScopeRef = useRef<AbortController>(undefined);
 
@@ -111,7 +114,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   // A vote stored for an older manifest revision lives on a dead topic, so it is not this contest's vote.
   const votedCommunity = storedVote && contest && storedVote.topic === contest.topic ? storedVote.community : undefined;
 
-  const publish = async (target: DirectoryVoteTarget | undefined, pending: PendingDirectoryVote): Promise<DirectoryVoteOutcome> => {
+  const publish = async (target: Community | undefined, pending: PendingDirectoryVote): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia) return { status: 'unavailable' };
 
     setPendingVote(pending);
@@ -130,14 +133,14 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
         });
         if (result.status === 'cancelled') return result;
         if (result.status === 'ineligible') {
-          return { status: 'ineligible', address: voteSigner.address, error: result.error, testnet: isTestnetVotingChain(criteria.bucketChainId) };
+          return { status: 'ineligible', address: voteSigner.address, testnet: isTestnetVotingChain(criteria.bucketChainId) };
         }
-        // Read after publishing: without Web Locks, another tab may have re-signed this vote meanwhile.
-        const previous = await readStoredDirectoryVote(lockKey);
         const published = { address: voteSigner.address, contestId: criteria.contestId, topic: result.topic, community: target, blockNumber: result.blockNumber };
-        const next = nextDirectoryVoteRecord(previous, published, criteria);
-        if (next) setVote(next);
-        else removeVote(voteSigner.address, criteria.contestId);
+        await withStoredDirectoryVotesLock(async () => {
+          // Read after publishing: without Web Locks, another tab may have re-signed this vote meanwhile.
+          const previous = await readStoredDirectoryVote(lockKey);
+          setVote(nextDirectoryVoteRecord(previous, published, criteria));
+        });
         return { status: target ? 'voted' : 'withdrawn' };
       });
     } catch (error) {
@@ -148,8 +151,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     }
   };
 
-  const toggleVote = (target: DirectoryVoteTarget) =>
-    publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key: target.publicKey });
+  const toggleVote = (target: Community) => publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key: target.publicKey });
 
   const resolveAndVote = async (address: string, pending: PendingDirectoryVote, { mustLoad }: { mustLoad: boolean }): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia || (mustLoad && !pkc)) return { status: 'unavailable' };
@@ -157,9 +159,9 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     // Taken before the first await: the ref moves on to the next directory's scope.
     const scope = directoryScopeRef.current?.signal;
     setPendingVote(pending);
-    let resolution: Awaited<ReturnType<typeof resolveDirectoryCommunity>>;
+    let target: Community | undefined;
     try {
-      resolution = await resolveDirectoryCommunity(address, nameResolvers);
+      target = await resolveDirectoryCommunity(address, nameResolvers);
     } catch (error) {
       setPendingVote(undefined);
       return { status: 'failed', error: asError(error) };
@@ -168,7 +170,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       setPendingVote(undefined);
       return { status: 'cancelled' };
     }
-    if (resolution.status !== 'resolved') {
+    if (!target) {
       setPendingVote(undefined);
       return { status: 'community-not-found' };
     }
@@ -179,7 +181,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       const timeout = setTimeout(cancel, COMMUNITY_LOAD_TIMEOUT_MS);
       let record: unknown;
       try {
-        record = await pkc.getCommunity({ ...resolution.target, abortSignal: controller.signal });
+        record = await pkc.getCommunity({ ...target, abortSignal: controller.signal });
       } catch (error) {
         if (!scope?.aborted) console.warn(`Failed to load '${address}' to vote for it`, error);
       } finally {
@@ -192,10 +194,10 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       }
       if (!record) {
         setPendingVote(undefined);
-        return { status: 'community-unreachable' };
+        return { status: 'community-not-found' };
       }
     }
-    return publish(resolution.target, pending);
+    return publish(target, pending);
   };
 
   const voteForAddress = (address: string, pending: PendingDirectoryVote) => resolveAndVote(address, pending, { mustLoad: false });
@@ -240,18 +242,21 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         headBlocks.set(criteria.bucketChainId, headBlock);
       }
       const head = Number(await headBlock);
-      if (!isDirectoryVoteRefreshDue(criteria, storedVote.blockNumber, head, storedVote.resignNextBucket)) continue;
+      const isSettledWithdrawal = !storedVote.community && !storedVote.resignNextBucket;
+      if (!isDirectoryVoteRefreshDue(criteria, storedVote.blockNumber, head, storedVote.resignNextBucket || isSettledWithdrawal)) continue;
 
       const key = getDirectoryVoteKey(storedVote.address, storedVote.contestId);
       // Stamped before the visits are read, so a visit made while the vote publishes counts for the next refresh.
       const checkedAt = Date.now();
       // A same-bucket change is the user's own choice still settling, so it is re-signed regardless.
-      if (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits())) {
-        if (isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
-          await withDirectoryVoteLock(key, async () => {
-            if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
-              useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
-          });
+      if (isSettledWithdrawal || (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits()))) {
+        if (isSettledWithdrawal || isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
+          await withDirectoryVoteLock(key, () =>
+            withStoredDirectoryVotesLock(async () => {
+              if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
+                useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
+            }),
+          );
         }
         continue;
       }
@@ -264,14 +269,15 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: storedVote.community });
         // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal.
         if (result.status !== 'published') return;
-        // Without Web Locks another tab can still change the vote during the publish; its choice wins.
-        if (!isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) return;
         const { address, contestId, community } = storedVote;
         // Settling a same-bucket change is not a refresh: the user's cast still counts as their visit.
         const refreshedAt = storedVote.resignNextBucket ? storedVote.refreshedAt : checkedAt;
         const refreshed = { address, contestId, topic: result.topic, community, blockNumber: result.blockNumber };
-        if (community) useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
-        else useDirectoryVotesStore.getState().removeVote(address, contestId);
+        await withStoredDirectoryVotesLock(async () => {
+          // Without Web Locks another tab can still change the vote during the publish; its choice wins.
+          if (!isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) return;
+          useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
+        });
       });
     } catch (error) {
       console.warn(`Failed to refresh directory vote for '${storedVote.contestId}'`, error);

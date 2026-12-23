@@ -72,7 +72,8 @@ describe('nextDirectoryVoteRecord', () => {
     expect(nextDirectoryVoteRecord(previous, { ...base, community: other, blockNumber: 3600 }, criteria)).toEqual({ ...base, community: other, blockNumber: 3600 });
   });
 
-  it('keeps a same-bucket withdrawal pending and drops a later-bucket withdrawal', () => {
+  // The later-bucket withdrawal used to be dropped, so a vote cast after it in that bucket was not flagged and could lose the tie-break.
+  it('keeps a same-bucket withdrawal pending and a later-bucket withdrawal unflagged', () => {
     const previous = { ...base, community: community, blockNumber: 1800 };
 
     expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 1800 }, criteria)).toEqual({
@@ -81,13 +82,22 @@ describe('nextDirectoryVoteRecord', () => {
       blockNumber: 1800,
       resignNextBucket: true,
     });
-    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 3600 }, criteria)).toBeUndefined();
+    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 3600 }, criteria)).toEqual({
+      ...base,
+      community: undefined,
+      blockNumber: 3600,
+    });
   });
 
   it('ignores a previous ballot on an older manifest topic', () => {
     const previous = { ...base, topic: 'old-topic', community: community, blockNumber: 1800 };
 
-    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 1800 }, criteria)).toBeUndefined();
+    // This used to expect no record at all, but a withdrawal is now remembered until its bucket has passed.
+    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 1800 }, criteria)).toEqual({
+      ...base,
+      community: undefined,
+      blockNumber: 1800,
+    });
   });
 });
 
@@ -100,7 +110,7 @@ describe('useDirectoryVote voteForAddress', () => {
     const reSignedInOtherTab = { ...oldVote, blockNumber: 2 * 1800, refreshedAt: 1_000 };
     useDirectoryVotesStore.setState({ votes: { [key]: oldVote } });
     testState.account = { pkc: {} };
-    testState.resolveDirectoryCommunity = async () => ({ status: 'resolved', target: other });
+    testState.resolveDirectoryCommunity = async () => other;
     testState.publishDirectoryVote.mockReset();
     testState.publishDirectoryVote.mockImplementationOnce(async () => {
       // The other tab saved its refresh, but this tab has not received the storage event yet.
@@ -190,7 +200,7 @@ describe('useDirectoryVote toggleVote', () => {
 describe('useDirectoryVote submitCommunity', () => {
   const voteTally = { state: 'joining', criteria: { ...criteria, bucketChainId: 84532 } } as VoteTallyState;
 
-  const resolved = async (address: string) => ({ status: 'resolved', target: { name: address, publicKey: '12D3KooWNewCommunity' } });
+  const resolved = async (address: string) => ({ name: address, publicKey: '12D3KooWNewCommunity' });
 
   const mount = async (getCommunity: (target: unknown) => Promise<unknown>, resolveCommunity = resolved) => {
     testState.account = { pkc: { getCommunity: vi.fn(getCommunity) } };
@@ -240,7 +250,7 @@ describe('useDirectoryVote submitCommunity', () => {
     });
 
     expect(testState.publishDirectoryVote).not.toHaveBeenCalled();
-    expect(outcome).toEqual({ status: 'community-unreachable' });
+    expect(outcome).toEqual({ status: 'community-not-found' });
     warn.mockRestore();
   });
 
@@ -272,7 +282,7 @@ describe('useDirectoryVote submitCommunity', () => {
       getCommunity,
       (address) =>
         new Promise((resolve) => {
-          finishResolving = () => resolve({ status: 'resolved', target: { name: address, publicKey: '12D3KooWNewCommunity' } });
+          finishResolving = () => resolve({ name: address, publicKey: '12D3KooWNewCommunity' });
         }),
     );
 
@@ -292,7 +302,7 @@ describe('useDirectoryVote submitCommunity', () => {
       async () => ({ address: 'new-community.bso' }),
       (address) =>
         new Promise((resolve) => {
-          finishResolving = () => resolve({ status: 'resolved', target: { name: address, publicKey: '12D3KooWNewCommunity' } });
+          finishResolving = () => resolve({ name: address, publicKey: '12D3KooWNewCommunity' });
         }),
     );
 

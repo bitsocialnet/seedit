@@ -1,15 +1,10 @@
-import { CommunitySchema, republishIntervalBuckets, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
+import { CommunitySchema, republishIntervalBuckets, type Community, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
 import PKCLogger from '@pkcprotocol/pkc-logger';
 import { resolveCommunityRouteAddress } from './utils/community-route-utils';
 
 const log = PKCLogger({ namespace: 'seedit:directory-vote' });
 
-export interface DirectoryVoteTarget {
-  name?: string;
-  publicKey: string;
-}
-
-export type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible'; error: string } | { status: 'cancelled' };
+type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible' } | { status: 'cancelled' };
 
 interface PublishDirectoryVoteOptions {
   voter: PubsubVoter;
@@ -17,7 +12,7 @@ interface PublishDirectoryVoteOptions {
   signer: VoteSigner;
   address: string;
   /** The community to vote for; `undefined` publishes an empty ballot, which withdraws the vote. */
-  community: DirectoryVoteTarget | undefined;
+  community: Community | undefined;
   /** Asked once the slow checks are done; true signs and broadcasts nothing. */
   isCancelled?: () => boolean;
 }
@@ -37,7 +32,7 @@ export const publishDirectoryVote = async ({
   const contest = await voter.createContest({ criteria });
   if (community) {
     const eligibility = await contest.checkEligibility({ address });
-    if (!eligibility.eligible) return { status: 'ineligible', error: eligibility.error };
+    if (!eligibility.eligible) return { status: 'ineligible' };
   }
 
   if (isCancelled?.()) return { status: 'cancelled' };
@@ -67,6 +62,15 @@ export const withDirectoryVoteLock = <T>(key: string, operation: () => Promise<T
   return result;
 };
 
+/**
+ * Let one tab at a time re-read and write the stored votes. Each write saves the whole map, and tabs handling
+ * different contests hold different locks above, so one could erase what the other just saved.
+ * Never hold it across a publish. This narrows the race and does not close it: a browser can show another tab's
+ * write a moment after it grants the lock, and without Web Locks the tabs cannot exclude each other at all.
+ */
+export const withStoredDirectoryVotesLock = <T>(operation: () => Promise<T>): Promise<T> =>
+  typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('seedit-directory-votes', operation) : operation();
+
 export const isSameDirectoryVoteBucket = (criteria: Criteria, firstBlock: number, secondBlock: number): boolean =>
   Math.floor(firstBlock / criteria.blocksPerBucket) === Math.floor(secondBlock / criteria.blocksPerBucket);
 
@@ -75,7 +79,7 @@ export const isSameDirectoryVoteBucket = (criteria: Criteria, firstBlock: number
  * A ballot that replaced another in its own bucket is re-signed as soon as the next bucket starts,
  * because only a higher block number is guaranteed to win.
  */
-export const isDirectoryVoteRefreshDue = (criteria: Criteria, blockNumber: number, headBlock: number, resignNextBucket = false): boolean => {
+export const isDirectoryVoteRefreshDue = (criteria: Criteria, blockNumber: number, headBlock: number, resignNextBucket: boolean): boolean => {
   const signedBucket = Math.floor(blockNumber / criteria.blocksPerBucket);
   const headBucket = Math.floor(headBlock / criteria.blocksPerBucket);
   return resignNextBucket ? headBucket > signedBucket : headBucket >= signedBucket + republishIntervalBuckets(criteria);
@@ -85,27 +89,24 @@ export const isDirectoryVoteRefreshDue = (criteria: Criteria, blockNumber: numbe
 export const isDirectoryVoteExpired = (criteria: Criteria, blockNumber: number, headBlock: number): boolean =>
   Math.floor(headBlock / criteria.blocksPerBucket) > Math.floor(blockNumber / criteria.blocksPerBucket) + criteria.voteExpiryBuckets;
 
-export type DirectoryCommunityResolution = { status: 'resolved'; target: DirectoryVoteTarget } | { status: 'invalid' | 'not-found' };
-
 /**
  * Turn a typed community address into a vote target: `name.bso`, `s/name.bso`, a raw public key, or the
- * `s/name` shorthand Seedit shows and links for a .bso name.
+ * `s/name` shorthand Seedit shows and links for a .bso name. Undefined for an address that names no community.
  */
-export const resolveDirectoryCommunity = async (input: string, nameResolvers: readonly NameResolver[] | undefined): Promise<DirectoryCommunityResolution> => {
+export const resolveDirectoryCommunity = async (input: string, nameResolvers: readonly NameResolver[] | undefined): Promise<Community | undefined> => {
   const address = resolveCommunityRouteAddress(input.trim().replace(/^\/*(?:s\/)?|\/+$/g, ''));
-  if (!address) return { status: 'invalid' };
+  if (!address) return undefined;
 
   if (!address.includes('.')) {
-    return CommunitySchema.safeParse({ publicKey: address }).success ? { status: 'resolved', target: { publicKey: address } } : { status: 'invalid' };
+    return CommunitySchema.safeParse({ publicKey: address }).data;
   }
 
   const name = address.toLowerCase();
   const resolver = nameResolvers?.find((candidate) => candidate.canResolve({ name }));
-  if (!resolver) return { status: 'invalid' };
+  if (!resolver) return undefined;
 
   const record = await resolver.resolve({ name, log });
-  if (!record?.publicKey) return { status: 'not-found' };
+  if (!record?.publicKey) return undefined;
 
-  const target = { name, publicKey: record.publicKey };
-  return CommunitySchema.safeParse(target).success ? { status: 'resolved', target } : { status: 'invalid' };
+  return CommunitySchema.safeParse({ name, publicKey: record.publicKey }).data;
 };

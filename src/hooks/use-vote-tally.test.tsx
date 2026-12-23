@@ -172,7 +172,7 @@ describe('useVoteTally', () => {
     expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'unavailable', reason: 'no-voter' });
   });
 
-  it('keeps the last tally while surfacing a contest error', async () => {
+  it('keeps the last tally on a contest error', async () => {
     const tally: ContestTally = { contestId: testState.criteria!.contestId, ranking: [] };
     const harness = createContestHarness(testState.criteria!, tally);
     testState.voterState = { state: 'ready', voter: createVoter(harness.contest) };
@@ -180,7 +180,7 @@ describe('useVoteTally', () => {
 
     await act(async () => harness.emitError(new Error('RPC unavailable')));
 
-    expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'ready', error: 'RPC unavailable' });
+    expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'ready' });
   });
 
   it('surfaces an initial contest update failure', async () => {
@@ -199,7 +199,7 @@ describe('useVoteTally', () => {
 
     await renderHook();
 
-    expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'ready', error: 'refresh failed' });
+    expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'ready' });
   });
 
   it('reuses one contest adapter without accumulating library callbacks across remounts', async () => {

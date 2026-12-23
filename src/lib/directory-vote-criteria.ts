@@ -11,14 +11,12 @@ const CACHE_MAX_AGE_MS = 60 * 60 * 1000;
 const FETCH_RETRY_DELAY_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 10 * 1000;
 
-export interface DirectoryVoteCriteria {
+interface DirectoryVoteCriteria {
   criteria: Criteria[];
   criteriaByDirectoryCode: ReadonlyMap<string, Criteria>;
-  directoryCodeByContestId: ReadonlyMap<string, string>;
 }
 
 let cachedCriteria: DirectoryVoteCriteria | undefined;
-let vendoredCriteria: DirectoryVoteCriteria | undefined;
 let inFlightFetch: Promise<DirectoryVoteCriteria> | undefined;
 let lastFetchAttemptAt: number | undefined;
 let lastFetchSuccessAt: number | undefined;
@@ -30,7 +28,6 @@ export const parseDirectoryVoteCriteria = (source: string): DirectoryVoteCriteri
   const manifest = JSON.parse(stripJsonComments(source));
   const criteria = deriveDirectoryCriteria(manifest);
   const criteriaByDirectoryCode = new Map<string, Criteria>();
-  const directoryCodeByContestId = new Map<string, string>();
 
   for (const contestCriteria of criteria) {
     const directoryCode = getDirectoryCodeFromContestId(contestCriteria.contestId);
@@ -41,16 +38,12 @@ export const parseDirectoryVoteCriteria = (source: string): DirectoryVoteCriteri
       throw new Error(`Directory vote manifest defines more than one contest for s/${directoryCode}`);
     }
     criteriaByDirectoryCode.set(directoryCode, contestCriteria);
-    directoryCodeByContestId.set(contestCriteria.contestId, directoryCode);
   }
 
-  return { criteria, criteriaByDirectoryCode, directoryCodeByContestId };
+  return { criteria, criteriaByDirectoryCode };
 };
 
-export const getVendoredDirectoryVoteCriteria = (): DirectoryVoteCriteria => {
-  vendoredCriteria ??= parseDirectoryVoteCriteria(vendoredManifestSource);
-  return vendoredCriteria;
-};
+export const getVendoredDirectoryVoteCriteria = (): DirectoryVoteCriteria => parseDirectoryVoteCriteria(vendoredManifestSource);
 
 const getLocalStorage = (): Storage | undefined => {
   try {
@@ -169,7 +162,6 @@ export const subscribeDirectoryVoteCriteria = (listener: () => void) => {
 
 export const __resetDirectoryVoteCriteriaForTests = () => {
   cachedCriteria = undefined;
-  vendoredCriteria = undefined;
   inFlightFetch = undefined;
   lastFetchAttemptAt = undefined;
   lastFetchSuccessAt = undefined;

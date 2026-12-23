@@ -1,10 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-export interface DirectoryVoteCommunity {
-  name?: string;
-  publicKey: string;
-}
+import type { Community } from '@bitsocial/pubsub-voting';
 
 /** The standing vote one voting wallet cast in one directory contest. */
 export interface StoredDirectoryVote {
@@ -12,8 +8,8 @@ export interface StoredDirectoryVote {
   contestId: string;
   /** The contest topic the vote was published on; a regenerated manifest means a new topic. */
   topic: string;
-  /** The community voted for; undefined while a withdrawal still has to be re-signed. */
-  community?: DirectoryVoteCommunity;
+  /** The community voted for; undefined for a withdrawal, which is forgotten once its bucket has passed and no re-sign is pending. */
+  community?: Community;
   /** `bundle.blockNumber` of the latest publish, which drives the refresh schedule. */
   blockNumber: number;
   /**

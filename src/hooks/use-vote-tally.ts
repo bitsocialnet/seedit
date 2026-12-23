@@ -3,16 +3,12 @@ import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pu
 import { useDirectoryVoteCriteria } from './use-directory-vote-criteria';
 import { usePubsubVoter } from './use-pubsub-voter';
 
-type VoteTallySnapshot =
-  | { state: 'idle' }
-  | { state: 'joining' }
-  | { state: 'ready'; contest: Contest; tally: ContestTally; error?: Error }
-  | { state: 'failed'; contest?: Contest; error: Error };
+type VoteTallySnapshot = { state: 'idle' } | { state: 'ready'; contest: Contest; tally: ContestTally } | { state: 'failed'; contest?: Contest; error: Error };
 
 export type VoteTallyState =
   | { state: 'unavailable'; reason: 'no-contest' | 'no-voter'; criteria?: undefined; contest?: undefined; tally?: undefined; error?: undefined }
   | { state: 'joining'; criteria: Criteria; contest?: undefined; tally?: undefined; error?: undefined }
-  | { state: 'ready'; criteria: Criteria; contest: Contest; tally: ContestTally; error?: Error }
+  | { state: 'ready'; criteria: Criteria; contest: Contest; tally: ContestTally; error?: undefined }
   | { state: 'failed'; criteria: Criteria; contest?: Contest; tally?: undefined; error: Error };
 
 const IDLE_SNAPSHOT: VoteTallySnapshot = { state: 'idle' };
@@ -43,7 +39,6 @@ class VoteTallyEntry {
     this.#listeners.add(listener);
     if (shouldStart) {
       this.#desiredActive = true;
-      this.#setSnapshot({ state: 'joining' });
       this.#queueStart();
     }
 
@@ -71,13 +66,9 @@ class VoteTallyEntry {
       this.#setSnapshot({ state: 'ready', contest, tally: contest.tally });
     });
     contest.on('error', (error) => {
-      if (!this.#desiredActive) return;
-      const normalizedError = asError(error);
-      if (contest.tally) {
-        this.#setSnapshot({ state: 'ready', contest, tally: contest.tally, error: normalizedError });
-      } else {
-        this.#setSnapshot({ state: 'failed', contest, error: normalizedError });
-      }
+      // Votes already shown stay on the page.
+      if (!this.#desiredActive || contest.tally) return;
+      this.#setSnapshot({ state: 'failed', contest, error: asError(error) });
     });
   }
 
@@ -100,11 +91,10 @@ class VoteTallyEntry {
         if (!this.#contest) this.#contestPromise = undefined;
         if (!this.#desiredActive) return;
 
-        const normalizedError = asError(error);
         if (this.#contest?.tally) {
-          this.#setSnapshot({ state: 'ready', contest: this.#contest, tally: this.#contest.tally, error: normalizedError });
+          this.#setSnapshot({ state: 'ready', contest: this.#contest, tally: this.#contest.tally });
         } else {
-          this.#setSnapshot({ state: 'failed', contest: this.#contest, error: normalizedError });
+          this.#setSnapshot({ state: 'failed', contest: this.#contest, error: asError(error) });
         }
       }
     });
@@ -139,7 +129,7 @@ const getVoteTallyEntry = (voter: PubsubVoter, criteria: Criteria): VoteTallyEnt
   return entry;
 };
 
-export const useVoteTally = (directoryCode: string | undefined): VoteTallyState => {
+export const useVoteTally = (directoryCode: string): VoteTallyState => {
   const voterState = usePubsubVoter();
   const criteria = useDirectoryVoteCriteria(directoryCode);
   const entry = voterState.state === 'ready' && criteria ? getVoteTallyEntry(voterState.voter, criteria) : undefined;
@@ -148,7 +138,7 @@ export const useVoteTally = (directoryCode: string | undefined): VoteTallyState 
   if (!criteria) return { state: 'unavailable', reason: 'no-contest' };
   if (voterState.state === 'unavailable') return { state: 'unavailable', reason: 'no-voter' };
   if (voterState.state === 'failed') return { state: 'failed', criteria, error: voterState.error };
-  if (!entry || snapshot.state === 'idle' || snapshot.state === 'joining') return { state: 'joining', criteria };
+  if (snapshot.state === 'idle') return { state: 'joining', criteria };
   if (snapshot.state === 'failed') return { state: 'failed', criteria, contest: snapshot.contest, error: snapshot.error };
-  return { state: 'ready', criteria, contest: snapshot.contest, tally: snapshot.tally, error: snapshot.error };
+  return { state: 'ready', criteria, contest: snapshot.contest, tally: snapshot.tally };
 };

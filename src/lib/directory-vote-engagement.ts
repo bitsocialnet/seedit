@@ -1,12 +1,13 @@
+import type { Community } from '@bitsocial/pubsub-voting';
 import { getDirectoryCodeFromContestId } from './directory-vote-contest-id';
 
 interface DirectoryVoteRecord {
   contestId: string;
-  community?: { name?: string; publicKey: string };
+  community?: Community;
   refreshedAt?: number;
 }
 
-const isVotedCommunity = (community: DirectoryVoteRecord['community'], routeIdentifier: string, communityPublicKey: string | undefined): boolean =>
+const isVotedCommunity = (community: Community | undefined, routeIdentifier: string, communityPublicKey: string | undefined): boolean =>
   !!community &&
   (community.publicKey === routeIdentifier ||
     (!!communityPublicKey && community.publicKey === communityPublicKey) ||

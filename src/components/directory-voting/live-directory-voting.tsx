@@ -17,7 +17,6 @@ const getStatus = (tally: VoteTallyState, isAccountLoading: boolean): DirectoryV
 const getNotice = (outcome: DirectoryVoteOutcome, address: string): DirectoryVoteNotice | undefined => {
   switch (outcome.status) {
     case 'community-not-found':
-    case 'community-unreachable':
       return { status: 'not-found', address };
     case 'ineligible':
     case 'unavailable':
@@ -64,7 +63,8 @@ const LiveDirectoryVoting = ({ directoryCode, children }: DirectoryVotingProps) 
     tally: voteTally.tally,
     isTestnet: voteTally.criteria && isTestnetVotingChain(voteTally.criteria.bucketChainId),
     notice: notice ?? (votedCommunity && !pendingVote ? { status: 'voted' } : undefined),
-    canVote: Boolean(voteTally.criteria) && !pendingVote,
+    // Not before the contest is joined: until then the standing vote cannot be shown, and a click on its row would cast it again.
+    canVote: Boolean(voteTally.contest) && !pendingVote,
     isFormPending: pendingVote?.source === 'form',
     isVoted,
     isPending: (community) => pendingVote?.source === 'row' && pendingVote.key === getRowKey(community),
