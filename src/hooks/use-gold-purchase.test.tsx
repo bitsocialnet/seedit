@@ -582,6 +582,19 @@ describe('useGoldPurchase', () => {
       expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT, hash: NEWER_HASH });
     });
 
+    it('is not forgotten when the payment before it is confirmed after another tab paid again', async () => {
+      await render();
+      let confirm!: (paid: typeof PAID) => void;
+      vi.mocked(purchaseGold).mockImplementationOnce(({ onSent }) => {
+        onSent?.(SENT);
+        return new Promise((resolve) => (confirm = resolve));
+      });
+      await act(async () => void latest.buy(0));
+      storeGoldPayment(deployment, HOLDER, { ...SENT, hash: NEWER_HASH });
+      await act(async () => confirm(PAID));
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT, hash: NEWER_HASH });
+    });
+
     it('is still tracked where the browser stores nothing', async () => {
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('storage is blocked');
