@@ -77,7 +77,8 @@ export const removeGoldPayment = (deployment: PaymentTarget, holder: Address, ha
   const key = getPaymentKey(deployment, holder);
   unstored.delete(key);
   try {
-    localStorage.removeItem(key);
+    // The payment kept here may never have been stored: what is stored can then be another tab's older record.
+    if (parseGoldPayment(localStorage.getItem(key) ?? '')?.hash === hash) localStorage.removeItem(key);
   } catch {
     // Blocked storage never kept it.
   }
