@@ -15,6 +15,7 @@ import {
   type EIP1193Provider,
   type Hex,
   type PublicClient,
+  type TransactionReceipt,
 } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { GOLD_DEPLOYMENT_ID } from './gold-deployment-id';
@@ -246,8 +247,13 @@ interface PurchaseGoldOptions {
 
 type SentGoldPurchase = Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'client'> & SentGoldPayment;
 
+/** The event of the gold a transaction issued to the holder, if it did. */
+const findPurchasedLog = ({ logs }: Pick<TransactionReceipt, 'logs'>, deployment: GoldDeployment, holder: Address) =>
+  parseEventLogs({ abi: goldAbi, eventName: 'Purchased', logs }).find((log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder));
+
 /**
- * The payment as the holder's gold shows it, whichever transaction paid: the gold expires later than just before it.
+ * What a sent payment bought. Once it is included, its own receipt says so. When the node does not know it (replaced
+ * in the wallet, or dropped), the holder's gold does, whichever transaction paid: it expires later than just before.
  * Rejects while the node still has the payment waiting to be included, or cannot say: a later expiry can then be
  * another payment's, and an unchanged one does not mean that the payment is lost.
  */
@@ -264,6 +270,14 @@ export const findLandedGoldPayment = async ({
     throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, error);
   });
   if (transaction?.blockNumber === null) throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, new Error('The transaction is still pending'));
+  if (transaction) {
+    // Included: its own receipt says what it bought. The expiry is a separate read, which a node a block behind can answer.
+    const receipt = await client.getTransactionReceipt({ hash }).catch((error: unknown) => {
+      throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, error);
+    });
+    const purchased = receipt.status === 'success' ? findPurchasedLog(receipt, deployment, holder) : undefined;
+    return purchased && { hash: receipt.transactionHash, expiresAt: Number(purchased.args.expiresAt) };
+  }
   const expiresAt = await readGoldExpiry(deployment, holder, client);
   return expiresAt !== undefined && expiresAt > expiryBefore ? { expiresAt } : undefined;
 };
@@ -294,9 +308,7 @@ export const confirmGoldPurchase = async ({
     }
   }
   if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(receipt.transactionHash);
-  const purchased = parseEventLogs({ abi: goldAbi, eventName: 'Purchased', logs: receipt.logs }).find(
-    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
-  );
+  const purchased = findPurchasedLog(receipt, deployment, holder);
   if (!purchased) throw new GoldPurchaseCancelledError(receipt.transactionHash);
   return { hash: receipt.transactionHash, expiresAt: Number(purchased.args.expiresAt) };
 };
