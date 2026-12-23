@@ -14,6 +14,7 @@ import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
   confirmGoldPurchase,
+  findLandedGoldPayment,
   getGoldErrorMessage,
   getGoldPaymentWei,
   getGoldPurchaseProblem,
@@ -82,10 +83,15 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
   const getTransactionReceipt = vi.fn(async () => {
     throw new Error('The transaction receipt could not be found');
   });
+  // Unknown to the node, as a payment replaced in the wallet is, unless a test says otherwise.
+  const getTransaction = vi.fn(async (): Promise<{ blockNumber: bigint | null }> => {
+    throw new Error('The transaction could not be found');
+  });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
-    client: { readContract, simulateContract, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
+    client: { readContract, simulateContract, getTransaction, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
     readContract,
+    getTransaction,
     simulateContract,
     waitForTransactionReceipt,
   };
@@ -292,6 +298,16 @@ describe('purchaseGold', () => {
       throw new Error('Timed out while waiting for transaction');
     });
     expect(await confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toEqual({ expiresAt: PAID_EXPIRY });
+  });
+
+  // Another payment for the same holder: from another device, or an earlier one that was given up on.
+  it('does not take gold another payment bought for a payment the node still reports as pending', async () => {
+    const { client, getTransaction, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    getTransaction.mockResolvedValue({ blockNumber: null });
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    await expect(confirmGoldPurchase({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({ name: 'GoldPurchaseUnconfirmedError', payment });
+    await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({ name: 'GoldPurchaseUnconfirmedError', payment });
   });
 
   it('leaves a payment unconfirmed when neither its receipt nor the contract can be read', async () => {

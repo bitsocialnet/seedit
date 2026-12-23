@@ -294,6 +294,7 @@ describe('useGoldPurchase', () => {
     const client = {
       readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
       simulateContract: async () => ({}),
+      getTransaction: async () => Promise.reject(new Error('not found')),
       getTransactionReceipt: async () => Promise.reject(new Error('not found')),
       waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
     } as unknown as PublicClient;
@@ -359,6 +360,7 @@ describe('useGoldPurchase', () => {
     const client = {
       readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
       simulateContract: async () => ({}),
+      getTransaction: async () => Promise.reject(new Error('not found')),
       getTransactionReceipt: async () => Promise.reject(new Error('not found')),
       waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
     } as unknown as PublicClient;
@@ -462,6 +464,48 @@ describe('useGoldPurchase', () => {
       expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
       await act(() => latest.buy(0));
       expect(purchaseGold).toHaveBeenCalledTimes(1);
+    });
+
+    describe('that the node still reports as pending', () => {
+      // The real contract client: what it makes of the node's answers decides the outcome.
+      const pendingClient = (expiresAt: number) =>
+        ({
+          readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
+          getTransaction: async () => ({ blockNumber: null }),
+          getTransactionReceipt: async () => Promise.reject(new Error('not found')),
+          waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
+        }) as unknown as PublicClient;
+
+      it('is not called confirmed, nor forgotten, when another payment for the account lands', async () => {
+        const { confirmGoldPurchase: realConfirm } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+        vi.mocked(purchaseGold).mockImplementationOnce(({ deployment, holder, onSent }) => {
+          onSent?.(SENT);
+          return realConfirm({ deployment, holder, ...SENT, client: pendingClient(PAID_EXPIRY) });
+        });
+        await render();
+        await act(() => latest.buy(0));
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+        await reloadPage();
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      });
+
+      it('cannot be given up on in another tab, and is not paid again where it already was given up on', async () => {
+        const { findLandedGoldPayment: realFindLanded } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+        vi.mocked(findLandedGoldPayment).mockImplementation((options) => realFindLanded({ ...options, client: pendingClient(0) }));
+        storeGoldPayment(deployment, HOLDER, SENT);
+        await render();
+        await act(() => latest.forgetPayment());
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+        await reloadPage();
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+
+        act(() => storeGoldPayment(deployment, HOLDER, { ...SENT, isGivenUp: true }));
+        await reloadPage();
+        expect(latest.purchase).toEqual({ status: 'idle' });
+        await act(() => latest.buy(0));
+        expect(purchaseGold).not.toHaveBeenCalled();
+        expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      });
     });
 
     it.each(['stores the payment', 'stores nothing'])(

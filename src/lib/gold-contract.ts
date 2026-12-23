@@ -245,13 +245,20 @@ interface PurchaseGoldOptions {
 
 type SentGoldPurchase = Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'client'> & SentGoldPayment;
 
-/** The payment as the holder's gold shows it, whichever transaction paid: the gold expires later than just before it. */
+/**
+ * The payment as the holder's gold shows it, whichever transaction paid: the gold expires later than just before it.
+ * Rejects while the node still has the payment waiting to be included: a later expiry is then another payment's.
+ */
 export const findLandedGoldPayment = async ({
   deployment,
   holder,
+  hash,
   expiryBefore,
   client = getGoldPublicClient(deployment),
 }: SentGoldPurchase): Promise<GoldPayment | undefined> => {
+  // A node does not know a payment that was replaced in the wallet, or dropped.
+  const transaction = await client.getTransaction({ hash }).catch(() => undefined);
+  if (transaction?.blockNumber === null) throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, new Error('The transaction is still pending'));
   const expiresAt = await readGoldExpiry(deployment, holder, client);
   return expiresAt !== undefined && expiresAt > expiryBefore ? { expiresAt } : undefined;
 };
