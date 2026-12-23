@@ -108,7 +108,7 @@ describe('a vote cast in the same bucket as a withdrawal', () => {
     await expect(toggleVote(communityA)).resolves.toEqual({ status: 'withdrawn' });
     expect(directory.votedCommunity).toBeUndefined();
 
-    mocks.headBlock = startOfBucket(120) + 900;
+    mocks.headBlock = startOfBucket(121) - 1;
     await expect(toggleVote(community)).resolves.toEqual({ status: 'voted' });
 
     expect(storedVotes()[voteKey]).toMatchObject({ community, blockNumber: startOfBucket(120), resignNextBucket: true });
