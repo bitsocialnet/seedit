@@ -1,6 +1,3 @@
-// Kept apart from gold-contract.ts, which pulls in a wallet library: the gold pages read this to know whether there
-// is anything to sell before they load the purchase box and that library.
-
 // Seedit Gold on Ethereum mainnet, as `<chainId>:<address>`. The zero address is a placeholder until the contract is
 // deployed: the address goes here from the `address` field of deployments/seedit-gold-mainnet.json in
 // bitsocialnet/mintpass, and gold-deployment-id.test.ts fails until then.

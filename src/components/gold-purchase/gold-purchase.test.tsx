@@ -295,7 +295,7 @@ describe('GoldPurchase', () => {
     expect(reload).toHaveBeenCalled();
   });
 
-  // Seedit-specific: the page loads this box for any configured deployment id, so an unusable one must say so.
+  // Seedit-specific: the page always shows this box, so with an unusable deployment it must say so.
   it('says the prices cannot be loaded, and offers nothing to pay, when the configured deployment is unusable', async () => {
     await render(loadedState({ gold: undefined }), {});
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.gold_buy_load_failed);
