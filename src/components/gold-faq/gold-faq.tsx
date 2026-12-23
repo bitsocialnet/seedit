@@ -13,13 +13,13 @@ export interface GoldFaqClasses {
 interface GoldFaqProps {
   classes: GoldFaqClasses;
   /** A gold contract is configured, so the page describes gold as it is sold instead of as it is planned. */
-  onSale?: boolean;
+  onSale: boolean;
   /** The purchase box, shown under the notice. */
   children?: ReactNode;
 }
 
 /** What seedit gold is, or will be while it is not on sale, styled by the interface that shows it. */
-const GoldFaq = ({ classes, onSale = false, children }: GoldFaqProps) => (
+const GoldFaq = ({ classes, onSale, children }: GoldFaqProps) => (
   <div className={classes.page}>
     {onSale ? (
       <div className={classes.notice}>

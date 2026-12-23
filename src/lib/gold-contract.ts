@@ -171,7 +171,7 @@ export class GoldWalletMissingError extends Error {
 }
 
 export class GoldPurchaseRevertedError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The purchase transaction ${hash} reverted`);
     this.name = 'GoldPurchaseRevertedError';
   }
@@ -185,7 +185,7 @@ export const getGoldErrorMessage = (error: Error): string => (error instanceof B
 
 /** The transaction that took the payment's place in the wallet (its Cancel button, usually) bought nothing. */
 export class GoldPurchaseCancelledError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The transaction ${hash} was included instead of the payment`);
     this.name = 'GoldPurchaseCancelledError';
   }
