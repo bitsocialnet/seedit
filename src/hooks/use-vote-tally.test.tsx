@@ -183,6 +183,32 @@ describe('useVoteTally', () => {
     expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'ready' });
   });
 
+  it('shows the votes it still holds when the rejoin of a returning visitor reports an error', async () => {
+    const tally: ContestTally = { contestId: testState.criteria!.contestId, ranking: [] };
+    const harness = createContestHarness(testState.criteria!, tally);
+    testState.voterState = { state: 'ready', voter: createVoter(harness.contest) };
+    await renderHook();
+    await act(async () => root.unmount());
+    await flush();
+
+    let finishRejoin = () => {};
+    harness.update.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishRejoin = resolve;
+        }),
+    );
+    root = createRoot(container);
+    await renderHook();
+    expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'joining' });
+
+    await act(async () => harness.emitError(new Error('restore incomplete')));
+
+    expect(container.querySelector('output')?.dataset).toMatchObject({ state: 'ready' });
+    await act(async () => finishRejoin());
+    await flush();
+  });
+
   it('surfaces an initial contest update failure', async () => {
     const harness = createContestHarness(testState.criteria!, undefined, new Error('join failed'));
     testState.voterState = { state: 'ready', voter: createVoter(harness.contest) };

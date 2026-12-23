@@ -67,9 +67,10 @@ class VoteTallyEntry {
       this.#setSnapshot({ state: 'ready', contest, tally: contest.tally });
     });
     contest.on('error', (error) => {
-      // Votes already shown stay on the page.
-      if (!this.#desiredActive || contest.tally) return;
-      this.#setSnapshot({ state: 'failed', contest, error: asError(error) });
+      if (!this.#desiredActive) return;
+      // Votes the contest still holds stay on the page, also when the error arrives while a returning visitor rejoins.
+      if (contest.tally) this.#setSnapshot({ state: 'ready', contest, tally: contest.tally });
+      else this.#setSnapshot({ state: 'failed', contest, error: asError(error) });
     });
   }
 
