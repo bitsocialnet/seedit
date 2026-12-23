@@ -157,6 +157,21 @@ afterEach(async () => {
   await voter.destroy();
 });
 
+describe('the row marked busy while a vote is being signed', () => {
+  it('is the one the caller names: a community listed without a public key is a row keyed by its address', async () => {
+    await openDirectory();
+    let voting!: Promise<unknown>;
+    await act(async () => {
+      voting = directory.toggleVote(community, 'listed-by-address.bso');
+      await waitUntilSigning();
+    });
+
+    expect(directory.pendingVote).toEqual({ source: 'row', key: 'listed-by-address.bso' });
+    await act(async () => finishSigning!());
+    await voting;
+  });
+});
+
 describe('leaving the directory while a vote is being signed', () => {
   const voteKey = () => getDirectoryVoteKey(voteSigner.address, criteria.contestId);
 

@@ -203,7 +203,12 @@ describe('DirectoryVoting', () => {
 
     testState.toggleVote.mockResolvedValue({ status: 'withdrawn' });
     await click(keyless.address);
-    expect(testState.toggleVote).toHaveBeenCalledWith(testState.votedCommunity);
+    // The row is listed by address, so that is the key it is marked busy by while the withdrawal is sent.
+    expect(testState.toggleVote).toHaveBeenCalledWith(testState.votedCommunity, 'keyless.bso');
+
+    testState.pendingVote = { source: 'row', key: 'keyless.bso' };
+    await render();
+    expect(row(keyless.address).getAttribute('aria-busy')).toBe('true');
   });
 
   it('tells an account without gold which address needs it, and where to get it', async () => {
