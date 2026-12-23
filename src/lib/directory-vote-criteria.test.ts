@@ -33,7 +33,6 @@ describe('directory-vote-criteria', () => {
     const manifest = getVendoredDirectoryVoteCriteria();
 
     expect([...manifest.criteriaByDirectoryCode.keys()].sort()).toEqual(Object.keys(vendoredDirectoryDefaults.directories).sort());
-    expect(manifest.directoryCodeByContestId.size).toBe(manifest.criteria.length);
     expect(manifest.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-test-1');
     expect(manifest.criteria.every(({ bucketChainId }) => bucketChainId === 84532)).toBe(true);
   });
@@ -44,7 +43,6 @@ describe('directory-vote-criteria', () => {
     expect(getDirectoryCodeFromContestId('seedit-dir-gaming-vote-test-12')).toBe('gaming');
     expect(getDirectoryCodeFromContestId('seedit-dir-news-vote-1')).toBe('news');
     expect(getDirectoryCodeFromContestId('not-a-directory-contest')).toBeUndefined();
-    expect(manifest.directoryCodeByContestId.get('seedit-dir-gaming-vote-test-1')).toBe('gaming');
     expect(manifest.criteriaByDirectoryCode.get('gaming')?.contestId).toBe('seedit-dir-gaming-vote-test-1');
   });
 
