@@ -42,10 +42,7 @@ export const getVotingChainClient: ChainClientFactory = ({ chainId }) => votingC
 /** Testnet contests show their votes but must not reorder directories or pick winners. */
 export const isTestnetVotingChain = (chainId: number): boolean => chainId !== mainnet.id;
 
-interface BrowserPubsubVoterOptions {
-  helia: PubsubVoterOptions['helia'];
-  nameResolvers?: NameResolver[];
-}
+type BrowserPubsubVoterOptions = Pick<PubsubVoterOptions, 'helia' | 'nameResolvers'>;
 
 /** Browser storage is persistent IndexedDB whenever dataPath is left enabled. */
 export const createBrowserPubsubVoter = ({ helia, nameResolvers }: BrowserPubsubVoterOptions): PubsubVoter =>

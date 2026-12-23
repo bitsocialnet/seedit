@@ -1,13 +1,8 @@
-import { CommunitySchema, republishIntervalBuckets, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
+import { CommunitySchema, republishIntervalBuckets, type Community, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
 import PKCLogger from '@pkcprotocol/pkc-logger';
 import { resolveCommunityRouteAddress } from './utils/community-route-utils';
 
 const log = PKCLogger({ namespace: 'seedit:directory-vote' });
-
-export interface DirectoryVoteTarget {
-  name?: string;
-  publicKey: string;
-}
 
 type DirectoryVotePublishResult = { status: 'published'; topic: string; blockNumber: number } | { status: 'ineligible' } | { status: 'cancelled' };
 
@@ -17,7 +12,7 @@ interface PublishDirectoryVoteOptions {
   signer: VoteSigner;
   address: string;
   /** The community to vote for; `undefined` publishes an empty ballot, which withdraws the vote. */
-  community: DirectoryVoteTarget | undefined;
+  community: Community | undefined;
   /** Asked once the slow checks are done; true signs and broadcasts nothing. */
   isCancelled?: () => boolean;
 }
@@ -98,7 +93,7 @@ export const isDirectoryVoteExpired = (criteria: Criteria, blockNumber: number, 
  * Turn a typed community address into a vote target: `name.bso`, `s/name.bso`, a raw public key, or the
  * `s/name` shorthand Seedit shows and links for a .bso name. Undefined for an address that names no community.
  */
-export const resolveDirectoryCommunity = async (input: string, nameResolvers: readonly NameResolver[] | undefined): Promise<DirectoryVoteTarget | undefined> => {
+export const resolveDirectoryCommunity = async (input: string, nameResolvers: readonly NameResolver[] | undefined): Promise<Community | undefined> => {
   const address = resolveCommunityRouteAddress(input.trim().replace(/^\/*(?:s\/)?|\/+$/g, ''));
   if (!address) return undefined;
 

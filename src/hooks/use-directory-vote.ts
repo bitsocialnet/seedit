@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
-import { topicFor, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
+import { topicFor, type Community, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
 import { loadDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
 import { getAccountVoteSigner, type AccountVoteSigner } from '../lib/directory-vote-signer';
 import type { GoldAccount } from '../lib/gold-holder';
@@ -15,10 +15,9 @@ import {
   resolveDirectoryCommunity,
   withDirectoryVoteLock,
   withStoredDirectoryVotesLock,
-  type DirectoryVoteTarget,
 } from '../lib/directory-vote-publishing';
 import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingChain } from '../lib/pubsub-voter';
-import useDirectoryVotesStore, { getDirectoryVoteKey, type DirectoryVoteCommunity, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
+import useDirectoryVotesStore, { getDirectoryVoteKey, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
 import { getBrowserHeliaNode, getBrowserNameResolvers } from '../lib/browser-libp2p-account';
 import type { VoteTallyState } from './use-vote-tally';
 
@@ -41,10 +40,10 @@ type PendingDirectoryVote = { source: 'row'; key: string } | { source: 'form' };
 
 export interface DirectoryVoteState {
   /** The community this account's voting wallet currently votes for in this directory. */
-  votedCommunity?: DirectoryVoteCommunity;
+  votedCommunity?: Community;
   pendingVote?: PendingDirectoryVote;
   /** Vote for a community, or withdraw when it is already this account's vote. */
-  toggleVote: (target: DirectoryVoteTarget) => Promise<DirectoryVoteOutcome>;
+  toggleVote: (target: Community) => Promise<DirectoryVoteOutcome>;
   /** Resolve a community address, then vote for it; covers listed communities without a key. */
   voteForAddress: (address: string, pending: PendingDirectoryVote) => Promise<DirectoryVoteOutcome>;
   /** Resolve a typed community address and vote for it only once its record loads. */
@@ -52,7 +51,7 @@ export interface DirectoryVoteState {
 }
 
 interface AccountWithPkc {
-  pkc?: { getCommunity: (args: DirectoryVoteTarget & { abortSignal?: AbortSignal }) => Promise<unknown> };
+  pkc?: { getCommunity: (args: Community & { abortSignal?: AbortSignal }) => Promise<unknown> };
 }
 
 // pkc-js keeps retrying an unreachable community for minutes, and the form and every vote button wait on it.
@@ -115,7 +114,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   // A vote stored for an older manifest revision lives on a dead topic, so it is not this contest's vote.
   const votedCommunity = storedVote && contest && storedVote.topic === contest.topic ? storedVote.community : undefined;
 
-  const publish = async (target: DirectoryVoteTarget | undefined, pending: PendingDirectoryVote): Promise<DirectoryVoteOutcome> => {
+  const publish = async (target: Community | undefined, pending: PendingDirectoryVote): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia) return { status: 'unavailable' };
 
     setPendingVote(pending);
@@ -152,8 +151,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     }
   };
 
-  const toggleVote = (target: DirectoryVoteTarget) =>
-    publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key: target.publicKey });
+  const toggleVote = (target: Community) => publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key: target.publicKey });
 
   const resolveAndVote = async (address: string, pending: PendingDirectoryVote, { mustLoad }: { mustLoad: boolean }): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia || (mustLoad && !pkc)) return { status: 'unavailable' };
@@ -161,7 +159,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     // Taken before the first await: the ref moves on to the next directory's scope.
     const scope = directoryScopeRef.current?.signal;
     setPendingVote(pending);
-    let target: DirectoryVoteTarget | undefined;
+    let target: Community | undefined;
     try {
       target = await resolveDirectoryCommunity(address, nameResolvers);
     } catch (error) {
