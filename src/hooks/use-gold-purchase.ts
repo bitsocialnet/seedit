@@ -136,7 +136,11 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
     paying.current.delete(payer);
     onStatus(result);
     if (result.status === 'purchased') {
-      if (deployment) confirmedExpiries.set(getConfirmedExpiryKey(deployment, payer), result.expiresAt);
+      if (deployment) {
+        // Only ever raised: a payment started before the page was left can be confirmed after a newer one.
+        const key = getConfirmedExpiryKey(deployment, payer);
+        confirmedExpiries.set(key, Math.max(confirmedExpiries.get(key) ?? 0, result.expiresAt));
+      }
       reload();
     }
     return result;

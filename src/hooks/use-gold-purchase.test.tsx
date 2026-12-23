@@ -67,7 +67,8 @@ const Harness = () => {
 describe('useGoldPurchase', () => {
   let container: HTMLDivElement;
   let root: Root;
-  // A reload keeps nothing but what the browser stored.
+  // Closes the page and opens it again. What the browser stored survives, and so does memory kept outside the hook,
+  // which a real reload would clear.
   const reloadPage = async () => {
     act(() => root.unmount());
     root = createRoot(container);
@@ -322,6 +323,55 @@ describe('useGoldPurchase', () => {
     await act(() => latest.buy(0));
     expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: NEWER_HASH, expiryBefore: PAID_EXPIRY });
     removeGoldPayment(deployment, HOLDER, NEWER_HASH);
+  });
+
+  it('keeps the later expiry when an older payment, started before the page was left, is confirmed after a newer one', async () => {
+    const { purchaseGold: realPurchaseGold } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+    const EXPIRY_BEFORE_ALL = 1_800_000_000;
+    const LATER_EXPIRY = PAID_EXPIRY + 365 * 24 * 60 * 60;
+    const THIRD_HASH = `0x${'ef'.repeat(32)}` as const;
+    // Its own account: the expiry this test leaves in the hook's memory must not reach the tests around it.
+    testState.account = SECOND_ACCOUNT;
+    vi.mocked(readGoldState).mockResolvedValue({ ...gold, expiresAt: EXPIRY_BEFORE_ALL });
+    let settleOlder: (payment: typeof PAID) => void = () => {};
+    const older = new Promise<typeof PAID>((resolve) => (settleOlder = resolve));
+    vi.mocked(purchaseGold).mockImplementationOnce(() => older);
+    await render();
+    // Not inside act: it stays pending until the older payment settles below.
+    const olderRun = latest.buy(0);
+
+    // The page is left while the older payment waits, and opened again; the newer payment is confirmed there.
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render();
+    vi.mocked(purchaseGold).mockResolvedValueOnce({ hash: NEWER_HASH, expiresAt: LATER_EXPIRY });
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'purchased', hash: NEWER_HASH, expiresAt: LATER_EXPIRY });
+    await act(async () => {
+      settleOlder(PAID);
+      await olderRun;
+    });
+    // A declined payment, after which the page shows what its stale read says.
+    vi.mocked(purchaseGold).mockRejectedValueOnce(Object.assign(new Error('User rejected'), { code: 4001 }));
+    await act(() => latest.buy(0));
+
+    let expiresAt = EXPIRY_BEFORE_ALL;
+    const client = {
+      readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
+      simulateContract: async () => ({}),
+      getTransactionReceipt: async () => Promise.reject(new Error('not found')),
+      waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
+    } as unknown as PublicClient;
+    const request = async ({ method }: { method: string }) => {
+      if (method === 'eth_requestAccounts') return [LEGACY_HOLDER];
+      if (method === 'eth_chainId') return `0x${sepolia.id.toString(16)}`;
+      // By now the node has caught up with the newer payment.
+      expiresAt = LATER_EXPIRY;
+      return THIRD_HASH;
+    };
+    vi.mocked(purchaseGold).mockImplementationOnce((options) => realPurchaseGold({ ...options, client, provider: { request } as unknown as EIP1193Provider }));
+    await act(() => latest.buy(0));
+    expect(latest.purchase).toEqual({ status: 'unconfirmed', hash: THIRD_HASH, expiryBefore: LATER_EXPIRY });
   });
 
   describe('a payment that was sent but not confirmed', () => {
