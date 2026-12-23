@@ -26,19 +26,18 @@ export type DirectoryVoteOutcome =
   | { status: 'voted' }
   | { status: 'withdrawn' }
   | { status: 'unavailable' }
+  /** The address names no community, or its record could not be loaded and a vote would list a community nobody can open. */
   | { status: 'community-not-found' }
-  /** The community's record could not be loaded, and a vote would list a community nobody can open. */
-  | { status: 'community-unreachable' }
   /** The account was left before the ballot was signed, or the directory while the community was resolving or its record loading, so nothing was published. */
   | { status: 'cancelled' }
-  | { status: 'ineligible'; address: string; error: string; testnet: boolean }
+  | { status: 'ineligible'; address: string; testnet: boolean }
   | { status: 'failed'; error: Error };
 
 /**
  * The ballot being resolved, signed, and broadcast: from a directory row (keyed by its public key,
  * or its address when the list has no key) or from the submit form.
  */
-export type PendingDirectoryVote = { source: 'row'; key: string } | { source: 'form' };
+type PendingDirectoryVote = { source: 'row'; key: string } | { source: 'form' };
 
 export interface DirectoryVoteState {
   /** The community this account's voting wallet currently votes for in this directory. */
@@ -135,7 +134,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
         });
         if (result.status === 'cancelled') return result;
         if (result.status === 'ineligible') {
-          return { status: 'ineligible', address: voteSigner.address, error: result.error, testnet: isTestnetVotingChain(criteria.bucketChainId) };
+          return { status: 'ineligible', address: voteSigner.address, testnet: isTestnetVotingChain(criteria.bucketChainId) };
         }
         const published = { address: voteSigner.address, contestId: criteria.contestId, topic: result.topic, community: target, blockNumber: result.blockNumber };
         await withStoredDirectoryVotesLock(async () => {
@@ -162,9 +161,9 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     // Taken before the first await: the ref moves on to the next directory's scope.
     const scope = directoryScopeRef.current?.signal;
     setPendingVote(pending);
-    let resolution: Awaited<ReturnType<typeof resolveDirectoryCommunity>>;
+    let target: DirectoryVoteTarget | undefined;
     try {
-      resolution = await resolveDirectoryCommunity(address, nameResolvers);
+      target = await resolveDirectoryCommunity(address, nameResolvers);
     } catch (error) {
       setPendingVote(undefined);
       return { status: 'failed', error: asError(error) };
@@ -173,7 +172,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       setPendingVote(undefined);
       return { status: 'cancelled' };
     }
-    if (resolution.status !== 'resolved') {
+    if (!target) {
       setPendingVote(undefined);
       return { status: 'community-not-found' };
     }
@@ -184,7 +183,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       const timeout = setTimeout(cancel, COMMUNITY_LOAD_TIMEOUT_MS);
       let record: unknown;
       try {
-        record = await pkc.getCommunity({ ...resolution.target, abortSignal: controller.signal });
+        record = await pkc.getCommunity({ ...target, abortSignal: controller.signal });
       } catch (error) {
         if (!scope?.aborted) console.warn(`Failed to load '${address}' to vote for it`, error);
       } finally {
@@ -197,10 +196,10 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
       }
       if (!record) {
         setPendingVote(undefined);
-        return { status: 'community-unreachable' };
+        return { status: 'community-not-found' };
       }
     }
-    return publish(resolution.target, pending);
+    return publish(target, pending);
   };
 
   const voteForAddress = (address: string, pending: PendingDirectoryVote) => resolveAndVote(address, pending, { mustLoad: false });

@@ -17,7 +17,6 @@ const getStatus = (tally: VoteTallyState, isAccountLoading: boolean): DirectoryV
 const getNotice = (outcome: DirectoryVoteOutcome, address: string): DirectoryVoteNotice | undefined => {
   switch (outcome.status) {
     case 'community-not-found':
-    case 'community-unreachable':
       return { status: 'not-found', address };
     case 'ineligible':
     case 'unavailable':

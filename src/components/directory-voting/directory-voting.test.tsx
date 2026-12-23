@@ -207,13 +207,13 @@ describe('DirectoryVoting', () => {
   });
 
   it('tells an account without gold which address needs it, and where to get it', async () => {
-    testState.toggleVote.mockResolvedValue({ status: 'ineligible', address: '0xvoter', error: 'balance is 0', testnet: true });
+    testState.toggleVote.mockResolvedValue({ status: 'ineligible', address: '0xvoter', testnet: true });
     await render();
     await click(listed.address);
     expect(message()).toContain('directory_vote_needs_test_pass 0xvoter');
     expect(container.querySelector('[role="status"] a[target="_blank"]')).not.toBeNull();
 
-    testState.toggleVote.mockResolvedValue({ status: 'ineligible', address: '0xvoter', error: 'balance is 0', testnet: false });
+    testState.toggleVote.mockResolvedValue({ status: 'ineligible', address: '0xvoter', testnet: false });
     await click(listed.address);
     expect(message()).toContain('directory_vote_needs_gold 0xvoter');
     expect(container.querySelector('[role="status"] a[href="/gold"]')).not.toBeNull();
@@ -227,7 +227,7 @@ describe('DirectoryVoting', () => {
       testState.votedCommunity = votedCommunity;
       await render();
     };
-    const ineligible = { status: 'ineligible', address: '0xGUEST', error: 'balance is 0', testnet: false };
+    const ineligible = { status: 'ineligible', address: '0xGUEST', testnet: false };
     testState.toggleVote.mockResolvedValue(ineligible);
     await switchTo(guest);
     await click(listed.address);
@@ -250,7 +250,7 @@ describe('DirectoryVoting', () => {
     expect((await typeAndSubmit('new.bso')).value).toBe('');
     expect(testState.submitCommunity).toHaveBeenCalledWith('new.bso');
 
-    testState.submitCommunity.mockResolvedValue({ status: 'community-unreachable' });
+    testState.submitCommunity.mockResolvedValue({ status: 'community-not-found' });
     expect((await typeAndSubmit(' gone.bso ')).value).toBe(' gone.bso ');
     expect(message()).toBe('directory_vote_community_not_found gone.bso');
 

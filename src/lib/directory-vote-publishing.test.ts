@@ -42,7 +42,6 @@ describe('publishDirectoryVote', () => {
 
     await expect(publishDirectoryVote({ voter, criteria, signer, address: '0xabc', community: { publicKey: PUBLIC_KEY } })).resolves.toEqual({
       status: 'ineligible',
-      error: 'this wallet holds none of the gate token',
     });
     expect(publish).not.toHaveBeenCalled();
   });
@@ -116,8 +115,8 @@ describe('isDirectoryVoteRefreshDue', () => {
   it('is due once half of the expiry window has passed, counted in buckets', () => {
     const signedAt = 10 * 1800 + 5;
 
-    expect(isDirectoryVoteRefreshDue(criteria, signedAt, (10 + 359) * 1800 + 1799)).toBe(false);
-    expect(isDirectoryVoteRefreshDue(criteria, signedAt, (10 + 360) * 1800)).toBe(true);
+    expect(isDirectoryVoteRefreshDue(criteria, signedAt, (10 + 359) * 1800 + 1799, false)).toBe(false);
+    expect(isDirectoryVoteRefreshDue(criteria, signedAt, (10 + 360) * 1800, false)).toBe(true);
   });
 
   it('is due in the very next bucket for a ballot that replaced another in its own bucket', () => {
@@ -130,10 +129,7 @@ describe('resolveDirectoryCommunity', () => {
   it('resolves a typed .bso address, ignoring slashes and case', async () => {
     const resolvers = [createResolver({ 'community.bso': PUBLIC_KEY })];
 
-    await expect(resolveDirectoryCommunity(' /Community.bso/ ', resolvers)).resolves.toEqual({
-      status: 'resolved',
-      target: { name: 'community.bso', publicKey: PUBLIC_KEY },
-    });
+    await expect(resolveDirectoryCommunity(' /Community.bso/ ', resolvers)).resolves.toEqual({ name: 'community.bso', publicKey: PUBLIC_KEY });
     expect(resolvers[0]?.resolve).toHaveBeenCalledWith({ name: 'community.bso', log: expect.any(Function) });
   });
 
@@ -141,23 +137,23 @@ describe('resolveDirectoryCommunity', () => {
     const resolvers = [createResolver({ 'community.bso': PUBLIC_KEY })];
 
     for (const input of ['s/community.bso', '/s/community', 'community']) {
-      await expect(resolveDirectoryCommunity(input, resolvers)).resolves.toEqual({ status: 'resolved', target: { name: 'community.bso', publicKey: PUBLIC_KEY } });
+      await expect(resolveDirectoryCommunity(input, resolvers)).resolves.toEqual({ name: 'community.bso', publicKey: PUBLIC_KEY });
     }
-    await expect(resolveDirectoryCommunity(`s/${PUBLIC_KEY}`, resolvers)).resolves.toEqual({ status: 'resolved', target: { publicKey: PUBLIC_KEY } });
+    await expect(resolveDirectoryCommunity(`s/${PUBLIC_KEY}`, resolvers)).resolves.toEqual({ publicKey: PUBLIC_KEY });
   });
 
   it('accepts a raw public key without resolving it', async () => {
-    await expect(resolveDirectoryCommunity(PUBLIC_KEY, undefined)).resolves.toEqual({ status: 'resolved', target: { publicKey: PUBLIC_KEY } });
+    await expect(resolveDirectoryCommunity(PUBLIC_KEY, undefined)).resolves.toEqual({ publicKey: PUBLIC_KEY });
   });
 
   it('rejects unknown names, unsupported TLDs, and malformed keys', async () => {
     const resolvers = [createResolver({})];
 
-    await expect(resolveDirectoryCommunity('missing.bso', resolvers)).resolves.toEqual({ status: 'not-found' });
-    await expect(resolveDirectoryCommunity('community.eth', resolvers)).resolves.toEqual({ status: 'invalid' });
+    await expect(resolveDirectoryCommunity('missing.bso', resolvers)).resolves.toBeUndefined();
+    await expect(resolveDirectoryCommunity('community.eth', resolvers)).resolves.toBeUndefined();
     // Unlike 5chan, a single word is Seedit's shorthand for a .bso name.
-    await expect(resolveDirectoryCommunity('not-a-key', resolvers)).resolves.toEqual({ status: 'not-found' });
-    await expect(resolveDirectoryCommunity('1'.repeat(35), resolvers)).resolves.toEqual({ status: 'invalid' });
-    await expect(resolveDirectoryCommunity('   ', resolvers)).resolves.toEqual({ status: 'invalid' });
+    await expect(resolveDirectoryCommunity('not-a-key', resolvers)).resolves.toBeUndefined();
+    await expect(resolveDirectoryCommunity('1'.repeat(35), resolvers)).resolves.toBeUndefined();
+    await expect(resolveDirectoryCommunity('   ', resolvers)).resolves.toBeUndefined();
   });
 });
