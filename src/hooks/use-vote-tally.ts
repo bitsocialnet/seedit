@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
+import { getPendingDirectoryVotePublishes } from '../lib/directory-vote-publishing';
 import { useDirectoryVoteCriteria } from './use-directory-vote-criteria';
 import { usePubsubVoter } from './use-pubsub-voter';
 
@@ -103,6 +104,12 @@ class VoteTallyEntry {
   #queueStop() {
     this.#operation = this.#operation.then(async () => {
       if (this.#desiredActive || !this.#contest) return;
+      const publishes = getPendingDirectoryVotePublishes(this.#contest);
+      if (publishes) {
+        // Not awaited here: a page opened meanwhile must not wait for the ballot to show the votes.
+        void publishes.then(() => this.#queueStop());
+        return;
+      }
       try {
         await this.#contest.stop();
       } catch (error) {
