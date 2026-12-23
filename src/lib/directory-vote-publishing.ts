@@ -68,9 +68,10 @@ export const withDirectoryVoteLock = <T>(key: string, operation: () => Promise<T
 };
 
 /**
- * Run the re-read and write of the stored votes as one step across tabs. Each write saves the whole map, and
- * tabs handling different contests hold different locks above, so one could erase what the other just saved.
- * Never hold it across a publish. Without Web Locks the tabs cannot exclude each other, and that can still happen.
+ * Let one tab at a time re-read and write the stored votes. Each write saves the whole map, and tabs handling
+ * different contests hold different locks above, so one could erase what the other just saved.
+ * Never hold it across a publish. This narrows the race and does not close it: a browser can show another tab's
+ * write a moment after it grants the lock, and without Web Locks the tabs cannot exclude each other at all.
  */
 export const withStoredDirectoryVotesLock = <T>(operation: () => Promise<T>): Promise<T> =>
   typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('seedit-directory-votes', operation) : operation();
