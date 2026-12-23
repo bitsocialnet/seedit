@@ -23,9 +23,8 @@ const GoldFaq = ({ classes, onSale, children }: GoldFaqProps) => (
   <div className={classes.page}>
     {onSale ? (
       <div className={classes.notice}>
-        <span className={classes.goldName}>seedit gold</span> is a supporter subscription. Gold holders publish without solving a challenge on communities whose owners
-        accept gold, and can vote on <Link to={DIRECTORY_INDEX_PATH}>directory pages</Link> where voting with gold is open; each directory page says whether it is.
-        Checkout is crypto only.
+        <span className={classes.goldName}>seedit gold</span> is a supporter subscription. Gold holders publish without solving a challenge on communities that support
+        the gold challenge, and are eligible to vote on <Link to={DIRECTORY_INDEX_PATH}>directory pages</Link>. Checkout is crypto only.
       </div>
     ) : (
       <div className={classes.notice}>
@@ -75,15 +74,14 @@ const GoldFaq = ({ classes, onSale, children }: GoldFaqProps) => (
         ? 'Seedit gold is a supporter subscription for people who want to fund Seedit directly. It unlocks two things: '
         : 'Seedit gold is an upcoming supporter subscription for people who want to fund Seedit directly. When it launches, it will unlock two things: '}
       publishing without solving a challenge on communities that support the gold challenge, and eligibility to vote on the{' '}
-      <Link to={DIRECTORY_INDEX_PATH}>community directory pages</Link>
-      {onSale && ', where voting with gold is open'}.
+      <Link to={DIRECTORY_INDEX_PATH}>community directory pages</Link> that decide Seedit's default community list.
     </p>
     <hr />
     <h3 id='available'>Is it available now?</h3>
     {onSale ? (
       <p>
         Yes. You can buy or renew it <HashLink to='/gold#buy'>on this page</HashLink> with a browser wallet. Gold is issued to your Seedit account, whichever wallet pays
-        for it, and it expires unless it is renewed. An account that still has Seedit's older built-in wallet cannot buy it yet; the purchase box says so if yours does.
+        for it, and it expires unless it is renewed.
       </p>
     ) : (
       <p>
@@ -99,20 +97,15 @@ const GoldFaq = ({ classes, onSale, children }: GoldFaqProps) => (
       subscription is accepted in place of solving that challenge, so publishing goes through without the extra step.
       <br />
       <br />
-      This is a per-community setting, not a global bypass. {onSale && 'No community accepts gold by default: its owner has to set that up. '}A community that does not
-      enable the gold challenge keeps asking every publisher, gold holders included.
+      This is a per-community setting, not a global bypass. A community that does not enable the gold challenge keeps asking every publisher, gold holders included.
     </p>
     <hr />
     <h3 id='directoryVoting'>What is directory vote eligibility?</h3>
     <p>
-      Each <Link to={DIRECTORY_INDEX_PATH}>directory page</Link> lists the communities that compete for a short s/ route. Where voting with gold is open, an account that
-      holds gold can cast one vote per directory, and votes order that page and name its winner. The s/ routes and the default community list do not follow votes: they
-      follow the directory lists published in{' '}
-      <a href='https://github.com/bitsocialnet/lists' target='_blank' rel='noopener noreferrer'>
-        bitsocialnet/lists
-      </a>
-      . Directory voting is meant as a governance signal, not a final override: the direction is to keep it aligned with BSO holders and existing safeguards rather than
-      handing control to subscribers.
+      Seedit's <Link to={DIRECTORY_INDEX_PATH}>default community list</Link> is curated through public directory pages, where communities can be voted toward being listed
+      or removed. {onSale ? 'Holding gold makes' : 'When gold launches, holding it will make'} an account eligible to vote on those directory pages. Directory voting is
+      meant as a governance signal, not a final override: the direction is to keep it aligned with BSO holders and existing safeguards rather than handing control to
+      subscribers.
     </p>
     <hr />
     <h3 id='whatItIsNot'>What does gold not do?</h3>
@@ -162,8 +155,8 @@ const GoldFaq = ({ classes, onSale, children }: GoldFaqProps) => (
     <h3 id='proceeds'>Where do the proceeds go?</h3>
     <p>
       Net proceeds from seedit gold are intended to support the continued development and operation of Seedit, including compensating core contributors and covering
-      infrastructure and other project costs. Any future allocation to buying or burning BSO will be disclosed separately before it takes effect. Purchases are public
-      on-chain transactions, so assume the wallet activity of a purchase can be seen by anyone.
+      infrastructure and other project costs. Any future allocation to buying or burning BSO will be disclosed separately before it takes effect. Purchases will create
+      public on-chain transactions, so assume the wallet activity of a purchase can be seen by anyone.
     </p>
     <hr />
     <h3 id='needGold'>Do I need it to browse or post?</h3>
