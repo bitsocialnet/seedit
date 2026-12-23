@@ -237,13 +237,20 @@ describe('refreshDueDirectoryVotes', () => {
     expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([{ ...storedVote, blockNumber: 999_000 }]);
   });
 
-  it('re-signs a pending same-bucket withdrawal with an empty ballot, then forgets it', async () => {
+  // This used to expect the record gone right after the re-sign, but a vote cast in the re-signed withdrawal's bucket has to see it.
+  it('re-signs a pending same-bucket withdrawal with an empty ballot, then forgets it once that bucket has passed', async () => {
     useDirectoryVotesStore.getState().setVote({ ...storedVote, community: undefined, resignNextBucket: true });
     mocks.headBlock = BigInt(2 * 1800);
 
     await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
 
     expect(mocks.publishDirectoryVote).toHaveBeenCalledWith(expect.objectContaining({ community: undefined }));
+    expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([{ ...storedVote, community: undefined, blockNumber: 999_000 }]);
+
+    mocks.headBlock = BigInt(999_000 + 1800);
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+
+    expect(mocks.publishDirectoryVote).toHaveBeenCalledTimes(1);
     expect(useDirectoryVotesStore.getState().votes).toEqual({});
   });
 

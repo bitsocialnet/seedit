@@ -72,7 +72,8 @@ describe('nextDirectoryVoteRecord', () => {
     expect(nextDirectoryVoteRecord(previous, { ...base, community: other, blockNumber: 3600 }, criteria)).toEqual({ ...base, community: other, blockNumber: 3600 });
   });
 
-  it('keeps a same-bucket withdrawal pending and drops a later-bucket withdrawal', () => {
+  // The later-bucket withdrawal used to be dropped, so a vote cast after it in that bucket was not flagged and could lose the tie-break.
+  it('keeps a same-bucket withdrawal pending and a later-bucket withdrawal unflagged', () => {
     const previous = { ...base, community: community, blockNumber: 1800 };
 
     expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 1800 }, criteria)).toEqual({
@@ -81,13 +82,22 @@ describe('nextDirectoryVoteRecord', () => {
       blockNumber: 1800,
       resignNextBucket: true,
     });
-    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 3600 }, criteria)).toBeUndefined();
+    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 3600 }, criteria)).toEqual({
+      ...base,
+      community: undefined,
+      blockNumber: 3600,
+    });
   });
 
   it('ignores a previous ballot on an older manifest topic', () => {
     const previous = { ...base, topic: 'old-topic', community: community, blockNumber: 1800 };
 
-    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 1800 }, criteria)).toBeUndefined();
+    // This used to expect no record at all, but a withdrawal is now remembered until its bucket has passed.
+    expect(nextDirectoryVoteRecord(previous, { ...base, community: undefined, blockNumber: 1800 }, criteria)).toEqual({
+      ...base,
+      community: undefined,
+      blockNumber: 1800,
+    });
   });
 });
 

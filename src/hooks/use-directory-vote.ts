@@ -70,20 +70,25 @@ const readStoredDirectoryVote = async (key: string): Promise<StoredDirectoryVote
 
 /** Compared by value: rehydrating from storage replaces every record object. */
 const isSameDirectoryVote = (stored: StoredDirectoryVote | undefined, expected: StoredDirectoryVote): boolean =>
-  !!stored && stored.topic === expected.topic && stored.blockNumber === expected.blockNumber && stored.community?.publicKey === expected.community?.publicKey;
+  !!stored &&
+  stored.topic === expected.topic &&
+  stored.blockNumber === expected.blockNumber &&
+  stored.community?.publicKey === expected.community?.publicKey &&
+  // Ballots of one bucket share a block number, so only the flag tells a repeated choice from the first.
+  !stored.resignNextBucket === !expected.resignNextBucket;
 
 /**
- * The record to keep after a ballot is published; undefined removes it. A ballot that replaces
- * another in the same bucket may lose the lowest-CID tie-break, so it stays flagged (a withdrawal
- * included) until it is re-signed in a later bucket.
+ * The record to keep after a ballot is published. A ballot that replaces another in the same bucket
+ * may lose the lowest-CID tie-break, so it stays flagged (a withdrawal included) until it is
+ * re-signed in a later bucket. An unflagged withdrawal is kept for its bucket only, so that a vote
+ * cast in that bucket is flagged.
  */
 export const nextDirectoryVoteRecord = (
   previous: StoredDirectoryVote | undefined,
   published: Omit<StoredDirectoryVote, 'resignNextBucket'>,
   criteria: Criteria,
-): StoredDirectoryVote | undefined => {
+): StoredDirectoryVote => {
   const replacedInSameBucket = !!previous && previous.topic === published.topic && isSameDirectoryVoteBucket(criteria, previous.blockNumber, published.blockNumber);
-  if (!published.community && !replacedInSameBucket) return undefined;
   return replacedInSameBucket ? { ...published, resignNextBucket: true } : published;
 };
 
@@ -96,7 +101,6 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   const { criteria, contest } = voteTally;
   const storedVote = useDirectoryVotesStore((state) => (voteSigner && criteria ? state.votes[getDirectoryVoteKey(voteSigner.address, criteria.contestId)] : undefined));
   const setVote = useDirectoryVotesStore((state) => state.setVote);
-  const removeVote = useDirectoryVotesStore((state) => state.removeVote);
   const [pendingVote, setPendingVote] = useState<PendingDirectoryVote>();
   const directoryScopeRef = useRef<AbortController>(undefined);
 
@@ -135,9 +139,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
         // Read after publishing: without Web Locks, another tab may have re-signed this vote meanwhile.
         const previous = await readStoredDirectoryVote(lockKey);
         const published = { address: voteSigner.address, contestId: criteria.contestId, topic: result.topic, community: target, blockNumber: result.blockNumber };
-        const next = nextDirectoryVoteRecord(previous, published, criteria);
-        if (next) setVote(next);
-        else removeVote(voteSigner.address, criteria.contestId);
+        setVote(nextDirectoryVoteRecord(previous, published, criteria));
         return { status: target ? 'voted' : 'withdrawn' };
       });
     } catch (error) {
@@ -240,14 +242,15 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         headBlocks.set(criteria.bucketChainId, headBlock);
       }
       const head = Number(await headBlock);
-      if (!isDirectoryVoteRefreshDue(criteria, storedVote.blockNumber, head, storedVote.resignNextBucket)) continue;
+      const isSettledWithdrawal = !storedVote.community && !storedVote.resignNextBucket;
+      if (!isDirectoryVoteRefreshDue(criteria, storedVote.blockNumber, head, storedVote.resignNextBucket || isSettledWithdrawal)) continue;
 
       const key = getDirectoryVoteKey(storedVote.address, storedVote.contestId);
       // Stamped before the visits are read, so a visit made while the vote publishes counts for the next refresh.
       const checkedAt = Date.now();
       // A same-bucket change is the user's own choice still settling, so it is re-signed regardless.
-      if (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits())) {
-        if (isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
+      if (isSettledWithdrawal || (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits()))) {
+        if (isSettledWithdrawal || isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
           await withDirectoryVoteLock(key, async () => {
             if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
               useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
@@ -270,8 +273,7 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         // Settling a same-bucket change is not a refresh: the user's cast still counts as their visit.
         const refreshedAt = storedVote.resignNextBucket ? storedVote.refreshedAt : checkedAt;
         const refreshed = { address, contestId, topic: result.topic, community, blockNumber: result.blockNumber };
-        if (community) useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
-        else useDirectoryVotesStore.getState().removeVote(address, contestId);
+        useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
       });
     } catch (error) {
       console.warn(`Failed to refresh directory vote for '${storedVote.contestId}'`, error);

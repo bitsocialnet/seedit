@@ -12,7 +12,7 @@ export interface StoredDirectoryVote {
   contestId: string;
   /** The contest topic the vote was published on; a regenerated manifest means a new topic. */
   topic: string;
-  /** The community voted for; undefined while a withdrawal still has to be re-signed. */
+  /** The community voted for; undefined for a withdrawal, which is forgotten once its bucket has passed and no re-sign is pending. */
   community?: DirectoryVoteCommunity;
   /** `bundle.blockNumber` of the latest publish, which drives the refresh schedule. */
   blockNumber: number;
