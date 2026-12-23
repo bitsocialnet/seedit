@@ -36,8 +36,8 @@ export const subscribeToGoldPayments = (listener: () => void): (() => void) => {
 };
 
 /** The stored text and not the payment it describes, so that useSyncExternalStore sees the same value until it changes. */
-export const readGoldPayment = (deployment: PaymentTarget | undefined, holder: Address | undefined): string => {
-  if (!deployment || !holder) return '';
+export const readGoldPayment = (deployment: PaymentTarget, holder: Address | undefined): string => {
+  if (!holder) return '';
   const key = getPaymentKey(deployment, holder);
   try {
     return unstored.get(key) ?? localStorage.getItem(key) ?? '';
