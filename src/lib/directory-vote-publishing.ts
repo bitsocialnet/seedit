@@ -1,4 +1,13 @@
-import { CommunitySchema, republishIntervalBuckets, type Community, type Criteria, type NameResolver, type PubsubVoter, type VoteSigner } from '@bitsocial/pubsub-voting';
+import {
+  CommunitySchema,
+  republishIntervalBuckets,
+  type Community,
+  type Contest,
+  type Criteria,
+  type NameResolver,
+  type PubsubVoter,
+  type VoteSigner,
+} from '@bitsocial/pubsub-voting';
 import PKCLogger from '@pkcprotocol/pkc-logger';
 import { resolveCommunityRouteAddress } from './utils/community-route-utils';
 
@@ -17,19 +26,26 @@ interface PublishDirectoryVoteOptions {
   isCancelled?: () => boolean;
 }
 
+const publishesByContest = new WeakMap<Contest, Promise<unknown>>();
+
 /**
- * Sign and broadcast one directory ballot. Eligibility is checked first because gossipsub gives
- * no acceptance feedback: a vote from a wallet without Seedit Gold would look published and never count.
+ * Settles once every ballot being published to this contest has; undefined when there is none. Stopping the contest
+ * before that loses the ballot: the page that cast it and the publish share one contest, and a stopped one sends nothing.
  */
-export const publishDirectoryVote = async ({
-  voter,
-  criteria,
-  signer,
-  address,
-  community,
-  isCancelled,
-}: PublishDirectoryVoteOptions): Promise<DirectoryVotePublishResult> => {
-  const contest = await voter.createContest({ criteria });
+export const getPendingDirectoryVotePublishes = (contest: Contest): Promise<unknown> | undefined => publishesByContest.get(contest);
+
+const trackDirectoryVotePublish = <T>(contest: Contest, publishing: Promise<T>): Promise<T> => {
+  const settled = Promise.allSettled([publishesByContest.get(contest), publishing]).then(() => {
+    if (publishesByContest.get(contest) === settled) publishesByContest.delete(contest);
+  });
+  publishesByContest.set(contest, settled);
+  return publishing;
+};
+
+const publishToContest = async (
+  contest: Contest,
+  { voter, criteria, signer, address, community, isCancelled }: PublishDirectoryVoteOptions,
+): Promise<DirectoryVotePublishResult> => {
   if (community) {
     const eligibility = await contest.checkEligibility({ address });
     if (!eligibility.eligible) return { status: 'ineligible' };
@@ -39,6 +55,15 @@ export const publishDirectoryVote = async ({
   const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer });
   const { bundle } = await vote.publish();
   return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };
+};
+
+/**
+ * Sign and broadcast one directory ballot. Eligibility is checked first because gossipsub gives
+ * no acceptance feedback: a vote from a wallet without Seedit Gold would look published and never count.
+ */
+export const publishDirectoryVote = async (options: PublishDirectoryVoteOptions): Promise<DirectoryVotePublishResult> => {
+  const contest = await options.voter.createContest({ criteria: options.criteria });
+  return trackDirectoryVotePublish(contest, publishToContest(contest, options));
 };
 
 const directoryVoteLocks = new Map<string, Promise<unknown>>();

@@ -27,17 +27,23 @@ const getPaymentKey = ({ chain, address }: PaymentTarget, holder: Address) => `s
 
 /** For useSyncExternalStore. The storage event is how another tab's payment shows up. */
 export const subscribeToGoldPayments = (listener: () => void): (() => void) => {
+  const onStorage = ({ key, newValue }: StorageEvent) => {
+    // The other tab's payment is the newer one, unless that tab only gives up on it. That, like a removal (no new
+    // value), says nothing about the payment kept here.
+    if (key && newValue && !parseGoldPayment(newValue)?.isGivenUp) unstored.delete(key);
+    listener();
+  };
   listeners.add(listener);
-  window.addEventListener('storage', listener);
+  window.addEventListener('storage', onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener('storage', listener);
+    window.removeEventListener('storage', onStorage);
   };
 };
 
 /** The stored text and not the payment it describes, so that useSyncExternalStore sees the same value until it changes. */
-export const readGoldPayment = (deployment: PaymentTarget | undefined, holder: Address | undefined): string => {
-  if (!deployment || !holder) return '';
+export const readGoldPayment = (deployment: PaymentTarget, holder: Address | undefined): string => {
+  if (!holder) return '';
   const key = getPaymentKey(deployment, holder);
   try {
     return unstored.get(key) ?? localStorage.getItem(key) ?? '';
@@ -71,7 +77,8 @@ export const removeGoldPayment = (deployment: PaymentTarget, holder: Address, ha
   const key = getPaymentKey(deployment, holder);
   unstored.delete(key);
   try {
-    localStorage.removeItem(key);
+    // The payment kept here may never have been stored: what is stored can then be another tab's older record.
+    if (parseGoldPayment(localStorage.getItem(key) ?? '')?.hash === hash) localStorage.removeItem(key);
   } catch {
     // Blocked storage never kept it.
   }

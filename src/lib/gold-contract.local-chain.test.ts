@@ -23,6 +23,7 @@ import {
   getGoldPaymentWei,
   getGoldPurchaseProblem,
   GoldPurchaseCancelledError,
+  GoldPurchaseUnconfirmedError,
   purchaseGold,
   readGoldState,
   type GoldDeployment,
@@ -208,7 +209,7 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
   });
 
   // The wallet's Speed up button, pressed after the page stopped waiting: the same payment, nonce included, for more gas.
-  it('confirms a payment sped up before the check starts by the gold it bought, and finds none before it is included', async () => {
+  it('confirms a payment sped up before the check starts by the gold it bought, and cannot tell while it is pending', async () => {
     const buyer = payer;
     let sent: SentGoldPayment | undefined;
     // Nothing is mined, so the page's own wait goes on; the check below starts as it would after a reload.
@@ -217,7 +218,7 @@ describe.skipIf(!RPC_URL || !ARTIFACTS)('gold contract client on a local chain',
       void purchaseGold({ deployment, holder: buyer, planId: 0, provider: createWallet().provider, onSent: (payment) => (sent = payment) }).catch(() => {});
       await vi.waitFor(() => expect(sent).toBeDefined(), { timeout: 5000 });
       const { nonce, maxFeePerGas, maxPriorityFeePerGas, gas, value, input } = await client.getTransaction({ hash: sent!.hash });
-      expect(await findLandedGoldPayment({ deployment, holder: buyer, ...sent! })).toBeUndefined();
+      await expect(findLandedGoldPayment({ deployment, holder: buyer, ...sent! })).rejects.toBeInstanceOf(GoldPurchaseUnconfirmedError);
 
       const wallet = createWalletClient({ chain: hardhat, transport: http(RPC_URL) });
       const spedUp = await wallet.sendTransaction({

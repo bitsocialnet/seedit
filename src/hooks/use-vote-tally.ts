@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
+import { getPendingDirectoryVotePublishes } from '../lib/directory-vote-publishing';
 import { useDirectoryVoteCriteria } from './use-directory-vote-criteria';
 import { usePubsubVoter } from './use-pubsub-voter';
 
@@ -66,9 +67,10 @@ class VoteTallyEntry {
       this.#setSnapshot({ state: 'ready', contest, tally: contest.tally });
     });
     contest.on('error', (error) => {
-      // Votes already shown stay on the page.
-      if (!this.#desiredActive || contest.tally) return;
-      this.#setSnapshot({ state: 'failed', contest, error: asError(error) });
+      if (!this.#desiredActive) return;
+      // Votes the contest still holds stay on the page, also when the error arrives while a returning visitor rejoins.
+      if (contest.tally) this.#setSnapshot({ state: 'ready', contest, tally: contest.tally });
+      else this.#setSnapshot({ state: 'failed', contest, error: asError(error) });
     });
   }
 
@@ -103,6 +105,12 @@ class VoteTallyEntry {
   #queueStop() {
     this.#operation = this.#operation.then(async () => {
       if (this.#desiredActive || !this.#contest) return;
+      const publishes = getPendingDirectoryVotePublishes(this.#contest);
+      if (publishes) {
+        // Not awaited here: a page opened meanwhile must not wait for the ballot to show the votes.
+        void publishes.then(() => this.#queueStop());
+        return;
+      }
       try {
         await this.#contest.stop();
       } catch (error) {

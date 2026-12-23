@@ -43,7 +43,8 @@ export interface DirectoryVoteState {
   votedCommunity?: Community;
   pendingVote?: PendingDirectoryVote;
   /** Vote for a community, or withdraw when it is already this account's vote. */
-  toggleVote: (target: Community) => Promise<DirectoryVoteOutcome>;
+  /** `key` names the row to mark busy; a row listed without a public key is keyed by its address. */
+  toggleVote: (target: Community, key?: string) => Promise<DirectoryVoteOutcome>;
   /** Resolve a community address, then vote for it; covers listed communities without a key. */
   voteForAddress: (address: string, pending: PendingDirectoryVote) => Promise<DirectoryVoteOutcome>;
   /** Resolve a typed community address and vote for it only once its record loads. */
@@ -151,7 +152,7 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     }
   };
 
-  const toggleVote = (target: Community) => publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key: target.publicKey });
+  const toggleVote = (target: Community, key = target.publicKey) => publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key });
 
   const resolveAndVote = async (address: string, pending: PendingDirectoryVote, { mustLoad }: { mustLoad: boolean }): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia || (mustLoad && !pkc)) return { status: 'unavailable' };

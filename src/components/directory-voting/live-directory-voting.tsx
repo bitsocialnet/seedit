@@ -51,7 +51,7 @@ const LiveDirectoryVoting = ({ directoryCode, children }: DirectoryVotingProps) 
   const vote = (community: DirectoryListCommunity) => {
     const { address, publicKey } = community;
     void cast(address, () => {
-      if (votedCommunity && isVoted(community)) return toggleVote(votedCommunity);
+      if (votedCommunity && isVoted(community)) return toggleVote(votedCommunity, getRowKey(community));
       if (!publicKey) return voteForAddress(address, { source: 'row', key: getRowKey(community) });
       return toggleVote({ name: address.includes('.') ? address : undefined, publicKey });
     });

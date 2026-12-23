@@ -7,6 +7,7 @@ import {
   encodeEventTopics,
   InsufficientFundsError,
   parseAbi,
+  TransactionNotFoundError,
   type EIP1193Provider,
   type PublicClient,
 } from 'viem';
@@ -14,6 +15,7 @@ import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { describe, expect, it, vi } from 'vitest';
 import {
   confirmGoldPurchase,
+  findLandedGoldPayment,
   getGoldErrorMessage,
   getGoldPaymentWei,
   getGoldPurchaseProblem,
@@ -82,10 +84,17 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
   const getTransactionReceipt = vi.fn(async () => {
     throw new Error('The transaction receipt could not be found');
   });
+  // Unknown to the node, as a payment replaced in the wallet is, unless a test says otherwise. It has to be the error
+  // viem has for that: any other one is a failed lookup, which says nothing about the payment.
+  const getTransaction = vi.fn(async (): Promise<{ blockNumber: bigint | null }> => {
+    throw new TransactionNotFoundError({ hash: HASH });
+  });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
-    client: { readContract, simulateContract, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
+    client: { readContract, simulateContract, getTransaction, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
     readContract,
+    getTransaction,
+    getTransactionReceipt,
     simulateContract,
     waitForTransactionReceipt,
   };
@@ -261,6 +270,18 @@ describe('purchaseGold', () => {
     expect(onSent).toHaveBeenCalledWith({ hash: HASH, expiryBefore: 1_800_000_000 });
   });
 
+  it('does not take the gold of the purchase before for a pending renewal when a node that is a block behind is asked just before paying', async () => {
+    const { client, readContract, waitForTransactionReceipt } = createClient({ tokenId: BigInt(7), expiresAt: BigInt(PAID_EXPIRY) });
+    readContract.mockImplementationOnce(async () => BigInt(1000)); // quote
+    readContract.mockImplementationOnce(async () => BigInt(7)); // tokenOf
+    readContract.mockImplementationOnce(async () => BigInt(1_800_000_000)); // expiresAt, from before the last purchase
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    const onSent = vi.fn();
+    const renewal = purchaseGold({ deployment, holder: HOLDER, planId: 0, expiryKnown: PAID_EXPIRY, provider: createProvider().provider, client, onSent });
+    await expect(renewal).rejects.toBeInstanceOf(GoldPurchaseUnconfirmedError);
+    expect(onSent).toHaveBeenCalledWith({ hash: HASH, expiryBefore: PAID_EXPIRY });
+  });
+
   // viem finds a replacement only when it is included during the wait, so the hash alone times out on every check.
   it('confirms a payment whose replacement was included before the check started', async () => {
     const { client, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
@@ -280,6 +301,60 @@ describe('purchaseGold', () => {
       throw new Error('Timed out while waiting for transaction');
     });
     expect(await confirmGoldPurchase({ deployment, holder: HOLDER, hash: HASH, expiryBefore: 0, client })).toEqual({ expiresAt: PAID_EXPIRY });
+  });
+
+  // Another payment for the same holder: from another device, or an earlier one that was given up on.
+  it('does not take gold another payment bought for a payment the node still reports as pending', async () => {
+    const { client, getTransaction, waitForTransactionReceipt } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    getTransaction.mockResolvedValue({ blockNumber: null });
+    waitForTransactionReceipt.mockRejectedValue(new Error('Timed out while waiting for transaction'));
+    const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    await expect(confirmGoldPurchase({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({ name: 'GoldPurchaseUnconfirmedError', payment });
+    await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({ name: 'GoldPurchaseUnconfirmedError', payment });
+  });
+
+  it.each([
+    ['has not moved', 1_800_000_000],
+    ['is later', PAID_EXPIRY],
+  ])('cannot tell whether a payment landed while its lookup fails, when the expiry %s', async (_expiry, expiresAt) => {
+    const { client, getTransaction } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(expiresAt) });
+    const lookupError = new Error('The request took too long to respond');
+    getTransaction.mockRejectedValue(lookupError);
+    const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({
+      name: 'GoldPurchaseUnconfirmedError',
+      payment,
+      receiptError: lookupError,
+    });
+  });
+
+  // The expiry is a separate read of the latest block, which a node that is a block behind can answer.
+  it("goes by an included payment's own receipt, whatever expiry is read", async () => {
+    const stale = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_800_000_000) });
+    stale.getTransaction.mockResolvedValue({ blockNumber: BigInt(5) });
+    stale.getTransactionReceipt.mockResolvedValue({ status: 'success', transactionHash: HASH, logs: [purchasedLog()] } as never);
+    const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    expect(await findLandedGoldPayment({ deployment, holder: HOLDER, client: stale.client, ...payment })).toEqual({ hash: HASH, expiresAt: PAID_EXPIRY });
+
+    // A reverted payment bought nothing, also when another payment has moved the expiry since.
+    const other = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    other.getTransaction.mockResolvedValue({ blockNumber: BigInt(5) });
+    other.getTransactionReceipt.mockResolvedValue({ status: 'reverted', transactionHash: HASH, logs: [] } as never);
+    expect(await findLandedGoldPayment({ deployment, holder: HOLDER, client: other.client, ...payment })).toBeUndefined();
+
+    // Included, but the receipt cannot be read: nothing says that it is unpaid.
+    other.getTransactionReceipt.mockRejectedValue(new Error('The request took too long to respond'));
+    await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client: other.client, ...payment })).rejects.toMatchObject({
+      name: 'GoldPurchaseUnconfirmedError',
+      payment,
+    });
+  });
+
+  it('goes by the expiry once the node does not know the payment', async () => {
+    const { client } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    const payment = { deployment, holder: HOLDER, client, hash: HASH } as const;
+    expect(await findLandedGoldPayment({ ...payment, expiryBefore: 1_800_000_000 })).toEqual({ expiresAt: PAID_EXPIRY });
+    expect(await findLandedGoldPayment({ ...payment, expiryBefore: PAID_EXPIRY })).toBeUndefined();
   });
 
   it('leaves a payment unconfirmed when neither its receipt nor the contract can be read', async () => {

@@ -9,11 +9,13 @@ import {
   isAddress,
   isAddressEqual,
   parseEventLogs,
+  TransactionNotFoundError,
   type Address,
   type Chain,
   type EIP1193Provider,
   type Hex,
   type PublicClient,
+  type TransactionReceipt,
 } from 'viem';
 import { hardhat, mainnet, sepolia } from 'viem/chains';
 import { GOLD_DEPLOYMENT_ID } from './gold-deployment-id';
@@ -170,7 +172,7 @@ export class GoldWalletMissingError extends Error {
 }
 
 export class GoldPurchaseRevertedError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The purchase transaction ${hash} reverted`);
     this.name = 'GoldPurchaseRevertedError';
   }
@@ -184,7 +186,7 @@ export const getGoldErrorMessage = (error: Error): string => (error instanceof B
 
 /** The transaction that took the payment's place in the wallet (its Cancel button, usually) bought nothing. */
 export class GoldPurchaseCancelledError extends Error {
-  constructor(public readonly hash: Hex) {
+  constructor(hash: Hex) {
     super(`The transaction ${hash} was included instead of the payment`);
     this.name = 'GoldPurchaseCancelledError';
   }
@@ -201,7 +203,7 @@ export class GoldPurchaseUnconfirmedError extends Error {
   }
 }
 
-export const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
+const getInjectedWallet = (): EIP1193Provider | undefined => (globalThis as { ethereum?: EIP1193Provider }).ethereum;
 
 /** EIP-1193 code 4001, wherever the wallet or viem nests it. */
 export const isUserRejection = (error: unknown): boolean => {
@@ -234,6 +236,8 @@ interface PurchaseGoldOptions {
   /** Who receives the gold; the paying wallet can be any other address. */
   holder: Address;
   planId: number;
+  /** The latest expiry of the holder's gold that the caller has seen, in unix seconds. The read before the payment can be answered by a node that is a block behind. */
+  expiryKnown?: number;
   provider?: EIP1193Provider;
   client?: PublicClient;
   onStep?: (step: GoldPurchaseStep) => void;
@@ -243,13 +247,37 @@ interface PurchaseGoldOptions {
 
 type SentGoldPurchase = Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'client'> & SentGoldPayment;
 
-/** The payment as the holder's gold shows it, whichever transaction paid: the gold expires later than just before it. */
+/** The event of the gold a transaction issued to the holder, if it did. */
+const findPurchasedLog = ({ logs }: Pick<TransactionReceipt, 'logs'>, deployment: GoldDeployment, holder: Address) =>
+  parseEventLogs({ abi: goldAbi, eventName: 'Purchased', logs }).find((log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder));
+
+/**
+ * What a sent payment bought. Once it is included, its own receipt says so. When the node does not know it (replaced
+ * in the wallet, or dropped), the holder's gold does, whichever transaction paid: it expires later than just before.
+ * Rejects while the node still has the payment waiting to be included, or cannot say: a later expiry can then be
+ * another payment's, and an unchanged one does not mean that the payment is lost.
+ */
 export const findLandedGoldPayment = async ({
   deployment,
   holder,
+  hash,
   expiryBefore,
   client = getGoldPublicClient(deployment),
 }: SentGoldPurchase): Promise<GoldPayment | undefined> => {
+  // A node does not know a payment that was replaced in the wallet, or dropped.
+  const transaction = await client.getTransaction({ hash }).catch((error: unknown) => {
+    if (error instanceof TransactionNotFoundError) return undefined;
+    throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, error);
+  });
+  if (transaction?.blockNumber === null) throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, new Error('The transaction is still pending'));
+  if (transaction) {
+    // Included: its own receipt says what it bought. The expiry is a separate read, which a node a block behind can answer.
+    const receipt = await client.getTransactionReceipt({ hash }).catch((error: unknown) => {
+      throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, error);
+    });
+    const purchased = receipt.status === 'success' ? findPurchasedLog(receipt, deployment, holder) : undefined;
+    return purchased && { hash: receipt.transactionHash, expiresAt: Number(purchased.args.expiresAt) };
+  }
   const expiresAt = await readGoldExpiry(deployment, holder, client);
   return expiresAt !== undefined && expiresAt > expiryBefore ? { expiresAt } : undefined;
 };
@@ -280,9 +308,7 @@ export const confirmGoldPurchase = async ({
     }
   }
   if (receipt.status !== 'success') throw new GoldPurchaseRevertedError(receipt.transactionHash);
-  const purchased = parseEventLogs({ abi: goldAbi, eventName: 'Purchased', logs: receipt.logs }).find(
-    (log) => isAddressEqual(log.address, deployment.address) && isAddressEqual(log.args.to, holder),
-  );
+  const purchased = findPurchasedLog(receipt, deployment, holder);
   if (!purchased) throw new GoldPurchaseCancelledError(receipt.transactionHash);
   return { hash: receipt.transactionHash, expiresAt: Number(purchased.args.expiresAt) };
 };
@@ -295,6 +321,7 @@ export const purchaseGold = async ({
   deployment,
   holder,
   planId,
+  expiryKnown = 0,
   provider = getInjectedWallet(),
   client = getGoldPublicClient(deployment),
   onStep,
@@ -317,7 +344,7 @@ export const purchaseGold = async ({
   }
 
   // Quoted again here: the page's quote can be minutes old by the time the buyer pays.
-  const [quoteWei, expiryBefore = 0] = await Promise.all([
+  const [quoteWei, expiryRead = 0] = await Promise.all([
     client.readContract({ address: deployment.address, abi: goldAbi, functionName: 'quote', args: [BigInt(planId)] }),
     readGoldExpiry(deployment, holder, client),
   ]);
@@ -335,7 +362,7 @@ export const purchaseGold = async ({
   const hash = await wallet.writeContract(purchase);
 
   onStep?.('mining');
-  const payment: SentGoldPayment = { hash, expiryBefore };
+  const payment: SentGoldPayment = { hash, expiryBefore: Math.max(expiryRead, expiryKnown) };
   onSent?.(payment);
   return confirmGoldPurchase({ deployment, holder, client, ...payment });
 };

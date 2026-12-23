@@ -28,6 +28,13 @@ import {
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import { useSignIn } from './use-sign-in';
 
+/**
+ * The expiry each confirmed payment bought. Kept apart from the status, which a later payment replaces, and outside
+ * the hook, so that leaving the page and coming back does not forget it.
+ */
+const confirmedExpiries = new Map<string, number>();
+const getConfirmedExpiryKey = ({ chain, address }: GoldDeployment, holder: Address) => `${chain.id}:${address}:${holder}`;
+
 export type GoldPurchaseStatus =
   | { status: 'idle' }
   | { status: 'pending'; step: GoldPurchaseStep }
@@ -83,7 +90,7 @@ const settlePayment = async (payment: Promise<GoldPayment>): Promise<GoldPurchas
 };
 
 /** Reads what the gold contract sells and what this account holds, and pays for a plan with the browser wallet. */
-export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPurchaseState => {
+export const useGoldPurchase = (deployment: GoldDeployment): GoldPurchaseState => {
   const account = useAccount();
   const { available, signedIn } = useSignIn();
   const openSignIn = useSignInModalStore((state) => state.open);
@@ -106,7 +113,6 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
 
   // Contract state is outside the Bitsocial protocol, so no bitsocial-react-hooks hook supplies it.
   useEffect(() => {
-    if (!deployment) return;
     let cancelled = false;
     readGoldState(deployment, holder).then(
       (gold) => !cancelled && setLoaded({ key, gold, valid: gold.expiresAt !== undefined && gold.expiresAt > Date.now() / 1000 }),
@@ -128,13 +134,18 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
     const result = await pay(onStatus);
     paying.current.delete(payer);
     onStatus(result);
-    if (result.status === 'purchased') reload();
+    if (result.status === 'purchased') {
+      // Only ever raised: a payment started before the page was left can be confirmed after a newer one.
+      const key = getConfirmedExpiryKey(deployment, payer);
+      confirmedExpiries.set(key, Math.max(confirmedExpiries.get(key) ?? 0, result.expiresAt));
+      reload();
+    }
     return result;
   };
 
   const buy = async (planId: number) => {
     if (needsSignIn) return openSignIn('signup');
-    if (!deployment || !holder || isLegacyWallet || purchase.status === 'unconfirmed') return;
+    if (!holder || isLegacyWallet || purchase.status === 'unconfirmed') return;
     // A payment given up on can still have landed since: a replacement may have been pending back then.
     const givenUp = parseGoldPayment(readGoldPayment(deployment, holder));
     if (givenUp && !givenUp.isGivenUp) return;
@@ -151,6 +162,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
           deployment,
           holder,
           planId,
+          expiryKnown: Math.max(gold?.expiresAt ?? 0, confirmedExpiries.get(getConfirmedExpiryKey(deployment, holder)) ?? 0),
           onStep: (step) => onStatus({ status: 'pending', step }),
           onSent: (payment) => {
             settling = payment;
@@ -164,7 +176,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   };
 
   const checkPayment = async () => {
-    if (!deployment || !holder || purchase.status !== 'unconfirmed') return;
+    if (!holder || purchase.status !== 'unconfirmed') return;
     const { status: _status, ...sent } = purchase;
     const result = await run(holder, (onStatus) => {
       onStatus({ status: 'pending', step: 'mining' });
@@ -174,7 +186,7 @@ export const useGoldPurchase = (deployment: GoldDeployment | undefined): GoldPur
   };
 
   const forgetPayment = async () => {
-    if (!deployment || !holder || purchase.status !== 'unconfirmed') return;
+    if (!holder || purchase.status !== 'unconfirmed') return;
     const { status: _status, ...sent } = purchase;
     const result = await run(holder, async (onStatus) => {
       onStatus({ status: 'pending', step: 'mining' });
