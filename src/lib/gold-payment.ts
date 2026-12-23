@@ -28,8 +28,9 @@ const getPaymentKey = ({ chain, address }: PaymentTarget, holder: Address) => `s
 /** For useSyncExternalStore. The storage event is how another tab's payment shows up. */
 export const subscribeToGoldPayments = (listener: () => void): (() => void) => {
   const onStorage = ({ key, newValue }: StorageEvent) => {
-    // The other tab's payment is the newer one. A removal (no new value) says nothing about the payment kept here.
-    if (key && newValue) unstored.delete(key);
+    // The other tab's payment is the newer one, unless that tab only gives up on it. That, like a removal (no new
+    // value), says nothing about the payment kept here.
+    if (key && newValue && !parseGoldPayment(newValue)?.isGivenUp) unstored.delete(key);
     listener();
   };
   listeners.add(listener);

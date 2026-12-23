@@ -595,6 +595,35 @@ describe('useGoldPurchase', () => {
       expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT, hash: NEWER_HASH });
     });
 
+    it('is not forgotten where the browser refused to store it and another tab gives up on an older payment', async () => {
+      const key = `seedit-gold-payment:${sepolia.id}:${deployment.address}:${HOLDER}`;
+      // What another tab does: it writes the shared storage, and this tab is sent the event.
+      const writeInOtherTab = (newValue: string) => {
+        localStorage.setItem(key, newValue);
+        act(() => void window.dispatchEvent(new StorageEvent('storage', { key, newValue })));
+      };
+      await render();
+      let send!: () => void;
+      vi.mocked(purchaseGold).mockImplementationOnce(async ({ onSent }) => {
+        await new Promise<void>((resolve) => (send = resolve));
+        onSent?.(SENT);
+        throw new GoldPurchaseUnconfirmedError(SENT, new Error('timed out'));
+      });
+      await act(async () => void latest.buy(0));
+      writeInOtherTab(`${NEWER_HASH}:0`);
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+        throw new Error('storage is full');
+      });
+      await act(async () => send());
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+
+      writeInOtherTab(`${NEWER_HASH}:0:given-up`);
+      await reloadPage();
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      await act(() => latest.buy(0));
+      expect(purchaseGold).toHaveBeenCalledTimes(1);
+    });
+
     it('is still tracked where the browser stores nothing', async () => {
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('storage is blocked');

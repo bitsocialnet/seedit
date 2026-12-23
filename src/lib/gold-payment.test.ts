@@ -34,3 +34,19 @@ it("gives way to another tab's payment when the browser refused to store this ta
   expect(localStorage.getItem(key)).toBe(newValue);
   unsubscribe();
 });
+
+it('keeps the payment the browser refused to store when another tab only gives up on its own older one', () => {
+  const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new Error('storage is full');
+  });
+  storeGoldPayment(deployment, HOLDER, UNSTORED);
+  setItem.mockRestore();
+  const unsubscribe = subscribeToGoldPayments(() => {});
+  const key = `seedit-gold-payment:${sepolia.id}:${deployment.address}:${HOLDER}`;
+
+  const newValue = `${OTHER_TAB.hash}:0:given-up`;
+  localStorage.setItem(key, newValue);
+  window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  expect(parseGoldPayment(readGoldPayment(deployment, HOLDER))).toEqual(UNSTORED);
+  unsubscribe();
+});
