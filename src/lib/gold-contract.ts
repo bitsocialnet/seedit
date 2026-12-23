@@ -9,6 +9,7 @@ import {
   isAddress,
   isAddressEqual,
   parseEventLogs,
+  TransactionNotFoundError,
   type Address,
   type Chain,
   type EIP1193Provider,
@@ -247,7 +248,8 @@ type SentGoldPurchase = Pick<PurchaseGoldOptions, 'deployment' | 'holder' | 'cli
 
 /**
  * The payment as the holder's gold shows it, whichever transaction paid: the gold expires later than just before it.
- * Rejects while the node still has the payment waiting to be included: a later expiry is then another payment's.
+ * Rejects while the node still has the payment waiting to be included, or cannot say: a later expiry can then be
+ * another payment's, and an unchanged one does not mean that the payment is lost.
  */
 export const findLandedGoldPayment = async ({
   deployment,
@@ -257,7 +259,10 @@ export const findLandedGoldPayment = async ({
   client = getGoldPublicClient(deployment),
 }: SentGoldPurchase): Promise<GoldPayment | undefined> => {
   // A node does not know a payment that was replaced in the wallet, or dropped.
-  const transaction = await client.getTransaction({ hash }).catch(() => undefined);
+  const transaction = await client.getTransaction({ hash }).catch((error: unknown) => {
+    if (error instanceof TransactionNotFoundError) return undefined;
+    throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, error);
+  });
   if (transaction?.blockNumber === null) throw new GoldPurchaseUnconfirmedError({ hash, expiryBefore }, new Error('The transaction is still pending'));
   const expiresAt = await readGoldExpiry(deployment, holder, client);
   return expiresAt !== undefined && expiresAt > expiryBefore ? { expiresAt } : undefined;

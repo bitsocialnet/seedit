@@ -2,7 +2,7 @@
 
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import type { EIP1193Provider, PublicClient } from 'viem';
+import { TransactionNotFoundError, type EIP1193Provider, type PublicClient } from 'viem';
 import { sepolia } from 'viem/chains';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -294,7 +294,8 @@ describe('useGoldPurchase', () => {
     const client = {
       readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
       simulateContract: async () => ({}),
-      getTransaction: async () => Promise.reject(new Error('not found')),
+      // The error viem has for a transaction the node does not know: any other one is a failed lookup.
+      getTransaction: async () => Promise.reject(new TransactionNotFoundError({ hash: NEWER_HASH })),
       getTransactionReceipt: async () => Promise.reject(new Error('not found')),
       waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
     } as unknown as PublicClient;
@@ -360,7 +361,8 @@ describe('useGoldPurchase', () => {
     const client = {
       readContract: async ({ functionName }: { functionName: string }) => BigInt(functionName === 'expiresAt' ? expiresAt : 1),
       simulateContract: async () => ({}),
-      getTransaction: async () => Promise.reject(new Error('not found')),
+      // The error viem has for a transaction the node does not know: any other one is a failed lookup.
+      getTransaction: async () => Promise.reject(new TransactionNotFoundError({ hash: THIRD_HASH })),
       getTransactionReceipt: async () => Promise.reject(new Error('not found')),
       waitForTransactionReceipt: async () => Promise.reject(new Error('timed out')),
     } as unknown as PublicClient;
@@ -464,6 +466,28 @@ describe('useGoldPurchase', () => {
       expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
       await act(() => latest.buy(0));
       expect(purchaseGold).toHaveBeenCalledTimes(1);
+    });
+
+    it('cannot be given up on, and is not paid again where it already was given up on, while its lookup fails', async () => {
+      const { findLandedGoldPayment: realFindLanded } = await vi.importActual<typeof import('../lib/gold-contract')>('../lib/gold-contract');
+      // The expiry is read and has not moved, so only the failed lookup says that the payment may still be pending.
+      const client = {
+        readContract: async () => BigInt(0),
+        getTransaction: async () => Promise.reject(new Error('The request took too long to respond')),
+      } as unknown as PublicClient;
+      vi.mocked(findLandedGoldPayment).mockImplementation((options) => realFindLanded({ ...options, client }));
+      storeGoldPayment(deployment, HOLDER, SENT);
+      await render();
+      await act(() => latest.forgetPayment());
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      await act(() => latest.buy(0));
+
+      act(() => storeGoldPayment(deployment, HOLDER, { ...SENT, isGivenUp: true }));
+      await reloadPage();
+      expect(latest.purchase).toEqual({ status: 'idle' });
+      await act(() => latest.buy(0));
+      expect(latest.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      expect(purchaseGold).not.toHaveBeenCalled();
     });
 
     describe('that the node still reports as pending', () => {

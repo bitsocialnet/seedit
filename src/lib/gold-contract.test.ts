@@ -7,6 +7,7 @@ import {
   encodeEventTopics,
   InsufficientFundsError,
   parseAbi,
+  TransactionNotFoundError,
   type EIP1193Provider,
   type PublicClient,
 } from 'viem';
@@ -83,9 +84,10 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
   const getTransactionReceipt = vi.fn(async () => {
     throw new Error('The transaction receipt could not be found');
   });
-  // Unknown to the node, as a payment replaced in the wallet is, unless a test says otherwise.
+  // Unknown to the node, as a payment replaced in the wallet is, unless a test says otherwise. It has to be the error
+  // viem has for that: any other one is a failed lookup, which says nothing about the payment.
   const getTransaction = vi.fn(async (): Promise<{ blockNumber: bigint | null }> => {
-    throw new Error('The transaction could not be found');
+    throw new TransactionNotFoundError({ hash: HASH });
   });
   const simulateContract = vi.fn(async (_call: object) => ({}));
   return {
@@ -308,6 +310,28 @@ describe('purchaseGold', () => {
     const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
     await expect(confirmGoldPurchase({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({ name: 'GoldPurchaseUnconfirmedError', payment });
     await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({ name: 'GoldPurchaseUnconfirmedError', payment });
+  });
+
+  it.each([
+    ['has not moved', 1_800_000_000],
+    ['is later', PAID_EXPIRY],
+  ])('cannot tell whether a payment landed while its lookup fails, when the expiry %s', async (_expiry, expiresAt) => {
+    const { client, getTransaction } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(expiresAt) });
+    const lookupError = new Error('The request took too long to respond');
+    getTransaction.mockRejectedValue(lookupError);
+    const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client, ...payment })).rejects.toMatchObject({
+      name: 'GoldPurchaseUnconfirmedError',
+      payment,
+      receiptError: lookupError,
+    });
+  });
+
+  it('goes by the expiry once the node does not know the payment', async () => {
+    const { client } = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    const payment = { deployment, holder: HOLDER, client, hash: HASH } as const;
+    expect(await findLandedGoldPayment({ ...payment, expiryBefore: 1_800_000_000 })).toEqual({ expiresAt: PAID_EXPIRY });
+    expect(await findLandedGoldPayment({ ...payment, expiryBefore: PAID_EXPIRY })).toBeUndefined();
   });
 
   it('leaves a payment unconfirmed when neither its receipt nor the contract can be read', async () => {
