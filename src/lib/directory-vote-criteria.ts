@@ -86,6 +86,13 @@ const saveCachedSource = (source: string) => {
 
 const haveSameCriteria = (first: DirectoryVoteCriteria, second: DirectoryVoteCriteria): boolean => JSON.stringify(first.criteria) === JSON.stringify(second.criteria);
 
+/** A contest a new manifest did not change keeps its object. The tally of an open page is keyed by it: a second object for the same contest would stop that page's votes. */
+const keepUnchangedContests = (parsed: DirectoryVoteCriteria, previous: DirectoryVoteCriteria | undefined): DirectoryVoteCriteria => {
+  const previousContests = new Map(previous?.criteria.map((contest) => [JSON.stringify(contest), contest]));
+  const criteriaByDirectoryCode = new Map([...parsed.criteriaByDirectoryCode].map(([code, contest]) => [code, previousContests.get(JSON.stringify(contest)) ?? contest]));
+  return { criteria: [...criteriaByDirectoryCode.values()], criteriaByDirectoryCode };
+};
+
 const notifyCriteriaListeners = () => {
   for (const listener of criteriaListeners) listener();
 };
@@ -112,8 +119,8 @@ const fetchDirectoryVoteCriteria = async (): Promise<DirectoryVoteCriteria> => {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     const source = await response.text();
-    const parsed = parseDirectoryVoteCriteria(source);
     const previous = cachedCriteria;
+    const parsed = keepUnchangedContests(parseDirectoryVoteCriteria(source), previous);
     cachedCriteria = previous && haveSameCriteria(previous, parsed) ? previous : parsed;
     lastFetchSuccessAt = Date.now();
     saveCachedSource(source);

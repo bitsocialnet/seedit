@@ -105,6 +105,21 @@ describe('directory-vote-criteria', () => {
     unsubscribeChanged();
   });
 
+  it('keeps the contest object of every directory a fetched manifest did not change', async () => {
+    const before = getCachedDirectoryVoteCriteria();
+    const unchangedCodes = [...before.criteriaByDirectoryCode.keys()].filter((code) => code !== 'memes');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(withUpdatedMemesContest(2), { status: 200 })));
+
+    const after = await loadDirectoryVoteCriteria();
+
+    // The tally of an open directory page is keyed by this object: a new one for the same contest would stop the page's votes.
+    expect(unchangedCodes.length).toBeGreaterThan(0);
+    for (const code of unchangedCodes) expect(after.criteriaByDirectoryCode.get(code)).toBe(before.criteriaByDirectoryCode.get(code));
+    expect(after.criteria).toEqual([...after.criteriaByDirectoryCode.values()]);
+    expect(after.criteriaByDirectoryCode.get('memes')).not.toBe(before.criteriaByDirectoryCode.get('memes'));
+    expect(after.criteriaByDirectoryCode.get('memes')?.contestId).not.toBe(before.criteriaByDirectoryCode.get('memes')?.contestId);
+  });
+
   it('falls back to the vendored manifest when storage is blocked and throws on every call', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const blocked = () => {
