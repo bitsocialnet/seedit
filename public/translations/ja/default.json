@@ -583,5 +583,6 @@
   "retry_missing_identity": "元の下書きまたは投稿者を確認できませんでした。テキストは引き続きコピーできます。",
   "try_saving_again": "保存を再試行",
   "cancelled_draft_save_error": "キャンセル状態を保存できませんでした。この下書きを再送信せずにこの端末に保存するには、もう一度お試しください。",
-  "change_address_confirm": "アドレスを {{oldAddress}} から {{newAddress}} に変更すると、{{oldAddress}} で書かれた投稿はすべて非表示になります。投稿は削除されず、元のアドレスに戻すと再び表示されます。{{oldAddress}} を開いている人には新しいアドレスが必要になります。\n\nアドレスを変更しますか？"
+  "change_address_confirm": "アドレスを {{oldAddress}} から {{newAddress}} に変更すると、{{oldAddress}} で書かれた投稿はすべて非表示になります。投稿は削除されず、元のアドレスに戻すと再び表示されます。{{oldAddress}} を開いている人には新しいアドレスが必要になります。\n\nアドレスを変更しますか？",
+  "address_change_ignored": "このコミュニティのホストはアドレスを変更しませんでした。その他の変更は保存されました。"
 }

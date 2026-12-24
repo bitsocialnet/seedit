@@ -583,5 +583,6 @@
   "retry_missing_identity": "Non è stato possibile verificare la bozza originale o l’autore. Puoi comunque copiare il testo.",
   "try_saving_again": "Riprova a salvare",
   "cancelled_draft_save_error": "Impossibile salvare l’annullamento. Riprova a salvare questa bozza su questo dispositivo senza inviarla di nuovo.",
-  "change_address_confirm": "Cambiare l’indirizzo da {{oldAddress}} a {{newAddress}} nasconde tutti i post fatti con {{oldAddress}}. I post non vengono eliminati e riappaiono se torni al vecchio indirizzo. Chi apre {{oldAddress}} avrà bisogno del nuovo indirizzo.\n\nCambiare l’indirizzo?"
+  "change_address_confirm": "Cambiare l’indirizzo da {{oldAddress}} a {{newAddress}} nasconde tutti i post fatti con {{oldAddress}}. I post non vengono eliminati e riappaiono se torni al vecchio indirizzo. Chi apre {{oldAddress}} avrà bisogno del nuovo indirizzo.\n\nCambiare l’indirizzo?",
+  "address_change_ignored": "L’host di questa comunità non ha cambiato l’indirizzo. Le altre modifiche sono state salvate."
 }

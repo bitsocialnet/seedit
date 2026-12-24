@@ -583,5 +583,6 @@
   "retry_missing_identity": "Het oorspronkelijke concept of de auteur kon niet worden geverifieerd. Je kunt de tekst nog steeds kopiëren.",
   "try_saving_again": "Opnieuw proberen op te slaan",
   "cancelled_draft_save_error": "De annulering kon niet worden opgeslagen. Probeer dit concept nogmaals op dit apparaat op te slaan zonder het opnieuw te versturen.",
-  "change_address_confirm": "Als je het adres wijzigt van {{oldAddress}} naar {{newAddress}}, worden alle berichten verborgen die onder {{oldAddress}} zijn geplaatst. De berichten worden niet verwijderd en verschijnen weer als je teruggaat naar het oude adres. Mensen die {{oldAddress}} openen, hebben het nieuwe adres nodig.\n\nAdres wijzigen?"
+  "change_address_confirm": "Als je het adres wijzigt van {{oldAddress}} naar {{newAddress}}, worden alle berichten verborgen die onder {{oldAddress}} zijn geplaatst. De berichten worden niet verwijderd en verschijnen weer als je teruggaat naar het oude adres. Mensen die {{oldAddress}} openen, hebben het nieuwe adres nodig.\n\nAdres wijzigen?",
+  "address_change_ignored": "De host van deze community heeft het adres niet gewijzigd. Je andere wijzigingen zijn opgeslagen."
 }

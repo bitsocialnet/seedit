@@ -575,7 +575,7 @@ describe('ModernCommunitySettings', () => {
 
       expect(testState.hostEdit.mock.calls[0][0]).toMatchObject({ address: 'renamed.bso' });
       expect(container.querySelector('[role="status"]')?.textContent).not.toBe('settings_saved');
-      expect(container.textContent).toContain('did not change the address');
+      expect(container.textContent).toContain('address_change_ignored');
     });
 
     it('waits for the community it runs before starting the draft', async () => {

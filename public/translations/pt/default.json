@@ -583,5 +583,6 @@
   "retry_missing_identity": "Não foi possível verificar o rascunho original ou o autor. Você ainda pode copiar o texto.",
   "try_saving_again": "Tentar salvar novamente",
   "cancelled_draft_save_error": "Não foi possível salvar o cancelamento. Tente salvar este rascunho novamente neste dispositivo sem reenviá-lo.",
-  "change_address_confirm": "Mudar o endereço de {{oldAddress}} para {{newAddress}} oculta todos os posts feitos com {{oldAddress}}. Os posts não são excluídos e voltam a aparecer se você retornar ao endereço antigo. Quem abre {{oldAddress}} vai precisar do novo endereço.\n\nMudar o endereço?"
+  "change_address_confirm": "Mudar o endereço de {{oldAddress}} para {{newAddress}} oculta todos os posts feitos com {{oldAddress}}. Os posts não são excluídos e voltam a aparecer se você retornar ao endereço antigo. Quem abre {{oldAddress}} vai precisar do novo endereço.\n\nMudar o endereço?",
+  "address_change_ignored": "O host desta comunidade não mudou o endereço. Suas outras alterações foram salvas."
 }

@@ -582,5 +582,6 @@
   "retry_missing_identity": "Alkuperäistä luonnosta tai kirjoittajaa ei voitu vahvistaa. Voit silti kopioida tekstin.",
   "try_saving_again": "Yritä tallentaa uudelleen",
   "cancelled_draft_save_error": "Peruutusta ei voitu tallentaa. Yritä vielä kerran tallentaa tämä luonnos tälle laitteelle lähettämättä sitä uudelleen.",
-  "change_address_confirm": "Osoitteen vaihtaminen ({{oldAddress}} → {{newAddress}}) piilottaa kaikki julkaisut, jotka on tehty osoitteella {{oldAddress}}. Julkaisuja ei poisteta, ja ne näkyvät taas, jos palaat vanhaan osoitteeseen. Osoitteen {{oldAddress}} avaavat tarvitsevat uuden osoitteen.\n\nVaihdetaanko osoite?"
+  "change_address_confirm": "Osoitteen vaihtaminen ({{oldAddress}} → {{newAddress}}) piilottaa kaikki julkaisut, jotka on tehty osoitteella {{oldAddress}}. Julkaisuja ei poisteta, ja ne näkyvät taas, jos palaat vanhaan osoitteeseen. Osoitteen {{oldAddress}} avaavat tarvitsevat uuden osoitteen.\n\nVaihdetaanko osoite?",
+  "address_change_ignored": "Tämän yhteisön isäntä ei vaihtanut osoitetta. Muut muutoksesi tallennettiin."
 }

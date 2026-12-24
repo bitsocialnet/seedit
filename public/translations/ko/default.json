@@ -583,5 +583,6 @@
   "retry_missing_identity": "원본 초안이나 작성자를 확인할 수 없었습니다. 텍스트는 여전히 복사할 수 있습니다.",
   "try_saving_again": "저장 다시 시도",
   "cancelled_draft_save_error": "취소 상태를 저장할 수 없습니다. 초안을 다시 보내지 않고 이 기기에 저장하려면 다시 시도하세요.",
-  "change_address_confirm": "주소를 {{oldAddress}}에서 {{newAddress}}(으)로 변경하면 {{oldAddress}}(으)로 작성된 게시물이 모두 숨겨집니다. 게시물은 삭제되지 않으며, 이전 주소로 되돌리면 다시 표시됩니다. {{oldAddress}}을(를) 여는 사람들은 새 주소가 필요합니다.\n\n주소를 변경할까요?"
+  "change_address_confirm": "주소를 {{oldAddress}}에서 {{newAddress}}(으)로 변경하면 {{oldAddress}}(으)로 작성된 게시물이 모두 숨겨집니다. 게시물은 삭제되지 않으며, 이전 주소로 되돌리면 다시 표시됩니다. {{oldAddress}}을(를) 여는 사람들은 새 주소가 필요합니다.\n\n주소를 변경할까요?",
+  "address_change_ignored": "이 커뮤니티의 호스트가 주소를 변경하지 않았습니다. 다른 변경 사항은 저장되었습니다."
 }

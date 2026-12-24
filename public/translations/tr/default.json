@@ -583,5 +583,6 @@
   "retry_missing_identity": "İlk taslak veya yazar doğrulanamadı. Metni yine de kopyalayabilirsin.",
   "try_saving_again": "Tekrar kaydetmeyi dene",
   "cancelled_draft_save_error": "İptal bilgisi kaydedilemedi. Bu taslağı yeniden göndermeden bu cihaza kaydetmeyi tekrar dene.",
-  "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?"
+  "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?",
+  "address_change_ignored": "Bu topluluğun sunucusu adresi değiştirmedi. Diğer değişiklikleriniz kaydedildi."
 }
