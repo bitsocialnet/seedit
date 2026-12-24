@@ -582,5 +582,6 @@
   "retry_needs_locks": "Hindi mapipigilan ng browser na ito na madoble ang muling pagsubok na mag-publish. Puwede mo pa ring kopyahin ang teksto.",
   "retry_missing_identity": "Hindi ma-verify ang orihinal na draft o ang may-akda. Puwede mo pa ring kopyahin ang teksto.",
   "try_saving_again": "Subukang i-save ulit",
-  "cancelled_draft_save_error": "Hindi na-save ang pagkansela. Subukan ulit na i-save ang draft na ito sa device na ito nang hindi ito ipinapadalang muli."
+  "cancelled_draft_save_error": "Hindi na-save ang pagkansela. Subukan ulit na i-save ang draft na ito sa device na ito nang hindi ito ipinapadalang muli.",
+  "change_address_confirm": "Kapag pinalitan ang address mula {{oldAddress}} tungong {{newAddress}}, maitatago ang lahat ng post na ginawa sa ilalim ng {{oldAddress}}. Hindi mabubura ang mga post, at lilitaw ulit ang mga ito kapag ibinalik ang dating address. Kakailanganin ng mga nagbubukas ng {{oldAddress}} ang bagong address.\n\nPalitan ang address?"
 }

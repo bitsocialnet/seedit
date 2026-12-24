@@ -85,6 +85,8 @@ vi.mock('../../components/sidebar', () => ({ default: () => null }));
 vi.mock('../../components/markdown', () => ({ default: ({ content }: { content: string }) => createElement('div', { 'data-testid': 'preview' }, content) }));
 vi.mock('../../components/reply-form', () => ({ FormattingHelpTable: () => null }));
 
+const PUBLIC_KEY = '12D3KooWG3XbzoVyAE6Y9vHZKF64Yuuu4TjdgQKedk14iYmTEPWu';
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -375,6 +377,40 @@ describe('CommunitySettings field rendering', () => {
     vi.mocked(window.alert).mockClear();
     await act(async () => getButton('save_options').click());
     expect(window.alert).toHaveBeenCalledExactlyOnceWith('settings_saved');
+  });
+
+  it('asks before replacing the community name, and publishes nothing when the owner declines', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await render();
+    await changeInput(getInput('example.bso'), 'renamed.bso');
+
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledExactlyOnceWith('change_address_confirm');
+    expect(testState.t).toHaveBeenCalledWith('change_address_confirm', expect.objectContaining({ oldAddress: 'example.bso', newAddress: 'renamed.bso' }));
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(window.alert).not.toHaveBeenCalled();
+    expect(getInput('renamed.bso')).toBeDefined();
+
+    confirm.mockReturnValue(true);
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.address).toBe('renamed.bso');
+    expect(window.alert).toHaveBeenCalledExactlyOnceWith('settings_saved');
+  });
+
+  it.each([
+    ['adds a first name', PUBLIC_KEY, 'example.bso'],
+    ['drops the name', 'example.bso', PUBLIC_KEY],
+    ['keeps the name', 'example.bso', 'example.bso'],
+  ])('saves without asking when the edit %s', async (_, address, newAddress) => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    testState.community.address = address;
+    await render();
+    if (newAddress !== address) await changeInput(getInput(address), newAddress);
+
+    await act(async () => getButton('save_options').click());
+    expect(confirm).not.toHaveBeenCalled();
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
   });
 
   it('alerts a failed create', async () => {

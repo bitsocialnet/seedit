@@ -582,5 +582,6 @@
   "retry_needs_locks": "Browser ini tidak dapat mencegah percobaan ulang ganda. Anda masih bisa menyalin teksnya.",
   "retry_missing_identity": "Draf asli atau penulis tidak dapat diverifikasi. Anda masih bisa menyalin teksnya.",
   "try_saving_again": "Coba simpan lagi",
-  "cancelled_draft_save_error": "Pembatalan tidak dapat disimpan. Coba lagi untuk menyimpan draf ini di perangkat ini tanpa mengirimnya ulang."
+  "cancelled_draft_save_error": "Pembatalan tidak dapat disimpan. Coba lagi untuk menyimpan draf ini di perangkat ini tanpa mengirimnya ulang.",
+  "change_address_confirm": "Mengubah alamat dari {{oldAddress}} ke {{newAddress}} akan menyembunyikan semua postingan yang dibuat dengan {{oldAddress}}. Postingan itu tidak dihapus dan akan muncul lagi jika Anda kembali ke alamat lama. Orang yang membuka {{oldAddress}} akan memerlukan alamat baru.\n\nUbah alamat?"
 }

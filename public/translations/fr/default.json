@@ -582,5 +582,6 @@
   "retry_needs_locks": "Ce navigateur ne peut pas empêcher que la même tentative soit lancée plusieurs fois. Vous pouvez toujours copier le texte.",
   "retry_missing_identity": "Impossible de vérifier le brouillon d’origine ou l’auteur. Vous pouvez toujours copier le texte.",
   "try_saving_again": "Réessayer d’enregistrer",
-  "cancelled_draft_save_error": "Impossible d’enregistrer l’annulation. Réessayez d’enregistrer ce brouillon sur cet appareil sans le renvoyer."
+  "cancelled_draft_save_error": "Impossible d’enregistrer l’annulation. Réessayez d’enregistrer ce brouillon sur cet appareil sans le renvoyer.",
+  "change_address_confirm": "Changer l’adresse de {{oldAddress}} en {{newAddress}} masque toutes les publications faites sous {{oldAddress}}. Elles ne sont pas supprimées et réapparaissent si vous revenez à l’ancienne adresse. Les personnes qui ouvrent {{oldAddress}} auront besoin de la nouvelle adresse.\n\nChanger l’adresse ?"
 }

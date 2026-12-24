@@ -193,6 +193,22 @@ describe('ModernCommunitySettings', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('');
   });
 
+  it('keeps a changed name unsaved when the owner declines the address change', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await render();
+    await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="address-title"]')!, 'renamed.bso');
+
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(confirm).toHaveBeenCalledExactlyOnceWith('change_address_confirm');
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('');
+
+    confirm.mockReturnValue(true);
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
+  });
+
   it('sets the post gallery limit within what Seedit shows, keeping the other features, and clears it to turn galleries off', async () => {
     testState.community = { ...testState.community, features: { noSpoilers: true, maxPostGalleryItems: 4 } };
     await render();

@@ -582,5 +582,6 @@
   "retry_needs_locks": "Tento prohlížeč nedokáže zabránit duplicitním pokusům o opětovné publikování. Text můžete stále zkopírovat.",
   "retry_missing_identity": "Původní koncept nebo autora se nepodařilo ověřit. Text můžete stále zkopírovat.",
   "try_saving_again": "Zkusit uložit znovu",
-  "cancelled_draft_save_error": "Zrušení se nepodařilo uložit. Zkuste tento koncept znovu uložit na tomto zařízení bez opětovného odeslání."
+  "cancelled_draft_save_error": "Zrušení se nepodařilo uložit. Zkuste tento koncept znovu uložit na tomto zařízení bez opětovného odeslání.",
+  "change_address_confirm": "Změna adresy z {{oldAddress}} na {{newAddress}} skryje všechny příspěvky vytvořené pod {{oldAddress}}. Příspěvky se nesmažou a po návratu k původní adrese se znovu zobrazí. Lidé, kteří otevírají {{oldAddress}}, budou potřebovat novou adresu.\n\nZměnit adresu?"
 }

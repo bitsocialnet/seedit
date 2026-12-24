@@ -582,5 +582,6 @@
   "retry_needs_locks": "此浏览器无法防止重复提交重试请求。你仍可复制文本。",
   "retry_missing_identity": "无法验证原始草稿或作者。你仍可复制文本。",
   "try_saving_again": "重试保存",
-  "cancelled_draft_save_error": "取消状态保存失败。请重试，将这份草稿保存到本设备上。草稿不会被重新发送。"
+  "cancelled_draft_save_error": "取消状态保存失败。请重试，将这份草稿保存到本设备上。草稿不会被重新发送。",
+  "change_address_confirm": "将地址从 {{oldAddress}} 更改为 {{newAddress}} 会隐藏以 {{oldAddress}} 发布的所有帖子。帖子不会被删除，改回旧地址后会重新显示。打开 {{oldAddress}} 的人需要使用新地址。\n\n要更改地址吗？"
 }

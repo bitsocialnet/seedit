@@ -582,5 +582,6 @@
   "retry_needs_locks": "Denne browser kan ikke forhindre, at samme udgivelsesforsøg gentages flere gange. Du kan stadig kopiere teksten.",
   "retry_missing_identity": "Det var ikke muligt at bekræfte den oprindelige kladde eller forfatteren. Du kan stadig kopiere teksten.",
   "try_saving_again": "Prøv at gemme igen",
-  "cancelled_draft_save_error": "Annulleringen kunne ikke gemmes. Prøv igen for at gemme kladden på denne enhed uden at sende den på ny."
+  "cancelled_draft_save_error": "Annulleringen kunne ikke gemmes. Prøv igen for at gemme kladden på denne enhed uden at sende den på ny.",
+  "change_address_confirm": "Hvis du ændrer adressen fra {{oldAddress}} til {{newAddress}}, skjules alle indlæg skrevet under {{oldAddress}}. Indlæggene slettes ikke og vises igen, hvis du skifter tilbage. Folk, der åbner {{oldAddress}}, skal bruge den nye adresse.\n\nVil du ændre adressen?"
 }

@@ -45,6 +45,14 @@ export class SignInRequiredError extends Error {
   }
 }
 
+/** What save resolves when the owner declines to change the community's address: nothing was published. */
+export class SaveCancelledError extends Error {
+  constructor() {
+    super('save cancelled');
+    this.name = 'SaveCancelledError';
+  }
+}
+
 export type CreatedCommunity = { address: string; directoryCode: string; startError?: string };
 
 /** Whether a new community can be created: on the account's node, or on the default host once it is reached. */
@@ -52,6 +60,14 @@ export type CreateStatus = 'sign-in' | 'ready' | 'connecting' | 'failed' | 'unav
 
 /** The draft as a community edit for the hosting node; the address is sent only when the owner changed it. */
 const toHostEdit = ({ communityAddress, address, ...edit }: Record<string, unknown>) => (address && address !== communityAddress ? { ...edit, address } : edit);
+
+const isName = (address: string | undefined): address is string => Boolean(address?.includes('.'));
+
+/**
+ * Whether saving replaces the community's name with another one. Posts are signed for the name they were made under, so
+ * the community then hides them. A first name, or going back to the public key, hides nothing.
+ */
+const replacesName = (address: string | undefined, newAddress: string | undefined) => isName(address) && isName(newAddress) && address !== newAddress;
 
 type HostState = { status: string; error?: string };
 const getCreateStatus = (defaultHostStatus: string, isConnectedToRpc: boolean): CreateStatus => {
@@ -218,9 +234,15 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (publishError || createError) setError(publishError || createError);
   }
 
-  /** Publishes the draft as an edit of the community; resolves the error it failed with, if any, or SignInRequiredError. */
+  /**
+   * Publishes the draft as an edit of the community, after a confirmation if it replaces the community's name; resolves
+   * the error it failed with, if any, SignInRequiredError or SaveCancelledError.
+   */
   const save = async (): Promise<Error | undefined> => {
     if (!requireSignIn()) return new SignInRequiredError();
+    const newAddress = useCommunitySettingsStore.getState().address;
+    if (replacesName(address, newAddress) && !window.confirm(t('change_address_confirm', { oldAddress: address, newAddress, interpolation: { escapeValue: false } })))
+      return new SaveCancelledError();
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;

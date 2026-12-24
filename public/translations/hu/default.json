@@ -582,5 +582,6 @@
   "retry_needs_locks": "Ez a böngésző nem tudja megakadályozni a többszörös újrapróbálkozást. A szöveget továbbra is kimásolhatod.",
   "retry_missing_identity": "Nem sikerült ellenőrizni az eredeti piszkozatot vagy a szerzőt. A szöveget továbbra is kimásolhatod.",
   "try_saving_again": "Mentés újrapróbálása",
-  "cancelled_draft_save_error": "Nem sikerült menteni a megszakítást. Próbáld meg újra menteni ezt a piszkozatot ezen az eszközön anélkül, hogy újra elküldenéd."
+  "cancelled_draft_save_error": "Nem sikerült menteni a megszakítást. Próbáld meg újra menteni ezt a piszkozatot ezen az eszközön anélkül, hogy újra elküldenéd.",
+  "change_address_confirm": "Ha a címet erről: {{oldAddress}} erre módosítod: {{newAddress}}, minden olyan bejegyzés rejtetté válik, amely a régi cím alatt született. A bejegyzések nem törlődnek, és újra megjelennek, ha visszaváltasz. Akik a régi címet ({{oldAddress}}) nyitják meg, azoknak az új címre lesz szükségük.\n\nMódosítod a címet?"
 }
