@@ -398,6 +398,24 @@ describe('CommunitySettings field rendering', () => {
     expect(window.alert).toHaveBeenCalledExactlyOnceWith('settings_saved');
   });
 
+  it('does not ask again about a saved rename while the community still shows its old name, and asks before changing back', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await render();
+    await changeInput(getInput('example.bso'), 'renamed.bso');
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledOnce();
+
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(2);
+
+    await changeInput(getInput('renamed.bso'), 'example.bso');
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(3);
+    expect(testState.t).toHaveBeenCalledWith('change_address_confirm', expect.objectContaining({ oldAddress: 'renamed.bso', newAddress: 'example.bso' }));
+  });
+
   it.each([
     ['adds a first name', PUBLIC_KEY, 'example.bso'],
     ['drops the name', 'example.bso', PUBLIC_KEY],

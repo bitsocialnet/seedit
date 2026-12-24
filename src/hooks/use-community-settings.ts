@@ -244,8 +244,10 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
    */
   const save = async (): Promise<Error | undefined> => {
     if (!requireSignIn()) return new SignInRequiredError();
-    const newAddress = useCommunitySettingsStore.getState().address;
-    if (replacesName(address, newAddress) && !window.confirm(t('change_address_confirm', { oldAddress: address, newAddress, interpolation: { escapeValue: false } })))
+    const { address: newAddress, savedAddress } = useCommunitySettingsStore.getState();
+    // The host's copy is current after an edit; a community reached over the network keeps its old address until it updates.
+    const oldAddress = hosted ? address : (savedAddress ?? address);
+    if (replacesName(oldAddress, newAddress) && !window.confirm(t('change_address_confirm', { oldAddress, newAddress, interpolation: { escapeValue: false } })))
       return new SaveCancelledError();
     setIsSaving(true);
     setError(undefined);
@@ -265,6 +267,8 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     // onError may have set it during the await
     const saveError = actionErrorRef.current;
     if (saveError) setError(saveError);
+    // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
+    else if (newAddress !== oldAddress) useCommunitySettingsStore.setState({ savedAddress: newAddress });
     setIsSaving(false);
     return saveError;
   };
