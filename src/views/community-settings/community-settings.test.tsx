@@ -116,6 +116,7 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 describe('CommunitySettings field rendering', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.publishCommunityEdit.mockReset().mockResolvedValue(undefined);
     testState.pathname = '/s/example.bso/settings';
     testState.stateString = '';
     testState.lastEditOptions = undefined;
@@ -400,8 +401,11 @@ describe('CommunitySettings field rendering', () => {
     expect(window.alert).toHaveBeenCalledExactlyOnceWith('settings_saved');
   });
 
-  it('asks about the last saved name until the community updates, then about its current one, and never twice about one rename', async () => {
+  const acceptEdit = async () => testState.lastEditOptions?.onChallengeVerification({ challengeSuccess: true });
+
+  it('asks about the last accepted name until the community updates, then about its current one, and never twice about one rename', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    testState.publishCommunityEdit.mockImplementation(acceptEdit);
     await render();
     await changeInput(getInput('example.bso'), 'renamed.bso');
     await act(async () => getButton('save_options').click());
@@ -426,6 +430,7 @@ describe('CommunitySettings field rendering', () => {
 
   it('follows a rename made elsewhere when the owner has not changed the address, and saves other changes without asking', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    testState.publishCommunityEdit.mockImplementation(acceptEdit);
     await render();
     await changeInput(getInput('example.bso'), 'renamed.bso');
     await act(async () => getButton('save_options').click());
@@ -446,6 +451,23 @@ describe('CommunitySettings field rendering', () => {
     await changeInput(getInput('example.bso'), 'renamed.bso');
     await act(async () => getButton('save_options').click());
     expect(confirm).toHaveBeenCalledOnce();
+  });
+
+  it('sends a rename again, and asks about the real name, when the community rejected it after it was sent', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await render();
+    await changeInput(getInput('example.bso'), 'renamed.bso');
+    await act(async () => getButton('save_options').click());
+    await act(async () => testState.lastEditOptions?.onChallengeVerification({ challengeSuccess: false }));
+
+    expect(testState.lastEditOptions?.address).toBe('renamed.bso');
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(2);
+
+    await changeInput(getInput('renamed.bso'), 'other.bso');
+    await act(async () => getButton('save_options').click());
+    expect(testState.t).toHaveBeenCalledWith('change_address_confirm', expect.objectContaining({ oldAddress: 'example.bso', newAddress: 'other.bso' }));
   });
 
   it('still asks about the name after a save that left the address blank', async () => {

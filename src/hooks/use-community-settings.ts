@@ -224,7 +224,16 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   };
   const currentAddress = useCommunitySettingsStore((state) => state.currentAddress);
   const edit = withoutUnchangedAddress(draftOptions, currentAddress);
-  const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit({ ...edit, onError });
+  // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
+  // The draft can belong to another community by now, if one was opened during the save.
+  const recordAcceptedAddress = () => {
+    if (edit.address && useCommunitySettingsStore.getState().communityAddress === communityAddress) useCommunitySettingsStore.setState({ currentAddress: edit.address });
+  };
+  // Publishing resolves once the edit is sent; the community accepts or rejects it later, in a challenge verification.
+  const onChallengeVerification = async ({ challengeSuccess }: { challengeSuccess?: boolean }) => {
+    if (challengeSuccess) recordAcceptedAddress();
+  };
+  const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit({ ...edit, onError, onChallengeVerification });
   const { error: createError, createdCommunity, createCommunity } = useCreateCommunity({ ...draftOptions, onError });
   const [hostCreated, setHostCreated] = useState<{ address: string; startError?: string }>();
   const [submitted, setSubmitted] = useState<{ owner: string; directoryCode: string }>();
@@ -265,6 +274,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       const edited = await hostedCommunity.edit(hostEdit);
       // A host that does not support address changes ignores them without an error.
       if (newAddress && edited.address !== newAddress) throw new Error(t('address_change_ignored'));
+      recordAcceptedAddress();
     };
     const publish = hosted ? publishToHost : publishCommunityEdit;
     try {
@@ -275,9 +285,6 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     // onError may have set it during the await
     const saveError = actionErrorRef.current;
     if (saveError) setError(saveError);
-    // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
-    // The draft can belong to another community by now, if one was opened during the save.
-    else if (newAddress && useCommunitySettingsStore.getState().communityAddress === communityAddress) useCommunitySettingsStore.setState({ currentAddress: newAddress });
     setIsSaving(false);
     return saveError;
   };
