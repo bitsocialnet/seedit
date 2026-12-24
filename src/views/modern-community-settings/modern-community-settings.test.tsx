@@ -552,6 +552,32 @@ describe('ModernCommunitySettings', () => {
       expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
     });
 
+    it('sends a change back to the name the page was opened under, after the host has a newer name', async () => {
+      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+      testState.hostedState = { status: 'connected', community: { ...testState.community, address: 'renamed.bso' }, challenges: hostChallenges };
+      testState.hostEdit.mockResolvedValueOnce({ address: 'example.bso' });
+      await render();
+      await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="address-title"]')!, 'example.bso');
+      await act(async () => container.querySelector('form')!.requestSubmit());
+
+      expect(confirm).toHaveBeenCalledOnce();
+      expect(testState.hostEdit.mock.calls[0][0]).toMatchObject({ address: 'example.bso' });
+      expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
+    });
+
+    it('reports an address change the host ignored instead of a saved one', async () => {
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+      testState.hostedState = { status: 'connected', community: { ...testState.community }, challenges: hostChallenges };
+      testState.hostEdit.mockResolvedValueOnce({ address: 'example.bso' });
+      await render();
+      await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="address-title"]')!, 'renamed.bso');
+      await act(async () => container.querySelector('form')!.requestSubmit());
+
+      expect(testState.hostEdit.mock.calls[0][0]).toMatchObject({ address: 'renamed.bso' });
+      expect(container.querySelector('[role="status"]')?.textContent).not.toBe('settings_saved');
+      expect(container.textContent).toContain('did not change the address');
+    });
+
     it('waits for the community it runs before starting the draft', async () => {
       testState.rpcState = 'disconnected';
       testState.hostedState = { status: 'connecting' };

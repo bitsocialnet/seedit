@@ -58,16 +58,20 @@ export type CreatedCommunity = { address: string; directoryCode: string; startEr
 /** Whether a new community can be created: on the account's node, or on the default host once it is reached. */
 export type CreateStatus = 'sign-in' | 'ready' | 'connecting' | 'failed' | 'unavailable';
 
-/** The draft as a community edit for the hosting node; the address is sent only when the owner changed it. */
-const toHostEdit = ({ communityAddress, address, ...edit }: Record<string, unknown>) => (address && address !== communityAddress ? { ...edit, address } : edit);
+/**
+ * The draft as a community edit for the hosting node; the address is sent only when it differs from the one the node has.
+ * The route's address can be an earlier name, so it does not tell whether the owner changed the address.
+ */
+const toHostEdit = ({ communityAddress: _route, address, ...edit }: Record<string, unknown>, hostedAddress: string | undefined): Record<string, unknown> =>
+  address && address !== hostedAddress ? { ...edit, address } : edit;
 
-const isName = (address: string | undefined): address is string => Boolean(address?.includes('.'));
+const isName = (address: unknown): address is string => typeof address === 'string' && address.includes('.');
 
 /**
  * Whether saving replaces the community's name with another one. Posts are signed for the name they were made under, so
  * the community then hides them. A first name, or going back to the public key, hides nothing.
  */
-const replacesName = (address: string | undefined, newAddress: string | undefined) => isName(address) && isName(newAddress) && address !== newAddress;
+const replacesName = (address: unknown, newAddress: unknown) => isName(address) && isName(newAddress) && address !== newAddress;
 
 type HostState = { status: string; error?: string };
 const getCreateStatus = (defaultHostStatus: string, isConnectedToRpc: boolean): CreateStatus => {
@@ -246,7 +250,13 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
-    const publish = hosted ? () => hostedCommunity.edit(toHostEdit(draftOptions)) : publishCommunityEdit;
+    const publishToHost = async () => {
+      const edit = toHostEdit(draftOptions, address);
+      const edited = await hostedCommunity.edit(edit);
+      // A host that does not support address changes ignores them without an error.
+      if (edit.address && edited.address !== edit.address) throw new Error("This community's host did not change the address. Your other changes were saved.");
+    };
+    const publish = hosted ? publishToHost : publishCommunityEdit;
     try {
       await publish();
     } catch (caught) {
