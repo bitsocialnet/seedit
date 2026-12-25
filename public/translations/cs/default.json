@@ -583,6 +583,8 @@
   "retry_missing_identity": "Původní koncept nebo autora se nepodařilo ověřit. Text můžete stále zkopírovat.",
   "try_saving_again": "Zkusit uložit znovu",
   "cancelled_draft_save_error": "Zrušení se nepodařilo uložit. Zkuste tento koncept znovu uložit na tomto zařízení bez opětovného odeslání.",
+  "change_address_confirm": "Změna adresy z {{oldAddress}} na {{newAddress}} skryje všechny příspěvky vytvořené pod {{oldAddress}}. Příspěvky se nesmažou a po návratu k původní adrese se znovu zobrazí. Lidé, kteří otevírají {{oldAddress}}, budou potřebovat novou adresu.\n\nZměnit adresu?",
+  "address_change_ignored": "Hostitel této komunity adresu nezměnil. Vaše ostatní změny byly uloženy.",
   "gold_buy_heading": "Koupit seedit gold",
   "gold_buy_testnet": "Toto je testovací nasazení na síti {{network}}. Plaťte pouze testovacím ETH.",
   "gold_buy_sign_in": "Seedit gold se vydává na účet. Pro nákup se <1>přihlaste</1> nebo <2>zaregistrujte</2>.",

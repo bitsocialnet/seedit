@@ -583,6 +583,8 @@
   "retry_missing_identity": "Impossible de vérifier le brouillon d’origine ou l’auteur. Vous pouvez toujours copier le texte.",
   "try_saving_again": "Réessayer d’enregistrer",
   "cancelled_draft_save_error": "Impossible d’enregistrer l’annulation. Réessayez d’enregistrer ce brouillon sur cet appareil sans le renvoyer.",
+  "change_address_confirm": "Changer l’adresse de {{oldAddress}} en {{newAddress}} masque toutes les publications faites sous {{oldAddress}}. Elles ne sont pas supprimées et réapparaissent si vous revenez à l’ancienne adresse. Les personnes qui ouvrent {{oldAddress}} auront besoin de la nouvelle adresse.\n\nChanger l’adresse ?",
+  "address_change_ignored": "L’hôte de cette communauté n’a pas changé l’adresse. Vos autres modifications ont été enregistrées.",
   "gold_buy_heading": "Acheter seedit gold",
   "gold_buy_testnet": "Ceci est un déploiement de test sur {{network}}. Payez uniquement avec de l'ETH de test.",
   "gold_buy_sign_in": "Seedit gold est émis pour un compte. <1>Connectez-vous</1> ou <2>inscrivez-vous</2> pour l'acheter.",

@@ -593,6 +593,8 @@
   "retry_missing_identity": "The original draft or author could not be verified. You can still copy the text.",
   "try_saving_again": "Try saving again",
   "cancelled_draft_save_error": "Couldn’t save the cancellation. Try again to save this draft on this device without resending it.",
+  "change_address_confirm": "Changing the address from {{oldAddress}} to {{newAddress}} hides every post made under {{oldAddress}}. The posts are not deleted, and changing back shows them again. People who open {{oldAddress}} will need the new address.\n\nChange the address?",
+  "address_change_ignored": "This community's host did not change the address. Your other changes were saved.",
   "gold_buy_heading": "Buy seedit gold",
   "gold_buy_testnet": "This is a test deployment on {{network}}. Pay with test ETH only.",
   "gold_buy_sign_in": "Gold is issued to an account. <1>Log in</1> or <2>sign up</2> to buy it.",

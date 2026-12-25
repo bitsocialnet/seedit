@@ -583,6 +583,8 @@
   "retry_missing_identity": "元の下書きまたは投稿者を確認できませんでした。テキストは引き続きコピーできます。",
   "try_saving_again": "保存を再試行",
   "cancelled_draft_save_error": "キャンセル状態を保存できませんでした。この下書きを再送信せずにこの端末に保存するには、もう一度お試しください。",
+  "change_address_confirm": "アドレスを {{oldAddress}} から {{newAddress}} に変更すると、{{oldAddress}} で書かれた投稿はすべて非表示になります。投稿は削除されず、元のアドレスに戻すと再び表示されます。{{oldAddress}} を開いている人には新しいアドレスが必要になります。\n\nアドレスを変更しますか？",
+  "address_change_ignored": "このコミュニティのホストはアドレスを変更しませんでした。その他の変更は保存されました。",
   "gold_buy_heading": "seedit gold を購入",
   "gold_buy_testnet": "これは {{network}} 上のテスト用デプロイです。テスト用 ETH でのみ支払ってください。",
   "gold_buy_sign_in": "seedit gold はアカウントに発行されます。購入するには<1>ログイン</1>または<2>新規登録</2>してください。",

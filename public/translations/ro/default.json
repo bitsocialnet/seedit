@@ -583,6 +583,8 @@
   "retry_missing_identity": "Nu s-a putut verifica schița inițială sau autorul. Poți copia în continuare textul.",
   "try_saving_again": "Încearcă din nou să salvezi",
   "cancelled_draft_save_error": "Anularea nu a putut fi salvată. Încearcă din nou să salvezi această schiță pe acest dispozitiv fără să o retrimiți.",
+  "change_address_confirm": "Schimbarea adresei din {{oldAddress}} în {{newAddress}} ascunde toate postările făcute sub {{oldAddress}}. Postările nu sunt șterse și reapar dacă reveniți la vechea adresă. Cei care deschid {{oldAddress}} vor avea nevoie de noua adresă.\n\nSchimbați adresa?",
+  "address_change_ignored": "Gazda acestei comunități nu a schimbat adresa. Celelalte modificări au fost salvate.",
   "gold_buy_heading": "Cumpără seedit gold",
   "gold_buy_testnet": "Aceasta este o implementare de test pe {{network}}. Plătește doar cu ETH de test.",
   "gold_buy_sign_in": "Seedit gold este emis pentru un cont. <1>Autentifică-te</1> sau <2>înregistrează-te</2> pentru a-l cumpăra.",

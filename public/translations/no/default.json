@@ -583,6 +583,8 @@
   "retry_missing_identity": "Det var ikke mulig å bekrefte det opprinnelige utkastet eller forfatteren. Du kan fortsatt kopiere teksten.",
   "try_saving_again": "Prøv å lagre igjen",
   "cancelled_draft_save_error": "Kunne ikke lagre kanselleringen. Prøv på nytt for å lagre dette utkastet på denne enheten uten å sende det igjen.",
+  "change_address_confirm": "Hvis du endrer adressen fra {{oldAddress}} til {{newAddress}}, skjules alle innlegg skrevet under {{oldAddress}}. Innleggene slettes ikke og vises igjen hvis du bytter tilbake. Folk som åpner {{oldAddress}}, trenger den nye adressen.\n\nVil du endre adressen?",
+  "address_change_ignored": "Fellesskapets vert endret ikke adressen. De andre endringene dine ble lagret.",
   "gold_buy_heading": "Kjøp seedit gold",
   "gold_buy_testnet": "Dette er en testutrulling på {{network}}. Betal kun med test-ETH.",
   "gold_buy_sign_in": "Seedit gold utstedes til en konto. <1>Logg inn</1> eller <2>registrer deg</2> for å kjøpe det.",
