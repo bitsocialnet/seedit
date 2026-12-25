@@ -583,6 +583,8 @@
   "retry_missing_identity": "Draf asli atau penulis tidak dapat diverifikasi. Anda masih bisa menyalin teksnya.",
   "try_saving_again": "Coba simpan lagi",
   "cancelled_draft_save_error": "Pembatalan tidak dapat disimpan. Coba lagi untuk menyimpan draf ini di perangkat ini tanpa mengirimnya ulang.",
+  "change_address_confirm": "Mengubah alamat dari {{oldAddress}} ke {{newAddress}} akan menyembunyikan semua postingan yang dibuat dengan {{oldAddress}}. Postingan itu tidak dihapus dan akan muncul lagi jika Anda kembali ke alamat lama. Orang yang membuka {{oldAddress}} akan memerlukan alamat baru.\n\nUbah alamat?",
+  "address_change_ignored": "Host komunitas ini tidak mengubah alamat. Perubahan Anda yang lain telah disimpan.",
   "gold_buy_heading": "Beli seedit gold",
   "gold_buy_testnet": "Ini adalah deployment uji coba di {{network}}. Bayar hanya dengan ETH uji coba.",
   "gold_buy_sign_in": "Seedit gold diterbitkan untuk sebuah akun. <1>Masuk</1> atau <2>daftar</2> untuk membelinya.",

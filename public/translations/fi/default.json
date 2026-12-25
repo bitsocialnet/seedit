@@ -582,6 +582,8 @@
   "retry_missing_identity": "Alkuperäistä luonnosta tai kirjoittajaa ei voitu vahvistaa. Voit silti kopioida tekstin.",
   "try_saving_again": "Yritä tallentaa uudelleen",
   "cancelled_draft_save_error": "Peruutusta ei voitu tallentaa. Yritä vielä kerran tallentaa tämä luonnos tälle laitteelle lähettämättä sitä uudelleen.",
+  "change_address_confirm": "Osoitteen vaihtaminen ({{oldAddress}} → {{newAddress}}) piilottaa kaikki julkaisut, jotka on tehty osoitteella {{oldAddress}}. Julkaisuja ei poisteta, ja ne näkyvät taas, jos palaat vanhaan osoitteeseen. Osoitteen {{oldAddress}} avaavat tarvitsevat uuden osoitteen.\n\nVaihdetaanko osoite?",
+  "address_change_ignored": "Tämän yhteisön isäntä ei vaihtanut osoitetta. Muut muutoksesi tallennettiin.",
   "gold_buy_heading": "Osta seedit gold",
   "gold_buy_testnet": "Tämä on testiversio verkossa {{network}}. Maksa vain testi-ETH:lla.",
   "gold_buy_sign_in": "Seedit gold myönnetään tilille. <1>Kirjaudu sisään</1> tai <2>rekisteröidy</2> ostaaksesi sen.",

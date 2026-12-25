@@ -9,6 +9,7 @@ import {
   usePkcRpcSettings,
   usePublishCommunityEdit,
   useSubscribe,
+  type PublishCommunityEditOptions,
 } from '@bitsocial/bitsocial-react-hooks';
 import { hasOwnNode } from '../lib/forge-hosting';
 import { getDisplayAddress } from '../lib/utils/address-utils';
@@ -45,13 +46,30 @@ export class SignInRequiredError extends Error {
   }
 }
 
+/** What save resolves when the owner declines to change the community's address: nothing was published. */
+export class SaveCancelledError extends Error {
+  constructor() {
+    super('save cancelled');
+    this.name = 'SaveCancelledError';
+  }
+}
+
 export type CreatedCommunity = { address: string; directoryCode: string; startError?: string };
 
 /** Whether a new community can be created: on the account's node, or on the default host once it is reached. */
 export type CreateStatus = 'sign-in' | 'ready' | 'connecting' | 'failed' | 'unavailable';
 
-/** The draft as a community edit for the hosting node; the address is sent only when the owner changed it. */
-const toHostEdit = ({ communityAddress, address, ...edit }: Record<string, unknown>) => (address && address !== communityAddress ? { ...edit, address } : edit);
+/** An edit's address renames the community, so it is sent only when the draft changes the address the community has now. */
+const withoutUnchangedAddress = ({ address, ...edit }: PublishCommunityEditOptions, currentAddress: string | undefined): PublishCommunityEditOptions =>
+  address && address !== currentAddress ? { ...edit, address } : edit;
+
+const isName = (address: unknown): address is string => typeof address === 'string' && address.includes('.');
+
+/**
+ * Whether saving replaces the community's name with another one. Posts are signed for the name they were made under, so
+ * the community then hides them. A first name, or going back to the public key, hides nothing.
+ */
+const replacesName = (address: unknown, newAddress: unknown) => isName(address) && isName(newAddress) && address !== newAddress;
 
 type HostState = { status: string; error?: string };
 const getCreateStatus = (defaultHostStatus: string, isConnectedToRpc: boolean): CreateStatus => {
@@ -158,9 +176,17 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     hasSetDefaultChallenge.current = true;
   }, [isCreating, account, createStatus, challengesSettings, resetDraft, setDraft]);
 
-  // An existing community's draft starts from its loaded settings, and is kept while the same community stays open.
+  // An existing community's draft starts from its loaded settings, and is kept while the same community stays open. If the
+  // community is renamed meanwhile, an address the owner has not changed follows it.
   useEffect(() => {
-    if (isCreating || !hasLoaded || useCommunitySettingsStore.getState().communityAddress === communityAddress) return;
+    if (isCreating || !hasLoaded) return;
+    const draft = useCommunitySettingsStore.getState();
+    if (draft.communityAddress === communityAddress) {
+      if (draft.recordAddress === address) return;
+      if (draft.address === draft.currentAddress && draft.address !== address) setDraft({ address });
+      useCommunitySettingsStore.setState({ currentAddress: address, recordAddress: address });
+      return;
+    }
     resetDraft();
     setDraft({
       title: title ?? '',
@@ -172,6 +198,8 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       settings: settings ?? {},
       challenges: challenges ?? [],
       communityAddress,
+      currentAddress: address,
+      recordAddress: address,
     });
   }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
 
@@ -191,14 +219,22 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     // An edit that carries features replaces all of them, so a changed gallery limit goes in with the community's current ones.
     ...(draftGalleryLimit !== undefined && { features: withMaxPostGalleryItems(features, draftGalleryLimit) }),
   };
-  const actionOptions = {
-    ...draftOptions,
-    onError: (actionError: Error) => {
-      actionErrorRef.current = actionError;
-    },
+  const onError = (actionError: Error) => {
+    actionErrorRef.current = actionError;
   };
-  const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit(actionOptions);
-  const { error: createError, createdCommunity, createCommunity } = useCreateCommunity(actionOptions);
+  const currentAddress = useCommunitySettingsStore((state) => state.currentAddress);
+  const edit = withoutUnchangedAddress(draftOptions, currentAddress);
+  // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
+  // The draft can belong to another community by now, if one was opened during the save.
+  const recordAcceptedAddress = () => {
+    if (edit.address && useCommunitySettingsStore.getState().communityAddress === communityAddress) useCommunitySettingsStore.setState({ currentAddress: edit.address });
+  };
+  // Publishing resolves once the edit is sent; the community accepts or rejects it later, in a challenge verification.
+  const onChallengeVerification = async ({ challengeSuccess }: { challengeSuccess?: boolean }) => {
+    if (challengeSuccess) recordAcceptedAddress();
+  };
+  const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit({ ...edit, onError, onChallengeVerification });
+  const { error: createError, createdCommunity, createCommunity } = useCreateCommunity({ ...draftOptions, onError });
   const [hostCreated, setHostCreated] = useState<{ address: string; startError?: string }>();
   const [submitted, setSubmitted] = useState<{ owner: string; directoryCode: string }>();
   // A late creation result belongs to the account that submitted it, even if another account has since signed in.
@@ -218,13 +254,29 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (publishError || createError) setError(publishError || createError);
   }
 
-  /** Publishes the draft as an edit of the community; resolves the error it failed with, if any, or SignInRequiredError. */
+  /**
+   * Publishes the draft as an edit of the community, after a confirmation if it replaces the community's name; resolves
+   * the error it failed with, if any, SignInRequiredError or SaveCancelledError.
+   */
   const save = async (): Promise<Error | undefined> => {
     if (!requireSignIn()) return new SignInRequiredError();
+    const newAddress = edit.address;
+    if (
+      replacesName(currentAddress, newAddress) &&
+      !window.confirm(t('change_address_confirm', { oldAddress: currentAddress, newAddress, interpolation: { escapeValue: false } }))
+    )
+      return new SaveCancelledError();
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
-    const publish = hosted ? () => hostedCommunity.edit(toHostEdit(draftOptions)) : publishCommunityEdit;
+    const publishToHost = async () => {
+      const { communityAddress: _route, ...hostEdit } = edit;
+      const edited = await hostedCommunity.edit(hostEdit);
+      // A host that does not support address changes ignores them without an error.
+      if (newAddress && edited.address !== newAddress) throw new Error(t('address_change_ignored'));
+      recordAcceptedAddress();
+    };
+    const publish = hosted ? publishToHost : publishCommunityEdit;
     try {
       await publish();
     } catch (caught) {

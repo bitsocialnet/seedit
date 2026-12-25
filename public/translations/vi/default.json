@@ -583,6 +583,8 @@
   "retry_missing_identity": "Không thể xác minh bản nháp gốc hoặc tác giả. Bạn vẫn có thể sao chép văn bản.",
   "try_saving_again": "Thử lưu lại",
   "cancelled_draft_save_error": "Không thể lưu trạng thái hủy. Hãy thử lưu lại bản nháp này trên thiết bị này mà không gửi lại.",
+  "change_address_confirm": "Đổi địa chỉ từ {{oldAddress}} sang {{newAddress}} sẽ ẩn mọi bài đăng được viết dưới {{oldAddress}}. Các bài đăng không bị xóa và sẽ hiện lại nếu bạn đổi về địa chỉ cũ. Những người mở {{oldAddress}} sẽ cần địa chỉ mới.\n\nĐổi địa chỉ?",
+  "address_change_ignored": "Máy chủ của cộng đồng này không đổi địa chỉ. Các thay đổi khác của bạn đã được lưu.",
   "gold_buy_heading": "Mua seedit gold",
   "gold_buy_testnet": "Đây là bản triển khai thử nghiệm trên {{network}}. Chỉ thanh toán bằng ETH thử nghiệm.",
   "gold_buy_sign_in": "Seedit gold được cấp cho một tài khoản. <1>Đăng nhập</1> hoặc <2>đăng ký</2> để mua.",
