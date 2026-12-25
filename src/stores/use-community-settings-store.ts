@@ -14,6 +14,10 @@ export type CommunitySettingsState = {
   /** The post gallery limit the draft sets; undefined until it is changed, so a save leaves the community's features alone. */
   maxPostGalleryItems: number | undefined;
   communityAddress: string | undefined;
+  /** The address the community has now: the one its record shows, or the one last saved from this draft until the record changes. */
+  currentAddress: string | undefined;
+  /** The address the community's record showed when `currentAddress` was last taken from it. */
+  recordAddress: string | undefined;
   // Keep a creation draft only for the account that started it.
   createDraftOwner: string | undefined;
   // A directory application is never a PKC community field or a subscription.
@@ -34,6 +38,8 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
   settings: undefined,
   maxPostGalleryItems: undefined,
   communityAddress: undefined,
+  currentAddress: undefined,
+  recordAddress: undefined,
   createDraftOwner: undefined,
   proposedDirectory: '',
   publishCommunityEditOptions: {},
@@ -70,6 +76,8 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
         settings: undefined,
         maxPostGalleryItems: undefined,
         communityAddress: undefined,
+        currentAddress: undefined,
+        recordAddress: undefined,
         createDraftOwner: undefined,
         proposedDirectory: '',
         publishCommunityEditOptions: {},

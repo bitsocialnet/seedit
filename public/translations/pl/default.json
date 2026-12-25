@@ -582,5 +582,7 @@
   "retry_needs_locks": "Ta przeglądarka nie może zapobiec dublowaniu prób ponownej publikacji. Nadal możesz skopiować tekst.",
   "retry_missing_identity": "Nie udało się zweryfikować oryginalnego szkicu lub autora. Nadal możesz skopiować tekst.",
   "try_saving_again": "Spróbuj zapisać ponownie",
-  "cancelled_draft_save_error": "Nie udało się zapisać informacji o anulowaniu. Spróbuj ponownie zapisać ten szkic na tym urządzeniu bez ponownego wysyłania."
+  "cancelled_draft_save_error": "Nie udało się zapisać informacji o anulowaniu. Spróbuj ponownie zapisać ten szkic na tym urządzeniu bez ponownego wysyłania.",
+  "change_address_confirm": "Zmiana adresu z {{oldAddress}} na {{newAddress}} ukryje wszystkie posty napisane pod {{oldAddress}}. Posty nie zostaną usunięte i pojawią się ponownie po powrocie do starego adresu. Osoby otwierające {{oldAddress}} będą potrzebować nowego adresu.\n\nZmienić adres?",
+  "address_change_ignored": "Host tej społeczności nie zmienił adresu. Pozostałe zmiany zostały zapisane."
 }
