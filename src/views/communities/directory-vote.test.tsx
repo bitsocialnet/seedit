@@ -7,7 +7,16 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DirectoryCandidates, DirectoryIndex, DirectoryVoteNotice } from './directory-vote';
 
+const votingState = vi.hoisted(() => ({
+  tally: { state: 'unavailable', reason: 'no-voter' } as Record<string, unknown>,
+  toggleVote: vi.fn(async () => ({ status: 'voted' })),
+}));
+
+vi.mock('../../hooks/use-vote-tally', () => ({ useVoteTally: () => votingState.tally }));
+vi.mock('../../hooks/use-directory-vote', () => ({ useDirectoryVote: () => ({ toggleVote: votingState.toggleVote }) }));
+
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => ({ pkc: {} }),
   useCommunities: () => ({
     communities: {
       'aww.bso': { address: 'aww.bso', title: 'Aww' },
@@ -34,6 +43,7 @@ vi.mock('../../components/subscribe-button', async () => {
 });
 
 vi.mock('react-i18next', () => ({
+  Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
   useTranslation: () => ({
     t: (key: string, values?: Record<string, string | number>) => {
       const translations: Record<string, string> = {
@@ -41,8 +51,7 @@ vi.mock('react-i18next', () => ({
         directory_candidates_count: `candidates: ${values?.count}`,
         directory_list_revision: `directory revision ${values?.revision}`,
         directory_vote_explanation: "Seedit's short s/ routes are directories: communities compete for each route, and the highest rated candidate resolves it.",
-        directory_vote_not_open: 'Voting is not open yet.',
-        directory_vote_eligibility_link: 'see how eligibility will work',
+        directory_vote_winner_pending: `s/${values?.directoryCode} still opens ${values?.address}`,
         directory_winner_explanation: 'Highest rated candidate, so it currently resolves this route.',
         current_winner: 'current winner:',
         search_directories: 'search directories',
@@ -71,8 +80,8 @@ vi.mock('../../hooks/use-directory-list', () => ({
         communities:
           directoryCode === 'aww'
             ? [
-                { address: 'aww.bso', owner: 'first-owner.bso', score: 10, tags: ['cute'] },
-                { address: 'cute-animals.bso', owner: 'second-owner.bso', score: 5, tags: ['animals'] },
+                { address: 'aww.bso', publicKey: '12D3KooWAww', owner: 'first-owner.bso', score: 10, tags: ['cute'] },
+                { address: 'cute-animals.bso', publicKey: '12D3KooWCute', owner: 'second-owner.bso', score: 5, tags: ['animals'] },
               ]
             : [{ address: `${directoryCode}.bso` }],
       },
@@ -82,16 +91,28 @@ vi.mock('../../hooks/use-directory-list', () => ({
   },
 }));
 
+interface MockItemProps {
+  community: { address: string; title?: string };
+  index: number;
+  isWinner: boolean;
+  score?: string | number;
+  isNominated: boolean;
+  vote: { disabled: boolean; onVote: () => void };
+}
+
 vi.mock('./community-item', () => ({
-  default: ({ community, index, isWinner }: { community: { address: string; title?: string }; index: number; isWinner: boolean }) =>
+  default: ({ community, index, isWinner, score, isNominated, vote }: MockItemProps) =>
     createElement(
       'div',
       {
         'data-community-address': community.address,
         'data-rank': index + 1,
         'data-winner': isWinner,
+        'data-score': score,
+        'data-nominated': isNominated,
       },
       community.title ?? community.address,
+      createElement('button', { type: 'button', disabled: vote.disabled, onClick: vote.onVote }, 'vote'),
     ),
   NoCommunitiesMessage: () => createElement('div', null, 'nothing found'),
 }));
@@ -102,10 +123,37 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 let root: Root;
 let container: HTMLDivElement;
 
-const render = (element: React.ReactNode) =>
-  act(() => {
+const render = async (element: React.ReactNode) => {
+  await act(async () => {
     root.render(createElement(HashRouter, null, element));
   });
+  // The voting code is downloaded on demand.
+  await act(async () => void (await vi.dynamicImportSettled()));
+};
+
+// A new key remounts the page, so it reads the mocked vote again.
+let visit = 0;
+const renderCandidates = (directoryCode: string) => {
+  window.location.hash = `#/communities/directories/${directoryCode}`;
+  return render(
+    createElement(Routes, { key: visit++ }, createElement(Route, { path: '/communities/directories/:directoryCode', element: createElement(DirectoryCandidates) })),
+  );
+};
+
+const liveTally = (bucketChainId: number, weights: Record<string, number>) => ({
+  state: 'ready',
+  criteria: { bucketChainId },
+  contest: {},
+  tally: {
+    contestId: 'seedit-dir-aww-vote-test-1',
+    ranking: Object.entries(weights).map(([publicKey, weight]) => ({ community: { publicKey }, weight: BigInt(weight), chainVerified: true })),
+  },
+});
+
+const readRows = () =>
+  Array.from(container.querySelectorAll('[data-community-address]')).map((row) =>
+    ['address', 'score', 'winner', 'nominated'].map((name) => row.getAttribute(name === 'address' ? 'data-community-address' : `data-${name}`)),
+  );
 
 describe('directory vote views', () => {
   beforeEach(() => {
@@ -119,10 +167,12 @@ describe('directory vote views', () => {
     container.remove();
     window.location.hash = '';
     unfetchedLists.clear();
+    votingState.tally = { state: 'unavailable', reason: 'no-voter' };
+    votingState.toggleVote.mockClear();
   });
 
-  it('presents the directory index as a descriptive list with explicit winners', () => {
-    render(createElement(DirectoryIndex));
+  it('presents the directory index as a descriptive list with explicit winners', async () => {
+    await render(createElement(DirectoryIndex));
 
     const directoryList = container.querySelector('ul[role="list"]');
     const rows = directoryList?.querySelectorAll('li');
@@ -144,7 +194,7 @@ describe('directory vote views', () => {
   });
 
   it('filters directories when a tag is selected', async () => {
-    render(createElement(DirectoryIndex));
+    await render(createElement(DirectoryIndex));
 
     const animalsTag = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find((button) => button.textContent === 'animals');
     await act(async () => animalsTag?.click());
@@ -156,27 +206,23 @@ describe('directory vote views', () => {
     expect(container.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe('animals');
   });
 
-  it('links the eligibility action to the gold explanation', () => {
-    render(createElement(DirectoryVoteNotice));
-
-    const eligibilityLink = container.querySelector<HTMLAnchorElement>('a[href="#/gold"]');
-
-    expect(eligibilityLink?.textContent).toBe('see how eligibility will work');
+  it('explains the directories', async () => {
+    await render(createElement(DirectoryVoteNotice));
+    expect(container.textContent).toContain('communities compete for each route');
   });
 
-  it('links an individual directory back to the directory index', () => {
-    window.location.hash = '#/communities/directories/aww';
-    render(createElement(Routes, null, createElement(Route, { path: '/communities/directories/:directoryCode', element: createElement(DirectoryCandidates) })));
+  it('links an individual directory back to the directory index', async () => {
+    await renderCandidates('aww');
 
     const backLink = container.querySelector<HTMLAnchorElement>('a[href="#/communities/directories"]');
 
     expect(backLink?.textContent).toContain('back to all directories');
   });
 
-  it('shows a directory list that has not been fetched yet as loading or failed, not as empty', () => {
+  it('shows a directory list that has not been fetched yet as loading or failed, not as empty', async () => {
     unfetchedLists.set('aww', { loading: true, error: null });
     unfetchedLists.set('cats', { loading: false, error: new Error('Directory list request failed with 503') });
-    render(createElement(DirectoryIndex));
+    await render(createElement(DirectoryIndex));
 
     const rows = Array.from(container.querySelectorAll('ul[role="list"] > li'));
     const awwRow = rows.find((row) => row.textContent?.includes('s/aww'));
@@ -188,22 +234,19 @@ describe('directory vote views', () => {
 
     act(() => root.unmount());
     root = createRoot(container);
-    window.location.hash = '#/communities/directories/aww';
-    render(createElement(Routes, null, createElement(Route, { path: '/communities/directories/:directoryCode', element: createElement(DirectoryCandidates) })));
+    await renderCandidates('aww');
     expect(container.textContent).toContain('loading');
     expect(container.textContent).not.toContain('nothing found');
 
     act(() => root.unmount());
     root = createRoot(container);
-    window.location.hash = '#/communities/directories/cats';
-    render(createElement(Routes, null, createElement(Route, { path: '/communities/directories/:directoryCode', element: createElement(DirectoryCandidates) })));
+    await renderCandidates('cats');
     expect(container.textContent).toContain('Directory list request failed with 503');
     expect(container.textContent).not.toContain('nothing found');
   });
 
   it('searches a directory without changing candidate ranks or winner state', async () => {
-    window.location.hash = '#/communities/directories/aww';
-    render(createElement(Routes, null, createElement(Route, { path: '/communities/directories/:directoryCode', element: createElement(DirectoryCandidates) })));
+    await renderCandidates('aww');
 
     const searchInput = container.querySelector<HTMLInputElement>('input[type="search"]');
     expect(searchInput?.getAttribute('placeholder')).toBe('search communities in this directory');
@@ -221,5 +264,53 @@ describe('directory vote views', () => {
     expect(visibleCandidate?.getAttribute('data-community-address')).toBe('cute-animals.bso');
     expect(visibleCandidate?.getAttribute('data-rank')).toBe('2');
     expect(visibleCandidate?.getAttribute('data-winner')).toBe('false');
+  });
+
+  it('shows testnet votes without changing the listed order or the winner', async () => {
+    votingState.tally = liveTally(84532, { '12D3KooWCute': 9, '12D3KooWNominee': 20 });
+    await renderCandidates('aww');
+
+    expect(readRows()).toEqual([
+      ['aww.bso', '0', 'true', 'false'],
+      ['cute-animals.bso', '9', 'false', 'false'],
+      ['12D3KooWNominee', '20', 'false', 'true'],
+    ]);
+    expect(container.textContent).not.toContain('still opens');
+  });
+
+  it('orders by mainnet votes and picks the winner by them, saying where the route leads until the list follows', async () => {
+    votingState.tally = liveTally(1, { '12D3KooWCute': 9, '12D3KooWAww': 2 });
+    await renderCandidates('aww');
+
+    expect(readRows()).toEqual([
+      ['cute-animals.bso', '9', 'true', 'false'],
+      ['aww.bso', '2', 'false', 'false'],
+    ]);
+    expect(container.textContent).toContain('s/aww still opens aww.bso');
+
+    votingState.tally = liveTally(1, { '12D3KooWAww': 10 });
+    await renderCandidates('aww');
+    expect(readRows()[0]).toEqual(['aww.bso', '10', 'true', 'false']);
+    expect(container.textContent).not.toContain('still opens');
+  });
+
+  it('keeps the listed winner of a mainnet directory nobody has voted in', async () => {
+    votingState.tally = liveTally(1, {});
+    await renderCandidates('aww');
+
+    expect(readRows().filter(([, , isWinner]) => isWinner === 'true')).toEqual([['aww.bso', '0', 'true', 'false']]);
+    expect(container.textContent).not.toContain('still opens');
+  });
+
+  it('votes from a row, and keeps the rows inert without a peer-to-peer node', async () => {
+    await renderCandidates('aww');
+    const voteButtons = () => container.querySelectorAll<HTMLButtonElement>('[data-community-address] button');
+    expect(voteButtons()[1].disabled).toBe(true);
+    expect(container.textContent).toContain('directory_voting_unavailable');
+
+    votingState.tally = liveTally(84532, {});
+    await renderCandidates('aww');
+    await act(async () => voteButtons()[1].click());
+    expect(votingState.toggleVote).toHaveBeenCalledWith({ name: 'cute-animals.bso', publicKey: '12D3KooWCute' });
   });
 });

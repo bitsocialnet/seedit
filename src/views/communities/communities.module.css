@@ -93,16 +93,28 @@
   background-image: url("/assets/buttons/arrow-up.png");
 }
 
+.voteButton {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+
+.voteButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.voteButton:focus-visible {
+  outline: 1px dotted var(--border-contrast);
+  outline-offset: 1px;
+}
+
 .upvoted {
   background-image: url("/assets/buttons/arrow-upvoted.png") !important;
 }
 
 .arrowDown {
   background-image: url("/assets/buttons/arrow-down.png");
-}
-
-.downvoted {
-  background-image: url("/assets/buttons/arrow-downvoted.png") !important;
 }
 
 .score {

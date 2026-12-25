@@ -1,17 +1,25 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { useDirectoryCandidates, useDirectoryEntry, useDirectoryIndex, useDirectoryRoute, useDirectorySearchQuery } from '../../hooks/use-directories';
+import {
+  useDirectoryCandidates,
+  useDirectoryEntry,
+  type DirectoryCandidate,
+  useDirectoryIndex,
+  useDirectoryRoute,
+  useDirectorySearchQuery,
+} from '../../hooks/use-directories';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { DIRECTORY_INDEX_PATH, getCommunityPath, getDirectoryCandidatesPath, getDirectoryPath } from '../../lib/utils/community-route-utils';
 import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
 import { getDirectoryCommunityProposalUrl, getNewDirectoryProposalUrl } from '../../lib/utils/directory-proposal-utils';
 import { deriveCommunityNsfw } from '../../lib/utils/nsfw-utils';
+import DirectoryVoting, { DirectoryVoteForm, DirectoryVoteStatus, type DirectoryVotingState } from '../../components/directory-voting';
 import ErrorDisplay from '../../components/error-display';
 import { ModernJoinButton } from '../../components/modern-community-about';
 import ModernCommunityRow from '../../components/modern-community-row';
 import ModernNotFound from '../../components/modern-not-found';
-import { ExternalLinkIcon, PlusIcon, SearchIcon } from '../../components/modern-icons';
+import { ExternalLinkIcon, PlusIcon, SearchIcon, UpvoteIcon } from '../../components/modern-icons';
 import { ModernColumns, ModernRailSection, modernStyles } from '../../components/modern-layout';
 import styles from './modern-directories.module.css';
 
@@ -42,17 +50,10 @@ const Tags = ({ tags, onSelect }: { tags: string[] | undefined; onSelect?: (tag:
     </ul>
   ) : null;
 
-/** Why the directories exist, and that voting has not opened. */
+/** Why the directories exist. */
 const VoteNotice = () => {
   const { t } = useTranslation();
-  return (
-    <p className={styles.notice}>
-      {t('directory_vote_explanation')} {t('directory_vote_not_open')}{' '}
-      <Link to='/gold' className={styles.textLink}>
-        {t('directory_vote_eligibility_link')}
-      </Link>
-    </p>
-  );
+  return <p className={styles.notice}>{t('directory_vote_explanation')}</p>;
 };
 
 /** Proposing a directory, or a community for this one, happens on GitHub. */
@@ -149,10 +150,129 @@ const DirectoryIndex = () => {
   );
 };
 
+const voteFormClasses = {
+  form: styles.voteForm,
+  label: styles.voteFormLabel,
+  input: styles.voteFormInput,
+  button: modernStyles.secondaryButton,
+  buttonText: modernStyles.sentenceCase,
+};
+
+interface VoteButtonProps {
+  voting: DirectoryVotingState;
+  candidate: DirectoryCandidate;
+}
+
+const VoteButton = ({ voting, candidate: { candidate, votes, isVoteCountPending } }: VoteButtonProps) => {
+  const { t } = useTranslation();
+  const isVoted = voting.isVoted(candidate);
+  const isPending = voting.isPending(candidate);
+  const label = t(isVoted ? 'directory_unvote' : 'upvote');
+  return (
+    <div className={`${styles.vote} ${isVoted ? styles.voted : ''}`}>
+      <button
+        type='button'
+        className={styles.voteButton}
+        title={label}
+        aria-label={label}
+        aria-pressed={isVoted}
+        aria-busy={isPending}
+        disabled={!voting.canVote}
+        onClick={() => voting.vote(candidate)}
+      >
+        <UpvoteIcon size={18} />
+      </button>
+      <span className={styles.voteCount} title={voting.isTestnet ? t('directory_test_votes') : undefined}>
+        {isPending ? '…' : (votes?.toString() ?? candidate.score ?? '•')}
+        {isVoteCountPending && (
+          <sup title={t('pending')} aria-label={t('pending')}>
+            ?
+          </sup>
+        )}
+      </span>
+    </div>
+  );
+};
+
+interface CandidateRowsProps {
+  directoryCode: SeeditDirectoryCode;
+  query: string;
+  voting: DirectoryVotingState;
+}
+
+const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => {
+  const { t } = useTranslation();
+  const { list, error, winner, listedWinner, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
+    tally: voting.tally,
+    orderByVotes: voting.isTestnet === false,
+  });
+
+  if (!list) {
+    return error ? (
+      <div className={styles.error}>
+        <ErrorDisplay error={error} />
+      </div>
+    ) : (
+      <p className={styles.empty} role='status'>{`${t('loading')}…`}</p>
+    );
+  }
+
+  return (
+    <>
+      <DirectoryVoteStatus voting={voting} directoryCode={directoryCode} className={`${styles.notice} ${styles.voteStatus}`} linkClassName={styles.textLink} />
+      {/* The route follows the published list, so a vote it does not carry yet must not read as where s/ leads. */}
+      {listedWinner && winner?.address !== listedWinner.address && (
+        <p className={styles.notice}>
+          {t('directory_vote_winner_pending', { directoryCode, address: getDisplayAddress(listedWinner.address), interpolation: { escapeValue: false } })}
+        </p>
+      )}
+      {visibleCandidates.length === 0 ? (
+        <p className={styles.empty}>{capitalize(t('nothing_found'))}</p>
+      ) : (
+        <ol className={styles.candidates}>
+          {visibleCandidates.map((row) => {
+            const { candidate, community, rankIndex, isWinner, nominated } = row;
+            // Only the published winner is joined as the directory's choice, so any other row subscribes to its exact address.
+            const isListedWinner = candidate.address === listedWinner?.address;
+            return (
+              <li key={candidate.address} className={styles.candidate}>
+                <span className={styles.rank} aria-label={`Rank ${rankIndex + 1}`}>
+                  {rankIndex + 1}
+                </span>
+                <VoteButton voting={voting} candidate={row} />
+                <ModernCommunityRow
+                  address={candidate.address}
+                  community={community.createdAt ? community : undefined}
+                  nsfw={deriveCommunityNsfw(community, candidate) === true}
+                  tags={candidate.tags}
+                  directoryCode={isListedWinner ? directoryCode : undefined}
+                  directoryRevision={list.revision}
+                  facts={
+                    <>
+                      {isWinner && <span className={`${styles.badge} ${modernStyles.sentenceCase}`}>{t('winner')}</span>}
+                      {nominated && <span className={modernStyles.sentenceCase}>{t('directory_nominated')}</span>}
+                      {candidate.owner && (
+                        <span title={candidate.owner}>
+                          <span className={modernStyles.sentenceCase}>{t('owner')}</span> u/{getDisplayAddress(candidate.owner)}
+                        </span>
+                      )}
+                    </>
+                  }
+                />
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <DirectoryVoteForm voting={voting} classes={voteFormClasses} />
+    </>
+  );
+};
+
 const DirectoryCandidates = ({ directoryCode }: { directoryCode: SeeditDirectoryCode }) => {
   const { t } = useTranslation();
   const { query, setQuery } = useDirectorySearchQuery();
-  const { list, error, title, description, ranked, visibleCandidates } = useDirectoryCandidates(directoryCode, query);
+  const { list, title, description } = useDirectoryEntry(directoryCode);
 
   return (
     <>
@@ -173,45 +293,7 @@ const DirectoryCandidates = ({ directoryCode }: { directoryCode: SeeditDirectory
       </header>
       <VoteNotice />
       <SearchField label={t('search_communities')} query={query} onQueryChange={setQuery} />
-      {!list ? (
-        error ? (
-          <div className={styles.error}>
-            <ErrorDisplay error={error} />
-          </div>
-        ) : (
-          <p className={styles.empty} role='status'>{`${t('loading')}…`}</p>
-        )
-      ) : ranked.length === 0 || visibleCandidates.length === 0 ? (
-        <p className={styles.empty}>{capitalize(t('nothing_found'))}</p>
-      ) : (
-        <ol className={styles.candidates}>
-          {visibleCandidates.map(({ candidate, community, rankIndex }) => (
-            <li key={candidate.address} className={styles.candidate}>
-              <span className={styles.rank} aria-label={`Rank ${rankIndex + 1}`}>
-                {rankIndex + 1}
-              </span>
-              <ModernCommunityRow
-                address={candidate.address}
-                community={community.createdAt ? community : undefined}
-                nsfw={deriveCommunityNsfw(community, candidate) === true}
-                tags={candidate.tags}
-                directoryCode={directoryCode}
-                directoryRevision={list.revision}
-                facts={
-                  <>
-                    {rankIndex === 0 && <span className={`${styles.badge} ${modernStyles.sentenceCase}`}>{t('winner')}</span>}
-                    {candidate.owner && (
-                      <span title={candidate.owner}>
-                        <span className={modernStyles.sentenceCase}>{t('owner')}</span> u/{getDisplayAddress(candidate.owner)}
-                      </span>
-                    )}
-                  </>
-                }
-              />
-            </li>
-          ))}
-        </ol>
-      )}
+      <DirectoryVoting directoryCode={directoryCode}>{(voting) => <CandidateRows directoryCode={directoryCode} query={query} voting={voting} />}</DirectoryVoting>
     </>
   );
 };

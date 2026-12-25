@@ -5,6 +5,7 @@ import { deriveCommunityNsfw } from '../../lib/utils/nsfw-utils';
 import { useDirectoryCandidates, useDirectoryEntry, useDirectoryIndex, useDirectoryRoute, useDirectorySearchQuery } from '../../hooks/use-directories';
 import { DIRECTORY_INDEX_PATH, getCommunityPath, getDirectoryCandidatesPath, getDirectoryPath } from '../../lib/utils/community-route-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
+import DirectoryVoting, { DirectoryVoteForm, DirectoryVoteStatus, type DirectoryVotingState } from '../../components/directory-voting';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
 import SubscribeButton from '../../components/subscribe-button';
@@ -12,6 +13,8 @@ import CommunityItem, { NoCommunitiesMessage } from './community-item';
 import DirectorySearch from './directory-search';
 import communityStyles from './communities.module.css';
 import styles from './directory-vote.module.css';
+
+const voteFormClasses = { form: styles.voteForm, label: styles.voteFormLabel, input: styles.voteFormInput, button: styles.voteFormButton };
 
 const DirectoryTags = ({ tags, onSelect }: { tags: string[] | undefined; onSelect?: (tag: string) => void }) =>
   tags?.length ? (
@@ -93,10 +96,77 @@ export const DirectoryIndex = () => {
   );
 };
 
+interface CandidateRowsProps {
+  directoryCode: SeeditDirectoryCode;
+  query: string;
+  voting: DirectoryVotingState;
+}
+
+const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => {
+  const { t } = useTranslation();
+  const { list, error, ranked, winner, listedWinner, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
+    tally: voting.tally,
+    orderByVotes: voting.isTestnet === false,
+  });
+
+  if (!list) {
+    return error ? (
+      <ErrorDisplay error={error} />
+    ) : (
+      <p className={styles.directoryNoResults}>
+        <LoadingEllipsis string={t('loading')} />
+      </p>
+    );
+  }
+  // The route follows the published list, so a vote it does not carry yet must not read as where s/ leads.
+  const isListBehindVotes = winner?.address !== listedWinner?.address;
+
+  return (
+    <>
+      <DirectoryVoteStatus voting={voting} directoryCode={directoryCode} className={styles.voteStatus} />
+      {isListBehindVotes && listedWinner && (
+        <p className={styles.voteStatus}>
+          {t('directory_vote_winner_pending', { directoryCode, address: getDisplayAddress(listedWinner.address), interpolation: { escapeValue: false } })}
+        </p>
+      )}
+      {ranked.length === 0 ? (
+        <NoCommunitiesMessage />
+      ) : visibleCandidates.length === 0 ? (
+        <p className={styles.directoryNoResults}>{t('no_matches_found_for', { query })}</p>
+      ) : (
+        visibleCandidates.map(({ candidate, community, rankIndex, isWinner, votes, isVoteCountPending, nominated }) => (
+          <CommunityItem
+            key={candidate.address}
+            community={community}
+            index={rankIndex}
+            score={votes?.toString() ?? candidate.score}
+            owner={candidate.owner}
+            isWinner={isWinner}
+            winnerTitle={isListBehindVotes ? '' : t('directory_winner_explanation')}
+            isNominated={nominated}
+            vote={{
+              isVoted: voting.isVoted(candidate),
+              isPending: voting.isPending(candidate),
+              isCountPending: isVoteCountPending,
+              isTestnet: voting.isTestnet === true,
+              disabled: !voting.canVote,
+              onVote: () => voting.vote(candidate),
+            }}
+            nsfw={deriveCommunityNsfw(community, candidate)}
+            tags={candidate.tags}
+            linkTags={false}
+          />
+        ))
+      )}
+      <DirectoryVoteForm voting={voting} classes={voteFormClasses} />
+    </>
+  );
+};
+
 const DirectoryCandidateList = ({ directoryCode }: { directoryCode: SeeditDirectoryCode }) => {
   const { t } = useTranslation();
   const { query, setQuery } = useDirectorySearchQuery();
-  const { list, error, title, description, ranked, visibleCandidates } = useDirectoryCandidates(directoryCode, query);
+  const { list, title, description } = useDirectoryEntry(directoryCode);
 
   return (
     <>
@@ -115,33 +185,7 @@ const DirectoryCandidateList = ({ directoryCode }: { directoryCode: SeeditDirect
         <DirectoryTags tags={list?.tags} />
       </div>
       <DirectorySearch label={t('search_communities')} query={query} onQueryChange={setQuery} />
-      {!list ? (
-        error ? (
-          <ErrorDisplay error={error} />
-        ) : (
-          <p className={styles.directoryNoResults}>
-            <LoadingEllipsis string={t('loading')} />
-          </p>
-        )
-      ) : ranked.length === 0 ? (
-        <NoCommunitiesMessage />
-      ) : visibleCandidates.length === 0 ? (
-        <p className={styles.directoryNoResults}>{t('no_matches_found_for', { query })}</p>
-      ) : (
-        visibleCandidates.map(({ candidate, community, rankIndex }) => (
-          <CommunityItem
-            key={candidate.address}
-            community={community}
-            index={rankIndex}
-            score={candidate.score}
-            owner={candidate.owner}
-            isWinner={rankIndex === 0}
-            nsfw={deriveCommunityNsfw(community, candidate)}
-            tags={candidate.tags}
-            linkTags={false}
-          />
-        ))
-      )}
+      <DirectoryVoting directoryCode={directoryCode}>{(voting) => <CandidateRows directoryCode={directoryCode} query={query} voting={voting} />}</DirectoryVoting>
     </>
   );
 };
@@ -158,16 +202,13 @@ export const DirectoryCandidates = () => {
   return <DirectoryCandidateList directoryCode={directoryCode} />;
 };
 
-/** Explains directory voting and why the controls are inert, above every directory view. */
+/** Explains what the directories are, above every directory view. */
 export const DirectoryVoteNotice = () => {
   const { t } = useTranslation();
 
   return (
     <div className={communityStyles.infobar}>
       <div>{t('directory_vote_explanation')}</div>
-      <div className={styles.eligibility}>
-        {t('directory_vote_not_open')} <Link to='/gold'>{t('directory_vote_eligibility_link')}</Link>
-      </div>
     </div>
   );
 };
