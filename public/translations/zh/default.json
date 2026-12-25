@@ -583,6 +583,8 @@
   "retry_missing_identity": "无法验证原始草稿或作者。你仍可复制文本。",
   "try_saving_again": "重试保存",
   "cancelled_draft_save_error": "取消状态保存失败。请重试，将这份草稿保存到本设备上。草稿不会被重新发送。",
+  "change_address_confirm": "将地址从 {{oldAddress}} 更改为 {{newAddress}} 会隐藏以 {{oldAddress}} 发布的所有帖子。帖子不会被删除，改回旧地址后会重新显示。打开 {{oldAddress}} 的人需要使用新地址。\n\n要更改地址吗？",
+  "address_change_ignored": "此社区的主机没有更改地址。您的其他更改已保存。",
   "gold_buy_heading": "购买 seedit gold",
   "gold_buy_testnet": "这是 {{network}} 上的测试部署。请仅使用测试 ETH 支付。",
   "gold_buy_sign_in": "seedit gold 会发放到账号。请<1>登录</1>或<2>注册</2>后购买。",

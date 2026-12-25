@@ -583,6 +583,8 @@
   "retry_missing_identity": "Det gick inte att verifiera det ursprungliga utkastet eller författaren. Du kan fortfarande kopiera texten.",
   "try_saving_again": "Försök spara igen",
   "cancelled_draft_save_error": "Det gick inte att spara att publiceringen avbröts. Försök igen för att spara utkastet på den här enheten utan att skicka det på nytt.",
+  "change_address_confirm": "Om du ändrar adressen från {{oldAddress}} till {{newAddress}} döljs alla inlägg som har skrivits under {{oldAddress}}. Inläggen raderas inte och visas igen om du byter tillbaka. De som öppnar {{oldAddress}} behöver den nya adressen.\n\nVill du ändra adressen?",
+  "address_change_ignored": "Gemenskapens värd ändrade inte adressen. Dina andra ändringar sparades.",
   "gold_buy_heading": "Köp seedit gold",
   "gold_buy_testnet": "Det här är en testdriftsättning på {{network}}. Betala endast med test-ETH.",
   "gold_buy_sign_in": "Seedit gold utfärdas till ett konto. <1>Logga in</1> eller <2>registrera dig</2> för att köpa det.",

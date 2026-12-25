@@ -583,6 +583,8 @@
   "retry_missing_identity": "Der ursprüngliche Entwurf oder der Autor konnte nicht verifiziert werden. Du kannst den Text weiterhin kopieren.",
   "try_saving_again": "Speichern erneut versuchen",
   "cancelled_draft_save_error": "Der Abbruch konnte nicht gespeichert werden. Versuche erneut, diesen Entwurf auf diesem Gerät zu speichern, ohne ihn noch einmal zu senden.",
+  "change_address_confirm": "Wenn du die Adresse von {{oldAddress}} zu {{newAddress}} änderst, werden alle Beiträge ausgeblendet, die unter {{oldAddress}} entstanden sind. Sie werden nicht gelöscht und erscheinen wieder, wenn du zur alten Adresse zurückkehrst. Wer {{oldAddress}} öffnet, braucht die neue Adresse.\n\nAdresse ändern?",
+  "address_change_ignored": "Der Host dieser Community hat die Adresse nicht geändert. Deine anderen Änderungen wurden gespeichert.",
   "gold_buy_heading": "Seedit gold kaufen",
   "gold_buy_testnet": "Dies ist eine Testbereitstellung auf {{network}}. Zahle nur mit Test-ETH.",
   "gold_buy_sign_in": "Seedit gold wird auf ein Konto ausgestellt. <1>Melde dich an</1> oder <2>registriere dich</2>, um es zu kaufen.",

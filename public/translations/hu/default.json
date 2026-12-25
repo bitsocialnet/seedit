@@ -583,6 +583,8 @@
   "retry_missing_identity": "Nem sikerült ellenőrizni az eredeti piszkozatot vagy a szerzőt. A szöveget továbbra is kimásolhatod.",
   "try_saving_again": "Mentés újrapróbálása",
   "cancelled_draft_save_error": "Nem sikerült menteni a megszakítást. Próbáld meg újra menteni ezt a piszkozatot ezen az eszközön anélkül, hogy újra elküldenéd.",
+  "change_address_confirm": "Ha a címet erről: {{oldAddress}} erre módosítod: {{newAddress}}, minden olyan bejegyzés rejtetté válik, amely a régi cím alatt született. A bejegyzések nem törlődnek, és újra megjelennek, ha visszaváltasz. Akik a régi címet ({{oldAddress}}) nyitják meg, azoknak az új címre lesz szükségük.\n\nMódosítod a címet?",
+  "address_change_ignored": "A közösség kiszolgálója nem módosította a címet. A többi módosításod mentve lett.",
   "gold_buy_heading": "Seedit gold vásárlása",
   "gold_buy_testnet": "Ez egy tesztverzió a(z) {{network}} hálózaton. Csak teszt ETH-val fizess.",
   "gold_buy_sign_in": "A seedit gold egy fiókhoz tartozik. A vásárláshoz <1>jelentkezz be</1> vagy <2>regisztrálj</2>.",

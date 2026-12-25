@@ -583,6 +583,8 @@
   "retry_missing_identity": "Nuk u verifikua dot drafti fillestar ose autori. Mund ta kopjosh ende tekstin.",
   "try_saving_again": "Provo ta ruash përsëri",
   "cancelled_draft_save_error": "Anulimi nuk u ruajt dot. Provo përsëri ta ruash këtë draft në këtë pajisje pa e ridërguar.",
+  "change_address_confirm": "Ndryshimi i adresës nga {{oldAddress}} në {{newAddress}} i bën të padukshme të gjitha postimet e bëra me {{oldAddress}}. Postimet mbeten të ruajtura dhe shfaqen përsëri nëse ktheheni te adresa e vjetër. Kush hap {{oldAddress}} do të ketë nevojë për adresën e re.\n\nTë ndryshohet adresa?",
+  "address_change_ignored": "Hosti i këtij komuniteti nuk e ndryshoi adresën. Ndryshimet e tjera u ruajtën.",
   "gold_buy_heading": "Blini seedit gold",
   "gold_buy_testnet": "Ky është një version testimi në {{network}}. Paguani vetëm me ETH testimi.",
   "gold_buy_sign_in": "Seedit gold lëshohet për një llogari. <1>Hyni</1> ose <2>regjistrohuni</2> për ta blerë.",

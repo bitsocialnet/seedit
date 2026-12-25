@@ -583,6 +583,8 @@
   "retry_missing_identity": "No se pudo verificar el borrador original o el autor. Aún puedes copiar el texto.",
   "try_saving_again": "Volver a intentar guardar",
   "cancelled_draft_save_error": "No se pudo guardar la cancelación. Intenta de nuevo guardar este borrador en este dispositivo sin volver a enviarlo.",
+  "change_address_confirm": "Cambiar la dirección de {{oldAddress}} a {{newAddress}} oculta todas las publicaciones hechas con {{oldAddress}}. Las publicaciones no se eliminan y vuelven a mostrarse si recuperas la dirección anterior. Quienes abran {{oldAddress}} necesitarán la nueva dirección.\n\n¿Cambiar la dirección?",
+  "address_change_ignored": "El host de esta comunidad no cambió la dirección. Tus otros cambios se guardaron.",
   "gold_buy_heading": "Comprar seedit gold",
   "gold_buy_testnet": "Este es un despliegue de prueba en {{network}}. Paga solo con ETH de prueba.",
   "gold_buy_sign_in": "Seedit gold se emite a una cuenta. <1>Inicia sesión</1> o <2>regístrate</2> para comprarlo.",
