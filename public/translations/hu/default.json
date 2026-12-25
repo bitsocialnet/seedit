@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Ez a csomag a 10 éves korláton túlra hosszabbítaná meg a seedit goldodat. Nem történt fizetés.",
   "gold_buy_price_unavailable": "Az ETH ára most nem elérhető, ezért nem történt fizetés. Próbáld újra később.",
   "gold_buy_legacy_wallet": "Ehhez a fiókhoz a seedit gold még nem vásárolható meg. A fiók egy régebbi beépített tárcát használ: ha egy másik eszközön a kulcsából vagy bejelentkezéssel állítanád vissza, más címet kapna, a seedit gold pedig soha nem helyezhető át másik címre. Ez az oldal nem fogad el fizetést ehhez a fiókhoz.",
-  "gold_buy_legacy_expiry": "A fiókhoz tartozó seedit gold lejárati dátuma: {{date}}"
+  "gold_buy_legacy_expiry": "A fiókhoz tartozó seedit gold lejárati dátuma: {{date}}",
+  "gold_buy_paid_earlier": "Egy korábbi fizetés megerősítve ehhez: seedit gold. Most nem történt fizetés."
 }

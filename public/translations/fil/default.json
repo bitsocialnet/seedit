@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Lalampas sa limitasyong 10 taon ang seedit gold mo sa plan na ito. Walang nabayaran.",
   "gold_buy_price_unavailable": "Hindi available ang presyo ng ETH ngayon, kaya walang nabayaran. Subukan ulit mamaya.",
   "gold_buy_legacy_wallet": "Hindi pa ibinebenta ang seedit gold para sa account na ito. Gumagamit ang account ng mas lumang built-in na wallet: kapag ni-restore ito sa ibang device, gamit ang susi nito o sa pag-log in, magkakaroon ito ng ibang address, at hindi kailanman maililipat ang seedit gold sa ibang address. Walang tinatanggap na bayad ang page na ito para sa account.",
-  "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}"
+  "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}",
+  "gold_buy_paid_earlier": "Nakumpirma ang naunang bayad para sa seedit gold. Walang nabayaran ngayon."
 }

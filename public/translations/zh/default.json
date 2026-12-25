@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "此方案会使你的 seedit gold 有效期超过未来 10 年的上限。未支付任何款项。",
   "gold_buy_price_unavailable": "目前无法获取 ETH 价格，因此未支付任何款项。请稍后再试。",
   "gold_buy_legacy_wallet": "此账号目前还不能购买 seedit gold。该账号使用较旧的内置钱包：在其他设备上用密钥或通过登录恢复后，它的地址会不同，而 seedit gold 永远无法转移到其他地址。本页面不会为此账号收取任何付款。",
-  "gold_buy_legacy_expiry": "此账号的 seedit gold 到期日期：{{date}}"
+  "gold_buy_legacy_expiry": "此账号的 seedit gold 到期日期：{{date}}",
+  "gold_buy_paid_earlier": "此前为 seedit gold 支付的一笔款项已确认。本次未支付任何款项。"
 }

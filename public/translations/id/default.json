@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Paket ini akan memperpanjang seedit gold Anda melebihi batas 10 tahun ke depan. Tidak ada yang dibayar.",
   "gold_buy_price_unavailable": "Harga ETH sedang tidak tersedia, jadi tidak ada yang dibayar. Coba lagi nanti.",
   "gold_buy_legacy_wallet": "Seedit gold belum dijual untuk akun ini. Akun ini memakai dompet bawaan yang lebih lama: memulihkannya di perangkat lain, dari kuncinya atau dengan masuk, akan memberinya alamat yang berbeda, dan seedit gold tidak akan pernah bisa dipindahkan ke alamat lain. Halaman ini tidak menerima pembayaran apa pun untuk akun ini.",
-  "gold_buy_legacy_expiry": "Tanggal kedaluwarsa seedit gold akun ini: {{date}}"
+  "gold_buy_legacy_expiry": "Tanggal kedaluwarsa seedit gold akun ini: {{date}}",
+  "gold_buy_paid_earlier": "Pembayaran sebelumnya untuk seedit gold telah dikonfirmasi. Tidak ada yang dibayar sekarang."
 }

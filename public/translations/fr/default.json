@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Cette formule prolongerait votre seedit gold au-delà de la limite de 10 ans. Rien n'a été payé.",
   "gold_buy_price_unavailable": "Le prix de l'ETH n'est pas disponible pour le moment, donc rien n'a été payé. Réessayez plus tard.",
   "gold_buy_legacy_wallet": "Seedit gold n'est pas encore vendu pour ce compte. Le compte utilise un ancien portefeuille intégré : le restaurer sur un autre appareil, avec sa clé ou en se connectant, lui donnerait une adresse différente, et seedit gold ne peut jamais être transféré vers une autre adresse. Cette page n'accepte aucun paiement pour lui.",
-  "gold_buy_legacy_expiry": "Date d'expiration du seedit gold de ce compte : {{date}}"
+  "gold_buy_legacy_expiry": "Date d'expiration du seedit gold de ce compte : {{date}}",
+  "gold_buy_paid_earlier": "Un paiement antérieur pour votre seedit gold a été confirmé. Rien n'a été payé cette fois."
 }

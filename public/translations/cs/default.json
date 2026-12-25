@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Tento tarif by prodloužil váš seedit gold na více než 10 let dopředu, což je limit. Nic nebylo zaplaceno.",
   "gold_buy_price_unavailable": "Cena ETH teď není dostupná, takže nic nebylo zaplaceno. Zkuste to později.",
   "gold_buy_legacy_wallet": "Seedit gold se pro tento účet zatím neprodává. Účet používá starší vestavěnou peněženku: po obnovení na jiném zařízení, z klíče nebo přihlášením, by měl jinou adresu a seedit gold nelze nikdy přesunout na jinou adresu. Tato stránka za něj nepřijímá žádnou platbu.",
-  "gold_buy_legacy_expiry": "Datum konce platnosti seedit gold tohoto účtu: {{date}}"
+  "gold_buy_legacy_expiry": "Datum konce platnosti seedit gold tohoto účtu: {{date}}",
+  "gold_buy_paid_earlier": "Dřívější platba za seedit gold byla potvrzena. Nyní nebylo nic zaplaceno."
 }

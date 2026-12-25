@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Gói này sẽ gia hạn seedit gold của bạn vượt quá giới hạn 10 năm tới. Chưa có khoản nào được thanh toán.",
   "gold_buy_price_unavailable": "Hiện không có giá ETH nên chưa có khoản nào được thanh toán. Hãy thử lại sau.",
   "gold_buy_legacy_wallet": "Seedit gold chưa được bán cho tài khoản này. Tài khoản dùng một ví tích hợp cũ hơn: nếu khôi phục trên thiết bị khác, bằng khóa hoặc bằng cách đăng nhập, tài khoản sẽ có địa chỉ khác, và seedit gold không bao giờ có thể chuyển sang địa chỉ khác. Trang này không nhận khoản thanh toán nào cho tài khoản này.",
-  "gold_buy_legacy_expiry": "Ngày hết hạn seedit gold của tài khoản này: {{date}}"
+  "gold_buy_legacy_expiry": "Ngày hết hạn seedit gold của tài khoản này: {{date}}",
+  "gold_buy_paid_earlier": "Một khoản thanh toán trước đó cho seedit gold đã được xác nhận. Lần này chưa có khoản nào được thanh toán."
 }

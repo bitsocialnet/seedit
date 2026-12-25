@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "이 플랜은 seedit gold를 한도인 10년보다 더 길게 연장하게 됩니다. 결제된 금액은 없습니다.",
   "gold_buy_price_unavailable": "지금은 ETH 가격을 확인할 수 없어 결제가 이루어지지 않았습니다. 나중에 다시 시도하세요.",
   "gold_buy_legacy_wallet": "이 계정에는 아직 seedit gold를 판매하지 않습니다. 이 계정은 이전 방식의 내장 지갑을 사용합니다. 다른 기기에서 키로 또는 로그인하여 복원하면 주소가 달라지며, seedit gold는 다른 주소로 절대 옮길 수 없습니다. 이 페이지는 이 계정에 대해 어떤 결제도 받지 않습니다.",
-  "gold_buy_legacy_expiry": "이 계정의 seedit gold 만료일: {{date}}"
+  "gold_buy_legacy_expiry": "이 계정의 seedit gold 만료일: {{date}}",
+  "gold_buy_paid_earlier": "seedit gold에 대한 이전 결제가 확인되었습니다. 이번에는 결제된 금액이 없습니다."
 }

@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Ky plan do ta zgjaste seedit gold tuaj përtej kufirit prej 10 vitesh. Nuk u pagua asgjë.",
   "gold_buy_price_unavailable": "Çmimi i ETH nuk është i disponueshëm tani, prandaj nuk u pagua asgjë. Provoni përsëri më vonë.",
   "gold_buy_legacy_wallet": "Seedit gold nuk shitet ende për këtë llogari. Llogaria përdor një portofol të integruar më të vjetër: rikthimi i saj në një pajisje tjetër, nga çelësi ose duke hyrë, do t'i jepte një adresë të ndryshme, dhe seedit gold nuk mund të zhvendoset kurrë te një adresë tjetër. Kjo faqe nuk pranon asnjë pagesë për të.",
-  "gold_buy_legacy_expiry": "Data e skadimit të seedit gold të kësaj llogarie: {{date}}"
+  "gold_buy_legacy_expiry": "Data e skadimit të seedit gold të kësaj llogarie: {{date}}",
+  "gold_buy_paid_earlier": "Një pagesë e mëparshme për seedit gold u konfirmua. Tani nuk u pagua asgjë."
 }

@@ -611,5 +611,6 @@
   "gold_buy_prepaid_limit": "Denne planen ville forlenget ditt seedit gold mer enn 10 år frem, som er grensen. Ingenting ble betalt.",
   "gold_buy_price_unavailable": "ETH-prisen er ikke tilgjengelig akkurat nå, så ingenting ble betalt. Prøv igjen senere.",
   "gold_buy_legacy_wallet": "Seedit gold selges ikke til denne kontoen ennå. Kontoen bruker en eldre innebygd lommebok: Hvis den gjenopprettes på en annen enhet, fra nøkkelen eller ved å logge inn, får den en annen adresse, og seedit gold kan aldri flyttes til en annen adresse. Denne siden tar ikke imot betaling for kontoen.",
-  "gold_buy_legacy_expiry": "Utløpsdato for denne kontoens seedit gold: {{date}}"
+  "gold_buy_legacy_expiry": "Utløpsdato for denne kontoens seedit gold: {{date}}",
+  "gold_buy_paid_earlier": "En tidligere betaling for seedit gold er bekreftet. Ingenting ble betalt nå."
 }
