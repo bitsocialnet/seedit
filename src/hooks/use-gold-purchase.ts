@@ -39,7 +39,8 @@ const getConfirmedExpiryKey = ({ chain, address }: GoldDeployment, holder: Addre
 export type GoldPurchaseStatus =
   | { status: 'idle' }
   | { status: 'pending'; step: GoldPurchaseStep }
-  | ({ status: 'purchased' } & GoldPayment)
+  /** `isEarlier` when a click on Pay found the gold already paid for and asked the wallet for nothing. */
+  | ({ status: 'purchased'; isEarlier?: true } & GoldPayment)
   /** Sent, but its receipt could not be read. It can still be included, so it must not be paid a second time. */
   | ({ status: 'unconfirmed' } & SentGoldPayment)
   | { status: 'no-wallet' }
@@ -75,7 +76,7 @@ const IDLE: GoldPurchaseStatus = { status: 'idle' };
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
 /** How a payment ended. */
-const settlePayment = async (payment: Promise<GoldPayment>): Promise<GoldPurchaseStatus> => {
+const settlePayment = async (payment: Promise<GoldPayment & { isEarlier?: true }>): Promise<GoldPurchaseStatus> => {
   try {
     return { status: 'purchased', ...(await payment) };
   } catch (error) {
@@ -161,7 +162,9 @@ export const useGoldPurchase = (deployment: GoldDeployment): GoldPurchaseState =
               onStatus({ status: 'pending', step: 'connecting' });
               const landed = await findLandedGoldPayment({ deployment, holder, ...givenUp });
               settling = landed && givenUp;
-              if (landed) return landed;
+              // A later expiry does not say which payment brought it, so this click is not reported as a payment
+              // that was confirmed: it paid nothing.
+              if (landed) return { ...landed, isEarlier: true as const };
             }
             return purchaseGold({
               deployment,

@@ -107,7 +107,7 @@ const PurchaseNotice = ({ classes, deployment, purchase, validUntil, onCheck, on
   if (purchase.status === 'purchased') {
     return (
       <div className={classes.notice} role='status'>
-        <strong>{t('gold_buy_success')}</strong>
+        <strong>{t(purchase.isEarlier ? 'gold_buy_paid_earlier' : 'gold_buy_success')}</strong>
         {validUntil && <div>{validUntil}</div>}
         {purchase.hash && <TransactionLink deployment={deployment} hash={purchase.hash} />}
       </div>

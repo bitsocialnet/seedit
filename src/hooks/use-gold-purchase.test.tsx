@@ -555,11 +555,15 @@ describe('useGoldPurchase', () => {
         await act(() => latest.buy(0));
         expect(findLandedGoldPayment).toHaveBeenLastCalledWith(expect.objectContaining({ holder: HOLDER, ...SENT }));
         expect(purchaseGold).toHaveBeenCalledTimes(2);
-        expect(latest.purchase).toEqual({ status: 'purchased', expiresAt: PAID_EXPIRY });
+        // A later expiry is all the page can see, whether the payment given up on landed after all or the account
+        // was renewed from another device. Either way this click paid nothing, and it used to be reported as a
+        // confirmed payment.
+        expect(latest.purchase).toEqual({ status: 'purchased', expiresAt: PAID_EXPIRY, isEarlier: true });
 
-        // That payment is settled, so the next one is a renewal.
+        // That payment is settled, so the next one is a renewal, and this click's own.
         await act(() => latest.buy(0));
         expect(purchaseGold).toHaveBeenCalledTimes(3);
+        expect(latest.purchase).not.toHaveProperty('isEarlier');
       },
     );
 
