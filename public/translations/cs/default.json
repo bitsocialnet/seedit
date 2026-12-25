@@ -626,5 +626,6 @@
   "directory_voting_no_contest": "O s/{{directoryCode}} se zatím nehlasuje.",
   "directory_voting_unavailable": "Hlasování potřebuje peer-to-peer připojení Seeditu, které teď není dostupné.",
   "gold_buy_legacy_wallet": "Seedit gold se pro tento účet zatím neprodává. Účet používá starší vestavěnou peněženku: po obnovení na jiném zařízení, z klíče nebo přihlášením, by měl jinou adresu a seedit gold nelze nikdy přesunout na jinou adresu. Tato stránka za něj nepřijímá žádnou platbu.",
-  "gold_buy_legacy_expiry": "Datum konce platnosti seedit gold tohoto účtu: {{date}}"
+  "gold_buy_legacy_expiry": "Datum konce platnosti seedit gold tohoto účtu: {{date}}",
+  "directory_vote_explanation": "Krátké cesty s/ na Seeditu jsou adresáře: o každou cestu soutěží komunity. Hlasy určují pořadí na stránce adresáře a jejího vítěze, samotná cesta však otevírá vítěze zveřejněného seznamu adresáře."
 }

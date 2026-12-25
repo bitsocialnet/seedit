@@ -626,5 +626,6 @@
   "directory_voting_no_contest": "Chưa có cuộc bỏ phiếu nào cho s/{{directoryCode}}.",
   "directory_voting_unavailable": "Bỏ phiếu cần kết nối ngang hàng của Seedit, hiện không khả dụng.",
   "gold_buy_legacy_wallet": "Seedit gold chưa được bán cho tài khoản này. Tài khoản dùng một ví tích hợp cũ hơn: nếu khôi phục trên thiết bị khác, bằng khóa hoặc bằng cách đăng nhập, tài khoản sẽ có địa chỉ khác, và seedit gold không bao giờ có thể chuyển sang địa chỉ khác. Trang này không nhận khoản thanh toán nào cho tài khoản này.",
-  "gold_buy_legacy_expiry": "Ngày hết hạn seedit gold của tài khoản này: {{date}}"
+  "gold_buy_legacy_expiry": "Ngày hết hạn seedit gold của tài khoản này: {{date}}",
+  "directory_vote_explanation": "Các đường dẫn ngắn s/ của Seedit là thư mục: các cộng đồng cạnh tranh cho từng đường dẫn. Phiếu bầu quyết định thứ tự và người thắng trên trang của thư mục, còn chính đường dẫn mở người thắng trong danh sách thư mục đã công bố."
 }

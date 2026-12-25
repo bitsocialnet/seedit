@@ -626,5 +626,6 @@
   "directory_voting_no_contest": "Er is nog geen stemming voor s/{{directoryCode}}.",
   "directory_voting_unavailable": "Voor stemmen is de peer-to-peerverbinding van Seedit nodig, die nu niet beschikbaar is.",
   "gold_buy_legacy_wallet": "Seedit gold wordt nog niet verkocht voor dit account. Het account gebruikt een oudere ingebouwde wallet: als je het op een ander apparaat herstelt, met de sleutel of door in te loggen, krijgt het een ander adres, en seedit gold kan nooit naar een ander adres worden verplaatst. Deze pagina neemt geen betaling aan voor dit account.",
-  "gold_buy_legacy_expiry": "Vervaldatum van de seedit gold van dit account: {{date}}"
+  "gold_buy_legacy_expiry": "Vervaldatum van de seedit gold van dit account: {{date}}",
+  "directory_vote_explanation": "De korte s/-routes van Seedit zijn directory's: community's strijden om elke route. Stemmen bepalen de volgorde en de winnaar op de pagina van een directory, terwijl de route zelf de winnaar van de gepubliceerde directorylijst opent."
 }

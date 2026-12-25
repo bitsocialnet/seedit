@@ -626,5 +626,6 @@
   "directory_voting_no_contest": "s/{{directoryCode}}에 대한 투표가 아직 없습니다.",
   "directory_voting_unavailable": "투표하려면 Seedit의 P2P 연결이 필요하지만 지금은 사용할 수 없습니다.",
   "gold_buy_legacy_wallet": "이 계정에는 아직 seedit gold를 판매하지 않습니다. 이 계정은 이전 방식의 내장 지갑을 사용합니다. 다른 기기에서 키로 또는 로그인하여 복원하면 주소가 달라지며, seedit gold는 다른 주소로 절대 옮길 수 없습니다. 이 페이지는 이 계정에 대해 어떤 결제도 받지 않습니다.",
-  "gold_buy_legacy_expiry": "이 계정의 seedit gold 만료일: {{date}}"
+  "gold_buy_legacy_expiry": "이 계정의 seedit gold 만료일: {{date}}",
+  "directory_vote_explanation": "Seedit의 짧은 s/ 경로는 디렉터리입니다. 커뮤니티들이 각 경로를 두고 경쟁합니다. 투표는 디렉터리 페이지의 순서와 우승자를 정하지만, 경로 자체는 게시된 디렉터리 목록의 우승자를 엽니다."
 }

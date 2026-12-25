@@ -626,5 +626,6 @@
   "directory_voting_no_contest": "Még nincs szavazás erről: s/{{directoryCode}}.",
   "directory_voting_unavailable": "A szavazáshoz a Seedit peer-to-peer kapcsolata kell, amely most nem érhető el.",
   "gold_buy_legacy_wallet": "Ehhez a fiókhoz a seedit gold még nem vásárolható meg. A fiók egy régebbi beépített tárcát használ: ha egy másik eszközön a kulcsából vagy bejelentkezéssel állítanád vissza, más címet kapna, a seedit gold pedig soha nem helyezhető át másik címre. Ez az oldal nem fogad el fizetést ehhez a fiókhoz.",
-  "gold_buy_legacy_expiry": "A fiókhoz tartozó seedit gold lejárati dátuma: {{date}}"
+  "gold_buy_legacy_expiry": "A fiókhoz tartozó seedit gold lejárati dátuma: {{date}}",
+  "directory_vote_explanation": "A Seedit rövid s/ útvonalai címtárak: minden útvonalért közösségek versengenek. A szavazatok határozzák meg a címtár oldalának sorrendjét és győztesét, maga az útvonal viszont a közzétett címtárlista győztesét nyitja meg."
 }

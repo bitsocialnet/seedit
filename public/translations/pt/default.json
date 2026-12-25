@@ -626,5 +626,6 @@
   "directory_voting_no_contest": "Ainda não há votação para s/{{directoryCode}}.",
   "directory_voting_unavailable": "Para votar é preciso a conexão ponto a ponto do Seedit, que não está disponível no momento.",
   "gold_buy_legacy_wallet": "O seedit gold ainda não é vendido para esta conta. A conta usa uma carteira integrada mais antiga: restaurá-la em outro dispositivo, com a chave ou entrando na conta, daria a ela um endereço diferente, e o seedit gold nunca pode ser movido para outro endereço. Esta página não aceita nenhum pagamento para ela.",
-  "gold_buy_legacy_expiry": "Data de expiração do seedit gold desta conta: {{date}}"
+  "gold_buy_legacy_expiry": "Data de expiração do seedit gold desta conta: {{date}}",
+  "directory_vote_explanation": "As rotas curtas s/ do Seedit são diretórios: comunidades competem por cada rota. Os votos ordenam a página de um diretório e definem o vencedor dela, enquanto a rota em si abre o vencedor da lista publicada do diretório."
 }

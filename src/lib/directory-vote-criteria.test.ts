@@ -16,7 +16,7 @@ import { getDirectoryCodeFromContestId } from './directory-vote-contest-id';
 import { vendoredDirectoryDefaults } from './utils/vendored-directory-lists';
 
 const withUpdatedMemesContest = (suffix: number) =>
-  vendoredManifestSource.replace('"contestId": "seedit-dir-memes-vote-test-1"', `"contestId": "seedit-dir-memes-vote-test-${suffix}"`);
+  vendoredManifestSource.replace('"contestId": "seedit-dir-memes-vote-1"', `"contestId": "seedit-dir-memes-vote-${suffix}"`);
 
 describe('directory-vote-criteria', () => {
   beforeEach(() => {
@@ -29,12 +29,12 @@ describe('directory-vote-criteria', () => {
     vi.unstubAllGlobals();
   });
 
-  it('has one test contest for each bundled directory, on the testnet gate', () => {
+  it('has one contest for each bundled directory, on Ethereum mainnet', () => {
     const manifest = getVendoredDirectoryVoteCriteria();
 
     expect([...manifest.criteriaByDirectoryCode.keys()].sort()).toEqual(Object.keys(vendoredDirectoryDefaults.directories).sort());
-    expect(manifest.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-test-1');
-    expect(manifest.criteria.every(({ bucketChainId }) => bucketChainId === 84532)).toBe(true);
+    expect(manifest.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-1');
+    expect(manifest.criteria.every(({ bucketChainId }) => bucketChainId === 1)).toBe(true);
   });
 
   it('parses JSONC and maps contest ids in both directions', () => {
@@ -43,19 +43,19 @@ describe('directory-vote-criteria', () => {
     expect(getDirectoryCodeFromContestId('seedit-dir-gaming-vote-test-12')).toBe('gaming');
     expect(getDirectoryCodeFromContestId('seedit-dir-news-vote-1')).toBe('news');
     expect(getDirectoryCodeFromContestId('not-a-directory-contest')).toBeUndefined();
-    expect(manifest.criteriaByDirectoryCode.get('gaming')?.contestId).toBe('seedit-dir-gaming-vote-test-1');
+    expect(manifest.criteriaByDirectoryCode.get('gaming')?.contestId).toBe('seedit-dir-gaming-vote-1');
   });
 
   it('rejects a contest id that does not encode a directory code', () => {
-    const source = vendoredManifestSource.replace('"contestId": "seedit-dir-memes-vote-test-1"', '"contestId": "random-community-vote"');
+    const source = vendoredManifestSource.replace('"contestId": "seedit-dir-memes-vote-1"', '"contestId": "random-community-vote"');
 
     expect(() => parseDirectoryVoteCriteria(source)).toThrow('does not encode a directory code');
   });
 
   it('rejects two contests that map to the same directory code', () => {
     const manifest = JSON.parse(vendoredManifestSource);
-    const memesContest = manifest.contests.find((contest: { contestId: string }) => contest.contestId === 'seedit-dir-memes-vote-test-1');
-    manifest.contests.push({ ...memesContest, contestId: 'seedit-dir-memes-vote-test-2' });
+    const memesContest = manifest.contests.find((contest: { contestId: string }) => contest.contestId === 'seedit-dir-memes-vote-1');
+    manifest.contests.push({ ...memesContest, contestId: 'seedit-dir-memes-vote-2' });
 
     expect(() => parseDirectoryVoteCriteria(JSON.stringify(manifest))).toThrow('more than one contest for s/memes');
   });
@@ -68,7 +68,7 @@ describe('directory-vote-criteria', () => {
     const remote = await loadDirectoryVoteCriteria();
 
     expect(fetchMock).toHaveBeenCalledWith(DIRECTORY_VOTE_CRITERIA_URL, expect.objectContaining({ cache: 'no-cache', signal: expect.any(AbortSignal) }));
-    expect(remote.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-test-2');
+    expect(remote.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-2');
 
     expect(await loadDirectoryVoteCriteria()).toBe(remote);
     expect(fetchMock).toHaveBeenCalledOnce();
@@ -78,7 +78,7 @@ describe('directory-vote-criteria', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     const cached = await loadDirectoryVoteCriteria();
-    expect(cached.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-test-2');
+    expect(cached.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-2');
   });
 
   it('notifies subscribers only when runtime criteria change', async () => {
@@ -138,7 +138,7 @@ describe('directory-vote-criteria', () => {
     const manifest = await loadDirectoryVoteCriteria();
 
     expect(manifest.criteria).toHaveLength(11);
-    expect(manifest.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-test-1');
+    expect(manifest.criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-1');
     expect(getCachedDirectoryVoteCriteria()).toBe(manifest);
   });
 
@@ -151,7 +151,7 @@ describe('directory-vote-criteria', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000_000);
 
-    expect((await loadDirectoryVoteCriteria()).criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-test-1');
+    expect((await loadDirectoryVoteCriteria()).criteriaByDirectoryCode.get('memes')?.contestId).toBe('seedit-dir-memes-vote-1');
     now.mockReturnValue(1_000_000_000 + 24 * 60 * 60 * 1000);
     await loadDirectoryVoteCriteria();
 

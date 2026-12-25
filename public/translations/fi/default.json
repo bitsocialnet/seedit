@@ -625,5 +625,6 @@
   "directory_voting_no_contest": "Hakemistosta s/{{directoryCode}} ei vielä äänestetä.",
   "directory_voting_unavailable": "Äänestämiseen tarvitaan Seeditin vertaisyhteys, joka ei ole juuri nyt käytettävissä.",
   "gold_buy_legacy_wallet": "Seedit goldia ei vielä myydä tälle tilille. Tili käyttää vanhempaa sisäänrakennettua lompakkoa: jos se palautettaisiin toisella laitteella avaimesta tai kirjautumalla, se saisi eri osoitteen, eikä seedit goldia voi koskaan siirtää toiseen osoitteeseen. Tämä sivu ei ota vastaan maksua tästä tilistä.",
-  "gold_buy_legacy_expiry": "Tämän tilin seedit goldin vanhenemispäivä: {{date}}"
+  "gold_buy_legacy_expiry": "Tämän tilin seedit goldin vanhenemispäivä: {{date}}",
+  "directory_vote_explanation": "Seeditin lyhyet s/-reitit ovat hakemistoja: yhteisöt kilpailevat jokaisesta reitistä. Äänet määräävät hakemiston sivun järjestyksen ja voittajan, mutta itse reitti avaa julkaistun hakemistoluettelon voittajan."
 }
