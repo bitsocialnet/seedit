@@ -658,6 +658,120 @@ describe('useGoldPurchase', () => {
     });
   });
 
+  describe('with a second tab open', () => {
+    let otherRoot: Root;
+    let other: GoldPurchaseState;
+    const OtherTab = () => {
+      other = useGoldPurchase(deployment);
+      return null;
+    };
+
+    beforeEach(async () => {
+      // Web Locks as browsers have them and jsdom does not: one holder per name, the next request waits for it, and a
+      // request that must not wait gets no lock.
+      const queues = new Map<string, Promise<void>>();
+      const request = (name: string, ...rest: unknown[]) => {
+        const callback = rest.at(-1) as (lock: { name: string } | null) => unknown;
+        const { ifAvailable } = (rest.length > 1 ? rest[0] : {}) as LockOptions;
+        const held = queues.get(name);
+        if (held && ifAvailable) return Promise.resolve(callback(null));
+        const result = (held ?? Promise.resolve()).then(() => callback({ name }));
+        const released = result.then(
+          () => {},
+          () => {},
+        );
+        queues.set(name, released);
+        void released.then(() => queues.get(name) === released && queues.delete(name));
+        return result;
+      };
+      Object.defineProperty(navigator, 'locks', { configurable: true, value: { request } });
+      await render();
+      otherRoot = createRoot(document.createElement('div'));
+      await act(async () => otherRoot.render(createElement(OtherTab)));
+    });
+
+    afterEach(() => {
+      act(() => otherRoot.unmount());
+      delete (navigator as { locks?: unknown }).locks;
+    });
+
+    it('takes one payment when the second tab is asked to pay while the wallet is still asking for the first, and shows it there', async () => {
+      let send!: () => void;
+      let finish!: (payment: typeof PAID) => void;
+      // Until the wallet has sent the payment, no record of it is there for the second tab to see.
+      vi.mocked(purchaseGold).mockImplementationOnce(async ({ onSent }) => {
+        await new Promise<void>((resolve) => (send = resolve));
+        onSent?.(SENT);
+        return new Promise((resolve) => (finish = resolve));
+      });
+      let buying!: Promise<void>;
+      let otherBuying!: Promise<void>;
+      await act(async () => {
+        buying = latest.buy(0);
+      });
+      await act(async () => {
+        otherBuying = other.buy(0);
+      });
+      expect(purchaseGold).toHaveBeenCalledTimes(1);
+      // The wallet is asking, whichever tab asked it: a click that did nothing would look like a broken button.
+      expect(other.purchase).toEqual({ status: 'pending', step: 'confirming' });
+
+      await act(async () => {
+        send();
+        await otherBuying;
+      });
+      expect(other.purchase).toEqual({ status: 'unconfirmed', ...SENT });
+      expect(purchaseGold).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        finish(PAID);
+        await buying;
+      });
+      expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
+      // Once the first payment is over, the second tab can pay for a renewal.
+      await act(() => other.buy(0));
+      expect(purchaseGold).toHaveBeenCalledTimes(2);
+    });
+
+    it('lets the second tab pay when the payment was declined in the wallet of the first', async () => {
+      let decline!: (error: Error) => void;
+      vi.mocked(purchaseGold).mockImplementationOnce(() => new Promise((_resolve, reject) => (decline = reject)));
+      let buying!: Promise<void>;
+      let otherBuying!: Promise<void>;
+      await act(async () => {
+        buying = latest.buy(0);
+      });
+      await act(async () => {
+        otherBuying = other.buy(0);
+      });
+      await act(async () => {
+        decline(Object.assign(new Error('User rejected the request'), { code: 4001 }));
+        await Promise.all([buying, otherBuying]);
+      });
+      expect(latest.purchase).toEqual({ status: 'rejected' });
+      // Nothing is paid by having waited: the buyer asks again.
+      expect(other.purchase).toEqual({ status: 'idle' });
+      expect(purchaseGold).toHaveBeenCalledTimes(1);
+      await act(() => other.buy(0));
+      expect(purchaseGold).toHaveBeenCalledTimes(2);
+      expect(other.purchase).toEqual({ status: 'purchased', ...PAID });
+    });
+
+    it('says that it failed, asks for no payment and can try again when the browser refuses the lock', async () => {
+      const refuse = vi.fn(async () => {
+        throw new Error('The operation is insecure.');
+      });
+      Object.defineProperty(navigator, 'locks', { configurable: true, value: { request: refuse } });
+      await act(() => latest.buy(0));
+      expect(latest.purchase).toMatchObject({ status: 'failed', error: expect.objectContaining({ message: 'The operation is insecure.' }) });
+      expect(purchaseGold).not.toHaveBeenCalled();
+
+      delete (navigator as { locks?: unknown }).locks;
+      await act(() => latest.buy(0));
+      expect(latest.purchase).toEqual({ status: 'purchased', ...PAID });
+    });
+  });
+
   it("shows a payment's result only to the account that paid", async () => {
     await render();
     await act(() => latest.buy(0));
