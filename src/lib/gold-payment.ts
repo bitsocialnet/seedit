@@ -71,6 +71,25 @@ export const storeGoldPayment = (deployment: PaymentTarget, holder: Address, { h
   notify();
 };
 
+/**
+ * Runs `ask`, which settles once the wallet has answered, unless another tab is asking the wallet to pay for this
+ * holder: then `onWait` is called, and this resolves once that tab has its answer. A payment is only recorded once the
+ * wallet has sent it, so until then nothing else tells a second tab that the wallet is already asking. A tab whose
+ * wallet never answers holds the lock until it is closed or reloaded. A browser without Web Locks asks unguarded.
+ */
+export const withGoldPaymentLock = async (deployment: PaymentTarget, holder: Address, ask: () => Promise<void>, onWait: () => void): Promise<void> => {
+  const locks: LockManager | undefined = navigator.locks;
+  if (!locks) return ask();
+  const name = getPaymentKey(deployment, holder);
+  const isAsking: boolean = await locks.request(name, { ifAvailable: true }, async (lock) => {
+    if (lock) await ask();
+    return lock !== null;
+  });
+  if (isAsking) return;
+  onWait();
+  await locks.request(name, () => {});
+};
+
 /** Drops this payment's record only: another tab may have stored a newer payment since. */
 export const removeGoldPayment = (deployment: PaymentTarget, holder: Address, hash: Hex): void => {
   if (parseGoldPayment(readGoldPayment(deployment, holder))?.hash !== hash) return;
