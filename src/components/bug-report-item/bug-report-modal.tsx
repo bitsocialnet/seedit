@@ -136,7 +136,10 @@ type Submission = {
 const sendReport = async ({ pkc, message, details, files }: Submission, controller: AbortController, setState: (state: State) => void) => {
   const { signal } = controller;
   setState({ kind: 'sending' });
+  useBugReportDraftStore.setState({ unconfirmed: false });
   let uploading = files.length > 0;
+  let awaitingReceipt = false;
+  const deliveryError = () => (awaitingReceipt ? 'bug_unconfirmed' : 'failed_publish_notice');
   // Give each network phase its own deadline. Reading consent and
   // answering the community challenge should not consume that time.
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -144,11 +147,10 @@ const sendReport = async ({ pkc, message, details, files }: Submission, controll
     clearTimeout(timeout);
     timeout = setTimeout(() => {
       controller.abort();
-      setState({ kind: 'edit', error: 'bug_unconfirmed' });
+      setState({ kind: 'edit', error: deliveryError() });
     }, 210000);
   };
   // Once delivery starts, closing the dialog cannot retract the report.
-  let awaitingReceipt = false;
   const onAbort = () => {
     clearTimeout(timeout);
     if (awaitingReceipt) useBugReportDraftStore.setState({ unconfirmed: true });
@@ -161,32 +163,38 @@ const sendReport = async ({ pkc, message, details, files }: Submission, controll
     if (!report) throw new Error('upload');
     uploading = false;
     startDeadline();
-    awaitingReceipt = true;
-    const receipt = await publishReport(pkc, report, signal, (check, answer) => {
-      if (signal.aborted) return;
-      clearTimeout(timeout);
-      awaitingReceipt = false;
-      setState({
-        kind: 'check',
-        challenge: {
-          check,
-          answer(value) {
-            if (signal.aborted) return;
-            awaitingReceipt = true;
-            startDeadline();
-            setState({ kind: 'sending' });
-            answer(value);
+    const receipt = await publishReport(
+      pkc,
+      report,
+      signal,
+      (check, answer) => {
+        if (signal.aborted) return;
+        clearTimeout(timeout);
+        setState({
+          kind: 'check',
+          challenge: {
+            check,
+            answer(value) {
+              if (signal.aborted) return;
+              startDeadline();
+              setState({ kind: 'sending' });
+              answer(value);
+            },
           },
-        },
-      });
-    });
+        });
+      },
+      (waiting) => {
+        awaitingReceipt = waiting;
+      },
+    );
     if (!signal.aborted) {
       useBugReportDraftStore.getState().clearDraft();
       setState({ kind: 'done', receipt });
     }
   } catch (error) {
     if (signal.aborted) return;
-    const key = uploading ? 'upload_failed' : error instanceof Error && error.message === 'declined' ? 'bug_declined' : 'bug_unconfirmed';
+    const key = uploading ? 'upload_failed' : error instanceof Error && error.message === 'declined' ? 'bug_declined' : deliveryError();
+    useBugReportDraftStore.setState({ unconfirmed: key === 'bug_unconfirmed' });
     setState({ kind: 'edit', error: key });
   } finally {
     signal.removeEventListener('abort', onAbort);

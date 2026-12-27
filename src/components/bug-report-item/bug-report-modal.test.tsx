@@ -148,9 +148,44 @@ it('keeps the message and original file across close, cancel and Escape', async 
   expect(postFormData).not.toHaveBeenCalled();
 });
 
+it('keeps an unconfirmed delivery warning across reopen until a definitive response', async () => {
+  vi.mocked(publishReport)
+    .mockImplementationOnce(async (_pkc, _report, _signal, _ask, waiting) => {
+      waiting?.(true);
+      throw new Error('unconfirmed');
+    })
+    .mockRejectedValueOnce(new Error('declined'));
+  let dialog = await open();
+  describeBug(dialog, 'Keep this draft');
+  await send(dialog);
+  act(() => closeIcon(dialog));
+  dialog = await open();
+  expect(dialog.querySelector('[role=alert]')?.textContent).toContain(translation.bug_unconfirmed);
+  await send(dialog);
+  expect(dialog.querySelector('[role=alert]')?.textContent).toContain(translation.bug_declined);
+  act(() => closeIcon(dialog));
+  dialog = await open();
+  expect(dialog.querySelector('[role=alert]')).toBeNull();
+  expect(dialog.querySelector('textarea')?.value).toBe('Keep this draft');
+});
+
+it('can close while creating a signer without warning that the report may have been published', async () => {
+  vi.mocked(publishReport).mockReturnValueOnce(new Promise<Receipt>(() => {}));
+  const dialog = await open();
+  describeBug(dialog, 'Preparing the report');
+  await send(dialog);
+  act(() => closeIcon(dialog));
+  const reopened = await open();
+  expect(reopened.querySelector('textarea')?.value).toBe('Preparing the report');
+  expect(reopened.querySelector('[role=alert]')).toBeNull();
+});
+
 it('aborts on close and ignores a late receipt after the draft is reopened and edited', async () => {
   const delivery = Promise.withResolvers<Receipt>();
-  vi.mocked(publishReport).mockReturnValueOnce(delivery.promise);
+  vi.mocked(publishReport).mockImplementationOnce((_pkc, _report, _signal, _ask, waiting) => {
+    waiting?.(true);
+    return delivery.promise;
+  });
   const dialog = await open();
   describeBug(dialog, 'First attempt');
   await send(dialog);

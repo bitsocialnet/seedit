@@ -21,6 +21,7 @@ export async function publishReport(
   report: { title: string; content: string },
   signal: AbortSignal,
   onCheck: (check: Check, answer: (value: string) => void) => void,
+  onAwaitingReceipt?: (waiting: boolean) => void,
 ) {
   signal.throwIfAborted();
   const signer = await pkc.createSigner();
@@ -44,9 +45,12 @@ export async function publishReport(
         resolve({ status: 'accepted', cid: post.cid });
       });
       post.on('challenge', ({ challenges }) => {
-        const entries = Object.entries(challenges ?? {});
-        if (asked || entries.length !== 1) return fail();
+        if (asked || signal.aborted) return fail();
         asked = true;
+        // Even an unsupported challenge means the first request needs an answer.
+        onAwaitingReceipt?.(false);
+        const entries = Object.entries(challenges ?? {});
+        if (entries.length !== 1) return fail();
         const [index, item] = entries[0];
         if (!/^(0|[1-9]\d*)$/.test(index) || typeof item.challenge !== 'string') return fail();
         const check = parseCheck(item.type, item.challenge);
@@ -55,11 +59,14 @@ export async function publishReport(
         onCheck(check, (value) => {
           if (answered || signal.aborted) return;
           answered = true;
+          onAwaitingReceipt?.(true);
           // The automatic check can leave a gap in the indices.
           void post.publishChallengeAnswers({ challengeAnswers: { [index]: value } }).catch(fail);
         });
       });
-      void post.publish().catch(fail);
+      void post.publish().then(() => {
+        if (!asked && !signal.aborted) onAwaitingReceipt?.(true);
+      }, fail);
     });
   } finally {
     // This post is single use. Leave the user's shared PKC client running.

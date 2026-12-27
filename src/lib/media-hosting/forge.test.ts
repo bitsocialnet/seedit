@@ -347,12 +347,16 @@ describe('uploadToForge', () => {
 
   it('distinguishes a caller cancellation during POST from a provider timeout', async () => {
     const controller = new AbortController();
-    vi.mocked(postFormData).mockImplementationOnce(async () => {
+    let received: AbortSignal | undefined;
+    vi.mocked(postFormData).mockImplementationOnce(async (_url, _body, options) => {
+      received = options?.signal;
       controller.abort();
-      throw new DOMException('Aborted', 'AbortError');
+      received?.throwIfAborted();
+      throw new Error('POST was not cancelled');
     });
     const upload = uploadToForge(new File(['x'], 'photo.png', { type: 'image/png' }), { getToken, signal: controller.signal });
     await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+    expect(received?.aborted).toBe(true);
   });
 
   it('gets the token from the Electron main process when it runs in the desktop app', async () => {
