@@ -62,9 +62,12 @@ const getAccountPkc = (account: unknown) => (account && typeof account === 'obje
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
-/** The vote as last saved by any tab; this tab's storage event for another tab's save can still be on its way. */
+/**
+ * The vote as last saved by any tab; this tab's storage event for another tab's save can still be on its way.
+ * The store has no `persist` when the browser blocks site data: the votes are then this tab's, in memory.
+ */
 const readStoredDirectoryVote = async (key: string): Promise<StoredDirectoryVote | undefined> => {
-  await useDirectoryVotesStore.persist.rehydrate();
+  await useDirectoryVotesStore.persist?.rehydrate();
   return useDirectoryVotesStore.getState().votes[key];
 };
 

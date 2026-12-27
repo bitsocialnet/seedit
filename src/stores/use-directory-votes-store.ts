@@ -55,7 +55,7 @@ const useDirectoryVotesStore = create<DirectoryVotesState>()(
 // refresh in it, would erase that vote from storage. Reload the map whenever another tab saves it.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key === STORAGE_NAME) void useDirectoryVotesStore.persist.rehydrate();
+    if (event.key === STORAGE_NAME) void useDirectoryVotesStore.persist?.rehydrate();
   });
 }
 
