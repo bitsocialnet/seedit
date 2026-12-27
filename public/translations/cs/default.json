@@ -584,5 +584,22 @@
   "try_saving_again": "Zkusit uložit znovu",
   "cancelled_draft_save_error": "Zrušení se nepodařilo uložit. Zkuste tento koncept znovu uložit na tomto zařízení bez opětovného odeslání.",
   "change_address_confirm": "Změna adresy z {{oldAddress}} na {{newAddress}} skryje všechny příspěvky vytvořené pod {{oldAddress}}. Příspěvky se nesmažou a po návratu k původní adrese se znovu zobrazí. Lidé, kteří otevírají {{oldAddress}}, budou potřebovat novou adresu.\n\nZměnit adresu?",
-  "address_change_ignored": "Hostitel této komunity adresu nezměnil. Vaše ostatní změny byly uloženy."
+  "address_change_ignored": "Hostitel této komunity adresu nezměnil. Vaše ostatní změny byly uloženy.",
+  "report_a_bug": "Nahlásit chybu",
+  "report_bug_load_error": "Formulář pro hlášení chyby se nepodařilo načíst. Zkuste to znovu.",
+  "open_challenge": "Otevřít výzvu",
+  "bug_description": "Co se stalo?",
+  "bug_public": "Hlášení jsou na Bitsocial veřejná a mohou být zkopírována na GitHub. Neuvádějte osobní údaje, hesla ani soukromé klíče.",
+  "bug_attach": "Přiložit snímky obrazovky",
+  "bug_attachments": "Nejvýše 4 obrázky ve formátu PNG, JPEG nebo WebP, každý do 10 MB. Při odesílání se obrázky veřejně nahrají na Forge, i když se hlášení nepodaří odeslat.",
+  "bug_details": "Údaje odesílané s tímto hlášením",
+  "bug_discuss": "Diskutovat můžete v sekci <1>GitHub</1>.",
+  "bug_send": "Odeslat",
+  "bug_sending": "Odesílání… Zavřením okna už odeslané hlášení neodvoláte.",
+  "bug_sent": "Hlášení bylo zveřejněno",
+  "bug_pending": "Hlášení bylo přijato. Čeká na schválení moderátorem.",
+  "bug_unconfirmed": "Doručení nebylo potvrzeno. Před dalším odesláním zkontrolujte fórum hlášení.",
+  "bug_invalid": "Zkontrolujte, zda zpráva neobsahuje soukromé klíče, hesla nebo nepodporované znaky.",
+  "bug_privacy": "SpamBlocker ukládá vaše hlášení a IP adresu. Vaši IP adresu sdílí za účelem odhalování zneužití. Přihlášením propojíte svůj účet s hlášením.",
+  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu."
 }

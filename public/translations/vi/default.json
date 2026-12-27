@@ -584,5 +584,22 @@
   "try_saving_again": "Thử lưu lại",
   "cancelled_draft_save_error": "Không thể lưu trạng thái hủy. Hãy thử lưu lại bản nháp này trên thiết bị này mà không gửi lại.",
   "change_address_confirm": "Đổi địa chỉ từ {{oldAddress}} sang {{newAddress}} sẽ ẩn mọi bài đăng được viết dưới {{oldAddress}}. Các bài đăng không bị xóa và sẽ hiện lại nếu bạn đổi về địa chỉ cũ. Những người mở {{oldAddress}} sẽ cần địa chỉ mới.\n\nĐổi địa chỉ?",
-  "address_change_ignored": "Máy chủ của cộng đồng này không đổi địa chỉ. Các thay đổi khác của bạn đã được lưu."
+  "address_change_ignored": "Máy chủ của cộng đồng này không đổi địa chỉ. Các thay đổi khác của bạn đã được lưu.",
+  "report_a_bug": "Báo lỗi",
+  "report_bug_load_error": "Không thể tải biểu mẫu báo lỗi. Vui lòng thử lại.",
+  "open_challenge": "Mở thử thách",
+  "bug_description": "Đã xảy ra chuyện gì?",
+  "bug_public": "Báo cáo được công khai trên Bitsocial và có thể được sao chép sang GitHub. Đừng đưa thông tin cá nhân, mật khẩu hoặc khóa riêng tư vào báo cáo.",
+  "bug_attach": "Đính kèm ảnh chụp màn hình",
+  "bug_attachments": "Tối đa 4 ảnh PNG, JPEG hoặc WebP, mỗi ảnh không quá 10 MB. Khi bạn nhấn gửi, ảnh sẽ được tải công khai lên Forge ngay cả khi gửi báo cáo không thành công.",
+  "bug_details": "Thông tin gửi kèm báo cáo này",
+  "bug_discuss": "Để thảo luận, hãy vào mục <1>GitHub</1>.",
+  "bug_send": "Gửi",
+  "bug_sending": "Đang gửi… Đóng cửa sổ sẽ không thu hồi báo cáo đã gửi.",
+  "bug_sent": "Đã đăng báo cáo",
+  "bug_pending": "Đã nhận báo cáo. Đang chờ kiểm duyệt viên phê duyệt.",
+  "bug_unconfirmed": "Chưa thể xác nhận báo cáo đã đến nơi. Hãy kiểm tra diễn đàn báo lỗi trước khi gửi lại.",
+  "bug_invalid": "Kiểm tra xem tin nhắn có chứa khóa riêng tư, mật khẩu hoặc ký tự không được hỗ trợ hay không.",
+  "bug_privacy": "SpamBlocker lưu báo cáo và địa chỉ IP của bạn, đồng thời chia sẻ địa chỉ IP để kiểm tra hành vi lạm dụng. Khi bạn đăng nhập, tài khoản của bạn sẽ được liên kết với báo cáo.",
+  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại."
 }

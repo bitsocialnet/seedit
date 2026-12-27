@@ -584,5 +584,22 @@
   "try_saving_again": "Opnieuw proberen op te slaan",
   "cancelled_draft_save_error": "De annulering kon niet worden opgeslagen. Probeer dit concept nogmaals op dit apparaat op te slaan zonder het opnieuw te versturen.",
   "change_address_confirm": "Als je het adres wijzigt van {{oldAddress}} naar {{newAddress}}, worden alle berichten verborgen die onder {{oldAddress}} zijn geplaatst. De berichten worden niet verwijderd en verschijnen weer als je teruggaat naar het oude adres. Mensen die {{oldAddress}} openen, hebben het nieuwe adres nodig.\n\nAdres wijzigen?",
-  "address_change_ignored": "De host van deze community heeft het adres niet gewijzigd. Je andere wijzigingen zijn opgeslagen."
+  "address_change_ignored": "De host van deze community heeft het adres niet gewijzigd. Je andere wijzigingen zijn opgeslagen.",
+  "report_a_bug": "Een bug melden",
+  "report_bug_load_error": "Het formulier voor het melden van een bug kon niet worden geladen. Probeer het opnieuw.",
+  "open_challenge": "Uitdaging openen",
+  "bug_description": "Wat is er gebeurd?",
+  "bug_public": "Meldingen zijn openbaar op Bitsocial en kunnen naar GitHub worden gekopieerd. Laat persoonlijke gegevens, wachtwoorden en privésleutels weg.",
+  "bug_attach": "Schermafbeeldingen bijvoegen",
+  "bug_attachments": "Maximaal 4 PNG-, JPEG- of WebP-afbeeldingen van elk maximaal 10 MB. Bij het verzenden worden ze naar Forge geüpload en openbaar gemaakt, ook als het verzenden van de melding mislukt.",
+  "bug_details": "Gegevens die met deze melding worden meegestuurd",
+  "bug_discuss": "Ga voor discussie naar <1>GitHub</1>.",
+  "bug_send": "Verzenden",
+  "bug_sending": "Bezig met verzenden… Als je dit venster sluit, blijft een al verzonden melding staan.",
+  "bug_sent": "Melding gepubliceerd",
+  "bug_pending": "Melding ontvangen. Wachten op goedkeuring van een moderator.",
+  "bug_unconfirmed": "Ontvangst niet bevestigd. Controleer het meldingenforum voordat je de melding opnieuw verstuurt.",
+  "bug_invalid": "Controleer of je bericht privésleutels, wachtwoorden of niet-ondersteunde tekens bevat.",
+  "bug_privacy": "SpamBlocker slaat je melding en IP-adres op en deelt je IP-adres om te controleren op misbruik. Als je inlogt, wordt je account aan de melding gekoppeld.",
+  "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw."
 }

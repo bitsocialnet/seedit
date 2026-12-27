@@ -584,5 +584,22 @@
   "try_saving_again": "Réessayer d’enregistrer",
   "cancelled_draft_save_error": "Impossible d’enregistrer l’annulation. Réessayez d’enregistrer ce brouillon sur cet appareil sans le renvoyer.",
   "change_address_confirm": "Changer l’adresse de {{oldAddress}} en {{newAddress}} masque toutes les publications faites sous {{oldAddress}}. Elles ne sont pas supprimées et réapparaissent si vous revenez à l’ancienne adresse. Les personnes qui ouvrent {{oldAddress}} auront besoin de la nouvelle adresse.\n\nChanger l’adresse ?",
-  "address_change_ignored": "L’hôte de cette communauté n’a pas changé l’adresse. Vos autres modifications ont été enregistrées."
+  "address_change_ignored": "L’hôte de cette communauté n’a pas changé l’adresse. Vos autres modifications ont été enregistrées.",
+  "report_a_bug": "Signaler un bug",
+  "report_bug_load_error": "Impossible de charger le formulaire de signalement de bug. Réessayez.",
+  "open_challenge": "Ouvrir le défi",
+  "bug_description": "Que s’est-il passé ?",
+  "bug_public": "Les rapports sont publics sur Bitsocial et peuvent être copiés sur GitHub. N’incluez ni données personnelles, ni mots de passe, ni clés privées.",
+  "bug_attach": "Joindre des captures d’écran",
+  "bug_attachments": "Jusqu’à 4 images PNG, JPEG ou WebP de 10 Mo maximum chacune. Lors de l’envoi, les images sont mises en ligne publiquement sur Forge, même si l’envoi du rapport échoue.",
+  "bug_details": "Informations envoyées avec ce rapport",
+  "bug_discuss": "Pour en discuter, consultez la rubrique <1>GitHub</1>.",
+  "bug_send": "Envoyer",
+  "bug_sending": "Envoi en cours… Fermer la fenêtre ne retire pas un rapport déjà envoyé.",
+  "bug_sent": "Rapport publié",
+  "bug_pending": "Rapport reçu. En attente de l’approbation d’un modérateur.",
+  "bug_unconfirmed": "Réception non confirmée. Consultez le forum des rapports de bugs avant de renvoyer le rapport.",
+  "bug_invalid": "Vérifiez que le message ne contient ni clés privées, ni mots de passe, ni caractères non pris en charge.",
+  "bug_privacy": "SpamBlocker conserve votre rapport et votre adresse IP et partage votre adresse IP pour détecter les abus. Si vous vous connectez, votre compte sera associé au rapport.",
+  "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez."
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { BugReportProvider } from '../bug-report-item';
 import ModernHeader from './modern-header';
 import ModernNav from './modern-nav';
 import styles from './modern-layout.module.css';
@@ -28,14 +29,16 @@ const ModernLayout = ({ children }: ModernLayoutProps) => {
 
   return (
     <div className={styles.shell}>
-      <ModernHeader isNavOpen={isNavOpen} onToggleNav={toggleNav} />
-      <div className={styles.body}>
-        <ModernNav isOpen={isNavOpen} onClose={closeNav} />
-        <main className={styles.main}>
-          <Outlet />
-        </main>
-      </div>
-      {children}
+      <BugReportProvider modern>
+        <ModernHeader isNavOpen={isNavOpen} onToggleNav={toggleNav} />
+        <div className={styles.body}>
+          <ModernNav isOpen={isNavOpen} onClose={closeNav} />
+          <main className={styles.main}>
+            <Outlet />
+          </main>
+        </div>
+        {children}
+      </BugReportProvider>
     </div>
   );
 };

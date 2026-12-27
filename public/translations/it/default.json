@@ -584,5 +584,22 @@
   "try_saving_again": "Riprova a salvare",
   "cancelled_draft_save_error": "Impossibile salvare l’annullamento. Riprova a salvare questa bozza su questo dispositivo senza inviarla di nuovo.",
   "change_address_confirm": "Cambiare l’indirizzo da {{oldAddress}} a {{newAddress}} nasconde tutti i post fatti con {{oldAddress}}. I post non vengono eliminati e riappaiono se torni al vecchio indirizzo. Chi apre {{oldAddress}} avrà bisogno del nuovo indirizzo.\n\nCambiare l’indirizzo?",
-  "address_change_ignored": "L’host di questa comunità non ha cambiato l’indirizzo. Le altre modifiche sono state salvate."
+  "address_change_ignored": "L’host di questa comunità non ha cambiato l’indirizzo. Le altre modifiche sono state salvate.",
+  "report_a_bug": "Segnala un bug",
+  "report_bug_load_error": "Impossibile caricare il modulo per la segnalazione di bug. Riprova.",
+  "open_challenge": "Apri sfida",
+  "bug_description": "Cos’è successo?",
+  "bug_public": "Le segnalazioni sono pubbliche su Bitsocial e potrebbero essere copiate su GitHub. Non includere dati personali, password o chiavi private.",
+  "bug_attach": "Allega screenshot",
+  "bug_attachments": "Fino a 4 immagini PNG, JPEG o WebP da massimo 10 MB ciascuna. Quando premi Invia, le immagini vengono caricate su Forge e rese pubbliche anche se l’invio della segnalazione non va a buon fine.",
+  "bug_details": "Dati inviati insieme alla segnalazione",
+  "bug_discuss": "Per discuterne, vai su <1>GitHub</1>.",
+  "bug_send": "Invia",
+  "bug_sending": "Invio in corso… Chiudere la finestra non annulla una segnalazione già inviata.",
+  "bug_sent": "Segnalazione pubblicata",
+  "bug_pending": "Segnalazione ricevuta, in attesa di approvazione da parte di un moderatore.",
+  "bug_unconfirmed": "Consegna non confermata. Controlla la board delle segnalazioni prima di inviare di nuovo.",
+  "bug_invalid": "Controlla se il messaggio contiene chiavi private, password o caratteri non supportati.",
+  "bug_privacy": "SpamBlocker conserva la segnalazione e il tuo indirizzo IP e condivide l’IP per verificare eventuali abusi. Se accedi, il tuo account viene associato alla segnalazione.",
+  "bug_declined": "La community ha rifiutato la segnalazione. Controlla il messaggio e riprova."
 }

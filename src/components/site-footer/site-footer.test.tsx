@@ -7,6 +7,8 @@ import { HashRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SiteFooter from './site-footer';
 
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
@@ -42,7 +44,6 @@ describe('SiteFooter', () => {
       blog: 'https://bitsocial.net/blog?q=seedit',
       about: 'https://bitsocial.net/projects/seedit',
       docs: 'https://bitsocial.net/docs',
-      feedback: 'https://github.com/bitsocialnet/seedit/issues/new',
       contributors: 'https://github.com/bitsocialnet/seedit/graphs/contributors',
       seedit: 'https://bitsocial.net/projects/seedit',
       Bitsocial: 'https://bitsocial.net/',
@@ -50,6 +51,10 @@ describe('SiteFooter', () => {
     expect(container.textContent).not.toContain('advertising');
     expect(container.textContent).not.toContain('careers');
     expect(container.textContent).not.toContain('contact us');
+    expect(container.querySelector('a[href="https://github.com/bitsocialnet/seedit/issues/new"]')).toBeNull();
+    const report = container.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+    expect(report?.textContent).toBe('report_a_bug');
+    expect(report?.closest('section')?.querySelector('h2')?.textContent).toBe('help');
   });
 
   it('links the in-app changelog from the about column', () => {

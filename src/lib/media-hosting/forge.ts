@@ -42,6 +42,7 @@ export function getTurnstileFailureReasonKey(message: string): string {
 }
 
 interface ForgeUploadOptions {
+  signal?: AbortSignal;
   /** Returns a fresh single-use Turnstile token. Defaults to the Turnstile widget for this runtime. */
   getToken?: () => Promise<string>;
   timeoutMs?: number;
@@ -173,9 +174,14 @@ async function waitUntilServes(url: string, maxWaitMs: number, canLoad: (url: st
  * Electron's packaged renderer loads from file://, which has no hostname Turnstile
  * accepts, so the main process runs the widget in its own window there.
  */
-function getForgeTurnstileToken(): Promise<string> {
+function getForgeTurnstileToken(signal?: AbortSignal): Promise<string> {
   const getElectronToken = window.electronApi?.getForgeTurnstileToken;
-  return getElectronToken ? getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY) : getTurnstileToken(FORGE_IMAGES_TURNSTILE_SITEKEY);
+  if (!getElectronToken) return getTurnstileToken(FORGE_IMAGES_TURNSTILE_SITEKEY, undefined, signal);
+  if (!signal) return getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY);
+  const id = crypto.randomUUID();
+  const cancel = () => window.electronApi?.cancelForgeTurnstileToken?.(id);
+  signal.addEventListener('abort', cancel, { once: true });
+  return getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY, id).finally(() => signal.removeEventListener('abort', cancel));
 }
 
 /**
@@ -194,7 +200,7 @@ function getForgeTurnstileToken(): Promise<string> {
  */
 export async function uploadToForge(file: File, options: ForgeUploadOptions = {}): Promise<UploadedMedia> {
   const {
-    getToken = getForgeTurnstileToken,
+    getToken = () => getForgeTurnstileToken(options.signal),
     timeoutMs = FORGE_UPLOAD_TIMEOUT_MS,
     pendingServeWaitMs = PENDING_SERVE_WAIT_MS,
     pendingVideoServeWaitMs = PENDING_VIDEO_SERVE_WAIT_MS,
@@ -202,14 +208,17 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     authorizeUpload,
   } = options;
 
+  options.signal?.throwIfAborted();
   let token: string;
   try {
     token = await getToken();
   } catch (error) {
+    options.signal?.throwIfAborted();
     const detail = getErrorMessage(error);
     throw new ForgeUploadError(`Turnstile check failed: ${detail}`, 'blocked', getTurnstileFailureReasonKey(detail));
   }
 
+  options.signal?.throwIfAborted();
   let authorization: string | undefined;
   try {
     authorization = await authorizeUpload?.(file);
@@ -217,6 +226,7 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     throw new ForgeUploadError(getErrorMessage(error), 'blocked');
   }
 
+  options.signal?.throwIfAborted();
   const formData = new FormData();
   // Text fields go before the file part so the API can reject a bad token
   // without reading the whole body. The API answers the preflight that the
@@ -228,6 +238,8 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
   formData.append('file', file);
 
   const controller = new AbortController();
+  const abort = () => controller.abort();
+  options.signal?.addEventListener('abort', abort, { once: true });
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   const timeoutError = () => new ForgeUploadError(`Upload timed out after ${Math.round(timeoutMs / 1000)}s`, 'timeout');
 
@@ -249,10 +261,12 @@ export async function uploadToForge(file: File, options: ForgeUploadOptions = {}
     body = (await response.json().catch(() => null)) as ForgeUploadResponse | null;
     if (controller.signal.aborted) throw timeoutError();
   } catch (error) {
+    options.signal?.throwIfAborted();
     if (error instanceof ForgeUploadError) throw error;
     if (controller.signal.aborted) throw timeoutError();
     throw new ForgeUploadError(`Network error: ${getErrorMessage(error)}`, 'unknown');
   } finally {
+    options.signal?.removeEventListener('abort', abort);
     clearTimeout(timeoutId);
   }
 

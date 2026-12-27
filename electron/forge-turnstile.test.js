@@ -54,7 +54,7 @@ vi.mock('electron', () => ({
   },
 }));
 
-import { getForgeTurnstileToken } from './forge-turnstile.js';
+import { cancelForgeTurnstileToken, getForgeTurnstileToken } from './forge-turnstile.js';
 
 const never = () => new Promise(() => {});
 
@@ -116,6 +116,23 @@ describe('getForgeTurnstileToken', () => {
 
     await expect(getForgeTurnstileToken({ sitekey: 'key', parent: null })).rejects.toThrow('Turnstile error 600010');
     expect(electronState.windows[0].destroy).toHaveBeenCalledOnce();
+  });
+
+  it('only closes the selected verification, including before the widget requests interaction', async () => {
+    electronState.createPage = () => ({ interaction: never(), result: never() });
+    const parent = {};
+    const first = getForgeTurnstileToken({ sitekey: 'key', parent, requestId: 'report' });
+    const second = getForgeTurnstileToken({ sitekey: 'key', parent, requestId: 'post' });
+    cancelForgeTurnstileToken({}, 'report');
+    const [report, post] = electronState.windows;
+    expect(report.destroy).not.toHaveBeenCalled();
+    cancelForgeTurnstileToken(parent, 'report');
+    await expect(first).rejects.toThrow('Turnstile check was closed');
+    expect(report.destroy).toHaveBeenCalledOnce();
+    expect(report.show).not.toHaveBeenCalled();
+    expect(post.destroy).not.toHaveBeenCalled();
+    cancelForgeTurnstileToken(parent, 'post');
+    await expect(second).rejects.toThrow('Turnstile check was closed');
   });
 
   it('rejects when the user closes the challenge window', async () => {

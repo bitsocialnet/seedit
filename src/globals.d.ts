@@ -29,7 +29,8 @@ declare global {
         mimeType: string;
         bytes: number[];
       }) => Promise<{ url: string; provider: ProviderId }>;
-      getForgeTurnstileToken?: (sitekey: string) => Promise<string>;
+      getForgeTurnstileToken?: (sitekey: string, requestId?: string) => Promise<string>;
+      cancelForgeTurnstileToken?: (requestId: string) => void;
       /** Whether the file is backed by a file on disk (picked or dropped), so automateUploadMedia can take it. */
       isFileOnDisk?: (file: File) => boolean;
     };

@@ -8,6 +8,7 @@ import { DIRECTORY_INDEX_PATH } from '../../lib/utils/community-route-utils';
 import { isAllView, isHomeView } from '../../lib/utils/view-utils';
 import useModernNavStore from '../../stores/use-modern-nav-store';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
+import BugReportItem from '../bug-report-item';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { CompassIcon, DirectoryIcon, GlobeIcon, HomeIcon, MenuIcon, ShieldIcon } from '../modern-icons';
 import styles from './modern-layout.module.css';
@@ -33,7 +34,6 @@ const footerLinks = [
   { label: 'About', to: '/about' },
   { label: 'Changelog', to: '/changelog' },
   { label: 'Docs', href: 'https://bitsocial.net/docs' },
-  { label: 'Feedback', href: 'https://github.com/bitsocialnet/seedit/issues/new' },
   { label: 'Contributors', href: 'https://github.com/bitsocialnet/seedit/graphs/contributors' },
   { label: 'Seedit Gold', to: '/gold' },
 ];
@@ -53,6 +53,7 @@ const NavFooter = () => (
           )}
         </li>
       ))}
+      <BugReportItem />
     </ul>
     <p className={styles.navFooterLegal}>
       Seedit is FOSS under GPL-3.0-or-later.{' '}
