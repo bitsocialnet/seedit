@@ -45,12 +45,16 @@
   list-style: none;
 }
 
-.column a {
+.column button {
+  text-transform: lowercase;
+}
+
+.column :is(a, button) {
   color: var(--link-primary);
   text-decoration: none;
 }
 
-.column a:hover {
+.column :is(a, button):hover {
   text-decoration: underline;
 }
 
@@ -122,7 +126,7 @@
     font-size: 14px;
   }
 
-  .column a {
+  .column :is(a, button) {
     display: inline-block;
     min-height: 24px;
     line-height: 24px;

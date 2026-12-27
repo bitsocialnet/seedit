@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import BugReportItem, { BugReportProvider } from '../bug-report-item';
 import styles from './site-footer.module.css';
 
 const ExternalLink = ({ href, children }: { href: string; children: string }) => (
@@ -7,7 +8,7 @@ const ExternalLink = ({ href, children }: { href: string; children: string }) =>
   </a>
 );
 
-const SiteFooter = () => (
+const SiteFooterLinks = () => (
   <footer className={styles.footer} aria-label='Seedit footer'>
     <nav className={styles.panel} aria-label='Footer links'>
       <section className={styles.column}>
@@ -30,9 +31,7 @@ const SiteFooter = () => (
           <li>
             <ExternalLink href='https://bitsocial.net/docs'>docs</ExternalLink>
           </li>
-          <li>
-            <ExternalLink href='https://github.com/bitsocialnet/seedit/issues/new'>feedback</ExternalLink>
-          </li>
+          <BugReportItem />
           <li>
             <ExternalLink href='https://github.com/bitsocialnet/seedit/graphs/contributors'>contributors</ExternalLink>
           </li>
@@ -64,6 +63,12 @@ const SiteFooter = () => (
       </a>
     </p>
   </footer>
+);
+
+const SiteFooter = () => (
+  <BugReportProvider>
+    <SiteFooterLinks />
+  </BugReportProvider>
 );
 
 export default SiteFooter;

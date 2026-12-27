@@ -41,6 +41,36 @@ describe('getTurnstileToken', () => {
     delete turnstileWindow.turnstile;
   });
 
+  it('removes an in-progress verification when a report is closed', async () => {
+    const { api } = installTurnstile();
+    const controller = new AbortController();
+    const pending = getTurnstileToken('sitekey', undefined, controller.signal);
+    await vi.waitFor(() => expect(api.render).toHaveBeenCalledOnce());
+    controller.abort();
+    expect(getContainer()).toBeNull();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(api.remove).toHaveBeenCalledWith('widget-1');
+  });
+
+  it('keeps an interactive screenshot verification prompt inside the active report dialog', async () => {
+    const dialog = document.createElement('dialog');
+    dialog.open = true;
+    dialog.dataset.bugReport = '';
+    document.body.append(dialog);
+    try {
+      const { api, getOptions } = installTurnstile();
+      const pending = getTurnstileToken('sitekey');
+      await vi.waitFor(() => expect(api.render).toHaveBeenCalledOnce());
+      getOptions()['before-interactive-callback']();
+      const inside = dialog.contains(getContainer());
+      getOptions().callback('token');
+      await pending;
+      expect(inside).toBe(true);
+    } finally {
+      dialog.remove();
+    }
+  });
+
   it('renders an invisible-unless-interactive widget and resolves a single token, then cleans up', async () => {
     const { api, getOptions } = installTurnstile();
 

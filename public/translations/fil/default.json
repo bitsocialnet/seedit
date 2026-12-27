@@ -612,5 +612,22 @@
   "gold_buy_price_unavailable": "Hindi available ang presyo ng ETH ngayon, kaya walang nabayaran. Subukan ulit mamaya.",
   "gold_buy_legacy_wallet": "Hindi pa ibinebenta ang seedit gold para sa account na ito. Gumagamit ang account ng mas lumang built-in na wallet: kapag ni-restore ito sa ibang device, gamit ang susi nito o sa pag-log in, magkakaroon ito ng ibang address, at hindi kailanman maililipat ang seedit gold sa ibang address. Walang tinatanggap na bayad ang page na ito para sa account.",
   "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}",
-  "gold_buy_paid_earlier": "Nakumpirma ang naunang bayad para sa seedit gold. Walang nabayaran ngayon."
+  "gold_buy_paid_earlier": "Nakumpirma ang naunang bayad para sa seedit gold. Walang nabayaran ngayon.",
+  "report_a_bug": "Mag-ulat ng bug",
+  "report_bug_load_error": "Hindi ma-load ang form para mag-ulat ng bug. Subukan ulit.",
+  "open_challenge": "Buksan ang hamon",
+  "bug_description": "Ano ang nangyari?",
+  "bug_public": "Pampubliko ang mga ulat sa Bitsocial at maaaring kopyahin sa GitHub. Huwag magsama ng personal na detalye, password o pribadong susi.",
+  "bug_attach": "Maglakip ng mga screenshot",
+  "bug_attachments": "Hanggang 4 na larawang PNG, JPEG o WebP, na hanggang 10 MB bawat isa. Kapag nagpadala ka, ia-upload sa Forge ang mga larawan at makikita ng lahat kahit mabigong maipadala ang ulat.",
+  "bug_details": "Mga detalyeng ipapadala kasama ng ulat na ito",
+  "bug_discuss": "Para makipagtalakayan, pumunta sa <1>GitHub</1>.",
+  "bug_send": "Ipadala",
+  "bug_sending": "Ipinapadala… Hindi mababawi ang naipadala nang ulat kapag isinara mo ang window.",
+  "bug_sent": "Nailathala na ang ulat",
+  "bug_pending": "Natanggap na ang ulat. Hinihintay ang pag-apruba ng moderator.",
+  "bug_unconfirmed": "Hindi pa kumpirmadong natanggap ang ulat. Tingnan muna ang board ng mga ulat bago muling magpadala.",
+  "bug_invalid": "Tingnan kung may pribadong susi, password o hindi suportadong character ang mensahe.",
+  "bug_privacy": "Iniimbak ng SpamBlocker ang ulat at IP address mo at ibinabahagi ang IP address mo para matukoy ang pang-aabuso. Kapag nag-sign in ka, maiuugnay ang account mo sa ulat.",
+  "bug_declined": "Tinanggihan ng komunidad ang ulat na ito. Suriin ang mensahe mo at subukang muli."
 }

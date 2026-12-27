@@ -612,5 +612,22 @@
   "gold_buy_price_unavailable": "ETH-prisen er ikke tilgængelig lige nu, så intet blev betalt. Prøv igen senere.",
   "gold_buy_legacy_wallet": "Seedit gold sælges endnu ikke til denne konto. Kontoen bruger en ældre indbygget wallet: Hvis den gendannes på en anden enhed, fra nøglen eller ved at logge ind, får den en anden adresse, og seedit gold kan aldrig flyttes til en anden adresse. Denne side tager ingen betaling for kontoen.",
   "gold_buy_legacy_expiry": "Udløbsdato for denne kontos seedit gold: {{date}}",
-  "gold_buy_paid_earlier": "En tidligere betaling for seedit gold er bekræftet. Intet blev betalt nu."
+  "gold_buy_paid_earlier": "En tidligere betaling for seedit gold er bekræftet. Intet blev betalt nu.",
+  "report_a_bug": "Rapportér en fejl",
+  "report_bug_load_error": "Fejlrapportformularen kunne ikke indlæses. Prøv igen.",
+  "open_challenge": "Åbn udfordring",
+  "bug_description": "Hvad skete der?",
+  "bug_public": "Fejlrapporter er offentlige på Bitsocial og kan blive kopieret til GitHub. Undlad personlige oplysninger, adgangskoder og private nøgler.",
+  "bug_attach": "Vedhæft skærmbilleder",
+  "bug_attachments": "Op til 4 billeder i PNG-, JPEG- eller WebP-format på højst 10 MB hver. Når du sender, bliver billederne lagt offentligt på Forge, selv hvis rapporten ikke går igennem.",
+  "bug_details": "Oplysninger, der sendes med denne rapport",
+  "bug_discuss": "Deltag i diskussionen under <1>GitHub</1>.",
+  "bug_send": "Send",
+  "bug_sending": "Sender… Hvis du lukker vinduet, trækkes en allerede afsendt rapport ikke tilbage.",
+  "bug_sent": "Rapporten er offentliggjort",
+  "bug_pending": "Rapporten er modtaget og afventer godkendelse fra en moderator.",
+  "bug_unconfirmed": "Modtagelsen er ikke bekræftet. Tjek forummet for fejlrapporter, før du sender igen.",
+  "bug_invalid": "Tjek, om beskeden indeholder private nøgler, adgangskoder eller tegn, der ikke understøttes.",
+  "bug_privacy": "SpamBlocker gemmer din rapport og IP-adresse og deler din IP-adresse for at opdage misbrug. Hvis du logger ind, knyttes din konto til rapporten.",
+  "bug_declined": "Fællesskabet har afvist denne rapport. Tjek din besked, og prøv igen."
 }

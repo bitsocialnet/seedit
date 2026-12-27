@@ -43,6 +43,16 @@ describe('uploadToForge', () => {
     vi.useRealTimers();
   });
 
+  it('does not upload after cancellation while waiting for the Forge check', async () => {
+    const token = Promise.withResolvers<string>();
+    const controller = new AbortController();
+    const upload = uploadToForge(new File(['x'], 'x.png', { type: 'image/png' }), { getToken: () => token.promise, signal: controller.signal });
+    controller.abort();
+    token.resolve('late-token');
+    await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+    expect(postFormData).not.toHaveBeenCalled();
+  });
+
   it('returns the URL for a live upload', async () => {
     const url = `${FORGE_IMAGES_MEDIA_ORIGIN}/9f86d08/photo.png`;
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { url, sha256: '9f86d08', status: 'live' }));
@@ -313,6 +323,40 @@ describe('uploadToForge', () => {
     expect(body.get('turnstile')).toBe('turnstile-token');
     expect(body.get('turnstile_sitekey')).toBe(FORGE_IMAGES_TURNSTILE_SITEKEY);
     expect((body.get('file') as File).name).toBe('photo.png');
+  });
+
+  it('cancels the matching desktop verification when a report is closed', async () => {
+    const controller = new AbortController();
+    const token = Promise.withResolvers<string>();
+    const getForgeTurnstileToken = vi.fn((_key: string, _id?: string) => token.promise);
+    const cancelForgeTurnstileToken = vi.fn();
+    window.electronApi = { isElectron: true, getForgeTurnstileToken, cancelForgeTurnstileToken } as unknown as typeof window.electronApi;
+    try {
+      const upload = uploadToForge(new File(['x'], 'photo.png', { type: 'image/png' }), { signal: controller.signal });
+      controller.abort();
+      token.resolve('late-token');
+      await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+      const id = getForgeTurnstileToken.mock.calls[0][1];
+      expect(id).toBeTruthy();
+      expect(cancelForgeTurnstileToken).toHaveBeenCalledWith(id);
+      expect(postFormData).not.toHaveBeenCalled();
+    } finally {
+      window.electronApi = undefined;
+    }
+  });
+
+  it('distinguishes a caller cancellation during POST from a provider timeout', async () => {
+    const controller = new AbortController();
+    let received: AbortSignal | undefined;
+    vi.mocked(postFormData).mockImplementationOnce(async (_url, _body, options) => {
+      received = options?.signal;
+      controller.abort();
+      received?.throwIfAborted();
+      throw new Error('POST was not cancelled');
+    });
+    const upload = uploadToForge(new File(['x'], 'photo.png', { type: 'image/png' }), { getToken, signal: controller.signal });
+    await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+    expect(received?.aborted).toBe(true);
   });
 
   it('gets the token from the Electron main process when it runs in the desktop app', async () => {

@@ -588,11 +588,11 @@
   list-style: none;
 }
 
-.navFooter a {
+.navFooter :is(a, button) {
   color: inherit;
 }
 
-.navFooter a:hover {
+.navFooter :is(a, button):hover {
   color: var(--m-text);
   text-decoration: underline;
 }

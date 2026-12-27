@@ -15,5 +15,6 @@ export { orchestrateUpload } from './upload-orchestrator';
 export { createForgeUploadAuthorizer, getUploadExemptionServerUrl, type ForgeUploadAuthorizer } from './forge-upload-authorization';
 export { describeAttemptError, formatAggregatedError, formatAttemptDiagnostics, formatPreferredModeError } from './error-format';
 export { getMediaHostingRuntime } from './runtime';
+export { uploadToForge } from './forge';
 export { stripMediaMetadata } from './strip-media-metadata';
 export { getTurnstileToken } from './turnstile';

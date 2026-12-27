@@ -622,5 +622,22 @@
   "gold_buy_price_unavailable": "The ETH price is not available right now, so nothing was paid. Try again later.",
   "gold_buy_legacy_wallet": "Gold is not sold for this account yet. The account uses an older built-in wallet: restoring it on another device, from its key or by logging in, would give it a different address, and gold can never be moved to another address. This page takes no payment for it.",
   "gold_buy_legacy_expiry": "Expiry date of this account's seedit gold: {{date}}",
-  "gold_buy_paid_earlier": "An earlier payment for your seedit gold was confirmed. Nothing was paid now."
+  "gold_buy_paid_earlier": "An earlier payment for your seedit gold was confirmed. Nothing was paid now.",
+  "report_a_bug": "Report a bug",
+  "report_bug_load_error": "The bug report form could not load. Please try again.",
+  "open_challenge": "Open challenge",
+  "bug_description": "What happened?",
+  "bug_public": "Reports are public on Bitsocial and may be copied to GitHub. Leave out personal details, passwords and private keys.",
+  "bug_attach": "Attach screenshots",
+  "bug_attachments": "Up to 4 PNG, JPEG or WebP images, 10 MB each. Sending uploads them publicly to Forge, even if the report fails.",
+  "bug_details": "Details sent with this report",
+  "bug_discuss": "For discussion, visit <1>GitHub</1>.",
+  "bug_send": "Send",
+  "bug_sending": "Sending… Closing won’t retract a report already sent.",
+  "bug_sent": "Report published",
+  "bug_pending": "Report received. Waiting for moderator approval.",
+  "bug_unconfirmed": "Delivery unconfirmed. Check the reports board before sending again.",
+  "bug_invalid": "Check the message for private keys, passwords or unsupported characters.",
+  "bug_privacy": "SpamBlocker stores your report and IP address and shares your IP for abuse checks. Signing in links your account to the report.",
+  "bug_declined": "The community declined this report. Check your message and try again."
 }
