@@ -192,3 +192,38 @@ it.each<Receipt>([{ status: 'accepted', cid: 'receipt' }, { status: 'pending' }]
     expect(dialog.querySelector('img')).toBeNull();
   },
 );
+
+it('allows time for the community check and restarts the delivery timeout after answering', async () => {
+  const dialog = await open();
+  describeBug(dialog, 'Keep a slow challenge open');
+  const answer = vi.fn();
+  vi.mocked(publishReport).mockImplementationOnce(
+    (_pkc, _report, signal, ask) =>
+      new Promise((_, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+        ask({ kind: 'text', question: 'What is 1 + 1?' }, answer);
+      }),
+  );
+  vi.useFakeTimers();
+  try {
+    await act(async () => {
+      dialog.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    });
+    expect(dialog.textContent).toContain('What is 1 + 1?');
+    act(() => {
+      vi.advanceTimersByTime(220000);
+    });
+    expect(dialog.textContent).toContain('What is 1 + 1?');
+    const input = dialog.querySelector<HTMLInputElement>('input[name=answer]')!;
+    input.value = '2';
+    act(() => input.form!.requestSubmit());
+    expect(answer).toHaveBeenCalledWith('2');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(220000);
+    });
+    expect(dialog.querySelector('[role=alert]')).toBeTruthy();
+    expect(dialog.querySelector('textarea')?.value).toBe('Keep a slow challenge open');
+  } finally {
+    vi.useRealTimers();
+  }
+});

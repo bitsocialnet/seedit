@@ -1,24 +1,20 @@
 // Never hold raw error objects, messages, URLs or stacks for public reports.
 // Only keep a short in-memory trail of fixed categories from this tab.
 const recent: string[] = [];
-const codes = new Set([
-  'ERR_ALL_PUBSUB_PROVIDERS_THROW_ERRORS',
-  'ERR_FAILED_TO_FETCH_COMMENT_IPFS_FROM_GATEWAYS',
-  'ERR_FAILED_TO_FETCH_COMMENT_UPDATE_FROM_GATEWAYS',
-  'ERR_FAILED_TO_FETCH_COMMUNITY_FROM_GATEWAYS',
-]);
+const knownCode = /^ERR_(?:ALL_PUBSUB_PROVIDERS_THROW_ERRORS|FAILED_TO_FETCH_(?:COMMENT_(?:IPFS|UPDATE)|COMMUNITY)_FROM_GATEWAYS)$/;
 
 export const recordReportError = (source: 'app' | 'runtime' | 'promise', error: unknown) => {
   let kind = 'Error';
   try {
     const code = (error as { code?: unknown } | null)?.code;
     const name = error instanceof Error ? error.name : '';
-    if (typeof code === 'string' && codes.has(code)) kind = code;
+    if (typeof code === 'string' && knownCode.test(code)) kind = code;
     else if (typeof name === 'string' && /^(Type|Range|Reference|Syntax|Network|Timeout|Abort|QuotaExceeded)Error$/.test(name)) kind = name;
   } catch {
     // An arbitrary rejection reason (including a Proxy) need not be readable.
   }
-  recent.push(source + '/' + kind);
+  const entry = source + '/' + kind;
+  if (recent.at(-1) !== entry) recent.push(entry);
   if (recent.length > 6) recent.shift();
 };
 

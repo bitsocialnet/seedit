@@ -176,7 +176,12 @@ async function waitUntilServes(url: string, maxWaitMs: number, canLoad: (url: st
  */
 function getForgeTurnstileToken(signal?: AbortSignal): Promise<string> {
   const getElectronToken = window.electronApi?.getForgeTurnstileToken;
-  return getElectronToken ? getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY) : getTurnstileToken(FORGE_IMAGES_TURNSTILE_SITEKEY, undefined, signal);
+  if (!getElectronToken) return getTurnstileToken(FORGE_IMAGES_TURNSTILE_SITEKEY, undefined, signal);
+  if (!signal) return getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY);
+  const id = crypto.randomUUID();
+  const cancel = () => window.electronApi?.cancelForgeTurnstileToken?.(id);
+  signal.addEventListener('abort', cancel, { once: true });
+  return getElectronToken(FORGE_IMAGES_TURNSTILE_SITEKEY, id).finally(() => signal.removeEventListener('abort', cancel));
 }
 
 /**

@@ -53,8 +53,9 @@ contextBridge.exposeInMainWorld('electronApi', {
   },
   isFileOnDisk: (file) => Boolean(getPathForFile(file)),
   automateUploadGeneratedMedia: (options) => ipcRenderer.invoke('automate-upload-generated-media', options),
-  getForgeTurnstileToken: async (sitekey) => {
-    const { token, error } = await ipcRenderer.invoke('get-forge-turnstile-token', sitekey);
+  cancelForgeTurnstileToken: (requestId) => ipcRenderer.send('cancel-forge-turnstile-token', requestId),
+  getForgeTurnstileToken: async (sitekey, requestId) => {
+    const { token, error } = await ipcRenderer.invoke('get-forge-turnstile-token', sitekey, requestId);
     if (error) throw new Error(error);
     return token;
   },

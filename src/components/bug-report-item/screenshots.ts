@@ -19,7 +19,9 @@ export const uploadScreenshots = async (files: File[], signal: AbortSignal) => {
       const clean = await stripMediaMetadata(file);
       const image = new File([clean], 'screenshot.' + file.type.split('/')[1], { type: file.type });
       signal.throwIfAborted();
-      const result = await uploadToForge(image, { signal });
+      // Reports contain URLs, not embedded previews. Keep the assigned URL
+      // while Forge moderates the image, without downloading it again.
+      const result = await uploadToForge(image, { signal, pendingServeWaitMs: 0 });
       url = result.url;
       uploads.set(file, url);
     }

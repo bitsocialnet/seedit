@@ -39,12 +39,13 @@ describe('public report', () => {
 
   it('only keeps the last six error categories, never an exception message, stack, arbitrary name or unknown code', () => {
     recordReportError('app', new RangeError('old'));
-    for (let i = 0; i < 4; i++) recordReportError('promise', new TypeError('secret'));
+    recordReportError('promise', new TypeError('secret'));
+    for (let i = 0; i < 8; i++) recordReportError('app', new Error('secret'));
+    recordReportError('runtime', new SyntaxError('secret'));
+    recordReportError('promise', new RangeError('secret'));
     recordReportError('app', { code: 'ERR_FAILED_TO_FETCH_COMMUNITY_FROM_GATEWAYS', message: 'secret' });
     recordReportError('runtime', Object.assign(new Error('secret'), { name: 'secret', code: 'secret' }));
-    expect(reportLog()).toBe(
-      'promise/TypeError, promise/TypeError, promise/TypeError, promise/TypeError, app/ERR_FAILED_TO_FETCH_COMMUNITY_FROM_GATEWAYS, runtime/Error',
-    );
+    expect(reportLog()).toBe('promise/TypeError, app/Error, runtime/SyntaxError, promise/RangeError, app/ERR_FAILED_TO_FETCH_COMMUNITY_FROM_GATEWAYS, runtime/Error');
   });
 
   it('validates screenshot limits, replaces filenames and reuses uploads after a rejected challenge', async () => {
@@ -52,9 +53,10 @@ describe('public report', () => {
     expect(validScreenshots([new File(['x'], 'x.txt', { type: 'text/plain' })])).toBe(false);
     expect(validScreenshots(Array(5).fill(file))).toBe(false);
     const signal = new AbortController().signal;
-    vi.mocked(uploadToForge).mockResolvedValue({ url: 'https://forgeimg.net/file.png' });
+    vi.mocked(uploadToForge).mockResolvedValue({ url: 'https://forgeimg.net/file.png', awaitingReview: true });
     for (let i = 0; i < 2; i++) expect(await uploadScreenshots([file], signal)).toEqual(['https://forgeimg.net/file.png']);
     expect(uploadToForge).toHaveBeenCalledOnce();
+    expect(vi.mocked(uploadToForge).mock.calls[0][1]).toMatchObject({ signal, pendingServeWaitMs: 0 });
     expect(vi.mocked(uploadToForge).mock.calls[0][0].name).toBe('screenshot.png');
   });
 });
