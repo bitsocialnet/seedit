@@ -584,5 +584,22 @@
   "try_saving_again": "重试保存",
   "cancelled_draft_save_error": "取消状态保存失败。请重试，将这份草稿保存到本设备上。草稿不会被重新发送。",
   "change_address_confirm": "将地址从 {{oldAddress}} 更改为 {{newAddress}} 会隐藏以 {{oldAddress}} 发布的所有帖子。帖子不会被删除，改回旧地址后会重新显示。打开 {{oldAddress}} 的人需要使用新地址。\n\n要更改地址吗？",
-  "address_change_ignored": "此社区的主机没有更改地址。您的其他更改已保存。"
+  "address_change_ignored": "此社区的主机没有更改地址。您的其他更改已保存。",
+  "report_a_bug": "报告错误",
+  "report_bug_load_error": "无法加载错误报告表单。请重试。",
+  "open_challenge": "打开挑战",
+  "bug_description": "发生了什么？",
+  "bug_public": "报告会在 Bitsocial 上公开，也可能被复制到 GitHub。请勿填写个人信息、密码或私钥。",
+  "bug_attach": "添加截图",
+  "bug_attachments": "最多可添加 4 张 PNG、JPEG 或 WebP 图片，每张不超过 10 MB。点击发送后，图片会公开上传到 Forge，即使报告发送失败也会如此。",
+  "bug_details": "随此报告一起发送的详细信息",
+  "bug_discuss": "如需讨论，请前往<1>GitHub</1>。",
+  "bug_send": "发送",
+  "bug_sending": "正在发送… 关闭窗口不会撤回已发送的报告。",
+  "bug_sent": "报告已发布",
+  "bug_pending": "已收到报告，正在等待版主批准。",
+  "bug_unconfirmed": "尚未确认报告是否送达。请先查看错误报告版块，再决定是否重新发送。",
+  "bug_invalid": "请检查消息中是否包含私钥、密码或不支持的字符。",
+  "bug_privacy": "SpamBlocker 会保存你的报告和 IP 地址，并共享你的 IP 地址以检查是否存在滥用行为。登录后，你的账号将与此报告关联。",
+  "bug_declined": "社区拒绝了这份报告。请检查消息内容后重试。"
 }

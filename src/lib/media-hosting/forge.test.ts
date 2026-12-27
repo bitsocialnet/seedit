@@ -43,6 +43,16 @@ describe('uploadToForge', () => {
     vi.useRealTimers();
   });
 
+  it('does not upload after cancellation while waiting for the Forge check', async () => {
+    const token = Promise.withResolvers<string>();
+    const controller = new AbortController();
+    const upload = uploadToForge(new File(['x'], 'x.png', { type: 'image/png' }), { getToken: () => token.promise, signal: controller.signal });
+    controller.abort();
+    token.resolve('late-token');
+    await expect(upload).rejects.toMatchObject({ name: 'AbortError' });
+    expect(postFormData).not.toHaveBeenCalled();
+  });
+
   it('returns the URL for a live upload', async () => {
     const url = `${FORGE_IMAGES_MEDIA_ORIGIN}/9f86d08/photo.png`;
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { url, sha256: '9f86d08', status: 'live' }));

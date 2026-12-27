@@ -583,5 +583,22 @@
   "try_saving_again": "Yritä tallentaa uudelleen",
   "cancelled_draft_save_error": "Peruutusta ei voitu tallentaa. Yritä vielä kerran tallentaa tämä luonnos tälle laitteelle lähettämättä sitä uudelleen.",
   "change_address_confirm": "Osoitteen vaihtaminen ({{oldAddress}} → {{newAddress}}) piilottaa kaikki julkaisut, jotka on tehty osoitteella {{oldAddress}}. Julkaisuja ei poisteta, ja ne näkyvät taas, jos palaat vanhaan osoitteeseen. Osoitteen {{oldAddress}} avaavat tarvitsevat uuden osoitteen.\n\nVaihdetaanko osoite?",
-  "address_change_ignored": "Tämän yhteisön isäntä ei vaihtanut osoitetta. Muut muutoksesi tallennettiin."
+  "address_change_ignored": "Tämän yhteisön isäntä ei vaihtanut osoitetta. Muut muutoksesi tallennettiin.",
+  "report_a_bug": "Ilmoita virheestä",
+  "report_bug_load_error": "Virheilmoituslomaketta ei voitu ladata. Yritä uudelleen.",
+  "open_challenge": "Avaa haaste",
+  "bug_description": "Mitä tapahtui?",
+  "bug_public": "Virheilmoitukset ovat julkisia Bitsocialissa, ja ne voidaan kopioida GitHubiin. Älä lisää henkilötietoja, salasanoja tai yksityisiä avaimia.",
+  "bug_attach": "Liitä kuvakaappauksia",
+  "bug_attachments": "Enintään 4 PNG-, JPEG- tai WebP-kuvaa, kukin enintään 10 MB. Lähetyksen yhteydessä kuvat ladataan julkisesti Forge-palveluun, vaikka ilmoituksen lähetys epäonnistuisi.",
+  "bug_details": "Tämän ilmoituksen mukana lähetettävät tiedot",
+  "bug_discuss": "Voit osallistua keskusteluun osiossa <1>GitHub</1>.",
+  "bug_send": "Lähetä",
+  "bug_sending": "Lähetetään… Ikkunan sulkeminen ei peru jo lähetettyä ilmoitusta.",
+  "bug_sent": "Ilmoitus julkaistu",
+  "bug_pending": "Ilmoitus vastaanotettu. Odotetaan moderaattorin hyväksyntää.",
+  "bug_unconfirmed": "Toimitusta ei ole vahvistettu. Tarkista virheilmoitusfoorumi ennen kuin lähetät ilmoituksen uudelleen.",
+  "bug_invalid": "Tarkista, sisältääkö viesti yksityisiä avaimia, salasanoja tai merkkejä, joita ei tueta.",
+  "bug_privacy": "SpamBlocker tallentaa ilmoituksesi ja IP-osoitteesi ja jakaa IP-osoitteesi väärinkäytösten havaitsemiseksi. Jos kirjaudut sisään, tilisi yhdistetään ilmoitukseen.",
+  "bug_declined": "Yhteisö hylkäsi tämän ilmoituksen. Tarkista viestisi ja yritä uudelleen."
 }

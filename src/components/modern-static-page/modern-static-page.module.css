@@ -51,12 +51,12 @@
 }
 
 /* :any-link outranks the shell's link reset, which inherits the text color. */
-.page a:any-link {
+.page :is(a:any-link, button[aria-haspopup='dialog']) {
   color: var(--m-link);
   font-weight: 500;
 }
 
-.page a:any-link:hover {
+.page :is(a:any-link, button[aria-haspopup='dialog']):hover {
   text-decoration: underline;
 }
 

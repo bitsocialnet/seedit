@@ -584,5 +584,22 @@
   "try_saving_again": "Tekrar kaydetmeyi dene",
   "cancelled_draft_save_error": "İptal bilgisi kaydedilemedi. Bu taslağı yeniden göndermeden bu cihaza kaydetmeyi tekrar dene.",
   "change_address_confirm": "Adresi {{oldAddress}} yerine {{newAddress}} yapmak, {{oldAddress}} adıyla yazılan tüm gönderileri gizler. Gönderiler silinmez ve eski adrese dönerseniz yeniden görünür. {{oldAddress}} adresini açanların yeni adrese ihtiyacı olacak.\n\nAdres değiştirilsin mi?",
-  "address_change_ignored": "Bu topluluğun sunucusu adresi değiştirmedi. Diğer değişiklikleriniz kaydedildi."
+  "address_change_ignored": "Bu topluluğun sunucusu adresi değiştirmedi. Diğer değişiklikleriniz kaydedildi.",
+  "report_a_bug": "Hata bildir",
+  "report_bug_load_error": "Hata bildirim formu yüklenemedi. Tekrar deneyin.",
+  "open_challenge": "Zorluğu aç",
+  "bug_description": "Ne oldu?",
+  "bug_public": "Raporlar Bitsocial’da herkese açıktır ve GitHub’a kopyalanabilir. Kişisel bilgilerinizi, parolalarınızı ve özel anahtarlarınızı eklemeyin.",
+  "bug_attach": "Ekran görüntüsü ekle",
+  "bug_attachments": "Her biri en fazla 10 MB olan 4 adede kadar PNG, JPEG veya WebP görseli ekleyebilirsiniz. Gönder’e bastığınızda rapor gönderilemese bile görseller Forge’a herkese açık olarak yüklenir.",
+  "bug_details": "Bu raporla birlikte gönderilen bilgiler",
+  "bug_discuss": "Konuyu tartışmak için <1>GitHub</1> bölümüne gidin.",
+  "bug_send": "Gönder",
+  "bug_sending": "Gönderiliyor… Pencereyi kapatmak, gönderilmiş bir raporu geri almaz.",
+  "bug_sent": "Rapor yayımlandı",
+  "bug_pending": "Rapor alındı. Moderatör onayı bekleniyor.",
+  "bug_unconfirmed": "Raporun ulaştığı doğrulanamadı. Tekrar göndermeden önce hata raporları forumunu kontrol edin.",
+  "bug_invalid": "Mesajınızda özel anahtar, parola veya desteklenmeyen karakter olup olmadığını kontrol edin.",
+  "bug_privacy": "SpamBlocker raporunuzu ve IP adresinizi saklar. Kötüye kullanımı tespit etmek için IP adresinizi paylaşır. Oturum açarsanız hesabınız raporla ilişkilendirilir.",
+  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin."
 }
