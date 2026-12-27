@@ -6,6 +6,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter as Router } from 'react-router-dom';
 import './lib/init-translations';
+import './lib/bug-report';
 import './index.css';
 import './themes.css';
 import './preload-assets.css';

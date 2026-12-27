@@ -627,5 +627,22 @@
   "directory_voting_unavailable": "Voor stemmen is de peer-to-peerverbinding van Seedit nodig, die nu niet beschikbaar is.",
   "gold_buy_legacy_wallet": "Seedit gold wordt nog niet verkocht voor dit account. Het account gebruikt een oudere ingebouwde wallet: als je het op een ander apparaat herstelt, met de sleutel of door in te loggen, krijgt het een ander adres, en seedit gold kan nooit naar een ander adres worden verplaatst. Deze pagina neemt geen betaling aan voor dit account.",
   "gold_buy_legacy_expiry": "Vervaldatum van de seedit gold van dit account: {{date}}",
-  "gold_buy_paid_earlier": "Een eerdere betaling voor je seedit gold is bevestigd. Er is nu niets betaald."
+  "gold_buy_paid_earlier": "Een eerdere betaling voor je seedit gold is bevestigd. Er is nu niets betaald.",
+  "report_a_bug": "Een bug melden",
+  "report_bug_load_error": "Het formulier voor het melden van een bug kon niet worden geladen. Probeer het opnieuw.",
+  "open_challenge": "Uitdaging openen",
+  "bug_description": "Wat is er gebeurd?",
+  "bug_public": "Meldingen zijn openbaar op Bitsocial en kunnen naar GitHub worden gekopieerd. Laat persoonlijke gegevens, wachtwoorden en privésleutels weg.",
+  "bug_attach": "Schermafbeeldingen bijvoegen",
+  "bug_attachments": "Maximaal 4 PNG-, JPEG- of WebP-afbeeldingen van elk maximaal 10 MB. Bij het verzenden worden ze naar Forge geüpload en openbaar gemaakt, ook als het verzenden van de melding mislukt.",
+  "bug_details": "Gegevens die met deze melding worden meegestuurd",
+  "bug_discuss": "Ga voor discussie naar <1>GitHub</1>.",
+  "bug_send": "Verzenden",
+  "bug_sending": "Bezig met verzenden… Als je dit venster sluit, blijft een al verzonden melding staan.",
+  "bug_sent": "Melding gepubliceerd",
+  "bug_pending": "Melding ontvangen. Wachten op goedkeuring van een moderator.",
+  "bug_unconfirmed": "Ontvangst niet bevestigd. Controleer het meldingenforum voordat je de melding opnieuw verstuurt.",
+  "bug_invalid": "Controleer of je bericht privésleutels, wachtwoorden of niet-ondersteunde tekens bevat.",
+  "bug_privacy": "SpamBlocker slaat je melding en IP-adres op en deelt je IP-adres om te controleren op misbruik. Als je inlogt, wordt je account aan de melding gekoppeld.",
+  "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw."
 }

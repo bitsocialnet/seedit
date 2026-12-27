@@ -627,5 +627,22 @@
   "directory_voting_unavailable": "Głosowanie wymaga połączenia peer-to-peer Seedit, które jest teraz niedostępne.",
   "gold_buy_legacy_wallet": "Seedit gold nie jest jeszcze sprzedawany dla tego konta. Konto używa starszego wbudowanego portfela: przywrócenie go na innym urządzeniu, z klucza lub przez zalogowanie, dałoby mu inny adres, a seedit gold nigdy nie można przenieść na inny adres. Ta strona nie przyjmuje za nie żadnej płatności.",
   "gold_buy_legacy_expiry": "Data wygaśnięcia seedit gold tego konta: {{date}}",
-  "gold_buy_paid_earlier": "Wcześniejsza płatność za seedit gold została potwierdzona. Teraz nic nie zapłacono."
+  "gold_buy_paid_earlier": "Wcześniejsza płatność za seedit gold została potwierdzona. Teraz nic nie zapłacono.",
+  "report_a_bug": "Zgłoś błąd",
+  "report_bug_load_error": "Nie udało się wczytać formularza zgłoszenia błędu. Spróbuj ponownie.",
+  "open_challenge": "Otwórz wyzwanie",
+  "bug_description": "Co się stało?",
+  "bug_public": "Zgłoszenia są publicznie dostępne w serwisie Bitsocial i mogą zostać skopiowane do serwisu GitHub. Nie podawaj danych osobowych, haseł ani kluczy prywatnych.",
+  "bug_attach": "Dołącz zrzuty ekranu",
+  "bug_attachments": "Maksymalnie 4 obrazy PNG, JPEG lub WebP, każdy do 10 MB. Po kliknięciu przycisku Wyślij obrazy zostaną przesłane do serwisu Forge i udostępnione publicznie, nawet jeśli wysłanie zgłoszenia się nie powiedzie.",
+  "bug_details": "Dane wysyłane wraz ze zgłoszeniem",
+  "bug_discuss": "Aby dołączyć do dyskusji, przejdź do sekcji <1>GitHub</1>.",
+  "bug_send": "Wyślij",
+  "bug_sending": "Wysyłanie… Zamknięcie okna nie wycofa wysłanego już zgłoszenia.",
+  "bug_sent": "Zgłoszenie opublikowano",
+  "bug_pending": "Zgłoszenie otrzymano. Oczekuje na zatwierdzenie przez moderatora.",
+  "bug_unconfirmed": "Brak potwierdzenia odbioru. Przed ponownym wysłaniem sprawdź forum zgłoszeń.",
+  "bug_invalid": "Sprawdź, czy wiadomość zawiera klucze prywatne, hasła lub nieobsługiwane znaki.",
+  "bug_privacy": "SpamBlocker przechowuje zgłoszenie i Twój adres IP oraz udostępnia ten adres w celu wykrywania nadużyć. Jeśli się zalogujesz, Twoje konto zostanie powiązane ze zgłoszeniem.",
+  "bug_declined": "Społeczność odrzuciła to zgłoszenie. Sprawdź wiadomość i spróbuj ponownie."
 }

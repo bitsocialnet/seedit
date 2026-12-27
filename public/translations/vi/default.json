@@ -627,5 +627,22 @@
   "directory_voting_unavailable": "Bỏ phiếu cần kết nối ngang hàng của Seedit, hiện không khả dụng.",
   "gold_buy_legacy_wallet": "Seedit gold chưa được bán cho tài khoản này. Tài khoản dùng một ví tích hợp cũ hơn: nếu khôi phục trên thiết bị khác, bằng khóa hoặc bằng cách đăng nhập, tài khoản sẽ có địa chỉ khác, và seedit gold không bao giờ có thể chuyển sang địa chỉ khác. Trang này không nhận khoản thanh toán nào cho tài khoản này.",
   "gold_buy_legacy_expiry": "Ngày hết hạn seedit gold của tài khoản này: {{date}}",
-  "gold_buy_paid_earlier": "Một khoản thanh toán trước đó cho seedit gold đã được xác nhận. Lần này chưa có khoản nào được thanh toán."
+  "gold_buy_paid_earlier": "Một khoản thanh toán trước đó cho seedit gold đã được xác nhận. Lần này chưa có khoản nào được thanh toán.",
+  "report_a_bug": "Báo lỗi",
+  "report_bug_load_error": "Không thể tải biểu mẫu báo lỗi. Vui lòng thử lại.",
+  "open_challenge": "Mở thử thách",
+  "bug_description": "Đã xảy ra chuyện gì?",
+  "bug_public": "Báo cáo được công khai trên Bitsocial và có thể được sao chép sang GitHub. Đừng đưa thông tin cá nhân, mật khẩu hoặc khóa riêng tư vào báo cáo.",
+  "bug_attach": "Đính kèm ảnh chụp màn hình",
+  "bug_attachments": "Tối đa 4 ảnh PNG, JPEG hoặc WebP, mỗi ảnh không quá 10 MB. Khi bạn nhấn gửi, ảnh sẽ được tải công khai lên Forge ngay cả khi gửi báo cáo không thành công.",
+  "bug_details": "Thông tin gửi kèm báo cáo này",
+  "bug_discuss": "Để thảo luận, hãy vào mục <1>GitHub</1>.",
+  "bug_send": "Gửi",
+  "bug_sending": "Đang gửi… Đóng cửa sổ sẽ không thu hồi báo cáo đã gửi.",
+  "bug_sent": "Đã đăng báo cáo",
+  "bug_pending": "Đã nhận báo cáo. Đang chờ kiểm duyệt viên phê duyệt.",
+  "bug_unconfirmed": "Chưa thể xác nhận báo cáo đã đến nơi. Hãy kiểm tra diễn đàn báo lỗi trước khi gửi lại.",
+  "bug_invalid": "Kiểm tra xem tin nhắn có chứa khóa riêng tư, mật khẩu hoặc ký tự không được hỗ trợ hay không.",
+  "bug_privacy": "SpamBlocker lưu báo cáo và địa chỉ IP của bạn, đồng thời chia sẻ địa chỉ IP để kiểm tra hành vi lạm dụng. Khi bạn đăng nhập, tài khoản của bạn sẽ được liên kết với báo cáo.",
+  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại."
 }

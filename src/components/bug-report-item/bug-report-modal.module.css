@@ -1,0 +1,351 @@
+.old,
+.modern {
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+.header h2,
+.body p,
+.body dl,
+.body dd {
+  margin: 0;
+}
+
+.body > form,
+.body {
+  display: grid;
+  min-width: 0;
+  gap: var(--report-gap);
+}
+
+.body textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+}
+
+.body button:enabled,
+.header button,
+.body summary {
+  cursor: pointer;
+}
+
+.body summary {
+  font-weight: 600;
+}
+
+.body dl {
+  margin-top: var(--report-gap);
+  font: 12px/1.6 monospace;
+  text-align: left;
+}
+
+.body dl div {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr);
+}
+
+.body dt {
+  color: var(--m-text-secondary, var(--text-info));
+}
+
+.body iframe {
+  width: 100%;
+  height: min(52vh, 500px);
+  border: none;
+}
+
+.images,
+.attach,
+.actions,
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.images img {
+  display: block;
+  width: 70px;
+  height: 56px;
+  object-fit: contain;
+  margin-bottom: 4px;
+}
+
+.actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.body a:hover {
+  text-decoration: underline;
+}
+
+/* The classic interface uses the same header bar, close sprite and compact
+   controls as its account dialog. */
+.old {
+  --report-gap: 8px;
+  position: fixed;
+  inset: min(75px, 8vh) 0 auto;
+  margin: 0 auto;
+  width: min(380px, calc(100vw - 20px));
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: 2px;
+  border: 1px solid var(--border-primary);
+  background: var(--background);
+  color: var(--text);
+  font:
+    normal 10px verdana,
+    arial,
+    helvetica,
+    sans-serif;
+}
+
+.old::backdrop {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.old .header {
+  position: relative;
+  padding: 5px 25px 5px 5px;
+  border-bottom: 1px solid var(--border-primary);
+  background: var(--background-primary);
+}
+
+.old h2 {
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.old .close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  /* In production the theme CSS is inlined in index.html. Its relative
+     image URLs resolve one directory too deep in this lazy stylesheet.
+     Let Vite resolve the same classic sprites from this file instead. */
+  background: transparent url('/assets/buttons/close-x-button.png') center no-repeat;
+}
+
+:global(.light) .old .close {
+  background-image: url('/assets/buttons/close-x-button-large.png');
+}
+
+:global(.light) .old .close:is(:hover, :focus-visible) {
+  background-image: url('/assets/buttons/close-x-button-large-hover.png');
+}
+
+.old .body {
+  padding: 7px 5px;
+  line-height: 1.4;
+}
+
+.old textarea {
+  padding: 4px;
+  font:
+    12px/1.35 verdana,
+    arial,
+    helvetica,
+    sans-serif;
+}
+
+.old .body p,
+.old .attach span {
+  color: var(--text-info);
+}
+
+.old .body [role='alert'] {
+  color: var(--red);
+}
+
+.old a {
+  color: var(--link-primary);
+}
+
+.old .footer {
+  padding-top: 6px;
+  border-top: 1px solid var(--border-primary);
+}
+
+/* This dialog renders inside ModernLayout so the account dialog's palette
+   and control resets follow the active theme. */
+.modern {
+  --report-gap: 14px;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--m-border);
+  border-radius: 16px;
+  background: var(--m-surface);
+  color: var(--m-text);
+  box-shadow: var(--m-shadow);
+  font: 400 14px/1.45 var(--m-font);
+}
+
+.modern::backdrop {
+  background: var(--m-overlay, rgba(16, 24, 28, 0.45));
+}
+
+.modern .header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modern h2 {
+  font: 700 24px/1.25 var(--m-font);
+}
+
+.modern .close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -8px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--m-text-secondary);
+}
+
+.modern .close:hover {
+  color: var(--m-text);
+  background: var(--m-surface-hover);
+}
+
+.modern .body textarea,
+.modern .body input:not([type='file']) {
+  padding: 10px 12px;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 12px;
+  background: var(--m-surface);
+  color: var(--m-text);
+  font-size: max(1rem, 1em);
+}
+
+.modern textarea::placeholder {
+  color: var(--m-text-muted);
+}
+
+.modern textarea:focus-visible {
+  outline: 2px solid var(--m-focus);
+  outline-offset: 2px;
+}
+
+.modern .body p,
+.modern .attach span,
+.modern .footer > span {
+  color: var(--m-text-secondary);
+  font-size: 13px;
+}
+
+.modern .body [role='alert'] {
+  color: var(--m-danger);
+}
+
+.modern .body a {
+  color: var(--m-link);
+}
+
+.modern .body button {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-surface-raised);
+  color: var(--m-text);
+  font-weight: 600;
+}
+
+.modern .body button:enabled:hover {
+  background: var(--m-surface-hover);
+}
+
+.modern .attach button {
+  border: 1px solid var(--m-border-strong);
+  background: var(--m-surface);
+}
+
+.modern .body button[type='submit'] {
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+}
+
+.modern .body button[type='submit']:enabled:hover {
+  background: var(--m-accent-hover);
+}
+
+.modern .body button:disabled {
+  opacity: 0.55;
+}
+
+.modern .body .images button {
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.modern details {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--m-surface-raised);
+}
+
+.modern summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.modern summary::-webkit-details-marker {
+  display: none;
+}
+
+.modern summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin: 0 4px 3px 0;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.modern details[open] summary::after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+}
+
+.modern .footer {
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .modern {
+    padding: 16px;
+  }
+
+  .modern .footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -627,5 +627,22 @@
   "directory_voting_unavailable": "Votul are nevoie de conexiunea peer-to-peer a Seedit, care nu este disponibilă acum.",
   "gold_buy_legacy_wallet": "Seedit gold nu se vinde încă pentru acest cont. Contul folosește un portofel integrat mai vechi: restaurarea lui pe alt dispozitiv, din cheie sau prin autentificare, i-ar da o adresă diferită, iar seedit gold nu poate fi mutat niciodată pe altă adresă. Această pagină nu acceptă nicio plată pentru el.",
   "gold_buy_legacy_expiry": "Data expirării seedit gold pentru acest cont: {{date}}",
-  "gold_buy_paid_earlier": "O plată anterioară pentru seedit gold a fost confirmată. Acum nu s-a plătit nimic."
+  "gold_buy_paid_earlier": "O plată anterioară pentru seedit gold a fost confirmată. Acum nu s-a plătit nimic.",
+  "report_a_bug": "Raportează o eroare",
+  "report_bug_load_error": "Formularul de raportare a erorilor nu a putut fi încărcat. Încearcă din nou.",
+  "open_challenge": "Deschide provocarea",
+  "bug_description": "Ce s-a întâmplat?",
+  "bug_public": "Rapoartele sunt publice pe Bitsocial și pot fi copiate pe GitHub. Nu include date personale, parole sau chei private.",
+  "bug_attach": "Atașează capturi de ecran",
+  "bug_attachments": "Cel mult 4 imagini PNG, JPEG sau WebP, de maximum 10 MB fiecare. Când trimiți raportul, imaginile sunt încărcate public pe Forge, chiar dacă trimiterea raportului eșuează.",
+  "bug_details": "Detalii trimise împreună cu raportul",
+  "bug_discuss": "Pentru discuții, mergi la <1>GitHub</1>.",
+  "bug_send": "Trimite",
+  "bug_sending": "Se trimite… Închiderea ferestrei nu va retrage un raport deja trimis.",
+  "bug_sent": "Raport publicat",
+  "bug_pending": "Raport primit. Se așteaptă aprobarea unui moderator.",
+  "bug_unconfirmed": "Livrarea nu a fost confirmată. Verifică forumul de rapoarte înainte de a trimite din nou.",
+  "bug_invalid": "Verifică dacă mesajul conține chei private, parole sau caractere neacceptate.",
+  "bug_privacy": "SpamBlocker stochează raportul și adresa ta IP și transmite adresa IP pentru a verifica eventualele abuzuri. Dacă te autentifici, contul tău va fi asociat cu raportul.",
+  "bug_declined": "Comunitatea a respins acest raport. Verifică mesajul și încearcă din nou."
 }

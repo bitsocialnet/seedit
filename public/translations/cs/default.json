@@ -627,5 +627,22 @@
   "directory_voting_unavailable": "Hlasování potřebuje peer-to-peer připojení Seeditu, které teď není dostupné.",
   "gold_buy_legacy_wallet": "Seedit gold se pro tento účet zatím neprodává. Účet používá starší vestavěnou peněženku: po obnovení na jiném zařízení, z klíče nebo přihlášením, by měl jinou adresu a seedit gold nelze nikdy přesunout na jinou adresu. Tato stránka za něj nepřijímá žádnou platbu.",
   "gold_buy_legacy_expiry": "Datum konce platnosti seedit gold tohoto účtu: {{date}}",
-  "gold_buy_paid_earlier": "Dřívější platba za seedit gold byla potvrzena. Nyní nebylo nic zaplaceno."
+  "gold_buy_paid_earlier": "Dřívější platba za seedit gold byla potvrzena. Nyní nebylo nic zaplaceno.",
+  "report_a_bug": "Nahlásit chybu",
+  "report_bug_load_error": "Formulář pro hlášení chyby se nepodařilo načíst. Zkuste to znovu.",
+  "open_challenge": "Otevřít výzvu",
+  "bug_description": "Co se stalo?",
+  "bug_public": "Hlášení jsou na Bitsocial veřejná a mohou být zkopírována na GitHub. Neuvádějte osobní údaje, hesla ani soukromé klíče.",
+  "bug_attach": "Přiložit snímky obrazovky",
+  "bug_attachments": "Nejvýše 4 obrázky ve formátu PNG, JPEG nebo WebP, každý do 10 MB. Při odesílání se obrázky veřejně nahrají na Forge, i když se hlášení nepodaří odeslat.",
+  "bug_details": "Údaje odesílané s tímto hlášením",
+  "bug_discuss": "Diskutovat můžete v sekci <1>GitHub</1>.",
+  "bug_send": "Odeslat",
+  "bug_sending": "Odesílání… Zavřením okna už odeslané hlášení neodvoláte.",
+  "bug_sent": "Hlášení bylo zveřejněno",
+  "bug_pending": "Hlášení bylo přijato. Čeká na schválení moderátorem.",
+  "bug_unconfirmed": "Doručení nebylo potvrzeno. Před dalším odesláním zkontrolujte fórum hlášení.",
+  "bug_invalid": "Zkontrolujte, zda zpráva neobsahuje soukromé klíče, hesla nebo nepodporované znaky.",
+  "bug_privacy": "SpamBlocker ukládá vaše hlášení a IP adresu. Vaši IP adresu sdílí za účelem odhalování zneužití. Přihlášením propojíte svůj účet s hlášením.",
+  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu."
 }

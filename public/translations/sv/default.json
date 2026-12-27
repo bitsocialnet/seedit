@@ -627,5 +627,22 @@
   "directory_voting_unavailable": "Röstning kräver Seedits peer-to-peer-anslutning, som inte är tillgänglig just nu.",
   "gold_buy_legacy_wallet": "Seedit gold säljs inte till det här kontot ännu. Kontot använder en äldre inbyggd plånbok: om det återställs på en annan enhet, från nyckeln eller genom inloggning, får det en annan adress, och seedit gold kan aldrig flyttas till en annan adress. Den här sidan tar inte emot någon betalning för kontot.",
   "gold_buy_legacy_expiry": "Utgångsdatum för det här kontots seedit gold: {{date}}",
-  "gold_buy_paid_earlier": "En tidigare betalning för seedit gold är bekräftad. Inget betalades nu."
+  "gold_buy_paid_earlier": "En tidigare betalning för seedit gold är bekräftad. Inget betalades nu.",
+  "report_a_bug": "Rapportera ett fel",
+  "report_bug_load_error": "Det gick inte att läsa in formuläret för felrapporter. Försök igen.",
+  "open_challenge": "Öppna utmaning",
+  "bug_description": "Vad hände?",
+  "bug_public": "Rapporter är offentliga på Bitsocial och kan kopieras till GitHub. Ta inte med personuppgifter, lösenord eller privata nycklar.",
+  "bug_attach": "Bifoga skärmbilder",
+  "bug_attachments": "Högst 4 bilder i PNG-, JPEG- eller WebP-format, max 10 MB per bild. När du skickar rapporten laddas bilderna upp offentligt på Forge, även om rapporten inte går att skicka.",
+  "bug_details": "Uppgifter som skickas med rapporten",
+  "bug_discuss": "För diskussioner, gå till <1>GitHub</1>.",
+  "bug_send": "Skicka",
+  "bug_sending": "Skickar… Om du stänger fönstret återkallas inte en rapport som redan har skickats.",
+  "bug_sent": "Rapporten har publicerats",
+  "bug_pending": "Rapporten har tagits emot och väntar på godkännande av en moderator.",
+  "bug_unconfirmed": "Leveransen har inte bekräftats. Kontrollera forumet för felrapporter innan du skickar igen.",
+  "bug_invalid": "Kontrollera om meddelandet innehåller privata nycklar, lösenord eller tecken som inte stöds.",
+  "bug_privacy": "SpamBlocker sparar din rapport och din IP-adress och delar IP-adressen för att upptäcka missbruk. Om du loggar in kopplas ditt konto till rapporten.",
+  "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen."
 }
