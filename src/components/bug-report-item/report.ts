@@ -50,13 +50,16 @@ export const getDetails = (path: string, modern: boolean) => {
 
 // Match the public report format used by the community and moderator mirror.
 // A public inbox can never be a safe destination for raw console output.
+// Account exports can be a bare base64 key, with or without padding.
+// Check the user's text without accessing any account or signing key.
+const bareKey = /(?:^|[^a-zA-Z0-9+/])[a-zA-Z0-9+/]{43}=?(?![a-zA-Z0-9+/])/;
 const credentials =
   /(?:-----BEGIN [^\n]*PRIVATE KEY-----|\b(?:gh[pousr]_|github_pat_)[a-z0-9_]{15,}|\bBearer\s+\S+|(?:private[_ -]?key|password|access[_ -]?token|seed phrase)["']?\s*[:=]\s*\S+|:\/\/[^/\s]+:[^/\s]+@|\b0x[a-f0-9]{64}\b)/i;
 const unsafe = /(?![\t\n])\p{Cc}|[\u202a-\u202e\u2066-\u2069]/u;
 
 export const makeReport = (message: string, details: ReturnType<typeof getDetails>, screenshots: string[] = []) => {
   const text = message.trim();
-  if (!text || text.length > 3000 || credentials.test(text) || unsafe.test(text)) return;
+  if (!text || text.length > 3000 || bareKey.test(text) || credentials.test(text) || unsafe.test(text)) return;
   const summary = text
     .replace(/\s+/gu, ' ')
     .slice(0, 100)

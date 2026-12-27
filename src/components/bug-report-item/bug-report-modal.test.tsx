@@ -158,6 +158,7 @@ it('aborts on close and ignores a late receipt after the draft is reopened and e
   expect(vi.mocked(publishReport).mock.calls[0][2].aborted).toBe(true);
   const reopened = await open();
   expect(reopened.querySelector('textarea')?.value).toBe('First attempt');
+  expect(reopened.querySelector('[role=alert]')?.textContent).toContain(translation.bug_unconfirmed);
   describeBug(reopened, 'Edited after closing');
   await act(async () => delivery.resolve({ status: 'pending' }));
   expect(reopened.querySelector('textarea')?.value).toBe('Edited after closing');

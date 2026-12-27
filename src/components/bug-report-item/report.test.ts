@@ -33,7 +33,15 @@ describe('public report', () => {
   });
 
   it('rejects credentials and control characters before attachment upload', () => {
-    for (const text of ['  ', 'example password=private', 'Bearer xxxxx', 'text\u202e', 'seed phrase: one two'])
+    for (const text of [
+      '  ',
+      'example password=private',
+      'Key import failed: ' + 'A'.repeat(43),
+      'A'.repeat(43) + '=',
+      'Bearer xxxxx',
+      'text\u202e',
+      'seed phrase: one two',
+    ])
       expect(makeReport(text, getDetails('/', false))).toBeUndefined();
   });
 
