@@ -628,5 +628,22 @@
   "gold_buy_legacy_wallet": "Seedit gold nuk shitet ende për këtë llogari. Llogaria përdor një portofol të integruar më të vjetër: rikthimi i saj në një pajisje tjetër, nga çelësi ose duke hyrë, do t'i jepte një adresë të ndryshme, dhe seedit gold nuk mund të zhvendoset kurrë te një adresë tjetër. Kjo faqe nuk pranon asnjë pagesë për të.",
   "gold_buy_legacy_expiry": "Data e skadimit të seedit gold të kësaj llogarie: {{date}}",
   "gold_buy_paid_earlier": "Një pagesë e mëparshme për seedit gold u konfirmua. Tani nuk u pagua asgjë.",
-  "directory_vote_explanation": "Rrugët e shkurtra s/ të Seedit janë drejtori: komunitetet konkurrojnë për çdo rrugë. Votat përcaktojnë renditjen e faqes së drejtorisë dhe fituesin e saj, ndërsa vetë rruga hap fituesin e listës së publikuar të drejtorisë."
+  "directory_vote_explanation": "Rrugët e shkurtra s/ të Seedit janë drejtori: komunitetet konkurrojnë për çdo rrugë. Votat përcaktojnë renditjen e faqes së drejtorisë dhe fituesin e saj, ndërsa vetë rruga hap fituesin e listës së publikuar të drejtorisë.",
+  "report_a_bug": "Raporto një gabim",
+  "report_bug_load_error": "Formulari për raportimin e gabimeve nuk u ngarkua. Provo përsëri.",
+  "open_challenge": "Hap sfidën",
+  "bug_description": "Çfarë ndodhi?",
+  "bug_public": "Raportet janë publike në Bitsocial dhe mund të kopjohen në GitHub. Mos përfshi të dhëna personale, fjalëkalime apo çelësa privatë.",
+  "bug_attach": "Bashkëngjit pamje të ekranit",
+  "bug_attachments": "Deri në 4 imazhe PNG, JPEG ose WebP, secili deri në 10 MB. Kur shtyp butonin e dërgimit, imazhet ngarkohen publikisht në Forge, edhe nëse dërgimi i raportit dështon.",
+  "bug_details": "Hollësitë që dërgohen bashkë me raportin",
+  "bug_discuss": "Për diskutime, shko te <1>GitHub</1>.",
+  "bug_send": "Dërgo",
+  "bug_sending": "Po dërgohet… Mbyllja e dritares nuk e tërheq një raport të dërguar tashmë.",
+  "bug_sent": "Raporti u publikua",
+  "bug_pending": "Raporti u mor. Po pritet miratimi nga një moderator.",
+  "bug_unconfirmed": "Marrja e raportit nuk është konfirmuar. Kontrollo forumin e raporteve para se ta dërgosh sërish.",
+  "bug_invalid": "Kontrollo nëse mesazhi përmban çelësa privatë, fjalëkalime ose karaktere që nuk mbështeten.",
+  "bug_privacy": "SpamBlocker ruan raportin dhe adresën tënde IP dhe e ndan adresën IP me të tjerë për të kontrolluar nëse ka abuzime. Nëse hyn në llogari, ajo lidhet me raportin.",
+  "bug_declined": "Komuniteti e refuzoi këtë raport. Kontrollo mesazhin dhe provo sërish."
 }

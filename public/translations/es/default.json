@@ -628,5 +628,22 @@
   "gold_buy_legacy_wallet": "Seedit gold aún no se vende para esta cuenta. La cuenta usa una billetera integrada más antigua: restaurarla en otro dispositivo, con su clave o iniciando sesión, le daría una dirección distinta, y seedit gold nunca se puede mover a otra dirección. Esta página no acepta ningún pago para ella.",
   "gold_buy_legacy_expiry": "Fecha de caducidad del seedit gold de esta cuenta: {{date}}",
   "gold_buy_paid_earlier": "Se confirmó un pago anterior de tu seedit gold. No se pagó nada ahora.",
-  "directory_vote_explanation": "Las rutas cortas s/ de Seedit son directorios: las comunidades compiten por cada ruta. Los votos ordenan la página de un directorio y determinan su ganador, mientras que la ruta en sí abre el ganador de la lista publicada del directorio."
+  "directory_vote_explanation": "Las rutas cortas s/ de Seedit son directorios: las comunidades compiten por cada ruta. Los votos ordenan la página de un directorio y determinan su ganador, mientras que la ruta en sí abre el ganador de la lista publicada del directorio.",
+  "report_a_bug": "Informar de un error",
+  "report_bug_load_error": "No se pudo cargar el formulario para informar de un error. Inténtalo de nuevo.",
+  "open_challenge": "Abrir desafío",
+  "bug_description": "¿Qué ha pasado?",
+  "bug_public": "Los informes son públicos en Bitsocial y pueden copiarse a GitHub. No incluyas datos personales, contraseñas ni claves privadas.",
+  "bug_attach": "Adjuntar capturas de pantalla",
+  "bug_attachments": "Hasta 4 imágenes PNG, JPEG o WebP de 10 MB como máximo cada una. Al enviar el informe, las imágenes se suben a Forge y quedan visibles para todos aunque falle el envío.",
+  "bug_details": "Datos que se envían con este informe",
+  "bug_discuss": "Para participar en la conversación, visita <1>GitHub</1>.",
+  "bug_send": "Enviar",
+  "bug_sending": "Enviando… Cerrar la ventana no retira un informe que ya se ha enviado.",
+  "bug_sent": "Informe publicado",
+  "bug_pending": "Informe recibido. Pendiente de aprobación por parte de un moderador.",
+  "bug_unconfirmed": "No se ha confirmado la entrega. Consulta el foro de informes de errores antes de volver a enviarlo.",
+  "bug_invalid": "Comprueba si el mensaje contiene claves privadas, contraseñas o caracteres no admitidos.",
+  "bug_privacy": "SpamBlocker guarda tu informe y tu dirección IP y comparte tu IP para detectar abusos. Si inicias sesión, tu cuenta quedará vinculada al informe.",
+  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo."
 }

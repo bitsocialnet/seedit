@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
 import { copyToClipboard } from '../../lib/utils/clipboard-utils';
+import { recordReportError } from '../../lib/bug-report';
 import styles from './error-display.module.css';
 
 type ErrorDetails = {
@@ -47,6 +48,9 @@ const ErrorDisplay = ({ error }: { error: unknown }) => {
   const { t } = useTranslation();
   const [feedbackMessageKey, setFeedbackMessageKey] = useState<string | null>(null);
   const errorDetails = getErrorDetails(error);
+  useEffect(() => {
+    if (error) recordReportError('app', error);
+  }, [error]);
 
   const resetFeedback = useCallback(() => setFeedbackMessageKey(null), []);
   const [scheduleFeedbackReset] = useScheduledReset(resetFeedback, 1500);

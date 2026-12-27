@@ -627,5 +627,22 @@
   "gold_buy_legacy_wallet": "Seedit goldia ei vielä myydä tälle tilille. Tili käyttää vanhempaa sisäänrakennettua lompakkoa: jos se palautettaisiin toisella laitteella avaimesta tai kirjautumalla, se saisi eri osoitteen, eikä seedit goldia voi koskaan siirtää toiseen osoitteeseen. Tämä sivu ei ota vastaan maksua tästä tilistä.",
   "gold_buy_legacy_expiry": "Tämän tilin seedit goldin vanhenemispäivä: {{date}}",
   "gold_buy_paid_earlier": "Aiempi maksu tuotteesta seedit gold on vahvistettu. Nyt ei maksettu mitään.",
-  "directory_vote_explanation": "Seeditin lyhyet s/-reitit ovat hakemistoja: yhteisöt kilpailevat jokaisesta reitistä. Äänet määräävät hakemiston sivun järjestyksen ja voittajan, mutta itse reitti avaa julkaistun hakemistoluettelon voittajan."
+  "directory_vote_explanation": "Seeditin lyhyet s/-reitit ovat hakemistoja: yhteisöt kilpailevat jokaisesta reitistä. Äänet määräävät hakemiston sivun järjestyksen ja voittajan, mutta itse reitti avaa julkaistun hakemistoluettelon voittajan.",
+  "report_a_bug": "Ilmoita virheestä",
+  "report_bug_load_error": "Virheilmoituslomaketta ei voitu ladata. Yritä uudelleen.",
+  "open_challenge": "Avaa haaste",
+  "bug_description": "Mitä tapahtui?",
+  "bug_public": "Virheilmoitukset ovat julkisia Bitsocialissa, ja ne voidaan kopioida GitHubiin. Älä lisää henkilötietoja, salasanoja tai yksityisiä avaimia.",
+  "bug_attach": "Liitä kuvakaappauksia",
+  "bug_attachments": "Enintään 4 PNG-, JPEG- tai WebP-kuvaa, kukin enintään 10 MB. Lähetyksen yhteydessä kuvat ladataan julkisesti Forge-palveluun, vaikka ilmoituksen lähetys epäonnistuisi.",
+  "bug_details": "Tämän ilmoituksen mukana lähetettävät tiedot",
+  "bug_discuss": "Voit osallistua keskusteluun osiossa <1>GitHub</1>.",
+  "bug_send": "Lähetä",
+  "bug_sending": "Lähetetään… Ikkunan sulkeminen ei peru jo lähetettyä ilmoitusta.",
+  "bug_sent": "Ilmoitus julkaistu",
+  "bug_pending": "Ilmoitus vastaanotettu. Odotetaan moderaattorin hyväksyntää.",
+  "bug_unconfirmed": "Toimitusta ei ole vahvistettu. Tarkista virheilmoitusfoorumi ennen kuin lähetät ilmoituksen uudelleen.",
+  "bug_invalid": "Tarkista, sisältääkö viesti yksityisiä avaimia, salasanoja tai merkkejä, joita ei tueta.",
+  "bug_privacy": "SpamBlocker tallentaa ilmoituksesi ja IP-osoitteesi ja jakaa IP-osoitteesi väärinkäytösten havaitsemiseksi. Jos kirjaudut sisään, tilisi yhdistetään ilmoitukseen.",
+  "bug_declined": "Yhteisö hylkäsi tämän ilmoituksen. Tarkista viestisi ja yritä uudelleen."
 }

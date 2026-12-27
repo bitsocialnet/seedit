@@ -628,5 +628,22 @@
   "gold_buy_legacy_wallet": "Ehhez a fiókhoz a seedit gold még nem vásárolható meg. A fiók egy régebbi beépített tárcát használ: ha egy másik eszközön a kulcsából vagy bejelentkezéssel állítanád vissza, más címet kapna, a seedit gold pedig soha nem helyezhető át másik címre. Ez az oldal nem fogad el fizetést ehhez a fiókhoz.",
   "gold_buy_legacy_expiry": "A fiókhoz tartozó seedit gold lejárati dátuma: {{date}}",
   "gold_buy_paid_earlier": "Egy korábbi fizetés megerősítve ehhez: seedit gold. Most nem történt fizetés.",
-  "directory_vote_explanation": "A Seedit rövid s/ útvonalai címtárak: minden útvonalért közösségek versengenek. A szavazatok határozzák meg a címtár oldalának sorrendjét és győztesét, maga az útvonal viszont a közzétett címtárlista győztesét nyitja meg."
+  "directory_vote_explanation": "A Seedit rövid s/ útvonalai címtárak: minden útvonalért közösségek versengenek. A szavazatok határozzák meg a címtár oldalának sorrendjét és győztesét, maga az útvonal viszont a közzétett címtárlista győztesét nyitja meg.",
+  "report_a_bug": "Hiba bejelentése",
+  "report_bug_load_error": "Nem sikerült betölteni a hibabejelentő űrlapot. Próbáld újra.",
+  "open_challenge": "Kihívás megnyitása",
+  "bug_description": "Mi történt?",
+  "bug_public": "A bejelentések nyilvánosak a Bitsocialon, és a GitHubra is átmásolhatják őket. Ne adj meg személyes adatokat, jelszavakat vagy privát kulcsokat.",
+  "bug_attach": "Képernyőképek csatolása",
+  "bug_attachments": "Legfeljebb 4 PNG-, JPEG- vagy WebP-kép, egyenként legfeljebb 10 MB. Küldéskor a képek nyilvánosan elérhetővé válnak a Forge-on akkor is, ha a bejelentés elküldése sikertelen.",
+  "bug_details": "A bejelentéssel együtt elküldött adatok",
+  "bug_discuss": "A téma megvitatásához keresd fel a <1>GitHub</1> oldalt.",
+  "bug_send": "Küldés",
+  "bug_sending": "Küldés… Az ablak bezárásával nem vonhatod vissza a már elküldött bejelentést.",
+  "bug_sent": "A bejelentés megjelent",
+  "bug_pending": "A bejelentés beérkezett. Moderátori jóváhagyásra vár.",
+  "bug_unconfirmed": "A kézbesítésről nem érkezett visszaigazolás. Újraküldés előtt nézd meg a bejelentések fórumát.",
+  "bug_invalid": "Ellenőrizd, hogy az üzenet nem tartalmaz-e privát kulcsot, jelszót vagy nem támogatott karaktert.",
+  "bug_privacy": "A SpamBlocker tárolja a bejelentésedet és az IP-címedet, és a visszaélések kiszűréséhez megosztja az IP-címedet. Ha bejelentkezel, a fiókod összekapcsolódik a bejelentéssel.",
+  "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra."
 }

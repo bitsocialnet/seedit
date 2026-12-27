@@ -628,5 +628,22 @@
   "gold_buy_legacy_wallet": "이 계정에는 아직 seedit gold를 판매하지 않습니다. 이 계정은 이전 방식의 내장 지갑을 사용합니다. 다른 기기에서 키로 또는 로그인하여 복원하면 주소가 달라지며, seedit gold는 다른 주소로 절대 옮길 수 없습니다. 이 페이지는 이 계정에 대해 어떤 결제도 받지 않습니다.",
   "gold_buy_legacy_expiry": "이 계정의 seedit gold 만료일: {{date}}",
   "gold_buy_paid_earlier": "seedit gold에 대한 이전 결제가 확인되었습니다. 이번에는 결제된 금액이 없습니다.",
-  "directory_vote_explanation": "Seedit의 짧은 s/ 경로는 디렉터리입니다. 커뮤니티들이 각 경로를 두고 경쟁합니다. 투표는 디렉터리 페이지의 순서와 우승자를 정하지만, 경로 자체는 게시된 디렉터리 목록의 우승자를 엽니다."
+  "directory_vote_explanation": "Seedit의 짧은 s/ 경로는 디렉터리입니다. 커뮤니티들이 각 경로를 두고 경쟁합니다. 투표는 디렉터리 페이지의 순서와 우승자를 정하지만, 경로 자체는 게시된 디렉터리 목록의 우승자를 엽니다.",
+  "report_a_bug": "버그 신고",
+  "report_bug_load_error": "버그 신고 양식을 불러올 수 없습니다. 다시 시도해 주세요.",
+  "open_challenge": "챌린지 열기",
+  "bug_description": "어떤 문제가 발생했나요?",
+  "bug_public": "신고 내용은 Bitsocial에 공개되며 GitHub에 복사될 수 있습니다. 개인 정보, 비밀번호, 개인 키는 포함하지 마세요.",
+  "bug_attach": "스크린샷 첨부",
+  "bug_attachments": "PNG, JPEG 또는 WebP 이미지를 최대 4장까지 첨부할 수 있습니다. 장당 최대 10 MB입니다. 보내기를 누르면 신고 전송에 실패하더라도 이미지가 Forge에 업로드되어 공개됩니다.",
+  "bug_details": "이 신고와 함께 전송되는 정보",
+  "bug_discuss": "토론하려면 <1>GitHub</1>을 방문하세요.",
+  "bug_send": "보내기",
+  "bug_sending": "전송 중… 이 창을 닫아도 이미 전송된 신고는 취소되지 않습니다.",
+  "bug_sent": "신고가 게시되었습니다",
+  "bug_pending": "신고가 접수되었습니다. 관리자의 승인을 기다리는 중입니다.",
+  "bug_unconfirmed": "신고가 전달되었는지 확인할 수 없습니다. 다시 보내기 전에 신고 게시판을 확인하세요.",
+  "bug_invalid": "메시지에 개인 키, 비밀번호 또는 지원되지 않는 문자가 포함되어 있는지 확인하세요.",
+  "bug_privacy": "SpamBlocker는 신고 내용과 IP 주소를 저장하고 악용 여부를 확인하기 위해 IP 주소를 공유합니다. 로그인하면 계정이 신고와 연결됩니다.",
+  "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요."
 }
