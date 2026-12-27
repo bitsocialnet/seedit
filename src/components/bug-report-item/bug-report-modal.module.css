@@ -131,11 +131,18 @@
   height: 18px;
   padding: 0;
   border: 0;
-  background: transparent var(--x-button) center no-repeat;
+  /* In production the theme CSS is inlined in index.html. Its relative
+     image URLs resolve one directory too deep in this lazy stylesheet.
+     Let Vite resolve the same classic sprites from this file instead. */
+  background: transparent url('/assets/buttons/close-x-button.png') center no-repeat;
 }
 
-.old .close:is(:hover, :focus-visible) {
-  background-image: var(--x-button-hover);
+:global(.light) .old .close {
+  background-image: url('/assets/buttons/close-x-button-large.png');
+}
+
+:global(.light) .old .close:is(:hover, :focus-visible) {
+  background-image: url('/assets/buttons/close-x-button-large-hover.png');
 }
 
 .old .body {
