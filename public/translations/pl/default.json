@@ -682,5 +682,7 @@
   "author_flair_help": "Każdy zobaczy Twoją etykietę przy nowych wpisach i odpowiedziach tutaj. Wcześniejsze wpisy i odpowiedzi pozostaną bez zmian.",
   "author_flair_failed": "Nie udało się zapisać etykiety. Spróbuj ponownie.",
   "post_flairs": "Etykiety wpisu",
-  "post_flairs_unavailable": "Ta społeczność wymaga etykiety wpisu, ale obecnie żadna nie jest dostępna."
+  "post_flairs_unavailable": "Ta społeczność wymaga etykiety wpisu, ale obecnie żadna nie jest dostępna.",
+  "challenge_require_approval": "Wymagaj zgody moderatora po zaliczeniu tego zadania",
+  "challenge_case_insensitive": "Wielkość liter w odpowiedzi nie ma znaczenia."
 }

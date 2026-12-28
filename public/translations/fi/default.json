@@ -681,5 +681,7 @@
   "author_flair_help": "Kaikki näkevät tunnisteesi uusissa julkaisuissasi ja vastauksissasi täällä. Aiemmat julkaisut ja vastaukset eivät muutu.",
   "author_flair_failed": "Tunnistetta ei voitu tallentaa. Yritä uudelleen.",
   "post_flairs": "Julkaisun tunnisteet",
-  "post_flairs_unavailable": "Tämä yhteisö edellyttää julkaisulta tunnistetta, mutta yhtään ei ole nyt saatavilla."
+  "post_flairs_unavailable": "Tämä yhteisö edellyttää julkaisulta tunnistetta, mutta yhtään ei ole nyt saatavilla.",
+  "challenge_require_approval": "Vaadi moderaattorin hyväksyntä tämän haasteen läpäisyn jälkeen",
+  "challenge_case_insensitive": "Kirjainkoolla ei ole väliä vastauksessa."
 }

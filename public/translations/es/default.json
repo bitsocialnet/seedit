@@ -682,5 +682,7 @@
   "author_flair_help": "Todos pueden ver tu etiqueta en tus nuevas publicaciones y respuestas aquí. Las anteriores no cambian.",
   "author_flair_failed": "No se pudo guardar tu etiqueta. Vuelve a intentarlo.",
   "post_flairs": "Etiquetas de la publicación",
-  "post_flairs_unavailable": "Esta comunidad exige una etiqueta para publicar, pero ahora no hay ninguna disponible."
+  "post_flairs_unavailable": "Esta comunidad exige una etiqueta para publicar, pero ahora no hay ninguna disponible.",
+  "challenge_require_approval": "Exigir aprobación de un moderador tras superar este reto",
+  "challenge_case_insensitive": "La respuesta no distingue entre mayúsculas y minúsculas."
 }

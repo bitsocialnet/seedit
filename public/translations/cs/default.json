@@ -682,5 +682,7 @@
   "author_flair_help": "U vašich nových příspěvků a odpovědí tady uvidí štítek každý. Starší příspěvky a odpovědi se nezmění.",
   "author_flair_failed": "Štítek se nepodařilo uložit. Zkuste to znovu.",
   "post_flairs": "Štítky příspěvku",
-  "post_flairs_unavailable": "Tato komunita vyžaduje štítek příspěvku, ale žádný teď není k dispozici."
+  "post_flairs_unavailable": "Tato komunita vyžaduje štítek příspěvku, ale žádný teď není k dispozici.",
+  "challenge_require_approval": "Po splnění této výzvy vyžadovat schválení moderátorem",
+  "challenge_case_insensitive": "V odpovědi nezáleží na velikosti písmen."
 }

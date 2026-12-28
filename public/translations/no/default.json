@@ -682,5 +682,7 @@
   "author_flair_help": "Alle kan se merket ditt på nye innlegg og svar her. Tidligere innlegg og svar forblir uendret.",
   "author_flair_failed": "Kunne ikke lagre merket ditt. Prøv igjen.",
   "post_flairs": "Innleggsmerker",
-  "post_flairs_unavailable": "Dette fellesskapet krever et merke på innlegg, men ingen er tilgjengelige nå."
+  "post_flairs_unavailable": "Dette fellesskapet krever et merke på innlegg, men ingen er tilgjengelige nå.",
+  "challenge_require_approval": "Krev godkjenning fra en moderator etter bestått utfordring",
+  "challenge_case_insensitive": "Store og små bokstaver spiller ingen rolle i svaret."
 }

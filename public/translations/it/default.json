@@ -682,5 +682,7 @@
   "author_flair_help": "Tutti possono vedere la tua etichetta sui nuovi post e sulle nuove risposte che pubblichi qui. I post e le risposte precedenti restano invariati.",
   "author_flair_failed": "Impossibile salvare l’etichetta. Riprova.",
   "post_flairs": "Etichette del post",
-  "post_flairs_unavailable": "Questa comunità richiede un’etichetta per il post, ma al momento non ce ne sono di disponibili."
+  "post_flairs_unavailable": "Questa comunità richiede un’etichetta per il post, ma al momento non ce ne sono di disponibili.",
+  "challenge_require_approval": "Richiedi l’approvazione di un moderatore dopo il superamento di questa verifica",
+  "challenge_case_insensitive": "Nella risposta non c’è differenza tra maiuscole e minuscole."
 }

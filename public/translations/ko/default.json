@@ -682,5 +682,7 @@
   "author_flair_help": "여기서 새로 작성하는 게시물과 답글에는 모두에게 플레어가 표시됩니다. 이전 게시물과 답글은 그대로 유지됩니다.",
   "author_flair_failed": "플레어를 저장할 수 없습니다. 다시 시도하세요.",
   "post_flairs": "게시물 플레어",
-  "post_flairs_unavailable": "이 커뮤니티에는 게시물 플레어가 필요하지만 현재 선택할 수 있는 플레어가 없습니다."
+  "post_flairs_unavailable": "이 커뮤니티에는 게시물 플레어가 필요하지만 현재 선택할 수 있는 플레어가 없습니다.",
+  "challenge_require_approval": "이 인증을 통과한 후에도 관리자 승인 필요",
+  "challenge_case_insensitive": "답변에서 대소문자를 구분하지 않습니다."
 }

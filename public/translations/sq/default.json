@@ -682,5 +682,7 @@
   "author_flair_help": "Të gjithë mund ta shohin etiketën tënde te postimet dhe përgjigjet e tua të reja këtu. Të mëparshmet nuk ndryshojnë.",
   "author_flair_failed": "Etiketa nuk u ruajt. Provo përsëri.",
   "post_flairs": "Etiketat e postimit",
-  "post_flairs_unavailable": "Ky komunitet kërkon një etiketë për postimin, por tani nuk ka asnjë në dispozicion."
+  "post_flairs_unavailable": "Ky komunitet kërkon një etiketë për postimin, por tani nuk ka asnjë në dispozicion.",
+  "challenge_require_approval": "Kërko miratimin e moderatorit pas kalimit të kësaj prove",
+  "challenge_case_insensitive": "Në përgjigje nuk ka dallim mes shkronjave të mëdha dhe të vogla."
 }

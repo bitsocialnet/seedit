@@ -682,5 +682,7 @@
   "author_flair_help": "ここでの新しい投稿や返信には、誰にでも見えるフレアが付きます。過去の投稿や返信は変わりません。",
   "author_flair_failed": "フレアを保存できませんでした。もう一度お試しください。",
   "post_flairs": "投稿フレア",
-  "post_flairs_unavailable": "このコミュニティでは投稿フレアが必須ですが、現在選択できるフレアはありません。"
+  "post_flairs_unavailable": "このコミュニティでは投稿フレアが必須ですが、現在選択できるフレアはありません。",
+  "challenge_require_approval": "この認証に成功した後もモデレーターの承認を必須にする",
+  "challenge_case_insensitive": "回答では大文字と小文字を区別しません。"
 }

@@ -682,5 +682,7 @@
   "author_flair_help": "Az itt közzétett új bejegyzéseiden és válaszaidon mindenki látja a jelvényedet. A korábbiak nem változnak.",
   "author_flair_failed": "Nem sikerült menteni a jelvényt. Próbáld újra.",
   "post_flairs": "Bejegyzéscímkék",
-  "post_flairs_unavailable": "Ebben a közösségben kötelező megadni egy címkét a bejegyzéshez, de most egy sem érhető el."
+  "post_flairs_unavailable": "Ebben a közösségben kötelező megadni egy címkét a bejegyzéshez, de most egy sem érhető el.",
+  "challenge_require_approval": "A feladat teljesítése után is legyen szükség moderátori jóváhagyásra",
+  "challenge_case_insensitive": "A válaszban nem számít a kis- és nagybetűk közötti különbség."
 }

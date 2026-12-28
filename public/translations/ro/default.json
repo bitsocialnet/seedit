@@ -682,5 +682,7 @@
   "author_flair_help": "Toată lumea îți poate vedea eticheta la noile postări și răspunsuri de aici. Cele anterioare rămân neschimbate.",
   "author_flair_failed": "Eticheta nu a putut fi salvată. Încearcă din nou.",
   "post_flairs": "Etichete de postare",
-  "post_flairs_unavailable": "Această comunitate cere o etichetă pentru postare, dar momentan nu este disponibilă niciuna."
+  "post_flairs_unavailable": "Această comunitate cere o etichetă pentru postare, dar momentan nu este disponibilă niciuna.",
+  "challenge_require_approval": "Solicită aprobarea unui moderator după trecerea acestei verificări",
+  "challenge_case_insensitive": "În răspuns nu se face diferență între litere mari și mici."
 }

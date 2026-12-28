@@ -682,5 +682,7 @@
   "author_flair_help": "所有人都可以在你在这里发布的新帖子和回复上看到你的标识。以前的帖子和回复不会改变。",
   "author_flair_failed": "无法保存标识。请重试。",
   "post_flairs": "帖子标签",
-  "post_flairs_unavailable": "此社区要求添加帖子标签，但目前没有可选标签。"
+  "post_flairs_unavailable": "此社区要求添加帖子标签，但目前没有可选标签。",
+  "challenge_require_approval": "通过此验证后仍需版主批准",
+  "challenge_case_insensitive": "回答不区分大小写。"
 }
