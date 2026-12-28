@@ -5,7 +5,7 @@ import { type Comment, useAccount, useComment, useIsAccountComment } from '@bits
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import useStateString from '../../hooks/use-state-string';
-import { findContextParentCid } from '../../lib/utils/cid-utils';
+import useReplyContext from '../../hooks/use-reply-context';
 import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import { getThreadPermissions, isModeratorRole, isThreadReplySort, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
@@ -126,9 +126,7 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
 const CommentThread = ({ comment, contextDepth, isModerator }: ThreadProps & { comment: Comment; contextDepth: number }) => {
   const { t } = useTranslation();
   const threadPost = useComment({ commentCid: comment.postCid });
-  const contextCid = findContextParentCid(comment.cid, threadPost, contextDepth);
-  const context = useComment({ commentCid: contextCid });
-  const root: Comment = contextCid && context?.cid === contextCid && context.timestamp ? context : comment;
+  const { root, path } = useReplyContext(comment, threadPost, contextDepth);
   const communityAddress = getCommentCommunityAddress(comment);
   const stateString = useStateString(threadPost);
   const { canVote, canReply } = getThreadPermissions(threadPost, isModerator);
@@ -154,6 +152,7 @@ const CommentThread = ({ comment, contextDepth, isModerator }: ThreadProps & { c
           canReply={canReply}
           canVote={canVote}
           highlightCid={comment.cid}
+          contextPath={path}
           parentNumber={root.parentCid === root.postCid ? threadPost?.number : undefined}
           submitterAddress={threadPost?.author?.address}
         />

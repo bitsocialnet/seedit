@@ -21,6 +21,7 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
+  useValidateComment: ({ comment }: { comment?: TestComment }) => ({ state: comment?.validation ?? 'succeeded' }),
   useIsAccountComment: ({ comment }: { comment?: TestComment }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid && testState.comments[commentCid]) || {},
 }));
@@ -203,6 +204,13 @@ describe('ModernPost', () => {
     testState.page.replyContextDepth = 2;
     await render();
     expect(comments().map(({ cid }) => cid)).toEqual(['second']);
+
+    for (const validation of ['initializing', 'failed']) {
+      testState.comments['post-cid'] = { ...testState.comments['post-cid'], validation };
+      testState.page.post = { ...reply };
+      await render();
+      expect(comments().map(({ cid }) => cid)).toEqual(['reply-cid']);
+    }
   });
 
   it('shows the over-18 warning instead of a gated post', async () => {

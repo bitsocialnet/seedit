@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
-import { findContextParentCid } from '../../lib/utils/cid-utils';
+import useReplyContext from '../../hooks/use-reply-context';
 import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
@@ -111,6 +111,19 @@ const Post = ({ post }: { post: Comment }) => {
 
   const postComment = useComment({ commentCid: postCid });
 
+  const progress = (
+    <span className={styles.loadingString}>
+      {stateString ? (
+        <span className={cid ? styles.stateString : `${styles.stateString} ${styles.pendingState}`} role={cid ? undefined : 'status'}>
+          <LoadingEllipsis string={stateString} />
+        </span>
+      ) : (
+        // the page shows the error of a failed post in this line's place
+        state === 'failed' && !unconfirmed && !post?.error?.message && t('failed')
+      )}
+    </span>
+  );
+
   return (
     <>
       {(deleted || locked || removed) && (
@@ -127,6 +140,7 @@ const Post = ({ post }: { post: Comment }) => {
       ) : (
         <PostComponent post={post} />
       )}
+      {!cid && progress}
       {timestamp && (
         <div className={styles.replyArea}>
           {!isSingleComment && (
@@ -172,16 +186,7 @@ const Post = ({ post }: { post: Comment }) => {
           </div>
         </div>
       )}
-      <span className={styles.loadingString}>
-        {stateString ? (
-          <span className={cid ? styles.stateString : `${styles.stateString} ${styles.pendingState}`} role={cid ? undefined : 'status'}>
-            <LoadingEllipsis string={stateString} />
-          </span>
-        ) : (
-          // the page shows the error of a failed post in this line's place
-          state === 'failed' && !unconfirmed && !post?.error?.message && t('failed')
-        )}
-      </span>
+      {cid && progress}
     </>
   );
 };
@@ -192,9 +197,7 @@ const PostWithContext = ({ post, depth }: { post: Comment; depth: number }) => {
   const { deleted, locked, postCid, removed, state } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
   const postComment = useComment({ commentCid: postCid });
-  const contextCid = findContextParentCid(post.cid, postComment, depth);
-  const context = useComment({ commentCid: contextCid });
-  const root = contextCid && context?.cid === contextCid && context.timestamp ? context : post;
+  const { root, path } = useReplyContext(post, postComment, depth);
   const stateString = useStateString(post);
 
   return (
@@ -224,7 +227,7 @@ const PostWithContext = ({ post, depth }: { post: Comment; depth: number }) => {
           </div>
         </div>
         <div className={styles.replies}>
-          <Reply key={`contextComment-${root.cid}`} reply={root} depth={0} cidOfReplyWithContext={params.commentCid} />
+          <Reply key={`contextComment-${root.cid}`} reply={root} depth={0} cidOfReplyWithContext={params.commentCid} contextPath={path} />
         </div>
       </div>
     </>

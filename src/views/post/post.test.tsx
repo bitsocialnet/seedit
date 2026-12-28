@@ -26,6 +26,7 @@ const loadedPost = testState.post;
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
+  useValidateComment: ({ comment }: { comment?: Record<string, any> }) => ({ state: comment?.validation ?? 'succeeded' }),
   useAccountComments: () => ({ accountComments: [] }),
   useIsAccountComment: ({ comment }: { comment?: Record<string, any> }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
@@ -156,7 +157,7 @@ describe('Post reply identity', () => {
 });
 
 describe('Post failed states', () => {
-  const repliesTitle = () => container.querySelector('span')?.textContent;
+  const repliesTitle = () => container.querySelector('[class*="repliesTitle"] > span')?.textContent;
 
   beforeEach(() => {
     testState.replies = [];
@@ -187,6 +188,9 @@ describe('Post failed states', () => {
     testState.post = { communityAddress: 'example.bso', timestamp: 1, title: 'Posting', state: 'pending' };
     await render();
     expect(container.querySelector('[role="status"]')?.textContent).toContain('publishing');
+    const status = container.querySelector('[role="status"]')!;
+    const replyArea = container.querySelector('[class*="replyArea"]')!;
+    expect(status.compareDocumentPosition(replyArea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('moves a permalink up the requested number of replies and keeps the target visible when a page is missing', async () => {
@@ -209,6 +213,9 @@ describe('Post failed states', () => {
     }
 
     testState.search = '?context=2';
+    testState.otherComments['op-cid'].validation = 'failed';
+    await render();
+    expect(replyOrder()).toEqual(['post-cid']);
     testState.otherComments = { 'op-cid': { ...loadedPost, cid: 'op-cid' } };
     await render();
     expect(replyOrder()).toEqual(['post-cid']);

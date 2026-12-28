@@ -4,9 +4,16 @@
   border-left: var(--reply-child-border-left);
 }
 
-.reply + .reply > .nested {
+:is(.reply, .continueThisThread) + .reply > .nested,
+:is(.reply, .continueThisThread) + .continueThisThread {
   margin-top: 0;
   padding-top: 10px;
+}
+
+/* Preserve the selected chain beyond the ordinary Continue thread boundary without adding indentation. */
+.nested.deepContext {
+  margin-left: 0;
+  border-left: none;
 }
 
 .replyWrapper {

@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getProfileLinkState, getProfilePath, isInboxView, isPostContextView, isPostPageView } from '../../lib/utils/view-utils';
+import { includeContextChild } from '../../lib/utils/cid-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import {
   getCommentCommunityAddress,
@@ -389,6 +390,7 @@ const InboxParentInfo = ({ address, cid, flairs, markedAsRead, parentCid, postCi
 };
 
 interface ReplyProps {
+  contextPath?: ReadonlyMap<string, Comment>;
   cidOfReplyWithContext?: string;
   depth?: number;
   index?: number;
@@ -402,7 +404,17 @@ interface ReplyProps {
   reply: Comment | undefined;
 }
 
-const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleReply, isNotification = false, parentComment, parentNumber, reply = {} }: ReplyProps) => {
+const Reply = ({
+  cidOfReplyWithContext,
+  contextPath,
+  depth = 0,
+  isSingleComment,
+  isSingleReply,
+  isNotification = false,
+  parentComment,
+  parentNumber,
+  reply = {},
+}: ReplyProps) => {
   // handle pending mod or author edit
   const { state: editState, editedComment } = useEditedComment({ comment: reply });
   if (editedComment) {
@@ -449,7 +461,8 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const authorRole = community?.roles?.[author?.address]?.role;
   const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const trip = useCommentTripcode(reply);
-  const replies = useReplies(reply);
+  const contextChild = contextPath?.get(cid);
+  const replies = includeContextChild(useReplies(reply), contextChild);
 
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => setExpanded(!expanded);
@@ -549,7 +562,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
     <div className={styles.reply} id={cidOfReplyWithContext === cid ? `reply-${cid}` : undefined}>
       {isSingleReply && !isInInboxView && <ParentLink postCid={cid ? postCid : parentOfPendingReply?.postCid} fallbackParent={parentComment} />}
       {isInInboxView && <InboxParentLink commentCid={cid} />}
-      <div className={`${!isSingleReply ? styles.replyWrapper : styles.singleReplyWrapper} ${depth > 0 && styles.nested}`}>
+      <div className={`${!isSingleReply ? styles.replyWrapper : styles.singleReplyWrapper} ${depth > 0 && styles.nested} ${depth > 9 ? styles.deepContext : ''}`}>
         {!collapsed && (
           <div className={`${styles.midcol} ${removed || deleted ? styles.hiddenMidcol : ''}`}>
             <div className={`${styles.arrow} ${upvoted ? styles.upvoted : styles.arrowUp}`} onClick={() => cid && upvote()} />
@@ -699,11 +712,12 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                 replies.map((reply, index) => {
                   return (
                     <Fragment key={reply.cid ?? `pending-reply-${index}`}>
-                      {!depth || depth < 9 ? (
+                      {depth < 9 || (contextChild && reply.cid === contextChild.cid) ? (
                         <Reply
                           reply={reply}
                           depth={(depth || 0) + 1}
                           cidOfReplyWithContext={isInPostContextView ? params?.commentCid : undefined}
+                          contextPath={contextChild && reply.cid === contextChild.cid ? contextPath : undefined}
                           parentNumber={number}
                         />
                       ) : (

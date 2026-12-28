@@ -93,6 +93,14 @@ describe('Nested Reply identity', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps following the selected reply beyond the usual nesting cutoff', async () => {
+    const path = new Map<string, Record<string, unknown>>();
+    for (let i = 0; i < 11; i++) path.set(i === 0 ? 'parent' : 'linked-' + (i - 1), { ...child('linked-' + i), parentCid: i === 0 ? 'parent' : 'linked-' + (i - 1) });
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, contextPath: path })));
+    expect(replyOrder()).toContain('linked-10');
+    expect(replyOrder().filter((cid) => cid === 'linked-10')).toHaveLength(1);
+  });
+
   it('keeps nested reply forms and their drafts attached to their CIDs after reorder and prepend', async () => {
     await render();
     await act(async () => {
