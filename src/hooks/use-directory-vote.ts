@@ -10,7 +10,7 @@ import { getDirectoryVoteVisits } from '../lib/directory-vote-visits';
 import {
   isDirectoryVoteExpired,
   isDirectoryVoteRefreshDue,
-  isSameDirectoryVoteBucket,
+  isLaterDirectoryVoteBucket,
   publishDirectoryVote,
   resolveDirectoryCommunity,
   withDirectoryVoteLock,
@@ -27,7 +27,10 @@ export type DirectoryVoteOutcome =
   | { status: 'unavailable' }
   /** The address names no community, or its record could not be loaded and a vote would list a community nobody can open. */
   | { status: 'community-not-found' }
-  /** The account was left before the ballot was signed, or the directory while the community was resolving or its record loading, so nothing was published. */
+  /**
+   * The account was left before the ballot was signed, or the directory while the community was resolving or its record
+   * loading, or another tab changed the vote to withdraw, so nothing was published.
+   */
   | { status: 'cancelled' }
   | { status: 'ineligible'; address: string; testnet: boolean }
   | { status: 'failed'; error: Error };
@@ -82,17 +85,17 @@ const isSameDirectoryVote = (stored: StoredDirectoryVote | undefined, expected: 
 
 /**
  * The record to keep after a ballot is published. A ballot that replaces another in the same bucket
- * may lose the lowest-CID tie-break, so it stays flagged (a withdrawal included) until it is
- * re-signed in a later bucket. An unflagged withdrawal is kept for its bucket only, so that a vote
- * cast in that bucket is flagged.
+ * may lose the lowest-CID tie-break, and one signed through a node that lags a bucket behind loses, so it
+ * stays flagged (a withdrawal included) until it is re-signed in a bucket after both. An unflagged
+ * withdrawal is kept for its bucket only, so that a vote cast in that bucket is flagged.
  */
 export const nextDirectoryVoteRecord = (
   previous: StoredDirectoryVote | undefined,
   published: Omit<StoredDirectoryVote, 'resignNextBucket'>,
   criteria: Criteria,
 ): StoredDirectoryVote => {
-  const replacedInSameBucket = !!previous && previous.topic === published.topic && isSameDirectoryVoteBucket(criteria, previous.blockNumber, published.blockNumber);
-  return replacedInSameBucket ? { ...published, resignNextBucket: true } : published;
+  if (previous?.topic !== published.topic || isLaterDirectoryVoteBucket(criteria, published.blockNumber, previous.blockNumber)) return published;
+  return { ...published, blockNumber: Math.max(previous.blockNumber, published.blockNumber), resignNextBucket: true };
 };
 
 export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState => {
@@ -102,9 +105,12 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   const nameResolvers = getBrowserNameResolvers(account);
   const pkc = getAccountPkc(account);
   const { criteria, contest } = voteTally;
-  const storedVote = useDirectoryVotesStore((state) => (voteSigner && criteria ? state.votes[getDirectoryVoteKey(voteSigner.address, criteria.contestId)] : undefined));
+  // By wallet and contest: the page stays open when the user switches accounts, and that account can vote meanwhile.
+  const [pendingVotes, setPendingVotes] = useState<Record<string, PendingDirectoryVote | undefined>>({});
+  const voteKey = voteSigner && criteria ? getDirectoryVoteKey(voteSigner.address, criteria.contestId) : undefined;
+  const pendingVote = voteKey ? pendingVotes[voteKey] : undefined;
+  const storedVote = useDirectoryVotesStore((state) => (voteKey ? state.votes[voteKey] : undefined));
   const setVote = useDirectoryVotesStore((state) => state.setVote);
-  const [pendingVote, setPendingVote] = useState<PendingDirectoryVote>();
   const directoryScopeRef = useRef<AbortController>(undefined);
 
   // Leaving the directory, moving to another one, or switching accounts cancels a vote still resolving its
@@ -118,14 +124,26 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   // A vote stored for an older manifest revision lives on a dead topic, so it is not this contest's vote.
   const votedCommunity = storedVote && contest && storedVote.topic === contest.topic ? storedVote.community : undefined;
 
-  const publish = async (target: Community | undefined, pending: PendingDirectoryVote): Promise<DirectoryVoteOutcome> => {
+  /** Marks the vote as pending for the account that casts it until `send` settles. */
+  const withPendingVote = async (pending: PendingDirectoryVote, send: () => Promise<DirectoryVoteOutcome>): Promise<DirectoryVoteOutcome> => {
+    if (!voteKey) return { status: 'unavailable' };
+    setPendingVotes((votes) => ({ ...votes, [voteKey]: pending }));
+    try {
+      return await send();
+    } finally {
+      setPendingVotes((votes) => ({ ...votes, [voteKey]: undefined }));
+    }
+  };
+
+  const publish = async (target: Community | undefined): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia) return { status: 'unavailable' };
 
-    setPendingVote(pending);
     try {
       const voter = getOrCreateBrowserPubsubVoter({ helia, nameResolvers });
       const lockKey = getDirectoryVoteKey(voteSigner.address, criteria.contestId);
       return await withDirectoryVoteLock(lockKey, async (): Promise<DirectoryVoteOutcome> => {
+        // The click withdraws the vote this page showed, not one another tab has cast since.
+        if (!target && (await readStoredDirectoryVote(lockKey))?.community?.publicKey !== votedCommunity?.publicKey) return { status: 'cancelled' };
         const result = await publishDirectoryVote({
           voter,
           criteria,
@@ -150,34 +168,25 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     } catch (error) {
       console.error(`Failed to publish directory vote for '${criteria.contestId}'`, error);
       return { status: 'failed', error: asError(error) };
-    } finally {
-      setPendingVote(undefined);
     }
   };
 
-  const toggleVote = (target: Community, key = target.publicKey) => publish(target.publicKey === votedCommunity?.publicKey ? undefined : target, { source: 'row', key });
+  const toggleVote = (target: Community, key = target.publicKey) =>
+    withPendingVote({ source: 'row', key }, () => publish(target.publicKey === votedCommunity?.publicKey ? undefined : target));
 
-  const resolveAndVote = async (address: string, pending: PendingDirectoryVote, { mustLoad }: { mustLoad: boolean }): Promise<DirectoryVoteOutcome> => {
+  const resolveAndVote = async (address: string, { mustLoad }: { mustLoad: boolean }): Promise<DirectoryVoteOutcome> => {
     if (!criteria || !voteSigner || !helia || (mustLoad && !pkc)) return { status: 'unavailable' };
 
     // Taken before the first await: the ref moves on to the next directory's scope.
     const scope = directoryScopeRef.current?.signal;
-    setPendingVote(pending);
     let target: Community | undefined;
     try {
       target = await resolveDirectoryCommunity(address, nameResolvers);
     } catch (error) {
-      setPendingVote(undefined);
       return { status: 'failed', error: asError(error) };
     }
-    if (scope?.aborted) {
-      setPendingVote(undefined);
-      return { status: 'cancelled' };
-    }
-    if (!target) {
-      setPendingVote(undefined);
-      return { status: 'community-not-found' };
-    }
+    if (scope?.aborted) return { status: 'cancelled' };
+    if (!target) return { status: 'community-not-found' };
     if (mustLoad && pkc) {
       const controller = new AbortController();
       const cancel = () => controller.abort();
@@ -192,21 +201,15 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
         clearTimeout(timeout);
         scope?.removeEventListener('abort', cancel);
       }
-      if (scope?.aborted) {
-        setPendingVote(undefined);
-        return { status: 'cancelled' };
-      }
-      if (!record) {
-        setPendingVote(undefined);
-        return { status: 'community-not-found' };
-      }
+      if (scope?.aborted) return { status: 'cancelled' };
+      if (!record) return { status: 'community-not-found' };
     }
-    return publish(target, pending);
+    return publish(target);
   };
 
-  const voteForAddress = (address: string, pending: PendingDirectoryVote) => resolveAndVote(address, pending, { mustLoad: false });
+  const voteForAddress = (address: string, pending: PendingDirectoryVote) => withPendingVote(pending, () => resolveAndVote(address, { mustLoad: false }));
 
-  const submitCommunity = (address: string) => resolveAndVote(address, { source: 'form' }, { mustLoad: true });
+  const submitCommunity = (address: string) => withPendingVote({ source: 'form' }, () => resolveAndVote(address, { mustLoad: true }));
 
   return { votedCommunity, pendingVote, toggleVote, voteForAddress, submitCommunity };
 };
@@ -276,11 +279,13 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         const { address, contestId, community } = storedVote;
         // Settling a same-bucket change is not a refresh: the user's cast still counts as their visit.
         const refreshedAt = storedVote.resignNextBucket ? storedVote.refreshedAt : checkedAt;
-        const refreshed = { address, contestId, topic: result.topic, community, blockNumber: result.blockNumber };
+        const published = { address, contestId, topic: result.topic, community, blockNumber: result.blockNumber };
+        // Still flagged when the ballot landed in the bucket of the change it settles, which the head read above had passed.
+        const refreshed = nextDirectoryVoteRecord(storedVote, refreshedAt === undefined ? published : { ...published, refreshedAt }, criteria);
         await withStoredDirectoryVotesLock(async () => {
           // Without Web Locks another tab can still change the vote during the publish; its choice wins.
           if (!isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) return;
-          useDirectoryVotesStore.getState().setVote(refreshedAt === undefined ? refreshed : { ...refreshed, refreshedAt });
+          useDirectoryVotesStore.getState().setVote(refreshed);
         });
       });
     } catch (error) {

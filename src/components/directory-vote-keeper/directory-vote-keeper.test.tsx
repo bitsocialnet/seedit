@@ -18,6 +18,7 @@ vi.mock('../../hooks/use-directory-vote-visits', () => ({ default: hooks.visit, 
 it.each([
   ['/s/memes', 'memes'],
   ['/s/memes-posting.bso/comments/Qm123', 'memes-posting.bso'],
+  ['/s/memes-posting%2Ebso', 'memes-posting.bso'],
   ['/communities/directories/memes', 'memes'],
   ['/all', undefined],
 ])('refreshes votes and counts a visit to %s for %s', (path, visited) => {

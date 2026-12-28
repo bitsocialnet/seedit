@@ -22,7 +22,7 @@ interface PublishDirectoryVoteOptions {
   address: string;
   /** The community to vote for; `undefined` publishes an empty ballot, which withdraws the vote. */
   community: Community | undefined;
-  /** Asked once the slow checks are done; true signs and broadcasts nothing. */
+  /** Asked once the slow checks are done, and again right before the ballot is signed; true signs and broadcasts nothing. */
   isCancelled?: () => boolean;
 }
 
@@ -52,9 +52,26 @@ const publishToContest = async (
   }
 
   if (isCancelled?.()) return { status: 'cancelled' };
-  const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer });
-  const { bundle } = await vote.publish();
-  return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };
+  // publish() still joins the topic and reads the chain head before it asks for the signature.
+  let isSigningCancelled = false;
+  const cancellableSigner: VoteSigner = {
+    address: () => signer.address(),
+    signBallot: (typedData) => {
+      if (isCancelled?.()) {
+        isSigningCancelled = true;
+        throw new Error('The vote was cancelled before it was signed');
+      }
+      return signer.signBallot(typedData);
+    },
+  };
+  try {
+    const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer: isCancelled ? cancellableSigner : signer });
+    const { bundle } = await vote.publish();
+    return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };
+  } catch (error) {
+    if (isSigningCancelled) return { status: 'cancelled' };
+    throw error;
+  }
 };
 
 /**
@@ -96,8 +113,9 @@ export const withDirectoryVoteLock = <T>(key: string, operation: () => Promise<T
 export const withStoredDirectoryVotesLock = <T>(operation: () => Promise<T>): Promise<T> =>
   typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('seedit-directory-votes', operation) : operation();
 
-export const isSameDirectoryVoteBucket = (criteria: Criteria, firstBlock: number, secondBlock: number): boolean =>
-  Math.floor(firstBlock / criteria.blocksPerBucket) === Math.floor(secondBlock / criteria.blocksPerBucket);
+/** Whether a ballot was signed in a later bucket than another, the only order in which it is sure to replace it. */
+export const isLaterDirectoryVoteBucket = (criteria: Criteria, block: number, previousBlock: number): boolean =>
+  Math.floor(block / criteria.blocksPerBucket) > Math.floor(previousBlock / criteria.blocksPerBucket);
 
 /**
  * A vote expires `voteExpiryBuckets` after it was signed; re-sign it once half of that has passed.

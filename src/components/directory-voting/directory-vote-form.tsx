@@ -18,7 +18,7 @@ const DirectoryVoteForm = ({ voting, classes }: { voting: DirectoryVotingState; 
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (address.trim() && voting.canVote && (await voting.submit(address))) setAddress('');
+    if (address.trim() && voting.canVote && (await voting.submit(address))) setAddress((current) => (current === address ? '' : current));
   };
 
   return (

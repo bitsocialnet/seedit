@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Community } from '@bitsocial/pubsub-voting';
 
 /** The standing vote one voting wallet cast in one directory contest. */
@@ -10,11 +10,11 @@ export interface StoredDirectoryVote {
   topic: string;
   /** The community voted for; undefined for a withdrawal, which is forgotten once its bucket has passed and no re-sign is pending. */
   community?: Community;
-  /** `bundle.blockNumber` of the latest publish, which drives the refresh schedule. */
+  /** `bundle.blockNumber` of the latest publish, or of the ballot it replaced when that is higher, which drives the refresh schedule. */
   blockNumber: number;
   /**
-   * Set when this ballot replaced another in the same bucket. Equal block numbers resolve by the
-   * lowest CID, not publish order, so the choice is re-signed once the next bucket starts.
+   * Set when this ballot replaced another without being signed in a later bucket. Equal block numbers resolve
+   * by the lowest CID, not publish order, and a lower one loses, so the choice is re-signed once the next bucket starts.
    */
   resignNextBucket?: boolean;
   /**
@@ -34,6 +34,33 @@ export const getDirectoryVoteKey = (address: string, contestId: string) => `${ad
 
 const STORAGE_NAME = 'directory-votes';
 
+/**
+ * The browser's storage, except that votes it has no room for stay in memory. The ballot is already published by then, so
+ * reading the older vote back would show, and later re-sign, a choice the user replaced. Once another tab saves votes,
+ * those are read instead: they can be newer, and the next save here would erase them.
+ */
+const createVotesStorage = (storage: Storage) => {
+  let unsaved: { value: string; stored: string | null } | undefined;
+  return {
+    getItem: (name: string) => {
+      const stored = storage.getItem(name);
+      if (unsaved?.stored === stored) return unsaved.value;
+      unsaved = undefined;
+      return stored;
+    },
+    setItem: (name: string, value: string) => {
+      try {
+        storage.setItem(name, value);
+        unsaved = undefined;
+      } catch (error) {
+        unsaved = { value, stored: storage.getItem(name) };
+        console.warn('Failed to save directory votes, keeping them for this session:', error);
+      }
+    },
+    removeItem: (name: string) => storage.removeItem(name),
+  };
+};
+
 const useDirectoryVotesStore = create<DirectoryVotesState>()(
   persist(
     (set) => ({
@@ -47,7 +74,7 @@ const useDirectoryVotesStore = create<DirectoryVotesState>()(
           return { votes };
         }),
     }),
-    { name: STORAGE_NAME, partialize: (state) => ({ votes: state.votes }) },
+    { name: STORAGE_NAME, storage: createJSONStorage(() => createVotesStorage(localStorage)), partialize: (state) => ({ votes: state.votes }) },
   ),
 );
 

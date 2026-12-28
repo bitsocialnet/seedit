@@ -84,13 +84,23 @@ const saveCachedSource = (source: string) => {
   }
 };
 
-const haveSameCriteria = (first: DirectoryVoteCriteria, second: DirectoryVoteCriteria): boolean => JSON.stringify(first.criteria) === JSON.stringify(second.criteria);
+/** A contest's content whatever order its fields are written in: its topic, the hash of the sorted fields, ignores that order too. */
+const getContestContent = (contest: Criteria): string =>
+  JSON.stringify(contest, (_key, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([first], [second]) => (first < second ? -1 : 1)))
+      : value,
+  );
 
 /** A contest a new manifest did not change keeps its object. The tally of an open page is keyed by it: a second object for the same contest would stop that page's votes. */
 const keepUnchangedContests = (parsed: DirectoryVoteCriteria, previous: DirectoryVoteCriteria | undefined): DirectoryVoteCriteria => {
-  const previousContests = new Map(previous?.criteria.map((contest) => [JSON.stringify(contest), contest]));
-  const criteriaByDirectoryCode = new Map([...parsed.criteriaByDirectoryCode].map(([code, contest]) => [code, previousContests.get(JSON.stringify(contest)) ?? contest]));
-  return { criteria: [...criteriaByDirectoryCode.values()], criteriaByDirectoryCode };
+  const previousContests = new Map(previous?.criteria.map((contest) => [getContestContent(contest), contest]));
+  const criteriaByDirectoryCode = new Map(
+    [...parsed.criteriaByDirectoryCode].map(([code, contest]) => [code, previousContests.get(getContestContent(contest)) ?? contest]),
+  );
+  const criteria = [...criteriaByDirectoryCode.values()];
+  const isUnchanged = previous?.criteria.length === criteria.length && criteria.every((contest, index) => contest === previous.criteria[index]);
+  return isUnchanged ? previous : { criteria, criteriaByDirectoryCode };
 };
 
 const notifyCriteriaListeners = () => {
@@ -120,8 +130,7 @@ const fetchDirectoryVoteCriteria = async (): Promise<DirectoryVoteCriteria> => {
     }
     const source = await response.text();
     const previous = cachedCriteria;
-    const parsed = keepUnchangedContests(parseDirectoryVoteCriteria(source), previous);
-    cachedCriteria = previous && haveSameCriteria(previous, parsed) ? previous : parsed;
+    cachedCriteria = keepUnchangedContests(parseDirectoryVoteCriteria(source), previous);
     lastFetchSuccessAt = Date.now();
     saveCachedSource(source);
     if (cachedCriteria !== previous) notifyCriteriaListeners();

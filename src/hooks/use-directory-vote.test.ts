@@ -197,6 +197,96 @@ describe('useDirectoryVote toggleVote', () => {
   });
 });
 
+describe('useDirectoryVote toggleVote against the stored vote', () => {
+  const voteTally = { state: 'joining', criteria: { ...criteria, bucketChainId: 84532 }, contest: { topic: 'topic-a' } } as unknown as VoteTallyState;
+  const key = `0xvoter:${criteria.contestId}`;
+  const standing = { address: '0xvoter', contestId: criteria.contestId, topic: 'topic-a', community, blockNumber: 1800 };
+
+  let state: DirectoryVoteState;
+  let root: ReturnType<typeof createRoot>;
+  const Harness = () => {
+    state = useDirectoryVote(voteTally);
+    return null;
+  };
+  const render = () => act(async () => root.render(createElement(Harness))) as Promise<void>;
+
+  const start = async () => {
+    testState.publishDirectoryVote.mockReset();
+    testState.publishDirectoryVote.mockResolvedValue({ status: 'published', topic: 'topic-a', blockNumber: 3600 });
+    testState.account = { id: 'account-a', pkc: {} };
+    useDirectoryVotesStore.setState({ votes: { [key]: standing } });
+    root = createRoot(document.createElement('div'));
+    await render();
+  };
+
+  it('withdraws nothing when another tab changed the vote this page still shows', async () => {
+    await start();
+    // Saved by the other tab; its storage event has not arrived here yet.
+    localStorage.setItem('directory-votes', JSON.stringify({ state: { votes: { [key]: { ...standing, community: other } } }, version: 0 }));
+
+    let outcome: unknown;
+    await act(async () => {
+      outcome = await state.toggleVote(community);
+    });
+
+    expect(outcome).toEqual({ status: 'cancelled' });
+    expect(testState.publishDirectoryVote).not.toHaveBeenCalled();
+    expect(state.votedCommunity).toEqual(other);
+    act(() => root.unmount());
+  });
+
+  it('withdraws the vote the page shows', async () => {
+    await start();
+    let outcome: unknown;
+    await act(async () => {
+      outcome = await state.toggleVote(community);
+    });
+
+    expect(outcome).toEqual({ status: 'withdrawn' });
+    expect(testState.publishDirectoryVote).toHaveBeenCalledWith(expect.objectContaining({ community: undefined }));
+    act(() => root.unmount());
+  });
+
+  it('marks a vote as being sent only for the account that sends it', async () => {
+    await start();
+    const finish: ((result: unknown) => void)[] = [];
+    testState.publishDirectoryVote.mockImplementation(() => new Promise((resolve) => finish.push(resolve)));
+    const published = { status: 'published', topic: 'topic-a', blockNumber: 3600 };
+    const switchTo = async (account: unknown) => {
+      testState.account = account;
+      await render();
+    };
+    const first = testState.account;
+    const second = { id: 'account-b', voter: '0xother', pkc: {} };
+
+    let firstVote: Promise<unknown> | undefined;
+    await act(async () => void (firstVote = state.toggleVote(other)));
+    expect(state.pendingVote).toEqual({ source: 'row', key: other.publicKey });
+
+    await switchTo(second);
+    expect(state.pendingVote).toBeUndefined();
+    let secondVote: Promise<unknown> | undefined;
+    await act(async () => void (secondVote = state.toggleVote(community)));
+
+    // The first account's vote finishing leaves the second account's mark alone.
+    await act(async () => {
+      finish[0](published);
+      await firstVote;
+    });
+    expect(state.pendingVote).toEqual({ source: 'row', key: community.publicKey });
+    await switchTo(first);
+    expect(state.pendingVote).toBeUndefined();
+
+    await act(async () => {
+      finish[1](published);
+      await secondVote;
+    });
+    await switchTo(second);
+    expect(state.pendingVote).toBeUndefined();
+    act(() => root.unmount());
+  });
+});
+
 describe('useDirectoryVote submitCommunity', () => {
   const voteTally = { state: 'joining', criteria: { ...criteria, bucketChainId: 84532 } } as VoteTallyState;
 

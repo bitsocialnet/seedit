@@ -31,10 +31,11 @@ export const rankDirectoryCommunitiesByVoteTally = (
     : sortDirectoryCommunitiesByRank(communities);
   const fallbackIndex = new Map(fallbackOrder.map(({ address }, index) => [address, index]));
   const tallyByPublicKey = new Map(tally.ranking.map((row) => [row.community.publicKey, row]));
-  // A community listed without a public key can only be matched by its name; the tally already drops
-  // rows whose name resolves to a different key.
+  // A community listed without a public key is matched by its address, a name or the key itself; the tally
+  // already drops rows whose name resolves to a different key.
   const tallyByName = new Map(tally.ranking.filter((row) => row.community.name && row.nameResolved !== false).map((row) => [row.community.name!, row]));
-  const findRow = (community: DirectoryListCommunity) => (community.publicKey ? tallyByPublicKey.get(community.publicKey) : tallyByName.get(community.address));
+  const findRow = (community: DirectoryListCommunity) =>
+    community.publicKey ? tallyByPublicKey.get(community.publicKey) : (tallyByName.get(community.address) ?? tallyByPublicKey.get(community.address));
   const listedRows = new Set(communities.map(findRow).filter(Boolean));
 
   const listed = communities
@@ -68,10 +69,13 @@ export const isVoteCountPending = ({ weight, chainVerified, nameResolved }: Rank
   weight !== undefined && (!chainVerified || nameResolved === false);
 
 /**
- * The community that wins a directory ranked by votes: the first, once its votes are confirmed. A directory without votes
- * has no vote winner and keeps the one its published list names.
+ * The community that wins a directory ranked by votes: the first, once its votes are confirmed and no submitted community
+ * with more votes still waits for its name, which keeps it off the page. A directory without votes has no vote winner and
+ * keeps the one its published list names.
  */
-export const pickVoteWinner = (ranked: readonly RankedDirectoryVoteCommunity[]): DirectoryListCommunity | undefined => {
+export const pickVoteWinner = (ranked: readonly RankedDirectoryVoteCommunity[], tally: ContestTally | undefined): DirectoryListCommunity | undefined => {
   const leader = ranked[0];
-  return leader?.weight && !isVoteCountPending(leader) ? leader.community : undefined;
+  if (!leader?.weight || isVoteCountPending(leader)) return undefined;
+  const { weight } = leader;
+  return tally?.ranking.some((row) => row.nameResolved === false && row.weight > weight) ? undefined : leader.community;
 };
