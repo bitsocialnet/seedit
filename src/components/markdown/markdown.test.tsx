@@ -293,6 +293,36 @@ describe('Markdown', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain('failed');
   });
 
+  it('keeps the same loaded image and focused toggle on post and directory refreshes', async () => {
+    const renderPost = () =>
+      act(() =>
+        root.render(createElement(HashRouter, null, createElement(Markdown, { content: 'https://example.org/photo.jpg', previewImageLinks: true, quotedCids: [] }))),
+      );
+    await renderPost();
+    const toggle = container.querySelector('button')!;
+    toggle.focus();
+    await act(() => toggle.click());
+    const image = container.querySelector('img')!;
+    expect(image).not.toBeNull();
+    await renderPost();
+    expect(container.querySelector('img')).toBe(image);
+    testState.directoryRegistry = { codes: ['aww', 'news'], settled: true };
+    await renderPost();
+    expect(container.querySelector('img')).toBe(image);
+    expect(container.querySelector('button')).toBe(toggle);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('hides a replaced spoiler even if the previous one was revealed', async () => {
+    const renderSpoiler = (value: string) =>
+      act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content: '<spoiler>' + value + '</spoiler>' }))));
+    await renderSpoiler('first');
+    await act(() => container.querySelector<HTMLElement>('.spoilerText')!.click());
+    expect(container.querySelector('.spoilerTextRevealed')?.textContent).toBe('first');
+    await renderSpoiler('second');
+    expect(container.querySelector('.spoilerText')?.textContent).toBe('second');
+  });
+
   it('keeps link previews out of non-post Markdown and rejects hidden destinations and local or unsupported URLs', async () => {
     const image = 'https://example.org/one.jpg';
     await act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content: image }))));
