@@ -91,12 +91,17 @@ const message = () => container.querySelector('[role="status"]')?.textContent;
 const row = (address: string) => container.querySelector<HTMLButtonElement>(`[data-row="${address}"]`)!;
 const click = (address: string) => act(async () => row(address).click());
 
-const typeAndSubmit = async (address: string) => {
+const type = async (address: string) => {
   const input = container.querySelector<HTMLInputElement>('form input')!;
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, address);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
+  return input;
+};
+
+const typeAndSubmit = async (address: string) => {
+  const input = await type(address);
   await act(async () => void container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   return input;
 };
@@ -250,6 +255,29 @@ describe('DirectoryVoting', () => {
     expect(message()).toBe('directory_voted');
   });
 
+  it('keeps the results of two accounts that vote at the same time apart', async () => {
+    const guest = { ...withNode, id: 'guest' };
+    const holder = { ...withNode, id: 'holder' };
+    const switchTo = async (account: unknown) => {
+      testState.account = account;
+      await render();
+    };
+    let finishGuest: (outcome: unknown) => void = () => {};
+    testState.toggleVote.mockReturnValueOnce(new Promise((resolve) => (finishGuest = resolve)));
+    testState.toggleVote.mockResolvedValueOnce({ status: 'failed', error: new Error('no peers') });
+
+    await switchTo(guest);
+    await click(listed.address);
+    await switchTo(holder);
+    await click(listed.address);
+    expect(message()).toBe('directory_vote_failed no peers');
+
+    await act(async () => finishGuest({ status: 'ineligible', address: '0xGUEST', testnet: false }));
+    expect(message()).toBe('directory_vote_failed no peers');
+    await switchTo(guest);
+    expect(message()).toContain('directory_vote_needs_gold 0xGUEST');
+  });
+
   it('votes for a typed address, clears the field once sent, and keeps it when the vote was not sent', async () => {
     await render();
     expect((await typeAndSubmit('new.bso')).value).toBe('');
@@ -262,5 +290,35 @@ describe('DirectoryVoting', () => {
     testState.submitCommunity.mockResolvedValue({ status: 'failed', error: new Error('no peers') });
     await typeAndSubmit('new.bso');
     expect(message()).toBe('directory_vote_failed no peers');
+  });
+
+  it('keeps an address typed while the vote for another one is being sent', async () => {
+    let finish: (outcome: unknown) => void = () => {};
+    testState.submitCommunity.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    await render();
+    await typeAndSubmit('first.bso');
+    const input = await type('second.bso');
+    await act(async () => finish({ status: 'voted' }));
+
+    expect(input.value).toBe('second.bso');
+  });
+
+  it('shows the standing vote on a row listed by its key alone', async () => {
+    const keyOnly = { address: '12D3KooWKeyOnly' };
+    testState.votedCommunity = { publicKey: keyOnly.address };
+    let isVoted: boolean | undefined;
+    await act(async () =>
+      root.render(
+        <DirectoryVoting directoryCode='memes'>
+          {(voting) => {
+            isVoted = voting.isVoted(keyOnly as DirectoryListCommunity);
+            return null;
+          }}
+        </DirectoryVoting>,
+      ),
+    );
+    await act(async () => void (await vi.dynamicImportSettled()));
+
+    expect(isVoted).toBe(true);
   });
 });

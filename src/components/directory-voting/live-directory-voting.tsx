@@ -6,7 +6,7 @@ import { useDirectoryVote, type DirectoryVoteOutcome } from '../../hooks/use-dir
 import { useVoteTally, type VoteTallyState } from '../../hooks/use-vote-tally';
 import type { DirectoryVoteNotice, DirectoryVotingProps, DirectoryVotingState } from './directory-voting-state';
 
-// A listed community may lack a public key; such rows match the stored vote by name and resolve on click.
+// A listed community may lack a public key; such rows match the stored vote by address (a name or the key itself) and resolve on click.
 const getRowKey = ({ publicKey, address }: DirectoryListCommunity) => publicKey ?? address;
 
 const getStatus = (tally: VoteTallyState, isAccountLoading: boolean): DirectoryVotingState['status'] => {
@@ -32,19 +32,23 @@ const LiveDirectoryVoting = ({ directoryCode, children }: DirectoryVotingProps) 
   const account = useAccount();
   const voteTally = useVoteTally(directoryCode);
   const { votedCommunity, pendingVote, toggleVote, voteForAddress, submitCommunity } = useDirectoryVote(voteTally);
-  // Kept with the account that cast the vote: the page stays open when the user signs in or switches accounts.
-  const [lastResult, setLastResult] = useState<{ accountId?: string; notice?: DirectoryVoteNotice }>();
-  const notice = lastResult?.accountId === account?.id ? lastResult?.notice : undefined;
+  // By the account that cast the vote: the page stays open when the user switches accounts, and that one can vote meanwhile.
+  const [notices, setNotices] = useState<Record<string, DirectoryVoteNotice | undefined>>({});
+  const accountId = account?.id ?? '';
+  const notice = notices[accountId];
   const status = getStatus(voteTally, !account?.pkc);
 
   const isVoted = (community: DirectoryListCommunity) =>
-    Boolean(votedCommunity && (community.publicKey ? community.publicKey === votedCommunity.publicKey : community.address === votedCommunity.name));
+    Boolean(
+      votedCommunity &&
+      (community.publicKey ? community.publicKey === votedCommunity.publicKey : [votedCommunity.name, votedCommunity.publicKey].includes(community.address)),
+    );
 
   const cast = async (address: string, send: () => Promise<DirectoryVoteOutcome>) => {
-    const accountId = account?.id;
-    setLastResult(undefined);
+    const setNotice = (result: DirectoryVoteNotice | undefined) => setNotices((current) => ({ ...current, [accountId]: result }));
+    setNotice(undefined);
     const outcome = await send();
-    setLastResult({ accountId, notice: getNotice(outcome, address) });
+    setNotice(getNotice(outcome, address));
     return outcome.status === 'voted' || outcome.status === 'withdrawn';
   };
 

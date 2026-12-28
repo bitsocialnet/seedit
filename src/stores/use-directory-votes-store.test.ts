@@ -34,6 +34,44 @@ describe('useDirectoryVotesStore', () => {
     expect(storedKeys()).toEqual(['0xabc:b']);
   });
 
+  it('keeps a vote the browser could not save, also when the saved votes are read again', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    useDirectoryVotesStore.getState().setVote(vote('a'));
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    const changed = { ...vote('a'), community: { publicKey: '12D3KooWOther' } };
+
+    expect(() => useDirectoryVotesStore.getState().setVote(changed)).not.toThrow();
+    await useDirectoryVotesStore.persist.rehydrate();
+    expect(useDirectoryVotesStore.getState().votes['0xabc:a']).toEqual(changed);
+
+    // Saved with the next vote, once there is room again.
+    setItem.mockRestore();
+    useDirectoryVotesStore.getState().setVote(vote('b'));
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').state.votes).toEqual({ '0xabc:a': changed, '0xabc:b': vote('b') });
+    warn.mockRestore();
+  });
+
+  it('gives way to what another tab saves after a save failed here, so it cannot hide or erase that vote', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    useDirectoryVotesStore.getState().setVote(vote('a'));
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    useDirectoryVotesStore.getState().setVote({ ...vote('a'), community: { publicKey: '12D3KooWOther' } });
+    setItem.mockRestore();
+
+    const votesOfOtherTab = { '0xabc:a': { ...vote('a'), community: { publicKey: '12D3KooWNewest' } }, '0xabc:b': vote('b') };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: { votes: votesOfOtherTab }, version: 0 }));
+    await useDirectoryVotesStore.persist.rehydrate();
+    expect(useDirectoryVotesStore.getState().votes).toEqual(votesOfOtherTab);
+
+    useDirectoryVotesStore.getState().setVote(vote('c'));
+    expect(storedKeys()).toEqual(['0xabc:a', '0xabc:b', '0xabc:c']);
+    warn.mockRestore();
+  });
+
   it('ignores saves to other storage keys', () => {
     useDirectoryVotesStore.getState().setVote(vote('a'));
     const before = useDirectoryVotesStore.getState().votes;

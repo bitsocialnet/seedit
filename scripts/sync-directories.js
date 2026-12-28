@@ -10,7 +10,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { deriveDirectoryCriteria } from '@bitsocial/pubsub-voting';
 import stripJsonComments from 'strip-json-comments';
+import { getDirectoryCodeFromContestId } from '../src/lib/directory-vote-contest-id.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -153,8 +155,10 @@ const syncVoteCriteria = async (loadText) => {
     } catch {
       throw new Error('Invalid JSONC');
     }
-    if (!isRecord(manifest) || !isRecord(manifest.defaults) || !Array.isArray(manifest.contests) || manifest.contests.length === 0) {
-      throw new Error('Manifest is missing `defaults` or a non-empty `contests` array');
+    // The app parses the bundled file the same way (see src/lib/directory-vote-criteria.ts) and has nothing to fall back to.
+    const directoryCodes = deriveDirectoryCriteria(manifest).map(({ contestId }) => getDirectoryCodeFromContestId(contestId));
+    if (directoryCodes.length === 0 || directoryCodes.includes(undefined) || new Set(directoryCodes).size !== directoryCodes.length) {
+      throw new Error('Manifest must have one contest for each directory it names, and at least one');
     }
     writeFileSync(join(DATA_DIR, VOTE_CRITERIA_FILE_NAME), text, 'utf8');
     console.log(`Mirrored ${VOTE_CRITERIA_FILE_NAME} (${manifest.contests.length} contests)`);

@@ -89,7 +89,7 @@ export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query
   const { list, error, winner: listedWinner } = useDirectoryEntry(directoryCode);
   const rows = list ? rankDirectoryCommunitiesByVoteTally(list.communities, tally, { orderByVotes }) : [];
   const ranked = rows.map(({ community }) => community);
-  const winner = (orderByVotes && pickVoteWinner(rows)) || listedWinner;
+  const winner = (orderByVotes && pickVoteWinner(rows, tally)) || listedWinner;
   const { communities } = useCommunities({ communities: getCommunityIdentifiers(ranked.map(({ address }) => address)) });
   // Index by address rather than by request position: a candidate that has not loaded yet must keep
   // its rank instead of dropping out of the competition, and must never inherit a neighbour's data.

@@ -120,6 +120,23 @@ describe('directory-vote-criteria', () => {
     expect(after.criteriaByDirectoryCode.get('memes')?.contestId).not.toBe(before.criteriaByDirectoryCode.get('memes')?.contestId);
   });
 
+  it('keeps every contest object when a fetched manifest only writes its fields in another order', async () => {
+    const before = getCachedDirectoryVoteCriteria();
+    const reverseKeys = (value: unknown): unknown => {
+      if (Array.isArray(value)) return value.map(reverseKeys);
+      if (!value || typeof value !== 'object') return value;
+      return Object.fromEntries(
+        Object.entries(value)
+          .reverse()
+          .map(([key, nested]) => [key, reverseKeys(nested)]),
+      );
+    };
+    const reordered = JSON.stringify(reverseKeys(JSON.parse(vendoredManifestSource)));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(reordered, { status: 200 })));
+
+    expect(await loadDirectoryVoteCriteria()).toBe(before);
+  });
+
   it('falls back to the vendored manifest when storage is blocked and throws on every call', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const blocked = () => {

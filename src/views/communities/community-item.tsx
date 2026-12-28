@@ -11,7 +11,7 @@ import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import Markdown from '../../components/markdown';
 import Label from '../../components/label';
 import SubscribeButton from '../../components/subscribe-button';
-import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 
 interface CommunityProps {
   index?: number;
@@ -139,7 +139,7 @@ const CommunityItem = ({
           <div className={styles.title}>
             <div className={styles.titleWrapper}>
               <Link to={communityPath}>
-                s/{getDisplayAddress(address?.includes('.') ? address : shortAddress || '')}
+                s/{getDisplayAddress(address?.includes('.') ? address : shortAddress || getShortDisplayAddress(address))}
                 {title && `: ${title}`}
               </Link>
               {isWinner && <Label color='green' text='winner' title={winnerTitle} />}

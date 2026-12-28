@@ -101,11 +101,25 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
     expect(ranked[0]).toMatchObject({ community: { address: 'keyless.bso' }, weight: BigInt(4) });
     expect(ranked.some(({ nominated }) => nominated)).toBe(false);
   });
+
+  it('matches a community listed by its key alone', () => {
+    const tally: ContestTally = {
+      contestId: 'seedit-dir-a-vote-test-1',
+      ranking: [{ community: { name: 'named-by-voters.bso', publicKey: '12D3KooWKeyOnly' }, weight: BigInt(4), chainVerified: true, nameResolved: true }],
+    };
+
+    const ranked = rankDirectoryCommunitiesByVoteTally([...communities, { address: '12D3KooWKeyOnly', addedAt: 4 }], tally, { orderByVotes: true });
+
+    expect(ranked[0]).toMatchObject({ community: { address: '12D3KooWKeyOnly' }, weight: BigInt(4) });
+    expect(ranked.some(({ nominated }) => nominated)).toBe(false);
+  });
 });
 
 describe('pickVoteWinner', () => {
-  const pick = (ranking: ContestTally['ranking']) =>
-    pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, { contestId: 'seedit-dir-memes-vote-1', ranking }, { orderByVotes: true }))?.address;
+  const pick = (ranking: ContestTally['ranking']) => {
+    const tally = { contestId: 'seedit-dir-memes-vote-1', ranking };
+    return pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, tally, { orderByVotes: true }), tally)?.address;
+  };
 
   it('is the community with the most votes, listed or nominated', () => {
     const listed = { community: { publicKey: '12D3KooWVote' }, weight: BigInt(2), chainVerified: true };
@@ -117,7 +131,20 @@ describe('pickVoteWinner', () => {
 
   it('is nobody without votes, or while the leading votes are unconfirmed', () => {
     expect(pick([])).toBeUndefined();
-    expect(pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, undefined, { orderByVotes: true }))).toBeUndefined();
+    expect(pickVoteWinner(rankDirectoryCommunitiesByVoteTally(communities, undefined, { orderByVotes: true }), undefined)).toBeUndefined();
     expect(pick([{ community: { publicKey: '12D3KooWVote' }, weight: BigInt(2), chainVerified: false }])).toBeUndefined();
+  });
+
+  it('is nobody while a submitted community that is ahead waits for its name, which keeps it off the page', () => {
+    const listed = { community: { publicKey: '12D3KooWVote' }, weight: BigInt(5), chainVerified: true };
+    const waiting = (weight: number) => ({
+      community: { name: 'nominee.bso', publicKey: '12D3KooWNominee' },
+      weight: BigInt(weight),
+      chainVerified: true,
+      nameResolved: false,
+    });
+
+    expect(pick([waiting(10), listed])).toBeUndefined();
+    expect(pick([listed, waiting(1)])).toBe('vote-winner.bso');
   });
 });
