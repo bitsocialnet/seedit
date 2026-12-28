@@ -666,5 +666,7 @@
   "about_moderation_team": "नियामक संघाबद्दल",
   "more_moderators": "आणखी {{count}} जण…",
   "pending_edit_info": "समुदायाकडून या बदलाच्या पुष्टीची प्रतीक्षा आहे.",
-  "failed_edit_info": "समुदायाने या बदलाची पुष्टी केली नाही."
+  "failed_edit_info": "समुदायाने या बदलाची पुष्टी केली नाही.",
+  "leave_nsfw_communities": "या NSFW समुदायांमधूनही बाहेर पडायचे आहे का?",
+  "join_nsfw_communities": "या NSFW समुदायांमध्ये सामील व्हायचे आहे का?"
 }

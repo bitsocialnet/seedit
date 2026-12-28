@@ -666,5 +666,7 @@
   "about_moderation_team": "A moderátorokról",
   "more_moderators": "és még {{count}} fő…",
   "pending_edit_info": "Várakozás a módosítás közösségi megerősítésére.",
-  "failed_edit_info": "A közösség nem erősítette meg ezt a módosítást."
+  "failed_edit_info": "A közösség nem erősítette meg ezt a módosítást.",
+  "leave_nsfw_communities": "Ezekből az NSFW-közösségekből is kilépsz?",
+  "join_nsfw_communities": "Csatlakozol ezekhez az NSFW-közösségekhez?"
 }

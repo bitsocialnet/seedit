@@ -666,5 +666,7 @@
   "about_moderation_team": "دربارهٔ تیم مدیریت",
   "more_moderators": "و {{count}} نفر دیگر…",
   "pending_edit_info": "در انتظار تأیید این ویرایش از سوی انجمن.",
-  "failed_edit_info": "انجمن این ویرایش را تأیید نکرد."
+  "failed_edit_info": "انجمن این ویرایش را تأیید نکرد.",
+  "leave_nsfw_communities": "از این انجمن‌های NSFW هم خارج می‌شوید؟",
+  "join_nsfw_communities": "به این انجمن‌های NSFW می‌پیوندید؟"
 }

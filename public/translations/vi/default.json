@@ -666,5 +666,7 @@
   "about_moderation_team": "Giới thiệu về đội ngũ kiểm duyệt",
   "more_moderators": "và {{count}} người khác…",
   "pending_edit_info": "Đang chờ cộng đồng xác nhận chỉnh sửa này.",
-  "failed_edit_info": "Cộng đồng đã không xác nhận chỉnh sửa này."
+  "failed_edit_info": "Cộng đồng đã không xác nhận chỉnh sửa này.",
+  "leave_nsfw_communities": "Bạn có muốn rời các cộng đồng NSFW này luôn không?",
+  "join_nsfw_communities": "Bạn có muốn tham gia các cộng đồng NSFW này không?"
 }

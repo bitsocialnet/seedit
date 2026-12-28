@@ -666,5 +666,7 @@
   "about_moderation_team": "关于版主团队",
   "more_moderators": "另有 {{count}} 人…",
   "pending_edit_info": "正在等待社区确认此次编辑。",
-  "failed_edit_info": "社区未确认此次编辑。"
+  "failed_edit_info": "社区未确认此次编辑。",
+  "leave_nsfw_communities": "也要退出这些 NSFW 社区吗？",
+  "join_nsfw_communities": "要加入这些 NSFW 社区吗？"
 }

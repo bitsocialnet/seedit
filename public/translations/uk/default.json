@@ -666,5 +666,7 @@
   "about_moderation_team": "Про команду модераторів",
   "more_moderators": "і ще {{count}}…",
   "pending_edit_info": "Очікуємо підтвердження цієї зміни спільнотою.",
-  "failed_edit_info": "Спільнота не підтвердила цю зміну."
+  "failed_edit_info": "Спільнота не підтвердила цю зміну.",
+  "leave_nsfw_communities": "Також вийти з цих спільнот NSFW?",
+  "join_nsfw_communities": "Приєднатися до цих спільнот NSFW?"
 }

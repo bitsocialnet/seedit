@@ -666,5 +666,7 @@
   "about_moderation_team": "Over het moderatieteam",
   "more_moderators": "en nog {{count}}…",
   "pending_edit_info": "Wachten tot de community deze wijziging bevestigt.",
-  "failed_edit_info": "De community heeft deze wijziging niet bevestigd."
+  "failed_edit_info": "De community heeft deze wijziging niet bevestigd.",
+  "leave_nsfw_communities": "Wil je deze NSFW-community’s ook verlaten?",
+  "join_nsfw_communities": "Wil je lid worden van deze NSFW-community’s?"
 }

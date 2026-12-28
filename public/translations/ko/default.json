@@ -666,5 +666,7 @@
   "about_moderation_team": "운영진 소개",
   "more_moderators": "외 {{count}}명…",
   "pending_edit_info": "커뮤니티에서 이 수정 사항을 확인하기를 기다리는 중입니다.",
-  "failed_edit_info": "커뮤니티에서 이 수정 사항을 확인하지 않았습니다."
+  "failed_edit_info": "커뮤니티에서 이 수정 사항을 확인하지 않았습니다.",
+  "leave_nsfw_communities": "이 NSFW 커뮤니티에서도 탈퇴할까요?",
+  "join_nsfw_communities": "이 NSFW 커뮤니티에 가입할까요?"
 }

@@ -666,5 +666,7 @@
   "about_moderation_team": "మోడరేటర్ బృందం గురించి",
   "more_moderators": "ఇంకా {{count}} మంది…",
   "pending_edit_info": "ఈ సవరణను సంఘం ధృవీకరించే వరకు వేచి ఉన్నాం.",
-  "failed_edit_info": "సంఘం ఈ సవరణను ధృవీకరించలేదు."
+  "failed_edit_info": "సంఘం ఈ సవరణను ధృవీకరించలేదు.",
+  "leave_nsfw_communities": "ఈ NSFW కమ్యూనిటీల నుంచి కూడా నిష్క్రమించాలా?",
+  "join_nsfw_communities": "ఈ NSFW కమ్యూనిటీలలో చేరాలా?"
 }

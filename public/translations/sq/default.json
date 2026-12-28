@@ -666,5 +666,7 @@
   "about_moderation_team": "Rreth ekipit të moderimit",
   "more_moderators": "dhe {{count}} të tjerë…",
   "pending_edit_info": "Po pritet që komuniteti ta konfirmojë këtë ndryshim.",
-  "failed_edit_info": "Komuniteti nuk e konfirmoi këtë ndryshim."
+  "failed_edit_info": "Komuniteti nuk e konfirmoi këtë ndryshim.",
+  "leave_nsfw_communities": "Të largohesh edhe nga këto bashkësi NSFW?",
+  "join_nsfw_communities": "Të bashkohesh me këto bashkësi NSFW?"
 }

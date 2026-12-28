@@ -674,5 +674,7 @@
   "about_moderation_team": "About the moderation team",
   "more_moderators": "and {{count}} more…",
   "pending_edit_info": "Waiting for the community to confirm this edit.",
-  "failed_edit_info": "The community did not confirm this edit."
+  "failed_edit_info": "The community did not confirm this edit.",
+  "leave_nsfw_communities": "Also leave these NSFW communities?",
+  "join_nsfw_communities": "Join these NSFW communities?"
 }

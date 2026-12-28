@@ -666,5 +666,7 @@
   "about_moderation_team": "Om moderatorteamet",
   "more_moderators": "og {{count}} til…",
   "pending_edit_info": "Venter på at fellesskapet bekrefter denne endringen.",
-  "failed_edit_info": "Fellesskapet har ikke bekreftet denne endringen."
+  "failed_edit_info": "Fellesskapet har ikke bekreftet denne endringen.",
+  "leave_nsfw_communities": "Vil du også forlate disse NSFW-fellesskapene?",
+  "join_nsfw_communities": "Vil du bli med i disse NSFW-fellesskapene?"
 }

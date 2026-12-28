@@ -666,5 +666,7 @@
   "about_moderation_team": "نگران ٹیم کے بارے میں",
   "more_moderators": "اور مزید {{count}} افراد…",
   "pending_edit_info": "کمیونٹی کی طرف سے اس ترمیم کی تصدیق کا انتظار ہے۔",
-  "failed_edit_info": "کمیونٹی نے اس ترمیم کی تصدیق نہیں کی۔"
+  "failed_edit_info": "کمیونٹی نے اس ترمیم کی تصدیق نہیں کی۔",
+  "leave_nsfw_communities": "کیا ان NSFW کمیونٹیز کو بھی چھوڑنا چاہتے ہیں؟",
+  "join_nsfw_communities": "کیا ان NSFW کمیونٹیز میں شامل ہونا چاہتے ہیں؟"
 }

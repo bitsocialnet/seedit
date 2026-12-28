@@ -665,5 +665,7 @@
   "about_moderation_team": "Tietoja moderaattoreista",
   "more_moderators": "ja {{count}} muuta…",
   "pending_edit_info": "Odotetaan, että yhteisö vahvistaa muokkauksen.",
-  "failed_edit_info": "Yhteisö ei vahvistanut tätä muokkausta."
+  "failed_edit_info": "Yhteisö ei vahvistanut tätä muokkausta.",
+  "leave_nsfw_communities": "Haluatko myös poistua näistä NSFW-yhteisöistä?",
+  "join_nsfw_communities": "Haluatko liittyä näihin NSFW-yhteisöihin?"
 }

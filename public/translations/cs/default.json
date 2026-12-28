@@ -666,5 +666,7 @@
   "about_moderation_team": "O moderátorech",
   "more_moderators": "a další ({{count}})…",
   "pending_edit_info": "Čeká se na potvrzení úpravy komunitou.",
-  "failed_edit_info": "Komunita tuto úpravu nepotvrdila."
+  "failed_edit_info": "Komunita tuto úpravu nepotvrdila.",
+  "leave_nsfw_communities": "Chcete také opustit tyto NSFW komunity?",
+  "join_nsfw_communities": "Chcete se přidat k těmto NSFW komunitám?"
 }

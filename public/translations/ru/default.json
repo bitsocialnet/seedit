@@ -666,5 +666,7 @@
   "about_moderation_team": "О команде модераторов",
   "more_moderators": "и ещё {{count}}…",
   "pending_edit_info": "Ожидается подтверждение правки сообществом.",
-  "failed_edit_info": "Сообщество не подтвердило эту правку."
+  "failed_edit_info": "Сообщество не подтвердило эту правку.",
+  "leave_nsfw_communities": "Также выйти из этих сообществ NSFW?",
+  "join_nsfw_communities": "Вступить в эти сообщества NSFW?"
 }

@@ -1,42 +1,30 @@
-import { setAccount } from '@bitsocial/bitsocial-react-hooks';
+import { leaveCommunityAccount } from './directory-account-transforms';
+import type { StarterAccount } from './starter-account';
+import { persistStarterAccountUpdate } from './starter-account-persistence';
 import type { DefaultSubscription } from './starter-community-list';
 
 const NSFW_SUBSCRIPTION_PROMPT_KEY = 'seedit-nsfw-subscription-prompt-shown';
 
 export interface NSFWSubscriptionOptions {
-  account: any;
+  account: StarterAccount | undefined;
   defaultCommunities: DefaultSubscription[];
+  hide: boolean;
+  confirmMessage: string;
 }
 
-export const handleNSFWSubscriptionPrompt = async ({ account, defaultCommunities }: NSFWSubscriptionOptions): Promise<void> => {
-  if (localStorage.getItem(NSFW_SUBSCRIPTION_PROMPT_KEY) || !account || !defaultCommunities.length) {
-    return;
-  }
+export const handleNSFWSubscriptionPrompt = async ({ account, defaultCommunities, hide, confirmMessage }: NSFWSubscriptionOptions): Promise<void> => {
+  if (!account?.id || !defaultCommunities.length || (!hide && localStorage.getItem(NSFW_SUBSCRIPTION_PROMPT_KEY))) return;
 
-  const communitiesToSubscribe = defaultCommunities.filter((sub) => sub.nsfw).map((sub) => sub.address);
+  const joined = new Set<string>(account.subscriptions ?? []);
+  const addresses = [...new Set(defaultCommunities.filter((sub) => sub.nsfw && joined.has(sub.address) === hide).map((sub) => sub.address))];
+  if (!addresses.length) return;
 
-  if (communitiesToSubscribe.length === 0) {
-    return;
-  }
+  const confirmed = window.confirm(confirmMessage + '\n\n' + addresses.map((address) => 's/' + address).join('\n'));
+  // Showing NSFW defaults still offers to join only once. Hiding them is a separate choice each time.
+  if (!hide) localStorage.setItem(NSFW_SUBSCRIPTION_PROMPT_KEY, 'true');
+  if (!confirmed) return;
 
-  const confirmMessage = `You're now showing NSFW communities. Would you like to subscribe to these communities? This will add them to your subscriptions.`;
-
-  const shouldSubscribe = window.confirm(confirmMessage);
-
-  // Mark as shown regardless of user choice
-  localStorage.setItem(NSFW_SUBSCRIPTION_PROMPT_KEY, 'true');
-
-  if (shouldSubscribe) {
-    try {
-      const currentSubscriptions = account.subscriptions || [];
-      const newSubscriptions = [...new Set([...currentSubscriptions, ...communitiesToSubscribe])];
-
-      await setAccount({
-        ...account,
-        subscriptions: newSubscriptions,
-      });
-    } catch (error) {
-      console.error('Error subscribing to NSFW communities:', error);
-    }
-  }
+  await persistStarterAccountUpdate(account.id, (current) =>
+    hide ? addresses.reduce(leaveCommunityAccount, current) : { ...current, subscriptions: [...new Set([...(current.subscriptions ?? []), ...addresses])] },
+  );
 };

@@ -666,5 +666,7 @@
   "about_moderation_team": "Sobre a equipe de moderação",
   "more_moderators": "e mais {{count}}…",
   "pending_edit_info": "Aguardando a confirmação desta edição pela comunidade.",
-  "failed_edit_info": "A comunidade não confirmou esta edição."
+  "failed_edit_info": "A comunidade não confirmou esta edição.",
+  "leave_nsfw_communities": "Também quer sair destas comunidades NSFW?",
+  "join_nsfw_communities": "Quer aderir a estas comunidades NSFW?"
 }

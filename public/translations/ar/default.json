@@ -666,5 +666,7 @@
   "about_moderation_team": "عن فريق الإشراف",
   "more_moderators": "و{{count}} آخرين…",
   "pending_edit_info": "بانتظار تأكيد التعديل من المجتمع.",
-  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل."
+  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل.",
+  "leave_nsfw_communities": "هل تريد أيضًا مغادرة مجتمعات البالغين هذه؟",
+  "join_nsfw_communities": "هل تريد الانضمام إلى مجتمعات البالغين هذه؟"
 }

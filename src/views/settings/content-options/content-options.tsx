@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useAccount } from '@bitsocial/bitsocial-react-hooks';
+import useNsfwCommunityVisibility from '../../../hooks/use-nsfw-community-visibility';
 import styles from './content-options.module.css';
 import useContentOptionsStore from '../../../stores/use-content-options-store';
-import { useDefaultSubscriptions } from '../../../hooks/use-default-subscriptions';
-import { handleNSFWSubscriptionPrompt } from '../../../lib/utils/nsfw-subscription-utils';
 import { useInfiniteFeedEnabled } from '../../../hooks/use-feed-pagination';
 import { useTopbarAutoHideEnabled } from '../../../hooks/use-topbar-auto-hide';
 
@@ -127,10 +125,7 @@ const MediaOptions = () => {
 
 const CommunitiesOptions = () => {
   const { t } = useTranslation();
-  const account = useAccount();
-  const defaultCommunities = useDefaultSubscriptions();
-  const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const setHideNsfwCommunities = useContentOptionsStore((state) => state.setHideNsfwCommunities);
+  const { hideNsfwCommunities, changeVisibility } = useNsfwCommunityVisibility();
   const hideDefaultCommunities = useContentOptionsStore((state) => state.hideDefaultCommunities);
   const setHideDefaultCommunities = useContentOptionsStore((state) => state.setHideDefaultCommunities);
 
@@ -139,20 +134,7 @@ const CommunitiesOptions = () => {
       <div className={styles.contentOptionTitle}>{t('default_communities')}</div>
       <div>
         <label>
-          <input
-            type='checkbox'
-            checked={hideNsfwCommunities}
-            onChange={async (e) => {
-              const newValue = e.target.checked;
-
-              // If showing (newValue = false), handle subscription prompt
-              if (!newValue) {
-                await handleNSFWSubscriptionPrompt({ account, defaultCommunities });
-              }
-
-              setHideNsfwCommunities(newValue);
-            }}
-          />
+          <input type='checkbox' checked={hideNsfwCommunities} onChange={(e) => changeVisibility(e.target.checked)} />
           {t('hide_communities_tagged_as_nsfw')}
         </label>
       </div>
