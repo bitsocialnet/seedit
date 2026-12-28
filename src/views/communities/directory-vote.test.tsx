@@ -302,6 +302,12 @@ describe('directory vote views', () => {
       ['cute-animals.bso', '5', 'false', 'false'],
       ['aww.bso', '0', 'false', 'false'],
     ]);
+    // The first row is not where the route leads, confirmed or not.
+    expect(container.textContent).toContain('s/aww still opens aww.bso');
+
+    votingState.tally = liveTally(1, { '12D3KooWAww': 5 }, { chainVerified: false });
+    await renderCandidates('aww');
+    expect(readRows()[0]).toEqual(['aww.bso', '5', 'false', 'false']);
     expect(container.textContent).not.toContain('still opens');
 
     // A submitted community stays off the page until its name resolves.

@@ -104,7 +104,7 @@ interface CandidateRowsProps {
 
 const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => {
   const { t } = useTranslation();
-  const { list, error, ranked, winner, listedWinner, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
+  const { list, error, ranked, listedWinner, isListBehindVotes, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
     tally: voting.tally,
     orderByVotes: voting.isTestnet === false,
   });
@@ -118,8 +118,6 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
       </p>
     );
   }
-  // The route follows the published list, so a vote it does not carry yet must not read as where s/ leads.
-  const isListBehindVotes = !!winner && winner.address !== listedWinner?.address;
 
   return (
     <>
@@ -136,7 +134,7 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
       ) : (
         visibleCandidates.map(({ candidate, community, rankIndex, isWinner, votes, isVoteCountPending, nominated }) => (
           <CommunityItem
-            key={candidate.address}
+            key={`${candidate.address}:${candidate.publicKey}`}
             community={community}
             index={rankIndex}
             score={votes?.toString() ?? candidate.score}

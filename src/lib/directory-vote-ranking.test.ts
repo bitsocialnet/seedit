@@ -18,6 +18,17 @@ describe('rankDirectoryCommunitiesByVoteTally', () => {
     expect(ranked.every(({ weight }) => weight === undefined)).toBe(true);
   });
 
+  it('keeps the static ranking, manual scores included, while nobody has voted', () => {
+    const ranking = [{ community: { publicKey: '12D3KooWVote' }, weight: BigInt(0), chainVerified: true }];
+    for (const tally of [
+      { contestId: 'seedit-dir-a-vote-1', ranking: [] },
+      { contestId: 'seedit-dir-a-vote-1', ranking },
+    ]) {
+      const ranked = rankDirectoryCommunitiesByVoteTally(communities, tally, { orderByVotes: true });
+      expect(ranked.map(({ community }) => community.address)).toEqual(['manual-winner.bso', 'no-votes.bso', 'vote-winner.bso']);
+    }
+  });
+
   it('matches by public key and makes bigint vote weight authoritative', () => {
     const tally: ContestTally = {
       contestId: 'seedit-dir-a-vote-test-1',

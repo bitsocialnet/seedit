@@ -161,6 +161,19 @@ describe('refreshDueDirectoryVotes', () => {
     expect(useDirectoryVotesStore.getState().votes).toEqual({});
   });
 
+  it('keeps the vote of a wallet without a pass while its ballot counts, then forgets it', async () => {
+    mocks.publishDirectoryVote.mockResolvedValue({ status: 'ineligible' });
+    useDirectoryVotesStore.getState().setVote(storedVote);
+    mocks.headBlock = BigInt(721 * 1800 + 1799);
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+    expect(Object.values(useDirectoryVotesStore.getState().votes)).toEqual([storedVote]);
+
+    mocks.headBlock = BigInt(722 * 1800);
+    await refreshDueDirectoryVotes({ voteSigner, helia, nameResolvers: undefined });
+    expect(mocks.publishDirectoryVote).toHaveBeenCalledTimes(2);
+    expect(useDirectoryVotesStore.getState().votes).toEqual({});
+  });
+
   it('leaves a vote alone until half its expiry window has passed', async () => {
     useDirectoryVotesStore.getState().setVote(storedVote);
     mocks.headBlock = BigInt(360 * 1800);

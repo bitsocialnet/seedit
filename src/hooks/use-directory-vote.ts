@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import { topicFor, type Community, type Criteria, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
@@ -18,6 +18,7 @@ import {
 } from '../lib/directory-vote-publishing';
 import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingChain } from '../lib/pubsub-voter';
 import useDirectoryVotesStore, { getDirectoryVoteKey, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
+import usePendingDirectoryVotesStore, { type PendingDirectoryVote } from '../stores/use-pending-directory-votes-store';
 import { getBrowserHeliaNode, getBrowserNameResolvers } from '../lib/browser-libp2p-account';
 import type { VoteTallyState } from './use-vote-tally';
 
@@ -34,12 +35,6 @@ export type DirectoryVoteOutcome =
   | { status: 'cancelled' }
   | { status: 'ineligible'; address: string; testnet: boolean }
   | { status: 'failed'; error: Error };
-
-/**
- * The ballot being resolved, signed, and broadcast: from a directory row (keyed by its public key,
- * or its address when the list has no key) or from the submit form.
- */
-type PendingDirectoryVote = { source: 'row'; key: string } | { source: 'form' };
 
 export interface DirectoryVoteState {
   /** The community this account's voting wallet currently votes for in this directory. */
@@ -105,10 +100,8 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   const nameResolvers = getBrowserNameResolvers(account);
   const pkc = getAccountPkc(account);
   const { criteria, contest } = voteTally;
-  // By wallet and contest: the page stays open when the user switches accounts, and that account can vote meanwhile.
-  const [pendingVotes, setPendingVotes] = useState<Record<string, PendingDirectoryVote | undefined>>({});
   const voteKey = voteSigner && criteria ? getDirectoryVoteKey(voteSigner.address, criteria.contestId) : undefined;
-  const pendingVote = voteKey ? pendingVotes[voteKey] : undefined;
+  const pendingVote = usePendingDirectoryVotesStore((votes) => (voteKey ? votes[voteKey] : undefined));
   const storedVote = useDirectoryVotesStore((state) => (voteKey ? state.votes[voteKey] : undefined));
   const setVote = useDirectoryVotesStore((state) => state.setVote);
   const directoryScopeRef = useRef<AbortController>(undefined);
@@ -127,12 +120,12 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
   /** Marks the vote as pending for the account that casts it until `send` settles. */
   const withPendingVote = async (pending: PendingDirectoryVote, send: () => Promise<DirectoryVoteOutcome>): Promise<DirectoryVoteOutcome> => {
     if (!voteKey) return { status: 'unavailable' };
-    setPendingVotes((votes) => ({ ...votes, [voteKey]: pending }));
+    usePendingDirectoryVotesStore.setState({ [voteKey]: pending });
     try {
       return await send();
     } finally {
       // A vote sent meanwhile has its own mark.
-      setPendingVotes((votes) => (votes[voteKey] === pending ? { ...votes, [voteKey]: undefined } : votes));
+      if (usePendingDirectoryVotesStore.getState()[voteKey] === pending) usePendingDirectoryVotesStore.setState({ [voteKey]: undefined });
     }
   };
 
@@ -182,9 +175,9 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     const scope = directoryScopeRef.current?.signal;
     let target: Community | undefined;
     try {
-      target = await resolveDirectoryCommunity(address, nameResolvers);
+      target = await resolveDirectoryCommunity(address, nameResolvers, scope);
     } catch (error) {
-      return { status: 'failed', error: asError(error) };
+      return scope?.aborted ? { status: 'cancelled' } : { status: 'failed', error: asError(error) };
     }
     if (scope?.aborted) return { status: 'cancelled' };
     if (!target) return { status: 'community-not-found' };
@@ -256,16 +249,14 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
       const key = getDirectoryVoteKey(storedVote.address, storedVote.contestId);
       // Stamped before the visits are read, so a visit made while the vote publishes counts for the next refresh.
       const checkedAt = Date.now();
+      const isExpired = isDirectoryVoteExpired(criteria, storedVote.blockNumber, head);
+      const forgetVote = () =>
+        withStoredDirectoryVotesLock(async () => {
+          if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
+        });
       // A same-bucket change is the user's own choice still settling, so it is re-signed regardless.
       if (isSettledWithdrawal || (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits()))) {
-        if (isSettledWithdrawal || isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
-          await withDirectoryVoteLock(key, () =>
-            withStoredDirectoryVotesLock(async () => {
-              if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
-                useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
-            }),
-          );
-        }
+        if (isSettledWithdrawal || isExpired) await withDirectoryVoteLock(key, forgetVote);
         continue;
       }
 
@@ -275,8 +266,9 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         const voter = getOrCreateBrowserPubsubVoter({ helia, nameResolvers });
         // A record without a community is a withdrawal that still had to win against a same-bucket vote.
         const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: storedVote.community });
-        // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal.
-        if (result.status !== 'published') return;
+        // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal. Once the ballot
+        // has expired too, the network has dropped it, and the page must not go on showing it as standing.
+        if (result.status !== 'published') return isExpired ? forgetVote() : undefined;
         const { address, contestId, community } = storedVote;
         // Settling a same-bucket change is not a refresh: the user's cast still counts as their visit.
         const refreshedAt = storedVote.resignNextBucket ? storedVote.refreshedAt : checkedAt;

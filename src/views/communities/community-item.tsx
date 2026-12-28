@@ -55,7 +55,7 @@ const CommunityItem = ({
   linkTags = true,
 }: CommunityProps) => {
   const { t } = useTranslation();
-  const { address, createdAt, description, roles, shortAddress, settings, title } = community || {};
+  const { address, createdAt, description, roles, shortAddress, settings, title, updatedAt } = community || {};
   const location = useLocation();
 
   // community.settings is a private field that is only available to the owner of the community
@@ -71,8 +71,9 @@ const CommunityItem = ({
   const voteUnavailableTitle = t('vote_not_available_yet');
 
   const postScore = score ?? '•';
-  const { allActiveUserCount } = useCommunityStats(address ? { community: getCommunityIdentifier(address) } : undefined);
-  const { isOffline, isOnlineStatusLoading, offlineTitle } = useIsCommunityOffline(community);
+  // The directory page loads a submitted community once its votes are confirmed; until then its stats must not load it, and it is not offline.
+  const { allActiveUserCount } = useCommunityStats(address ? { community: getCommunityIdentifier(address), onlyIfCached: isNominated } : undefined);
+  const { isOffline, isOnlineStatusLoading, offlineTitle } = useIsCommunityOffline(isNominated && vote?.isCountPending && !updatedAt ? {} : community);
   const communityPath = address ? getCommunityPath(address) : '/communities';
 
   const isMobile = useIsMobile();

@@ -181,6 +181,14 @@ describe('resolveDirectoryCommunity', () => {
     await expect(resolveDirectoryCommunity(`s/${PUBLIC_KEY}`, resolvers)).resolves.toEqual({ publicKey: PUBLIC_KEY });
   });
 
+  it('lets the caller cancel the lookup', async () => {
+    const resolvers = [createResolver({ 'community.bso': PUBLIC_KEY })];
+    const { signal } = new AbortController();
+
+    await resolveDirectoryCommunity('community.bso', resolvers, signal);
+    expect(resolvers[0]?.resolve).toHaveBeenCalledWith(expect.objectContaining({ abortSignal: signal }));
+  });
+
   it('accepts a raw public key without resolving it', async () => {
     await expect(resolveDirectoryCommunity(PUBLIC_KEY, undefined)).resolves.toEqual({ publicKey: PUBLIC_KEY });
   });
