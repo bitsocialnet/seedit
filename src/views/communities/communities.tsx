@@ -20,7 +20,7 @@ import useDisplayedSubscriptions from '../../hooks/use-displayed-subscriptions';
 import ErrorDisplay from '../../components/error-display';
 import NotFound from '../../components/not-found';
 import Sidebar from '../../components/sidebar';
-import startCase from 'lodash/startCase';
+import upperFirst from 'lodash/upperFirst';
 import CommunityItem, { NoCommunitiesMessage } from './community-item';
 import { DirectoryCandidates, DirectoryIndex, DirectoryVoteNotice } from './directory-vote';
 
@@ -375,23 +375,23 @@ const Communities = () => {
   }
 
   const documentTitle = useMemo(() => {
-    let title = t('communities').charAt(0).toUpperCase() + t('communities').slice(1);
+    let title = upperFirst(t('communities'));
     if (isInCommunitiesDirectoryView) {
-      title += ` - ${startCase(t('directories'))}`;
+      title += ` - ${upperFirst(t('directories'))}`;
       // an unknown code renders not found, so it must not title the page after a directory
       if (isKnownDirectory) {
         title += ` - s/${directoryCode}`;
       }
     } else if (isInCommunitiesSubscriberView) {
-      title += ` - ${startCase(t('subscriber'))}`;
+      title += ` - ${upperFirst(t('subscriber'))}`;
     } else if (isInCommunitiesModeratorView) {
-      title += ` - ${startCase(t('moderator'))}`;
+      title += ` - ${upperFirst(t('moderator'))}`;
     } else if (isInCommunitiesAdminView) {
-      title += ` - ${startCase(t('admin'))}`;
+      title += ` - ${upperFirst(t('admin'))}`;
     } else if (isInCommunitiesOwnerView) {
-      title += ` - ${startCase(t('owner'))}`;
+      title += ` - ${upperFirst(t('owner'))}`;
     } else if (isInCommunitiesView) {
-      title += ` - ${startCase(t('all'))}`;
+      title += ` - ${upperFirst(t('all'))}`;
     }
     return `${title} - Seedit`;
   }, [

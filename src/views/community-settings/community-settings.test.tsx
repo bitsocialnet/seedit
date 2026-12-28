@@ -148,6 +148,15 @@ describe('CommunitySettings field rendering', () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ['/s/example.bso/settings', 'community_settings', 'Impostazioni della comunità'],
+    ['/communities/create', 'create_community', 'Créer une communauté'],
+  ])('keeps accents and word casing in the translated title of %s', async (pathname, titleKey, title) => {
+    testState.pathname = pathname;
+    await testState.t.withImplementation((key) => (key === titleKey ? title : key), render);
+    expect(document.title).toBe(`${title} - Seedit`);
+  });
+
   it('shows a community whose first load failed as failed, and why a retrying one has not loaded', async () => {
     const loadingStatus = () => container.querySelector('[data-loading-status]')?.getAttribute('data-loading-status') ?? undefined;
     testState.community = { state: 'failed', firstLoadFailed: true, error: new Error('No name resolver can handle this address') };

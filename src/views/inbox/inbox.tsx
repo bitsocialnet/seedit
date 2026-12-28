@@ -8,7 +8,7 @@ import ModerationNotification from './moderation-notification';
 import useInbox from '../../hooks/use-inbox';
 import { isInboxCommentRepliesView, isInboxPostRepliesView, isInboxUnreadView } from '../../lib/utils/view-utils';
 import { useTranslation } from 'react-i18next';
-import startCase from 'lodash/startCase';
+import upperFirst from 'lodash/upperFirst';
 import ErrorDisplay from '../../components/error-display';
 
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
@@ -67,13 +67,13 @@ const Inbox = () => {
   }, [virtuosoStateKey]);
 
   const documentTitle = useMemo(() => {
-    let title = startCase(t('inbox'));
+    let title = upperFirst(t('inbox'));
     if (isInInboxUnreadView) {
-      title += ` - ${startCase(t('unread'))}`;
+      title += ` - ${upperFirst(t('unread'))}`;
     } else if (isInInboxCommentRepliesView) {
-      title += ` - ${startCase(t('comment_replies'))}`;
+      title += ` - ${upperFirst(t('comment_replies'))}`;
     } else if (isInInboxPostRepliesView) {
-      title += ` - ${startCase(t('post_replies'))}`;
+      title += ` - ${upperFirst(t('post_replies'))}`;
     }
     return `${title} - Seedit`;
   }, [isInInboxCommentRepliesView, isInInboxPostRepliesView, isInInboxUnreadView, t]);
