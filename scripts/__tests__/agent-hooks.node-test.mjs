@@ -149,6 +149,10 @@ function initFixture(t) {
   const commands = {
     git: 'case "$1" in branch) printf "%s\\n" "$MOCK_BRANCH" ;; rev-parse) printf "%s\\n" "$MOCK_REPO_ROOT" ;; *) exit 1 ;; esac',
     curl: `printf "%s\\n" "$@" > "$CURL_LOG"
+      if [ -n "$CANCEL_INIT" ]; then
+        kill -s "$CANCEL_INIT" "$PPID"
+        exec sleep 2
+      fi
       [ "$CURL_EXIT" = 0 ] || exit "$CURL_EXIT"
       for url; do :; done
       case "$url" in
@@ -187,6 +191,7 @@ function initFixture(t) {
         CURL_LOG: curlLog,
         YARN_LOG: yarnLog,
         CURL_EXIT: '0',
+        CANCEL_INIT: '',
         OWN_URL: 'https://seedit.localhost',
         ROUTES: '',
         AGENT_APP_URL: '',
@@ -241,6 +246,18 @@ for (const [branch, occupied] of [
     assert.ok(result.stdout.includes('App URL: ' + owned));
   });
 }
+
+test('agent-init removes the probe if interrupted during a request', { skip: process.platform === 'win32' }, (t) => {
+  const { run } = initFixture(t);
+  for (const [signal, status] of [
+    ['TERM', 143],
+    ['INT', 130],
+  ]) {
+    const result = run({ CANCEL_INIT: signal });
+    assert.equal(result.status, status);
+    assert.doesNotMatch(result.stdout, /Dev server is ready/);
+  }
+});
 
 test('agent-init fails promptly for an unavailable server without launching background work', (t) => {
   const { root, curlLog, yarnLog, run } = initFixture(t);
