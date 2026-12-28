@@ -676,5 +676,9 @@
   "media_hosting_ordered": "I rækkefølge",
   "media_hosting_move_up": "Flyt op",
   "media_hosting_move_down": "Flyt ned",
-  "media_hosting_retry_notice": "Hvis en upload mislykkes, kan Seedit sende filen til den næste udbyder, du har valgt."
+  "media_hosting_retry_notice": "Hvis en upload mislykkes, kan Seedit sende filen til den næste udbyder, du har valgt.",
+  "author_flair": "Forfattermærke",
+  "no_author_flair": "Intet mærke",
+  "author_flair_help": "Alle kan se dit mærke på dine nye opslag og svar her. Tidligere opslag og svar ændres ikke.",
+  "author_flair_failed": "Mærket kunne ikke gemmes. Prøv igen."
 }

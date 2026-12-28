@@ -676,5 +676,9 @@
   "media_hosting_ordered": "In ordine",
   "media_hosting_move_up": "Sposta su",
   "media_hosting_move_down": "Sposta giù",
-  "media_hosting_retry_notice": "Se il caricamento non riesce, Seedit può inviare il file al fornitore successivo tra quelli che hai selezionato."
+  "media_hosting_retry_notice": "Se il caricamento non riesce, Seedit può inviare il file al fornitore successivo tra quelli che hai selezionato.",
+  "author_flair": "Etichetta dell’autore",
+  "no_author_flair": "Nessuna etichetta",
+  "author_flair_help": "Tutti possono vedere la tua etichetta sui nuovi post e sulle nuove risposte che pubblichi qui. I post e le risposte precedenti restano invariati.",
+  "author_flair_failed": "Impossibile salvare l’etichetta. Riprova."
 }

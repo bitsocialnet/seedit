@@ -676,5 +676,9 @@
   "media_hosting_ordered": "指定した順番",
   "media_hosting_move_up": "上に移動",
   "media_hosting_move_down": "下に移動",
-  "media_hosting_retry_notice": "アップロードに失敗した場合、Seedit は選択した次のプロバイダーにファイルを送信することがあります。"
+  "media_hosting_retry_notice": "アップロードに失敗した場合、Seedit は選択した次のプロバイダーにファイルを送信することがあります。",
+  "author_flair": "投稿者フレア",
+  "no_author_flair": "フレアなし",
+  "author_flair_help": "ここでの新しい投稿や返信には、誰にでも見えるフレアが付きます。過去の投稿や返信は変わりません。",
+  "author_flair_failed": "フレアを保存できませんでした。もう一度お試しください。"
 }

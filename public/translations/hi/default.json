@@ -676,5 +676,9 @@
   "media_hosting_ordered": "क्रम से",
   "media_hosting_move_up": "ऊपर ले जाएँ",
   "media_hosting_move_down": "नीचे ले जाएँ",
-  "media_hosting_retry_notice": "अगर अपलोड विफल होता है, तो Seedit फ़ाइल को आपके चुने हुए अगले सेवा प्रदाता को भेज सकता है।"
+  "media_hosting_retry_notice": "अगर अपलोड विफल होता है, तो Seedit फ़ाइल को आपके चुने हुए अगले सेवा प्रदाता को भेज सकता है।",
+  "author_flair": "लेखक का बैज",
+  "no_author_flair": "कोई बैज नहीं",
+  "author_flair_help": "यहाँ आपकी नई पोस्ट और जवाबों पर आपका बैज सभी को दिखेगा। पुरानी पोस्ट और जवाब वैसे ही रहेंगे।",
+  "author_flair_failed": "आपका बैज सेव नहीं हो सका। फिर से कोशिश करें।"
 }

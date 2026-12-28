@@ -676,5 +676,9 @@
   "media_hosting_ordered": "Po kolei",
   "media_hosting_move_up": "Przenieś w górę",
   "media_hosting_move_down": "Przenieś w dół",
-  "media_hosting_retry_notice": "Jeśli przesyłanie się nie powiedzie, Seedit może wysłać plik do kolejnego wybranego dostawcy."
+  "media_hosting_retry_notice": "Jeśli przesyłanie się nie powiedzie, Seedit może wysłać plik do kolejnego wybranego dostawcy.",
+  "author_flair": "Etykieta autora",
+  "no_author_flair": "Bez etykiety",
+  "author_flair_help": "Każdy zobaczy Twoją etykietę przy nowych wpisach i odpowiedziach tutaj. Wcześniejsze wpisy i odpowiedzi pozostaną bez zmian.",
+  "author_flair_failed": "Nie udało się zapisać etykiety. Spróbuj ponownie."
 }

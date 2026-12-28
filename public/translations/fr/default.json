@@ -676,5 +676,9 @@
   "media_hosting_ordered": "Dans l’ordre",
   "media_hosting_move_up": "Monter",
   "media_hosting_move_down": "Descendre",
-  "media_hosting_retry_notice": "En cas d’échec de l’envoi, Seedit peut transmettre le fichier au prestataire suivant de votre sélection."
+  "media_hosting_retry_notice": "En cas d’échec de l’envoi, Seedit peut transmettre le fichier au prestataire suivant de votre sélection.",
+  "author_flair": "Badge d’auteur",
+  "no_author_flair": "Aucun badge",
+  "author_flair_help": "Tout le monde peut voir votre badge sur vos nouvelles publications et réponses ici. Les précédentes restent inchangées.",
+  "author_flair_failed": "Impossible d’enregistrer votre badge. Réessayez."
 }

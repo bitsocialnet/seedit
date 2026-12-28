@@ -676,5 +676,9 @@
   "media_hosting_ordered": "En orden",
   "media_hosting_move_up": "Subir",
   "media_hosting_move_down": "Bajar",
-  "media_hosting_retry_notice": "Si falla la subida, Seedit puede enviar el archivo al siguiente proveedor que hayas seleccionado."
+  "media_hosting_retry_notice": "Si falla la subida, Seedit puede enviar el archivo al siguiente proveedor que hayas seleccionado.",
+  "author_flair": "Etiqueta de autor",
+  "no_author_flair": "Sin etiqueta",
+  "author_flair_help": "Todos pueden ver tu etiqueta en tus nuevas publicaciones y respuestas aquí. Las anteriores no cambian.",
+  "author_flair_failed": "No se pudo guardar tu etiqueta. Vuelve a intentarlo."
 }

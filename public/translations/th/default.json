@@ -676,5 +676,9 @@
   "media_hosting_ordered": "ตามลำดับ",
   "media_hosting_move_up": "เลื่อนขึ้น",
   "media_hosting_move_down": "เลื่อนลง",
-  "media_hosting_retry_notice": "หากอัปโหลดไม่สำเร็จ Seedit อาจส่งไฟล์ไปยังผู้ให้บริการรายถัดไปที่คุณเลือกไว้"
+  "media_hosting_retry_notice": "หากอัปโหลดไม่สำเร็จ Seedit อาจส่งไฟล์ไปยังผู้ให้บริการรายถัดไปที่คุณเลือกไว้",
+  "author_flair": "ป้ายผู้เขียน",
+  "no_author_flair": "ไม่มีป้าย",
+  "author_flair_help": "ทุกคนจะเห็นป้ายของคุณในโพสต์และคำตอบใหม่ที่นี่ โพสต์และคำตอบก่อนหน้าจะไม่เปลี่ยนแปลง",
+  "author_flair_failed": "บันทึกป้ายไม่ได้ โปรดลองอีกครั้ง"
 }

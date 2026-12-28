@@ -676,5 +676,9 @@
   "media_hosting_ordered": "Theo thứ tự",
   "media_hosting_move_up": "Di chuyển lên",
   "media_hosting_move_down": "Di chuyển xuống",
-  "media_hosting_retry_notice": "Nếu tải lên không thành công, Seedit có thể gửi tệp cho nhà cung cấp tiếp theo mà bạn đã chọn."
+  "media_hosting_retry_notice": "Nếu tải lên không thành công, Seedit có thể gửi tệp cho nhà cung cấp tiếp theo mà bạn đã chọn.",
+  "author_flair": "Nhãn tác giả",
+  "no_author_flair": "Không có nhãn",
+  "author_flair_help": "Mọi người đều thấy nhãn của bạn trên các bài viết và câu trả lời mới của bạn tại đây. Các bài viết và câu trả lời trước đó không thay đổi.",
+  "author_flair_failed": "Không lưu được nhãn của bạn. Hãy thử lại."
 }

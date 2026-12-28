@@ -676,5 +676,9 @@
   "media_hosting_ordered": "Sorrendben",
   "media_hosting_move_up": "Mozgatás felfelé",
   "media_hosting_move_down": "Mozgatás lefelé",
-  "media_hosting_retry_notice": "Ha a feltöltés sikertelen, a Seedit elküldheti a fájlt a következő kiválasztott szolgáltatónak."
+  "media_hosting_retry_notice": "Ha a feltöltés sikertelen, a Seedit elküldheti a fájlt a következő kiválasztott szolgáltatónak.",
+  "author_flair": "Szerzői jelvény",
+  "no_author_flair": "Nincs jelvény",
+  "author_flair_help": "Az itt közzétett új bejegyzéseiden és válaszaidon mindenki látja a jelvényedet. A korábbiak nem változnak.",
+  "author_flair_failed": "Nem sikerült menteni a jelvényt. Próbáld újra."
 }

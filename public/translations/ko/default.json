@@ -676,5 +676,9 @@
   "media_hosting_ordered": "지정한 순서대로",
   "media_hosting_move_up": "위로 이동",
   "media_hosting_move_down": "아래로 이동",
-  "media_hosting_retry_notice": "업로드에 실패하면 Seedit이 선택한 목록의 다음 제공업체로 파일을 보낼 수 있습니다."
+  "media_hosting_retry_notice": "업로드에 실패하면 Seedit이 선택한 목록의 다음 제공업체로 파일을 보낼 수 있습니다.",
+  "author_flair": "작성자 플레어",
+  "no_author_flair": "플레어 없음",
+  "author_flair_help": "여기서 새로 작성하는 게시물과 답글에는 모두에게 플레어가 표시됩니다. 이전 게시물과 답글은 그대로 유지됩니다.",
+  "author_flair_failed": "플레어를 저장할 수 없습니다. 다시 시도하세요."
 }

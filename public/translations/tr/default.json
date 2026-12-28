@@ -676,5 +676,9 @@
   "media_hosting_ordered": "Sırayla",
   "media_hosting_move_up": "Yukarı taşı",
   "media_hosting_move_down": "Aşağı taşı",
-  "media_hosting_retry_notice": "Yükleme başarısız olursa Seedit dosyayı seçtiğiniz bir sonraki sağlayıcıya gönderebilir."
+  "media_hosting_retry_notice": "Yükleme başarısız olursa Seedit dosyayı seçtiğiniz bir sonraki sağlayıcıya gönderebilir.",
+  "author_flair": "Yazar etiketi",
+  "no_author_flair": "Etiket yok",
+  "author_flair_help": "Buradaki yeni gönderi ve yanıtlarında etiketini herkes görebilir. Önceki gönderi ve yanıtların değişmez.",
+  "author_flair_failed": "Etiketin kaydedilemedi. Tekrar dene."
 }
