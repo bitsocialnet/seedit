@@ -25,6 +25,7 @@ const testState = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ id: testState.accountId }),
   useAccountVote: () => ({}),
+  useIsAccountComment: () => false,
   usePublishVote: ({ commentCid, onChallenge }: { commentCid: string; onChallenge: (request: object, publication: object) => Promise<void> }) => {
     // Each hook cancels its active vote.
     const latest = React.useRef<string | undefined>(undefined);
