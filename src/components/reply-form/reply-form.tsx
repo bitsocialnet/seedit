@@ -22,6 +22,9 @@ export const FormattingHelpTable = () => {
   const { t } = useTranslation();
   return (
     <div className={styles.markdownHelp}>
+      <a href='https://github.com/bitsocialnet/seedit/blob/master/docs/markdown.md' target='_blank' rel='noopener noreferrer'>
+        Markdown · {t('formatting_help')}
+      </a>
       <table>
         <tbody>
           <tr className={styles.tableFirstRow}>
@@ -101,9 +104,9 @@ export const FormattingHelpTable = () => {
             </td>
           </tr>
           <tr>
-            <td>{`<spoiler>Bitsocial<spoiler>`}</td>
+            <td>{'<spoiler>Bitsocial</spoiler>'}</td>
             <td>
-              <Markdown content={`<spoiler>Bitsocial<spoiler>`} />
+              <Markdown content='<spoiler>Bitsocial</spoiler>' />
             </td>
           </tr>
         </tbody>
@@ -241,9 +244,9 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
             {t('cancel')}
           </button>
         )}
-        <span className={formStyles.optionsButton} onClick={() => setShowFormattingHelp(!showFormattingHelp)}>
+        <button type='button' aria-expanded={showFormattingHelp} className={formStyles.optionsButton} onClick={() => setShowFormattingHelp(!showFormattingHelp)}>
           {showFormattingHelp ? t('hide_help') : t('formatting_help')}
-        </span>
+        </button>
         <span className={formStyles.optionsButton} onClick={() => setShowOptions(!showOptions)}>
           {showOptions ? t('hide_options') : t('options')}
         </span>

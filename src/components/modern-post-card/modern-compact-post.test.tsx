@@ -45,7 +45,10 @@ vi.mock('./modern-post-card', () => ({
 }));
 vi.mock('../modern-actions', () => ({ ModernFailedPublishNotice: () => null, ModernShareButton: () => null, ModernVoteButtons: () => null }));
 vi.mock('../modern-comment-menu', () => ({ default: () => null }));
-vi.mock('../markdown', () => ({ default: ({ content }: { content: string }) => createElement('div', { 'data-part': 'markdown' }, content) }));
+vi.mock('../markdown', () => ({
+  default: ({ content, previewImageLinks }: { content: string; previewImageLinks?: boolean }) =>
+    createElement('div', { 'data-part': 'markdown', 'data-preview': previewImageLinks }, content),
+}));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
 
 let container: HTMLDivElement;
@@ -183,6 +186,7 @@ describe('ModernCompactPost', () => {
 
     await act(async () => expandButton()!.click());
     expect(container.querySelector('[data-part="markdown"]')?.textContent).toBe('Notes on it');
+    expect(container.querySelector('[data-part="markdown"]')?.getAttribute('data-preview')).toBe('true');
     expect(container.querySelector('[data-part="gallery"]')?.textContent).toBe('https://example.com/one.mp3');
   });
 });

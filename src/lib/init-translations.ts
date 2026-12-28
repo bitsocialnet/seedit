@@ -10,7 +10,6 @@ i18next
   .use(initReactI18next)
   .init({
     fallbackLng: 'en',
-    showSupportNotice: false,
     supportedLngs: SUPPORTED_LANGUAGES,
 
     ns: ['default'],
