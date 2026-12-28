@@ -1435,6 +1435,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@bitsocial/pubsub-voting@npm:0.8.4":
+  version: 0.8.4
+  resolution: "@bitsocial/pubsub-voting@npm:0.8.4"
+  dependencies:
+    "@ipld/dag-cbor": "npm:10.0.2"
+    "@libp2p/interface": "npm:3.4.0"
+    "@libp2p/logger": "npm:6.2.17"
+    "@pkcprotocol/delegated-routing-v1-http-api-client": "npm:9.0.3-pkc.1"
+    "@pkcprotocol/pkc-logger": "npm:0.3.1"
+    better-sqlite3: "npm:12.9.0"
+    helia: "npm:7.1.16"
+    localforage: "npm:1.10.0"
+    multiformats: "npm:14.0.7"
+    p-limit: "npm:7.3.3"
+    viem: "npm:2.58.10"
+    zod: "npm:4.6.7"
+  checksum: 10c0/e5e437a0ff9e0abca4af983d2ebb366d210d6292965a2bb468344fb6948b6ef853c0412f5a1772a61d1792c0554980dff85b3df41bf3d7c40a201a6712c1e311
+  languageName: node
+  linkType: hard
+
 "@bitsocial/wordfilter-challenge@npm:0.5.4":
   version: 0.5.4
   resolution: "@bitsocial/wordfilter-challenge@npm:0.5.4"
@@ -3504,6 +3524,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@ipld/dag-cbor@npm:10.0.2, @ipld/dag-cbor@npm:^10.0.0":
+  version: 10.0.2
+  resolution: "@ipld/dag-cbor@npm:10.0.2"
+  dependencies:
+    cborg: "npm:^6.1.1"
+    multiformats: "npm:^14.0.0"
+  checksum: 10c0/719601db980a03c207d205f5d9b3ff7cab76b1a858d4d945f80f9fa9755ceb56d6c7c5c561cce815cf0865ed34a7048125ba23ac569c2b4917d6bcc1f40a9634
+  languageName: node
+  linkType: hard
+
 "@ipld/dag-cbor@npm:9.2.7":
   version: 9.2.7
   resolution: "@ipld/dag-cbor@npm:9.2.7"
@@ -3511,16 +3541,6 @@ __metadata:
     cborg: "npm:^5.0.1"
     multiformats: "npm:^13.1.0"
   checksum: 10c0/2f55d0826737256fb473eda30a3352503a4bb76d1a1491933c4e71511539f55e82be63dea43ff032228a7cc7d3cb4a7e64d7aaef189638428d3179e82a692654
-  languageName: node
-  linkType: hard
-
-"@ipld/dag-cbor@npm:^10.0.0":
-  version: 10.0.2
-  resolution: "@ipld/dag-cbor@npm:10.0.2"
-  dependencies:
-    cborg: "npm:^6.1.1"
-    multiformats: "npm:^14.0.0"
-  checksum: 10c0/719601db980a03c207d205f5d9b3ff7cab76b1a858d4d945f80f9fa9755ceb56d6c7c5c561cce815cf0865ed34a7048125ba23ac569c2b4917d6bcc1f40a9634
   languageName: node
   linkType: hard
 
@@ -4199,6 +4219,19 @@ __metadata:
     sanitize-filename: "npm:^1.6.3"
     uint8arrays: "npm:^6.1.1"
   checksum: 10c0/d07d7a4f2da5b2cd04d4069118a74833079b720d8e0e5d9418e90cad45d75f5f72f28ba4654bc5b8c55d980c572ee5575ccd6e2acca835d367ad076463aebcbb
+  languageName: node
+  linkType: hard
+
+"@libp2p/logger@npm:6.2.17":
+  version: 6.2.17
+  resolution: "@libp2p/logger@npm:6.2.17"
+  dependencies:
+    "@libp2p/interface": "npm:^3.4.0"
+    "@multiformats/multiaddr": "npm:^13.0.3"
+    interface-datastore: "npm:^10.0.1"
+    multiformats: "npm:^14.0.0"
+    weald: "npm:^1.1.0"
+  checksum: 10c0/36edd271a412a098e93916afc8711c419088fe79d1e01d37acf630e98acb2b55af4c67d222535f57e16c0571453a109f0f6cc91cd8ccde26e91c5ca382a8c19d
   languageName: node
   linkType: hard
 
@@ -6492,6 +6525,26 @@ __metadata:
     tslib: "npm:^2.8.1"
     tsyringe: "npm:^4.10.0"
   checksum: 10c0/bde17950e1dbfeb9f74f50c8dc55828590eba55e5fd1e39d7290dcdbc8401d96cd84b8b24faf763909136aba69256bad8d1aef08bb9fcf5670fb36e1b8c0e635
+  languageName: node
+  linkType: hard
+
+"@pkcprotocol/delegated-routing-v1-http-api-client@npm:9.0.3-pkc.1":
+  version: 9.0.3-pkc.1
+  resolution: "@pkcprotocol/delegated-routing-v1-http-api-client@npm:9.0.3-pkc.1"
+  dependencies:
+    "@libp2p/interface": "npm:^3.2.2"
+    "@libp2p/peer-id": "npm:^6.0.9"
+    "@libp2p/utils": "npm:^7.2.2"
+    "@multiformats/multiaddr": "npm:^13.0.3"
+    any-signal: "npm:^4.2.0"
+    browser-readablestream-to-it: "npm:^2.0.12"
+    it-first: "npm:^3.0.11"
+    it-map: "npm:^3.1.6"
+    it-ndjson: "npm:^2.0.0"
+    multiformats: "npm:^14.0.0"
+    race-signal: "npm:^2.0.2"
+    uint8arrays: "npm:^6.1.1"
+  checksum: 10c0/362cf8af1fd94a56ebdd220dd34aa4db4ff75139ed24651b2ad523ca44e9c313e8908069e8c3595e6a9a2b24d737a69e1f7cd019cb78a624ad2f3cf359c37188
   languageName: node
   linkType: hard
 
@@ -17761,6 +17814,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"p-limit@npm:7.3.3":
+  version: 7.3.3
+  resolution: "p-limit@npm:7.3.3"
+  dependencies:
+    yocto-queue: "npm:^1.2.1"
+  checksum: 10c0/47e0125583d81c2f5a32c96dd4a1c63cc3fc106ae8b94d00ec152caabd1f64fe22cfa58ba8b7eef47a89991fa64b3403d1549e1e41470dc787d6074f34015f34
+  languageName: node
+  linkType: hard
+
 "p-limit@npm:^2.2.0":
   version: 2.3.0
   resolution: "p-limit@npm:2.3.0"
@@ -19738,6 +19800,7 @@ __metadata:
     "@babel/core": "npm:7.29.7"
     "@bitsocial/bitsocial-react-hooks": "npm:0.11.1"
     "@bitsocial/bso-resolver": "npm:0.3.2"
+    "@bitsocial/pubsub-voting": "npm:0.8.4"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"
     "@capacitor/cli": "npm:7.6.9"
@@ -19756,6 +19819,7 @@ __metadata:
     "@noble/curves": "npm:2.0.1"
     "@noble/hashes": "npm:2.0.1"
     "@pkcprotocol/pkc-js": "npm:0.0.198"
+    "@pkcprotocol/pkc-logger": "npm:0.3.1"
     "@playwright/cli": "npm:0.1.19"
     "@reforged/maker-appimage": "npm:6.0.0"
     "@rolldown/plugin-babel": "npm:0.2.4"
@@ -19828,6 +19892,7 @@ __metadata:
     rolldown: "npm:1.2.19"
     smol-toml: "npm:1.9.1"
     stream-browserify: "npm:3.0.0"
+    strip-json-comments: "npm:5.0.3"
     tar: "npm:8.1.8"
     tcp-port-used: "npm:1.0.2"
     typescript: "npm:7.0.2"
