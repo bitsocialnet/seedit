@@ -648,5 +648,8 @@
   "mark_unread": "oznacz jako nieprzeczytane",
   "dismiss_notification": "usuń ze skrzynki",
   "dismiss_all_notifications": "wyczyść skrzynkę",
-  "dismiss_all_notifications_confirm": "Usunąć wszystkie powiadomienia ze skrzynki? Posty i komentarze pozostaną bez zmian."
+  "dismiss_all_notifications_confirm": "Usunąć wszystkie powiadomienia ze skrzynki? Posty i komentarze pozostaną bez zmian.",
+  "publishing_community": "Publikowanie społeczności",
+  "checking_default_communities": "Sprawdzanie najnowszej listy domyślnych społeczności w serwisie GitHub…",
+  "create_default_communities_notice": "Nowe konta dołączają do domyślnych społeczności. Utworzenie społeczności nie dodaje jej do tej listy."
 }

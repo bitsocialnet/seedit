@@ -648,5 +648,8 @@
   "mark_unread": "marcar como não lida",
   "dismiss_notification": "remover da caixa de entrada",
   "dismiss_all_notifications": "esvaziar caixa de entrada",
-  "dismiss_all_notifications_confirm": "Remover todas as notificações da caixa de entrada? As publicações e os comentários serão mantidos."
+  "dismiss_all_notifications_confirm": "Remover todas as notificações da caixa de entrada? As publicações e os comentários serão mantidos.",
+  "publishing_community": "Publicando a comunidade",
+  "checking_default_communities": "Buscando no GitHub a lista mais recente de comunidades padrão…",
+  "create_default_communities_notice": "Novas contas entram nas comunidades padrão. Criar uma comunidade não a adiciona a essa lista."
 }

@@ -648,5 +648,8 @@
   "mark_unread": "позначити як непрочитане",
   "dismiss_notification": "прибрати з вхідних",
   "dismiss_all_notifications": "очистити вхідні",
-  "dismiss_all_notifications_confirm": "Прибрати всі сповіщення з вхідних? Дописи й коментарі залишаться на місці."
+  "dismiss_all_notifications_confirm": "Прибрати всі сповіщення з вхідних? Дописи й коментарі залишаться на місці.",
+  "publishing_community": "Публікація спільноти",
+  "checking_default_communities": "Перевіряємо актуальний список типових спільнот на GitHub…",
+  "create_default_communities_notice": "Нові облікові записи приєднуються до типових спільнот. Створення спільноти не додає її до цього списку."
 }

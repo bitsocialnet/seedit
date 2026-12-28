@@ -648,5 +648,8 @@
   "mark_unread": "markahan bilang hindi pa nababasa",
   "dismiss_notification": "alisin sa inbox",
   "dismiss_all_notifications": "linisin ang inbox",
-  "dismiss_all_notifications_confirm": "Alisin ang lahat ng notification sa inbox mo? Mananatili ang mga post at komento."
+  "dismiss_all_notifications_confirm": "Alisin ang lahat ng notification sa inbox mo? Mananatili ang mga post at komento.",
+  "publishing_community": "Inilalathala ang komunidad",
+  "checking_default_communities": "Hinahanap sa GitHub ang pinakabagong listahan ng mga default na komunidad…",
+  "create_default_communities_notice": "Sumasali ang mga bagong account sa mga default na komunidad. Hindi naidaragdag sa listahang iyon ang komunidad sa paggawa lang nito."
 }

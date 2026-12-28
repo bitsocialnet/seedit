@@ -648,5 +648,8 @@
   "mark_unread": "अपठित चिह्नित करें",
   "dismiss_notification": "इनबॉक्स से हटाएँ",
   "dismiss_all_notifications": "इनबॉक्स खाली करें",
-  "dismiss_all_notifications_confirm": "इनबॉक्स से सभी सूचनाएँ हटाएँ? पोस्ट और टिप्पणियाँ बनी रहेंगी।"
+  "dismiss_all_notifications_confirm": "इनबॉक्स से सभी सूचनाएँ हटाएँ? पोस्ट और टिप्पणियाँ बनी रहेंगी।",
+  "publishing_community": "समुदाय प्रकाशित हो रहा है",
+  "checking_default_communities": "GitHub पर डिफ़ॉल्ट समुदायों की सबसे नई सूची देखी जा रही है…",
+  "create_default_communities_notice": "नए खाते डिफ़ॉल्ट समुदायों में शामिल होते हैं। समुदाय बनाने से वह इस सूची में नहीं जुड़ता।"
 }

@@ -648,5 +648,8 @@
   "mark_unread": "标为未读",
   "dismiss_notification": "从收件箱移除",
   "dismiss_all_notifications": "清空收件箱",
-  "dismiss_all_notifications_confirm": "移除收件箱中的所有通知？帖子和评论将会保留。"
+  "dismiss_all_notifications_confirm": "移除收件箱中的所有通知？帖子和评论将会保留。",
+  "publishing_community": "正在发布社区",
+  "checking_default_communities": "正在检查 GitHub 上最新的默认社区列表…",
+  "create_default_communities_notice": "新账号会加入默认社区。创建社区不会将其添加到该列表中。"
 }

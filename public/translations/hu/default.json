@@ -648,5 +648,8 @@
   "mark_unread": "megjelölés olvasatlanként",
   "dismiss_notification": "eltávolítás a beérkezők közül",
   "dismiss_all_notifications": "beérkezők kiürítése",
-  "dismiss_all_notifications_confirm": "Eltávolítod az összes értesítést a beérkezők közül? A bejegyzések és a hozzászólások megmaradnak."
+  "dismiss_all_notifications_confirm": "Eltávolítod az összes értesítést a beérkezők közül? A bejegyzések és a hozzászólások megmaradnak.",
+  "publishing_community": "Közösség közzététele",
+  "checking_default_communities": "Az alapértelmezett közösségek legfrissebb listájának keresése a GitHubon…",
+  "create_default_communities_notice": "Az új fiókok csatlakoznak az alapértelmezett közösségekhez. A létrehozott közösség nem kerül fel automatikusan erre a listára."
 }

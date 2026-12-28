@@ -648,5 +648,8 @@
   "mark_unread": "סימון כלא נקראה",
   "dismiss_notification": "הסרה מתיבת הדואר הנכנס",
   "dismiss_all_notifications": "ריקון תיבת הדואר הנכנס",
-  "dismiss_all_notifications_confirm": "להסיר את כל ההתראות מתיבת הדואר הנכנס? הפוסטים והתגובות יישארו במקומם."
+  "dismiss_all_notifications_confirm": "להסיר את כל ההתראות מתיבת הדואר הנכנס? הפוסטים והתגובות יישארו במקומם.",
+  "publishing_community": "פרסום הקהילה",
+  "checking_default_communities": "מתבצעת בדיקה ב־GitHub של הרשימה העדכנית של קהילות ברירת המחדל…",
+  "create_default_communities_notice": "חשבונות חדשים מצטרפים לקהילות ברירת המחדל. יצירת קהילה אינה מוסיפה אותה לרשימה זו."
 }

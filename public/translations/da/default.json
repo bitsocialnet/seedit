@@ -648,5 +648,8 @@
   "mark_unread": "markér som ulæst",
   "dismiss_notification": "fjern fra indbakke",
   "dismiss_all_notifications": "ryd indbakke",
-  "dismiss_all_notifications_confirm": "Fjern alle notifikationer fra indbakken? Opslag og kommentarer bevares."
+  "dismiss_all_notifications_confirm": "Fjern alle notifikationer fra indbakken? Opslag og kommentarer bevares.",
+  "publishing_community": "Udgiver fællesskabet",
+  "checking_default_communities": "Søger på GitHub efter den nyeste liste over standardfællesskaber…",
+  "create_default_communities_notice": "Nye konti følger standardfællesskaberne. Når du opretter et fællesskab, kommer det ikke automatisk på listen."
 }
