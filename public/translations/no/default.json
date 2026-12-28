@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Mottak er ikke bekreftet. Sjekk rapportforumet før du sender på nytt.",
   "bug_invalid": "Sjekk om meldingen inneholder private nøkler, passord eller tegn som ikke støttes.",
   "bug_privacy": "SpamBlocker lagrer rapporten og IP-adressen din og deler IP-adressen din for å avdekke misbruk. Hvis du logger inn, knyttes kontoen din til rapporten.",
-  "bug_declined": "Fellesskapet avviste denne rapporten. Sjekk meldingen og prøv igjen."
+  "bug_declined": "Fellesskapet avviste denne rapporten. Sjekk meldingen og prøv igjen.",
+  "mark_read": "merk som lest",
+  "mark_unread": "merk som ulest",
+  "dismiss_notification": "fjern fra innboksen",
+  "dismiss_all_notifications": "tøm innboksen",
+  "dismiss_all_notifications_confirm": "Vil du fjerne alle varsler fra innboksen? Innlegg og kommentarer blir værende."
 }

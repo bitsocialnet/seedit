@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Doručení nebylo potvrzeno. Před dalším odesláním zkontrolujte fórum hlášení.",
   "bug_invalid": "Zkontrolujte, zda zpráva neobsahuje soukromé klíče, hesla nebo nepodporované znaky.",
   "bug_privacy": "SpamBlocker ukládá vaše hlášení a IP adresu. Vaši IP adresu sdílí za účelem odhalování zneužití. Přihlášením propojíte svůj účet s hlášením.",
-  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu."
+  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu.",
+  "mark_read": "označit jako přečtené",
+  "mark_unread": "označit jako nepřečtené",
+  "dismiss_notification": "odebrat z doručených",
+  "dismiss_all_notifications": "vyprázdnit doručené",
+  "dismiss_all_notifications_confirm": "Odebrat všechna oznámení z doručených? Příspěvky a komentáře zůstanou beze změny."
 }

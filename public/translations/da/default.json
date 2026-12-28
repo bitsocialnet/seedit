@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Modtagelsen er ikke bekræftet. Tjek forummet for fejlrapporter, før du sender igen.",
   "bug_invalid": "Tjek, om beskeden indeholder private nøgler, adgangskoder eller tegn, der ikke understøttes.",
   "bug_privacy": "SpamBlocker gemmer din rapport og IP-adresse og deler din IP-adresse for at opdage misbrug. Hvis du logger ind, knyttes din konto til rapporten.",
-  "bug_declined": "Fællesskabet har afvist denne rapport. Tjek din besked, og prøv igen."
+  "bug_declined": "Fællesskabet har afvist denne rapport. Tjek din besked, og prøv igen.",
+  "mark_read": "markér som læst",
+  "mark_unread": "markér som ulæst",
+  "dismiss_notification": "fjern fra indbakke",
+  "dismiss_all_notifications": "ryd indbakke",
+  "dismiss_all_notifications_confirm": "Fjern alle notifikationer fra indbakken? Opslag og kommentarer bevares."
 }

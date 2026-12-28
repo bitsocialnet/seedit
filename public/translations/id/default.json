@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Pengiriman belum dikonfirmasi. Periksa forum laporan sebelum mengirim ulang.",
   "bug_invalid": "Periksa apakah pesan berisi kunci privat, kata sandi, atau karakter yang tidak didukung.",
   "bug_privacy": "SpamBlocker menyimpan laporan dan alamat IP Anda serta membagikan alamat IP Anda untuk memeriksa kemungkinan penyalahgunaan. Jika Anda masuk, akun Anda akan ditautkan ke laporan ini.",
-  "bug_declined": "Komunitas menolak laporan ini. Periksa pesan Anda dan coba lagi."
+  "bug_declined": "Komunitas menolak laporan ini. Periksa pesan Anda dan coba lagi.",
+  "mark_read": "tandai sudah dibaca",
+  "mark_unread": "tandai belum dibaca",
+  "dismiss_notification": "hapus dari kotak masuk",
+  "dismiss_all_notifications": "kosongkan kotak masuk",
+  "dismiss_all_notifications_confirm": "Hapus semua notifikasi dari kotak masuk? Postingan dan komentar akan tetap ada."
 }

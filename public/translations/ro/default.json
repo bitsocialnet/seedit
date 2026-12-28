@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Livrarea nu a fost confirmată. Verifică forumul de rapoarte înainte de a trimite din nou.",
   "bug_invalid": "Verifică dacă mesajul conține chei private, parole sau caractere neacceptate.",
   "bug_privacy": "SpamBlocker stochează raportul și adresa ta IP și transmite adresa IP pentru a verifica eventualele abuzuri. Dacă te autentifici, contul tău va fi asociat cu raportul.",
-  "bug_declined": "Comunitatea a respins acest raport. Verifică mesajul și încearcă din nou."
+  "bug_declined": "Comunitatea a respins acest raport. Verifică mesajul și încearcă din nou.",
+  "mark_read": "marchează ca citită",
+  "mark_unread": "marchează ca necitită",
+  "dismiss_notification": "elimină din inbox",
+  "dismiss_all_notifications": "golește inboxul",
+  "dismiss_all_notifications_confirm": "Elimini toate notificările din inbox? Postările și comentariile vor rămâne."
 }

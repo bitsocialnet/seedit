@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Marrja e raportit nuk është konfirmuar. Kontrollo forumin e raporteve para se ta dërgosh sërish.",
   "bug_invalid": "Kontrollo nëse mesazhi përmban çelësa privatë, fjalëkalime ose karaktere që nuk mbështeten.",
   "bug_privacy": "SpamBlocker ruan raportin dhe adresën tënde IP dhe e ndan adresën IP me të tjerë për të kontrolluar nëse ka abuzime. Nëse hyn në llogari, ajo lidhet me raportin.",
-  "bug_declined": "Komuniteti e refuzoi këtë raport. Kontrollo mesazhin dhe provo sërish."
+  "bug_declined": "Komuniteti e refuzoi këtë raport. Kontrollo mesazhin dhe provo sërish.",
+  "mark_read": "shëno si të lexuar",
+  "mark_unread": "shëno si të palexuar",
+  "dismiss_notification": "hiq nga kutia hyrëse",
+  "dismiss_all_notifications": "zbraz kutinë hyrëse",
+  "dismiss_all_notifications_confirm": "Të hiqen të gjitha njoftimet nga kutia hyrëse? Postimet dhe komentet do të mbeten."
 }

@@ -643,5 +643,10 @@
   "bug_unconfirmed": "신고가 전달되었는지 확인할 수 없습니다. 다시 보내기 전에 신고 게시판을 확인하세요.",
   "bug_invalid": "메시지에 개인 키, 비밀번호 또는 지원되지 않는 문자가 포함되어 있는지 확인하세요.",
   "bug_privacy": "SpamBlocker는 신고 내용과 IP 주소를 저장하고 악용 여부를 확인하기 위해 IP 주소를 공유합니다. 로그인하면 계정이 신고와 연결됩니다.",
-  "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요."
+  "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요.",
+  "mark_read": "읽음으로 표시",
+  "mark_unread": "읽지 않음으로 표시",
+  "dismiss_notification": "받은편지함에서 제거",
+  "dismiss_all_notifications": "받은편지함 비우기",
+  "dismiss_all_notifications_confirm": "받은편지함에서 모든 알림을 지울까요? 게시물과 댓글은 그대로 유지됩니다."
 }

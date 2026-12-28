@@ -643,5 +643,10 @@
   "bug_unconfirmed": "A kézbesítésről nem érkezett visszaigazolás. Újraküldés előtt nézd meg a bejelentések fórumát.",
   "bug_invalid": "Ellenőrizd, hogy az üzenet nem tartalmaz-e privát kulcsot, jelszót vagy nem támogatott karaktert.",
   "bug_privacy": "A SpamBlocker tárolja a bejelentésedet és az IP-címedet, és a visszaélések kiszűréséhez megosztja az IP-címedet. Ha bejelentkezel, a fiókod összekapcsolódik a bejelentéssel.",
-  "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra."
+  "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra.",
+  "mark_read": "megjelölés olvasottként",
+  "mark_unread": "megjelölés olvasatlanként",
+  "dismiss_notification": "eltávolítás a beérkezők közül",
+  "dismiss_all_notifications": "beérkezők kiürítése",
+  "dismiss_all_notifications_confirm": "Eltávolítod az összes értesítést a beérkezők közül? A bejegyzések és a hozzászólások megmaradnak."
 }

@@ -642,5 +642,10 @@
   "bug_unconfirmed": "Toimitusta ei ole vahvistettu. Tarkista virheilmoitusfoorumi ennen kuin lähetät ilmoituksen uudelleen.",
   "bug_invalid": "Tarkista, sisältääkö viesti yksityisiä avaimia, salasanoja tai merkkejä, joita ei tueta.",
   "bug_privacy": "SpamBlocker tallentaa ilmoituksesi ja IP-osoitteesi ja jakaa IP-osoitteesi väärinkäytösten havaitsemiseksi. Jos kirjaudut sisään, tilisi yhdistetään ilmoitukseen.",
-  "bug_declined": "Yhteisö hylkäsi tämän ilmoituksen. Tarkista viestisi ja yritä uudelleen."
+  "bug_declined": "Yhteisö hylkäsi tämän ilmoituksen. Tarkista viestisi ja yritä uudelleen.",
+  "mark_read": "merkitse luetuksi",
+  "mark_unread": "merkitse lukemattomaksi",
+  "dismiss_notification": "poista saapuneista",
+  "dismiss_all_notifications": "tyhjennä saapuneet",
+  "dismiss_all_notifications_confirm": "Poistetaanko kaikki ilmoitukset saapuneista? Julkaisut ja kommentit säilyvät."
 }

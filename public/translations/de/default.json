@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Zustellung unbestätigt. Sieh vor dem erneuten Senden im Forum für Fehlerberichte nach.",
   "bug_invalid": "Prüfe, ob die Nachricht private Schlüssel, Passwörter oder nicht unterstützte Zeichen enthält.",
   "bug_privacy": "SpamBlocker speichert deinen Bericht und deine IP-Adresse und gibt deine IP-Adresse weiter, um Missbrauch zu erkennen. Wenn du dich anmeldest, wird dein Konto mit dem Bericht verknüpft.",
-  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut."
+  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut.",
+  "mark_read": "als gelesen markieren",
+  "mark_unread": "als ungelesen markieren",
+  "dismiss_notification": "aus dem Posteingang entfernen",
+  "dismiss_all_notifications": "Posteingang leeren",
+  "dismiss_all_notifications_confirm": "Alle Benachrichtigungen aus dem Posteingang entfernen? Beiträge und Kommentare bleiben erhalten."
 }

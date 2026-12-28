@@ -20,7 +20,6 @@ import ModernAll from './views/modern-all';
 import ModernCommunity from './views/modern-community';
 import ModernHome from './views/modern-home';
 import ModernCommunities from './views/modern-communities';
-import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
 import AccountBar from './components/account-bar/';
 import ChallengeModal from './components/challenge-modal';
@@ -108,6 +107,7 @@ const ModernSearch = lazyView(
   <ModernPageSkeleton />,
 );
 const ModernProfile = lazyView(() => import('./views/modern-profile'), <ModernPageSkeleton />);
+const ModernInbox = lazyView(() => import('./views/modern-inbox'), <ModernPageSkeleton tabs={4} />);
 const ModernSubmit = lazyView(() => import('./views/modern-submit'), <ModernPageSkeleton />);
 const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);
 const AccountDataEditor = lazyView(() => import('./views/account-data-editor'));
