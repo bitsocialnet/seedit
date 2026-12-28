@@ -28,7 +28,8 @@ export const activeAuthorFlairs = (values: unknown): AuthorFlair[] => {
 };
 
 export const offeredAuthorFlairs = (community?: Community) => {
-  if (community?.features?.authorFlairs !== true || typeof community.publicKey !== 'string' || !community.publicKey) return [];
+  // Don't carry a stable public choice across a community's rotating pseudonyms.
+  if (community?.features?.authorFlairs !== true || community.features.pseudonymityMode || typeof community.publicKey !== 'string' || !community.publicKey) return [];
   return activeAuthorFlairs(community.flairs?.author);
 };
 

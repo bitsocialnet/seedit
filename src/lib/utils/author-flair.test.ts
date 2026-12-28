@@ -31,6 +31,12 @@ describe('community author flair', () => {
     expect(withAuthorFlair(post, {}, community)).toBe(post);
   });
 
+  it('does not carry a public profile choice into a community that switched to pseudonyms', () => {
+    const pseudonymous = { ...community, features: { ...community.features, pseudonymityMode: 'per-reply' } };
+    expect(offeredAuthorFlairs(pseudonymous)).toEqual([]);
+    expect(withAuthorFlair(post, account, pseudonymous)).toBe(post);
+  });
+
   it('checks expiry and the resolved community once more before signing', () => {
     const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
     const expiring = { ...badge, expiresAt: 2 };
