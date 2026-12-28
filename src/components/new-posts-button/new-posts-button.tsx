@@ -1,20 +1,17 @@
-import { useState } from 'react';
+import { useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './new-posts-button.module.css';
 
 /** Leave the current rows and scroll position alone until the reader asks for new posts. */
 const NewPostsButton = ({ onReset, modern = false }: { onReset: () => void | Promise<void>; modern?: boolean }) => {
   const { t } = useTranslation();
-  const [resetting, setResetting] = useState(false);
-  const refresh = async () => {
+  const [resetting, startTransition] = useTransition();
+  const refresh = () => {
     if (resetting) return;
-    setResetting(true);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    try {
+    startTransition(async () => {
       await onReset();
-    } finally {
-      setResetting(false);
-    }
+    });
   };
   return (
     <div className={styles.anchor}>
