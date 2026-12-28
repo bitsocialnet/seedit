@@ -151,6 +151,11 @@
   margin: 0px .7ex 0px .7ex;
 }
 
+.headerArea a[data-drop-target] {
+  outline: 1px solid currentColor;
+  text-decoration: underline;
+}
+
 .homeButton {
   margin-left: 5px;
 }

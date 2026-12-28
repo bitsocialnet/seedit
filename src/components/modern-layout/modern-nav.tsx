@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
-import { useAccount, useAccountCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useAccountCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import useSubscriptionOrder, { type ReorderLink } from '../../hooks/use-subscription-order';
 import { useCommunityLink } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { DIRECTORY_INDEX_PATH } from '../../lib/utils/community-route-utils';
@@ -14,14 +15,14 @@ import { CompassIcon, DirectoryIcon, GlobeIcon, HomeIcon, MenuIcon, ShieldIcon }
 import styles from './modern-layout.module.css';
 
 // A community is not highlighted while it is open: its page already shows which community it is.
-const NavCommunity = ({ address }: { address: string }) => {
+const NavCommunity = ({ address, reorder }: { address: string; reorder?: ReorderLink }) => {
   // Only what is already cached: the nav must not start a network load for every subscription.
   const community = useCommunity({ community: getCommunityIdentifier(address), onlyIfCached: true });
   const { name: communityName, path: communityPath } = useCommunityLink(address);
 
   return (
     <li>
-      <Link to={communityPath} className={styles.navItem} title={address}>
+      <Link to={communityPath} className={styles.navItem} title={address} {...reorder?.(address)}>
         <ModernCommunityAvatar address={address} avatarUrl={community?.suggested?.avatarUrl} />
         <span className={styles.navLabel}>s/{communityName}</span>
       </Link>
@@ -91,7 +92,7 @@ interface ModernNavProps {
 const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const subscriptions: string[] = useAccount()?.subscriptions ?? [];
+  const { subscriptions, reorder } = useSubscriptionOrder('vertical');
   const isHome = isHomeView(pathname);
   const isAll = isAllView(pathname);
   const isDirectories = pathname === DIRECTORY_INDEX_PATH || pathname.startsWith(`${DIRECTORY_INDEX_PATH}/`);
@@ -178,7 +179,7 @@ const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
             {subscriptions.length > 0 ? (
               <ul className={styles.navList}>
                 {subscriptions.map((address) => (
-                  <NavCommunity key={address} address={address} />
+                  <NavCommunity key={address} address={address} reorder={reorder} />
                 ))}
               </ul>
             ) : (
