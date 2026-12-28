@@ -6,6 +6,7 @@ import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import { pickDirectoryWinner, type DirectoryList } from '../lib/utils/directory-list-utils';
 import useVotedWinnersStore, { findVotedDirectoryCode } from '../stores/use-voted-winners-store';
 import { getDirectoryListSnapshot, useDirectoryList } from './use-directory-list';
+import { useDirectoryRegistry } from './use-directory-registry';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 
 /**
@@ -38,8 +39,12 @@ const isDirectoryWinner = (list: DirectoryList | null | undefined, lowercaseAddr
  * For an event handler, such as a chosen search suggestion: the directory that resolves to this community by the list
  * this page load holds for it, as useCommunityLink decides it during render.
  */
-export const getCurrentDirectoryCode = (address: string, { winners } = useVotedWinnersStore.getState()): SeeditDirectoryCode | undefined => {
-  const votedCode = findVotedDirectoryCode(winners, address);
+export const getCurrentDirectoryCode = (
+  address: string,
+  { winners } = useVotedWinnersStore.getState(),
+  codes?: readonly SeeditDirectoryCode[],
+): SeeditDirectoryCode | undefined => {
+  const votedCode = findVotedDirectoryCode(winners, address, codes);
   if (votedCode) return votedCode;
   const lowercaseAddress = address.toLowerCase();
   const directoryCode = vendoredDirectoryByAddress.get(lowercaseAddress);
@@ -58,15 +63,16 @@ export const getCurrentDirectoryCode = (address: string, { winners } = useVotedW
 export const useCommunityName = (): ((address: string | undefined) => string) => {
   const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
   const winners = useVotedWinnersStore((state) => state.winners);
+  const { codes } = useDirectoryRegistry();
 
   return useCallback(
     (address) => {
       if (!address) return '';
       if (routeDirectoryCode && routeAddress && routeAddress.toLowerCase() === address.toLowerCase()) return routeDirectoryCode;
       const vendoredCode = vendoredWinnersByAddress.get(address.toLowerCase());
-      return findVotedDirectoryCode(winners, address) ?? (vendoredCode && !winners[vendoredCode] ? vendoredCode : getShortDisplayAddress(address));
+      return findVotedDirectoryCode(winners, address, codes) ?? (vendoredCode && !winners[vendoredCode] ? vendoredCode : getShortDisplayAddress(address));
     },
-    [routeAddress, routeDirectoryCode, winners],
+    [routeAddress, routeDirectoryCode, winners, codes],
   );
 };
 
@@ -78,14 +84,15 @@ export const useCommunityName = (): ((address: string | undefined) => string) =>
 export const useCurrentCommunityName = (): ((address: string | undefined) => string) => {
   const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
   const winners = useVotedWinnersStore((state) => state.winners);
+  const { codes } = useDirectoryRegistry();
 
   return useCallback(
     (address) => {
       if (!address) return '';
       if (routeDirectoryCode && routeAddress && routeAddress.toLowerCase() === address.toLowerCase()) return routeDirectoryCode;
-      return getCurrentDirectoryCode(address, { winners }) ?? getShortDisplayAddress(address);
+      return getCurrentDirectoryCode(address, { winners }, codes) ?? getShortDisplayAddress(address);
     },
-    [routeAddress, routeDirectoryCode, winners],
+    [routeAddress, routeDirectoryCode, winners, codes],
   );
 };
 
@@ -106,7 +113,8 @@ export const useCommunityLink = (address: string | undefined): { name: string; p
   const lowercaseAddress = address?.toLowerCase();
   const isRouteWinner = Boolean(routeDirectoryCode && lowercaseAddress && routeAddress?.toLowerCase() === lowercaseAddress);
   const winners = useVotedWinnersStore((state) => state.winners);
-  const votedCode = findVotedDirectoryCode(winners, address);
+  const { codes } = useDirectoryRegistry();
+  const votedCode = findVotedDirectoryCode(winners, address, codes);
   // Only a community the bundled lists name is checked against its directory's current list, unless votes chose one there.
   const listedCode = !isRouteWinner && !votedCode && lowercaseAddress ? vendoredDirectoryByAddress.get(lowercaseAddress) : undefined;
   const candidateCode = listedCode && !winners[listedCode] ? listedCode : undefined;

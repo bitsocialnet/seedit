@@ -25,7 +25,7 @@ const useOpenedDirectoryCode = () => {
   const winners = useVotedWinnersStore((state) => state.winners);
   return (community: DefaultSubscription | undefined) => {
     const votedWinner = community?.directoryCode && winners[community.directoryCode];
-    return votedWinner && votedWinner.address !== community.address ? undefined : community?.directoryCode;
+    return votedWinner && votedWinner.address.toLowerCase() !== community.address.toLowerCase() ? undefined : community?.directoryCode;
   };
 };
 

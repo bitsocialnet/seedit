@@ -227,6 +227,17 @@ describe('ModernDirectories', () => {
     consoleError.mockRestore();
   });
 
+  it('offers to join the saved voted winner when the list failed to load, but not while it loads', async () => {
+    useVotedWinnersStore.setState({ winners: { memes: { address: 'voted-memes.bso' }, news: { address: 'voted-news.bso' } } });
+    const { lists } = testState;
+    testState.lists = { memes: {}, news: { error: new Error('Directory list request failed with 503') } };
+    await render();
+    testState.lists = lists;
+
+    expect(container.textContent).toContain('join voted-news.bso');
+    expect(container.textContent).not.toContain('join voted-memes.bso');
+  });
+
   it('shows not found for a code that names no directory', async () => {
     testState.params = { directoryCode: 'not-a-directory' };
     await render();

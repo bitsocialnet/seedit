@@ -23,10 +23,10 @@ const useVotedWinnersStore = create<{ winners: VotedWinners }>()(
   }),
 );
 
-/** The directory whose votes chose this community, as long as the directory exists. */
-export const findVotedDirectoryCode = (winners: VotedWinners, address: string | undefined): string | undefined => {
+/** The directory whose votes chose this community, as long as the directory exists. Hooks pass `codes`, as for isDirectoryCode. */
+export const findVotedDirectoryCode = (winners: VotedWinners, address: string | undefined, codes?: readonly string[]): string | undefined => {
   const lowercaseAddress = address?.toLowerCase();
-  return Object.keys(winners).find((directoryCode) => isDirectoryCode(directoryCode) && winners[directoryCode].address.toLowerCase() === lowercaseAddress);
+  return Object.keys(winners).find((directoryCode) => isDirectoryCode(directoryCode, codes) && winners[directoryCode].address.toLowerCase() === lowercaseAddress);
 };
 
 export default useVotedWinnersStore;

@@ -15,7 +15,9 @@ const testState = vi.hoisted(() => ({
   route: {} as { communityAddress?: string; directoryCode?: string },
   // the current list a directory code reads, standing in for the published list; undefined keeps the bundled one
   liveWinners: {} as Record<string, string | undefined>,
+  codes: ['funny'],
 }));
+vi.mock('./use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: testState.codes, settled: true }) }));
 vi.mock('./use-resolved-community-route', () => ({ default: () => testState.route }));
 vi.mock('./use-directory-list', async () => {
   const { getVendoredDirectoryList } = await import('../lib/utils/vendored-directory-lists');
@@ -74,6 +76,7 @@ describe('a directory whose votes chose another community', () => {
   beforeEach(() => {
     testState.route = {};
     testState.liveWinners = {};
+    testState.codes = ['funny'];
     root = createRoot(document.createElement('div'));
   });
 
@@ -96,6 +99,17 @@ describe('a directory whose votes chose another community', () => {
     await act(async () => useVotedWinnersStore.setState({ winners: {} }));
     expect(names.name('funny-posting.bso')).toBe('funny');
     expect(links['funny-posting.bso']).toEqual({ name: 'funny', path: '/s/funny' });
+  });
+
+  it('stops naming that community by the directory once the published index drops the directory', async () => {
+    useVotedWinnersStore.setState({ winners: { funny: { address: 'submitted.bso' } } });
+    await act(async () => root.render(createElement(VotedHarness)));
+    expect(names.name('Submitted.bso')).toBe('funny');
+
+    testState.codes = [];
+    await act(async () => root.render(createElement(VotedHarness)));
+    for (const getName of [names.name, current]) expect(getName('Submitted.bso')).toBe('Submitted.bso');
+    expect(links['Submitted.bso']).toEqual({ name: 'Submitted.bso', path: '/s/Submitted.bso' });
   });
 });
 
