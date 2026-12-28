@@ -54,9 +54,8 @@ export const getPostFlairOptions = (address?: string, community?: Community, dra
   if (!matchesDestination(address, community) || typeof publicKey !== 'string' || !publicKey) return;
   const required = community?.features?.requirePostFlairs === true;
   if (!required && community?.features?.postFlairs !== true) return;
-  // Only expose a picker for an advertised list. A feature flag alone does not name any allowed labels.
-  if (!Array.isArray(community?.flairs?.post)) return;
-  const choices = activeFlairs(community.flairs.post);
+  // An absent or empty list offers no choices. If a flair is mandatory, explain why the post cannot be sent.
+  const choices = activeFlairs(community?.flairs?.post);
   if (!required && !choices.length) return;
   const saved = new Set(draft?.publicKey === publicKey ? draft.selected.map((value) => JSON.stringify(value)) : []);
   const selected = choices.filter((flair) => saved.has(JSON.stringify(flair)));

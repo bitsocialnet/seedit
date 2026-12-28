@@ -243,18 +243,21 @@ describe('SubmitPage', () => {
     expect(testState.lastOptions?.flairs).toBeUndefined();
   });
 
-  it('explains why a required list with only expired options prevents submitting', async () => {
-    testState.communityRecord = {
-      address: 'example.bso',
-      publicKey: 'pub',
-      features: { requirePostFlairs: true },
-      flairs: { post: [{ text: 'expired', expiresAt: 1 }] },
-    };
-    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
-    expect(container.textContent).toContain('post_flairs_unavailable');
-    expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')?.disabled).toBe(true);
-    expect(testState.lastOptions?.flairs).toBeUndefined();
-  });
+  it.each([undefined, { post: [] }, { post: [{ text: 'expired', expiresAt: 1 }] }])(
+    'explains why a required list without available options prevents submitting (%o)',
+    async (flairs) => {
+      testState.communityRecord = {
+        address: 'example.bso',
+        publicKey: 'pub',
+        features: { requirePostFlairs: true },
+        flairs,
+      };
+      await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+      expect(container.textContent).toContain('post_flairs_unavailable');
+      expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')?.disabled).toBe(true);
+      expect(testState.lastOptions?.flairs).toBeUndefined();
+    },
+  );
 
   it('isolates unrelated fields and the text preview from title changes while keeping publish options current', async () => {
     await act(async () => {
