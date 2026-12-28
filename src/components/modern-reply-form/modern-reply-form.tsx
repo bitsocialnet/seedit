@@ -28,6 +28,7 @@ const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, s
   const content = publishReplyOptions?.content || '';
   // A link can come from a draft started in the old interface, which has a link field.
   const link = publishReplyOptions?.link || '';
+  const [editingLinkFor, setEditingLinkFor] = useState<string>();
   const invalidLink = Boolean(link && !isValidURL(link));
   const canSubmit = Boolean(content.trim() || link) && !invalidLink;
 
@@ -71,10 +72,25 @@ const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, s
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
       />
-      {link && (
-        <div className={styles.draftLink}>
+      {(link || editingLinkFor === cid) && (
+        <div
+          className={styles.draftLink}
+          onFocus={() => setEditingLinkFor(cid)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setEditingLinkFor(undefined);
+          }}
+        >
           <input aria-label={t('media_url')} value={link} aria-invalid={invalidLink} onChange={(event) => setPublishReplyOptions.link(event.target.value)} />
-          <button type='button' className={modernStyles.secondaryButton} aria-label={t('remove')} onClick={() => setPublishReplyOptions.link('')}>
+          <button
+            type='button'
+            className={modernStyles.secondaryButton}
+            aria-label={t('remove')}
+            onClick={() => {
+              setPublishReplyOptions.link('');
+              setEditingLinkFor(undefined);
+              textarea.current?.focus();
+            }}
+          >
             {t('remove')}
           </button>
         </div>

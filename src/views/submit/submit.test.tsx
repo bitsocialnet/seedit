@@ -16,6 +16,7 @@ const testState = vi.hoisted(() => ({
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
   lastOptions: undefined as Record<string, any> | undefined,
+  routeCommunityAddress: undefined as string | undefined,
   publishComment: vi.fn(),
   translate: vi.fn((key: string) => key),
   communityFieldRender: vi.fn(),
@@ -116,7 +117,7 @@ vi.mock('../../hooks/use-is-community-offline', () => ({
 }));
 
 vi.mock('../../hooks/use-resolved-community-route', () => ({
-  default: () => ({ communityAddress: 'example.bso' }),
+  default: () => ({ communityAddress: testState.routeCommunityAddress }),
 }));
 
 vi.mock('../../lib/utils/media-utils', async (importOriginal) => ({
@@ -147,6 +148,7 @@ describe('SubmitPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
+    testState.routeCommunityAddress = 'example.bso';
     testState.platform = 'web';
     testState.account = { subscriptions: [] };
     testState.communityChallenges = undefined;
@@ -262,6 +264,18 @@ describe('SubmitPage', () => {
     expect(spoiler.checked).toBe(false);
     expect(usePublishPostStore.getState().spoiler).toBe(undefined);
     expect(testState.lastOptions?.spoiler).toBe(undefined);
+  });
+
+  it('keeps a selected destination when returning to a generic draft and honors a later routed destination', async () => {
+    await act(async () => root.render(null));
+    testState.routeCommunityAddress = undefined;
+    usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso', title: 'Unsaved title' });
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ communityAddress: 'other.bso', title: 'Unsaved title' });
+    await act(async () => root.render(null));
+    testState.routeCommunityAddress = 'new.bso';
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ communityAddress: 'new.bso', title: 'Unsaved title' });
   });
 
   it('routes challenge cancellation to the current usePublishComment abandonPublish', async () => {

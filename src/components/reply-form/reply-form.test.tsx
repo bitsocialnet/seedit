@@ -73,6 +73,31 @@ describe('ReplyForm posting analytics', () => {
     expect(testState.analyticsMock.mock.calls).toEqual([['post_validation_failed', { kind: 'reply' }]]);
   });
 
+  it('keeps the modern link field focused when clearing a broken link to replace it', async () => {
+    testState.publishReplyOptions = { content: 'Reply body', link: 'not a url' };
+    const render = async () =>
+      act(async () => root.render(createElement(ModernReplyForm, { cid: 'parent-cid', communityAddress: 'example.bso', postCid: 'post-cid', submitLabel: 'reply' })));
+    const input = () => container.querySelector<HTMLInputElement>('input[aria-label="media_url"]')!;
+    const edit = async (value: string) => {
+      testState.setLink.mockImplementationOnce((next: string) => {
+        testState.publishReplyOptions = { ...testState.publishReplyOptions, link: next || undefined };
+      });
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input(), value);
+        input().dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await render();
+    };
+    await render();
+    await act(async () => input().focus());
+    await edit('');
+    expect(input()).toBe(document.activeElement);
+    await edit('https://example.com/new.png');
+    expect(input().value).toBe('https://example.com/new.png');
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+  });
+
   it('lets a modern reply discard a malformed link carried from a classic draft', async () => {
     testState.publishReplyOptions = { content: 'Reply body', link: 'not a url' };
     await act(async () => root.render(createElement(ModernReplyForm, { cid: 'parent-cid', communityAddress: 'example.bso', postCid: 'post-cid', submitLabel: 'reply' })));

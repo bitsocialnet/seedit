@@ -27,7 +27,8 @@ const useSubmitPost = () => {
   const requireSignIn = useRequireSignIn();
 
   useEffect(() => {
-    setPublishPostStore({ communityAddress: routeCommunityAddress || '' } as Comment);
+    // The generic submit route resumes the draft, including a destination chosen in the other layout.
+    if (routeCommunityAddress) setPublishPostStore({ communityAddress: routeCommunityAddress } as Comment);
   }, [routeCommunityAddress, setPublishPostStore]);
 
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress) } : undefined);
