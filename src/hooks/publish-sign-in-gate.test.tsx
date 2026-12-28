@@ -119,6 +119,7 @@ describe('publishing needs a signed-in account', () => {
     [undefined, true, -1],
     [0, true, -1],
     [-1, false, 0],
+    [1, true, 0],
   ] as const)('shows the implicit vote on my reply without publishing anything until I click (stored vote %s)', async (vote, selected, sent) => {
     testState.ownComment = true;
     testState.vote = vote;

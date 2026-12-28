@@ -8,9 +8,10 @@ import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 const useUpvote = (comment: Comment): [boolean, () => void] => {
   const { vote } = useAccountVote({ commentCid: comment?.cid });
   const isOwnReply = useIsAccountComment(comment?.parentCid ? { comment } : undefined);
-  // Replies start with a display point. Its author can remove that point with a downvote or restore it by clearing the downvote.
-  const upvoted = isOwnReply ? vote !== -1 : vote === 1;
-  const nextVote = isOwnReply ? (upvoted ? -1 : 0) : upvoted ? 0 : 1;
+  // Only the implicit starting point requires a downvote. Clear either kind of stored self-vote first.
+  const implicit = isOwnReply && !vote;
+  const upvoted = implicit || vote === 1;
+  const nextVote = implicit ? -1 : isOwnReply || upvoted ? 0 : 1;
 
   const publishVoteOptions = useMemo(
     () => ({
