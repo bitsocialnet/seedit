@@ -16,6 +16,10 @@
   margin-bottom: 40px;
 }
 
+.fields {
+  display: contents;
+}
+
 .content button, .content label {
   cursor: pointer;
 }
