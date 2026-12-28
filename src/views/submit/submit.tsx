@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
@@ -19,8 +19,9 @@ import styles from './submit.module.css';
 import InfoTooltip from '../../components/info-tooltip';
 import { SubmitProfilePreference } from '../../components/profile-preferences';
 import CrosspostPreview from '../../components/crosspost-preview';
+import PostMediaWarning from '../../components/post-media-warning';
 
-const UrlField = memo(function UrlField() {
+const UrlField = memo(function UrlField({ linkRequired, linkRequirementError }: Pick<ReturnType<typeof useSubmitPost>, 'linkRequired' | 'linkRequirementError'>) {
   const { t } = useTranslation();
   const url = usePublishPostStore((state) => state.link);
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
@@ -50,19 +51,24 @@ const UrlField = memo(function UrlField() {
       ) : (
         <>
           <span className={styles.boxTitleOptional}>url</span>
-          <span className={styles.optional}> ({t('optional')})</span>
+          {linkRequired ? '*' : <span className={styles.optional}> ({t('optional')})</span>}
         </>
       )}
       <div className={styles.boxContent}>
         {url && (
-          <span className={styles.urlCancelButton} onClick={() => setPublishPostStore({ link: undefined })}>
+          <button type='button' className={styles.urlCancelButton} aria-label={`${t('remove')} URL`} onClick={() => setPublishPostStore({ link: '' })}>
             x
-          </span>
+          </button>
         )}
         <input
           className={`${styles.input} ${styles.inputUrl}`}
           type='text'
+          id='submit-link'
           value={url ?? ''}
+          aria-label='URL'
+          aria-required={linkRequired}
+          aria-invalid={Boolean(url && linkRequirementError)}
+          aria-describedby={linkRequirementError ? 'post-link-requirement' : undefined}
           autoCorrect='off'
           autoComplete='off'
           spellCheck='false'
@@ -134,16 +140,8 @@ const GalleryThumbnail = ({ mediaInfo }: { mediaInfo: GalleryMediaInfo }) => {
 /** The post's media after its link, shown when the community takes a gallery or the draft already has one. */
 const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError }: { maxGalleryItems: number; galleryError: string | undefined }) {
   const { t } = useTranslation();
-  const { mediaInfos, itemCount, canAddItems, addUrl, removeItem } = usePostGalleryDraft(maxGalleryItems);
+  const { mediaInfos, itemCount, canAddItems, url, urlError, changeUrl, addItem, removeItem } = usePostGalleryDraft(maxGalleryItems);
   const dropzone = usePostMediaDropzone(maxGalleryItems);
-  const [url, setUrl] = useState('');
-
-  const addItem = () => {
-    if (!url.trim()) return;
-    const error = addUrl(url);
-    if (error) alert(error);
-    else setUrl('');
-  };
 
   return (
     <div className={styles.box}>
@@ -164,7 +162,9 @@ const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError 
           </ul>
         )}
         {galleryError ? (
-          <div className={styles.galleryError}>{galleryError}</div>
+          <div className={styles.galleryError} role='alert'>
+            {galleryError}
+          </div>
         ) : (
           canAddItems && (
             <>
@@ -178,7 +178,9 @@ const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError 
                   autoCorrect='off'
                   autoComplete='off'
                   spellCheck='false'
-                  onChange={(e) => setUrl(e.target.value)}
+                  aria-invalid={Boolean(urlError)}
+                  aria-describedby={urlError ? 'gallery-url-error' : undefined}
+                  onChange={(e) => changeUrl(e.target.value)}
                   onKeyDown={(e) => {
                     // Not while an input method is composing, where Enter picks a candidate.
                     if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -191,6 +193,11 @@ const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError 
                   {t('add')}
                 </button>
               </div>
+              {urlError && (
+                <div id='gallery-url-error' role='alert' className={styles.galleryError}>
+                  {urlError}
+                </div>
+              )}
             </>
           )
         )}
@@ -204,7 +211,7 @@ const GalleryField = memo(function GalleryField({ maxGalleryItems, galleryError 
   );
 });
 
-const TitleField = memo(function TitleField() {
+const TitleField = memo(function TitleField({ invalid }: { invalid: boolean }) {
   const { t } = useTranslation();
   const title = usePublishPostStore((state) => state.title);
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
@@ -215,11 +222,21 @@ const TitleField = memo(function TitleField() {
       <div className={styles.boxContent}>
         <textarea
           className={`${styles.input} ${styles.inputTitle}`}
-          value={title}
+          id='submit-title'
+          value={title ?? ''}
+          aria-label={t('title')}
+          aria-required='true'
+          aria-invalid={invalid}
+          aria-describedby={invalid ? 'submit-title-error' : undefined}
           onChange={(e) => {
             setPublishPostStore({ title: e.target.value });
           }}
         />
+        {invalid && (
+          <div role='alert' id='submit-title-error' className={styles.galleryError}>
+            {t('required')}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -277,7 +294,7 @@ const ContentField = memo(function ContentField() {
   );
 });
 
-const CommunityAddressField = memo(function CommunityAddressField() {
+const CommunityAddressField = memo(function CommunityAddressField({ invalid }: { invalid: boolean }) {
   const { t } = useTranslation();
   const { subscriptions } = useAccount() || {};
   const defaultCommunityAddresses = useDefaultSubscriptionAddresses();
@@ -291,31 +308,6 @@ const CommunityAddressField = memo(function CommunityAddressField() {
   // Generate random suggestions derived from defaults without an effect
   const randomCommunitySuggestions = useMemo(() => getRandomCommunities(defaultCommunityAddresses, 10), [defaultCommunityAddresses]);
   const listSource = subscriptions?.length > 5 ? subscriptions : randomCommunitySuggestions;
-
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown') {
-        setActiveDropdownIndex((prevIndex) => (prevIndex < filteredCommunityAddresses.length - 1 ? prevIndex + 1 : prevIndex));
-      } else if (e.key === 'ArrowUp') {
-        setActiveDropdownIndex((prevIndex) => (prevIndex > 0 ? prevIndex - 1 : 0));
-      } else if (e.key === 'Enter') {
-        if (activeDropdownIndex !== -1) {
-          const selectedAddress = filteredCommunityAddresses[activeDropdownIndex];
-          setPublishPostStore({ communityAddress: selectedAddress } as any);
-        }
-        setActiveDropdownIndex(-1);
-        setIsInputAddressFocused(false);
-      }
-    },
-    [filteredCommunityAddresses, activeDropdownIndex, setPublishPostStore],
-  );
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [handleKeyDown]);
 
   const handleCommunitySelect = (communityAddress: string) => {
     setPublishPostStore({ communityAddress } as any);
@@ -351,10 +343,16 @@ const CommunityAddressField = memo(function CommunityAddressField() {
         <span className={styles.boxSubtitle}>{t('community_address')}:</span>
         <input
           className={`${styles.input} ${styles.inputCommunity}`}
+          id='submit-community'
+          aria-label={t('community_address')}
+          aria-required='true'
+          aria-invalid={invalid}
+          aria-describedby={invalid ? 'submit-community-error' : undefined}
           type='text'
           value={getDisplayAddress(inputAddress ?? '')}
           onChange={(e) => {
             setPublishPostStore({ communityAddress: e.target.value } as any);
+            setActiveDropdownIndex(-1);
           }}
           autoCorrect='off'
           autoComplete='off'
@@ -362,12 +360,23 @@ const CommunityAddressField = memo(function CommunityAddressField() {
           onFocus={() => setIsInputAddressFocused(true)}
           onBlur={() => setTimeout(() => setIsInputAddressFocused(false), 100)}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
             if (e.key === 'Enter') {
               e.preventDefault();
-              (e.target as HTMLInputElement).blur();
+              const selectedAddress = filteredCommunityAddresses[activeDropdownIndex];
+              if (inputAddress && selectedAddress) handleCommunitySelect(selectedAddress);
+              e.currentTarget.blur();
+            } else if (inputAddress && filteredCommunityAddresses.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+              e.preventDefault();
+              setActiveDropdownIndex((index) => (e.key === 'ArrowDown' ? Math.min(index + 1, filteredCommunityAddresses.length - 1) : Math.max(index - 1, 0)));
             }
           }}
         />
+        {invalid && (
+          <div role='alert' id='submit-community-error' className={styles.galleryError}>
+            {t('required')}
+          </div>
+        )}
         {inputAddress && isInputAddressFocused && filteredCommunityAddresses.length > 0 && communitiesDropdown}
         <div className={styles.subsDescription}>{subscriptions?.length > 5 ? t('submit_subscriptions') : t('submit_subscriptions_notice')}</div>
         <div className={styles.subs}>
@@ -472,7 +481,24 @@ const SubmitPage = () => {
   const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
   // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
   const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
-  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost } = useSubmitPost();
+  const {
+    communityAddress,
+    community,
+    shortAddress,
+    isOffline,
+    offlineTitle,
+    maxGalleryItems,
+    galleryError,
+    linkRequired,
+    linkRequirementError,
+    invalidField,
+    submitPost,
+  } = useSubmitPost();
+  const linkWarning = linkRequirementError ?? (invalidField === 'link' ? t('invalid_url_alert') : undefined);
+  const onSubmit = () => {
+    const invalid = submitPost();
+    if (invalid) document.getElementById(`submit-${invalid}`)?.focus();
+  };
   const { rules, title: communityTitle } = community;
 
   const documentTitle = t('submit_to_string', {
@@ -510,22 +536,28 @@ const SubmitPage = () => {
             <CrosspostField />
           ) : (
             <>
-              <UrlField />
+              <UrlField linkRequired={linkRequired} linkRequirementError={linkWarning} />
               {/* One upload form at a time: the gallery's takes files for an empty link too. */}
               {!link && !hasGallery && !isUploadingGallery && <UploadMediaForm maxGalleryItems={maxGalleryItems} />}
               {(hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />}
             </>
           )}
-          <TitleField />
+          <PostMediaWarning className={styles.galleryError} />
+          {linkWarning && (
+            <div role='status' id='post-link-requirement' className={styles.galleryError}>
+              {linkWarning}
+            </div>
+          )}
+          <TitleField invalid={invalidField === 'title'} />
           <ContentField />
-          <CommunityAddressField />
+          <CommunityAddressField invalid={invalidField === 'community'} />
           {rules?.length > 0 && <RulesInfo shortAddress={shortAddress || ''} rules={rules} />}
           <SubmitOptions />
           <SubmitProfilePreference destination={communityAddress} />
           <div className={`${styles.box} ${styles.notice}`}>{t('submit_notice')}</div>
           <div>*{t('required')}</div>
           <div className={styles.submit}>
-            <button className={styles.submitButton} onClick={submitPost} disabled={isUploadingMedia}>
+            <button className={styles.submitButton} onClick={onSubmit} disabled={isUploadingMedia || Boolean(linkRequirementError) || Boolean(galleryError)}>
               {t('submit')}
             </button>
           </div>

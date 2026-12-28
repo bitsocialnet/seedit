@@ -655,5 +655,8 @@
   "local_community_karma": "Yhteisökohtainen karma tällä laitteella",
   "rpc_saved_status": "{{status}} (tallennettu RPC-yhteys)",
   "rpc_not_configured": "RPC-osoitetta ei ole tallennettu",
-  "local_account_backup_notice": "Tilisi avain on tallennettu tälle laitteelle. Seedit ei varmuuskopioi sitä automaattisesti."
+  "local_account_backup_notice": "Tilisi avain on tallennettu tälle laitteelle. Seedit ei varmuuskopioi sitä automaattisesti.",
+  "post_link_rules": "Julkaisujen linkit",
+  "post_requires_link": "Julkaisuissa on oltava HTTPS-linkki.",
+  "post_requires_media": "Julkaisuissa on oltava suora HTTPS-linkki kuvaan, videoon tai äänitiedostoon."
 }

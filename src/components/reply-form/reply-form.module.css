@@ -1,3 +1,10 @@
+.warning {
+  color: var(--red);
+  font-size: 13px;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
 .infobar {
   width: 100%;
   box-sizing: border-box;

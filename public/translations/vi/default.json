@@ -656,5 +656,8 @@
   "local_community_karma": "Karma theo cộng đồng trên thiết bị này",
   "rpc_saved_status": "{{status}} (kết nối RPC đã lưu)",
   "rpc_not_configured": "Chưa lưu URL RPC nào",
-  "local_account_backup_notice": "Khóa tài khoản của bạn được lưu trên thiết bị này. Seedit không tự động sao lưu khóa này."
+  "local_account_backup_notice": "Khóa tài khoản của bạn được lưu trên thiết bị này. Seedit không tự động sao lưu khóa này.",
+  "post_link_rules": "Liên kết trong bài đăng",
+  "post_requires_link": "Bài đăng phải có liên kết HTTPS.",
+  "post_requires_media": "Bài đăng phải có liên kết HTTPS trực tiếp đến hình ảnh, video hoặc tệp âm thanh."
 }

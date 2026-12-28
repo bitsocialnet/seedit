@@ -17,6 +17,7 @@ import { getChallengesOptions, getDefaultChallengeName } from '../lib/utils/chal
 import { getCommunityLoadError } from '../lib/utils/community-load-utils';
 import { getCommunityPath } from '../lib/utils/community-route-utils';
 import { isDirectoryCode } from '../lib/utils/directory-codes';
+import type { PostLinkRequirements } from '../lib/utils/post-link-utils';
 import { isUserOwnerOrAdmin, type Roles } from '../lib/utils/user-utils';
 import { isCommunitySettingsView, isCreateCommunityView } from '../lib/utils/view-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
@@ -28,11 +29,19 @@ import { useForgeCommunity, useForgeHosting } from './use-forge-hosting';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 import { useRequireSignIn, useSignIn } from './use-sign-in';
 
-/** The community's features with its post gallery limit set; 0 removes the key, which pkc-js reads as galleries off. */
-const withMaxPostGalleryItems = (features: Record<string, unknown> | undefined, limit: number) => {
+/** A features edit replaces the entire object. Apply only changed fields to the latest record. */
+const withPostFeatures = (features: Record<string, unknown> | undefined, limit: number | undefined, links: PostLinkRequirements | undefined) => {
   const nextFeatures = { ...features };
-  if (limit > 0) nextFeatures.maxPostGalleryItems = limit;
-  else delete nextFeatures.maxPostGalleryItems;
+  if (limit !== undefined) {
+    if (limit > 0) nextFeatures.maxPostGalleryItems = limit;
+    else delete nextFeatures.maxPostGalleryItems;
+  }
+  if (links?.requirePostLinkIsMedia !== undefined) {
+    if (links.requirePostLinkIsMedia) nextFeatures.requirePostLinkIsMedia = true;
+    else delete nextFeatures.requirePostLinkIsMedia;
+  }
+  if (links?.requirePostLinkIsMedia || links?.requirePostLink) nextFeatures.requirePostLink = true;
+  else if (links?.requirePostLink === false) delete nextFeatures.requirePostLink;
   return nextFeatures;
 };
 
@@ -207,6 +216,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   // read the outcome of the call they awaited from this ref
   const actionErrorRef = useRef<Error | undefined>(undefined);
   const draftGalleryLimit = useCommunitySettingsStore((state) => state.maxPostGalleryItems);
+  const draftPostLinks = useCommunitySettingsStore((state) => state.postLinkRequirements);
   const { codes } = useDirectoryRegistry();
   const requestedCode = useCommunitySettingsStore((state) => state.proposedDirectory);
   const directoryCode = isCreating && isDirectoryCode(requestedCode, codes) ? requestedCode : '';
@@ -216,8 +226,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   const draftOptions = {
     ...publishOptions,
     ...(directoryRules?.length && { rules: [...new Set([...directoryRules, ...(publishOptions.rules ?? [])])] }),
-    // An edit that carries features replaces all of them, so a changed gallery limit goes in with the community's current ones.
-    ...(draftGalleryLimit !== undefined && { features: withMaxPostGalleryItems(features, draftGalleryLimit) }),
+    ...((draftGalleryLimit !== undefined || draftPostLinks) && { features: withPostFeatures(features, draftGalleryLimit, draftPostLinks) }),
   };
   const onError = (actionError: Error) => {
     actionErrorRef.current = actionError;

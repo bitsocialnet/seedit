@@ -329,6 +329,24 @@ describe('CommunitySettings field rendering', () => {
     expect(controls.map((button) => button.textContent)).toEqual(['Show Group Settings', 'Show Group Settings', 'Hide Group Settings']);
   });
 
+  it('changes post link rules without dropping other current features', async () => {
+    testState.community = { ...testState.community, features: { requirePostLink: true, maxPostGalleryItems: 3 } };
+    await render();
+    const requireLink = container.querySelector<HTMLInputElement>('input[name="requirePostLink"]');
+    const requireMedia = container.querySelector<HTMLInputElement>('input[name="requirePostLinkIsMedia"]');
+    expect(requireLink?.checked).toBe(true);
+    expect(requireMedia?.checked).toBe(false);
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+
+    await act(async () => requireMedia!.click());
+    await changeInput(container.querySelector<HTMLInputElement>('input[aria-label="gallery"]')!, '5');
+    expect(testState.lastEditOptions?.features).toEqual({ requirePostLink: true, requirePostLinkIsMedia: true, maxPostGalleryItems: 5 });
+
+    await act(async () => requireMedia!.click());
+    await act(async () => requireLink!.click());
+    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 5 });
+  });
+
   it('sets the post gallery limit with the community features it keeps', async () => {
     testState.community = { ...testState.community, features: { requirePostLink: true } };
     await render();

@@ -656,5 +656,8 @@
   "local_community_karma": "Karma pr. fællesskab på denne enhed",
   "rpc_saved_status": "{{status}} (gemt RPC-forbindelse)",
   "rpc_not_configured": "Ingen RPC-URL er gemt",
-  "local_account_backup_notice": "Din kontonøgle er gemt på denne enhed. Seedit sikkerhedskopierer den ikke automatisk."
+  "local_account_backup_notice": "Din kontonøgle er gemt på denne enhed. Seedit sikkerhedskopierer den ikke automatisk.",
+  "post_link_rules": "Links i opslag",
+  "post_requires_link": "Opslag skal indeholde et HTTPS-link.",
+  "post_requires_media": "Opslag skal indeholde et direkte HTTPS-link til et billede, en video eller en lydfil."
 }

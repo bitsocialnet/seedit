@@ -656,5 +656,8 @@
   "local_community_karma": "Bu cihazda topluluğa göre karma",
   "rpc_saved_status": "{{status}} (kayıtlı RPC bağlantısı)",
   "rpc_not_configured": "Kayıtlı RPC adresi yok",
-  "local_account_backup_notice": "Hesap anahtarınız bu cihazda saklanır. Seedit anahtarınızı otomatik olarak yedeklemez."
+  "local_account_backup_notice": "Hesap anahtarınız bu cihazda saklanır. Seedit anahtarınızı otomatik olarak yedeklemez.",
+  "post_link_rules": "Gönderi bağlantıları",
+  "post_requires_link": "Gönderilerde bir HTTPS bağlantısı bulunmalıdır.",
+  "post_requires_media": "Gönderilerde doğrudan bir resim, video veya ses dosyasına yönlendiren bir HTTPS bağlantısı bulunmalıdır."
 }

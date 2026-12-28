@@ -656,5 +656,8 @@
   "local_community_karma": "Karma per fellesskap på denne enheten",
   "rpc_saved_status": "{{status}} (lagret RPC-tilkobling)",
   "rpc_not_configured": "Ingen RPC-adresse er lagret",
-  "local_account_backup_notice": "Kontonøkkelen din er lagret på denne enheten. Seedit tar ikke automatisk sikkerhetskopi av den."
+  "local_account_backup_notice": "Kontonøkkelen din er lagret på denne enheten. Seedit tar ikke automatisk sikkerhetskopi av den.",
+  "post_link_rules": "Lenker i innlegg",
+  "post_requires_link": "Innlegg må inneholde en HTTPS-lenke.",
+  "post_requires_media": "Innlegg må inneholde en direkte HTTPS-lenke til et bilde, en video eller en lydfil."
 }

@@ -6,6 +6,16 @@ afterEach(() => {
 });
 
 describe('usePublishPostStore', () => {
+  it('distinguishes clearing the destination from an unrelated field change', () => {
+    const { setPublishPostStore } = usePublishPostStore.getState();
+    setPublishPostStore({ communityAddress: 'example.bso' });
+    setPublishPostStore({ title: 'My draft' });
+    expect(usePublishPostStore.getState().communityAddress).toBe('example.bso');
+    setPublishPostStore({ communityAddress: '' });
+    expect(usePublishPostStore.getState().communityAddress).toBeUndefined();
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ title: 'My draft', communityAddress: undefined });
+  });
+
   it('builds publish options with the current community address field', () => {
     usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'interestingasfuck.bso', title: 'Test post' });
 

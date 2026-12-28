@@ -16,6 +16,7 @@ const testState = vi.hoisted(() => ({
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
   lastOptions: undefined as Record<string, any> | undefined,
+  routeCommunityAddress: undefined as string | undefined,
   publishComment: vi.fn(),
   translate: vi.fn((key: string) => key),
   communityFieldRender: vi.fn(),
@@ -107,7 +108,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 vi.mock('../../hooks/use-default-subscriptions', () => ({
-  useDefaultSubscriptionAddresses: () => [],
+  useDefaultSubscriptionAddresses: () => ['other.bso'],
   useDefaultSubscriptions: () => [],
 }));
 
@@ -116,7 +117,7 @@ vi.mock('../../hooks/use-is-community-offline', () => ({
 }));
 
 vi.mock('../../hooks/use-resolved-community-route', () => ({
-  default: () => ({ communityAddress: 'example.bso' }),
+  default: () => ({ communityAddress: testState.routeCommunityAddress }),
 }));
 
 vi.mock('../../lib/utils/media-utils', async (importOriginal) => ({
@@ -147,6 +148,7 @@ describe('SubmitPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
+    testState.routeCommunityAddress = 'example.bso';
     testState.platform = 'web';
     testState.account = { subscriptions: [] };
     testState.communityChallenges = undefined;
@@ -262,6 +264,18 @@ describe('SubmitPage', () => {
     expect(spoiler.checked).toBe(false);
     expect(usePublishPostStore.getState().spoiler).toBe(undefined);
     expect(testState.lastOptions?.spoiler).toBe(undefined);
+  });
+
+  it('keeps a selected destination when returning to a generic draft and honors a later routed destination', async () => {
+    await act(async () => root.render(null));
+    testState.routeCommunityAddress = undefined;
+    usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso', title: 'Unsaved title' });
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ communityAddress: 'other.bso', title: 'Unsaved title' });
+    await act(async () => root.render(null));
+    testState.routeCommunityAddress = 'new.bso';
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ communityAddress: 'new.bso', title: 'Unsaved title' });
   });
 
   it('routes challenge cancellation to the current usePublishComment abandonPublish', async () => {
@@ -490,9 +504,11 @@ describe('SubmitPage', () => {
 
     // The page goes away (a post submitted just before navigates to the profile) while the native picker is open.
     act(() => root.unmount());
+    androidPublishPostStore.getState().setMediaWarning({ key: 'gallery_limit_alert', max: 2 });
     await act(async () => finishPick({ kind: 'picked', id: 'pick-1', name: 'photo.png', mimeType: 'image/png', webPath: 'blob:photo' }));
     expect(testState.mediaUpload.uploadMedia).not.toHaveBeenCalled();
     expect(androidPublishPostStore.getState().mediaUpload).toBeUndefined();
+    expect(androidPublishPostStore.getState().mediaWarning).toEqual({ key: 'gallery_limit_alert', max: 2 });
 
     root = createRoot(container);
     await renderPage();
@@ -536,14 +552,93 @@ describe('SubmitPage', () => {
     expect(testState.analyticsMock.mock.calls).toEqual([['post_upload_failed', { kind: 'post' }]]);
   });
 
+  it.each([
+    [{ requirePostLink: true }, undefined, 'post_requires_link'],
+    [{ requirePostLink: true }, 'http://example.com/photo.png', 'post_requires_link'],
+    [{ requirePostLinkIsMedia: true }, undefined, 'post_requires_media'],
+    [{ requirePostLinkIsMedia: true }, 'https://example.com/article', 'post_requires_media'],
+  ] as const)('shows a community link requirement and stops an incompatible post (%o, %s)', async (features, link, message) => {
+    testState.communityRecord = { features };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso', title: 'Private title', link } as any));
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    expect(container.textContent).toContain(message);
+    await act(async () => submit.click());
+    expect(testState.publishComment).not.toHaveBeenCalled();
+
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/photo.PNG?size=large' } as any));
+    expect(container.textContent).not.toContain(message);
+    await act(async () => submit.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+  });
+
+  it('lets the author clear a link and shows the requirement again', async () => {
+    testState.communityRecord = { features: { requirePostLink: true } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso', link: 'https://example.com' } as any));
+    const field = container.querySelector<HTMLInputElement>('[aria-label="URL"]')!;
+    expect(field.getAttribute('aria-required')).toBe('true');
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="remove URL"]')!.click());
+    expect(field.value).toBe('');
+    expect(container.textContent).toContain('post_requires_link');
+  });
+
   it('counts a post the form rejects, without publishing it', async () => {
     vi.stubGlobal('alert', vi.fn());
     const submitButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit');
     await act(async () => submitButton?.click());
 
-    expect(alert).toHaveBeenCalledWith('Missing title');
+    expect(alert).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('required');
+    expect(document.activeElement).toBe(container.querySelector('textarea'));
     expect(testState.publishComment).not.toHaveBeenCalled();
     expect(testState.analyticsMock.mock.calls).toEqual([['post_validation_failed', { kind: 'post' }]]);
+  });
+
+  it('points to the first invalid field, preserving the draft and clearing warnings as it is corrected', async () => {
+    vi.stubGlobal('alert', vi.fn());
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    const setDraft = (changes: Record<string, string>) => act(async () => usePublishPostStore.getState().setPublishPostStore(changes as any));
+    await setDraft({ title: '  ', link: 'partial', communityAddress: '' });
+    await act(async () => submit.click());
+    expect(document.activeElement).toBe(container.querySelector('textarea'));
+    await setDraft({ title: 'Draft title' });
+    await act(async () => submit.click());
+    expect(container.textContent).toContain('invalid_url_alert');
+    expect(document.activeElement).toBe(container.querySelector('input[aria-label="URL"]'));
+    await setDraft({ link: '' });
+    await act(async () => submit.click());
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('required');
+    expect(document.activeElement).toBe(container.querySelector('input[aria-label="community_address"]'));
+    expect(testState.publishComment).not.toHaveBeenCalled();
+    await setDraft({ communityAddress: 'example.bso' });
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => submit.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+    expect(testState.lastOptions?.title).toBe('Draft title');
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('lets Enter commit input method text and limits destination shortcuts to that field', async () => {
+    const destination = container.querySelector<HTMLInputElement>('#submit-community')!;
+    const title = container.querySelector<HTMLTextAreaElement>('#submit-title')!;
+    const press = async (target: HTMLElement, key: string, isComposing = false) => {
+      await act(async () => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, isComposing }));
+      });
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'othe' } as any));
+    await act(async () => destination.focus());
+    await press(destination, 'ArrowDown');
+    await press(destination, 'Enter', true);
+    expect(document.activeElement).toBe(destination);
+    expect(destination.value).toBe('othe');
+    await act(async () => title.focus());
+    await press(title, 'ArrowDown');
+    await press(title, 'Enter');
+    expect(destination.value).toBe('othe');
+    await act(async () => destination.focus());
+    await press(destination, 'ArrowDown');
+    await press(destination, 'Enter');
+    expect(destination.value).toBe('other.bso');
   });
 
   it('reports a failed publish to the attempt the post was submitted with, and nothing for a submit', async () => {
@@ -600,7 +695,8 @@ describe('SubmitPage', () => {
 
       // Only the files that fit are sent, and the one left over is explained.
       expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledTimes(3);
-      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_limit_alert');
       expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/a.png');
       expect(usePublishPostStore.getState().gallery).toEqual([
         { url: 'https://forgeimg.net/b.mp4', htmlTagName: 'video' },
@@ -699,7 +795,8 @@ describe('SubmitPage', () => {
 
       testState.mediaUpload.uploadPhase = null;
       await act(async () => finishUpload('https://forgeimg.net/a.png'));
-      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_limit_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
       expect(buttonWithText('submit')?.disabled).toBe(false);
     });
@@ -719,7 +816,8 @@ describe('SubmitPage', () => {
       await renderPage();
       await act(async () => finishUpload('https://forgeimg.net/a.png'));
 
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
     });
 
@@ -756,7 +854,8 @@ describe('SubmitPage', () => {
       await renderPage();
       await finishUpload('https://forgeimg.net/a.png');
 
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
     });
 
@@ -796,7 +895,8 @@ describe('SubmitPage', () => {
 
       await typeInto(galleryUrlField()!, 'https://example.com/page');
       await act(async () => buttonWithText('add')?.click());
-      expect(alert).toHaveBeenCalledWith('gallery_item_not_media_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_item_not_media_alert');
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
 
       await typeInto(galleryUrlField()!, 'https://example.com/photo.jpg');
@@ -824,7 +924,8 @@ describe('SubmitPage', () => {
       expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(container.querySelector('button[aria-label="remove"]')).not.toBeNull();
       await act(async () => buttonWithText('submit')?.click());
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(testState.publishComment).not.toHaveBeenCalled();
     });
   });

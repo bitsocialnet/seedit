@@ -656,5 +656,8 @@
   "local_community_karma": "इस डिवाइस पर हर समुदाय का कर्मा",
   "rpc_saved_status": "{{status}} (सहेजा गया RPC कनेक्शन)",
   "rpc_not_configured": "कोई RPC URL नहीं सहेजा गया",
-  "local_account_backup_notice": "आपके खाते की कुंजी इस डिवाइस पर रखी गई है। Seedit इसका बैकअप अपने आप नहीं बनाता।"
+  "local_account_backup_notice": "आपके खाते की कुंजी इस डिवाइस पर रखी गई है। Seedit इसका बैकअप अपने आप नहीं बनाता।",
+  "post_link_rules": "पोस्ट के लिंक",
+  "post_requires_link": "पोस्ट में HTTPS लिंक होना चाहिए।",
+  "post_requires_media": "पोस्ट में किसी तस्वीर, वीडियो या ऑडियो फ़ाइल का सीधा HTTPS लिंक होना चाहिए।"
 }

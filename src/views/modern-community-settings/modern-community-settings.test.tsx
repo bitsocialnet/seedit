@@ -273,6 +273,23 @@ describe('ModernCommunitySettings', () => {
     expect(testState.lastEditOptions).not.toHaveProperty('features');
   });
 
+  it('shows that requiring media also requires a link and preserves unrelated feature changes', async () => {
+    await render();
+    const requireLink = container.querySelector<HTMLInputElement>('input[name="requirePostLink"]');
+    const requireMedia = container.querySelector<HTMLInputElement>('input[name="requirePostLinkIsMedia"]');
+    expect(requireMedia?.checked).toBe(false);
+    await act(async () => requireMedia!.click());
+    expect(requireLink?.checked).toBe(true);
+    expect(requireLink?.disabled).toBe(true);
+    testState.community = { ...testState.community, features: { maxPostGalleryItems: 4 } };
+    await render();
+    expect(testState.lastEditOptions?.features).toEqual({ requirePostLink: true, requirePostLinkIsMedia: true, maxPostGalleryItems: 4 });
+    await act(async () => requireMedia!.click());
+    expect(requireLink?.disabled).toBe(false);
+    expect(requireLink?.checked).toBe(false);
+    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 4 });
+  });
+
   it("sends a changed gallery limit with the community's current features, and leaves them alone otherwise", async () => {
     await render();
     // a newer record arrives after the draft started
@@ -368,6 +385,7 @@ describe('ModernCommunitySettings', () => {
     testState.community = {
       ...testState.community,
       settings: undefined,
+      features: { requirePostLinkIsMedia: true },
       challenges: [{ type: 'text/plain', description: 'Question challenge', exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }] }],
     };
     await render();
@@ -375,6 +393,7 @@ describe('ModernCommunitySettings', () => {
     expect(container.textContent).toContain('owner_settings_notice');
     expect(container.querySelector('button[type="submit"]')).toBeNull();
     expect(container.querySelector('input')).toBeNull();
+    expect(container.textContent).toContain('post_requires_media');
     expect(container.textContent).toContain('author passed challenge 2');
     expect(container.textContent).toContain("author's role is owner or admin");
     testState.account = { author: { address: 'owner.bso' } };

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ErrorCode, useDropzone, type FileRejection } from 'react-dropzone';
 import { Capacitor } from '@capacitor/core';
 import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
@@ -26,7 +25,7 @@ const isGalleryMedia = ({ mimeType, name }: AttachedMedia) => {
  * until the uploads finish.
  */
 const usePostMediaDropzone = (maxGalleryItems = 0) => {
-  const { t } = useTranslation();
+  const setMediaWarning = usePublishPostStore((state) => state.setMediaWarning);
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
   const setMediaUpload = usePublishPostStore((state) => state.setMediaUpload);
   const communityAddress = usePublishPostStore((state) => state.communityAddress);
@@ -89,7 +88,7 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
       }
     }
     // Without a gallery the post takes one file, as before galleries: the first one.
-    if (alertKey && maxItems > 0) window.alert(t(alertKey, { max: maxItems }));
+    setMediaWarning(alertKey && maxItems > 0 ? { key: alertKey, max: maxItems } : undefined);
     return selected;
   };
 
@@ -111,7 +110,7 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
     }
     setPublishPostStore({ link: nextLink, gallery: nextGallery });
     // Only files chosen for the gallery can be left out here, so the post always says why.
-    if (alertKey) window.alert(t(alertKey, { max: maxItems }));
+    if (alertKey) setMediaWarning({ key: alertKey, max: maxItems });
   };
 
   // A failed upload is a failed post attempt of its own: the post cannot carry the file, and the files after it are not sent.
@@ -168,6 +167,8 @@ const usePostMediaDropzone = (maxGalleryItems = 0) => {
     // The native picker keeps the file native-side, so a video never crosses the bridge as base64.
     setIsChoosingFile(true);
     const media = await pickAndroidMedia();
+    // A previous form's picker must not clear a warning on the current draft.
+    if (!mountedRef.current) return;
     setIsChoosingFile(false);
     if (media) await upload(selectMedia([media]));
   };

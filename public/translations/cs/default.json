@@ -656,5 +656,8 @@
   "local_community_karma": "Karma podle komunit na tomto zařízení",
   "rpc_saved_status": "{{status}} (uložené připojení RPC)",
   "rpc_not_configured": "Není uložená žádná adresa URL pro RPC",
-  "local_account_backup_notice": "Klíč k účtu máte na tomto zařízení. Seedit ho automaticky nezálohuje."
+  "local_account_backup_notice": "Klíč k účtu máte na tomto zařízení. Seedit ho automaticky nezálohuje.",
+  "post_link_rules": "Odkazy v příspěvcích",
+  "post_requires_link": "Příspěvky musí obsahovat odkaz HTTPS.",
+  "post_requires_media": "Příspěvky musí obsahovat přímý odkaz HTTPS na obrázek, video nebo zvukový soubor."
 }

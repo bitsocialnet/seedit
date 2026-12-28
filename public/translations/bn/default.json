@@ -656,5 +656,8 @@
   "local_community_karma": "এই ডিভাইসে কমিউনিটি অনুযায়ী কার্মা",
   "rpc_saved_status": "{{status}} (সংরক্ষিত RPC সংযোগ)",
   "rpc_not_configured": "কোনো RPC URL সংরক্ষিত নেই",
-  "local_account_backup_notice": "আপনার অ্যাকাউন্টের চাবি এই ডিভাইসে থাকে। Seedit স্বয়ংক্রিয়ভাবে এটির ব্যাকআপ রাখে না।"
+  "local_account_backup_notice": "আপনার অ্যাকাউন্টের চাবি এই ডিভাইসে থাকে। Seedit স্বয়ংক্রিয়ভাবে এটির ব্যাকআপ রাখে না।",
+  "post_link_rules": "পোস্টের লিঙ্ক",
+  "post_requires_link": "পোস্টে একটি HTTPS লিঙ্ক থাকতে হবে।",
+  "post_requires_media": "পোস্টে ছবি, ভিডিও বা অডিও ফাইলের সরাসরি HTTPS লিঙ্ক থাকতে হবে।"
 }

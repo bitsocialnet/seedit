@@ -664,5 +664,8 @@
   "local_community_karma": "Karma by community on this device",
   "rpc_saved_status": "{{status}} (saved RPC connection)",
   "rpc_not_configured": "No RPC URL saved",
-  "local_account_backup_notice": "Your account key is stored on this device. Seedit does not back it up automatically."
+  "local_account_backup_notice": "Your account key is stored on this device. Seedit does not back it up automatically.",
+  "post_link_rules": "Post links",
+  "post_requires_link": "Posts must include an HTTPS link.",
+  "post_requires_media": "Posts must link directly to an image, video or audio file over HTTPS."
 }

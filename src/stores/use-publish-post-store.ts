@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { Comment, CommentGalleryItem, Crosspost, PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
-import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 
 type SubmitState = {
   communityAddress: string | undefined;
@@ -20,6 +19,9 @@ type SubmitState = {
    * draft, so a reset keeps it.
    */
   mediaUpload: 'link' | 'gallery' | undefined;
+  /** A rejected file can outlive its upload box when the accepted files fill the gallery. */
+  mediaWarning: { key: string; max: number } | undefined;
+  setMediaWarning: (warning: SubmitState['mediaWarning']) => void;
   setPublishPostStore: (comment: Comment) => void;
   setMediaUpload: (mediaUpload: 'link' | 'gallery' | undefined) => void;
   resetPublishPostStore: () => void;
@@ -36,13 +38,14 @@ const usePublishPostStore = create<SubmitState>((set) => ({
   gallery: undefined,
   publishCommentOptions: {},
   mediaUpload: undefined,
+  mediaWarning: undefined,
+  setMediaWarning: (mediaWarning) => set({ mediaWarning }),
   setPublishPostStore: (comment) =>
     set((state) => {
       const nextState = { ...state };
-      const commentCommunityAddress = getCommentCommunityAddress(comment);
-      const { title, content, link, spoiler, nsfw, crosspost } = comment;
+      const { communityAddress, title, content, link, spoiler, nsfw, crosspost } = comment;
 
-      if (commentCommunityAddress !== undefined) nextState.communityAddress = commentCommunityAddress;
+      if (typeof communityAddress === 'string') nextState.communityAddress = communityAddress || undefined;
       if (title !== undefined) nextState.title = title;
       if (content !== undefined) nextState.content = content || undefined;
       if (link !== undefined) nextState.link = link || undefined;
@@ -72,6 +75,7 @@ const usePublishPostStore = create<SubmitState>((set) => ({
   setMediaUpload: (mediaUpload) => set({ mediaUpload }),
   resetPublishPostStore: () =>
     set({
+      mediaWarning: undefined,
       communityAddress: undefined,
       title: undefined,
       content: undefined,

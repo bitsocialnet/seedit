@@ -656,5 +656,8 @@
   "local_community_karma": "Karma według społeczności na tym urządzeniu",
   "rpc_saved_status": "{{status}} (zapisane połączenie RPC)",
   "rpc_not_configured": "Nie zapisano adresu URL RPC",
-  "local_account_backup_notice": "Klucz Twojego konta jest zapisany na tym urządzeniu. Seedit nie tworzy automatycznie jego kopii zapasowej."
+  "local_account_backup_notice": "Klucz Twojego konta jest zapisany na tym urządzeniu. Seedit nie tworzy automatycznie jego kopii zapasowej.",
+  "post_link_rules": "Linki w postach",
+  "post_requires_link": "Posty muszą zawierać link HTTPS.",
+  "post_requires_media": "Posty muszą zawierać bezpośredni link HTTPS do obrazu, filmu lub pliku audio."
 }

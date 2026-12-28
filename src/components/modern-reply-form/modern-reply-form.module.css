@@ -1,3 +1,25 @@
+.draftLink {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.draftLink input {
+  min-width: 0;
+  flex: 1;
+  padding: 6px;
+  border: 1px solid var(--m-border);
+  border-radius: 6px;
+  background: var(--m-surface);
+  color: inherit;
+}
+
+.warning {
+  color: var(--m-danger);
+  font-size: 13px;
+  margin: 0 12px 8px;
+}
+
 .form {
   display: flex;
   flex-direction: column;
