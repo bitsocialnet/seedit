@@ -63,6 +63,23 @@ describe('Markdown', () => {
     container.remove();
   });
 
+  it('renders the formatting guide examples and ends the spoiler before the next words', async () => {
+    const content = '~~old~~ H~2~O x^2^ <spoiler>the answer</spoiler> still visible';
+    await act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content }))));
+    expect(container.querySelector('del')?.textContent).toBe('old');
+    expect(container.querySelector('sub')?.textContent).toBe('2');
+    expect(container.querySelector('sup')?.textContent).toBe('2');
+    expect(container.querySelector('.spoilerText')?.textContent).toBe('the answer');
+    expect(container.textContent).toContain('still visible');
+  });
+
+  it('shows the address of an inline Markdown image without requesting the media', async () => {
+    const content = '![Lake](https://example.org/lake.jpg)';
+    await act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content }))));
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toBe('https://example.org/lake.jpg');
+  });
+
   it('keeps links to a not-yet-known directory code as directory routes until the published codes load', async () => {
     const content = 'See https://seedit.app/#/s/dogs and s/dogs';
     const linkHrefs = () => Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'));

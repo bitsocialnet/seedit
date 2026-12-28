@@ -382,6 +382,10 @@
 }
 
 .formattingHelpButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   margin: 4px 0 -1px auto;
   font-size: 11px;
   color: var(--text-primary);

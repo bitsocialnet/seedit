@@ -62,7 +62,9 @@ const CommentEditForm = ({ commentCid, hideCommentEditForm }: CommentEditFormPro
         )}
       </div>
       <div className={formStyles.bottomArea}>
-        <span
+        <button
+          type='button'
+          aria-expanded={showFormattingHelp}
           className={formStyles.optionsButton}
           onClick={() => {
             setShowFormattingHelp(!showFormattingHelp);
@@ -72,7 +74,7 @@ const CommentEditForm = ({ commentCid, hideCommentEditForm }: CommentEditFormPro
           }}
         >
           {showFormattingHelp ? t('hide_help') : t('formatting_help')}
-        </span>
+        </button>
         <span className={formStyles.optionsButton} onClick={() => setShowOptions(!showOptions)}>
           {showOptions ? t('hide_options') : t('options')}
         </span>
