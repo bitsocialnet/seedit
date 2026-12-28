@@ -7,8 +7,12 @@ type Visit = [string, ...number[]];
 export const isVisitTrackingEnabled = (id: string) => readPreference('highlight-comments', id)[0] === 'enabled';
 
 export const setVisitTracking = (id: string, enabled: boolean) => {
-  writePreference('highlight-comments', id, enabled ? ['enabled'] : []);
-  if (!enabled) writePreference('comment-visits', id, []);
+  if (enabled && isVisitTrackingEnabled(id)) return true;
+  // Disable recording first. Never reuse history left behind by a failed clear when opting in again.
+  if (!enabled) writePreference('highlight-comments', id, []);
+  writePreference('comment-visits', id, []);
+  if (readStoredPreference('comment-visits', id).length) return false;
+  if (enabled) writePreference('highlight-comments', id, ['enabled']);
   return isVisitTrackingEnabled(id) === enabled;
 };
 

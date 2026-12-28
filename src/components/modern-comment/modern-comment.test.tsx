@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NewCommentsSince } from '../../hooks/use-new-comment';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import { loadMarkdown } from '../markdown';
 import ModernComment from './modern-comment';
@@ -81,6 +82,25 @@ describe('ModernComment actions', () => {
 
   afterEach(async () => {
     await act(async () => root.unmount());
+  });
+
+  it('marks a published reply once and skips pending, removed and older replies', async () => {
+    const show = (fields: Partial<Comment>) =>
+      act(async () =>
+        root.render(
+          createElement(
+            NewCommentsSince.Provider,
+            { value: 2 },
+            createElement(ModernComment, { reply: { ...reply, timestamp: 3, ...fields }, depth: 0, canReply: true, canVote: true }),
+          ),
+        ),
+      );
+    await show({});
+    expect(Array.from(container.querySelectorAll('span')).filter((item) => item.textContent === 'new')).toHaveLength(1);
+    for (const fields of [{ cid: undefined }, { pendingApproval: true }, { removed: true }, { timestamp: 2 }]) {
+      await show(fields);
+      expect(Array.from(container.querySelectorAll('span')).filter((item) => item.textContent === 'new')).toHaveLength(0);
+    }
   });
 
   it('keeps a linked reply eight levels down visible past the usual Continue thread limit', async () => {

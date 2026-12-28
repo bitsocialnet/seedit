@@ -668,5 +668,9 @@
   "pending_edit_info": "در انتظار تأیید این ویرایش از سوی انجمن.",
   "failed_edit_info": "انجمن این ویرایش را تأیید نکرد.",
   "leave_nsfw_communities": "از این انجمن‌های NSFW هم خارج می‌شوید؟",
-  "join_nsfw_communities": "به این انجمن‌های NSFW می‌پیوندید؟"
+  "join_nsfw_communities": "به این انجمن‌های NSFW می‌پیوندید؟",
+  "highlight_new_comments": "برجسته کردن دیدگاه‌های جدید از آخرین بازدیدم",
+  "highlight_new_comments_tip": "زمان ۳ بازدید آخر از هر یک از ۱۰۰ گفت‌وگوی اخیر در این دستگاه ذخیره می‌شود. با خاموش کردن این گزینه، این اطلاعات پاک می‌شوند.",
+  "highlight_comments_since": "برجسته کردن دیدگاه‌ها از",
+  "no_highlighting": "بدون برجسته‌سازی"
 }

@@ -668,5 +668,9 @@
   "pending_edit_info": "En attente de confirmation de cette modification par la communauté.",
   "failed_edit_info": "La communauté n’a pas confirmé cette modification.",
   "leave_nsfw_communities": "Voulez-vous aussi quitter ces communautés NSFW ?",
-  "join_nsfw_communities": "Voulez-vous rejoindre ces communautés NSFW ?"
+  "join_nsfw_communities": "Voulez-vous rejoindre ces communautés NSFW ?",
+  "highlight_new_comments": "Surligner les nouveaux commentaires depuis ma dernière visite",
+  "highlight_new_comments_tip": "Cet appareil conserve les heures de vos 3 dernières visites pour chacun des 100 derniers fils. Désactiver cette option les efface.",
+  "highlight_comments_since": "Surligner les commentaires depuis",
+  "no_highlighting": "Aucun surlignage"
 }

@@ -668,5 +668,9 @@
   "pending_edit_info": "בהמתנה לאישור העריכה על ידי הקהילה.",
   "failed_edit_info": "הקהילה לא אישרה את העריכה הזו.",
   "leave_nsfw_communities": "לעזוב גם את קהילות ה־NSFW האלה?",
-  "join_nsfw_communities": "להצטרף לקהילות ה־NSFW האלה?"
+  "join_nsfw_communities": "להצטרף לקהילות ה־NSFW האלה?",
+  "highlight_new_comments": "הדגשת תגובות חדשות מאז הביקור האחרון שלי",
+  "highlight_new_comments_tip": "במכשיר זה נשמרים זמני 3 הביקורים האחרונים בכל אחד מ־100 הדיונים האחרונים. כיבוי האפשרות ימחק אותם.",
+  "highlight_comments_since": "הדגשת תגובות מאז",
+  "no_highlighting": "ללא הדגשה"
 }

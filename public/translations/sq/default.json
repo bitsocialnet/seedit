@@ -668,5 +668,9 @@
   "pending_edit_info": "Po pritet që komuniteti ta konfirmojë këtë ndryshim.",
   "failed_edit_info": "Komuniteti nuk e konfirmoi këtë ndryshim.",
   "leave_nsfw_communities": "Të largohesh edhe nga këto bashkësi NSFW?",
-  "join_nsfw_communities": "Të bashkohesh me këto bashkësi NSFW?"
+  "join_nsfw_communities": "Të bashkohesh me këto bashkësi NSFW?",
+  "highlight_new_comments": "Thekso komentet e reja që nga vizita ime e fundit",
+  "highlight_new_comments_tip": "Në këtë pajisje ruhen oraret e deri në 3 vizitave për secilin nga 100 diskutimet e fundit. Kur e çaktivizon këtë opsion, ato fshihen.",
+  "highlight_comments_since": "Thekso komentet që nga",
+  "no_highlighting": "Pa theksim"
 }

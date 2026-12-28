@@ -117,6 +117,35 @@ describe('Post reply identity', () => {
     }
   });
 
+  it('records a hidden tab only once after it becomes visible and responds to opt-out in another tab', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      await render();
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).toBeNull();
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",123,100]]');
+      visible.mockReturnValue('visible');
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).not.toBeNull();
+      const current = localStorage.getItem('seedit:comment-visits:alice');
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe(current);
+      await act(async () => {
+        localStorage.clear();
+        window.dispatchEvent(new StorageEvent('storage'));
+      });
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).toBeNull();
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
   it('does not record a partial thread or any visits while the setting is off', async () => {
     await render();
     expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();

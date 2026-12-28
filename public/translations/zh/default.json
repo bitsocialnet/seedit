@@ -668,5 +668,9 @@
   "pending_edit_info": "正在等待社区确认此次编辑。",
   "failed_edit_info": "社区未确认此次编辑。",
   "leave_nsfw_communities": "也要退出这些 NSFW 社区吗？",
-  "join_nsfw_communities": "要加入这些 NSFW 社区吗？"
+  "join_nsfw_communities": "要加入这些 NSFW 社区吗？",
+  "highlight_new_comments": "突出显示上次访问以来的新评论",
+  "highlight_new_comments_tip": "此设备会保存最近 100 个讨论各自最多 3 次的访问时间。关闭此选项会清除这些记录。",
+  "highlight_comments_since": "突出显示此时间之后的评论",
+  "no_highlighting": "不突出显示"
 }

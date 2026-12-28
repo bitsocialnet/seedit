@@ -668,5 +668,9 @@
   "pending_edit_info": "Esperando a que la comunidad confirme esta edición.",
   "failed_edit_info": "La comunidad no confirmó esta edición.",
   "leave_nsfw_communities": "¿Quieres salir también de estas comunidades NSFW?",
-  "join_nsfw_communities": "¿Quieres unirte a estas comunidades NSFW?"
+  "join_nsfw_communities": "¿Quieres unirte a estas comunidades NSFW?",
+  "highlight_new_comments": "Resaltar los comentarios nuevos desde mi última visita",
+  "highlight_new_comments_tip": "Se guardan en este dispositivo las horas de hasta 3 visitas a cada uno de los últimos 100 hilos. Se borran al desactivar esta opción.",
+  "highlight_comments_since": "Resaltar comentarios desde",
+  "no_highlighting": "Sin resaltar"
 }
