@@ -664,5 +664,7 @@
   "ignore_role_confirm": "要在此设备上忽略你在 s/{{address}} 中的角色吗？你的角色和订阅不会改变。",
   "ignored_roles": "已忽略的角色",
   "about_moderation_team": "关于版主团队",
-  "more_moderators": "另有 {{count}} 人…"
+  "more_moderators": "另有 {{count}} 人…",
+  "pending_edit_info": "正在等待社区确认此次编辑。",
+  "failed_edit_info": "社区未确认此次编辑。"
 }

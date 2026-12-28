@@ -17,7 +17,8 @@ import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-opt
 import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
@@ -32,6 +33,7 @@ import styles from './modern-post-card.module.css';
 
 interface PostMetaProps {
   post: Comment;
+  editState?: string;
   showCommunity: boolean;
   /** Post pages show when the author last edited the post. */
   showEdited?: boolean;
@@ -41,7 +43,7 @@ interface PostMetaProps {
   inFeed?: boolean;
 }
 
-export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaProps) => {
+export const PostMeta = ({ post, editState, showCommunity, showEdited, inFeed }: PostMetaProps) => {
   const { t, i18n } = useTranslation();
   const { author, cid, edit, pendingApproval, pinned, state, timestamp } = post;
   const communityAddress = getCommentCommunityAddress(post);
@@ -76,9 +78,9 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
     </Link>
   );
   const time = (
-    <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
+    <CommentTime timestamp={timestamp} language={i18n.language}>
       {getShortTimeAgo(timestamp, i18n.language, inFeed ? 'short' : 'narrow')}
-    </time>
+    </CommentTime>
   );
   const dot = (
     <span className={styles.dot} aria-hidden='true' data-skeleton-skip>
@@ -88,6 +90,16 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
   const details = (
     <>
       {showEdited && edit?.timestamp && <span className={styles.edited}>{t('last_edited', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
+      {editState === 'failed' && (
+        <span className={`${styles.raised} ${styles.failed}`} title={t('failed_edit_info')}>
+          {t('failed_edit')}
+        </span>
+      )}
+      {editState === 'pending' && (
+        <span className={`${styles.raised} ${styles.badge}`} title={t('pending_edit_info')}>
+          {t('pending_edit')}
+        </span>
+      )}
       {pinned && (
         <span className={styles.pinned}>
           <PinIcon size={14} /> {t('announcement')}
@@ -426,7 +438,7 @@ interface ModernPostCardProps {
 const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCardProps) => {
   const { t } = useTranslation();
   // A pending mod or author edit replaces what the feed has.
-  const { editedComment } = useEditedComment({ comment: feedPost });
+  const { editedComment, state: editState } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
   const { cid, content, crosspost, deleted, gallery, link, linkHeight, linkWidth, removed, title } = post;
 
@@ -444,7 +456,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
 
   return (
     <article className={styles.card}>
-      <PostHeader post={post} showCommunity={showCommunity} inFeed onHide={block} />
+      <PostHeader post={post} editState={editState} showCommunity={showCommunity} inFeed onHide={block} />
 
       <h3 className={styles.title}>
         <Link to={getPostPagePath(post)} className={styles.titleLink} {...prefetchPost}>

@@ -664,5 +664,7 @@
   "ignore_role_confirm": "この端末で s/{{address}} での役割を無視しますか？役割や購読設定は変わりません。",
   "ignored_roles": "無視した役割",
   "about_moderation_team": "モデレーションチームについて",
-  "more_moderators": "ほか{{count}}人…"
+  "more_moderators": "ほか{{count}}人…",
+  "pending_edit_info": "コミュニティによるこの編集の確認を待っています。",
+  "failed_edit_info": "コミュニティによるこの編集の確認が取れませんでした。"
 }

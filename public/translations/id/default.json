@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Abaikan peran Anda di s/{{address}} pada perangkat ini? Peran dan langganan Anda tidak akan berubah.",
   "ignored_roles": "Peran yang diabaikan",
   "about_moderation_team": "Tentang tim moderator",
-  "more_moderators": "dan {{count}} lainnya…"
+  "more_moderators": "dan {{count}} lainnya…",
+  "pending_edit_info": "Menunggu komunitas mengonfirmasi suntingan ini.",
+  "failed_edit_info": "Komunitas tidak mengonfirmasi suntingan ini."
 }

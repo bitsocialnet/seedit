@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Bu cihazda s/{{address}} topluluğundaki rolün yok sayılsın mı? Rolün ve aboneliklerin değişmeyecek.",
   "ignored_roles": "Yok sayılan roller",
   "about_moderation_team": "Moderatör ekibi hakkında",
-  "more_moderators": "ve {{count}} kişi daha…"
+  "more_moderators": "ve {{count}} kişi daha…",
+  "pending_edit_info": "Topluluğun bu düzenlemeyi onaylaması bekleniyor.",
+  "failed_edit_info": "Topluluk bu düzenlemeyi onaylamadı."
 }

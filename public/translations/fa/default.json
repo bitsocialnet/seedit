@@ -664,5 +664,7 @@
   "ignore_role_confirm": "نقش شما در s/{{address}} در این دستگاه نادیده گرفته شود؟ نقش و اشتراک‌های شما تغییری نمی‌کنند.",
   "ignored_roles": "نقش‌های نادیده گرفته‌شده",
   "about_moderation_team": "دربارهٔ تیم مدیریت",
-  "more_moderators": "و {{count}} نفر دیگر…"
+  "more_moderators": "و {{count}} نفر دیگر…",
+  "pending_edit_info": "در انتظار تأیید این ویرایش از سوی انجمن.",
+  "failed_edit_info": "انجمن این ویرایش را تأیید نکرد."
 }

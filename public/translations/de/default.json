@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Deine Rolle in s/{{address}} auf diesem Gerät ignorieren? Deine Rolle und deine Abonnements bleiben unverändert.",
   "ignored_roles": "Ignorierte Rollen",
   "about_moderation_team": "Über das Moderationsteam",
-  "more_moderators": "und {{count}} weitere…"
+  "more_moderators": "und {{count}} weitere…",
+  "pending_edit_info": "Die Bestätigung der Änderung durch die Community steht noch aus.",
+  "failed_edit_info": "Die Community hat diese Änderung nicht bestätigt."
 }

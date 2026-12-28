@@ -58,7 +58,7 @@ vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => 
 vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-window-width', () => ({ default: () => testState.width }));
-vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '', getFormattedTimeAgo: () => '' }));
+vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '01 Jan 1970 00:00:01 UTC', getFormattedTimeAgo: () => '1 day ago' }));
 vi.mock('../comment-edit-form', () => ({ default: () => createElement('textarea') }));
 vi.mock('../comment-tools', () => ({
   default: ({ showCommentEditForm }: { showCommentEditForm: () => void }) => createElement('button', { onClick: showCommentEditForm }, 'Edit'),
@@ -126,6 +126,16 @@ describe('Post content and media', () => {
     useChallengesStore.setState({ challenges: [] });
   });
 
+  it('lets readers show the full date and return to the relative time without leaving the post', async () => {
+    await render(imagePost);
+    const time = container.querySelector('button time')!;
+    expect(time?.textContent).toBe('1 day ago');
+    await act(async () => time.parentElement!.click());
+    expect(time.textContent).toBe('01 Jan 1970 00:00:01 UTC');
+    await act(async () => time.parentElement!.click());
+    expect(time.textContent).toBe('1 day ago');
+  });
+
   it.each([
     ['alice', 'different-post'],
     ['bob', imagePost.cid],
@@ -160,7 +170,11 @@ describe('Post content and media', () => {
     expect(container.querySelector('video')).toBe(media);
     expect(testState.expandoProps?.expanded).toBe(false);
 
-    await act(() => container.querySelector('button')!.click());
+    await act(() =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'Edit')!
+        .click(),
+    );
     const editor = container.querySelector('textarea')!;
     editor.value = 'unfinished';
     testState.accountId = 'alice';

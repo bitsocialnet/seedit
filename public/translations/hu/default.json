@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Mellőzöd az s/{{address}} közösségben betöltött szerepkörödet ezen az eszközön? A szerepköröd és a feliratkozásaid nem változnak.",
   "ignored_roles": "Mellőzött szerepkörök",
   "about_moderation_team": "A moderátorokról",
-  "more_moderators": "és még {{count}} fő…"
+  "more_moderators": "és még {{count}} fő…",
+  "pending_edit_info": "Várakozás a módosítás közösségi megerősítésére.",
+  "failed_edit_info": "A közösség nem erősítette meg ezt a módosítást."
 }

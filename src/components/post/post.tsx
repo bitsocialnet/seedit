@@ -5,7 +5,8 @@ import { Comment, useAccount, useAuthorAddress, useBlock, useComment, useEditedC
 import { getCommentGalleryMediaInfos, getCoverMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
-import { getFormattedTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { getHostname } from '../../lib/utils/url-utils';
 import {
   getProfileLinkState,
@@ -185,7 +186,6 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
 
   const { t, i18n } = useTranslation();
   const { language } = i18n;
-  const postDate = formatLocalizedUTCTimestamp(timestamp, language);
   const params = useParams();
   const location = useLocation();
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
@@ -393,7 +393,10 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   />
                 )}
                 <div className={styles.tagline}>
-                  {t('submitted')} <span title={postDate}>{getFormattedTimeAgo(timestamp)}</span>{' '}
+                  {t('submitted')}{' '}
+                  <CommentTime timestamp={timestamp} language={language}>
+                    {getFormattedTimeAgo(timestamp)}
+                  </CommentTime>{' '}
                   {edit && isInPostPageView && <span className={styles.timeEdit}>{t('last_edited', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}{' '}
                   {t('post_by')}
                   <PostAuthor post={post} authorRole={authorRole} />

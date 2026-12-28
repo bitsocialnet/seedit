@@ -72,7 +72,7 @@ vi.mock('../thumbnail', () => ({
 }));
 vi.mock('../comment-tools', () => ({
   default: ({ cid, failed, showReplyForm }: { cid?: string; failed?: boolean; showReplyForm: () => void }) =>
-    createElement('button', { 'data-reply-button': cid, 'data-failed': String(failed), onClick: showReplyForm }, cid),
+    createElement('button', { 'data-reply-button': cid ?? '', 'data-failed': String(failed), onClick: showReplyForm }, cid),
 }));
 vi.mock('../reply-form', () => ({
   default: ({ cid }: { cid?: string }) => createElement('textarea', { 'data-reply-draft': cid, defaultValue: '' }),
@@ -175,7 +175,8 @@ describe('Nested Reply identity', () => {
 
     expect(container.textContent).toContain('Pending one');
     expect(container.textContent).toContain('Pending two');
-    expect(container.querySelectorAll('button')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-reply-button]')).toHaveLength(3);
+    expect(container.querySelectorAll('button time')).toHaveLength(3);
     expect(consoleError.mock.calls.flat().join(' ')).not.toMatch(/same key/);
   });
 

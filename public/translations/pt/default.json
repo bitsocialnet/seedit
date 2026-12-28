@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Ignorar a sua função em s/{{address}} neste dispositivo? A sua função e as suas subscrições não vão mudar.",
   "ignored_roles": "Funções ignoradas",
   "about_moderation_team": "Sobre a equipe de moderação",
-  "more_moderators": "e mais {{count}}…"
+  "more_moderators": "e mais {{count}}…",
+  "pending_edit_info": "Aguardando a confirmação desta edição pela comunidade.",
+  "failed_edit_info": "A comunidade não confirmou esta edição."
 }

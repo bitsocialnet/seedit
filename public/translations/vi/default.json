@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Bỏ qua vai trò của bạn trong s/{{address}} trên thiết bị này? Vai trò và các gói đăng ký của bạn sẽ không thay đổi.",
   "ignored_roles": "Vai trò đã bỏ qua",
   "about_moderation_team": "Giới thiệu về đội ngũ kiểm duyệt",
-  "more_moderators": "và {{count}} người khác…"
+  "more_moderators": "và {{count}} người khác…",
+  "pending_edit_info": "Đang chờ cộng đồng xác nhận chỉnh sửa này.",
+  "failed_edit_info": "Cộng đồng đã không xác nhận chỉnh sửa này."
 }

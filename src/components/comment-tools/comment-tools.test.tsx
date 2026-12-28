@@ -105,6 +105,17 @@ describe('CommentTools', () => {
     expect(testState.unsaveComment).toHaveBeenCalledOnce();
   });
 
+  it.each(['pending', 'failed'])('explains the %s edit label', async (editState) => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid='comment-cid' communityAddress='community.bso' editState={editState} />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.querySelector(`[title="${editState}_edit_info"]`)?.textContent).toBe(`${editState}_edit`);
+  });
+
   it('labels only the account post without a CID as pending, not a post that is loading or failed to load', async () => {
     const renderPostWithoutCid = (props: { index?: number; failed?: boolean; comment?: { state: string; publishingState: string } }) =>
       act(async () => {

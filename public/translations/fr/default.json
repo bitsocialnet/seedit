@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Ignorer votre rôle dans s/{{address}} sur cet appareil ? Votre rôle et vos abonnements resteront inchangés.",
   "ignored_roles": "Rôles ignorés",
   "about_moderation_team": "À propos de l’équipe de modération",
-  "more_moderators": "et {{count}} de plus…"
+  "more_moderators": "et {{count}} de plus…",
+  "pending_edit_info": "En attente de confirmation de cette modification par la communauté.",
+  "failed_edit_info": "La communauté n’a pas confirmé cette modification."
 }
