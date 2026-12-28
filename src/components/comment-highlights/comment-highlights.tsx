@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHighlightCommentsSetting } from '../../hooks/use-highlight-comments-setting';
 import { NewCommentsSince } from '../../hooks/use-new-comment';
-import { recordVisit } from '../../lib/utils/comment-visits';
+import { recordVisit, visitSession, withVisitLock } from '../../lib/utils/comment-visits';
 import { getShortTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
 import styles from './comment-highlights.module.css';
 
@@ -10,8 +10,8 @@ type Visit = { key: string; previous: number[]; since?: number };
 
 const CommentHighlights = ({ cid, modern = false, children }: { cid?: string; modern?: boolean; children: ReactNode }) => {
   const { t, i18n } = useTranslation();
-  const { id, enabled } = useHighlightCommentsSetting();
-  const key = id && cid && enabled ? JSON.stringify([id, cid]) : undefined;
+  const { id, session } = useHighlightCommentsSetting();
+  const key = id && cid && session ? JSON.stringify([id, cid, session]) : undefined;
   const [visit, setVisit] = useState<Visit>();
   const captured = useRef<string | undefined>(undefined);
 
@@ -23,13 +23,19 @@ const CommentHighlights = ({ cid, modern = false, children }: { cid?: string; mo
     const capture = () => {
       if (document.visibilityState === 'hidden' || captured.current === key) return;
       captured.current = key;
-      const previous = recordVisit(id, cid);
-      setVisit({ key, previous, since: previous[0] });
+      void withVisitLock(id, () => {
+        if (visitSession(id) !== session || captured.current !== key) return;
+        const previous = recordVisit(id, cid);
+        setVisit({ key, previous, since: previous[0] });
+      }).catch(() => {
+        // A refused storage lock must not prevent the thread from rendering.
+        if (captured.current === key) captured.current = undefined;
+      });
     };
     capture();
     document.addEventListener('visibilitychange', capture);
     return () => document.removeEventListener('visibilitychange', capture);
-  }, [cid, id, key]);
+  }, [cid, id, key, session]);
 
   const current = visit?.key === key ? visit : undefined;
   return (

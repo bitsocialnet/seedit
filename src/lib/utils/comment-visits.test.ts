@@ -75,6 +75,31 @@ describe('optional thread visit history', () => {
     expect(localStorage.getItem(history)).toBeNull();
   });
 
+  it('does not reintroduce a previous history when another tab opts out then back in during a visit', () => {
+    setVisitTracking('alice', true);
+    recordVisit('alice', 'old', 10);
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce((key, value) => {
+      setVisitTracking('alice', false);
+      setVisitTracking('alice', true);
+      original.call(localStorage, key, value);
+    });
+    expect(recordVisit('alice', 'old', 11)).toEqual([]);
+    expect(isVisitTrackingEnabled('alice')).toBe(true);
+    expect(read()).toEqual([]);
+    expect(recordVisit('alice', 'old', 12)).toEqual([]);
+    expect(read()).toEqual([['old', 12]]);
+  });
+
+  it('reports failure when storage is entirely unavailable during opt-out', () => {
+    setVisitTracking('alice', true);
+    recordVisit('alice', 'post', 10);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(setVisitTracking('alice', false)).toBe(false);
+  });
+
   it('reports an unsuccessful clear and does not restore stale visits after opting in again', () => {
     setVisitTracking('alice', true);
     recordVisit('alice', 'post', 10);

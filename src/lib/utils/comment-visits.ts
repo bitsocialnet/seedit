@@ -1,18 +1,29 @@
-import { readPreference, readStoredPreference, writePreference } from './community-preferences';
+import { preferenceKey, readPreference, readStoredPreference, writePreference } from './community-preferences';
 
 const maxPosts = 100;
 const maxVisits = 3;
 type Visit = [string, ...number[]];
 
-export const isVisitTrackingEnabled = (id: string) => readPreference('highlight-comments', id)[0] === 'enabled';
+// An opt-out followed immediately by a new opt-in must invalidate both saved and in-flight visits.
+export const visitSession = (id: string) => {
+  const [state, session] = readPreference('highlight-comments', id);
+  return state === 'enabled' ? (session ?? state) : undefined;
+};
+export const isVisitTrackingEnabled = (id: string) => Boolean(visitSession(id));
+
+/** Serialize the read and write across tabs, including changes to the setting itself. */
+export const withVisitLock = async (id: string, work: () => void | Promise<void>) =>
+  globalThis.navigator?.locks?.request(preferenceKey('comment-visits', id), work) ?? work();
 
 export const setVisitTracking = (id: string, enabled: boolean) => {
   if (enabled && isVisitTrackingEnabled(id)) return true;
   // Disable recording first. Never reuse history left behind by a failed clear when opting in again.
-  if (!enabled) writePreference('highlight-comments', id, []);
-  writePreference('comment-visits', id, []);
-  if (readStoredPreference('comment-visits', id).length) return false;
-  if (enabled) writePreference('highlight-comments', id, ['enabled']);
+  const disabled = enabled || writePreference('highlight-comments', id, []) === true;
+  if (writePreference('comment-visits', id, []) !== true || !disabled || readStoredPreference('comment-visits', id).length) return false;
+  if (enabled) {
+    const session = globalThis.crypto?.randomUUID?.() ?? String(Math.random());
+    if (writePreference('highlight-comments', id, ['enabled', session]) !== true) return false;
+  }
   return isVisitTrackingEnabled(id) === enabled;
 };
 
@@ -31,15 +42,16 @@ const readVisits = (id: string, now: number) => {
 
 /** Only opt-in, visible, full threads reach here. Keep prior visits separate from this viewing. */
 export const recordVisit = (id: string, cid: string, now = Math.floor(Date.now() / 1000)): number[] => {
-  if (!cid || !isVisitTrackingEnabled(id)) return [];
+  const session = visitSession(id);
+  if (!cid || !session) return [];
   const rows = readVisits(id, now);
   const previous = rows.get(cid) ?? [];
   rows.delete(cid);
   const current: Visit = [cid, ...[...new Set([now, ...previous])].slice(0, maxVisits)];
   const next = [current, ...Array.from(rows, ([post, times]) => [post, ...times])].slice(0, maxPosts);
-  if (!isVisitTrackingEnabled(id)) return [];
+  if (visitSession(id) !== session) return [];
   writePreference('comment-visits', id, next);
-  if (!isVisitTrackingEnabled(id)) {
+  if (visitSession(id) !== session) {
     writePreference('comment-visits', id, []);
     return [];
   }

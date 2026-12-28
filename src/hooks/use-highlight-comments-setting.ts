@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
-import { isVisitTrackingEnabled, setVisitTracking } from '../lib/utils/comment-visits';
+import { setVisitTracking, visitSession, withVisitLock } from '../lib/utils/comment-visits';
+import { resumeAfterFailedDeletion } from '../lib/utils/community-preferences';
+import { accountAvailableForRecovery } from '../lib/utils/starter-account-persistence';
 
 const changed = 'seedit-comment-highlights';
 const subscribe = (listener: () => void) => {
@@ -16,11 +18,19 @@ const subscribe = (listener: () => void) => {
 export const useHighlightCommentsSetting = () => {
   const { t } = useTranslation();
   const id = useAccount()?.id;
-  const enabled = useSyncExternalStore(subscribe, () => Boolean(id && isVisitTrackingEnabled(id)));
-  const setEnabled = (next: boolean) => {
+  const session = useSyncExternalStore(subscribe, () => (id ? visitSession(id) : undefined));
+  const setEnabled = async (next: boolean) => {
     if (!id) return;
-    if (!setVisitTracking(id, next)) alert(t('failed'));
+    try {
+      await withVisitLock(id, async () => {
+        if (setVisitTracking(id, next)) return;
+        if ((await resumeAfterFailedDeletion(id, accountAvailableForRecovery)) && setVisitTracking(id, next)) return;
+        alert(t('failed'));
+      });
+    } catch {
+      alert(t('failed'));
+    }
     window.dispatchEvent(new Event(changed));
   };
-  return { id, enabled, setEnabled };
+  return { id, enabled: Boolean(session), session, setEnabled };
 };
