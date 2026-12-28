@@ -34,6 +34,7 @@ const testState = vi.hoisted(() => ({
   signInAvailable: true,
   resolutionError: undefined as Error | undefined,
   communityOptions: undefined as unknown,
+  cached: {} as Record<string, Record<string, unknown>>,
   accountComments: [] as CommentFixture[],
   profilePosts: [] as CommentFixture[],
   origins: [] as Record<string, any>[],
@@ -50,6 +51,9 @@ const testState = vi.hoisted(() => ({
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ authorAddress: testState.authorAddress }),
   useLocation: () => ({ state: { commentCid: testState.commentCid } }),
+}));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js', () => ({
+  default: (select: (state: { communities: typeof testState.cached }) => unknown) => select({ communities: testState.cached }),
 }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({
@@ -116,6 +120,7 @@ describe('useAuthorProfile', () => {
     root = createRoot(container);
     localStorage.clear();
     testState.missing = false;
+    testState.cached = {};
     testState.origins = [];
     testState.feed = [];
     testState.authorAddress = PROFILE;
@@ -196,6 +201,36 @@ describe('useAuthorProfile', () => {
     testState.commentCid = undefined;
     await render();
     expect(testState.authorOptions).toBeUndefined();
+  });
+
+  it('shows cached roles when a bookmark has no comment and removes stale aliases on revocation', async () => {
+    testState.ownProfileAddress = undefined;
+    testState.commentCid = undefined;
+    const board = { publicKey: 'board-key', name: 'board.bso', nameResolved: true, roles: { [PROFILE]: { role: 'moderator' } }, updatedAt: 1 };
+    testState.cached = { board, self: { ...board, publicKey: PROFILE, name: 'profile.bso' } };
+    await render();
+    expect(testState.authorOptions).toBeUndefined();
+    expect(result.moderatedCommunities).toEqual(['board.bso']);
+    testState.cached = { ...testState.cached, newer: { ...board, roles: {}, updatedAt: 2 } };
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
+  });
+
+  it('never claims a named role from a bookmark before resolution or over an empty verified result', async () => {
+    testState.authorAddress = 'author.bso';
+    testState.ownProfileAddress = undefined;
+    testState.commentCid = undefined;
+    testState.cached = { board: { publicKey: 'board-key', name: 'stale.bso', nameResolved: false, roles: { 'author.bso': { role: 'admin' } } } };
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
+    testState.resolutionState = 'succeeded';
+    testState.resolvedAddress = PROFILE;
+    await render();
+    expect(result.moderatedCommunities).toEqual(['board-key']);
+    testState.commentCid = 'known-comment';
+    testState.roles = [];
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
   });
 
   it('shows local community scores only on the active account without changing the profile totals', async () => {

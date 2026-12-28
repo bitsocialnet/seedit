@@ -13,6 +13,7 @@ import {
   type Comment,
   type Community,
 } from '@bitsocial/bitsocial-react-hooks';
+import useCommunitiesStore from '@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js';
 import { hasProfileRpc, useHasLocalProfile } from '../stores/use-profile-store';
 import {
   cacheProfileStatus,
@@ -25,8 +26,9 @@ import {
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import { estimateAuthorKarma } from '../lib/utils/user-utils';
+import { isModeratorRole } from '../lib/utils/post-utils';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
-import { useAuthorProfileAddress } from './use-author-profile-address';
+import { isAuthorKey, useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
 import { useSignIn } from './use-sign-in';
 
@@ -71,6 +73,29 @@ export const useIsOwnProfile = (address: string | undefined): boolean => {
 const getPreloadedPosts = (community: Community | undefined): Comment[] => {
   const pages = community?.posts?.pages as Record<string, { comments?: Comment[] }> | undefined;
   return pages?.new?.comments ?? Object.values(pages ?? {})[0]?.comments ?? [];
+};
+
+// A bookmark has no comment for useAuthor. Match the profile's already resolved identity against the
+// newest cached record for each community, including revocations under a different alias.
+const useBookmarkedRoles = (key?: string, name?: string) => {
+  const records = useCommunitiesStore(({ communities }: { communities: Record<string, Community> }) => (key ? communities : undefined));
+  return useMemo(() => {
+    if (!key || !records) return [];
+    const latest = new Map<string, Community>();
+    for (const community of Object.values(records)) {
+      const id = community?.publicKey || community?.address;
+      if (!id || id === key) continue;
+      const previous = latest.get(id);
+      if (!previous || (community.updatedAt ?? 0) > (previous.updatedAt ?? 0)) latest.set(id, community);
+    }
+    return [...latest].flatMap(([id, community]) => {
+      const roles = community.roles;
+      const hasRole = (address?: string) => address && roles && Object.hasOwn(roles, address) && isModeratorRole(roles[address]?.role);
+      if (!hasRole(key) && !hasRole(name)) return [];
+      const address = community.nameResolved === true ? community.name : community.address;
+      return [community.nameResolved === false ? id : address || id];
+    });
+  }, [records, key, name]);
 };
 
 /**
@@ -128,6 +153,9 @@ const useAuthorProfile = () => {
   // known for the session, also when the page opens without a comment.
   const otherAuthorAddress = isOwnProfile ? undefined : authorAddress;
   const author = useAuthor(otherAuthorAddress && commentCid ? { authorAddress: otherAuthorAddress, commentCid } : undefined);
+  const bookmarkKey =
+    otherAuthorAddress && !commentCid && !profileAddress.error && profileAddress.state === 'succeeded' && isAuthorKey(profileKeyAddress) ? profileKeyAddress : undefined;
+  const bookmarkedRoles = useBookmarkedRoles(bookmarkKey, otherAuthorAddress?.includes('.') ? otherAuthorAddress : undefined);
   const { authorComments } = useAuthorComments({ authorAddress: otherAuthorAddress, commentCid: otherAuthorAddress ? commentCid : undefined });
 
   // Known posts and replies of another author: the history from their comments and the profile's own posts, once each.
@@ -176,9 +204,11 @@ const useAuthorProfile = () => {
   // An empty list means no known roles. Exclude the profile community itself, including aliases.
   const communities = isOwnProfile
     ? Object.keys(accountCommunities || {})
-    : author.knownCommunityRoles
-        .filter(({ communityPublicKey }) => !communityPublicKey || communityPublicKey !== profileKeyAddress)
-        .map(({ communityAddress }) => communityAddress);
+    : bookmarkKey
+      ? bookmarkedRoles
+      : author.knownCommunityRoles
+          .filter(({ communityPublicKey }) => !communityPublicKey || communityPublicKey !== profileKeyAddress)
+          .map(({ communityAddress }) => communityAddress);
   const moderatedCommunities = [...new Set(communities)].filter((address) => address !== authorAddress && address !== profileKeyAddress && address !== ownProfileAddress);
 
   return {
