@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import useCommunityPreference from '../../hooks/use-community-preference';
-import { savePreference } from '../../stores/community-preferences';
+import { setRoleIgnored } from '../../stores/community-preferences';
 import styles from './ignored-roles.module.css';
 
 export const IgnoreRole = ({ address, onIgnore }: { address: string; onIgnore: (address: string) => void }) => {
@@ -30,18 +30,7 @@ export const IgnoredRoles = () => {
       {ignored.map((address) => (
         <div key={address}>
           <bdi>s/{address}</bdi>{' '}
-          <button
-            className={styles.action}
-            type='button'
-            aria-label={t('unhide') + ' s/' + address}
-            onClick={() =>
-              savePreference(
-                'ignored-roles',
-                id,
-                ignored.filter((entry) => entry !== address),
-              )
-            }
-          >
+          <button className={styles.action} type='button' aria-label={t('unhide') + ' s/' + address} onClick={() => setRoleIgnored(id, address, false)}>
             {t('unhide')}
           </button>
         </div>

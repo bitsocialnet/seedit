@@ -1,7 +1,7 @@
 const preferences = ['subscription-order', 'ignored-roles'] as const;
 export type CommunityPreference = (typeof preferences)[number];
 export const preferenceKey = (name: CommunityPreference, id: string) => 'seedit:' + name + ':' + id;
-const retiredKey = (id: string) => 'seedit:retired:' + id;
+export const retiredKey = (id: string) => 'seedit:retired:' + id;
 
 // A storage failure must not mask a deletion error or stop deletion when only the marker is blocked.
 const setMarker = (id: string, value: string) => {
@@ -75,6 +75,7 @@ export const writePreference = (name: CommunityPreference, id: string, addresses
     }
   } catch {
     // Keep the new preference for this session if the browser blocks storage.
+    return 'session';
   }
   return true;
 };

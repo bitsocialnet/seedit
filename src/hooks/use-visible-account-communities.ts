@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAccount, useAccountCommunities } from '@bitsocial/bitsocial-react-hooks';
-import { savePreference } from '../stores/community-preferences';
+import { setRoleIgnored } from '../stores/community-preferences';
 import useCommunityPreference from './use-community-preference';
 
 export const isOwnedCommunity = (community: { settings?: unknown; role?: { role?: string } } | undefined) =>
@@ -24,7 +24,7 @@ const useVisibleAccountCommunities = () => {
   }, [communities, ignoredRoles]);
   const ignoreRole = (address: string) => {
     if (!id || !Object.hasOwn(accountCommunities, address) || isOwnedCommunity(accountCommunities[address])) return;
-    savePreference('ignored-roles', id, [...ignoredRoles, address]);
+    setRoleIgnored(id, address, true);
   };
   return { ...result, accountCommunities, ignoredRoles, ignoreRole };
 };
