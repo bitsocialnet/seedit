@@ -662,5 +662,7 @@
   "post_requires_media": "כל פוסט חייב לכלול קישור HTTPS ישיר לתמונה, לסרטון או לקובץ שמע.",
   "ignore_role": "התעלמות מהתפקיד",
   "ignore_role_confirm": "להתעלם מהתפקיד שלך ב־s/{{address}} במכשיר הזה? התפקיד והמינויים שלך לא ישתנו.",
-  "ignored_roles": "תפקידים שהתעלמת מהם"
+  "ignored_roles": "תפקידים שהתעלמת מהם",
+  "about_moderation_team": "על צוות הניהול",
+  "more_moderators": "ועוד {{count}}…"
 }

@@ -662,5 +662,7 @@
   "post_requires_media": "Innlegg må inneholde en direkte HTTPS-lenke til et bilde, en video eller en lydfil.",
   "ignore_role": "Ignorer rolle",
   "ignore_role_confirm": "Vil du ignorere rollen din i s/{{address}} på denne enheten? Rollen og abonnementene dine endres ikke.",
-  "ignored_roles": "Ignorerte roller"
+  "ignored_roles": "Ignorerte roller",
+  "about_moderation_team": "Om moderatorteamet",
+  "more_moderators": "og {{count}} til…"
 }

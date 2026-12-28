@@ -662,5 +662,7 @@
   "post_requires_media": "Příspěvky musí obsahovat přímý odkaz HTTPS na obrázek, video nebo zvukový soubor.",
   "ignore_role": "Ignorovat roli",
   "ignore_role_confirm": "Ignorovat na tomto zařízení vaši roli v s/{{address}}? Vaše role ani odběry se nezmění.",
-  "ignored_roles": "Ignorované role"
+  "ignored_roles": "Ignorované role",
+  "about_moderation_team": "O moderátorech",
+  "more_moderators": "a další ({{count}})…"
 }

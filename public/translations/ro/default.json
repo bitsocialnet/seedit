@@ -662,5 +662,7 @@
   "post_requires_media": "Postările trebuie să includă un link HTTPS direct către o imagine, un videoclip sau un fișier audio.",
   "ignore_role": "Ignoră rolul",
   "ignore_role_confirm": "Ignori rolul tău din s/{{address}} pe acest dispozitiv? Rolul și abonamentele tale nu se schimbă.",
-  "ignored_roles": "Roluri ignorate"
+  "ignored_roles": "Roluri ignorate",
+  "about_moderation_team": "Despre echipa de moderare",
+  "more_moderators": "și încă {{count}}…"
 }

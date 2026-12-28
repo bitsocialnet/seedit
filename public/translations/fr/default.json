@@ -662,5 +662,7 @@
   "post_requires_media": "Les publications doivent contenir un lien HTTPS direct vers une image, une vidéo ou un fichier audio.",
   "ignore_role": "Ignorer le rôle",
   "ignore_role_confirm": "Ignorer votre rôle dans s/{{address}} sur cet appareil ? Votre rôle et vos abonnements resteront inchangés.",
-  "ignored_roles": "Rôles ignorés"
+  "ignored_roles": "Rôles ignorés",
+  "about_moderation_team": "À propos de l’équipe de modération",
+  "more_moderators": "et {{count}} de plus…"
 }

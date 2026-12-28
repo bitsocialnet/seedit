@@ -79,6 +79,7 @@ const Changelog = lazyView(() => import('./views/changelog'));
 // Views that visitors rarely land on first load on demand, keeping them out of the JavaScript
 // that must download before the first render. Feed and post views stay eager.
 const AboutView = lazyView(() => import('./views/about'));
+const Moderators = lazyView(() => import('./views/moderators'));
 const DirectoryAboutView = lazyView(() => import('./views/about').then((module) => ({ default: module.DirectoryAbout })));
 const Gold = lazyView(() => import('./views/gold'));
 const Inbox = lazyView(() => import('./views/inbox'));
@@ -344,6 +345,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               <Route path='/changelog' element={<ModernChangelog />} />
               <Route path='/gold' element={<ModernGold />} />
               <Route path='/s/:communityAddress/about' element={<ModernAbout />} />
+              <Route path='/s/:communityAddress/about/moderators' element={<Moderators />} />
               <Route path='/s/:communityAddress/comments/:commentCid/about' element={<ModernAbout />} />
               <Route path='/profile/about' element={<ModernAbout />} />
               <Route path='/u/:authorAddress/comments/:commentCid/about' element={<ModernAbout />} />
@@ -376,6 +378,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               />
             )}
             {!isModern && <Route path='/s/:communityAddress/about' element={<AboutView />} />}
+            {!isModern && <Route path='/s/:communityAddress/about/moderators' element={<Moderators />} />}
 
             {!isModern && <Route path='/settings' element={<Settings />} />}
             {!isModern && (

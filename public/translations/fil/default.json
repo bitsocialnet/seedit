@@ -662,5 +662,7 @@
   "post_requires_media": "Dapat may direktang HTTPS link sa larawan, video o audio file ang mga post.",
   "ignore_role": "Balewalain ang tungkulin",
   "ignore_role_confirm": "Balewalain ang tungkulin mo sa s/{{address}} sa device na ito? Hindi magbabago ang tungkulin at mga subscription mo.",
-  "ignored_roles": "Mga binalewalang tungkulin"
+  "ignored_roles": "Mga binalewalang tungkulin",
+  "about_moderation_team": "Tungkol sa mga moderator",
+  "more_moderators": "at {{count}} pa…"
 }

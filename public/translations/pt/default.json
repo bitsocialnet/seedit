@@ -662,5 +662,7 @@
   "post_requires_media": "As publicações devem incluir um link HTTPS direto para uma imagem, um vídeo ou um arquivo de áudio.",
   "ignore_role": "Ignorar função",
   "ignore_role_confirm": "Ignorar a sua função em s/{{address}} neste dispositivo? A sua função e as suas subscrições não vão mudar.",
-  "ignored_roles": "Funções ignoradas"
+  "ignored_roles": "Funções ignoradas",
+  "about_moderation_team": "Sobre a equipe de moderação",
+  "more_moderators": "e mais {{count}}…"
 }

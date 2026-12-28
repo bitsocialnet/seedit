@@ -661,5 +661,7 @@
   "post_requires_media": "Julkaisuissa on oltava suora HTTPS-linkki kuvaan, videoon tai äänitiedostoon.",
   "ignore_role": "Ohita rooli",
   "ignore_role_confirm": "Ohitetaanko roolisi yhteisössä s/{{address}} tällä laitteella? Roolisi ja tilauksesi eivät muutu.",
-  "ignored_roles": "Ohitetut roolit"
+  "ignored_roles": "Ohitetut roolit",
+  "about_moderation_team": "Tietoja moderaattoreista",
+  "more_moderators": "ja {{count}} muuta…"
 }

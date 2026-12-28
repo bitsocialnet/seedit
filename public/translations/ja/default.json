@@ -662,5 +662,7 @@
   "post_requires_media": "投稿には画像、動画、音声ファイルへの直接の HTTPS リンクが必要です。",
   "ignore_role": "役割を無視",
   "ignore_role_confirm": "この端末で s/{{address}} での役割を無視しますか？役割や購読設定は変わりません。",
-  "ignored_roles": "無視した役割"
+  "ignored_roles": "無視した役割",
+  "about_moderation_team": "モデレーションチームについて",
+  "more_moderators": "ほか{{count}}人…"
 }

@@ -662,5 +662,7 @@
   "post_requires_media": "Beiträge müssen per HTTPS direkt auf ein Bild, ein Video oder eine Audiodatei verlinken.",
   "ignore_role": "Rolle ignorieren",
   "ignore_role_confirm": "Deine Rolle in s/{{address}} auf diesem Gerät ignorieren? Deine Rolle und deine Abonnements bleiben unverändert.",
-  "ignored_roles": "Ignorierte Rollen"
+  "ignored_roles": "Ignorierte Rollen",
+  "about_moderation_team": "Über das Moderationsteam",
+  "more_moderators": "und {{count}} weitere…"
 }

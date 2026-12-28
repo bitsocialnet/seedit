@@ -662,5 +662,7 @@
   "post_requires_media": "Postimet duhet të përmbajnë një lidhje të drejtpërdrejtë HTTPS për një imazh, video ose skedar audio.",
   "ignore_role": "Shpërfille rolin",
   "ignore_role_confirm": "Ta shpërfillësh rolin tënd në s/{{address}} në këtë pajisje? Roli dhe abonimet e tua nuk do të ndryshojnë.",
-  "ignored_roles": "Rolet e shpërfillura"
+  "ignored_roles": "Rolet e shpërfillura",
+  "about_moderation_team": "Rreth ekipit të moderimit",
+  "more_moderators": "dhe {{count}} të tjerë…"
 }

@@ -662,5 +662,7 @@
   "post_requires_media": "Дописи мають містити пряме HTTPS-посилання на зображення, відео або аудіофайл.",
   "ignore_role": "Ігнорувати роль",
   "ignore_role_confirm": "Ігнорувати вашу роль у s/{{address}} на цьому пристрої? Ваша роль і підписки не зміняться.",
-  "ignored_roles": "Ігноровані ролі"
+  "ignored_roles": "Ігноровані ролі",
+  "about_moderation_team": "Про команду модераторів",
+  "more_moderators": "і ще {{count}}…"
 }
