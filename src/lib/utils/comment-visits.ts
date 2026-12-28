@@ -46,6 +46,9 @@ export const recordVisit = (id: string, cid: string, now = Math.floor(Date.now()
   if (!cid || !session) return [];
   const rows = readVisits(id, now);
   const previous = rows.get(cid) ?? [];
+  // All times under a minute display as “now”. A quick permalink round trip or refresh
+  // should preserve the last comparison instead of filling the picker with identical visits.
+  if (previous.length && now - previous[0] < 60) return previous.slice(1);
   rows.delete(cid);
   const current: Visit = [cid, ...[...new Set([now, ...previous])].slice(0, maxVisits)];
   const next = [current, ...Array.from(rows, ([post, times]) => [post, ...times])].slice(0, maxPosts);

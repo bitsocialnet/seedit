@@ -54,6 +54,7 @@ vi.mock('../../components/reply-form', () => ({ default: () => null }));
 vi.mock('../../components/sidebar', () => ({ default: () => null }));
 vi.mock('../../components/reply', async () => {
   const { createElement, useEffect, useState } = await import('react');
+  const { useIsNewComment } = await import('../../hooks/use-new-comment');
   return {
     default: function ReplyProbe({ reply }: { reply: Record<string, any> }) {
       const [draft, setDraft] = useState('');
@@ -64,6 +65,7 @@ vi.mock('../../components/reply', async () => {
       }, [id]);
       return createElement('input', {
         'data-reply-id': id,
+        'data-new': useIsNewComment(reply),
         value: draft,
         onChange: (event: React.ChangeEvent<HTMLInputElement>) => setDraft(event.target.value),
       });
@@ -111,6 +113,49 @@ describe('Post reply identity', () => {
       await render();
       expect(picker?.value).toBe('100');
       expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number), 123, 100]]);
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('keeps the previous cutoff on quick returns and advances it at the next minute', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(200_000);
+    try {
+      const cutoff = () => container.querySelector<HTMLSelectElement>('[aria-label="highlight_comments_since"]')?.value;
+      await render();
+      expect(cutoff()).toBe('123');
+      for (const second of [205, 215, 259]) {
+        await act(async () => root.render(null));
+        clock.mockReturnValue(second * 1000);
+        await render();
+        expect(cutoff()).toBe('123');
+        expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",200,123,100]]');
+      }
+      await act(async () => root.render(null));
+      clock.mockReturnValue(260_000);
+      await render();
+      expect(cutoff()).toBe('200');
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",260,200,123]]');
+    } finally {
+      clock.mockRestore();
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('marks another writer’s new reply without highlighting the active account’s own reply', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",1]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      testState.replies[0] = { cid: 'first', timestamp: 2, author: { address: 'reader.bso' } };
+      await render();
+      expect(getReplyInput('first').dataset.new).toBe('false');
+      expect(getReplyInput('second').dataset.new).toBe('true');
     } finally {
       visible.mockRestore();
       localStorage.clear();

@@ -22,10 +22,10 @@ describe('optional thread visit history', () => {
     setVisitTracking('bob', true);
     expect(recordVisit('alice', 'post', 2)).toEqual([]);
     expect(recordVisit('bob', 'post', 3)).toEqual([]);
-    expect(recordVisit('alice', 'post', 4)).toEqual([2]);
+    expect(recordVisit('alice', 'post', 64)).toEqual([2]);
     setVisitTracking('alice', false);
     expect(localStorage.getItem(history)).toBeNull();
-    expect(recordVisit('bob', 'post', 5)).toEqual([3]);
+    expect(recordVisit('bob', 'post', 65)).toEqual([3]);
   });
 
   it('retains three distinct times per thread and evicts the least recently visited of 100 threads', () => {
@@ -33,14 +33,14 @@ describe('optional thread visit history', () => {
     for (let i = 1; i <= 100; i++) recordVisit('alice', 'post' + i, i);
     expect(recordVisit('alice', 'post1', 101)).toEqual([1]);
     recordVisit('alice', 'post1', 101);
-    recordVisit('alice', 'post1', 102);
-    expect(recordVisit('alice', 'post1', 103)).toEqual([102, 101, 1]);
-    recordVisit('alice', 'last', 104);
+    recordVisit('alice', 'post1', 161);
+    expect(recordVisit('alice', 'post1', 221)).toEqual([161, 101, 1]);
+    recordVisit('alice', 'last', 222);
     const rows = read();
     expect(rows).toHaveLength(100);
     expect(rows.slice(0, 2)).toEqual([
-      ['last', 104],
-      ['post1', 103, 102, 101],
+      ['last', 222],
+      ['post1', 221, 161, 101],
     ]);
     expect(rows).not.toContainEqual(['post2', 2]);
   });
@@ -48,8 +48,8 @@ describe('optional thread visit history', () => {
   it('rejects malformed, future and duplicate visit times', () => {
     setVisitTracking('alice', true);
     localStorage.setItem(history, JSON.stringify([null, 'bogus', ['post', 1, -1, 0, '10', 300, 1, 6], ['post', 4]]));
-    expect(recordVisit('alice', 'post', 10)).toEqual([6, 1]);
-    expect(read()).toEqual([['post', 10, 6, 1]]);
+    expect(recordVisit('alice', 'post', 100)).toEqual([6, 1]);
+    expect(read()).toEqual([['post', 100, 6, 1]]);
   });
 
   it('forgets visit history and refuses stale records when the account is retired', () => {
@@ -84,11 +84,11 @@ describe('optional thread visit history', () => {
       setVisitTracking('alice', true);
       original.call(localStorage, key, value);
     });
-    expect(recordVisit('alice', 'old', 11)).toEqual([]);
+    expect(recordVisit('alice', 'old', 71)).toEqual([]);
     expect(isVisitTrackingEnabled('alice')).toBe(true);
     expect(read()).toEqual([]);
-    expect(recordVisit('alice', 'old', 12)).toEqual([]);
-    expect(read()).toEqual([['old', 12]]);
+    expect(recordVisit('alice', 'old', 72)).toEqual([]);
+    expect(read()).toEqual([['old', 72]]);
   });
 
   it('reports failure when storage is entirely unavailable during opt-out', () => {

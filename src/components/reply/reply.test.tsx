@@ -113,7 +113,9 @@ describe('Nested Reply identity', () => {
       { ...child('second'), timestamp: 6, pendingApproval: true },
     ];
     const show = (since?: number) =>
-      act(async () => root.render(createElement(NewCommentsSince.Provider, { value: since }, createElement(Reply, { reply: parent as any }))));
+      act(async () =>
+        root.render(createElement(NewCommentsSince.Provider, { value: since === undefined ? undefined : { since } }, createElement(Reply, { reply: parent as any }))),
+      );
     await show(3);
     expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(1);
     await show(1);

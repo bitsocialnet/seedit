@@ -90,14 +90,14 @@ describe('ModernComment actions', () => {
         root.render(
           createElement(
             NewCommentsSince.Provider,
-            { value: 2 },
+            { value: { since: 2, authorAddress: 'reader.bso' } },
             createElement(ModernComment, { reply: { ...reply, timestamp: 3, ...fields }, depth: 0, canReply: true, canVote: true }),
           ),
         ),
       );
     await show({});
     expect(Array.from(container.querySelectorAll('span')).filter((item) => item.textContent === 'new')).toHaveLength(1);
-    for (const fields of [{ cid: undefined }, { pendingApproval: true }, { removed: true }, { timestamp: 2 }]) {
+    for (const fields of [{ cid: undefined }, { pendingApproval: true }, { removed: true }, { timestamp: 2 }, { author: { address: 'reader.bso' } }]) {
       await show(fields);
       expect(Array.from(container.querySelectorAll('span')).filter((item) => item.textContent === 'new')).toHaveLength(0);
     }

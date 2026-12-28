@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useHighlightCommentsSetting } from '../../hooks/use-highlight-comments-setting';
 import { NewCommentsSince } from '../../hooks/use-new-comment';
@@ -10,7 +10,7 @@ type Visit = { key: string; previous: number[]; since?: number };
 
 const CommentHighlights = ({ cid, modern = false, children }: { cid?: string; modern?: boolean; children: ReactNode }) => {
   const { t, i18n } = useTranslation();
-  const { id, session } = useHighlightCommentsSetting();
+  const { id, authorAddress, session } = useHighlightCommentsSetting();
   const key = id && cid && session ? JSON.stringify([id, cid, session]) : undefined;
   const [visit, setVisit] = useState<Visit>();
   const captured = useRef<string | undefined>(undefined);
@@ -43,8 +43,10 @@ const CommentHighlights = ({ cid, modern = false, children }: { cid?: string; mo
   }, [cid, id, key, session]);
 
   const current = visit?.key === key ? visit : undefined;
+  const since = current?.since;
+  const comparison = useMemo(() => (since === undefined ? undefined : { since, authorAddress }), [since, authorAddress]);
   return (
-    <NewCommentsSince.Provider value={current?.since}>
+    <NewCommentsSince.Provider value={comparison}>
       {current && current.previous.length > 0 && (
         <label className={modern ? styles.modern : styles.classic}>
           {t('highlight_comments_since')}

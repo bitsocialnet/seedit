@@ -17,7 +17,8 @@ const subscribe = (listener: () => void) => {
 
 export const useHighlightCommentsSetting = () => {
   const { t } = useTranslation();
-  const id = useAccount()?.id;
+  const account = useAccount();
+  const id = account?.id;
   const session = useSyncExternalStore(subscribe, () => (id ? visitSession(id) : undefined));
   const setEnabled = async (next: boolean) => {
     if (!id) return;
@@ -32,5 +33,5 @@ export const useHighlightCommentsSetting = () => {
     }
     window.dispatchEvent(new Event(changed));
   };
-  return { id, enabled: Boolean(session), session, setEnabled };
+  return { id, authorAddress: account?.author?.address, enabled: Boolean(session), session, setEnabled };
 };
