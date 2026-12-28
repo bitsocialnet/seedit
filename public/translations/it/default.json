@@ -684,5 +684,8 @@
   "post_flairs": "Etichette del post",
   "post_flairs_unavailable": "Questa comunità richiede un’etichetta per il post, ma al momento non ce ne sono di disponibili.",
   "challenge_require_approval": "Richiedi l’approvazione di un moderatore dopo il superamento di questa verifica",
-  "challenge_case_insensitive": "Nella risposta non c’è differenza tra maiuscole e minuscole."
+  "challenge_case_insensitive": "Nella risposta non c’è differenza tra maiuscole e minuscole.",
+  "fetch_community_thumbnails": "Scarica le miniature dei link da questo nodo",
+  "community_thumbnail_warning": "Disattivato per impostazione predefinita. Aprire i link pubblicati dagli utenti può rivelare ai siti l’indirizzo IP del tuo nodo e inviare richieste ai servizi della tua rete locale.",
+  "community_thumbnail_local_only": "Puoi attivare il download delle miniature solo sul nodo desktop che ospita questa comunità."
 }

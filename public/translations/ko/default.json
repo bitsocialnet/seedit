@@ -684,5 +684,8 @@
   "post_flairs": "게시물 플레어",
   "post_flairs_unavailable": "이 커뮤니티에는 게시물 플레어가 필요하지만 현재 선택할 수 있는 플레어가 없습니다.",
   "challenge_require_approval": "이 인증을 통과한 후에도 관리자 승인 필요",
-  "challenge_case_insensitive": "답변에서 대소문자를 구분하지 않습니다."
+  "challenge_case_insensitive": "답변에서 대소문자를 구분하지 않습니다.",
+  "fetch_community_thumbnails": "이 노드에서 링크 미리보기 이미지 가져오기",
+  "community_thumbnail_warning": "기본적으로 꺼져 있습니다. 사용자가 올린 링크를 열면 웹사이트에 노드의 IP 주소가 노출되거나 로컬 네트워크의 서비스에 요청이 전송될 수 있습니다.",
+  "community_thumbnail_local_only": "이 커뮤니티를 호스팅하는 데스크톱 노드에서만 미리보기 이미지 가져오기를 켤 수 있습니다."
 }

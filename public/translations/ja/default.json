@@ -684,5 +684,8 @@
   "post_flairs": "投稿フレア",
   "post_flairs_unavailable": "このコミュニティでは投稿フレアが必須ですが、現在選択できるフレアはありません。",
   "challenge_require_approval": "この認証に成功した後もモデレーターの承認を必須にする",
-  "challenge_case_insensitive": "回答では大文字と小文字を区別しません。"
+  "challenge_case_insensitive": "回答では大文字と小文字を区別しません。",
+  "fetch_community_thumbnails": "このノードでリンク先のサムネイルを取得する",
+  "community_thumbnail_warning": "初期設定ではオフです。ユーザーが投稿したリンクを開くと、サイトにノードの IP アドレスが伝わったり、ローカルネットワーク上のサービスにリクエストが送信されたりする可能性があります。",
+  "community_thumbnail_local_only": "サムネイルの取得を有効にできるのは、このコミュニティをホストしているデスクトップノードだけです。"
 }

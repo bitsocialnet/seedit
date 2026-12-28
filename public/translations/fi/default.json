@@ -683,5 +683,8 @@
   "post_flairs": "Julkaisun tunnisteet",
   "post_flairs_unavailable": "Tämä yhteisö edellyttää julkaisulta tunnistetta, mutta yhtään ei ole nyt saatavilla.",
   "challenge_require_approval": "Vaadi moderaattorin hyväksyntä tämän haasteen läpäisyn jälkeen",
-  "challenge_case_insensitive": "Kirjainkoolla ei ole väliä vastauksessa."
+  "challenge_case_insensitive": "Kirjainkoolla ei ole väliä vastauksessa.",
+  "fetch_community_thumbnails": "Hae linkkien esikatselukuvat tällä solmulla",
+  "community_thumbnail_warning": "Oletuksena pois käytöstä. Käyttäjien lähettämien linkkien avaaminen voi paljastaa solmusi IP-osoitteen sivustoille ja lähettää pyyntöjä lähiverkkosi palveluihin.",
+  "community_thumbnail_local_only": "Vain tätä yhteisöä ylläpitävä työpöytäsovelluksen solmu voi ottaa esikatselukuvien haun käyttöön."
 }

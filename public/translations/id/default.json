@@ -684,5 +684,8 @@
   "post_flairs": "Label postingan",
   "post_flairs_unavailable": "Komunitas ini mewajibkan label postingan, tetapi saat ini tidak ada yang tersedia.",
   "challenge_require_approval": "Wajibkan persetujuan moderator setelah tantangan ini berhasil diselesaikan",
-  "challenge_case_insensitive": "Huruf besar dan kecil dianggap sama dalam jawaban."
+  "challenge_case_insensitive": "Huruf besar dan kecil dianggap sama dalam jawaban.",
+  "fetch_community_thumbnails": "Ambil gambar mini tautan melalui simpul ini",
+  "community_thumbnail_warning": "Nonaktif secara bawaan. Membuka tautan kiriman pengguna dapat mengungkap alamat IP simpul Anda ke situs web dan mengirim permintaan ke layanan di jaringan lokal Anda.",
+  "community_thumbnail_local_only": "Hanya simpul desktop yang menghosting komunitas ini yang dapat mengaktifkan pengambilan gambar mini."
 }

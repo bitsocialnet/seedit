@@ -684,5 +684,8 @@
   "post_flairs": "帖子标签",
   "post_flairs_unavailable": "此社区要求添加帖子标签，但目前没有可选标签。",
   "challenge_require_approval": "通过此验证后仍需版主批准",
-  "challenge_case_insensitive": "回答不区分大小写。"
+  "challenge_case_insensitive": "回答不区分大小写。",
+  "fetch_community_thumbnails": "在此节点上获取链接缩略图",
+  "community_thumbnail_warning": "默认关闭。打开用户发布的链接可能会向网站透露节点的 IP 地址，还可能向本地网络中的服务发送请求。",
+  "community_thumbnail_local_only": "只有托管此社区的桌面节点才能启用缩略图获取功能。"
 }

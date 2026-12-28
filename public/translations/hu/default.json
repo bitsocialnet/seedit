@@ -684,5 +684,8 @@
   "post_flairs": "Bejegyzéscímkék",
   "post_flairs_unavailable": "Ebben a közösségben kötelező megadni egy címkét a bejegyzéshez, de most egy sem érhető el.",
   "challenge_require_approval": "A feladat teljesítése után is legyen szükség moderátori jóváhagyásra",
-  "challenge_case_insensitive": "A válaszban nem számít a kis- és nagybetűk közötti különbség."
+  "challenge_case_insensitive": "A válaszban nem számít a kis- és nagybetűk közötti különbség.",
+  "fetch_community_thumbnails": "Hivatkozások bélyegképeinek letöltése ezen a csomóponton",
+  "community_thumbnail_warning": "Alapértelmezés szerint kikapcsolva. A felhasználók által közzétett hivatkozások megnyitása felfedheti a csomópont IP-címét a webhelyek előtt, és kéréseket küldhet a helyi hálózat szolgáltatásainak.",
+  "community_thumbnail_local_only": "A bélyegképek letöltését csak a közösséget üzemeltető asztali csomóponton lehet bekapcsolni."
 }

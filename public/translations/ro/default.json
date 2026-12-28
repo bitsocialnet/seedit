@@ -684,5 +684,8 @@
   "post_flairs": "Etichete de postare",
   "post_flairs_unavailable": "Această comunitate cere o etichetă pentru postare, dar momentan nu este disponibilă niciuna.",
   "challenge_require_approval": "Solicită aprobarea unui moderator după trecerea acestei verificări",
-  "challenge_case_insensitive": "În răspuns nu se face diferență între litere mari și mici."
+  "challenge_case_insensitive": "În răspuns nu se face diferență între litere mari și mici.",
+  "fetch_community_thumbnails": "Descarcă miniaturile linkurilor pe acest nod",
+  "community_thumbnail_warning": "Dezactivat implicit. Deschiderea linkurilor publicate de utilizatori poate dezvălui site-urilor adresa IP a nodului și poate trimite cereri către servicii din rețeaua locală.",
+  "community_thumbnail_local_only": "Doar nodul din aplicația desktop care găzduiește această comunitate poate activa descărcarea miniaturilor."
 }

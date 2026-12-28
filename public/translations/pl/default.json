@@ -684,5 +684,8 @@
   "post_flairs": "Etykiety wpisu",
   "post_flairs_unavailable": "Ta społeczność wymaga etykiety wpisu, ale obecnie żadna nie jest dostępna.",
   "challenge_require_approval": "Wymagaj zgody moderatora po zaliczeniu tego zadania",
-  "challenge_case_insensitive": "Wielkość liter w odpowiedzi nie ma znaczenia."
+  "challenge_case_insensitive": "Wielkość liter w odpowiedzi nie ma znaczenia.",
+  "fetch_community_thumbnails": "Pobieraj miniatury linków na tym węźle",
+  "community_thumbnail_warning": "Domyślnie wyłączone. Otwieranie linków zamieszczonych przez użytkowników może ujawnić witrynom adres IP węzła i wysłać żądania do usług w sieci lokalnej.",
+  "community_thumbnail_local_only": "Pobieranie miniatur można włączyć tylko na węźle aplikacji komputerowej, który obsługuje tę społeczność."
 }

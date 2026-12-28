@@ -684,5 +684,8 @@
   "post_flairs": "Berichtflairs",
   "post_flairs_unavailable": "Deze community vereist een berichtflair, maar er zijn er nu geen beschikbaar.",
   "challenge_require_approval": "Na het slagen voor deze controle goedkeuring van een moderator vereisen",
-  "challenge_case_insensitive": "Hoofdletters en kleine letters maken geen verschil in je antwoord."
+  "challenge_case_insensitive": "Hoofdletters en kleine letters maken geen verschil in je antwoord.",
+  "fetch_community_thumbnails": "Miniaturen van links ophalen op dit knooppunt",
+  "community_thumbnail_warning": "Standaard uitgeschakeld. Door links van gebruikers te openen kan je knooppunt zijn IP-adres aan websites bekendmaken en verzoeken naar diensten op je lokale netwerk sturen.",
+  "community_thumbnail_local_only": "Alleen het desktopknooppunt dat deze community host, kan het ophalen van miniaturen inschakelen."
 }

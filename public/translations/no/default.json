@@ -684,5 +684,8 @@
   "post_flairs": "Innleggsmerker",
   "post_flairs_unavailable": "Dette fellesskapet krever et merke på innlegg, men ingen er tilgjengelige nå.",
   "challenge_require_approval": "Krev godkjenning fra en moderator etter bestått utfordring",
-  "challenge_case_insensitive": "Store og små bokstaver spiller ingen rolle i svaret."
+  "challenge_case_insensitive": "Store og små bokstaver spiller ingen rolle i svaret.",
+  "fetch_community_thumbnails": "Hent miniatyrbilder av lenker på denne noden",
+  "community_thumbnail_warning": "Av som standard. Å åpne lenker som brukere har lagt ut, kan avsløre nodens IP-adresse for nettsteder og sende forespørsler til tjenester på lokalnettet ditt.",
+  "community_thumbnail_local_only": "Bare skrivebordsnoden som er vert for dette fellesskapet, kan slå på henting av miniatyrbilder."
 }

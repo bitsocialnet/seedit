@@ -684,5 +684,8 @@
   "post_flairs": "Etiketat e postimit",
   "post_flairs_unavailable": "Ky komunitet kërkon një etiketë për postimin, por tani nuk ka asnjë në dispozicion.",
   "challenge_require_approval": "Kërko miratimin e moderatorit pas kalimit të kësaj prove",
-  "challenge_case_insensitive": "Në përgjigje nuk ka dallim mes shkronjave të mëdha dhe të vogla."
+  "challenge_case_insensitive": "Në përgjigje nuk ka dallim mes shkronjave të mëdha dhe të vogla.",
+  "fetch_community_thumbnails": "Merr miniaturat e lidhjeve në këtë nyjë",
+  "community_thumbnail_warning": "Çaktivizuar si parazgjedhje. Hapja e lidhjeve të postuara nga përdoruesit mund t’u zbulojë faqeve adresën IP të nyjës sate dhe t’u dërgojë kërkesa shërbimeve në rrjetin lokal.",
+  "community_thumbnail_local_only": "Vetëm nyja e aplikacionit për kompjuter që strehon këtë komunitet mund të aktivizojë marrjen e miniaturave."
 }

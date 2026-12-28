@@ -684,5 +684,8 @@
   "post_flairs": "Étiquettes de publication",
   "post_flairs_unavailable": "Cette communauté exige une étiquette pour publier, mais aucune n’est disponible pour le moment.",
   "challenge_require_approval": "Exiger l’approbation d’un modérateur après la réussite de ce défi",
-  "challenge_case_insensitive": "La réponse peut être saisie en majuscules ou en minuscules."
+  "challenge_case_insensitive": "La réponse peut être saisie en majuscules ou en minuscules.",
+  "fetch_community_thumbnails": "Récupérer les miniatures des liens sur ce nœud",
+  "community_thumbnail_warning": "Désactivé par défaut. Ouvrir les liens publiés par les utilisateurs peut révéler l’adresse IP du nœud aux sites visités et envoyer des requêtes aux services de votre réseau local.",
+  "community_thumbnail_local_only": "Seul le nœud de bureau qui héberge cette communauté peut activer la récupération des miniatures."
 }

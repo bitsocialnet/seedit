@@ -684,5 +684,8 @@
   "post_flairs": "Etiquetas da publicação",
   "post_flairs_unavailable": "Esta comunidade exige uma etiqueta na publicação, mas não há nenhuma disponível no momento.",
   "challenge_require_approval": "Exigir aprovação de um moderador após a conclusão deste desafio",
-  "challenge_case_insensitive": "A resposta não diferencia maiúsculas de minúsculas."
+  "challenge_case_insensitive": "A resposta não diferencia maiúsculas de minúsculas.",
+  "fetch_community_thumbnails": "Obter miniaturas de links neste nó",
+  "community_thumbnail_warning": "Desativado por padrão. Abrir links publicados por usuários pode revelar o endereço IP do nó aos sites e enviar solicitações a serviços na sua rede local.",
+  "community_thumbnail_local_only": "Somente o nó do aplicativo para computador que hospeda esta comunidade pode ativar a obtenção de miniaturas."
 }

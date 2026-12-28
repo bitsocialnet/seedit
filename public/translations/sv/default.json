@@ -684,5 +684,8 @@
   "post_flairs": "Inläggsmärken",
   "post_flairs_unavailable": "Det här forumet kräver ett märke på inlägg, men just nu finns inga att välja.",
   "challenge_require_approval": "Kräv godkännande av en moderator efter avklarad utmaning",
-  "challenge_case_insensitive": "Stora och små bokstäver spelar ingen roll i svaret."
+  "challenge_case_insensitive": "Stora och små bokstäver spelar ingen roll i svaret.",
+  "fetch_community_thumbnails": "Hämta miniatyrbilder för länkar på den här noden",
+  "community_thumbnail_warning": "Av som standard. Om noden öppnar länkar som användare har lagt upp kan webbplatser se nodens IP-adress och förfrågningar skickas till tjänster i ditt lokala nätverk.",
+  "community_thumbnail_local_only": "Bara den datornod som är värd för den här gemenskapen kan aktivera hämtning av miniatyrbilder."
 }
