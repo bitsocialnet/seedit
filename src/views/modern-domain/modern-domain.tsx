@@ -9,7 +9,7 @@ import styles from './modern-domain.module.css';
 /** Posts across the default communities that link to a domain or its subdomains. */
 const ModernDomain = () => {
   const { domain } = useParams<{ domain?: string }>();
-  const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath, communityAddresses, showNoResults } = useDomainFeed(domain);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath, communityAddresses, showNoResults } = useDomainFeed(domain);
 
   useEffect(() => {
     document.title = `${domain} - Seedit`;
@@ -35,6 +35,7 @@ const ModernDomain = () => {
           hasMore={hasMore}
           loadMore={loadMore}
           reset={reset}
+          hasNewPosts={hasNewPosts}
           sessionKey={sessionKey}
           sortType={sortType}
           timeFilterName={timeFilterName}

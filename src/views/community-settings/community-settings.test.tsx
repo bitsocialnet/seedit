@@ -369,6 +369,7 @@ describe('CommunitySettings field rendering', () => {
     await render();
     const choice = container.querySelector<HTMLSelectElement>('#community-directory')!;
     expect(choice.value).toBe('');
+    expect(container.textContent).toContain('create_default_communities_notice');
     expect(testState.lastCreateOptions?.rules).toEqual([]);
     await act(async () => {
       choice.value = 'cats';

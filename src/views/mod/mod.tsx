@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useInfiniteFeedEnabled } from '../../hooks/use-feed-pagination';
 import useModFeed from '../../hooks/use-mod-feed';
 import FeedFooter from '../../components/feed-footer';
+import NewPostsButton from '../../components/new-posts-button';
 import DevelopmentFeedResetButton from '../../components/development-feed-reset-button';
 import TopTimeFilter from '../../components/top-time-filter';
 import Post from '../../components/post';
@@ -24,7 +25,7 @@ const renderPost = (index: number, post: Comment) => <Post key={post?.cid} index
 
 const Mod = () => {
   const params = useParams<{ sortType?: string; timeFilterName?: string }>();
-  const { feed, hasMore, loadMore, reset, requestKey, communityAddresses, sortType, timeFilterName, sessionKey, redirectPath } = useModFeed();
+  const { feed, hasMore, loadMore, reset, hasNewPosts, requestKey, communityAddresses, sortType, timeFilterName, sessionKey, redirectPath } = useModFeed();
   const currentTimeFilterName = params.timeFilterName || timeFilterName || (sortType === 'top' ? 'all' : '24h');
 
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
@@ -75,6 +76,7 @@ const Mod = () => {
         </div>
         <div className={layoutStyles.feed}>
           <DevelopmentFeedResetButton onReset={reset} />
+          {hasNewPosts && <NewPostsButton onReset={reset} />}
           {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={currentTimeFilterName} sessionKey={sessionKey} />}
           <Virtuoso<Comment, ModFeedContext>
             increaseViewportBy={{ bottom: 1200, top: 600 }}

@@ -648,5 +648,9 @@
   "mark_unread": "shëno si të palexuar",
   "dismiss_notification": "hiq nga kutia hyrëse",
   "dismiss_all_notifications": "zbraz kutinë hyrëse",
-  "dismiss_all_notifications_confirm": "Të hiqen të gjitha njoftimet nga kutia hyrëse? Postimet dhe komentet do të mbeten."
+  "dismiss_all_notifications_confirm": "Të hiqen të gjitha njoftimet nga kutia hyrëse? Postimet dhe komentet do të mbeten.",
+  "publishing_community": "Po publikohet komuniteti",
+  "checking_default_communities": "Po kontrollohet GitHub për listën më të fundit të komuniteteve të paracaktuara…",
+  "create_default_communities_notice": "Llogaritë e reja u bashkohen komuniteteve të paracaktuara. Krijimi i një komuniteti nuk e shton atë në këtë listë.",
+  "show_new_posts": "Shfaq postimet e reja"
 }

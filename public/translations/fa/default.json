@@ -648,5 +648,9 @@
   "mark_unread": "علامت‌گذاری به‌عنوان خوانده‌نشده",
   "dismiss_notification": "حذف از صندوق ورودی",
   "dismiss_all_notifications": "خالی کردن صندوق ورودی",
-  "dismiss_all_notifications_confirm": "همهٔ اعلان‌ها از صندوق ورودی حذف شوند؟ پست‌ها و نظرها باقی می‌مانند."
+  "dismiss_all_notifications_confirm": "همهٔ اعلان‌ها از صندوق ورودی حذف شوند؟ پست‌ها و نظرها باقی می‌مانند.",
+  "publishing_community": "در حال انتشار انجمن",
+  "checking_default_communities": "در حال بررسی GitHub برای یافتن تازه‌ترین فهرست انجمن‌های پیش‌فرض…",
+  "create_default_communities_notice": "حساب‌های جدید عضو انجمن‌های پیش‌فرض می‌شوند. ایجاد انجمن آن را به این فهرست اضافه نمی‌کند.",
+  "show_new_posts": "نمایش پست‌های جدید"
 }

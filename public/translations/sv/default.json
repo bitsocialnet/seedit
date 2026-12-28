@@ -648,5 +648,9 @@
   "mark_unread": "markera som oläst",
   "dismiss_notification": "ta bort från inkorgen",
   "dismiss_all_notifications": "töm inkorgen",
-  "dismiss_all_notifications_confirm": "Ta bort alla aviseringar från inkorgen? Inläggen och kommentarerna finns kvar."
+  "dismiss_all_notifications_confirm": "Ta bort alla aviseringar från inkorgen? Inläggen och kommentarerna finns kvar.",
+  "publishing_community": "Publicerar communityn",
+  "checking_default_communities": "Söker efter den senaste listan över standardcommunityn på GitHub…",
+  "create_default_communities_notice": "Nya konton går med i de communityn som valts som standard. En community läggs inte till i listan när du skapar den.",
+  "show_new_posts": "Visa nya inlägg"
 }

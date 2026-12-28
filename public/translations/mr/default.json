@@ -648,5 +648,9 @@
   "mark_unread": "न वाचलेले म्हणून चिन्हांकित करा",
   "dismiss_notification": "इनबॉक्समधून काढा",
   "dismiss_all_notifications": "इनबॉक्स रिकामा करा",
-  "dismiss_all_notifications_confirm": "इनबॉक्समधून सर्व सूचना काढायच्या का? पोस्ट आणि टिप्पण्या तशाच राहतील."
+  "dismiss_all_notifications_confirm": "इनबॉक्समधून सर्व सूचना काढायच्या का? पोस्ट आणि टिप्पण्या तशाच राहतील.",
+  "publishing_community": "समुदाय प्रकाशित होत आहे",
+  "checking_default_communities": "GitHub वर डीफॉल्ट समुदायांची नवीनतम यादी तपासत आहोत…",
+  "create_default_communities_notice": "नवीन खाती डीफॉल्ट समुदायांमध्ये सामील होतात. समुदाय तयार केल्याने तो या यादीत जोडला जात नाही.",
+  "show_new_posts": "नवीन पोस्ट दाखवा"
 }

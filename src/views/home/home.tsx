@@ -13,6 +13,7 @@ import Post from '../../components/post';
 import Sidebar from '../../components/sidebar';
 import StarterSubscriptionsNotice from '../../components/starter-subscriptions-notice';
 import DirectorySubscriptionUpdatesNotice from '../../components/directory-subscription-updates-notice';
+import NewPostsButton from '../../components/new-posts-button';
 import DevelopmentFeedResetButton from '../../components/development-feed-reset-button';
 import TopTimeFilter from '../../components/top-time-filter';
 import styles from './home.module.css';
@@ -46,7 +47,7 @@ const Home = () => {
 
   useRedirectToDefaultSort();
 
-  const { feed, hasMore, loadMore, reset, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const currentTimeFilterName = timeFilterName || (sortType === 'top' ? 'all' : '24h');
 
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
@@ -129,6 +130,7 @@ const Home = () => {
         ) : (
           <div className={layoutStyles.feed}>
             <DevelopmentFeedResetButton onReset={reset} />
+            {hasNewPosts && <NewPostsButton onReset={reset} />}
             {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={currentTimeFilterName} sessionKey={sessionKey} />}
             <Virtuoso<Comment, HomeFeedContext>
               increaseViewportBy={{ bottom: 1200, top: 1200 }}

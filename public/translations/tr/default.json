@@ -648,5 +648,9 @@
   "mark_unread": "okunmadı olarak işaretle",
   "dismiss_notification": "gelen kutusundan kaldır",
   "dismiss_all_notifications": "gelen kutusunu temizle",
-  "dismiss_all_notifications_confirm": "Gelen kutusundaki tüm bildirimler kaldırılsın mı? Gönderiler ve yorumlar kalır."
+  "dismiss_all_notifications_confirm": "Gelen kutusundaki tüm bildirimler kaldırılsın mı? Gönderiler ve yorumlar kalır.",
+  "publishing_community": "Topluluk yayımlanıyor",
+  "checking_default_communities": "GitHub’da varsayılan toplulukların en güncel listesi kontrol ediliyor…",
+  "create_default_communities_notice": "Yeni hesaplar varsayılan topluluklara katılır. Bir topluluk oluşturmak onu bu listeye eklemez.",
+  "show_new_posts": "Yeni gönderileri göster"
 }

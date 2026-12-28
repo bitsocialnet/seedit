@@ -11,6 +11,8 @@ import Sidebar from './sidebar';
 
 const testState = vi.hoisted(() => ({
   blocked: false,
+  loading: false,
+  community: {} as Partial<Community>,
   block: vi.fn(),
   unblock: vi.fn(),
   reset: vi.fn(),
@@ -30,13 +32,13 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('../../hooks/use-community-subtitles', () => ({ default: () => [] }));
 vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
-vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false }) }));
+vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false, isOnlineStatusLoading: testState.loading }) }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [] }) }));
 vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: true }) }));
 vi.mock('../community-reachability-alert', () => ({ default: () => null }));
 vi.mock('../faq', () => ({ default: () => null }));
-vi.mock('../loading-ellipsis', () => ({ default: () => null }));
+vi.mock('../loading-ellipsis', () => ({ default: ({ string }: { string: string }) => <span>{string}</span> }));
 vi.mock('../markdown', () => ({ default: () => null }));
 vi.mock('../search-bar', () => ({ default: () => null }));
 vi.mock('../subscribe-button', () => ({ default: () => null }));
@@ -46,7 +48,7 @@ vi.mock('../version', () => ({ Version: () => null }));
 // mirrors the community view, which keeps one sidebar mounted while its route switches communities
 const CommunityRouteSidebar = () => {
   const { communityAddress } = useParams();
-  return <Sidebar community={{ address: communityAddress } as Community} communityAddress={communityAddress} reset={testState.reset} />;
+  return <Sidebar community={{ address: communityAddress, ...testState.community } as Community} communityAddress={communityAddress} reset={testState.reset} />;
 };
 
 describe('Sidebar block confirmation', () => {
@@ -80,9 +82,28 @@ describe('Sidebar block confirmation', () => {
     act(() => root.unmount());
     container.remove();
     testState.blocked = false;
+    testState.loading = false;
+    testState.community = {};
     testState.block.mockReset();
     testState.unblock.mockReset();
     testState.reset.mockReset();
+  });
+
+  it('withholds the green online indicator and counts while an old community is refreshing', async () => {
+    testState.community = { updatedAt: 1 };
+    testState.loading = true;
+    await clickText('go to second');
+    expect(container.textContent).toContain('loading');
+    expect(container.querySelector('[title="online"]')).toBeNull();
+    expect(container.textContent).not.toContain('users_online');
+  });
+
+  it('shows publication progress instead of member counts for a new community', async () => {
+    testState.community = { createdAt: 1 };
+    await clickText('go to second');
+    expect(container.textContent).toContain('publishing_community');
+    expect(container.textContent).not.toContain('members_count');
+    expect(container.querySelector('[title="online"]')).toBeNull();
   });
 
   it('opens creation in a browser with default hosting and no full node', async () => {

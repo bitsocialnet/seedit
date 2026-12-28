@@ -25,7 +25,7 @@ export const CommunityDirectory = ({ choice, selectClassName }: { choice: Direct
         className={selectClassName}
         value={directoryCode}
         disabled={disabled}
-        aria-describedby={directoryCode ? 'directory-requirements' : undefined}
+        aria-describedby={directoryCode ? 'default-communities-notice directory-requirements' : 'default-communities-notice'}
         onChange={(event) => select(event.target.value)}
       >
         <option value=''>{t('custom_community')}</option>
@@ -35,6 +35,7 @@ export const CommunityDirectory = ({ choice, selectClassName }: { choice: Direct
           </option>
         ))}
       </select>
+      <p id='default-communities-notice'>{t('create_default_communities_notice')}</p>
       {directoryCode && (
         <div id='directory-requirements'>
           <p>

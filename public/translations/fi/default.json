@@ -647,5 +647,9 @@
   "mark_unread": "merkitse lukemattomaksi",
   "dismiss_notification": "poista saapuneista",
   "dismiss_all_notifications": "tyhjennä saapuneet",
-  "dismiss_all_notifications_confirm": "Poistetaanko kaikki ilmoitukset saapuneista? Julkaisut ja kommentit säilyvät."
+  "dismiss_all_notifications_confirm": "Poistetaanko kaikki ilmoitukset saapuneista? Julkaisut ja kommentit säilyvät.",
+  "publishing_community": "Julkaistaan yhteisöä",
+  "checking_default_communities": "Tarkistetaan oletusyhteisöjen uusin luettelo GitHubista…",
+  "create_default_communities_notice": "Uudet tilit liittyvät oletusyhteisöihin. Yhteisön luominen ei lisää sitä tähän luetteloon.",
+  "show_new_posts": "Näytä uudet julkaisut"
 }

@@ -435,6 +435,7 @@ describe('ModernCommunitySettings', () => {
       expect(testState.lastCreateOptions?.roles).toEqual({ 'owner.bso': { role: 'owner' } });
       expect(testState.lastCreateOptions?.title).toBeUndefined();
       expect(container.querySelector<HTMLSelectElement>('#community-directory')?.value).toBe('');
+      expect(container.textContent).toContain('create_default_communities_notice');
       expect(container.querySelector('a[href="https://rpc.example.com/dashboard?account=app#billing"]')).toBeNull();
       expect(container.textContent).toContain('community_host_plan');
     });

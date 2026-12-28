@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { CommunityLoadStatus } from '@bitsocial/bitsocial-react-hooks';
-import { getCommunityLoadError, getFeedLoadFailure } from './community-load-utils';
+import { getCommunityLoadError, getFeedLoadFailure, isCommunityPublishing } from './community-load-utils';
+
+describe('isCommunityPublishing', () => {
+  it('distinguishes publication from a record still loading, a stopped host or an error', () => {
+    expect(isCommunityPublishing()).toBe(false);
+    expect(isCommunityPublishing({ createdAt: 1 })).toBe(true);
+    expect(isCommunityPublishing({ createdAt: 1, started: false })).toBe(false);
+    expect(isCommunityPublishing({ createdAt: 1, state: 'failed' })).toBe(false);
+    expect(isCommunityPublishing({ createdAt: 1, firstLoadFailed: true })).toBe(false);
+    expect(isCommunityPublishing({ createdAt: 1, updatedAt: 2 })).toBe(false);
+  });
+});
 
 describe('getCommunityLoadError', () => {
   const error = new Error('No name resolver can handle this address');
