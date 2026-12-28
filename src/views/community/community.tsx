@@ -63,9 +63,11 @@ const Footer = ({
   const { t } = useTranslation();
   let footerFirstLine;
   let footerSecondLine;
-  const feedStateString = useFeedStateString(communityAddresses);
-  const loadingStateString = publishing ? t('publishing_community') : feedStateString || t('loading');
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
+  const { blocked, unblock, block } = useBlock({ address: communityAddress });
+  const showProgress = paginationFeedLength === 0 || !isOnline || (hasMore && infiniteFeedEnabled);
+  const feedStateString = useFeedStateString(!blocked && (feedLength === 0 || showProgress) ? communityAddresses : undefined);
+  const loadingStateString = publishing ? t('publishing_community') : feedStateString || t('loading');
 
   const loadingString = (
     <>
@@ -74,7 +76,6 @@ const Footer = ({
     </>
   );
 
-  const { blocked, unblock, block } = useBlock({ address: communityAddress });
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const handleBlock = () => {
     if (blocked) {
@@ -110,9 +111,7 @@ const Footer = ({
     );
   } else if (feedLength === 0 && isOnline && hasCommunityLoaded && !feedStateString && !hasMore) {
     footerFirstLine = <EmptyFeedMessage />;
-  } else if (paginationFeedLength === 0 || !isOnline) {
-    footerFirstLine = loadingString;
-  } else if (hasMore && infiniteFeedEnabled) {
+  } else if (showProgress) {
     footerFirstLine = loadingString;
   }
 
