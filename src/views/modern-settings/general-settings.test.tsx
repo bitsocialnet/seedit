@@ -53,7 +53,7 @@ vi.mock('../../hooks/use-crypto-address-setting', () => ({
 }));
 vi.mock('../../hooks/use-crypto-wallets', () => ({
   default: () => ({
-    wallets: [],
+    wallets: [{ chainTicker: 'eth', address: '', timestamp: 0, signature: '' }],
     setWalletProperty: vi.fn(),
     addWallet: vi.fn(),
     removeWallet: vi.fn(),
@@ -112,6 +112,17 @@ describe('GeneralSettings (StatsProvidersSection)', () => {
     act(() => root.unmount());
     container.remove();
     localStorage.removeItem(PURE_P2P_STATS_STORAGE_KEY);
+  });
+
+  it('orders the wallet steps from entering an address through copying the message to saving the signature', () => {
+    const steps = container.querySelectorAll('#cryptoWallets ol > li');
+    expect(steps).toHaveLength(3);
+    expect(steps[0].textContent).toContain('chain_ticker');
+    expect(steps[0].textContent).toContain('wallet_address');
+    expect(steps[1].textContent).toContain('copy_message_etherscan');
+    expect(steps[1].querySelector('input')).toBeTruthy();
+    expect(steps[2].textContent).toContain('paste_signature');
+    expect(steps[2].textContent).toContain('save');
   });
 
   it('lists stats.bitsocial.net and toggles pure P2P persistence', () => {

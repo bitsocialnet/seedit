@@ -13,6 +13,8 @@
 }
 
 .walletBox {
+  box-sizing: border-box;
+  max-width: 100%;
   border: 1px solid var(--border-contrast);
   border-radius: 7px;
   margin-bottom: 0.5em;
@@ -32,14 +34,24 @@
   text-transform: lowercase;
 }
 
+.steps {
+  padding-inline-start: 1.6em;
+  overflow-wrap: anywhere;
+}
+
+.steps li::marker {
+  font-weight: bold;
+}
+
 .walletField input {
   width: 200px;
+  max-width: calc(100% - 8px);
   padding: 2px;
   box-shadow: var(--box-shadow-input);
 }
 
 .copyMessage {
-  padding-top: 10px;
+  margin-top: 10px;
 }
 
 .copyMessage a {
