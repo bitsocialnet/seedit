@@ -659,5 +659,10 @@
   "local_account_backup_notice": "La chiave del tuo account è salvata su questo dispositivo. Seedit non ne crea automaticamente una copia di sicurezza.",
   "post_link_rules": "Link nei post",
   "post_requires_link": "I post devono includere un link HTTPS.",
-  "post_requires_media": "I post devono includere un link HTTPS diretto a un’immagine, un video o un file audio."
+  "post_requires_media": "I post devono includere un link HTTPS diretto a un’immagine, un video o un file audio.",
+  "ignore_role": "Ignora ruolo",
+  "ignore_role_confirm": "Vuoi ignorare il tuo ruolo in s/{{address}} su questo dispositivo? Il tuo ruolo e le tue iscrizioni rimarranno invariati.",
+  "ignored_roles": "Ruoli ignorati",
+  "about_moderation_team": "Informazioni sul team di moderazione",
+  "more_moderators": "e altri {{count}}…"
 }

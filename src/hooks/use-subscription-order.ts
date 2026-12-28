@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
-import { useStore } from 'zustand';
-import { readOrder } from '../lib/utils/subscription-order';
-import { saveOrder, subscriptionOrders } from '../stores/subscription-order';
+import { savePreference } from '../stores/community-preferences';
+import useCommunityPreference from './use-community-preference';
 
 const getOrder = (addresses: string[], saved: string[]) => {
   const live = new Set(addresses);
@@ -17,8 +16,7 @@ const useSubscriptionOrder = (axis: 'horizontal' | 'vertical') => {
   const account = useAccount();
   const id = account?.id;
   const addresses: string[] | undefined = account?.subscriptions;
-  const current = useStore(subscriptionOrders, (state) => (id ? state.get(id) : undefined));
-  const saved = useMemo(() => current ?? (id ? readOrder(id) : []), [id, current]);
+  const saved = useCommunityPreference('subscription-order', id);
   const subscriptions = useMemo(() => getOrder(addresses ?? [], saved), [addresses, saved]);
 
   // Forget removals in local storage so a rejoined community appears first.
@@ -26,7 +24,8 @@ const useSubscriptionOrder = (axis: 'horizontal' | 'vertical') => {
     if (!id || !addresses || !saved.length) return;
     const live = new Set(addresses);
     if (saved.some((address) => !live.has(address)))
-      saveOrder(
+      savePreference(
+        'subscription-order',
         id,
         saved.filter((address) => live.has(address)),
       );
@@ -46,7 +45,7 @@ const useSubscriptionOrder = (axis: 'horizontal' | 'vertical') => {
     const next = [...subscriptions];
     next.splice(source, 1);
     next.splice(target, 0, from);
-    saveOrder(id, next);
+    savePreference('subscription-order', id, next);
   };
   const [previous, next] = axis === 'horizontal' ? ['ArrowLeft', 'ArrowRight'] : ['ArrowUp', 'ArrowDown'];
   const reorder: ReorderLink = (address) =>

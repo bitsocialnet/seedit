@@ -1,5 +1,7 @@
-const storageKey = (id: string) => 'seedit:subscription-order:' + id;
-const retiredKey = (id: string) => 'seedit:retired:' + id;
+const preferences = ['subscription-order', 'ignored-roles'] as const;
+export type CommunityPreference = (typeof preferences)[number];
+export const preferenceKey = (name: CommunityPreference, id: string) => 'seedit:' + name + ':' + id;
+export const retiredKey = (id: string) => 'seedit:retired:' + id;
 
 // A storage failure must not mask a deletion error or stop deletion when only the marker is blocked.
 const setMarker = (id: string, value: string) => {
@@ -42,56 +44,68 @@ export const resumeAfterFailedDeletion = async (id: string, accountExists: (id: 
   }
 };
 
-export const readOrder = (id: string): string[] => {
+export const readPreference = (name: CommunityPreference, id: string): string[] => {
   try {
     if (localStorage.getItem(retiredKey(id))) return [];
-    const saved = JSON.parse(localStorage.getItem(storageKey(id)) ?? '[]');
-    return Array.isArray(saved) ? saved.filter((address) => typeof address === 'string') : [];
+    const saved = JSON.parse(localStorage.getItem(preferenceKey(name, id)) ?? '[]');
+    return Array.isArray(saved) ? [...new Set(saved.filter((address): address is string => typeof address === 'string' && address.length > 0))] : [];
   } catch {
     return [];
   }
 };
 
-const clearStoredOrder = (id: string) => {
+const clearPreference = (key: string) => {
   try {
-    localStorage.removeItem(storageKey(id));
+    localStorage.removeItem(key);
   } catch {
-    localStorage.setItem(storageKey(id), '[]');
+    localStorage.setItem(key, '[]');
   }
 };
 
 /** Recheck after the write in case another tab retired this account between the two storage operations. */
-export const writeOrder = (id: string, order: string[]) => {
+export const writePreference = (name: CommunityPreference, id: string, addresses: string[]) => {
+  const key = preferenceKey(name, id);
   try {
     if (localStorage.getItem(retiredKey(id))) return false;
-    if (order.length) localStorage.setItem(storageKey(id), JSON.stringify(order));
-    else clearStoredOrder(id);
+    if (addresses.length) localStorage.setItem(key, JSON.stringify(addresses));
+    else clearPreference(key);
     if (localStorage.getItem(retiredKey(id))) {
-      clearStoredOrder(id);
+      clearPreference(key);
       return false;
     }
   } catch {
-    // Keep the new order for this session if the browser blocks storage.
+    // Keep the new preference for this session if the browser blocks storage.
+    return 'session';
   }
   return true;
 };
 
 /** Retire before deleting the account, while its local ID is still available for cleanup or retry. */
-export const retireOrder = (id: string) => {
-  let previous: string | null;
+export const retireCommunityPreferences = (id: string) => {
+  const keys = preferences.map((name) => preferenceKey(name, id));
+  let previous: (string | null)[];
   try {
-    previous = localStorage.getItem(storageKey(id));
+    previous = keys.map((key) => localStorage.getItem(key));
   } catch {
     // Neither reading nor writing preferences is available here.
     return;
   }
   // Distinguish attempts so a delayed metadata read cannot undo a later deletion in another tab.
   const marker = globalThis.crypto?.randomUUID?.() ?? String(Math.random());
+  const restore = () =>
+    previous.forEach((value, i) => {
+      try {
+        if (value) localStorage.setItem(keys[i], value);
+      } catch {
+        // A blocked write for one preference must not keep the other preferences retired.
+      }
+    });
   const marked = setMarker(id, marker);
-  if (!marked && !previous) return;
+  if (!marked && !previous.some(Boolean)) return;
   try {
-    clearStoredOrder(id);
+    keys.forEach(clearPreference);
   } catch (error) {
+    restore();
     if (marked) releaseMarker(id);
     throw error;
   }
@@ -101,18 +115,15 @@ export const retireOrder = (id: string) => {
     try {
       if (survives === false) {
         setMarker(id, '1');
-        clearStoredOrder(id);
+        keys.forEach(clearPreference);
         return;
       }
       if (localStorage.getItem(retiredKey(id)) !== marker) return;
       if (!survives) return;
-      try {
-        if (previous) localStorage.setItem(storageKey(id), previous);
-      } finally {
-        releaseMarker(id);
-      }
+      restore();
+      releaseMarker(id);
     } catch {
-      // Keep the original account error even if the order cannot be restored.
+      // Keep the original account error even if preferences cannot be restored.
     }
   };
 };

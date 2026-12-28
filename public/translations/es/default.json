@@ -659,5 +659,10 @@
   "local_account_backup_notice": "La clave de tu cuenta se guarda en este dispositivo. Seedit no hace una copia de seguridad automática.",
   "post_link_rules": "Enlaces de publicaciones",
   "post_requires_link": "Las publicaciones deben incluir un enlace HTTPS.",
-  "post_requires_media": "Las publicaciones deben incluir un enlace HTTPS directo a una imagen, un vídeo o un archivo de audio."
+  "post_requires_media": "Las publicaciones deben incluir un enlace HTTPS directo a una imagen, un vídeo o un archivo de audio.",
+  "ignore_role": "Ignorar rol",
+  "ignore_role_confirm": "¿Quieres ignorar tu rol en s/{{address}} en este dispositivo? Tu rol y tus suscripciones no cambiarán.",
+  "ignored_roles": "Roles ignorados",
+  "about_moderation_team": "Acerca del equipo de moderación",
+  "more_moderators": "y {{count}} más…"
 }

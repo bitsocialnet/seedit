@@ -11,6 +11,7 @@ import Sidebar from './sidebar';
 
 const testState = vi.hoisted(() => ({
   blocked: false,
+  accountReady: true,
   loading: false,
   community: {} as Partial<Community>,
   block: vi.fn(),
@@ -19,7 +20,7 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ author: { address: 'author.bso' } }),
+  useAccount: () => (testState.accountReady ? { author: { address: 'author.bso' } } : undefined),
   useBlock: ({ address }: { address?: string }) => ({
     blocked: testState.blocked,
     block: () => testState.block(address),
@@ -82,11 +83,34 @@ describe('Sidebar block confirmation', () => {
     act(() => root.unmount());
     container.remove();
     testState.blocked = false;
+    testState.accountReady = true;
     testState.loading = false;
     testState.community = {};
     testState.block.mockReset();
     testState.unblock.mockReset();
     testState.reset.mockReset();
+  });
+
+  it.each([
+    [3, 'about_moderation_team'],
+    [10, 'about_moderation_team'],
+    [13, 'more_moderators'],
+  ] as const)('shows a fixed preview and a link for a team of %i', async (size, label) => {
+    const roles = Object.fromEntries(Array.from({ length: size }, (_, index) => ['mod-' + index + '.bso', { role: 'moderator' }]));
+    testState.community = { roles };
+    await clickText('go to second');
+    expect(container.querySelectorAll('a[href^="/u/mod-"]')).toHaveLength(Math.min(size, 10));
+    const link = container.querySelector('a[href$="/about/moderators"]');
+    expect(link?.getAttribute('href')).toBe('/s/second.bso/about/moderators');
+    expect(link?.textContent).toBe(label);
+  });
+
+  it('can show a cached moderation team while the active account is loading', async () => {
+    testState.accountReady = false;
+    testState.community = { roles: { 'mod.bso': { role: 'moderator' } } };
+    await clickText('go to second');
+    expect(container.querySelector('a[href="/u/mod.bso"]')).not.toBeNull();
+    expect(container.textContent).not.toContain('you_are_moderator');
   });
 
   it('withholds the green online indicator and counts while an old community is refreshing', async () => {

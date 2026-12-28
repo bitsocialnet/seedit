@@ -659,5 +659,10 @@
   "local_account_backup_notice": "Din kontonøgle er gemt på denne enhed. Seedit sikkerhedskopierer den ikke automatisk.",
   "post_link_rules": "Links i opslag",
   "post_requires_link": "Opslag skal indeholde et HTTPS-link.",
-  "post_requires_media": "Opslag skal indeholde et direkte HTTPS-link til et billede, en video eller en lydfil."
+  "post_requires_media": "Opslag skal indeholde et direkte HTTPS-link til et billede, en video eller en lydfil.",
+  "ignore_role": "Ignorer rolle",
+  "ignore_role_confirm": "Vil du ignorere din rolle i s/{{address}} på denne enhed? Din rolle og dine abonnementer ændres ikke.",
+  "ignored_roles": "Ignorerede roller",
+  "about_moderation_team": "Om moderatorerne",
+  "more_moderators": "og {{count}} flere…"
 }

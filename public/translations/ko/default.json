@@ -659,5 +659,10 @@
   "local_account_backup_notice": "계정 키는 이 기기에 저장됩니다. Seedit은 이 키를 자동으로 백업하지 않습니다.",
   "post_link_rules": "게시물 링크",
   "post_requires_link": "게시물에 HTTPS 링크를 포함해야 합니다.",
-  "post_requires_media": "게시물에 이미지, 동영상 또는 오디오 파일로 직접 연결되는 HTTPS 링크를 포함해야 합니다."
+  "post_requires_media": "게시물에 이미지, 동영상 또는 오디오 파일로 직접 연결되는 HTTPS 링크를 포함해야 합니다.",
+  "ignore_role": "역할 무시",
+  "ignore_role_confirm": "이 기기에서 s/{{address}}의 내 역할을 무시할까요? 역할과 구독은 그대로 유지됩니다.",
+  "ignored_roles": "무시한 역할",
+  "about_moderation_team": "운영진 소개",
+  "more_moderators": "외 {{count}}명…"
 }

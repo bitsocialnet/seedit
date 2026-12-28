@@ -2,7 +2,7 @@ import { deleteAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsDatabase from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import { persistRebasedStarterAccount, type StarterAccount } from './starter-account';
-import { retireOrder, withRetirementLock } from './subscription-order';
+import { retireCommunityPreferences, withRetirementLock } from './community-preferences';
 
 const getStoreAccountById = (accountId: string): StarterAccount | undefined => accountsStore.getState().accounts[accountId] as StarterAccount | undefined;
 
@@ -60,7 +60,7 @@ export const deleteAccountAfterStarterWrites = (accountName: string): Promise<vo
       const pendingWrites = [...pendingWriteAccountIds].filter(([, writeAccountId]) => writeAccountId === accountId).map(([write]) => write);
       await Promise.allSettled(pendingWrites);
       await withRetirementLock(accountId, async () => {
-        const finishRetirement = retireOrder(accountId);
+        const finishRetirement = retireCommunityPreferences(accountId);
         try {
           await deleteAccount(accountName);
           finishRetirement?.(false);

@@ -659,5 +659,10 @@
   "local_account_backup_notice": "アカウントの鍵はこの端末に保存されています。Seedit は自動でバックアップしません。",
   "post_link_rules": "投稿のリンク",
   "post_requires_link": "投稿には HTTPS リンクが必要です。",
-  "post_requires_media": "投稿には画像、動画、音声ファイルへの直接の HTTPS リンクが必要です。"
+  "post_requires_media": "投稿には画像、動画、音声ファイルへの直接の HTTPS リンクが必要です。",
+  "ignore_role": "役割を無視",
+  "ignore_role_confirm": "この端末で s/{{address}} での役割を無視しますか？役割や購読設定は変わりません。",
+  "ignored_roles": "無視した役割",
+  "about_moderation_team": "モデレーションチームについて",
+  "more_moderators": "ほか{{count}}人…"
 }

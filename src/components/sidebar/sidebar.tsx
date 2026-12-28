@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAccount, useBlock, Role, Community, useCommunityStats, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
 import { getPostScore } from '../../lib/utils/post-utils';
+import ModerationTeamLink, { MODERATOR_PREVIEW_SIZE, getModerationTeam } from '../moderation-team-link';
 import { isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getFormattedDate, getFormattedTimeDuration, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { findCommunityCreator } from '../../lib/utils/user-utils';
@@ -76,23 +77,25 @@ const getFirstSubtitleIndexes = (subtitleCount: number): [number | undefined, nu
   subtitleCount > 1 ? 1 : undefined,
 ];
 
-const ModeratorsList = ({ roles }: { roles: Record<string, Role> }) => {
+const ModeratorsList = ({ roles, communityAddress }: { roles: Record<string, Role>; communityAddress: string }) => {
   const { t } = useTranslation();
-  const rolesList = roles ? Object.entries(roles).map(([address, { role }]) => ({ address, role })) : [];
+  const team = getModerationTeam(roles);
+  if (!team.length) return null;
 
   return (
     <div className={styles.list}>
       <div className={styles.listTitle}>{t('moderators')}</div>
       <ul className={`${styles.listContent} ${styles.modsList}`}>
-        {rolesList.map(({ address }) => (
+        {team.slice(0, MODERATOR_PREVIEW_SIZE).map(([address]) => (
           <li key={address}>
             <Link to={getProfilePath(address)} title={address}>
               u/{getShortDisplayAddress(address)}
             </Link>
           </li>
         ))}
-        {/* TODO: https://github.com/bitsocialnet/seedit/issues/274
-         <li className={styles.listMore}>{t('about_moderation')} »</li> */}
+        <li className={styles.listMore}>
+          <ModerationTeamLink address={communityAddress} count={team.length} />
+        </li>
       </ul>
     </div>
   );
@@ -271,7 +274,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
   };
 
   const account = useAccount();
-  const moderatorRole = roles?.[account.author?.address]?.role;
+  const moderatorRole = account?.author?.address ? roles?.[account.author.address]?.role : undefined;
   const isOwner = !!settings;
 
   const communitySubtitles = useCommunitySubtitles();
@@ -433,7 +436,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
           {subtitle1 && <div className={styles.createCommunitySubtitle}>{subtitle1}</div>}
           {subtitle2 && <div className={styles.createCommunitySubtitle}>{subtitle2}</div>}
         </div>
-        {roles && Object.keys(roles).length > 0 && <ModeratorsList roles={roles} />}
+        {address && roles && Object.keys(roles).length > 0 && <ModeratorsList roles={roles} communityAddress={address} />}
         {(!(isMobile && isInHomeAboutView) || isInCommunityAboutView || isInPostPageAboutView) && <Footer />}
         {address && !(moderatorRole || isOwner) && (
           <div className={styles.readOnlySettingsLink}>

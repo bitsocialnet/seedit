@@ -659,5 +659,10 @@
   "local_account_backup_notice": "Je accountsleutel staat op dit apparaat. Seedit maakt er geen automatische back-up van.",
   "post_link_rules": "Links in berichten",
   "post_requires_link": "Berichten moeten een HTTPS-link bevatten.",
-  "post_requires_media": "Berichten moeten een directe HTTPS-link naar een afbeelding, video of audiobestand bevatten."
+  "post_requires_media": "Berichten moeten een directe HTTPS-link naar een afbeelding, video of audiobestand bevatten.",
+  "ignore_role": "Rol negeren",
+  "ignore_role_confirm": "Je rol in s/{{address}} op dit apparaat negeren? Je rol en abonnementen blijven hetzelfde.",
+  "ignored_roles": "Genegeerde rollen",
+  "about_moderation_team": "Over het moderatieteam",
+  "more_moderators": "en nog {{count}}…"
 }

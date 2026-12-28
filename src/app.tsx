@@ -19,7 +19,6 @@ import CommunityView from './views/community';
 import ModernAll from './views/modern-all';
 import ModernCommunity from './views/modern-community';
 import ModernHome from './views/modern-home';
-import ModernCommunities from './views/modern-communities';
 import ModernPost from './views/modern-post';
 import AccountBar from './components/account-bar/';
 import ChallengeModal from './components/challenge-modal';
@@ -80,6 +79,7 @@ const Changelog = lazyView(() => import('./views/changelog'));
 // Views that visitors rarely land on first load on demand, keeping them out of the JavaScript
 // that must download before the first render. Feed and post views stay eager.
 const AboutView = lazyView(() => import('./views/about'));
+const Moderators = lazyView(() => import('./views/moderators'));
 const DirectoryAboutView = lazyView(() => import('./views/about').then((module) => ({ default: module.DirectoryAbout })));
 const Gold = lazyView(() => import('./views/gold'));
 const Inbox = lazyView(() => import('./views/inbox'));
@@ -107,6 +107,7 @@ const ModernSearch = lazyView(
   <ModernPageSkeleton />,
 );
 const ModernProfile = lazyView(() => import('./views/modern-profile'), <ModernPageSkeleton />);
+const ModernCommunities = lazyView(() => import('./views/modern-communities'), <ModernPageSkeleton tabs={5} />);
 const ModernInbox = lazyView(() => import('./views/modern-inbox'), <ModernPageSkeleton tabs={4} />);
 const ModernSubmit = lazyView(() => import('./views/modern-submit'), <ModernPageSkeleton />);
 const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);
@@ -344,6 +345,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               <Route path='/changelog' element={<ModernChangelog />} />
               <Route path='/gold' element={<ModernGold />} />
               <Route path='/s/:communityAddress/about' element={<ModernAbout />} />
+              <Route path='/s/:communityAddress/about/moderators' element={<Moderators />} />
               <Route path='/s/:communityAddress/comments/:commentCid/about' element={<ModernAbout />} />
               <Route path='/profile/about' element={<ModernAbout />} />
               <Route path='/u/:authorAddress/comments/:commentCid/about' element={<ModernAbout />} />
@@ -376,6 +378,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               />
             )}
             {!isModern && <Route path='/s/:communityAddress/about' element={<AboutView />} />}
+            {!isModern && <Route path='/s/:communityAddress/about/moderators' element={<Moderators />} />}
 
             {!isModern && <Route path='/settings' element={<Settings />} />}
             {!isModern && (

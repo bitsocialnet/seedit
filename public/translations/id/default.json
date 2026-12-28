@@ -659,5 +659,10 @@
   "local_account_backup_notice": "Kunci akun Anda disimpan di perangkat ini. Seedit tidak mencadangkannya secara otomatis.",
   "post_link_rules": "Tautan postingan",
   "post_requires_link": "Postingan harus menyertakan tautan HTTPS.",
-  "post_requires_media": "Postingan harus menyertakan tautan HTTPS langsung ke gambar, video, atau berkas audio."
+  "post_requires_media": "Postingan harus menyertakan tautan HTTPS langsung ke gambar, video, atau berkas audio.",
+  "ignore_role": "Abaikan peran",
+  "ignore_role_confirm": "Abaikan peran Anda di s/{{address}} pada perangkat ini? Peran dan langganan Anda tidak akan berubah.",
+  "ignored_roles": "Peran yang diabaikan",
+  "about_moderation_team": "Tentang tim moderator",
+  "more_moderators": "dan {{count}} lainnya…"
 }
