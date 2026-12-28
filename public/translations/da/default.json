@@ -680,5 +680,7 @@
   "author_flair": "Forfattermærke",
   "no_author_flair": "Intet mærke",
   "author_flair_help": "Alle kan se dit mærke på dine nye opslag og svar her. Tidligere opslag og svar ændres ikke.",
-  "author_flair_failed": "Mærket kunne ikke gemmes. Prøv igen."
+  "author_flair_failed": "Mærket kunne ikke gemmes. Prøv igen.",
+  "post_flairs": "Opslagsmærker",
+  "post_flairs_unavailable": "Dette fællesskab kræver et mærke til opslag, men der er ingen tilgængelige lige nu."
 }

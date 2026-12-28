@@ -680,5 +680,7 @@
   "author_flair": "Badge d’auteur",
   "no_author_flair": "Aucun badge",
   "author_flair_help": "Tout le monde peut voir votre badge sur vos nouvelles publications et réponses ici. Les précédentes restent inchangées.",
-  "author_flair_failed": "Impossible d’enregistrer votre badge. Réessayez."
+  "author_flair_failed": "Impossible d’enregistrer votre badge. Réessayez.",
+  "post_flairs": "Étiquettes de publication",
+  "post_flairs_unavailable": "Cette communauté exige une étiquette pour publier, mais aucune n’est disponible pour le moment."
 }

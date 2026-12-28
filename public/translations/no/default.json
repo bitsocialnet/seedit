@@ -680,5 +680,7 @@
   "author_flair": "Forfattermerke",
   "no_author_flair": "Intet merke",
   "author_flair_help": "Alle kan se merket ditt på nye innlegg og svar her. Tidligere innlegg og svar forblir uendret.",
-  "author_flair_failed": "Kunne ikke lagre merket ditt. Prøv igjen."
+  "author_flair_failed": "Kunne ikke lagre merket ditt. Prøv igjen.",
+  "post_flairs": "Innleggsmerker",
+  "post_flairs_unavailable": "Dette fellesskapet krever et merke på innlegg, men ingen er tilgjengelige nå."
 }

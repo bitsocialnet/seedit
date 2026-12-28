@@ -680,5 +680,7 @@
   "author_flair": "Etiketa e autorit",
   "no_author_flair": "Pa etiketë",
   "author_flair_help": "Të gjithë mund ta shohin etiketën tënde te postimet dhe përgjigjet e tua të reja këtu. Të mëparshmet nuk ndryshojnë.",
-  "author_flair_failed": "Etiketa nuk u ruajt. Provo përsëri."
+  "author_flair_failed": "Etiketa nuk u ruajt. Provo përsëri.",
+  "post_flairs": "Etiketat e postimit",
+  "post_flairs_unavailable": "Ky komunitet kërkon një etiketë për postimin, por tani nuk ka asnjë në dispozicion."
 }

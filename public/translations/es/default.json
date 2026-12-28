@@ -680,5 +680,7 @@
   "author_flair": "Etiqueta de autor",
   "no_author_flair": "Sin etiqueta",
   "author_flair_help": "Todos pueden ver tu etiqueta en tus nuevas publicaciones y respuestas aquí. Las anteriores no cambian.",
-  "author_flair_failed": "No se pudo guardar tu etiqueta. Vuelve a intentarlo."
+  "author_flair_failed": "No se pudo guardar tu etiqueta. Vuelve a intentarlo.",
+  "post_flairs": "Etiquetas de la publicación",
+  "post_flairs_unavailable": "Esta comunidad exige una etiqueta para publicar, pero ahora no hay ninguna disponible."
 }

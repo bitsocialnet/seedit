@@ -680,5 +680,7 @@
   "author_flair": "投稿者フレア",
   "no_author_flair": "フレアなし",
   "author_flair_help": "ここでの新しい投稿や返信には、誰にでも見えるフレアが付きます。過去の投稿や返信は変わりません。",
-  "author_flair_failed": "フレアを保存できませんでした。もう一度お試しください。"
+  "author_flair_failed": "フレアを保存できませんでした。もう一度お試しください。",
+  "post_flairs": "投稿フレア",
+  "post_flairs_unavailable": "このコミュニティでは投稿フレアが必須ですが、現在選択できるフレアはありません。"
 }

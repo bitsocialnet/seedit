@@ -680,5 +680,7 @@
   "author_flair": "Författarmärke",
   "no_author_flair": "Inget märke",
   "author_flair_help": "Alla kan se ditt märke på dina nya inlägg och svar här. Tidigare inlägg och svar ändras inte.",
-  "author_flair_failed": "Det gick inte att spara märket. Försök igen."
+  "author_flair_failed": "Det gick inte att spara märket. Försök igen.",
+  "post_flairs": "Inläggsmärken",
+  "post_flairs_unavailable": "Det här forumet kräver ett märke på inlägg, men just nu finns inga att välja."
 }

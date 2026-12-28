@@ -680,5 +680,7 @@
   "author_flair": "Nhãn tác giả",
   "no_author_flair": "Không có nhãn",
   "author_flair_help": "Mọi người đều thấy nhãn của bạn trên các bài viết và câu trả lời mới của bạn tại đây. Các bài viết và câu trả lời trước đó không thay đổi.",
-  "author_flair_failed": "Không lưu được nhãn của bạn. Hãy thử lại."
+  "author_flair_failed": "Không lưu được nhãn của bạn. Hãy thử lại.",
+  "post_flairs": "Nhãn bài viết",
+  "post_flairs_unavailable": "Cộng đồng này yêu cầu nhãn bài viết nhưng hiện không có nhãn nào để chọn."
 }

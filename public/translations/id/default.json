@@ -680,5 +680,7 @@
   "author_flair": "Lencana penulis",
   "no_author_flair": "Tanpa lencana",
   "author_flair_help": "Semua orang dapat melihat lencanamu pada postingan dan balasan barumu di sini. Postingan dan balasan sebelumnya tidak berubah.",
-  "author_flair_failed": "Lencana tidak dapat disimpan. Coba lagi."
+  "author_flair_failed": "Lencana tidak dapat disimpan. Coba lagi.",
+  "post_flairs": "Label postingan",
+  "post_flairs_unavailable": "Komunitas ini mewajibkan label postingan, tetapi saat ini tidak ada yang tersedia."
 }

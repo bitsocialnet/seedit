@@ -680,5 +680,7 @@
   "author_flair": "Flair ng may-akda",
   "no_author_flair": "Walang flair",
   "author_flair_help": "Makikita ng lahat ang flair mo sa mga bago mong post at tugon dito. Hindi magbabago ang mga nauna.",
-  "author_flair_failed": "Hindi na-save ang flair mo. Subukan ulit."
+  "author_flair_failed": "Hindi na-save ang flair mo. Subukan ulit.",
+  "post_flairs": "Mga flair ng post",
+  "post_flairs_unavailable": "Kailangan ng flair sa mga post sa komunidad na ito, pero walang mapipili sa ngayon."
 }

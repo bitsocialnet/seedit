@@ -680,5 +680,7 @@
   "author_flair": "Autorenflair",
   "no_author_flair": "Kein Flair",
   "author_flair_help": "Alle können dein Flair bei deinen neuen Beiträgen und Antworten hier sehen. Frühere Beiträge und Antworten bleiben unverändert.",
-  "author_flair_failed": "Dein Flair konnte nicht gespeichert werden. Versuche es erneut."
+  "author_flair_failed": "Dein Flair konnte nicht gespeichert werden. Versuche es erneut.",
+  "post_flairs": "Beitragsflairs",
+  "post_flairs_unavailable": "Diese Community verlangt ein Beitragsflair, aber derzeit ist keines verfügbar."
 }

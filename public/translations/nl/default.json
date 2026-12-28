@@ -680,5 +680,7 @@
   "author_flair": "Auteursflair",
   "no_author_flair": "Geen flair",
   "author_flair_help": "Iedereen kan je flair zien bij je nieuwe berichten en reacties hier. Eerdere berichten en reacties blijven hetzelfde.",
-  "author_flair_failed": "Je flair kon niet worden opgeslagen. Probeer het opnieuw."
+  "author_flair_failed": "Je flair kon niet worden opgeslagen. Probeer het opnieuw.",
+  "post_flairs": "Berichtflairs",
+  "post_flairs_unavailable": "Deze community vereist een berichtflair, maar er zijn er nu geen beschikbaar."
 }
