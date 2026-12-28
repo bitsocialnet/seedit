@@ -8,6 +8,7 @@ const PostFlairPicker = ({ options }: { options: PostFlairOptions }) => {
   const { t } = useTranslation();
   const setDraft = usePublishPostStore((state) => state.setPublishPostStore);
   const { publicKey, choices, required, selected } = options;
+  const chosen = new Set(selected);
   const toggle = (choice: PublicationFlair, checked: boolean) => {
     const next = checked ? [...selected, choice] : selected.filter((item) => item !== choice);
     setDraft({ postFlairDraft: { publicKey, selected: next } });
@@ -20,7 +21,7 @@ const PostFlairPicker = ({ options }: { options: PostFlairOptions }) => {
       {required && !choices.length && <div role='status'>{t('post_flairs_unavailable')}</div>}
       {choices.map((choice) => (
         <label key={JSON.stringify(choice)}>
-          <input type='checkbox' checked={selected.includes(choice)} onChange={(event) => toggle(choice, event.target.checked)} />
+          <input type='checkbox' checked={chosen.has(choice)} onChange={(event) => toggle(choice, event.target.checked)} />
           <Flair flair={choice} />
         </label>
       ))}
