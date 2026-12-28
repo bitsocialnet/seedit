@@ -8,6 +8,10 @@ import type { Community, CommunityIdentifier, CommunityLoadStatus } from '@bitso
 export const getCommunityLoadError = (community?: Community): Error | undefined =>
   community?.error || (community?.firstLoadFailed ? community.lastRetriableError : undefined);
 
+/** Creation finishes locally before the first published record has an update time. */
+export const isCommunityPublishing = (community?: Community): boolean =>
+  typeof community?.createdAt === 'number' && !community.updatedAt && community.started !== false && community.state !== 'failed' && !community.firstLoadFailed;
+
 export interface FeedLoadFailure {
   /** `failed` once every community failed for good, `retrying` while some keep retrying after a failure. */
   state: 'failed' | 'retrying';

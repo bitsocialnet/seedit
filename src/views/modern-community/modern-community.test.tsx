@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   feedHasMore: undefined as boolean | undefined,
   nsfw: false,
   community: undefined as Record<string, unknown> | undefined,
+  loading: false,
   navigatedTo: undefined as string | undefined,
   directoryBlocked: false,
   recent: { visitCommunity: vi.fn(), forgetCommunity: vi.fn() },
@@ -41,7 +42,7 @@ vi.mock('../../hooks/use-feed-route', () => ({
   default: () => ({ feed: [], hasMore: false, loadMore: vi.fn(), reset: vi.fn(), sortType: 'hot', timeFilterName: undefined, sessionKey: 'key' }),
 }));
 vi.mock('../../hooks/use-community-feed-with-account-posts', () => ({ default: (_: string, feed: unknown[]) => feed }));
-vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false }) }));
+vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false, isOnlineStatusLoading: testState.loading }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.nsfw }));
 vi.mock('../../stores/use-recent-communities-store', () => ({ default: (select: (state: typeof testState.recent) => unknown) => select(testState.recent) }));
 vi.mock('../../components/error-display', () => ({ default: ({ error }: { error: Error }) => createElement('p', { 'data-part': 'error' }, error.message) }));
@@ -103,6 +104,23 @@ describe('ModernCommunity recent communities', () => {
 
   afterEach(async () => {
     await act(async () => root.unmount());
+    testState.loading = false;
+    testState.community = undefined;
+  });
+
+  it('distinguishes a first publication from refreshing a stale record, then clears the status', async () => {
+    testState.community = { createdAt: 1 };
+    testState.loading = true;
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('publishing_community');
+
+    testState.community = { createdAt: 1, updatedAt: 2 };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('loading');
+
+    testState.loading = false;
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('[role="status"]')).toBeNull();
   });
 
   it('lists a visited community as recent', async () => {

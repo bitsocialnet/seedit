@@ -25,7 +25,7 @@ import Over18Warning from '../../components/over-18-warning';
 import Post from '../../components/post';
 import Sidebar from '../../components/sidebar';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
+import { getCommunityLoadError, isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getProfilePath } from '../../lib/utils/view-utils';
 
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
@@ -38,8 +38,7 @@ interface FooterProps {
   isOnline: boolean;
   hasCommunityLoaded: boolean;
   hasCommunityFailed: boolean;
-  started: boolean;
-  isSubCreatedButNotYetPublished: boolean;
+  publishing: boolean;
   hasMore: boolean;
   reset: () => void;
   onLoadMore: () => void;
@@ -54,8 +53,7 @@ const Footer = ({
   isOnline,
   hasCommunityLoaded,
   hasCommunityFailed,
-  started: _started,
-  isSubCreatedButNotYetPublished: _isSubCreatedButNotYetPublished,
+  publishing,
   hasMore,
   reset,
   onLoadMore,
@@ -65,7 +63,7 @@ const Footer = ({
   let footerFirstLine;
   let footerSecondLine;
   const feedStateString = useFeedStateString(communityAddresses);
-  const loadingStateString = feedStateString || t('loading');
+  const loadingStateString = publishing ? t('publishing_community') : feedStateString || t('loading');
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
 
   const loadingString = (
@@ -152,11 +150,11 @@ const CommunityView = () => {
   const communityAddress = resolvedCommunityAddress || '';
   const canLoadCommunity = !!communityAddress && isResolvableCommunityAddress(communityAddress);
   const community = useCommunity(canLoadCommunity ? { community: getCommunityIdentifier(communityAddress) } : undefined);
-  const { createdAt, error, shortAddress, started, state, title, updatedAt, settings } = community || {};
+  const { error, shortAddress, state, title, updatedAt, settings } = community || {};
   const loadError = getCommunityLoadError(community);
   const { isOffline } = useIsCommunityOffline(community || {});
   const isOnline = !isOffline;
-  const isSubCreatedButNotYetPublished = typeof createdAt === 'number' && !updatedAt;
+  const publishing = isCommunityPublishing(community);
 
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]) as string[];
   const { feed, hasMore, loadMore, reset, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
@@ -172,28 +170,13 @@ const CommunityView = () => {
       isOnline,
       hasCommunityLoaded: Boolean(updatedAt),
       hasCommunityFailed: state === 'failed',
-      started,
-      isSubCreatedButNotYetPublished,
+      publishing,
       hasMore,
       reset,
       onLoadMore: loadMore,
       requestKey,
     }),
-    [
-      communityAddresses,
-      communityAddress,
-      combinedFeed.length,
-      feed.length,
-      isOnline,
-      updatedAt,
-      state,
-      started,
-      isSubCreatedButNotYetPublished,
-      hasMore,
-      reset,
-      loadMore,
-      requestKey,
-    ],
+    [communityAddresses, communityAddress, combinedFeed.length, feed.length, isOnline, updatedAt, state, publishing, hasMore, reset, loadMore, requestKey],
   );
 
   // scrolling position state for virtuoso feed
@@ -251,7 +234,6 @@ const CommunityView = () => {
           communityAddress={communityAddress}
           directoryCode={directoryCode}
           directoryRevision={directoryRevision}
-          isSubCreatedButNotYetPublished={started && isSubCreatedButNotYetPublished}
           settings={settings}
           reset={reset}
         />

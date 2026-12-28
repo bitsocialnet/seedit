@@ -37,7 +37,8 @@ const Review = ({ initialSelectedAddresses, state }: { initialSelectedAddresses:
         <p className={styles.revision}>{capitalize(t('starter_list_revision', { revision: list.revision }))}</p>
       </header>
 
-      {error && <p className={styles.notice}>{t('starter_list_offline_fallback')}</p>}
+      {loading && <p role='status'>{t('checking_default_communities')}</p>}
+      {!loading && error && <p className={styles.notice}>{t('starter_list_offline_fallback')}</p>}
       {saveError && (
         <p className={`${styles.notice} ${styles.noticeError}`} role='alert'>
           {capitalize(t('failed'))}: {saveError.message}

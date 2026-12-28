@@ -207,6 +207,17 @@ describe('Community feed updates', () => {
     expect(container.textContent).toContain('error: Directory list request failed with 404');
   });
 
+  it('shows first publication in the feed even without the desktop sidebar', async () => {
+    testState.community = { createdAt: 1 };
+    testState.feed = [];
+    await renderCommunity();
+    expect(container.textContent).toContain('publishing_community');
+
+    testState.community = { createdAt: 1, updatedAt: 2 };
+    await renderCommunity();
+    expect(container.textContent).not.toContain('publishing_community');
+  });
+
   it('shows a community whose first load failed as failed instead of loading', async () => {
     testState.community = { state: 'failed', error: new Error('No name resolver can handle this address') };
     testState.feed = [];

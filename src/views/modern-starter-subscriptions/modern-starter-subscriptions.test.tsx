@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ModernStarterSubscriptions from './modern-starter-subscriptions';
+import StarterSubscriptions from '../starter-subscriptions';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -78,6 +79,19 @@ describe('ModernStarterSubscriptions', () => {
     await act(async () => checkbox('added.bso').click());
     await act(async () => getButton('add_selected_communities').click());
     expect(testState.state.addSelected).toHaveBeenCalledWith(['other.bso']);
+  });
+
+  it.each([ModernStarterSubscriptions, StarterSubscriptions])('shows the bundled list while %s checks for updates and announces fallback on failure', async (View) => {
+    testState.state.loading = true;
+    await act(async () => root.render(createElement(View)));
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('checking_default_communities');
+    expect(container.textContent).toContain('joined.bso');
+    expect(getButton('add_selected_communities').disabled).toBe(true);
+
+    testState.state = { ...testState.state, loading: false, error: new Error('offline') };
+    await act(async () => root.render(createElement(View)));
+    expect(container.textContent).not.toContain('checking_default_communities');
+    expect(container.textContent).toContain('starter_list_offline_fallback');
   });
 
   it('waits for the current list before offering any choice', async () => {
