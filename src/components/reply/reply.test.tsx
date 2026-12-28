@@ -105,6 +105,14 @@ describe('Nested Reply identity', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps following the selected reply beyond the usual nesting cutoff', async () => {
+    const path = new Map<string, Record<string, unknown>>();
+    for (let i = 0; i < 11; i++) path.set(i === 0 ? 'parent' : 'linked-' + (i - 1), { ...child('linked-' + i), parentCid: i === 0 ? 'parent' : 'linked-' + (i - 1) });
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, contextPath: path })));
+    expect(replyOrder()).toContain('linked-10');
+    expect(replyOrder().filter((cid) => cid === 'linked-10')).toHaveLength(1);
+  });
+
   it('counts account-only and pending answers once alongside page-backed children when collapsed', async () => {
     const reply = { ...parent, replies: { comments: [child('first'), child('on-page')] } };
     testState.repliesByCid.parent.push({ ...child('pending'), cid: undefined });

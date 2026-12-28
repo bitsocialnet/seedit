@@ -10,6 +10,7 @@ import useReplies from '../../hooks/use-replies';
 import LoadMoreReplies from '../load-more-replies';
 import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { includeContextChild } from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
@@ -31,6 +32,7 @@ import styles from './modern-comment.module.css';
 const MAX_DEPTH = 8;
 
 interface ModernCommentProps {
+  contextPath?: ReadonlyMap<string, Comment>;
   reply: Comment;
   depth: number;
   /** Whether the thread accepts replies from this account; see getThreadPermissions. */
@@ -45,7 +47,7 @@ interface ModernCommentProps {
   submitterAddress?: string;
 }
 
-const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlightCid, parentNumber, submitterAddress }: ModernCommentProps) => {
+const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVote, highlightCid, parentNumber, submitterAddress }: ModernCommentProps) => {
   const { t, i18n } = useTranslation();
   // A pending mod or author edit replaces what the thread has.
   const { state: editState, editedComment } = useEditedComment({ comment: loadedReply });
@@ -85,7 +87,11 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const trip = useCommentTripcode(reply);
   const stateString = useStateString(reply);
-  const { replies, loadMore } = useReplies(reply);
+  const contextChild = contextPath?.get(cid);
+  const { replies: loadedReplies, loadMore } = useReplies(reply);
+  const replies = includeContextChild(loadedReplies, contextChild);
+  const atDepthLimit = depth + 1 >= MAX_DEPTH;
+  const visibleReplies = atDepthLimit ? replies.filter((child) => contextChild && child.cid === contextChild.cid) : replies;
   const childrenCount = Math.max(reply.replyCount ?? 0, countThreadReplies(replies));
 
   const mediaInfo = useCommentMediaInfo(reply);
@@ -275,32 +281,30 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             </div>
           )}
 
-          {replies.length > 0 &&
-            (depth + 1 < MAX_DEPTH ? (
-              <div className={styles.children}>
-                {replies.map((child) => (
-                  <ModernComment
-                    // A reply that is still publishing has no cid yet, only its account comment index.
-                    key={child.cid ?? `pending-reply-${child.index}`}
-                    reply={child}
-                    depth={depth + 1}
-                    canReply={canReply}
-                    canVote={canVote}
-                    highlightCid={highlightCid}
-                    parentNumber={number}
-                    submitterAddress={submitterAddress}
-                  />
-                ))}
-                {loadMore && <LoadMoreReplies loadMore={loadMore} />}
-              </div>
-            ) : (
-              cid &&
-              communityAddress && (
-                <Link to={getCommunityPostPath(communityAddress, cid)} className={styles.continueThread}>
-                  {t('continue_thread')} →
-                </Link>
-              )
-            ))}
+          {visibleReplies.length > 0 && (
+            <div className={atDepthLimit ? styles.deepContext : styles.children}>
+              {visibleReplies.map((child) => (
+                <ModernComment
+                  // A reply that is still publishing has no cid yet, only its account comment index.
+                  key={child.cid ?? `pending-reply-${child.index}`}
+                  reply={child}
+                  depth={depth + 1}
+                  canReply={canReply}
+                  canVote={canVote}
+                  highlightCid={highlightCid}
+                  contextPath={contextChild && child.cid === contextChild.cid ? contextPath : undefined}
+                  parentNumber={number}
+                  submitterAddress={submitterAddress}
+                />
+              ))}
+              {!atDepthLimit && loadMore && <LoadMoreReplies loadMore={loadMore} />}
+            </div>
+          )}
+          {replies.length > visibleReplies.length && cid && communityAddress && (
+            <Link to={getCommunityPostPath(communityAddress, cid)} className={styles.continueThread}>
+              {t('continue_thread')} →
+            </Link>
+          )}
         </div>
       )}
     </div>

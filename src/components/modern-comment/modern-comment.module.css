@@ -249,6 +249,11 @@
   border-left: 2px solid var(--m-border);
 }
 
+/* Offset the body padding when following a permalink past the usual nesting limit. */
+.deepContext {
+  margin-left: -30px;
+}
+
 .continueThread {
   display: inline-block;
   margin: 6px 0 4px;

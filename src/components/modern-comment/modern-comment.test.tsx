@@ -83,6 +83,13 @@ describe('ModernComment actions', () => {
     await act(async () => root.unmount());
   });
 
+  it('keeps a linked reply eight levels down visible past the usual Continue thread limit', async () => {
+    const path = new Map<string, Comment>();
+    for (let i = 0; i < 8; i++) path.set(i === 0 ? 'reply' : 'linked-' + (i - 1), { ...reply, cid: 'linked-' + i, parentCid: i === 0 ? 'reply' : 'linked-' + (i - 1) });
+    await act(async () => root.render(createElement(ModernComment, { reply, contextPath: path, depth: 0, canReply: true, canVote: true })));
+    expect(container.querySelectorAll('[data-part="menu"]')).toHaveLength(9);
+  });
+
   it('loads buffered children only on demand for the requested parent', async () => {
     const loadMore = vi.fn(async () => {});
     testState.loadMore = loadMore;

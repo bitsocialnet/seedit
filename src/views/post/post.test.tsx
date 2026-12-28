@@ -27,6 +27,7 @@ const loadedPost = testState.post;
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
+  useValidateComment: ({ comment }: { comment?: Record<string, any> }) => ({ state: comment?.validation ?? 'succeeded' }),
   useAccountComments: () => ({ accountComments: [] }),
   useIsAccountComment: ({ comment }: { comment?: Record<string, any> }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
@@ -43,9 +44,9 @@ vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }))
 vi.mock('../../hooks/use-replies', () => ({ default: () => ({ replies: testState.replies, loadMore: testState.loadMore }) }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => ({ communityAddress: 'example.bso' }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.isNsfwCommunity }));
-vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
+vi.mock('../../hooks/use-state-string', () => ({ default: (comment?: { state?: string }) => (comment?.state === 'pending' ? 'publishing' : '') }));
 vi.mock('../../components/error-display', () => ({ default: ({ error }: { error?: Error }) => (error ? createElement('span', null, `error: ${error.message}`) : null) }));
-vi.mock('../../components/loading-ellipsis', () => ({ default: () => null }));
+vi.mock('../../components/loading-ellipsis', () => ({ default: ({ string }: { string: string }) => string }));
 vi.mock('../../components/over-18-warning', () => ({ default: () => createElement('div', { 'data-over-18-warning': true }) }));
 vi.mock('../../components/post', () => ({ default: () => null }));
 vi.mock('../../components/reply-form', () => ({ default: () => null }));
@@ -178,7 +179,7 @@ describe('Post reply identity', () => {
 });
 
 describe('Post failed states', () => {
-  const repliesTitle = () => container.querySelector('span')?.textContent;
+  const repliesTitle = () => container.querySelector('[class*="repliesTitle"] > span')?.textContent;
 
   beforeEach(() => {
     testState.replies = [];
@@ -203,6 +204,43 @@ describe('Post failed states', () => {
     expect(repliesTitle()).toBe('failed');
     expect(container.textContent).not.toContain('post_has_failed');
     expect(container.textContent).not.toContain('downloading_comments');
+  });
+
+  it('gives pending publication progress its own status line', async () => {
+    testState.post = { communityAddress: 'example.bso', timestamp: 1, title: 'Posting', state: 'pending' };
+    await render();
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('publishing');
+    const status = container.querySelector('[role="status"]')!;
+    const replyArea = container.querySelector('[class*="replyArea"]')!;
+    expect(status.compareDocumentPosition(replyArea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('moves a permalink up the requested number of replies and keeps the target visible when a page is missing', async () => {
+    const reply = { cid: 'post-cid', communityAddress: 'example.bso', parentCid: 'first', postCid: 'op-cid', timestamp: 1 };
+    const first = { ...reply, cid: 'first', parentCid: 'second', replies: { pages: { topAll: { comments: [reply] } } }, replyCount: 1 };
+    const second = { ...first, cid: 'second', parentCid: 'op-cid', replies: { pages: { topAll: { comments: [first] } } } };
+    testState.post = reply;
+    testState.otherComments = { first, second, 'op-cid': { ...loadedPost, cid: 'op-cid', replies: { pages: { topAll: { comments: [second] } } } } };
+    for (const [context, expected] of [
+      ['1', 'first'],
+      ['2', 'second'],
+      ['300', 'second'],
+      ['0', 'post-cid'],
+      ['-1', 'post-cid'],
+      ['2.1', 'post-cid'],
+    ]) {
+      testState.search = '?context=' + context;
+      await render();
+      expect(replyOrder()).toEqual([expected]);
+    }
+
+    testState.search = '?context=2';
+    testState.otherComments['op-cid'].validation = 'failed';
+    await render();
+    expect(replyOrder()).toEqual(['post-cid']);
+    testState.otherComments = { 'op-cid': { ...loadedPost, cid: 'op-cid' } };
+    await render();
+    expect(replyOrder()).toEqual(['post-cid']);
   });
 
   it('leaves the line under a failed post to its error, and says failed only without one', async () => {

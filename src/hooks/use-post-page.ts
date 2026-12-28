@@ -6,7 +6,7 @@ import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import { getCanonicalCommunityPostRedirectPath, getCommunityPostPath, resolveCommunityRouteAddress } from '../lib/utils/community-route-utils';
 import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import { stripCommentPostOptionMarkers } from '../lib/utils/fivechan-post-options';
-import { getPendingPostKey, getPendingPostRedirect, isPendingPostView, isPostContextView, type RenderedPendingPost } from '../lib/utils/view-utils';
+import { getPendingPostKey, getPendingPostRedirect, getPostContextDepth, isPendingPostView, type RenderedPendingPost } from '../lib/utils/view-utils';
 import useContentOptionsStore from '../stores/use-content-options-store';
 import useFailedCommentRetryStore from '../stores/use-failed-comment-retry-store';
 import useFeedResetStore from '../stores/use-feed-reset-store';
@@ -22,7 +22,7 @@ export interface PostPageState {
   communityAddress: string | undefined;
   directoryCode: SeeditDirectoryCode | undefined;
   isInPendingPostView: boolean;
-  isInPostContextView: boolean;
+  replyContextDepth: number;
   /** The community is NSFW and the reader has not accepted the warning. */
   isNsfwGated: boolean;
   shouldShowError: boolean;
@@ -35,7 +35,6 @@ const usePostPage = (): PostPageState => {
   const locationSearch = location.search;
   const navigate = useNavigate();
   const isInPendingPostView = isPendingPostView(location.pathname, params);
-  const isInPostContextView = isPostContextView(location.pathname, params, locationSearch);
 
   // pending post
   const { accountComments } = useAccountComments();
@@ -147,7 +146,7 @@ const usePostPage = (): PostPageState => {
     communityAddress,
     directoryCode,
     isInPendingPostView,
-    isInPostContextView,
+    replyContextDepth: post?.parentCid ? getPostContextDepth(location.pathname, params, locationSearch) : 0,
     isNsfwGated: Boolean(isNsfwCommunity && hideNsfwCommunities),
     // Derive whether to show error directly from current post state
     shouldShowError: Boolean(post?.error && ((post?.replyCount > 0 && post?.replies?.length === 0) || post?.state === 'failed')),
