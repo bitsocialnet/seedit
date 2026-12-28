@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { useCommunities, useFeed, type UseFeedOptions, type UseFeedResult } from '@bitsocial/bitsocial-react-hooks';
 import { hasLoadingFeedCommunities } from '../lib/utils/feed-sort-utils';
+import { refreshLoadedComments } from '../lib/utils/comment-utils';
 
-// Seedit only reads the fields below (not useFeed's updatedFeed/bufferedFeed), plus whether any community has not loaded yet.
+// The feed includes refreshed rows. Buffered posts stay out until the reader loads more.
 export type UseFeedWithCompatibleSortResult = Omit<UseFeedResult, 'updatedFeed' | 'bufferedFeed'> & {
   /** Some of the feed's communities have not loaded their first record yet. */
   isLoadingCommunities: boolean;
@@ -18,11 +19,12 @@ const useFeedWithCompatibleSort = (options: UseFeedOptions = {}): UseFeedWithCom
   const communityIdentifiers = useMemo(() => options.communities || [], [options.communities]);
   const { communities, communityLoadStatuses } = useCommunities({ communities: communityIdentifiers, accountName: options.accountName });
   const feedResult = useFeed(options);
+  const feed = useMemo(() => refreshLoadedComments(feedResult.feed, feedResult.updatedFeed), [feedResult.feed, feedResult.updatedFeed]);
   const isLoadingCommunities = hasLoadingFeedCommunities(communities, communityLoadStatuses);
 
   return useMemo(
     () => ({
-      feed: feedResult.feed,
+      feed,
       hasMore: feedResult.hasMore,
       loadMore: feedResult.loadMore,
       expandTimeWindow: feedResult.expandTimeWindow,
@@ -35,7 +37,7 @@ const useFeedWithCompatibleSort = (options: UseFeedOptions = {}): UseFeedWithCom
       error: feedResult.error,
       errors: feedResult.errors,
     }),
-    [feedResult, isLoadingCommunities],
+    [feed, feedResult, isLoadingCommunities],
   );
 };
 

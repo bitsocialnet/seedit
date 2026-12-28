@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { type Comment, useAuthorAddress, useComment, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, useAccount, useAccountComments, useAuthorAddress, useComment, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
 import { useCommunityLink } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
@@ -9,7 +9,8 @@ import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublicat
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions, stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-options';
-import { formatScore, getPostTitleText, getReplyScore } from '../../lib/utils/post-utils';
+import { formatScore, getPostTitleText, getReplyScore, getThreadPermissions, isModeratorRole } from '../../lib/utils/post-utils';
+import type { Roles } from '../../lib/utils/user-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
@@ -18,18 +19,61 @@ import ModernAuthorAvatar from '../modern-author-avatar';
 import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import { modernStyles } from '../modern-layout';
+import ModernReplyForm from '../modern-reply-form';
 import styles from './modern-reply-card.module.css';
 
 interface ModernReplyCardProps {
   reply: Comment;
   /** A short label before the post title, such as the kind of inbox notification. */
   label?: ReactNode;
-  /** Marks a notification the account has not read yet. */
+  /** Inbox rows supply a read state, including false for read notifications.
+   * Replies on profiles, in search, and under the notification omit it. */
   unread?: boolean;
 }
 
+const InboxConversation = ({ reply, post, roles, communityAddress }: { reply: Comment; post: Comment; roles?: Roles; communityAddress: string }) => {
+  const { t } = useTranslation();
+  const [replying, setReplying] = useState(false);
+  const returnFocus = useRef(false);
+  const close = useCallback(() => {
+    returnFocus.current = true;
+    setReplying(false);
+  }, []);
+  const onReplyButton = useCallback((button: HTMLButtonElement | null) => {
+    if (button && returnFocus.current) {
+      returnFocus.current = false;
+      button.focus();
+    }
+  }, []);
+  const { accountComments } = useAccountComments({ parentCid: reply.cid });
+  const address = useAccount()?.author?.address;
+  const moderator = isModeratorRole(roles?.[address]?.role);
+  const canReply = !reply.deleted && !reply.removed && Boolean(post?.timestamp) && post?.cid === reply.postCid && getThreadPermissions(post, moderator).canReply;
+
+  return (
+    <>
+      {canReply &&
+        (replying ? (
+          <ModernReplyForm cid={reply.cid} communityAddress={communityAddress} postCid={reply.postCid} autoFocus onClose={close} submitLabel={t('reply_reply')} />
+        ) : (
+          <button ref={onReplyButton} type='button' className={styles.actionButton} onClick={() => setReplying(true)}>
+            <span className={modernStyles.sentenceCase}>{t('reply_reply')}</span>
+          </button>
+        ))}
+      {accountComments.length > 0 && (
+        <div className={styles.answers}>
+          {[...accountComments].reverse().map((answer) => (
+            <ModernReplyCard key={answer.cid ?? answer.index} reply={answer} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+};
+
 /** A reply shown outside its thread, in a profile or the inbox: the post it answers, then the reply. */
 const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardProps) => {
+  const isNotification = unread !== undefined;
   const { t, i18n } = useTranslation();
   const { editedComment } = useEditedComment({ comment: loadedReply });
   const reply: Comment = editedComment || loadedReply;
@@ -115,6 +159,9 @@ const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardP
         <ModernShareButton className={styles.actionButton} iconSize={16} url={cid && communityAddress ? getCommunityPostUrl(communityAddress, cid) : undefined} />
         <ModernCommentMenu comment={reply} className={styles.actionButton} iconSize={16} />
       </div>
+      {isNotification && cid && communityAddress && (
+        <InboxConversation key={cid} reply={reply} post={post} roles={community?.roles} communityAddress={communityAddress} />
+      )}
     </article>
   );
 };

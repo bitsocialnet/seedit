@@ -19,12 +19,13 @@ const testState = vi.hoisted(() => ({
   lastOptions: undefined as Record<string, any> | undefined,
   publishComment: vi.fn(),
   signedIn: true,
+  accountId: 'alice',
 }));
 
 vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ id: 'alice' }),
+  useAccount: () => ({ id: testState.accountId }),
   usePublishComment: (options: Record<string, any>) => {
     testState.lastOptions = options;
     return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: testState.publishComment };
@@ -53,6 +54,7 @@ describe('usePublishReply', () => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
     testState.signedIn = true;
+    testState.accountId = 'alice';
     useSignInModalStore.getState().close();
     useChallengesStore.setState({ challenges: [] });
     usePublishReplyStore.getState().resetReplyStore('parent-cid');
@@ -93,11 +95,12 @@ describe('usePublishReply', () => {
     await act(async () => {
       latestValue.setPublishReplyOptions.content('Reply body');
     });
-    latestValue.publishReply(startPostingAnalytics({ kind: 'reply' }));
+    const options = testState.lastOptions!;
+    await act(async () => latestValue.publishReply(startPostingAnalytics({ kind: 'reply' })));
     vi.stubGlobal('alert', vi.fn());
     vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await testState.lastOptions?.onChallengeVerification({ challengeSuccess: false, reason: 'rejected' }, { content: 'Reply body' });
+    await options.onChallengeVerification({ challengeSuccess: false, reason: 'rejected' }, { content: 'Reply body' });
 
     expect(testState.analyticsMock.mock.calls).toEqual([['post_challenge_failed', { kind: 'reply' }]]);
     // The store's alert still explains the rejection.
@@ -108,10 +111,96 @@ describe('usePublishReply', () => {
     await act(async () => {
       latestValue.setPublishReplyOptions.content('Reply body');
     });
-    latestValue.publishReply();
+    await act(async () => latestValue.publishReply());
 
     expect(testState.publishComment).toHaveBeenCalledOnce();
     expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
+  it('clears only the saved draft even when the inbox row unmounts before an index arrives', async () => {
+    let finish!: () => void;
+    testState.publishComment.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await act(async () => latestValue.setPublishReplyOptions.content('sent'));
+    const options = testState.lastOptions!;
+    latestValue.publishReply();
+    await act(async () => root.render(null));
+    expect(usePublishReplyStore.getState().publishReplyOptions['parent-cid']?.content).toBe('sent');
+    await act(async () => finish());
+    await act(async () => root.render(createElement(HookHarness)));
+    expect(latestValue.publishReplyOptions).toBeUndefined();
+
+    await act(async () => options.onChallenge({ challenges: [] }, { content: 'sent' }));
+    await act(async () => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(latestValue.publishReplyOptions?.content).toBe('sent');
+  });
+
+  it('keeps new edits when an unmounted composer saves its earlier draft', async () => {
+    let finish!: () => void;
+    testState.publishComment.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await act(async () => latestValue.setPublishReplyOptions.content('original'));
+    latestValue.publishReply();
+    await act(async () => root.render(null));
+    await act(async () => root.render(createElement(HookHarness)));
+    await act(async () => latestValue.setPublishReplyOptions.content('new draft'));
+    await act(async () => finish());
+    expect(latestValue.publishReplyOptions?.content).toBe('new draft');
+  });
+
+  it('shares an in-flight save across remounts for the publishing account only', async () => {
+    let finish!: () => void;
+    testState.publishComment.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await act(async () => latestValue.setPublishReplyOptions.content('one attempt'));
+    latestValue.publishReply();
+    await act(async () => root.render(null));
+    await act(async () => root.render(createElement(HookHarness)));
+    latestValue.publishReply();
+    expect(testState.publishComment).toHaveBeenCalledTimes(1);
+    testState.accountId = 'bob';
+    await act(async () => root.render(null));
+    await act(async () => root.render(createElement(HookHarness)));
+    await act(async () => latestValue.publishReply());
+    expect(testState.publishComment).toHaveBeenCalledTimes(2);
+    await act(async () => finish());
+  });
+
+  it('allows the original draft to be retried after a failed initial save and remount', async () => {
+    vi.stubGlobal('alert', vi.fn());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await act(async () => latestValue.setPublishReplyOptions.content('retry me'));
+    const options = testState.lastOptions!;
+    await act(async () => {
+      latestValue.publishReply();
+      options.onError(new Error('save failed'), undefined, { final: true });
+    });
+    await act(async () => root.render(null));
+    await act(async () => root.render(createElement(HookHarness)));
+    expect(latestValue.publishReplyOptions?.content).toBe('retry me');
+    await act(async () => latestValue.publishReply());
+    expect(testState.publishComment).toHaveBeenCalledTimes(2);
+  });
+
+  it('discards a stale submit callback after its draft is replaced', async () => {
+    await act(async () => latestValue.setPublishReplyOptions.content('original'));
+    const submit = latestValue.publishReply;
+    await act(async () => latestValue.setPublishReplyOptions.content('revised'));
+    await act(async () => submit());
+    expect(testState.publishComment).not.toHaveBeenCalled();
+    expect(latestValue.publishReplyOptions?.content).toBe('revised');
   });
 
   it('opens sign-up instead of publishing when signed out, keeping the draft', async () => {
@@ -137,8 +226,9 @@ describe('usePublishReply', () => {
 
   it('preserves a newer draft when an earlier deletion shifts the pending reply index or its challenge is cancelled', async () => {
     await act(async () => latestValue.setPublishReplyOptions.content('published'));
-    latestValue.publishReply();
-    await testState.lastOptions?.onChallenge({ challenges: [] }, { content: 'published' });
+    const options = testState.lastOptions!;
+    await act(async () => latestValue.publishReply());
+    await options.onChallenge({ challenges: [] }, { content: 'published' });
     await act(async () => latestValue.resetPublishReplyOptions());
     await act(async () => latestValue.setPublishReplyOptions.content('new draft'));
 
@@ -151,8 +241,9 @@ describe('usePublishReply', () => {
 
   it('restores the cancelled reply after a newer draft was typed and cleared', async () => {
     await act(async () => latestValue.setPublishReplyOptions.content('published'));
-    latestValue.publishReply();
-    await testState.lastOptions?.onChallenge({ challenges: [] }, { content: 'published' });
+    const options = testState.lastOptions!;
+    await act(async () => latestValue.publishReply());
+    await options.onChallenge({ challenges: [] }, { content: 'published' });
     await act(async () => latestValue.resetPublishReplyOptions());
     await act(async () => latestValue.setPublishReplyOptions.content('temporary'));
     await act(async () => latestValue.setPublishReplyOptions.content(''));
@@ -174,10 +265,11 @@ describe('usePublishReply', () => {
     await act(async () => {
       latestValue.setPublishReplyOptions.nsfw(true);
     });
-    latestValue.publishReply();
+    const options = testState.lastOptions!;
+    await act(async () => latestValue.publishReply());
 
     await act(async () => {
-      await testState.lastOptions?.onChallenge({ challenges: [] }, { content: 'Reply body' });
+      await options.onChallenge({ challenges: [] }, { content: 'Reply body' });
       latestValue.resetPublishReplyOptions();
     });
     expect(usePublishReplyStore.getState().publishReplyOptions['parent-cid']?.content).toBe(undefined);

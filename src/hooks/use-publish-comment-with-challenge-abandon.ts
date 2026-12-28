@@ -7,7 +7,7 @@ import useChallengesStore from '../stores/use-challenges-store';
 // unmounts or starts another publication, so its analytics attempt is looked up by that object.
 const publicationAttempts = new WeakMap<object, PostingAnalyticsAttempt>();
 
-type Submission = { accountId?: string; draft: PublishCommentOptions; save?: Promise<void> };
+type Submission = { accountId?: string; draft: PublishCommentOptions; save?: Promise<void>; saveFailed?: boolean };
 
 const saveProfileCopy = async (comment: Comment) => {
   const { backupPublishedPost } = await import('../stores/profile-backup');
@@ -61,7 +61,10 @@ const usePublishCommentWithChallengeAbandon = (
       onError: (error: Error, publication?: Comment, info?: PublishErrorInfo) => {
         // The hook reports a failed initial save here and then resolves the promise.
         const latest = latestPublishRef.current;
-        if (latest && sameDraft(latest) && !publication && info?.final) latest.save = undefined;
+        if (latest && sameDraft(latest) && !publication && info?.final) {
+          latest.saveFailed = true;
+          latest.save = undefined;
+        }
         publicationAttempts.get(options)?.finish('post_publish_failed');
         return publishCommentOptions?.onError?.(error);
       },
@@ -77,7 +80,7 @@ const usePublishCommentWithChallengeAbandon = (
   const { publishComment: publish } = publishResult;
   // usePublishComment publishes with the options of the render that returned it, which are these.
   const publishComment = useCallback(
-    (attempt?: PostingAnalyticsAttempt) => {
+    (attempt?: PostingAnalyticsAttempt, onSaved?: () => void) => {
       // A saved row can precede React's index effect. Share this draft's save until the form changes it.
       const latest = latestPublishRef.current;
       if (latest?.save && sameDraft(latest)) return latest.save;
@@ -86,8 +89,10 @@ const usePublishCommentWithChallengeAbandon = (
       latestPublishRef.current = submission;
       if (attempt) publicationAttempts.set(publishOptionsWithAbandon, attempt);
       else publicationAttempts.delete(publishOptionsWithAbandon);
-      submission.save = Promise.resolve(publish()).then(
+      const save = Promise.resolve(publish()).then(
         () => {
+          // onPendingComment runs before storage. A failed write resolves too, after reporting onError.
+          if (submission.save && latestPublishRef.current === submission) onSaved?.();
           if (!onAbandon) submission.save = undefined;
         },
         (error) => {
@@ -95,7 +100,8 @@ const usePublishCommentWithChallengeAbandon = (
           throw error;
         },
       );
-      return submission.save;
+      if (!submission.saveFailed) submission.save = save;
+      return save;
     },
     [accountId, onAbandon, publish, publishCommentOptions, publishOptionsWithAbandon, sameDraft],
   );

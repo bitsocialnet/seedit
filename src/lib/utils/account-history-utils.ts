@@ -44,12 +44,6 @@ export const mergeProfilePostsWithAccountComments = (
 export const getOldestAccountHistoryTimestamp = (accountComments: { timestamp?: number }[] | undefined, fallbackTimestamp = Date.now() / 1000): number =>
   accountComments?.[0]?.timestamp ?? fallbackTimestamp;
 
-export const getPublishedReplies = (comment: Comment | undefined): Comment[] => {
-  const pageValues = comment?.replies?.pages ? Object.values(comment.replies.pages) : [];
-  const firstPageObject = pageValues[0] as { comments?: Comment[] } | undefined;
-  return firstPageObject?.comments || [];
-};
-
 export const mergeRepliesWithPendingAccountReplies = (publishedReplies: Comment[], accountReplies: Comment[]): Comment[] => {
   const replyCids = new Set(publishedReplies.map((reply) => reply?.cid));
   const accountRepliesNotYetPublished = accountReplies.filter((accountReply) => !replyCids.has(accountReply?.cid));

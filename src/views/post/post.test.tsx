@@ -17,6 +17,7 @@ const testState = vi.hoisted(() => ({
   account: { author: { address: 'reader.bso' } },
   ownCids: new Set<string>(),
   replies: [] as Record<string, any>[],
+  loadMore: undefined as (() => Promise<void>) | undefined,
   isNsfwCommunity: false,
   mount: vi.fn(),
   unmount: vi.fn(),
@@ -39,7 +40,7 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => testState.navigate,
 }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
-vi.mock('../../hooks/use-replies', () => ({ default: () => testState.replies }));
+vi.mock('../../hooks/use-replies', () => ({ default: () => ({ replies: testState.replies, loadMore: testState.loadMore }) }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => ({ communityAddress: 'example.bso' }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.isNsfwCommunity }));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
@@ -81,6 +82,7 @@ describe('Post reply identity', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.post = loadedPost;
+    testState.loadMore = undefined;
     testState.replies = [
       { cid: 'first', timestamp: 1, author: { address: 'writer.bso' } },
       { cid: 'second', timestamp: 2, author: { address: 'writer.bso' } },
@@ -89,6 +91,26 @@ describe('Post reply identity', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+  });
+
+  it('keeps a failed reply available for retry without counting it as a comment', async () => {
+    testState.post = { ...loadedPost, replyCount: 0 };
+    testState.replies = [{ content: 'unsent', timestamp: 3, index: 0, state: 'failed', publishingState: 'failed' }];
+    await render();
+    expect(container.textContent).toContain('no_comments');
+    expect(replyOrder()).toEqual(['unsent']);
+  });
+
+  it('lets the reader load buffered replies without showing a stale empty count', async () => {
+    testState.post = { ...loadedPost, replyCount: 0 };
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+    await render();
+    expect(container.textContent).not.toContain('no_comments');
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    expect(loadMore).not.toHaveBeenCalled();
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
   });
 
   afterEach(() => {
