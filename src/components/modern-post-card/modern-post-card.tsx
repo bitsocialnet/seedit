@@ -215,6 +215,12 @@ const getYoutubeEmbedSrcFromLink = (link: string): string => {
   }
 };
 
+const LinkThumbnail = ({ src }: { src?: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <ExternalLinkIcon size={18} />;
+  return <img className={styles.linkThumbnail} src={src} alt='' loading='lazy' onError={() => setFailed(true)} />;
+};
+
 interface PostMediaProps {
   mediaInfo: CommentMediaInfo | undefined;
   link: string | undefined;
@@ -231,7 +237,6 @@ interface PostMediaProps {
 export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabel, onReveal, compact, alt = '' }: PostMediaProps) => {
   // Media that fails to load falls back to its link, instead of leaving an empty frame.
   const [failedUrl, setFailedUrl] = useState<string>();
-  const [failedThumbnail, setFailedThumbnail] = useState<string>();
   const type = mediaInfo?.url && mediaInfo.url === failedUrl ? 'failed' : mediaInfo?.type;
   const handleError = () => setFailedUrl(mediaInfo?.url);
   // Known dimensions reserve the media's space, so rows above do not move while it loads.
@@ -273,11 +278,7 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
           <span className={styles.linkHost}>{hostname}</span>
           <span className={styles.linkUrl}>{link}</span>
         </span>
-        {thumbnail && thumbnail !== failedThumbnail && !obscuredLabel ? (
-          <img className={styles.linkThumbnail} src={thumbnail} alt='' loading='lazy' onError={() => setFailedThumbnail(thumbnail)} />
-        ) : (
-          <ExternalLinkIcon size={18} />
-        )}
+        <LinkThumbnail key={thumbnail} src={obscuredLabel ? undefined : thumbnail} />
       </a>
     );
   } else {

@@ -66,7 +66,7 @@ const Expando = ({
   const [hideContent, setHideContent] = useState(!expanded || blurNsfwThumbnails);
   const [alwaysShowNsfw, setAlwaysShowNsfw] = useState(false);
   // One file may appear as both an image and a video. Only replace the kind that failed.
-  const [failedMedia, setFailedMedia] = useState<string[]>([]);
+  const [failedMedia, setFailedMedia] = useState(() => new Set<string>());
 
   // cover nsfw/spoiler media again whenever the expando collapses
   const [prevExpanded, setPrevExpanded] = useState(expanded);
@@ -91,7 +91,7 @@ const Expando = ({
   // opens. Only the first video starts by itself, so a gallery of videos does not play them all at once.
   const getMediaComponent = (mediaInfo: GalleryMediaInfo, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
     const failureKey = getMediaKey(mediaInfo);
-    const onError = () => setFailedMedia((keys) => (keys.includes(failureKey) ? keys : [...keys, failureKey]));
+    const onError = () => setFailedMedia((keys) => new Set(keys).add(failureKey));
     if (mediaInfo.type === 'image' || mediaInfo.type === 'gif') {
       return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} style={expandedSize(mediaInfo)} onError={onError} />;
     } else if (mediaInfo.type === 'video' && expanded) {
@@ -140,7 +140,7 @@ const Expando = ({
                 )}
               </>
             )}
-            {failedMedia.includes(getMediaKey(mediaInfo)) ? (
+            {failedMedia.has(getMediaKey(mediaInfo)) ? (
               // The file cannot be shown, so the item is a plain link to its file, which opens instead of collapsing.
               <a href={href} target='_blank' rel='noopener noreferrer'>
                 {href}
