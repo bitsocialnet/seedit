@@ -82,14 +82,16 @@ interface DirectoryVotes {
 
 /**
  * A directory's candidates in rank order, loaded as communities, with those matching the search text. `winner` is the
- * vote's winner where votes decide; `listedWinner` is the published list's, which the /s/ route and subscriptions keep
- * following until a new list revision names another (see docs/architecture/directory-routes.md).
+ * vote's winner where votes decide, undefined until the leading votes are confirmed; `listedWinner` is the published
+ * list's, which the /s/ route and subscriptions keep following until a new list revision names another (see
+ * docs/architecture/directory-routes.md).
  */
 export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query: string, { tally, orderByVotes }: DirectoryVotes) => {
   const { list, error, winner: listedWinner } = useDirectoryEntry(directoryCode);
   const rows = list ? rankDirectoryCommunitiesByVoteTally(list.communities, tally, { orderByVotes }) : [];
   const ranked = rows.map(({ community }) => community);
-  const winner = (orderByVotes && pickVoteWinner(rows, tally)) || listedWinner;
+  const hasVotes = tally?.ranking.some(({ weight }) => weight > BigInt(0));
+  const winner = orderByVotes && hasVotes ? pickVoteWinner(rows, tally) : listedWinner;
   const { communities } = useCommunities({ communities: getCommunityIdentifiers(ranked.map(({ address }) => address)) });
   // Index by address rather than by request position: a candidate that has not loaded yet must keep
   // its rank instead of dropping out of the competition, and must never inherit a neighbour's data.

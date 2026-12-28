@@ -146,5 +146,10 @@ describe('pickVoteWinner', () => {
 
     expect(pick([waiting(10), listed])).toBeUndefined();
     expect(pick([listed, waiting(1)])).toBe('vote-winner.bso');
+
+    // A tie goes to the listed community, but between submitted ones the waiting one can come first.
+    expect(pick([waiting(5), listed])).toBe('vote-winner.bso');
+    const submitted = { community: { publicKey: '12D3KooWSubmitted' }, weight: BigInt(5), chainVerified: true };
+    expect(pick([waiting(5), submitted])).toBeUndefined();
   });
 });

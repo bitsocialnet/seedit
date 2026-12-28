@@ -140,13 +140,13 @@ const renderCandidates = (directoryCode: string) => {
   );
 };
 
-const liveTally = (bucketChainId: number, weights: Record<string, number>) => ({
+const liveTally = (bucketChainId: number, weights: Record<string, number>, state: { chainVerified?: boolean; nameResolved?: boolean } = {}) => ({
   state: 'ready',
   criteria: { bucketChainId },
   contest: {},
   tally: {
     contestId: 'seedit-dir-aww-vote-test-1',
-    ranking: Object.entries(weights).map(([publicKey, weight]) => ({ community: { publicKey }, weight: BigInt(weight), chainVerified: true })),
+    ranking: Object.entries(weights).map(([publicKey, weight]) => ({ community: { publicKey }, weight: BigInt(weight), chainVerified: true, ...state })),
   },
 });
 
@@ -291,6 +291,25 @@ describe('directory vote views', () => {
     votingState.tally = liveTally(1, { '12D3KooWAww': 10 });
     await renderCandidates('aww');
     expect(readRows()[0]).toEqual(['aww.bso', '10', 'true', 'false']);
+    expect(container.textContent).not.toContain('still opens');
+  });
+
+  it('names no winner while the leading votes wait for their check or their name', async () => {
+    votingState.tally = liveTally(1, { '12D3KooWCute': 5 }, { chainVerified: false });
+    await renderCandidates('aww');
+    expect(readRows()).toEqual([
+      ['cute-animals.bso', '5', 'false', 'false'],
+      ['aww.bso', '0', 'false', 'false'],
+    ]);
+    expect(container.textContent).not.toContain('still opens');
+
+    // A submitted community stays off the page until its name resolves.
+    votingState.tally = liveTally(1, { '12D3KooWNominee': 5 }, { nameResolved: false });
+    await renderCandidates('aww');
+    expect(readRows()).toEqual([
+      ['aww.bso', '0', 'false', 'false'],
+      ['cute-animals.bso', '0', 'false', 'false'],
+    ]);
     expect(container.textContent).not.toContain('still opens');
   });
 
