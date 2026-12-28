@@ -14,7 +14,7 @@ import { getCommentCommunityAddress, isAuthorBannedForComment, isPendingPublicat
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
-import { formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
+import { countThreadReplies, formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
@@ -86,7 +86,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const trip = useCommentTripcode(reply);
   const stateString = useStateString(reply);
   const { replies, loadMore } = useReplies(reply);
-  const childrenCount = Math.max(reply.replyCount ?? 0, replies.length);
+  const childrenCount = Math.max(reply.replyCount ?? 0, countThreadReplies(replies));
 
   const mediaInfo = useCommentMediaInfo(reply);
   // Media in an NSFW community starts covered, but only a comment marked NSFW gets the badge, as in the old interface.

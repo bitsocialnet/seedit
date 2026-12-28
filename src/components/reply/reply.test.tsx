@@ -108,6 +108,7 @@ describe('Nested Reply identity', () => {
   it('counts account-only and pending answers once alongside page-backed children when collapsed', async () => {
     const reply = { ...parent, replies: { comments: [child('first'), child('on-page')] } };
     testState.repliesByCid.parent.push({ ...child('pending'), cid: undefined });
+    testState.repliesByCid.parent.push({ ...child('failed'), cid: undefined, index: 2, state: 'failed' });
     await act(async () => root.render(createElement(Reply, { reply: reply as any })));
     const collapse = Array.from(container.querySelectorAll('span')).find((element) => element.textContent === '[–]')!;
     await act(async () => collapse.click());

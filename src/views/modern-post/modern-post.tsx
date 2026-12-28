@@ -9,7 +9,7 @@ import useStateString from '../../hooks/use-state-string';
 import { findTopParentCidOfReply } from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
-import { getThreadPermissions, isModeratorRole, isThreadReplySort, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
+import { countThreadReplies, getThreadPermissions, isModeratorRole, isThreadReplySort, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import ErrorDisplay from '../../components/error-display';
 import ModernComment from '../../components/modern-comment';
 import ModernCommunityAbout from '../../components/modern-community-about';
@@ -55,7 +55,7 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
   const { canVote, canReply } = getThreadPermissions(post, isModerator);
   const [sortBy, setSortBy] = useState<ThreadReplySort>('best');
   const { replies, loadMore } = useSortedReplies(post, sortBy);
-  const replyCount = post.replyCount === undefined ? undefined : Math.max(post.replyCount, replies.length);
+  const replyCount = post.replyCount === undefined ? undefined : Math.max(post.replyCount, countThreadReplies(replies));
   const stateString = useStateString(post);
 
   const composerRef = useRef<HTMLTextAreaElement>(null);

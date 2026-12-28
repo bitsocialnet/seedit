@@ -93,6 +93,14 @@ describe('Post reply identity', () => {
     root = createRoot(container);
   });
 
+  it('keeps a failed reply available for retry without counting it as a comment', async () => {
+    testState.post = { ...loadedPost, replyCount: 0 };
+    testState.replies = [{ content: 'unsent', timestamp: 3, index: 0, state: 'failed', publishingState: 'failed' }];
+    await render();
+    expect(container.textContent).toContain('no_comments');
+    expect(replyOrder()).toEqual(['unsent']);
+  });
+
   it('lets the reader load buffered replies without showing a stale empty count', async () => {
     testState.post = { ...loadedPost, replyCount: 0 };
     const loadMore = vi.fn(async () => {});

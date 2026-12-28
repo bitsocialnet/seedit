@@ -19,7 +19,7 @@ import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import { getHostname } from '../../lib/utils/url-utils';
-import { formatScore, getReplyScore } from '../../lib/utils/post-utils';
+import { countThreadReplies, formatScore, getReplyScore } from '../../lib/utils/post-utils';
 import { flattenCommentsPages } from '@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js';
 import { type CommentMediaInfo, type GalleryMediaInfo, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
@@ -389,18 +389,6 @@ const InboxParentInfo = ({ address, cid, flairs, markedAsRead, parentCid, postCi
   );
 };
 
-const countChildren = (pages: Comment['replies'], replies: Comment[]) => {
-  const pageChildren = flattenCommentsPages(pages);
-  if (!replies.length) return pageChildren.length;
-  const cids = new Set(pageChildren.map((child) => child.cid));
-  let pending = 0;
-  for (const child of replies) {
-    if (child.cid) cids.add(child.cid);
-    else pending++;
-  }
-  return cids.size + pending;
-};
-
 interface ReplyProps {
   cidOfReplyWithContext?: string;
   depth?: number;
@@ -495,7 +483,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const [upvoted, upvote] = useUpvote(reply);
   const [downvoted, downvote] = useDownvote(reply);
 
-  const childrenCount = countChildren(reply.replies, replies);
+  const childrenCount = countThreadReplies(replies, flattenCommentsPages(reply.replies));
   const childrenString = childrenCount === 1 ? t('child', { childrenCount }) : t('children', { childrenCount });
 
   const { blocked, unblock } = useBlock({ cid });

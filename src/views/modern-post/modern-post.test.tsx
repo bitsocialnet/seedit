@@ -81,6 +81,14 @@ describe('ModernPost', () => {
     root = createRoot(container);
   });
 
+  it('keeps a failed reply available for retry without counting it as a comment', async () => {
+    testState.page.post = post({ replyCount: 0 });
+    testState.replies = [{ content: 'unsent', timestamp: 3, index: 0, state: 'failed', publishingState: 'failed' }];
+    await render();
+    expect(container.textContent).toContain('no_comments');
+    expect(container.querySelectorAll('[data-can-reply]')).toHaveLength(1);
+  });
+
   it('lets the reader load buffered replies without showing a stale empty count', async () => {
     testState.page.post = post({ replyCount: 0 });
     const loadMore = vi.fn(async () => {});

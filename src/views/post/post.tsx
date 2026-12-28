@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import findTopParentCidOfReply from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
-import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
+import { countThreadReplies, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
 import { isPostContextView } from '../../lib/utils/view-utils';
 import usePostPage from '../../hooks/use-post-page';
@@ -106,7 +106,7 @@ const Post = ({ post }: { post: Comment }) => {
   const [sortBy, setSortBy] = useState<ThreadReplySort>('best');
   const isSingleComment = post?.parentCid ? true : false;
   const { replies, loadMore } = useSortedReplies(isSingleComment ? undefined : post, sortBy);
-  const replyCount = post?.replyCount === undefined ? undefined : Math.max(post.replyCount, replies.length);
+  const replyCount = post?.replyCount === undefined ? undefined : Math.max(post.replyCount, countThreadReplies(replies));
 
   const commentCount = replyCount === 0 ? t('no_comments') : replyCount === 1 ? t('one_comment') : t('all_comments', { count: replyCount });
   const stateString = useStateString(post);
