@@ -659,5 +659,8 @@
   "local_account_backup_notice": "A fiókod kulcsa ezen az eszközön található. A Seedit nem készít róla automatikus biztonsági másolatot.",
   "post_link_rules": "Hivatkozások a bejegyzésekben",
   "post_requires_link": "A bejegyzéseknek HTTPS-hivatkozást kell tartalmazniuk.",
-  "post_requires_media": "A bejegyzéseknek közvetlen HTTPS-hivatkozást kell tartalmazniuk egy képre, videóra vagy hangfájlra."
+  "post_requires_media": "A bejegyzéseknek közvetlen HTTPS-hivatkozást kell tartalmazniuk egy képre, videóra vagy hangfájlra.",
+  "ignore_role": "Szerepkör mellőzése",
+  "ignore_role_confirm": "Mellőzöd az s/{{address}} közösségben betöltött szerepkörödet ezen az eszközön? A szerepköröd és a feliratkozásaid nem változnak.",
+  "ignored_roles": "Mellőzött szerepkörök"
 }

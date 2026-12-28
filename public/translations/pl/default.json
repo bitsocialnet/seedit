@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Klucz Twojego konta jest zapisany na tym urządzeniu. Seedit nie tworzy automatycznie jego kopii zapasowej.",
   "post_link_rules": "Linki w postach",
   "post_requires_link": "Posty muszą zawierać link HTTPS.",
-  "post_requires_media": "Posty muszą zawierać bezpośredni link HTTPS do obrazu, filmu lub pliku audio."
+  "post_requires_media": "Posty muszą zawierać bezpośredni link HTTPS do obrazu, filmu lub pliku audio.",
+  "ignore_role": "Ignoruj rolę",
+  "ignore_role_confirm": "Zignorować Twoją rolę w s/{{address}} na tym urządzeniu? Twoja rola i subskrypcje się nie zmienią.",
+  "ignored_roles": "Ignorowane role"
 }

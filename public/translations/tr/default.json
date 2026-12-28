@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Hesap anahtarınız bu cihazda saklanır. Seedit anahtarınızı otomatik olarak yedeklemez.",
   "post_link_rules": "Gönderi bağlantıları",
   "post_requires_link": "Gönderilerde bir HTTPS bağlantısı bulunmalıdır.",
-  "post_requires_media": "Gönderilerde doğrudan bir resim, video veya ses dosyasına yönlendiren bir HTTPS bağlantısı bulunmalıdır."
+  "post_requires_media": "Gönderilerde doğrudan bir resim, video veya ses dosyasına yönlendiren bir HTTPS bağlantısı bulunmalıdır.",
+  "ignore_role": "Rolü yok say",
+  "ignore_role_confirm": "Bu cihazda s/{{address}} topluluğundaki rolün yok sayılsın mı? Rolün ve aboneliklerin değişmeyecek.",
+  "ignored_roles": "Yok sayılan roller"
 }

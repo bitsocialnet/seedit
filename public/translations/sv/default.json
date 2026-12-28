@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Din kontonyckel ligger på den här enheten. Seedit säkerhetskopierar den inte automatiskt.",
   "post_link_rules": "Länkar i inlägg",
   "post_requires_link": "Inlägg måste innehålla en HTTPS-länk.",
-  "post_requires_media": "Inlägg måste innehålla en direkt HTTPS-länk till en bild, en video eller en ljudfil."
+  "post_requires_media": "Inlägg måste innehålla en direkt HTTPS-länk till en bild, en video eller en ljudfil.",
+  "ignore_role": "Ignorera roll",
+  "ignore_role_confirm": "Vill du ignorera din roll i s/{{address}} på den här enheten? Din roll och dina prenumerationer påverkas inte.",
+  "ignored_roles": "Ignorerade roller"
 }

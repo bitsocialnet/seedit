@@ -659,5 +659,8 @@
   "local_account_backup_notice": "מפתח החשבון שלך שמור במכשיר הזה. Seedit לא מגבה אותו באופן אוטומטי.",
   "post_link_rules": "קישורים בפוסטים",
   "post_requires_link": "כל פוסט חייב לכלול קישור HTTPS.",
-  "post_requires_media": "כל פוסט חייב לכלול קישור HTTPS ישיר לתמונה, לסרטון או לקובץ שמע."
+  "post_requires_media": "כל פוסט חייב לכלול קישור HTTPS ישיר לתמונה, לסרטון או לקובץ שמע.",
+  "ignore_role": "התעלמות מהתפקיד",
+  "ignore_role_confirm": "להתעלם מהתפקיד שלך ב־s/{{address}} במכשיר הזה? התפקיד והמינויים שלך לא ישתנו.",
+  "ignored_roles": "תפקידים שהתעלמת מהם"
 }

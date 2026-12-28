@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Khóa tài khoản của bạn được lưu trên thiết bị này. Seedit không tự động sao lưu khóa này.",
   "post_link_rules": "Liên kết trong bài đăng",
   "post_requires_link": "Bài đăng phải có liên kết HTTPS.",
-  "post_requires_media": "Bài đăng phải có liên kết HTTPS trực tiếp đến hình ảnh, video hoặc tệp âm thanh."
+  "post_requires_media": "Bài đăng phải có liên kết HTTPS trực tiếp đến hình ảnh, video hoặc tệp âm thanh.",
+  "ignore_role": "Bỏ qua vai trò",
+  "ignore_role_confirm": "Bỏ qua vai trò của bạn trong s/{{address}} trên thiết bị này? Vai trò và các gói đăng ký của bạn sẽ không thay đổi.",
+  "ignored_roles": "Vai trò đã bỏ qua"
 }

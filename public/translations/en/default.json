@@ -667,5 +667,8 @@
   "local_account_backup_notice": "Your account key is stored on this device. Seedit does not back it up automatically.",
   "post_link_rules": "Post links",
   "post_requires_link": "Posts must include an HTTPS link.",
-  "post_requires_media": "Posts must link directly to an image, video or audio file over HTTPS."
+  "post_requires_media": "Posts must link directly to an image, video or audio file over HTTPS.",
+  "ignore_role": "Ignore role",
+  "ignore_role_confirm": "Ignore your role in s/{{address}} on this device? Your role and subscriptions will stay the same.",
+  "ignored_roles": "Ignored roles"
 }

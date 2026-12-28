@@ -44,6 +44,7 @@ interface ModernCommunityRowProps {
   tags?: string[];
   /** The account's role in the community, linking to its settings. */
   role?: string;
+  roleAction?: ReactNode;
   directoryCode?: SeeditDirectoryCode;
   directoryRevision?: number;
   /** Facts the list adds about the community, such as its place in a directory. */
@@ -59,6 +60,7 @@ const ModernCommunityRow = ({
   nsfw,
   tags,
   role,
+  roleAction,
   directoryCode,
   directoryRevision,
   facts,
@@ -90,6 +92,7 @@ const ModernCommunityRow = ({
               {t(role)}
             </Link>
           )}
+          {roleAction}
           {tags?.map((tag) => (
             <span key={tag} className={styles.badge}>
               {tag}

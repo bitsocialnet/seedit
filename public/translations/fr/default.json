@@ -659,5 +659,8 @@
   "local_account_backup_notice": "La clé de votre compte est stockée sur cet appareil. Seedit n’en fait pas de sauvegarde automatique.",
   "post_link_rules": "Liens des publications",
   "post_requires_link": "Les publications doivent contenir un lien HTTPS.",
-  "post_requires_media": "Les publications doivent contenir un lien HTTPS direct vers une image, une vidéo ou un fichier audio."
+  "post_requires_media": "Les publications doivent contenir un lien HTTPS direct vers une image, une vidéo ou un fichier audio.",
+  "ignore_role": "Ignorer le rôle",
+  "ignore_role_confirm": "Ignorer votre rôle dans s/{{address}} sur cet appareil ? Votre rôle et vos abonnements resteront inchangés.",
+  "ignored_roles": "Rôles ignorés"
 }

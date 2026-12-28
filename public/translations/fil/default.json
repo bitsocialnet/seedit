@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Naka-save sa device na ito ang susi ng account mo. Hindi ito awtomatikong bina-back up ng Seedit.",
   "post_link_rules": "Mga link sa post",
   "post_requires_link": "Dapat may HTTPS link ang mga post.",
-  "post_requires_media": "Dapat may direktang HTTPS link sa larawan, video o audio file ang mga post."
+  "post_requires_media": "Dapat may direktang HTTPS link sa larawan, video o audio file ang mga post.",
+  "ignore_role": "Balewalain ang tungkulin",
+  "ignore_role_confirm": "Balewalain ang tungkulin mo sa s/{{address}} sa device na ito? Hindi magbabago ang tungkulin at mga subscription mo.",
+  "ignored_roles": "Mga binalewalang tungkulin"
 }

@@ -23,7 +23,7 @@ export interface CommunityListItem {
 const useCommunityList = (view: CommunityListView, tag: string | null) => {
   const account = useAccount();
   const accountAddress: string | undefined = account?.author?.address;
-  const { accountCommunities, ignoredRoles, error: accountCommunitiesError } = useVisibleAccountCommunities();
+  const { accountCommunities, ignoredRoles, ignoreRole, error: accountCommunitiesError } = useVisibleAccountCommunities();
   const defaultCommunities = useDefaultSubscriptions();
 
   const getAddresses = useCallback(() => {
@@ -41,7 +41,7 @@ const useCommunityList = (view: CommunityListView, tag: string | null) => {
   const getRole = (community: Community): string | undefined => {
     const accountCommunity = accountCommunities[community.address];
     if (isOwnedCommunity(accountCommunity) || (community as { settings?: unknown }).settings !== undefined) return 'owner';
-    if (ignoredRoles.includes(community.address)) return undefined;
+    if (ignoredRoles.has(community.address)) return undefined;
     return (community.roles ?? accountCommunity?.roles)?.[accountAddress ?? '']?.role;
   };
 
@@ -63,6 +63,7 @@ const useCommunityList = (view: CommunityListView, tag: string | null) => {
 
   return {
     items,
+    ignoreRole,
     subscriptionCount: account?.subscriptions?.length ?? 0,
     moderatedCount: Object.keys(accountCommunities).length,
     error: accountCommunitiesError || (isRoleView ? undefined : communitiesError),

@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Çelësi i llogarisë tënde ruhet në këtë pajisje. Seedit nuk krijon automatikisht një kopje rezervë të tij.",
   "post_link_rules": "Lidhjet në postime",
   "post_requires_link": "Postimet duhet të përmbajnë një lidhje HTTPS.",
-  "post_requires_media": "Postimet duhet të përmbajnë një lidhje të drejtpërdrejtë HTTPS për një imazh, video ose skedar audio."
+  "post_requires_media": "Postimet duhet të përmbajnë një lidhje të drejtpërdrejtë HTTPS për një imazh, video ose skedar audio.",
+  "ignore_role": "Shpërfille rolin",
+  "ignore_role_confirm": "Ta shpërfillësh rolin tënd në s/{{address}} në këtë pajisje? Roli dhe abonimet e tua nuk do të ndryshojnë.",
+  "ignored_roles": "Rolet e shpërfillura"
 }

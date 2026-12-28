@@ -659,5 +659,8 @@
   "local_account_backup_notice": "Dein Kontoschlüssel liegt auf diesem Gerät. Seedit erstellt davon keine automatische Sicherung.",
   "post_link_rules": "Links in Beiträgen",
   "post_requires_link": "Beiträge müssen einen HTTPS-Link enthalten.",
-  "post_requires_media": "Beiträge müssen per HTTPS direkt auf ein Bild, ein Video oder eine Audiodatei verlinken."
+  "post_requires_media": "Beiträge müssen per HTTPS direkt auf ein Bild, ein Video oder eine Audiodatei verlinken.",
+  "ignore_role": "Rolle ignorieren",
+  "ignore_role_confirm": "Deine Rolle in s/{{address}} auf diesem Gerät ignorieren? Deine Rolle und deine Abonnements bleiben unverändert.",
+  "ignored_roles": "Ignorierte Rollen"
 }

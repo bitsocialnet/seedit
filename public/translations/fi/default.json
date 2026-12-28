@@ -658,5 +658,8 @@
   "local_account_backup_notice": "Tilisi avain on tallennettu tälle laitteelle. Seedit ei varmuuskopioi sitä automaattisesti.",
   "post_link_rules": "Julkaisujen linkit",
   "post_requires_link": "Julkaisuissa on oltava HTTPS-linkki.",
-  "post_requires_media": "Julkaisuissa on oltava suora HTTPS-linkki kuvaan, videoon tai äänitiedostoon."
+  "post_requires_media": "Julkaisuissa on oltava suora HTTPS-linkki kuvaan, videoon tai äänitiedostoon.",
+  "ignore_role": "Ohita rooli",
+  "ignore_role_confirm": "Ohitetaanko roolisi yhteisössä s/{{address}} tällä laitteella? Roolisi ja tilauksesi eivät muutu.",
+  "ignored_roles": "Ohitetut roolit"
 }

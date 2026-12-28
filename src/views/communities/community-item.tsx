@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Community as CommunityType, useAccount, useCommunityStats } from '@bitsocial/bitsocial-react-hooks';
@@ -16,6 +16,8 @@ import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/addre
 interface CommunityProps {
   index?: number;
   community: CommunityType;
+  roleAction?: ReactNode;
+  hideRole?: boolean;
   nsfw?: boolean;
   tags?: string[];
   isUnsubscribed?: boolean;
@@ -41,6 +43,8 @@ export const NoCommunitiesMessage = () => {
 
 const CommunityItem = ({
   community,
+  roleAction,
+  hideRole,
   nsfw,
   tags,
   index,
@@ -158,11 +162,12 @@ const CommunityItem = ({
               <span className={styles.subscribeButton}>
                 <SubscribeButton address={address} onUnsubscribe={onUnsubscribe} />
               </span>
-              {(userRole || isUserOwner) && (
+              {((!hideRole && userRole) || isUserOwner) && (
                 <Link to={`${communityPath}/settings`}>
                   <span className={`${styles.moderatorIcon} ${nsfw ? styles.addMarginRight : ''}`} title={userRole || 'owner'} />
                 </Link>
               )}
+              {roleAction}
               {nsfw &&
                 (linkTags ? (
                   <Link to={getTagFilterRoute('nsfw')}>
