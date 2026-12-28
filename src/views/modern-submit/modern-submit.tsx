@@ -19,6 +19,7 @@ import ModernCommunityAvatar from '../../components/modern-community-avatar';
 import { CloseIcon } from '../../components/modern-icons';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import { PostMedia } from '../../components/modern-post-card';
+import PostMediaWarning from '../../components/post-media-warning';
 import styles from './modern-submit.module.css';
 
 const MAX_SUGGESTIONS = 10;
@@ -189,16 +190,7 @@ const GalleryThumbnail = ({ mediaInfo }: { mediaInfo: GalleryMediaInfo }) => {
 /** The post's media after its link, shown when the community takes a gallery or the draft already has one. */
 const GalleryField = ({ maxGalleryItems, galleryError }: { maxGalleryItems: number; galleryError: string | undefined }) => {
   const { t } = useTranslation();
-  const { mediaInfos, itemCount, canAddItems, addUrl, removeItem } = usePostGalleryDraft(maxGalleryItems);
-  const [url, setUrl] = useState('');
-  const [urlError, setUrlError] = useState<string | undefined>();
-
-  const addItem = () => {
-    if (!url.trim()) return;
-    const error = addUrl(url);
-    setUrlError(error);
-    if (!error) setUrl('');
-  };
+  const { mediaInfos, itemCount, canAddItems, url, urlError, changeUrl, addItem, removeItem } = usePostGalleryDraft(maxGalleryItems);
 
   return (
     <div className={styles.field}>
@@ -244,10 +236,7 @@ const GalleryField = ({ maxGalleryItems, galleryError }: { maxGalleryItems: numb
                 autoCorrect='off'
                 autoComplete='off'
                 spellCheck={false}
-                onChange={(event) => {
-                  setUrl(event.target.value);
-                  setUrlError(undefined);
-                }}
+                onChange={(event) => changeUrl(event.target.value)}
                 onKeyDown={(event) => {
                   // Enter adds the item instead of submitting the post, but not while an input method is composing.
                   if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -388,7 +377,7 @@ const ModernSubmit = () => {
   const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
   // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
   const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
-  const canSubmit = Boolean(title?.trim() && communityAddress && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError && !linkRequirementError);
+  const canSubmit = Boolean(title?.trim() && communityAddress?.trim() && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError && !linkRequirementError);
 
   const documentTitle = t('submit_to_string', { string: community?.title || shortAddress || 'Seedit', interpolation: { escapeValue: false } });
   useEffect(() => {
@@ -411,6 +400,7 @@ const ModernSubmit = () => {
         <TitleField />
         <BodyField />
         <MediaField maxGalleryItems={maxGalleryItems} linkRequired={linkRequired} linkRequirementError={linkRequirementError} />
+        <PostMediaWarning className={styles.error} />
         {!crosspost && (hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && (
           <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />
         )}

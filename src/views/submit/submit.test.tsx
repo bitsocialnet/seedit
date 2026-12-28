@@ -107,7 +107,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 vi.mock('../../hooks/use-default-subscriptions', () => ({
-  useDefaultSubscriptionAddresses: () => [],
+  useDefaultSubscriptionAddresses: () => ['other.bso'],
   useDefaultSubscriptions: () => [],
 }));
 
@@ -490,9 +490,11 @@ describe('SubmitPage', () => {
 
     // The page goes away (a post submitted just before navigates to the profile) while the native picker is open.
     act(() => root.unmount());
+    androidPublishPostStore.getState().setMediaWarning({ key: 'gallery_limit_alert', max: 2 });
     await act(async () => finishPick({ kind: 'picked', id: 'pick-1', name: 'photo.png', mimeType: 'image/png', webPath: 'blob:photo' }));
     expect(testState.mediaUpload.uploadMedia).not.toHaveBeenCalled();
     expect(androidPublishPostStore.getState().mediaUpload).toBeUndefined();
+    expect(androidPublishPostStore.getState().mediaWarning).toEqual({ key: 'gallery_limit_alert', max: 2 });
 
     root = createRoot(container);
     await renderPage();
@@ -570,9 +572,59 @@ describe('SubmitPage', () => {
     const submitButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit');
     await act(async () => submitButton?.click());
 
-    expect(alert).toHaveBeenCalledWith('Missing title');
+    expect(alert).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('required');
+    expect(document.activeElement).toBe(container.querySelector('textarea'));
     expect(testState.publishComment).not.toHaveBeenCalled();
     expect(testState.analyticsMock.mock.calls).toEqual([['post_validation_failed', { kind: 'post' }]]);
+  });
+
+  it('points to the first invalid field, preserving the draft and clearing warnings as it is corrected', async () => {
+    vi.stubGlobal('alert', vi.fn());
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    const setDraft = (changes: Record<string, string>) => act(async () => usePublishPostStore.getState().setPublishPostStore(changes as any));
+    await setDraft({ title: '  ', link: 'partial', communityAddress: '' });
+    await act(async () => submit.click());
+    expect(document.activeElement).toBe(container.querySelector('textarea'));
+    await setDraft({ title: 'Draft title' });
+    await act(async () => submit.click());
+    expect(container.textContent).toContain('invalid_url_alert');
+    expect(document.activeElement).toBe(container.querySelector('input[aria-label="URL"]'));
+    await setDraft({ link: '' });
+    await act(async () => submit.click());
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('required');
+    expect(document.activeElement).toBe(container.querySelector('input[aria-label="community_address"]'));
+    expect(testState.publishComment).not.toHaveBeenCalled();
+    await setDraft({ communityAddress: 'example.bso' });
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => submit.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+    expect(testState.lastOptions?.title).toBe('Draft title');
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('lets Enter commit input method text and limits destination shortcuts to that field', async () => {
+    const destination = container.querySelector<HTMLInputElement>('#submit-community')!;
+    const title = container.querySelector<HTMLTextAreaElement>('#submit-title')!;
+    const press = async (target: HTMLElement, key: string, isComposing = false) => {
+      await act(async () => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, isComposing }));
+      });
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'othe' } as any));
+    await act(async () => destination.focus());
+    await press(destination, 'ArrowDown');
+    await press(destination, 'Enter', true);
+    expect(document.activeElement).toBe(destination);
+    expect(destination.value).toBe('othe');
+    await act(async () => title.focus());
+    await press(title, 'ArrowDown');
+    await press(title, 'Enter');
+    expect(destination.value).toBe('othe');
+    await act(async () => destination.focus());
+    await press(destination, 'ArrowDown');
+    await press(destination, 'Enter');
+    expect(destination.value).toBe('other.bso');
   });
 
   it('reports a failed publish to the attempt the post was submitted with, and nothing for a submit', async () => {
@@ -629,7 +681,8 @@ describe('SubmitPage', () => {
 
       // Only the files that fit are sent, and the one left over is explained.
       expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledTimes(3);
-      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_limit_alert');
       expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/a.png');
       expect(usePublishPostStore.getState().gallery).toEqual([
         { url: 'https://forgeimg.net/b.mp4', htmlTagName: 'video' },
@@ -728,7 +781,8 @@ describe('SubmitPage', () => {
 
       testState.mediaUpload.uploadPhase = null;
       await act(async () => finishUpload('https://forgeimg.net/a.png'));
-      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_limit_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
       expect(buttonWithText('submit')?.disabled).toBe(false);
     });
@@ -748,7 +802,8 @@ describe('SubmitPage', () => {
       await renderPage();
       await act(async () => finishUpload('https://forgeimg.net/a.png'));
 
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
     });
 
@@ -785,7 +840,8 @@ describe('SubmitPage', () => {
       await renderPage();
       await finishUpload('https://forgeimg.net/a.png');
 
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
     });
 
@@ -825,7 +881,8 @@ describe('SubmitPage', () => {
 
       await typeInto(galleryUrlField()!, 'https://example.com/page');
       await act(async () => buttonWithText('add')?.click());
-      expect(alert).toHaveBeenCalledWith('gallery_item_not_media_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_item_not_media_alert');
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
 
       await typeInto(galleryUrlField()!, 'https://example.com/photo.jpg');
@@ -853,7 +910,8 @@ describe('SubmitPage', () => {
       expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(container.querySelector('button[aria-label="remove"]')).not.toBeNull();
       await act(async () => buttonWithText('submit')?.click());
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(testState.publishComment).not.toHaveBeenCalled();
     });
   });

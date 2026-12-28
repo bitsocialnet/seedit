@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { type Comment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
@@ -58,34 +58,18 @@ const useSubmitPost = () => {
 
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft);
 
+  const [showErrors, setShowErrors] = useState(false);
+  const invalidField = !title?.trim() ? 'title' : link && !isValidURL(link) ? 'link' : !communityAddress?.trim() ? 'community' : undefined;
   const submitPost = () => {
     if (!requireSignIn()) return;
     const attempt = startPostingAnalytics({ kind: 'post' });
-    if (linkRequirementError) {
+    if (invalidField || linkRequirementError || galleryError) {
       attempt.finish('post_validation_failed');
-      return;
-    }
-    if (!title) {
-      attempt.finish('post_validation_failed');
-      alert(`Missing title`);
-      return;
-    }
-    if (link && !isValidURL(link)) {
-      attempt.finish('post_validation_failed');
-      alert(`Invalid URL`);
-      return;
-    }
-    if (!communityAddress) {
-      attempt.finish('post_validation_failed');
-      alert(`Missing community address`);
-      return;
-    }
-    if (galleryError) {
-      attempt.finish('post_validation_failed');
-      alert(galleryError);
-      return;
+      setShowErrors(true);
+      return invalidField;
     }
 
+    setShowErrors(false);
     publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery } as Comment;
     publishComment(attempt);
   };
@@ -112,6 +96,7 @@ const useSubmitPost = () => {
     galleryError,
     linkRequired: requirements.requirePostLink,
     linkRequirementError,
+    invalidField: showErrors ? invalidField : undefined,
     submitPost,
   };
 };

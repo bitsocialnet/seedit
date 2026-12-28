@@ -137,6 +137,15 @@ describe('ModernSubmit', () => {
     expect(testState.submitPost).not.toHaveBeenCalled();
   });
 
+  it('lets the author dismiss an upload warning without losing the draft', async () => {
+    await type(container.querySelector<HTMLTextAreaElement>('#modern-submit-title')!, 'Draft title');
+    await act(async () => usePublishPostStore.getState().setMediaWarning({ key: 'gallery_limit_alert', max: 2 }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('gallery_limit_alert');
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="dismiss"]')!.click());
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(usePublishPostStore.getState().title).toBe('Draft title');
+  });
+
   it('posts only once a community and a title are chosen', async () => {
     expect(postButton().disabled).toBe(true);
 

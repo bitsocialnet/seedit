@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ReplyForm from './reply-form';
+import ModernReplyForm from '../modern-reply-form';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -12,6 +13,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   analyticsMock: vi.fn(),
   publishReply: vi.fn(),
+  setLink: vi.fn(),
   publishReplyOptions: {} as { content?: string; link?: string; spoiler?: boolean; nsfw?: boolean },
 }));
 
@@ -26,10 +28,11 @@ vi.mock('../../hooks/use-publish-reply', () => ({
     publishReplyOptions: testState.publishReplyOptions,
     replyIndex: undefined,
     resetPublishReplyOptions: vi.fn(),
-    setPublishReplyOptions: { content: vi.fn(), link: vi.fn(), spoiler: vi.fn(), nsfw: vi.fn() },
+    setPublishReplyOptions: { content: vi.fn(), link: testState.setLink, spoiler: vi.fn(), nsfw: vi.fn() },
   }),
 }));
 vi.mock('../markdown', () => ({ default: () => null }));
+vi.mock('../modern-layout', () => ({ modernStyles: {} }));
 
 let container: HTMLDivElement;
 let root: Root;
@@ -63,9 +66,24 @@ describe('ReplyForm posting analytics', () => {
     [{ content: 'Reply body', link: 'not a url' }, 'invalid_url_alert'],
   ])('counts a reply the form rejects, without publishing it (%o)', async (publishReplyOptions, alertKey) => {
     await renderAndSave(publishReplyOptions);
-    expect(alert).toHaveBeenCalledWith(alertKey);
+    expect(alert).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(alertKey);
+    expect(container.querySelector('[aria-invalid="true"]')).not.toBeNull();
     expect(testState.publishReply).not.toHaveBeenCalled();
     expect(testState.analyticsMock.mock.calls).toEqual([['post_validation_failed', { kind: 'reply' }]]);
+  });
+
+  it('lets a modern reply discard a malformed link carried from a classic draft', async () => {
+    testState.publishReplyOptions = { content: 'Reply body', link: 'not a url' };
+    await act(async () => root.render(createElement(ModernReplyForm, { cid: 'parent-cid', communityAddress: 'example.bso', postCid: 'post-cid', submitLabel: 'reply' })));
+    const form = container.querySelector('form')!;
+    expect(form.querySelector('[role="alert"]')?.textContent).toBe('invalid_url_alert');
+    expect(form.querySelector<HTMLButtonElement>('[type="submit"]')?.disabled).toBe(true);
+    await act(async () => form.requestSubmit());
+    expect(testState.publishReply).not.toHaveBeenCalled();
+    expect(alert).not.toHaveBeenCalled();
+    await act(async () => form.querySelector<HTMLButtonElement>('button[aria-label="remove"]')!.click());
+    expect(testState.setLink).toHaveBeenCalledWith('');
   });
 
   it('publishes a valid reply with its own attempt and sends nothing for the submit', async () => {

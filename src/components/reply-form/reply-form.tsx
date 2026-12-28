@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { isValidURL } from '../../lib/utils/url-utils';
@@ -136,22 +136,22 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
     }
   }, [isReplyingToReply, textRef]);
 
+  const [showErrors, setShowErrors] = useState(false);
+  const errorId = useId();
+  const link = publishReplyOptions?.link;
+  const empty = !publishReplyOptions?.content?.trim() && !link;
+  const invalidLink = Boolean(link && !isValidURL(link));
+
   const onPublish = () => {
     const attempt = startPostingAnalytics({ kind: 'reply' });
-    const currentContent = publishReplyOptions?.content || '';
-    const currentUrl = publishReplyOptions?.link || '';
-
-    if (!currentContent.trim() && !currentUrl) {
+    if (empty || invalidLink) {
       attempt.finish('post_validation_failed');
-      alert(t('empty_comment_alert'));
+      setShowErrors(true);
+      if (invalidLink) setShowOptions(true);
+      if (empty) setShowPreview(false);
       return;
     }
-
-    if (currentUrl && !isValidURL(currentUrl)) {
-      attempt.finish('post_validation_failed');
-      alert(t('invalid_url_alert'));
-      return;
-    }
+    setShowErrors(false);
     publishReply(attempt);
   };
 
@@ -173,7 +173,14 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
           <div className={formStyles.options}>
             <span className={urlClass}>
               {t('media_url')}:{' '}
-              <input className={`${formStyles.url} ${urlClass}`} value={publishReplyOptions?.link ?? ''} onChange={(e) => setPublishReplyOptions.link(e.target.value)} />
+              <input
+                className={`${formStyles.url} ${urlClass}`}
+                value={link ?? ''}
+                aria-label={t('media_url')}
+                aria-invalid={showErrors && invalidLink}
+                aria-describedby={showErrors && invalidLink ? errorId : undefined}
+                onChange={(e) => setPublishReplyOptions.link(e.target.value)}
+              />
             </span>
             <span className={`${formStyles.spoiler} ${spoilerClass}`}>
               <label>
@@ -202,6 +209,8 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
         {!showPreview ? (
           <textarea
             className={formStyles.textarea}
+            aria-invalid={showErrors && empty}
+            aria-describedby={showErrors && empty ? errorId : undefined}
             value={publishReplyOptions?.content || ''}
             onChange={(e) => setPublishReplyOptions.content(e.target.value)}
             onFocus={() => setIsTextareaFocused(true)}
@@ -213,6 +222,11 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
           </div>
         )}
       </div>
+      {showErrors && (empty || invalidLink) && (
+        <div role='alert' id={errorId} className={styles.warning}>
+          {empty ? t('empty_comment_alert') : t('invalid_url_alert')}
+        </div>
+      )}
       <div className={styles.bottomArea}>
         <button className={formStyles.save} onClick={onPublish}>
           {t('save')}
