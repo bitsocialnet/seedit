@@ -55,6 +55,10 @@ const ROUTES: Record<string, Array<[input: string, sent: string]>> = {
   '/s/:communityAddress/about/moderators': [
     [`/s/${memesKey}/about/moderators`, '/s/memes/about/moderators'],
     ['/s/private-community.bso/about/moderators', '/s/other/about/moderators'],
+    ['/s/memes/about/moderators//', '/s/memes/about/moderators'],
+    ['/s/memes/about//moderators', '/not-found'],
+    ['/s/memes//about/moderators', '/not-found'],
+    ['/s//memes/about/moderators', '/not-found'],
     ['/s/private-community.bso/about/moderators/extra', '/not-found'],
   ],
   '/settings': [['/settings', '/settings']],

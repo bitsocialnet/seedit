@@ -130,11 +130,13 @@ export const getAnalyticsPath = (pathname: string): string => {
   if (!first) return '/';
   if (STATIC_PAGES.has(first)) return rest.length === 0 ? `/${first}` : NOT_FOUND;
   switch (first) {
-    case 's':
-      // The approval queue names no community. Matched on the raw path, as the router does: parts drop
-      // empty segments, and /s/mod//pending renders the s/mod feed's not found, not the queue.
-      if (isModQueueView(path.replace(/\/+$/, ''))) return MOD_QUEUE_PATH;
+    case 's': {
+      // The router allows trailing slashes but rejects empty segments inside the route.
+      const communityPath = path.replace(/\/+$/, '');
+      if (communityPath.includes('//')) return NOT_FOUND;
+      if (isModQueueView(communityPath)) return MOD_QUEUE_PATH;
       return getCommunityAnalyticsPath(rest);
+    }
     case 'u':
       return getAuthorAnalyticsPath(rest);
     case 'communities':
