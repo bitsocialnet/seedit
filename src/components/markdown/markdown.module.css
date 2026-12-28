@@ -2,6 +2,27 @@
   color: var(--markdown-link);
 }
 
+.previewButton {
+  color: var(--m-link, var(--markdown-link));
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.previewButton:hover {
+  text-decoration: underline;
+}
+
+.previewImage {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  height: auto;
+  margin-block: 4px;
+}
+
 .markdown ol {
   padding-left: 40px;
   white-space: normal;

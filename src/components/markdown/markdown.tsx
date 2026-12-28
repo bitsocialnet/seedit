@@ -12,10 +12,12 @@ import type { KnownDirectoryCodes } from '../../lib/utils/directory-codes';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
 import { getPostOptionResults, type PostOptionResultsInput } from '../../lib/utils/post-option-results';
 import FivechanQuote from './fivechan-quote';
+import ImageLinkPreview from './image-link-preview';
 import { parseFivechanQuoteHref, preprocessFivechanQuoteLines } from './fivechan-quote-utils';
 
 interface MarkdownProps {
   content: string;
+  previewImageLinks?: boolean;
   enableFivechanQuotes?: boolean;
   // 5chan number of the comment this content replies to. Pass it only when that parent is rendered right above the
   // content, so a 5chan quote that merely points at the parent can be dropped (see preprocessFivechanQuoteLines).
@@ -68,7 +70,26 @@ const SpoilerText = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-const renderAnchorLink = (children: React.ReactNode, href: string, enableFivechanQuotes: boolean, quotedCids: string[], knownDirectoryCodes: KnownDirectoryCodes) => {
+// Offer previews only for common image formats at direct HTTPS addresses, outside local and literal IP hosts.
+const getImagePreviewHost = (href: string) => {
+  if (!href.startsWith('https://')) return;
+  try {
+    const { hostname, username, password, port, pathname } = new URL(href);
+    if (username || password || port || !hostname.includes('.') || /\.(?:\d+|local|localhost|internal)?$/i.test(hostname)) return;
+    if (/\.(?:avif|apng|gif|jpe?g|png|webp)$/i.test(pathname)) return hostname;
+  } catch {
+    // Keep an invalid link as text without a preview.
+  }
+};
+
+const renderAnchorLink = (
+  children: React.ReactNode,
+  href: string,
+  enableFivechanQuotes: boolean,
+  quotedCids: string[],
+  knownDirectoryCodes: KnownDirectoryCodes,
+  previewImageLinks: boolean,
+) => {
   if (!href) {
     return <span>{children}</span>;
   }
@@ -112,14 +133,18 @@ const renderAnchorLink = (children: React.ReactNode, href: string, enableFivecha
   }
 
   // External links
+  const previewHost = previewImageLinks && children === href && getImagePreviewHost(href);
   return (
-    <a href={href} target='_blank' rel='noopener noreferrer'>
-      {children}
-    </a>
+    <>
+      <a href={href} target='_blank' rel='noopener noreferrer'>
+        {children}
+      </a>
+      {previewHost && <ImageLinkPreview key={href} href={href} host={previewHost} />}
+    </>
   );
 };
 
-const Markdown = ({ content, enableFivechanQuotes = false, parentNumber, postOptions, quotedCids = EMPTY_QUOTED_CIDS }: MarkdownProps) => {
+const Markdown = ({ content, previewImageLinks = false, enableFivechanQuotes = false, parentNumber, postOptions, quotedCids = EMPTY_QUOTED_CIDS }: MarkdownProps) => {
   const { cid, directoryCode, isEdited = false, timestamp } = postOptions ?? {};
   // Links to directories published after this build resolve once their codes load.
   const { codes: directoryCodes, settled: directoryCodesSettled } = useDirectoryRegistry();
@@ -173,7 +198,7 @@ const Markdown = ({ content, enableFivechanQuotes = false, parentNumber, postOpt
         components={
           {
             a: ({ children, href }: { children?: React.ReactNode; href?: string }) =>
-              renderAnchorLink(children, href || '', enableFivechanQuotes, quotedCids, knownDirectoryCodes),
+              renderAnchorLink(children, href || '', enableFivechanQuotes, quotedCids, knownDirectoryCodes, previewImageLinks),
             p: ({ children }: { children?: React.ReactNode }) => {
               const isEmpty =
                 !children ||

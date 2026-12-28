@@ -97,7 +97,7 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
     {bodyText && (
       // covered text stays out of reach, as covered media does
       <div className={`${styles.compactText} ${obscuredLabel ? styles.previewObscured : ''}`} inert={obscuredLabel ? true : undefined}>
-        <Markdown content={bodyText} />
+        <Markdown content={bodyText} previewImageLinks />
       </div>
     )}
     {/* Covered text has its own reveal button, whatever the row previews: a link shows none, and media that fails to

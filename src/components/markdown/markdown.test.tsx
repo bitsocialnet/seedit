@@ -261,6 +261,59 @@ describe('Markdown', () => {
     expect(container.textContent).toBe('[dice=1d6]body[fortune]');
   });
 
+  it('only loads an inline post image when requested, keeps its link and forgets consent when the URL changes', async () => {
+    const url = 'https://pbs.twimg.com/media/GjhqCOcaUAA2SHw.jpg';
+    const renderPost = (address: string) =>
+      act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content: 'Ah yes: ' + address, previewImageLinks: true }))));
+    await renderPost(url);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('a')?.href).toBe(url);
+    const button = container.querySelector('button')!;
+    expect(button?.getAttribute('aria-expanded')).toBe('false');
+    await act(() => button.click());
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const image = container.querySelector('img')!;
+    expect(image.src).toBe(url);
+    expect(image.getAttribute('referrerpolicy')).toBe('no-referrer');
+    expect(image.crossOrigin).toBe('anonymous');
+    expect(container.querySelector('a')?.href).toBe(url);
+    await act(() => button.click());
+    expect(container.querySelector('img')).toBeNull();
+    await act(() => button.click());
+    await renderPost('https://example.org/different.PNG?size=500');
+    expect(container.querySelector('img')).toBeNull();
+    const another = container.querySelector('button')!;
+    expect(another?.getAttribute('aria-expanded')).toBe('false');
+    await act(() => another.click());
+    await act(() => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('a')?.href).toBe('https://example.org/different.PNG?size=500');
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('failed');
+  });
+
+  it('keeps link previews out of non-post Markdown and rejects hidden destinations and local or unsupported URLs', async () => {
+    const image = 'https://example.org/one.jpg';
+    await act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content: image }))));
+    expect(container.querySelector('button, img')).toBeNull();
+    const content = [
+      '[not the image address](' + image + ')',
+      '![Do not load](' + image + ')',
+      'http://example.org/one.jpg',
+      'https://user:pass@example.org/one.jpg',
+      'https://localhost/one.jpg',
+      'https://localhost./one.jpg',
+      'https://127.0.0.1/one.jpg',
+      'https://printer.local/thumb.webp',
+      'https://example.org/video.mp4?thumb=image.jpg',
+      'https://example.org/file.svg',
+    ].join('\n\n');
+    await act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content, previewImageLinks: true }))));
+    expect(container.querySelector('button, img')).toBeNull();
+    expect(container.querySelector('a')?.href).toBe(image);
+  });
+
   it('does not reinterpret 5chan-shaped text without the numbered-comment signal', async () => {
     await act(() => root.render(createElement(HashRouter, null, createElement(Markdown, { content: '>>42\n\n[ordinary link](/__seedit-fivechan-quote/42)' }))));
 
