@@ -57,7 +57,9 @@ const credentials =
   /(?:-----BEGIN [^\n]*PRIVATE KEY-----|\b(?:gh[pousr]_|github_pat_)[a-z0-9_]{15,}|\bBearer\s+\S+|(?:private[_ -]?key|password|access[_ -]?token|seed phrase)["']?\s*[:=]\s*\S+|:\/\/[^/\s]+:[^/\s]+@|\b0x[a-f0-9]{64}\b)/i;
 const unsafe = /(?![\t\n])\p{Cc}|[\u202a-\u202e\u2066-\u2069]/u;
 
-export const makeReport = (message: string, details: ReturnType<typeof getDetails>, screenshots: string[] = []) => {
+export type ReportDetails = Partial<ReturnType<typeof getDetails>>;
+
+export const makeReport = (message: string, details: ReportDetails, screenshots: string[] = []) => {
   const text = message.trim();
   if (!text || text.length > 3000 || bareKey.test(text) || credentials.test(text) || unsafe.test(text)) return;
   const summary = text
@@ -68,7 +70,8 @@ export const makeReport = (message: string, details: ReturnType<typeof getDetail
   const environment = Object.entries(details)
     .map(([name, value]) => '- ' + name + ': ' + value)
     .join('\n');
-  const sections = ['## What happened\n' + text, '## Environment\n' + environment];
+  const sections = ['## What happened\n' + text];
+  if (environment) sections.push('## Environment\n' + environment);
   if (screenshots.length) sections.push('## Screenshots\n' + screenshots.join('\n'));
   const content = sections.join('\n\n');
   if (content.length > 6000 || credentials.test(content) || unsafe.test(content)) return;
