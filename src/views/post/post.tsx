@@ -1,12 +1,11 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
-import findTopParentCidOfReply from '../../lib/utils/cid-utils';
+import { findContextParentCid } from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
-import { isPostContextView } from '../../lib/utils/view-utils';
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import useStateString from '../../hooks/use-state-string';
@@ -95,9 +94,6 @@ const PendingApprovalInfobar = ({ comment }: { comment: Comment }) => {
 
 const Post = ({ post }: { post: Comment }) => {
   const { t } = useTranslation();
-  const location = useLocation();
-  const params = useParams();
-  const isInPostContextView = isPostContextView(location.pathname, params, location.search);
 
   const { cid, deleted, depth, locked, removed, postCid, replyCount, state, timestamp } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
@@ -167,9 +163,7 @@ const Post = ({ post }: { post: Comment }) => {
             </div>
           )}
           <div className={styles.replies}>
-            {replies.length === 0 && replyCount !== undefined && !(isInPostContextView || isSingleComment) && (
-              <div className={styles.noReplies}>{t('nothing_found')}</div>
-            )}
+            {replies.length === 0 && replyCount !== undefined && !isSingleComment && <div className={styles.noReplies}>{t('nothing_found')}</div>}
             {isSingleComment ? (
               <Reply key={`singleComment-${cid}`} reply={post} depth={0} isSingleComment={true} />
             ) : (
@@ -180,9 +174,9 @@ const Post = ({ post }: { post: Comment }) => {
       )}
       <span className={styles.loadingString}>
         {stateString ? (
-          <div className={styles.stateString}>
+          <span className={cid ? styles.stateString : `${styles.stateString} ${styles.pendingState}`} role={cid ? undefined : 'status'}>
             <LoadingEllipsis string={stateString} />
-          </div>
+          </span>
         ) : (
           // the page shows the error of a failed post in this line's place
           state === 'failed' && !unconfirmed && !post?.error?.message && t('failed')
@@ -192,14 +186,15 @@ const Post = ({ post }: { post: Comment }) => {
   );
 };
 
-const PostWithContext = ({ post }: { post: Comment }) => {
+const PostWithContext = ({ post, depth }: { post: Comment; depth: number }) => {
   const { t } = useTranslation();
   const params = useParams();
   const { deleted, locked, postCid, removed, state } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
   const postComment = useComment({ commentCid: postCid });
-  const topParentCid = findTopParentCidOfReply(post.cid, postComment);
-  const topParentComment = useComment({ commentCid: topParentCid || undefined });
+  const contextCid = findContextParentCid(post.cid, postComment, depth);
+  const context = useComment({ commentCid: contextCid });
+  const root = contextCid && context?.cid === contextCid && context.timestamp ? context : post;
   const stateString = useStateString(post);
 
   return (
@@ -229,7 +224,7 @@ const PostWithContext = ({ post }: { post: Comment }) => {
           </div>
         </div>
         <div className={styles.replies}>
-          <Reply key={`contextComment-${topParentComment?.cid}`} reply={topParentComment} depth={0} cidOfReplyWithContext={params.commentCid} />
+          <Reply key={`contextComment-${root.cid}`} reply={root} depth={0} cidOfReplyWithContext={params.commentCid} />
         </div>
       </div>
     </>
@@ -238,7 +233,7 @@ const PostWithContext = ({ post }: { post: Comment }) => {
 
 const PostPage = () => {
   const { t } = useTranslation();
-  const { post, community, directoryCode, isInPendingPostView, isInPostContextView, isNsfwGated, shouldShowError } = usePostPage();
+  const { post, community, directoryCode, isInPendingPostView, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage();
 
   return isNsfwGated ? (
     <Over18Warning />
@@ -251,7 +246,7 @@ const PostPage = () => {
           <Sidebar community={community} comment={post} settings={community?.settings} />
         )}
       </div>
-      {isInPostContextView ? <PostWithContext post={post} /> : <Post post={post} />}
+      {replyContextDepth > 0 ? <PostWithContext post={post} depth={replyContextDepth} /> : <Post post={post} />}
       {shouldShowError && (
         <div className={styles.error}>
           <ErrorDisplay error={post.error} />

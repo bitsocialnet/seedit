@@ -1,48 +1,33 @@
-import { Comment } from '@bitsocial/bitsocial-react-hooks';
+import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 
-export const findTopParentCidOfReply = (replyCid: string, post: Comment): string | null => {
-  if (!post?.replyCount || post?.replyCount === 0) {
-    return null;
-  }
+const loadedReplies = (parent: Comment): Comment[] =>
+  Object.values<{ comments?: Comment[] }>(parent.replies?.pages ?? {}).flatMap((page) => (Array.isArray(page?.comments) ? page.comments : []));
 
-  // Check if the comments array exists before iterating
-  const comments = post?.replies?.pages?.topAll?.comments;
-  if (!comments || !Array.isArray(comments)) {
-    return null;
-  }
+/** Only walk pages already present in the thread. A public context value must never schedule a chain of fetches. */
+export const findContextParentCid = (replyCid: string | undefined, post: Comment | undefined, depth: number): string | undefined => {
+  if (!replyCid || !post || !(depth > 0)) return;
 
-  for (const firstLevelReply of comments) {
-    if (firstLevelReply?.cid === replyCid) {
-      return firstLevelReply?.cid;
+  const parents = new Map<string, string>();
+  const pending = [post];
+  const visited = new Set<Comment>();
+  while (pending.length) {
+    const current = pending.pop()!;
+    if (visited.has(current)) continue;
+    visited.add(current);
+    for (const child of loadedReplies(current)) {
+      if (!child?.cid) continue;
+      parents.set(child.cid, child.parentCid || current.cid);
+      pending.push(child);
     }
-
-    const result = findInDeeperReplies(replyCid, firstLevelReply, firstLevelReply?.cid);
-    if (result) {
-      return result;
-    }
   }
 
-  return null;
+  let ancestor = replyCid;
+  const path = new Set([replyCid]);
+  while (path.size <= depth) {
+    const parent = parents.get(ancestor);
+    if (!parent || parent === post.cid || !parents.has(parent) || path.has(parent)) break;
+    path.add(parent);
+    ancestor = parent;
+  }
+  return ancestor === replyCid ? undefined : ancestor;
 };
-
-const findInDeeperReplies = (replyCid: string, currentReply: Comment, firstLevelParentCid: string): string | null => {
-  if (currentReply?.replyCount > 0) {
-    const comments = currentReply?.replies?.pages?.topAll?.comments;
-    if (comments && Array.isArray(comments)) {
-      for (const deeperReply of comments) {
-        if (deeperReply.cid === replyCid) {
-          return firstLevelParentCid;
-        }
-
-        const result = findInDeeperReplies(replyCid, deeperReply, firstLevelParentCid);
-        if (result) {
-          return result;
-        }
-      }
-    }
-  }
-
-  return null;
-};
-
-export default findTopParentCidOfReply;

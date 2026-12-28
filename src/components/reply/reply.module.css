@@ -4,6 +4,11 @@
   border-left: var(--reply-child-border-left);
 }
 
+.reply + .reply > .nested {
+  margin-top: 0;
+  padding-top: 10px;
+}
+
 .replyWrapper {
   margin-top: 10px;
 }

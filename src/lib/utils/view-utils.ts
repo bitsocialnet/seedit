@@ -195,19 +195,15 @@ export const isPostPageAboutView = (pathname: string, params: ParamsType): boole
   return params.communityAddress && params.commentCid ? pathname.startsWith(`/s/${params.communityAddress}/comments/${params.commentCid}/about`) : false;
 };
 
-export const isPostContextView = (pathname: string, params: ParamsType, search: string): boolean => {
-  if (!params.communityAddress || !params.commentCid) return false;
-
-  const decodedPathname = decodeURIComponent(pathname);
-  const expectedPathBase = `/s/${params.communityAddress}/comments/${params.commentCid}`;
-
-  if (!decodedPathname.startsWith(expectedPathBase)) return false;
-
-  const searchParams = new URLSearchParams(search);
-  const context = searchParams.get('context');
-
-  return context !== null && !isNaN(Number(context));
+export const getPostContextDepth = (pathname: string, params: ParamsType, search: string): number => {
+  if (!isPostPageView(pathname, params)) return 0;
+  const context = new URLSearchParams(search).get('context');
+  if (!context || !/^\d+$/.test(context)) return 0;
+  const depth = Number(context);
+  return Number.isSafeInteger(depth) ? depth : 0;
 };
+
+export const isPostContextView = (pathname: string, params: ParamsType, search: string): boolean => getPostContextDepth(pathname, params, search) > 0;
 
 /** The /profile routes: the pending page of an account comment, and the redirects to the account's own profile. */
 export const isProfileView = (pathname: string): boolean => {

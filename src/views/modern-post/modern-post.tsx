@@ -5,7 +5,7 @@ import { type Comment, useAccount, useComment, useIsAccountComment } from '@bits
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import useStateString from '../../hooks/use-state-string';
-import { findTopParentCidOfReply } from '../../lib/utils/cid-utils';
+import { findContextParentCid } from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
 import { getThreadPermissions, isModeratorRole, isThreadReplySort, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
@@ -123,13 +123,12 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
 };
 
 /** One comment's branch, opened from a link to that comment, under its post. */
-const CommentThread = ({ comment, showContext, isModerator }: ThreadProps & { comment: Comment; showContext: boolean }) => {
+const CommentThread = ({ comment, contextDepth, isModerator }: ThreadProps & { comment: Comment; contextDepth: number }) => {
   const { t } = useTranslation();
   const threadPost = useComment({ commentCid: comment.postCid });
-  // A context link shows the comment's whole branch from its top-level ancestor.
-  const topParentCid = showContext && comment.cid ? findTopParentCidOfReply(comment.cid, threadPost) : null;
-  const topParent = useComment({ commentCid: topParentCid || undefined });
-  const root: Comment = topParentCid && topParent?.timestamp ? topParent : comment;
+  const contextCid = findContextParentCid(comment.cid, threadPost, contextDepth);
+  const context = useComment({ commentCid: contextCid });
+  const root: Comment = contextCid && context?.cid === contextCid && context.timestamp ? context : comment;
   const communityAddress = getCommentCommunityAddress(comment);
   const stateString = useStateString(threadPost);
   const { canVote, canReply } = getThreadPermissions(threadPost, isModerator);
@@ -165,7 +164,7 @@ const CommentThread = ({ comment, showContext, isModerator }: ThreadProps & { co
 
 const ModernPost = () => {
   const { t } = useTranslation();
-  const { post, community, communityAddress, isInPostContextView, isNsfwGated, shouldShowError } = usePostPage();
+  const { post, community, communityAddress, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage();
   const stateString = useStateString(post);
   const accountAddress = useAccount()?.author?.address;
   const isModerator = isModeratorRole(community?.roles?.[accountAddress]?.role);
@@ -183,7 +182,7 @@ const ModernPost = () => {
         <ThreadStatus text={stateString || t('loading')} />
       );
   } else if (post.parentCid) {
-    thread = <CommentThread key={post.cid} comment={post} showContext={isInPostContextView} isModerator={isModerator} />;
+    thread = <CommentThread key={post.cid} comment={post} contextDepth={replyContextDepth} isModerator={isModerator} />;
   } else {
     // Keyed by post, so the sort and open forms reset when another post opens.
     thread = <PostThread key={post.cid ?? post.index} post={post} isModerator={isModerator} />;

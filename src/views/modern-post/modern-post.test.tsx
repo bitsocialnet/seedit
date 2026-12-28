@@ -67,7 +67,7 @@ const comments = () =>
 
 describe('ModernPost', () => {
   beforeEach(() => {
-    testState.page = { post: post(), community: { roles: {} }, communityAddress: 'example.bso', isInPostContextView: false, isNsfwGated: false, shouldShowError: false };
+    testState.page = { post: post(), community: { roles: {} }, communityAddress: 'example.bso', replyContextDepth: 0, isNsfwGated: false, shouldShowError: false };
     testState.comments = {};
     testState.ownCids = new Set();
     testState.replies = [
@@ -182,10 +182,27 @@ describe('ModernPost', () => {
     testState.comments['post-cid'] = post({ replies: { pages: { topAll: { comments: [first] } } } });
     testState.comments.first = first;
     testState.page.post = reply;
-    testState.page.isInPostContextView = true;
+    testState.page.replyContextDepth = 3;
     await render();
 
     expect(comments()).toEqual([{ cid: 'first', highlight: 'reply-cid', canReply: 'true', canVote: 'true' }]);
+  });
+
+  it('uses the immediate parent for context=1 even when multiple ancestors are cached under a different sort', async () => {
+    const reply = { cid: 'reply-cid', communityAddress: 'example.bso', timestamp: 3, postCid: 'post-cid', parentCid: 'first' };
+    const first = { ...reply, cid: 'first', parentCid: 'second', replies: { pages: { best: { comments: [reply] } } } };
+    const second = { ...first, cid: 'second', parentCid: 'post-cid', replies: { pages: { best: { comments: [first] } } } };
+    testState.comments['post-cid'] = post({ replies: { pages: { best: { comments: [second] } } } });
+    testState.comments.first = first;
+    testState.comments.second = second;
+    testState.page.post = reply;
+    testState.page.replyContextDepth = 1;
+    await render();
+    expect(comments().map(({ cid }) => cid)).toEqual(['first']);
+
+    testState.page.replyContextDepth = 2;
+    await render();
+    expect(comments().map(({ cid }) => cid)).toEqual(['second']);
   });
 
   it('shows the over-18 warning instead of a gated post', async () => {
