@@ -8,6 +8,18 @@ import { useRequireSignIn } from './use-sign-in';
 // An inbox row can unmount while its save is in flight. The draft's identity survives the remount.
 const savingReplies = new WeakMap<object, Set<string | undefined>>();
 
+const saveReply = async (draft: object, accountId: string | undefined, save: () => Promise<void>) => {
+  const saving = savingReplies.get(draft) ?? new Set<string | undefined>();
+  if (saving.has(accountId)) return;
+  saving.add(accountId);
+  savingReplies.set(draft, saving);
+  try {
+    await save();
+  } finally {
+    saving.delete(accountId);
+  }
+};
+
 const replyFields = (parentCid: string, communityAddress: string, postCid?: string) => {
   const update = (changes: Comment) => {
     const { publishReplyOptions, setReplyStore } = usePublishReplyStore.getState();
@@ -43,19 +55,13 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
 
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishReplyOptions, restorePublishedDraft);
   const requireSignIn = useRequireSignIn();
-  const publishReply = async (attempt?: PostingAnalyticsAttempt) => {
+  const publishReply = (attempt?: PostingAnalyticsAttempt) => {
     // the draft stays in the form while the user signs up
     if (!requireSignIn() || !publishReplyOptions || usePublishReplyStore.getState().publishReplyOptions[cid] !== publishReplyOptions) return;
-    const saving = savingReplies.get(publishReplyOptions) ?? new Set<string | undefined>();
-    if (saving.has(accountId)) return;
-    saving.add(accountId);
-    savingReplies.set(publishReplyOptions, saving);
-    publishedDraftRef.current = publishReplyOptions;
-    try {
-      await publishComment(attempt, resetPublishReplyOptions);
-    } finally {
-      saving.delete(accountId);
-    }
+    return saveReply(publishReplyOptions, accountId, () => {
+      publishedDraftRef.current = publishReplyOptions;
+      return publishComment(attempt, resetPublishReplyOptions);
+    });
   };
 
   return { setPublishReplyOptions, resetPublishReplyOptions, replyIndex: index, publishReply, publishReplyOptions };
