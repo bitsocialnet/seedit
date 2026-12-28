@@ -65,7 +65,17 @@ export const getPostFlairOptions = (address?: string, community?: Community, dra
 export const withPublicationFlairs = (options: PublishCommentOptions, account?: Account, community?: Community, post?: PostFlairOptions) => {
   const address = options?.communityAddress;
   if (!account || !community || !matchesDestination(address, community)) return options;
-  if (options.author || options.flairs || options.signer || options.pseudonymityMode || options.validatePreparedComment || options.publishAttemptId) return options;
+  // The hooks can publish for a named account instead of the active account that supplied this choice.
+  if (
+    options.accountName ||
+    options.author ||
+    options.flairs ||
+    options.signer ||
+    options.pseudonymityMode ||
+    options.validatePreparedComment ||
+    options.publishAttemptId
+  )
+    return options;
   const publicKey = community.publicKey;
   if (!publicKey) return options;
   const flair = account[authorFlairKey(publicKey)] && selectedAuthorFlair(account, publicKey, offeredAuthorFlairs(community));

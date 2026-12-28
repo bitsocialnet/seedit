@@ -17,13 +17,17 @@ describe('community author flair', () => {
     ).toEqual([badge]);
   });
 
-  it.each([{ signer: {} }, { author: { displayName: 'Explicit' } }, { validatePreparedComment: () => true }, { publishAttemptId: 'retry' }, { pseudonymityMode: true }])(
-    'keeps existing publication options and retry identities intact (%o)',
-    (extra) => {
-      const draft = { ...post, ...extra };
-      expect(withPublicationFlairs(draft, account, community)).toBe(draft);
-    },
-  );
+  it.each([
+    { accountName: 'another' },
+    { signer: {} },
+    { author: { displayName: 'Explicit' } },
+    { validatePreparedComment: () => true },
+    { publishAttemptId: 'retry' },
+    { pseudonymityMode: true },
+  ])('keeps existing publication options and retry identities intact (%o)', (extra) => {
+    const draft = { ...post, ...extra };
+    expect(withPublicationFlairs(draft, account, community)).toBe(draft);
+  });
 
   it('does not reassign the choice to another key, similarly named flair, or account', () => {
     expect(withPublicationFlairs(post, account, { ...community, publicKey: 'replacement' })).toBe(post);
