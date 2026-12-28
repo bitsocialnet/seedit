@@ -26,6 +26,7 @@ import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/util
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
 import useReplies from '../../hooks/use-replies';
+import LoadMoreReplies from '../load-more-replies';
 import useStateString from '../../hooks/use-state-string';
 import useUpvote from '../../hooks/use-upvote';
 import CommentEditForm from '../comment-edit-form';
@@ -449,7 +450,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const authorRole = community?.roles?.[author?.address]?.role;
   const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const trip = useCommentTripcode(reply);
-  const replies = useReplies(reply);
+  const { replies, loadMore } = useReplies(isSingleReply ? undefined : reply);
 
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => setExpanded(!expanded);
@@ -688,7 +689,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                 parentCid={parentCid}
                 postCid={postCid}
                 removed={removed}
-                replyCount={replies.length}
+                replyCount={isSingleReply ? (reply.replyCount ?? 0) : replies.length}
                 communityAddress={communityAddress || ''}
                 showCommentEditForm={showCommentEditForm}
                 showReplyForm={showReplyForm}
@@ -714,6 +715,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                     </Fragment>
                   );
                 })}
+              {!isSingleReply && depth < 9 && loadMore && <LoadMoreReplies loadMore={loadMore} />}
             </div>
           )}
         </div>

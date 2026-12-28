@@ -1,19 +1,17 @@
 import { useMemo } from 'react';
-import { useAccountComments, type Comment } from '@bitsocial/bitsocial-react-hooks';
-import { getPublishedReplies, mergeRepliesWithPendingAccountReplies } from '../lib/utils/account-history-utils';
+import { useAccountComments, useReplies, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { mergeRepliesWithPendingAccountReplies } from '../lib/utils/account-history-utils';
+import { refreshLoadedComments } from '../lib/utils/comment-utils';
 
-const useRepliesAndAccountReplies = (comment: Comment) => {
+const useRepliesAndAccountReplies = (comment: Comment | undefined) => {
   const { accountComments } = useAccountComments({ parentCid: comment?.cid || 'n/a' });
+  // With streamPage unset the first reply to an empty branch appears automatically.
+  // Later arrivals wait in the buffer until the reader asks for them.
+  const { replies, bufferedReplies, updatedReplies, hasMore, loadMore } = useReplies({ comment });
+  const published = useMemo(() => refreshLoadedComments(replies, updatedReplies), [replies, updatedReplies]);
+  const merged = useMemo(() => mergeRepliesWithPendingAccountReplies(published, accountComments), [published, accountComments]);
 
-  // getPublishedReplies only reads comment.replies.pages, so the memo keys on the pages: unrelated comment updates
-  // (votes, edits) replace the comment object, and this keeps the published replies list stable across them.
-  const replyPages = comment?.replies?.pages;
-  const publishedReplies = useMemo(() => getPublishedReplies(replyPages && { replies: { pages: replyPages } }), [replyPages]);
-
-  // the account's replies have a delay before getting published, so get them locally from accountComments instead
-  const repliesAndNotYetPublishedReplies = useMemo(() => mergeRepliesWithPendingAccountReplies(publishedReplies, accountComments), [publishedReplies, accountComments]);
-
-  return repliesAndNotYetPublishedReplies;
+  return { replies: merged, loadMore: published.length && (hasMore || bufferedReplies.length) ? loadMore : undefined };
 };
 
 export default useRepliesAndAccountReplies;

@@ -7,6 +7,7 @@ import useCommentTripcode from '../../hooks/use-comment-tripcode';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useReplies from '../../hooks/use-replies';
+import LoadMoreReplies from '../load-more-replies';
 import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
@@ -84,8 +85,8 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const trip = useCommentTripcode(reply);
   const stateString = useStateString(reply);
-  const replies = useReplies(reply);
-  const childrenCount: number = reply.replyCount || replies.length;
+  const { replies, loadMore } = useReplies(reply);
+  const childrenCount = Math.max(reply.replyCount ?? 0, replies.length);
 
   const mediaInfo = useCommentMediaInfo(reply);
   // Media in an NSFW community starts covered, but only a comment marked NSFW gets the badge, as in the old interface.
@@ -290,6 +291,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
                     submitterAddress={submitterAddress}
                   />
                 ))}
+                {loadMore && <LoadMoreReplies loadMore={loadMore} />}
               </div>
             ) : (
               cid &&

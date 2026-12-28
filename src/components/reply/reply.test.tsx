@@ -14,6 +14,7 @@ const testState = vi.hoisted(() => ({
   mediaInfo: undefined as Record<string, string> | undefined,
   pathname: '/s/example.bso/comments/post-cid',
   repliesByCid: {} as Record<string, Record<string, any>[]>,
+  loadMore: undefined as (() => Promise<void>) | undefined,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -31,7 +32,12 @@ vi.mock('react-router-dom', () => ({
   useParams: () => ({ communityAddress: 'example.bso', commentCid: 'post-cid' }),
 }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
-vi.mock('../../hooks/use-replies', () => ({ default: (comment: { cid?: string }) => testState.repliesByCid[comment.cid ?? ''] ?? [] }));
+vi.mock('../../hooks/use-replies', () => ({
+  default: (comment?: { cid?: string }) => ({
+    replies: testState.repliesByCid[comment?.cid ?? ''] ?? [],
+    loadMore: comment?.cid === 'parent' ? testState.loadMore : undefined,
+  }),
+}));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
 vi.mock('../../hooks/use-upvote', () => ({ default: () => [false, vi.fn()] }));
 vi.mock('../../hooks/use-downvote', () => ({ default: () => [false, vi.fn()] }));
@@ -79,6 +85,7 @@ const replyOrder = () => Array.from(container.querySelectorAll('[data-reply-butt
 describe('Nested Reply identity', () => {
   beforeEach(() => {
     testState.blocked = false;
+    testState.loadMore = undefined;
     testState.mediaInfo = undefined;
     testState.pathname = '/s/example.bso/comments/post-cid';
     testState.repliesByCid = { parent: [child('first'), child('second')], first: [child('grandchild')] };
@@ -91,6 +98,16 @@ describe('Nested Reply identity', () => {
     act(() => root.unmount());
     container.remove();
     vi.restoreAllMocks();
+  });
+
+  it('loads buffered children only on demand for the requested parent', async () => {
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+    await render();
+    const buttons = Array.from(container.querySelectorAll('button')).filter((item) => item.textContent === 'load_more');
+    expect(buttons).toHaveLength(1);
+    await act(async () => buttons[0].click());
+    expect(loadMore).toHaveBeenCalledOnce();
   });
 
   it('keeps nested reply forms and their drafts attached to their CIDs after reorder and prepend', async () => {

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { type Comment, useAccount, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
+import LoadMoreReplies from '../../components/load-more-replies';
 import useStateString from '../../hooks/use-state-string';
 import { findTopParentCidOfReply } from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
@@ -49,11 +50,12 @@ interface ThreadProps {
 /** A post with all its comments. */
 const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
   const { t } = useTranslation();
-  const { author, cid, number, postCid, replyCount, state } = post;
+  const { author, cid, number, postCid, state } = post;
   const communityAddress = getCommentCommunityAddress(post);
   const { canVote, canReply } = getThreadPermissions(post, isModerator);
   const [sortBy, setSortBy] = useState<ThreadReplySort>('best');
-  const replies = useSortedReplies(post, sortBy);
+  const { replies, loadMore } = useSortedReplies(post, sortBy);
+  const replyCount = post.replyCount === undefined ? undefined : Math.max(post.replyCount, replies.length);
   const stateString = useStateString(post);
 
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -116,6 +118,7 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
               submitterAddress={author?.address}
             />
           ))}
+          {loadMore && <LoadMoreReplies loadMore={loadMore} />}
         </div>
       </section>
     </>
