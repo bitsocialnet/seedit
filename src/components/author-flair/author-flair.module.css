@@ -37,7 +37,7 @@
   font: inherit;
   background: transparent;
   border: 1px solid currentColor;
-  border-radius: 0.25em;
+  border-radius: 0;
   padding: 0.2em 0.75em;
   cursor: pointer;
 }
