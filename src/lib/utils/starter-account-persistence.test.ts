@@ -4,6 +4,7 @@ import '../test-utils/jsdom-storage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarterAccount } from './starter-account';
 import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate } from './starter-account-persistence';
+import { writeOrder } from './subscription-order';
 
 const fake = vi.hoisted(() => {
   const state = { accounts: {} as Record<string, unknown>, accountNamesToAccountIds: {} as Record<string, string> };
@@ -19,7 +20,9 @@ const fake = vi.hoisted(() => {
   };
 });
 
-vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js', () => ({ default: { addAccount: fake.addAccount } }));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js', () => ({
+  default: { addAccount: fake.addAccount, accountsMetadataDatabase: { getItem: async () => [...fake.database.keys()] } },
+}));
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({ default: fake.store }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ deleteAccount: fake.deleteAccount }));
 
@@ -38,6 +41,7 @@ describe('deleteAccountAfterStarterWrites', () => {
   let deleteCanFinish: ReturnType<typeof createDeferred>;
 
   beforeEach(() => {
+    localStorage.clear();
     vi.clearAllMocks();
     fake.state.accounts = { [account.id]: account };
     fake.state.accountNamesToAccountIds = { [account.name]: account.id };
@@ -70,6 +74,74 @@ describe('deleteAccountAfterStarterWrites', () => {
     await deleteAccountAfterStarterWrites(account.name);
     expect(localStorage.getItem(ownKey)).toBeNull();
     expect(localStorage.getItem(otherKey)).toBe('["two.bso"]');
+  });
+
+  it('clears saved addresses before durable deletion and rejects a stale tab writing them back', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    localStorage.setItem(key, '["one.bso"]');
+    const deletion = deleteAccountAfterStarterWrites(account.name);
+    await vi.waitFor(() => expect(fake.database.has(account.id)).toBe(false));
+    const during = localStorage.getItem(key);
+    deleteCanFinish.resolve();
+    await deletion;
+    expect(writeOrder(account.id, ['written-from-old-tab.bso'])).toBe(false);
+    expect(during).toBeNull();
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
+  it('does not silently leave a stored list behind when removing it fails', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    localStorage.setItem(key, '["one.bso"]');
+    const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementationOnce(() => {
+      throw new Error('removal blocked');
+    });
+    deleteCanFinish.resolve();
+    try {
+      await deleteAccountAfterStarterWrites(account.name);
+      expect(localStorage.getItem(key) ?? '').not.toContain('one.bso');
+    } finally {
+      remove.mockRestore();
+    }
+  });
+
+  it('does not block a deletion in a session with read-only storage and no saved list', async () => {
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('writes blocked');
+    });
+    deleteCanFinish.resolve();
+    try {
+      await deleteAccountAfterStarterWrites(account.name);
+      expect(fake.database.has(account.id)).toBe(false);
+    } finally {
+      set.mockRestore();
+    }
+  });
+
+  it('removes a stale write even if the account is retired during the write', () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    const set = Storage.prototype.setItem;
+    const race = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce((name, value) => {
+      set.call(localStorage, 'seedit:retired:' + account.id, '1');
+      set.call(localStorage, name, value);
+    });
+    try {
+      expect(writeOrder(account.id, ['old-tab.bso'])).toBe(false);
+      expect(localStorage.getItem(key)).toBeNull();
+    } finally {
+      race.mockRestore();
+    }
+  });
+
+  it('never restores an order on a late failure after durable account deletion', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    localStorage.setItem(key, '["one.bso"]');
+    fake.deleteAccount.mockImplementationOnce(async () => {
+      fake.database.delete(account.id);
+      throw new Error('metadata reload failed');
+    });
+    await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('metadata reload failed');
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(writeOrder(account.id, ['stale.bso'])).toBe(false);
   });
 
   it('deletes the account only after a default-communities write in flight has landed', async () => {

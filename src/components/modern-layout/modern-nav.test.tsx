@@ -51,10 +51,13 @@ describe('ModernNav collapse', () => {
     await act(async () => root.render(createElement(ModernNav, { isOpen: false, onClose: vi.fn() })));
     const links = () => Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href$=".bso"]'));
     expect(links().map((link) => link.href.split('/').pop())).toEqual(['second.bso', 'first.bso']);
+    links()[0].focus();
     await act(() => {
       links()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, shiftKey: true, bubbles: true }));
     });
     expect(links().map((link) => link.href.split('/').pop())).toEqual(['first.bso', 'second.bso']);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    expect(document.activeElement).toBe(links()[1]);
   });
 
   it('collapses and expands the navigation, and remembers the choice', async () => {

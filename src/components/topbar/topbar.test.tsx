@@ -17,9 +17,21 @@ vi.mock('react-i18next', () => ({
 }));
 
 const account = vi.hoisted(() => ({ id: 'alice', subscriptions: ['manual-community.bso', 'gaming-posting.bso', 'gaming-runner-up.bso'] }));
+const listeners = new Set<() => void>();
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => account,
+  useAccount: () => {
+    const subscriptions = React.useSyncExternalStore(
+      (listener) => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+      () => account.subscriptions,
+    );
+    return { ...account, subscriptions };
+  },
   useAccountCommunities: () => ({ accountCommunities: {} }),
 }));
 
@@ -55,8 +67,7 @@ describe('CommunitiesDropdown', () => {
   });
 
   it('moves a subscription by drag, keeps new subscriptions first and never changes the account', async () => {
-    const render = async () => act(() => root.render(createElement(HashRouter, null, createElement(TopBar, { key: account.subscriptions.length }))));
-    await render();
+    await act(() => root.render(createElement(HashRouter, null, createElement(TopBar))));
     const links = () =>
       Array.from(container.querySelectorAll<HTMLAnchorElement>('ul a')).filter(
         (item) => item.textContent?.startsWith('gaming') || item.textContent?.startsWith('manual'),
@@ -74,9 +85,13 @@ describe('CommunitiesDropdown', () => {
     expect(account.subscriptions).toEqual(['manual-community.bso', 'gaming-posting.bso', 'gaming-runner-up.bso']);
     expect(links()[0].getAttribute('href')).toBe('#/s/gaming');
     expect(container.querySelector('a[href="#/s/gaming"]')?.textContent).toBe('gaming');
-    account.subscriptions = [...account.subscriptions, 'manual-new.bso'];
-    await render();
+    const first = links()[0];
+    await act(() => {
+      account.subscriptions = [...account.subscriptions, 'manual-new.bso'];
+      for (const listener of listeners) listener();
+    });
     expect(order()).toEqual(['manual-new', 'gaming', 'manual-community', 'gaming-runner-up']);
+    expect(links()[1]).toBe(first);
   });
 
   it('forgets the last saved position after reload so rejoining puts the community first', async () => {

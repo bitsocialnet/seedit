@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type HTMLAttributes } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { useStore } from 'zustand';
-import { readOrder, saveOrder, subscriptionOrders } from '../lib/utils/subscription-order';
+import { readOrder } from '../lib/utils/subscription-order';
+import { saveOrder, subscriptionOrders } from '../stores/subscription-order';
 
 const getOrder = (addresses: string[], saved: string[]) => {
   const live = new Set(addresses);

@@ -2,7 +2,7 @@ import { deleteAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsDatabase from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
 import { persistRebasedStarterAccount, type StarterAccount } from './starter-account';
-import { saveOrder } from './subscription-order';
+import { retireOrder } from './subscription-order';
 
 const getStoreAccountById = (accountId: string): StarterAccount | undefined => accountsStore.getState().accounts[accountId] as StarterAccount | undefined;
 
@@ -47,8 +47,17 @@ export const deleteAccountAfterStarterWrites = (accountName: string): Promise<vo
     try {
       const pendingWrites = [...pendingWriteAccountIds].filter(([, writeAccountId]) => writeAccountId === accountId).map(([write]) => write);
       await Promise.allSettled(pendingWrites);
-      await deleteAccount(accountName);
-      saveOrder(accountId, []);
+      const restoreOrder = retireOrder(accountId);
+      try {
+        await deleteAccount(accountName);
+      } catch (error) {
+        // A late failure can follow removal of the account itself. Never restore its data in that case.
+        if (restoreOrder) {
+          const ids = await accountsDatabase.accountsMetadataDatabase.getItem<string[]>('accountIds').catch(() => undefined);
+          if (ids?.includes(accountId)) restoreOrder();
+        }
+        throw error;
+      }
     } finally {
       accountDeletions.delete(accountId);
     }
