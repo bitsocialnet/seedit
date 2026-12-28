@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarterAccount } from './starter-account';
 import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate } from './starter-account-persistence';
 import { writeOrder } from './subscription-order';
-import { saveOrder } from '../../stores/subscription-order';
+import { saveOrder, subscriptionOrders } from '../../stores/subscription-order';
 
 const fake = vi.hoisted(() => {
   const state = { accounts: {} as Record<string, unknown>, accountNamesToAccountIds: {} as Record<string, string> };
@@ -44,6 +44,7 @@ describe('deleteAccountAfterStarterWrites', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    subscriptionOrders.setState(new Map(), true);
     vi.clearAllMocks();
     fake.state.accounts = { [account.id]: account };
     fake.state.accountNamesToAccountIds = { [account.name]: account.id };
@@ -189,6 +190,49 @@ describe('deleteAccountAfterStarterWrites', () => {
     await pending;
     expect(localStorage.getItem(key)).toBeNull();
     expect(writeOrder(account.id, ['stale.bso'])).toBe(false);
+  });
+
+  it('can reorder again after a reload interrupts deletion before the account was unlisted', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    // A prior document closed while waiting for the account queue. No rollback callback survived.
+    localStorage.setItem('seedit:retired:' + account.id, 'abandoned-attempt');
+    await saveOrder(account.id, ['manual.bso']);
+    expect(localStorage.getItem(key)).toBe('["manual.bso"]');
+    expect(subscriptionOrders.getState().get(account.id)).toEqual(['manual.bso']);
+  });
+
+  it('keeps the previous display order while an in-progress deletion rejects a move and then rolls back', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    await saveOrder(account.id, ['old.bso']);
+    const pending = createDeferred();
+    fake.deleteAccount.mockImplementationOnce(async () => {
+      await pending.promise;
+      throw new Error('before removal');
+    });
+    const deletion = deleteAccountAfterStarterWrites(account.name);
+    await vi.waitFor(() => expect(fake.deleteAccount).toHaveBeenCalledOnce());
+    await saveOrder(account.id, ['attempt.bso']);
+    expect(localStorage.getItem(key)).toBeNull();
+    pending.resolve();
+    await expect(deletion).rejects.toThrow('before removal');
+    expect(localStorage.getItem(key)).toBe('["old.bso"]');
+    expect(subscriptionOrders.getState().get(account.id)).toEqual(['old.bso']);
+  });
+
+  it('shares an interrupted deletion check and saves the most recent move', async () => {
+    localStorage.setItem('seedit:retired:' + account.id, 'abandoned-attempt');
+    const pending = createDeferred();
+    fake.readMetadata.mockImplementation(async () => {
+      await pending.promise;
+      return [account.id];
+    });
+    const first = saveOrder(account.id, ['first.bso']);
+    const second = saveOrder(account.id, ['second.bso']);
+    pending.resolve();
+    await Promise.all([first, second]);
+    expect(fake.readMetadata).toHaveBeenCalledOnce();
+    expect(localStorage.getItem('seedit:subscription-order:' + account.id)).toBe('["second.bso"]');
+    expect(subscriptionOrders.getState().get(account.id)).toEqual(['second.bso']);
   });
 
   it('removes a stale write even if the account is retired during the write', () => {
