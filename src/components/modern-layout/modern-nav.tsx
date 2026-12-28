@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
-import { useAccountCommunities, useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
+import useVisibleAccountCommunities from '../../hooks/use-visible-account-communities';
 import useSubscriptionOrder, { type ReorderLink } from '../../hooks/use-subscription-order';
 import { useCommunityLink } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
@@ -98,7 +99,7 @@ const ModernNav = ({ isOpen, onClose }: ModernNavProps) => {
   const isDirectories = pathname === DIRECTORY_INDEX_PATH || pathname.startsWith(`${DIRECTORY_INDEX_PATH}/`);
   const isCommunities = !isDirectories && (pathname === '/communities' || pathname.startsWith('/communities/'));
   // s/mod is offered once the account moderates a community
-  const moderatesCommunities = Object.keys(useAccountCommunities().accountCommunities ?? {}).length > 0;
+  const moderatesCommunities = Object.keys(useVisibleAccountCommunities().accountCommunities ?? {}).length > 0;
   const isMod = pathname === '/s/mod' || pathname.startsWith('/s/mod/');
 
   const isCollapsed = useModernNavStore((state) => state.isCollapsed);

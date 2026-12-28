@@ -4,8 +4,8 @@ import '../test-utils/jsdom-storage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarterAccount } from './starter-account';
 import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate } from './starter-account-persistence';
-import { writeOrder } from './subscription-order';
-import { saveOrder, subscriptionOrders } from '../../stores/subscription-order';
+import { writePreference, preferenceKey } from './community-preferences';
+import { savePreference, communityPreferences } from '../../stores/community-preferences';
 
 const fake = vi.hoisted(() => {
   const state = { accounts: {} as Record<string, unknown>, accountNamesToAccountIds: {} as Record<string, string> };
@@ -44,7 +44,7 @@ describe('deleteAccountAfterStarterWrites', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    subscriptionOrders.setState(new Map(), true);
+    communityPreferences.setState(new Map(), true);
     vi.clearAllMocks();
     fake.state.accounts = { [account.id]: account };
     fake.state.accountNamesToAccountIds = { [account.name]: account.id };
@@ -88,7 +88,7 @@ describe('deleteAccountAfterStarterWrites', () => {
     const during = localStorage.getItem(key);
     deleteCanFinish.resolve();
     await deletion;
-    expect(writeOrder(account.id, ['written-from-old-tab.bso'])).toBe(false);
+    expect(writePreference('subscription-order', account.id, ['written-from-old-tab.bso'])).toBe(false);
     expect(during).toBeNull();
     expect(localStorage.getItem(key)).toBeNull();
   });
@@ -151,7 +151,7 @@ describe('deleteAccountAfterStarterWrites', () => {
     } finally {
       set.mockRestore();
     }
-    expect(writeOrder(account.id, ['new.bso'])).toBe(true);
+    expect(writePreference('subscription-order', account.id, ['new.bso'])).toBe(true);
   });
 
   it.each([true, false])('rechecks unreadable metadata before a later save when account survival is %s', async (survives) => {
@@ -164,7 +164,7 @@ describe('deleteAccountAfterStarterWrites', () => {
     });
     await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('account deletion failed');
     expect(localStorage.getItem(key)).toBeNull();
-    await saveOrder(account.id, ['new.bso']);
+    await savePreference('subscription-order', account.id, ['new.bso']);
     expect(fake.readMetadata).toHaveBeenCalledTimes(2);
     expect(localStorage.getItem(key)).toBe(survives ? '["new.bso"]' : null);
   });
@@ -179,7 +179,7 @@ describe('deleteAccountAfterStarterWrites', () => {
       await metadata.promise;
       return [account.id];
     });
-    const pending = saveOrder(account.id, ['obsolete.bso']);
+    const pending = savePreference('subscription-order', account.id, ['obsolete.bso']);
     fake.deleteAccount.mockImplementationOnce(async () => {
       fake.database.delete(account.id);
       throw new Error('after removal');
@@ -189,21 +189,21 @@ describe('deleteAccountAfterStarterWrites', () => {
     metadata.resolve();
     await pending;
     expect(localStorage.getItem(key)).toBeNull();
-    expect(writeOrder(account.id, ['stale.bso'])).toBe(false);
+    expect(writePreference('subscription-order', account.id, ['stale.bso'])).toBe(false);
   });
 
   it('can reorder again after a reload interrupts deletion before the account was unlisted', async () => {
     const key = 'seedit:subscription-order:' + account.id;
     // A prior document closed while waiting for the account queue. No rollback callback survived.
     localStorage.setItem('seedit:retired:' + account.id, 'abandoned-attempt');
-    await saveOrder(account.id, ['manual.bso']);
+    await savePreference('subscription-order', account.id, ['manual.bso']);
     expect(localStorage.getItem(key)).toBe('["manual.bso"]');
-    expect(subscriptionOrders.getState().get(account.id)).toEqual(['manual.bso']);
+    expect(communityPreferences.getState().get(preferenceKey('subscription-order', account.id))).toEqual(['manual.bso']);
   });
 
   it('keeps the previous display order while an in-progress deletion rejects a move and then rolls back', async () => {
     const key = 'seedit:subscription-order:' + account.id;
-    await saveOrder(account.id, ['old.bso']);
+    await savePreference('subscription-order', account.id, ['old.bso']);
     const pending = createDeferred();
     fake.deleteAccount.mockImplementationOnce(async () => {
       await pending.promise;
@@ -211,12 +211,12 @@ describe('deleteAccountAfterStarterWrites', () => {
     });
     const deletion = deleteAccountAfterStarterWrites(account.name);
     await vi.waitFor(() => expect(fake.deleteAccount).toHaveBeenCalledOnce());
-    await saveOrder(account.id, ['attempt.bso']);
+    await savePreference('subscription-order', account.id, ['attempt.bso']);
     expect(localStorage.getItem(key)).toBeNull();
     pending.resolve();
     await expect(deletion).rejects.toThrow('before removal');
     expect(localStorage.getItem(key)).toBe('["old.bso"]');
-    expect(subscriptionOrders.getState().get(account.id)).toEqual(['old.bso']);
+    expect(communityPreferences.getState().get(preferenceKey('subscription-order', account.id))).toEqual(['old.bso']);
   });
 
   it('shares an interrupted deletion check and saves the most recent move', async () => {
@@ -226,13 +226,13 @@ describe('deleteAccountAfterStarterWrites', () => {
       await pending.promise;
       return [account.id];
     });
-    const first = saveOrder(account.id, ['first.bso']);
-    const second = saveOrder(account.id, ['second.bso']);
+    const first = savePreference('subscription-order', account.id, ['first.bso']);
+    const second = savePreference('subscription-order', account.id, ['second.bso']);
     pending.resolve();
     await Promise.all([first, second]);
     expect(fake.readMetadata).toHaveBeenCalledOnce();
     expect(localStorage.getItem('seedit:subscription-order:' + account.id)).toBe('["second.bso"]');
-    expect(subscriptionOrders.getState().get(account.id)).toEqual(['second.bso']);
+    expect(communityPreferences.getState().get(preferenceKey('subscription-order', account.id))).toEqual(['second.bso']);
   });
 
   it('removes a stale write even if the account is retired during the write', () => {
@@ -243,7 +243,7 @@ describe('deleteAccountAfterStarterWrites', () => {
       set.call(localStorage, name, value);
     });
     try {
-      expect(writeOrder(account.id, ['old-tab.bso'])).toBe(false);
+      expect(writePreference('subscription-order', account.id, ['old-tab.bso'])).toBe(false);
       expect(localStorage.getItem(key)).toBeNull();
     } finally {
       race.mockRestore();
@@ -259,7 +259,16 @@ describe('deleteAccountAfterStarterWrites', () => {
     });
     await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('metadata reload failed');
     expect(localStorage.getItem(key)).toBeNull();
-    expect(writeOrder(account.id, ['stale.bso'])).toBe(false);
+    expect(writePreference('subscription-order', account.id, ['stale.bso'])).toBe(false);
+  });
+
+  it('retires ignored roles along with subscription order and blocks a stale tab from restoring them', async () => {
+    const key = 'seedit:ignored-roles:' + account.id;
+    localStorage.setItem(key, '["one.bso"]');
+    deleteCanFinish.resolve();
+    await deleteAccountAfterStarterWrites(account.name);
+    expect(writePreference('ignored-roles', account.id, ['two.bso'])).toBe(false);
+    expect(localStorage.getItem(key)).toBeNull();
   });
 
   it('deletes the account only after a default-communities write in flight has landed', async () => {

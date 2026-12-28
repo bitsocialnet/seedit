@@ -3,7 +3,6 @@ import { useLocation, useParams } from 'react-router-dom';
 import {
   useAccount,
   useAccountComments,
-  useAccountCommunities,
   useAuthor,
   useAuthorComments,
   useBlock,
@@ -31,6 +30,7 @@ import type { ProfileLinkState } from '../lib/utils/view-utils';
 import { isAuthorKey, useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
 import { useSignIn } from './use-sign-in';
+import useVisibleAccountCommunities from './use-visible-account-communities';
 
 /** Whether an address has a profile: `found` once its BSIP-14 author community loads, `missing` if it has none. */
 export type ProfileStatus = 'loading' | 'found' | 'missing' | 'unavailable';
@@ -147,7 +147,7 @@ const useAuthorProfile = () => {
   // The account's own history, which only its own profile reads.
   const { accountComments } = useAccountComments();
   const { accountComments: oldestAccountComment } = useAccountComments({ page: 0, pageSize: 1, order: 'asc' });
-  const { accountCommunities } = useAccountCommunities();
+  const { accountCommunities } = useVisibleAccountCommunities();
 
   // Another author's history, followed back from the comment the link was opened from. The history loaded before stays
   // known for the session, also when the page opens without a comment.

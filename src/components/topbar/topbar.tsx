@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef, useState, useMemo, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAccountCommunities } from '@bitsocial/bitsocial-react-hooks';
+import useVisibleAccountCommunities from '../../hooks/use-visible-account-communities';
 import useSubscriptionOrder, { type ReorderLink } from '../../hooks/use-subscription-order';
 import { isAllView, isHomeView, isModView } from '../../lib/utils/view-utils';
 import { getCompactCommunityDisplayName } from '../../lib/utils/address-utils';
@@ -115,7 +115,7 @@ const TopBar = memo(() => {
   const { hideDefaultCommunities } = useContentOptionsStore();
   const defaultCommunities = useFilteredDefaultSubscriptions();
   const getOpenedDirectoryCode = useOpenedDirectoryCode();
-  const { accountCommunities } = useAccountCommunities();
+  const { accountCommunities } = useVisibleAccountCommunities();
   const accountCommunityAddresses = useMemo(() => Object.keys(accountCommunities), [accountCommunities]);
 
   const { subscriptions, reorder } = useSubscriptionOrder('horizontal');
