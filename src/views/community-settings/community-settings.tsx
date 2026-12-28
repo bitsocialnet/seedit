@@ -15,7 +15,7 @@ import Sidebar from '../../components/sidebar';
 import Challenges from './challenge-settings';
 import { FormattingHelpTable } from '../../components/reply-form';
 import styles from './community-settings.module.css';
-import startCase from 'lodash/startCase';
+import upperFirst from 'lodash/upperFirst';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 
@@ -402,9 +402,9 @@ const CommunitySettings = () => {
   const documentTitle = useMemo(() => {
     let title;
     if (isInCommunitySettingsView) {
-      title = startCase(t('community_settings', { interpolation: { escapeValue: false } }));
+      title = upperFirst(t('community_settings', { interpolation: { escapeValue: false } }));
     } else if (isInCreateCommunityView) {
-      title = startCase(t('create_community', { interpolation: { escapeValue: false } }));
+      title = upperFirst(t('create_community', { interpolation: { escapeValue: false } }));
     }
     return `${title} - Seedit`;
   }, [isInCreateCommunityView, isInCommunitySettingsView, t]);

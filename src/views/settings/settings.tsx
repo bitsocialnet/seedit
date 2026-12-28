@@ -20,7 +20,7 @@ import NotificationsSettings from './notifications-settings';
 import MediaHostingSettings from './media-hosting-settings';
 import StatsProvidersSettings from './stats-providers-settings';
 import styles from './settings.module.css';
-import startCase from 'lodash/startCase';
+import upperFirst from 'lodash/upperFirst';
 
 const DebugSettings = import.meta.env.DEV ? lazy(() => import('./debug-settings')) : null;
 
@@ -200,7 +200,7 @@ const Settings = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  const documentTitle = `${startCase(t('preferences'))} - Seedit`;
+  const documentTitle = `${upperFirst(t('preferences'))} - Seedit`;
   useEffect(() => {
     document.title = documentTitle;
   }, [documentTitle]);

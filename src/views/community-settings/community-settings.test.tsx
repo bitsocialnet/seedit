@@ -148,6 +148,15 @@ describe('CommunitySettings field rendering', () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ['/s/example.bso/settings', 'community_settings', 'Impostazioni della comunità'],
+    ['/communities/create', 'create_community', 'Créer une communauté'],
+  ])('keeps accents and word casing in the translated title of %s', async (pathname, titleKey, title) => {
+    testState.pathname = pathname;
+    await testState.t.withImplementation((key) => (key === titleKey ? title : key), render);
+    expect(document.title).toBe(`${title} - Seedit`);
+  });
+
   it('locks the whole editor during a save and restores the draft after failure', async () => {
     const pending = Promise.withResolvers<void>();
     testState.publishCommunityEdit.mockReturnValueOnce(pending.promise);
