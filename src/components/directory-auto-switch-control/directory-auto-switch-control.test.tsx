@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   setAutoSwitch: vi.fn((account: unknown, _change: unknown, _enabled: boolean) => account),
 }));
 
+vi.mock('react-router-dom', () => ({ Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement('a', { href: to }, children) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({
@@ -31,7 +32,7 @@ vi.mock('../../lib/utils/starter-account-persistence', () => ({
 
 let container: HTMLDivElement;
 let root: Root;
-const render = () => act(async () => root.render(createElement(DirectoryAutoSwitchControl, { directoryCode: 'memes' })));
+const render = (openedAddress = 'published.bso') => act(async () => root.render(createElement(DirectoryAutoSwitchControl, { directoryCode: 'memes', openedAddress })));
 
 describe('DirectoryAutoSwitchControl', () => {
   beforeEach(() => {
@@ -48,7 +49,7 @@ describe('DirectoryAutoSwitchControl', () => {
 
   // Automatic switching follows the published list, so it can be turned off while votes make the route open another community.
   it('controls the subscription to the published winner, whatever community the route opens', async () => {
-    await render();
+    await render('voted.bso');
     const checkbox = container.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(checkbox?.checked).toBe(true);
 
@@ -58,6 +59,16 @@ describe('DirectoryAutoSwitchControl', () => {
       { directoryCode: 'memes', address: 'published.bso', revision: 7, authoritative: true },
       false,
     );
+  });
+
+  // The join button above it belongs to the community the route opens, so "this subscription" needs its address here.
+  it('names the subscription it controls when the route opens another community', async () => {
+    await render('voted.bso');
+    expect(container.textContent).toBe('directory_you_still_follow published.bso.directory_auto_switch_label');
+    expect(container.querySelector('a')?.getAttribute('href')).toBe('/s/published.bso');
+
+    await render('Published.bso');
+    expect(container.textContent).toBe('directory_auto_switch_label');
   });
 
   it('shows nothing without a subscription to the published winner or without a published list', async () => {
