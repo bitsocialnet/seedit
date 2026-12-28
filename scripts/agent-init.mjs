@@ -10,7 +10,7 @@ function candidateUrls() {
   // Look up existing routes, since asking the launcher for a free one would skip our server.
   const urls = new Set([`https://${getPreferredPortlessAppName(new Set())}.localhost`]);
   const label = sanitizeLabel(getCurrentBranch() || 'current');
-  const branchHost = new RegExp(`^${label}(?:-[0-9]+)?\\.seedit\\.localhost$`);
+  const branchHost = new RegExp(`^${label}\\.seedit(?:-[0-9]+)?\\.localhost$`);
   for (const host of getActivePortlessRouteHosts()) {
     if (branchHost.test(host)) urls.add('https://' + host);
   }

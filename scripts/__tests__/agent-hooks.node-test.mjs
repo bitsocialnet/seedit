@@ -161,6 +161,20 @@ function initFixture(t) {
   mkdirSync(path.join(root, 'node_modules', '.bin'), { recursive: true });
   writeFileSync(path.join(root, 'node_modules', '.bin', 'portless'), '#!/bin/sh\nprintf "%s\\n" "$ROUTES"\n', { mode: 0o755 });
   const script = fileURLToPath(new URL('../agent-init.sh', import.meta.url));
+  const launcher = new URL('../local-server-utils.mjs', import.meta.url);
+  const launchUrl = (branch, routes) => {
+    const result = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', `import { getPortlessAppName } from '${launcher.href}'; console.log(getPortlessAppName())`],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, MOCK_BRANCH: branch, ROUTES: routes },
+      },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    return 'https://' + result.stdout.trim() + '.localhost';
+  };
   const run = (overrides = {}) => {
     const result = spawnSync('bash', [script], {
       cwd: root,
@@ -184,7 +198,7 @@ function initFixture(t) {
     assert.deepEqual(readdirSync(root), ['node_modules']);
     return result;
   };
-  return { root, curlLog, yarnLog, run };
+  return { root, curlLog, yarnLog, launchUrl, run };
 }
 
 test('agent-init checks the canonical or branch-scoped Seedit server without starting one', (t) => {
@@ -212,16 +226,17 @@ test('agent-init rejects a reachable server from a different checkout', (t) => {
   assert.doesNotMatch(result.stdout, /Dev server is ready/);
 });
 
-for (const [branch, route] of [
-  ['master', 'master'],
-  ['main', 'main-2'],
-  ['', 'current'],
-  ['codex/fix/example', 'codex-fix-example-2'],
+for (const [branch, occupied] of [
+  ['master', ''],
+  ['main', 'https://main.seedit.localhost'],
+  ['', ''],
+  ['codex/fix/example', 'https://codex-fix-example.seedit.localhost'],
 ]) {
-  test(`agent-init finds this checkout on the busy-route fallback ${route}`, (t) => {
-    const { run } = initFixture(t);
-    const owned = `https://${route}.seedit.localhost`;
-    const result = run({ MOCK_BRANCH: branch, OWN_URL: owned, ROUTES: `https://seedit.localhost\n${owned}` });
+  test(`agent-init finds the launcher's busy-route fallback for ${branch || 'detached HEAD'}`, (t) => {
+    const { run, launchUrl } = initFixture(t);
+    const routes = 'https://seedit.localhost\n' + occupied;
+    const owned = launchUrl(branch, routes);
+    const result = run({ MOCK_BRANCH: branch, OWN_URL: owned, ROUTES: `${routes}\n${owned}` });
     assert.equal(result.status, 0, result.stderr);
     assert.ok(result.stdout.includes('App URL: ' + owned));
   });
