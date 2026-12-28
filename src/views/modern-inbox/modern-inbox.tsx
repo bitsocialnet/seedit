@@ -31,7 +31,7 @@ const Notification = ({ notification }: { notification: InboxNotification }) => 
   const label = notification.parentCid === notification.postCid ? t('post_reply') : t('comment_reply');
   return (
     <div className={styles.notification}>
-      <ModernReplyCard reply={notification} label={label} unread={!notification.markedAsRead} />
+      <ModernReplyCard reply={notification} label={label} unread={!notification.markedAsRead} isNotification />
     </div>
   );
 };

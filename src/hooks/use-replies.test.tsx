@@ -12,6 +12,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   accountComments: [] as Comment[],
+  accountParent: undefined as string | undefined,
   loaded: [] as Comment[],
   buffered: [] as Comment[],
   updated: [] as Comment[],
@@ -20,7 +21,10 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccountComments: () => ({ accountComments: testState.accountComments }),
+  useAccountComments: ({ parentCid }: { parentCid: string }) => {
+    testState.accountParent = parentCid;
+    return { accountComments: testState.accountComments };
+  },
   useReplies: (options: unknown) => {
     testState.options = options;
     return {
@@ -37,8 +41,8 @@ let container: HTMLDivElement;
 let root: Root;
 let hookResult: ReturnType<typeof useReplies>;
 
-const HookHarness = ({ comment }: { comment: Comment }) => {
-  hookResult = useReplies(comment);
+const HookHarness = ({ comment, accountOnly }: { comment: Comment; accountOnly?: boolean }) => {
+  hookResult = useReplies(comment, { accountOnly });
   return null;
 };
 
@@ -67,6 +71,16 @@ describe('useReplies', () => {
     await act(() => root.render(createElement(HookHarness, { comment: { cid: 'parent', replies: { pages } } })));
 
     expect(hookResult.replies.map((reply) => reply.cid)).toEqual(['pending-2', 'pending-1', 'published-1', 'published-2']);
+  });
+
+  it('only reads the account’s replies to an inbox parent without requesting a public thread', async () => {
+    testState.accountComments = [{ cid: 'mine' }, { index: 2, state: 'pending' }];
+    testState.buffered = [{ cid: 'another' }];
+    await act(() => root.render(createElement(HookHarness, { comment: { cid: 'notification' }, accountOnly: true })));
+    expect(testState.accountParent).toBe('notification');
+    expect(testState.options).toEqual({ comment: undefined });
+    expect(hookResult.replies).toEqual([{ index: 2, state: 'pending' }, { cid: 'mine' }]);
+    expect(hookResult.loadMore).toBeUndefined();
   });
 
   it('keeps the same replies array while the comment object changes but its reply pages do not', async () => {

@@ -328,6 +328,28 @@ describe('Nested Reply identity', () => {
     expect(Array.from(container.querySelectorAll('[data-author-flair]')).map((element) => element.textContent)).toEqual(['bot']);
   });
 
+  it('shows local replies under an inbox notification without giving them notification headers', async () => {
+    testState.pathname = '/inbox';
+    const inbox = createElement(Reply, { reply: parent as any, isNotification: true, isSingleReply: true });
+    testState.repliesByCid = {};
+    await act(async () => root.render(inbox));
+    expect(replyOrder()).toEqual(['parent']);
+    testState.repliesByCid = { parent: [{ ...child('pending'), cid: undefined, index: 0, state: 'pending' }] };
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, isNotification: true, isSingleReply: true })));
+    expect(container.textContent).toContain('pending reply');
+    testState.repliesByCid = { parent: [child('mine')], mine: [child('next')] };
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, isNotification: true, isSingleReply: true })));
+    expect(replyOrder()).toEqual(['parent', 'mine', 'next']);
+    expect(container.textContent?.match(/post_reply/g)).toHaveLength(1);
+    expect(container.textContent).not.toContain('pending reply');
+  });
+
+  it('keeps profile-only rows separate from inbox conversations', async () => {
+    testState.pathname = '/profile';
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, isSingleReply: true })));
+    expect(replyOrder()).toEqual(['parent']);
+  });
+
   it('shows a 5chan name without its tripcode proof, and the trip only while the proof verifies', async () => {
     testState.repliesByCid = {};
     // Signed by 5chan's createTripcodeDisplayName with the password `hunter2`: an empty name, a normal and a secure trip.

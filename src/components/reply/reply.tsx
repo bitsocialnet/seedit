@@ -444,13 +444,14 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const location = useLocation();
   const params = useParams();
   const isInInboxView = isInboxView(location.pathname);
+  const isInboxNotification = isInInboxView && isNotification;
   const isInPostContextView = isPostContextView(location.pathname, params, location.search);
   const isInPostPageView = isPostPageView(location.pathname, params);
 
   const authorRole = community?.roles?.[author?.address]?.role;
   const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const trip = useCommentTripcode(reply);
-  const { replies, loadMore } = useReplies(isSingleReply ? undefined : reply);
+  const { replies, loadMore } = useReplies(isSingleReply && !isInboxNotification ? undefined : reply, { accountOnly: isInInboxView });
 
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => setExpanded(!expanded);
@@ -549,7 +550,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   return (
     <div className={styles.reply} id={cidOfReplyWithContext === cid ? `reply-${cid}` : undefined}>
       {isSingleReply && !isInInboxView && <ParentLink postCid={cid ? postCid : parentOfPendingReply?.postCid} fallbackParent={parentComment} />}
-      {isInInboxView && <InboxParentLink commentCid={cid} />}
+      {isInboxNotification && <InboxParentLink commentCid={cid} />}
       <div className={`${!isSingleReply ? styles.replyWrapper : styles.singleReplyWrapper} ${depth > 0 && styles.nested}`}>
         {!collapsed && (
           <div className={`${styles.midcol} ${removed || deleted ? styles.hiddenMidcol : ''}`}>
@@ -559,7 +560,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
         )}
         <div className={`${isNotification && !markedAsRead ? styles.unreadNotification : ''}`}>
           <div className={`${styles.entry} ${collapsed && styles.collapsedEntry}`}>
-            {!isInInboxView && (
+            {!isInboxNotification && (
               <p className={styles.tagline}>
                 <span className={styles.expand} onClick={handleCollapseButton}>
                   [{collapsed ? '+' : '–'}]
@@ -602,7 +603,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                 {state === 'pending' && !collapsed && loadingString}
               </p>
             )}
-            {isInInboxView && (
+            {isInboxNotification && (
               <InboxParentInfo
                 address={author?.address}
                 cid={cid}
@@ -696,7 +697,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                 spoiler={spoiler}
               />
               {isReplying && <ReplyForm cid={cid} isReplyingToReply={true} hideReplyForm={hideReplyForm} communityAddress={communityAddress || ''} postCid={postCid} />}
-              {!isSingleReply &&
+              {(!isSingleReply || isInboxNotification) &&
                 replies.map((reply, index) => {
                   return (
                     <Fragment key={reply.cid ?? `pending-reply-${index}`}>

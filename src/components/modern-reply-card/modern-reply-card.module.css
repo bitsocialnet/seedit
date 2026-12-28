@@ -1,3 +1,8 @@
+.answers {
+  margin: 8px 0 0 10px;
+  border-inline-start: 2px solid var(--m-border);
+}
+
 .card {
   padding: 12px 16px 8px;
   border-radius: 16px;
