@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -148,13 +148,21 @@ function initFixture(t) {
   mkdirSync(bin);
   const commands = {
     git: 'case "$1" in branch) printf "%s\\n" "$MOCK_BRANCH" ;; rev-parse) printf "%s\\n" "$MOCK_REPO_ROOT" ;; *) exit 1 ;; esac',
-    curl: 'printf "%s\\n" "$@" > "$CURL_LOG"; exit "$CURL_EXIT"',
+    curl: `printf "%s\\n" "$@" > "$CURL_LOG"
+      [ "$CURL_EXIT" = 0 ] || exit "$CURL_EXIT"
+      for url; do :; done
+      case "$url" in
+        "$OWN_URL"/*) cat "$MOCK_REPO_ROOT/$(basename "$url")" ;;
+        *) echo '<html>Another checkout</html>' ;;
+      esac`,
     yarn: 'printf "unexpected server start" > "$YARN_LOG"; exit 91',
   };
   for (const [name, command] of Object.entries(commands)) writeFileSync(path.join(bin, name), `#!/bin/sh\n${command}\n`, { mode: 0o755 });
+  mkdirSync(path.join(root, 'node_modules', '.bin'), { recursive: true });
+  writeFileSync(path.join(root, 'node_modules', '.bin', 'portless'), '#!/bin/sh\nprintf "%s\\n" "$ROUTES"\n', { mode: 0o755 });
   const script = fileURLToPath(new URL('../agent-init.sh', import.meta.url));
-  const run = (overrides = {}) =>
-    spawnSync('bash', [script], {
+  const run = (overrides = {}) => {
+    const result = spawnSync('bash', [script], {
       cwd: root,
       encoding: 'utf8',
       env: {
@@ -165,12 +173,17 @@ function initFixture(t) {
         CURL_LOG: curlLog,
         YARN_LOG: yarnLog,
         CURL_EXIT: '0',
+        OWN_URL: 'https://seedit.localhost',
+        ROUTES: '',
         AGENT_APP_URL: '',
         PORTLESS: '',
         PORT: '',
         ...overrides,
       },
     });
+    assert.deepEqual(readdirSync(root), ['node_modules']);
+    return result;
+  };
   return { root, curlLog, yarnLog, run };
 }
 
@@ -178,7 +191,7 @@ test('agent-init checks the canonical or branch-scoped Seedit server without sta
   const { root, curlLog, yarnLog, run } = initFixture(t);
   assert.equal(run().status, 0);
   assert.match(readFileSync(curlLog, 'utf8'), /https:\/\/seedit\.localhost/);
-  assert.equal(run({ MOCK_BRANCH: 'codex/fix/example' }).status, 0);
+  assert.equal(run({ MOCK_BRANCH: 'codex/fix/example', OWN_URL: 'https://codex-fix-example.seedit.localhost' }).status, 0);
   assert.match(readFileSync(curlLog, 'utf8'), /https:\/\/codex-fix-example\.seedit\.localhost/);
   assert.equal(existsSync(yarnLog), false);
   assert.equal(existsSync(path.join(root, '.playwright-cli')), false);
@@ -186,11 +199,33 @@ test('agent-init checks the canonical or branch-scoped Seedit server without sta
 
 test('agent-init respects the direct PORT fallback and explicit app URL', (t) => {
   const { curlLog, run } = initFixture(t);
-  assert.equal(run({ PORTLESS: '0', PORT: '4321' }).status, 0);
+  assert.equal(run({ PORTLESS: '0', PORT: '4321', OWN_URL: 'http://localhost:4321' }).status, 0);
   assert.match(readFileSync(curlLog, 'utf8'), /http:\/\/localhost:4321/);
   assert.equal(run({ AGENT_APP_URL: 'https://existing.seedit.localhost' }).status, 0);
   assert.match(readFileSync(curlLog, 'utf8'), /https:\/\/existing\.seedit\.localhost/);
 });
+
+test('agent-init rejects a reachable server from a different checkout', (t) => {
+  const { run } = initFixture(t);
+  const result = run({ OWN_URL: 'https://master.seedit.localhost' });
+  assert.equal(result.status, 1);
+  assert.doesNotMatch(result.stdout, /Dev server is ready/);
+});
+
+for (const [branch, route] of [
+  ['master', 'master'],
+  ['main', 'main-2'],
+  ['', 'current'],
+  ['codex/fix/example', 'codex-fix-example-2'],
+]) {
+  test(`agent-init finds this checkout on the busy-route fallback ${route}`, (t) => {
+    const { run } = initFixture(t);
+    const owned = `https://${route}.seedit.localhost`;
+    const result = run({ MOCK_BRANCH: branch, OWN_URL: owned, ROUTES: `https://seedit.localhost\n${owned}` });
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes('App URL: ' + owned));
+  });
+}
 
 test('agent-init fails promptly for an unavailable server without launching background work', (t) => {
   const { root, curlLog, yarnLog, run } = initFixture(t);
