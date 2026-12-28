@@ -164,10 +164,10 @@
   "create_community": "Opret fællesskab",
   "single_comment_notice": "Du ser en tråd med kun en kommentar",
   "single_comment_link": "Se resten af kommentarerne",
-  "owner_settings_notice": "Kun ejer af fællesskabet kan redigere dets indstillinger.",
+  "owner_settings_notice": "Kun ejeren eller en administrator kan ændre dette fællesskabs indstillinger på afstand.",
   "preview": "Forhåndsvisning",
   "shown_in_sidebar": "vist i sidepanelet for din samfund",
-  "moderators_setting_info": "lad andre brugere moderere og poste uden udfordringer",
+  "moderators_setting_info": "Vælg moderatorernes rolle i en undtagelsesgruppe, så de kan springe en udfordring over. De skal også opfylde gruppens øvrige betingelser.",
   "add_moderator": "tilføj en moderator",
   "add_rule": "tilføj en regel",
   "json_settings": "JSON indstillinger",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Modtagelsen er ikke bekræftet. Tjek forummet for fejlrapporter, før du sender igen.",
   "bug_invalid": "Tjek, om beskeden indeholder private nøgler, adgangskoder eller tegn, der ikke understøttes.",
   "bug_privacy": "SpamBlocker gemmer din rapport og IP-adresse og deler din IP-adresse for at opdage misbrug. Hvis du logger ind, knyttes din konto til rapporten.",
-  "bug_declined": "Fællesskabet har afvist denne rapport. Tjek din besked, og prøv igen."
+  "bug_declined": "Fællesskabet har afvist denne rapport. Tjek din besked, og prøv igen.",
+  "mark_read": "markér som læst",
+  "mark_unread": "markér som ulæst",
+  "dismiss_notification": "fjern fra indbakke",
+  "dismiss_all_notifications": "ryd indbakke",
+  "dismiss_all_notifications_confirm": "Fjern alle notifikationer fra indbakken? Opslag og kommentarer bevares."
 }

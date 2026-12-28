@@ -164,10 +164,10 @@
   "create_community": "Gemeenschap creëren",
   "single_comment_notice": "Je bekijkt een draad van slechts één opmerking",
   "single_comment_link": "Bekijk de rest van de opmerkingen",
-  "owner_settings_notice": "Alleen de eigenaar van de community kan de instellingen bewerken.",
+  "owner_settings_notice": "Alleen de eigenaar of een beheerder kan de instellingen van deze gemeenschap op afstand wijzigen.",
   "preview": "voorbeeld",
   "shown_in_sidebar": "getoond in de zijbalk van uw gemeenschap",
-  "moderators_setting_info": "laat andere gebruikers modereren en posten zonder uitdagingen",
+  "moderators_setting_info": "Selecteer de rol van moderator in een uitzonderingsgroep om moderators een uitdaging te laten overslaan. Ze moeten ook aan de andere voorwaarden van de groep voldoen.",
   "add_moderator": "een moderator toevoegen",
   "add_rule": "een regel toevoegen",
   "json_settings": "JSON-instellingen",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Ontvangst niet bevestigd. Controleer het meldingenforum voordat je de melding opnieuw verstuurt.",
   "bug_invalid": "Controleer of je bericht privésleutels, wachtwoorden of niet-ondersteunde tekens bevat.",
   "bug_privacy": "SpamBlocker slaat je melding en IP-adres op en deelt je IP-adres om te controleren op misbruik. Als je inlogt, wordt je account aan de melding gekoppeld.",
-  "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw."
+  "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw.",
+  "mark_read": "markeren als gelezen",
+  "mark_unread": "markeren als ongelezen",
+  "dismiss_notification": "uit inbox verwijderen",
+  "dismiss_all_notifications": "inbox leegmaken",
+  "dismiss_all_notifications_confirm": "Alle meldingen uit je inbox verwijderen? Berichten en reacties blijven behouden."
 }

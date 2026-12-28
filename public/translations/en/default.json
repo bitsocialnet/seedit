@@ -203,10 +203,10 @@
   "create_community": "Create community",
   "single_comment_notice": "You are viewing a single comment's thread",
   "single_comment_link": "View the rest of the comments",
-  "owner_settings_notice": "Only the owner of the community can edit its settings.",
+  "owner_settings_notice": "Only the owner or an administrator can change this community’s settings remotely.",
   "preview": "preview",
   "shown_in_sidebar": "shown in the sidebar of your community",
-  "moderators_setting_info": "let other users moderate and post without challenges",
+  "moderators_setting_info": "To let moderators skip a challenge, select their role in an exclusion group. They must also meet the group’s other conditions.",
   "add_moderator": "add a moderator",
   "add_rule": "add a rule",
   "json_settings": "JSON settings",
@@ -651,5 +651,10 @@
   "bug_unconfirmed": "Delivery unconfirmed. Check the reports board before sending again.",
   "bug_invalid": "Check the message for private keys, passwords or unsupported characters.",
   "bug_privacy": "SpamBlocker stores your report and IP address and shares your IP for abuse checks. Signing in links your account to the report.",
-  "bug_declined": "The community declined this report. Check your message and try again."
+  "bug_declined": "The community declined this report. Check your message and try again.",
+  "mark_read": "mark as read",
+  "mark_unread": "mark as unread",
+  "dismiss_notification": "remove from inbox",
+  "dismiss_all_notifications": "clear inbox",
+  "dismiss_all_notifications_confirm": "Remove all notifications from your inbox? Posts and comments will stay where they are."
 }

@@ -164,10 +164,10 @@
   "create_community": "Gemeinschaft erstellen",
   "single_comment_notice": "Sie sehen einen Thread mit nur einem Kommentar",
   "single_comment_link": "Den Rest der Kommentare anzeigen",
-  "owner_settings_notice": "Nur der Besitzer der Community kann die Einstellungen bearbeiten.",
+  "owner_settings_notice": "Nur der Eigentümer oder ein Administrator kann die Einstellungen dieser Community aus der Ferne ändern.",
   "preview": "Vorschau",
   "shown_in_sidebar": "im Seitenbereich Ihrer Community angezeigt",
-  "moderators_setting_info": "lassen Sie andere Benutzer moderieren und posten, ohne Herausforderungen",
+  "moderators_setting_info": "Damit Moderatoren eine Aufgabe überspringen können, wähle ihre Rolle in einer Ausnahmegruppe aus. Sie müssen auch die übrigen Bedingungen der Gruppe erfüllen.",
   "add_moderator": "einen Moderator hinzufügen",
   "add_rule": "eine Regel hinzufügen",
   "json_settings": "JSON-Einstellungen",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Zustellung unbestätigt. Sieh vor dem erneuten Senden im Forum für Fehlerberichte nach.",
   "bug_invalid": "Prüfe, ob die Nachricht private Schlüssel, Passwörter oder nicht unterstützte Zeichen enthält.",
   "bug_privacy": "SpamBlocker speichert deinen Bericht und deine IP-Adresse und gibt deine IP-Adresse weiter, um Missbrauch zu erkennen. Wenn du dich anmeldest, wird dein Konto mit dem Bericht verknüpft.",
-  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut."
+  "bug_declined": "Die Community hat diesen Bericht abgelehnt. Prüfe deine Nachricht und versuche es erneut.",
+  "mark_read": "als gelesen markieren",
+  "mark_unread": "als ungelesen markieren",
+  "dismiss_notification": "aus dem Posteingang entfernen",
+  "dismiss_all_notifications": "Posteingang leeren",
+  "dismiss_all_notifications_confirm": "Alle Benachrichtigungen aus dem Posteingang entfernen? Beiträge und Kommentare bleiben erhalten."
 }

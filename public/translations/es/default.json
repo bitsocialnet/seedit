@@ -164,10 +164,10 @@
   "create_community": "Crear comunidad",
   "single_comment_notice": "Estás viendo un hilo de un solo comentario",
   "single_comment_link": "Ver el resto de los comentarios",
-  "owner_settings_notice": "Solo el propietario de la comunidad puede editar sus configuraciones.",
+  "owner_settings_notice": "Solo el propietario o un administrador puede cambiar la configuración de esta comunidad a distancia.",
   "preview": "vista previa",
   "shown_in_sidebar": "mostrado en la barra lateral de tu comunidad",
-  "moderators_setting_info": "permita que otros usuarios moderen y publiquen sin desafíos",
+  "moderators_setting_info": "Para que los moderadores puedan omitir un desafío, selecciona su rol en un grupo de exclusión. También deben cumplir las demás condiciones del grupo.",
   "add_moderator": "agregar un moderador",
   "add_rule": "agregar una regla",
   "json_settings": "Configuración JSON",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "No se ha confirmado la entrega. Consulta el foro de informes de errores antes de volver a enviarlo.",
   "bug_invalid": "Comprueba si el mensaje contiene claves privadas, contraseñas o caracteres no admitidos.",
   "bug_privacy": "SpamBlocker guarda tu informe y tu dirección IP y comparte tu IP para detectar abusos. Si inicias sesión, tu cuenta quedará vinculada al informe.",
-  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo."
+  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo.",
+  "mark_read": "marcar como leída",
+  "mark_unread": "marcar como no leída",
+  "dismiss_notification": "quitar de la bandeja de entrada",
+  "dismiss_all_notifications": "vaciar bandeja de entrada",
+  "dismiss_all_notifications_confirm": "¿Quitar todas las notificaciones de la bandeja de entrada? Las publicaciones y los comentarios se conservarán."
 }

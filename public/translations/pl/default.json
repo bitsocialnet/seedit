@@ -164,10 +164,10 @@
   "create_community": "Utwórz społeczność",
   "single_comment_notice": "Przeglądasz wątek jednego komentarza",
   "single_comment_link": "Zobacz resztę komentarzy",
-  "owner_settings_notice": "Tylko właściciel społeczności może edytować jej ustawienia.",
+  "owner_settings_notice": "Tylko właściciel lub administrator może zdalnie zmieniać ustawienia tej społeczności.",
   "preview": "podgląd",
   "shown_in_sidebar": "wyświetlane na pasku bocznym twojej społeczności",
-  "moderators_setting_info": "pozwól innym użytkownikom moderować i publikować bez wyzwań",
+  "moderators_setting_info": "Aby moderatorzy mogli pominąć weryfikację, wybierz ich rolę w grupie wykluczeń. Muszą też spełniać pozostałe warunki grupy.",
   "add_moderator": "dodaj moderatora",
   "add_rule": "dodaj regułę",
   "json_settings": "Ustawienia JSON",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Brak potwierdzenia odbioru. Przed ponownym wysłaniem sprawdź forum zgłoszeń.",
   "bug_invalid": "Sprawdź, czy wiadomość zawiera klucze prywatne, hasła lub nieobsługiwane znaki.",
   "bug_privacy": "SpamBlocker przechowuje zgłoszenie i Twój adres IP oraz udostępnia ten adres w celu wykrywania nadużyć. Jeśli się zalogujesz, Twoje konto zostanie powiązane ze zgłoszeniem.",
-  "bug_declined": "Społeczność odrzuciła to zgłoszenie. Sprawdź wiadomość i spróbuj ponownie."
+  "bug_declined": "Społeczność odrzuciła to zgłoszenie. Sprawdź wiadomość i spróbuj ponownie.",
+  "mark_read": "oznacz jako przeczytane",
+  "mark_unread": "oznacz jako nieprzeczytane",
+  "dismiss_notification": "usuń ze skrzynki",
+  "dismiss_all_notifications": "wyczyść skrzynkę",
+  "dismiss_all_notifications_confirm": "Usunąć wszystkie powiadomienia ze skrzynki? Posty i komentarze pozostaną bez zmian."
 }

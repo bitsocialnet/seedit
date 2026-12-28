@@ -164,10 +164,10 @@
   "create_community": "Közösség létrehozása",
   "single_comment_notice": "Egyetlen hozzászólás szála van megtekintés alatt",
   "single_comment_link": "Tekintse meg a többi megjegyzést",
-  "owner_settings_notice": "Csak a közösség tulajdonosa szerkesztheti annak beállításait.",
+  "owner_settings_notice": "A közösség beállításait távolról csak a tulajdonos vagy egy adminisztrátor módosíthatja.",
   "preview": "előnézet",
   "shown_in_sidebar": "megjelenik a közösséged oldalsávjában",
-  "moderators_setting_info": "engedje meg más felhasználóknak a moderálást és a bejegyzést kihívások nélkül",
+  "moderators_setting_info": "Ha engedélyezni szeretnéd a moderátoroknak egy próba kihagyását, jelöld ki a szerepkörüket egy kivételcsoportban. A csoport többi feltételének is meg kell felelniük.",
   "add_moderator": "moderátort hozzáad",
   "add_rule": "szabály hozzáadása",
   "json_settings": "JSON beállítások",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "A kézbesítésről nem érkezett visszaigazolás. Újraküldés előtt nézd meg a bejelentések fórumát.",
   "bug_invalid": "Ellenőrizd, hogy az üzenet nem tartalmaz-e privát kulcsot, jelszót vagy nem támogatott karaktert.",
   "bug_privacy": "A SpamBlocker tárolja a bejelentésedet és az IP-címedet, és a visszaélések kiszűréséhez megosztja az IP-címedet. Ha bejelentkezel, a fiókod összekapcsolódik a bejelentéssel.",
-  "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra."
+  "bug_declined": "A közösség elutasította ezt a bejelentést. Ellenőrizd az üzenetedet, és próbáld újra.",
+  "mark_read": "megjelölés olvasottként",
+  "mark_unread": "megjelölés olvasatlanként",
+  "dismiss_notification": "eltávolítás a beérkezők közül",
+  "dismiss_all_notifications": "beérkezők kiürítése",
+  "dismiss_all_notifications_confirm": "Eltávolítod az összes értesítést a beérkezők közül? A bejegyzések és a hozzászólások megmaradnak."
 }

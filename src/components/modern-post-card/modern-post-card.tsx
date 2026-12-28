@@ -215,6 +215,12 @@ const getYoutubeEmbedSrcFromLink = (link: string): string => {
   }
 };
 
+const LinkThumbnail = ({ src }: { src?: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <ExternalLinkIcon size={18} />;
+  return <img className={styles.linkThumbnail} src={src} alt='' loading='lazy' onError={() => setFailed(true)} />;
+};
+
 interface PostMediaProps {
   mediaInfo: CommentMediaInfo | undefined;
   link: string | undefined;
@@ -272,7 +278,7 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
           <span className={styles.linkHost}>{hostname}</span>
           <span className={styles.linkUrl}>{link}</span>
         </span>
-        {thumbnail && !obscuredLabel ? <img className={styles.linkThumbnail} src={thumbnail} alt='' loading='lazy' /> : <ExternalLinkIcon size={18} />}
+        <LinkThumbnail key={thumbnail} src={obscuredLabel ? undefined : thumbnail} />
       </a>
     );
   } else {

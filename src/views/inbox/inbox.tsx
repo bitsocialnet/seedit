@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import styles from './inbox.module.css';
 import Reply from '../../components/reply';
+import { InboxActions, NotificationActions } from '../../components/inbox-actions';
 import { getNotificationKey, isModerationNotification } from '../../lib/utils/notification-utils';
 import ModerationNotification from './moderation-notification';
 import useInbox from '../../hooks/use-inbox';
@@ -44,7 +45,8 @@ const InboxTabs = () => {
 
 const Inbox = () => {
   const { t } = useTranslation();
-  const { account, tab, notifications, comments, unreadNotificationCount, markAsRead, error, shouldShowError: shouldShowErrorToUser } = useInbox();
+  const inbox = useInbox();
+  const { account, tab, notifications, comments, error, shouldShowError: shouldShowErrorToUser } = inbox;
   const isInInboxCommentRepliesView = tab === 'commentreplies';
   const isInInboxPostRepliesView = tab === 'postreplies';
   const isInInboxUnreadView = tab === 'unread';
@@ -87,9 +89,7 @@ const Inbox = () => {
       <InboxTabs />
       <div className={styles.markAllAsReadButton}>
         {account && notifications.length ? (
-          <button onClick={markAsRead} disabled={!unreadNotificationCount} className={styles.markAsReadButton}>
-            {t('mark_all_read')}
-          </button>
+          <InboxActions inbox={inbox} buttonClassName={styles.markAsReadButton} />
         ) : (
           <div className={styles.noNotifications}>{t('nothing_found')}</div>
         )}
@@ -101,7 +101,6 @@ const Inbox = () => {
       )}
       <Virtuoso
         increaseViewportBy={{ bottom: 1200, top: 600 }}
-        totalCount={notifications?.length || 0}
         data={comments}
         computeItemKey={(index, notification) => (notification && getNotificationKey(notification)) || index}
         itemContent={(index, notification) => (
@@ -111,6 +110,7 @@ const Inbox = () => {
             ) : (
               <Reply index={index} isSingleReply={true} reply={notification} isNotification={true} />
             )}
+            <NotificationActions inbox={inbox} notification={notification} />
           </div>
         )}
         useWindowScroll={true}

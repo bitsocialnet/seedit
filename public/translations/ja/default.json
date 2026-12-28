@@ -164,10 +164,10 @@
   "create_community": "コミュニティを作成",
   "single_comment_notice": "1つのコメントのスレッドを表示しています",
   "single_comment_link": "他のコメントを表示",
-  "owner_settings_notice": "コミュニティのオーナーのみが設定を編集できます。",
+  "owner_settings_notice": "このコミュニティの設定をリモートで変更できるのは、所有者または管理者だけです。",
   "preview": "プレビュー",
   "shown_in_sidebar": "あなたのコミュニティのサイドバーに表示されます",
-  "moderators_setting_info": "他のユーザーにチャレンジなしでモデレートおよび投稿を許可",
+  "moderators_setting_info": "モデレーターがチャレンジをスキップできるようにするには、除外グループでモデレーターの役割を選択します。グループの他の条件も満たす必要があります。",
   "add_moderator": "モデレーターを追加",
   "add_rule": "ルールを追加",
   "json_settings": "JSON設定",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "報告が届いたか確認できません。再送する前に報告用の掲示板を確認してください。",
   "bug_invalid": "メッセージに秘密鍵、パスワード、またはサポートされていない文字が含まれていないか確認してください。",
   "bug_privacy": "SpamBlockerは報告内容とIPアドレスを保存し、不正利用の確認のためにIPアドレスを共有します。ログインすると、アカウントが報告に紐付けられます。",
-  "bug_declined": "コミュニティがこの報告を却下しました。メッセージを確認して、もう一度お試しください。"
+  "bug_declined": "コミュニティがこの報告を却下しました。メッセージを確認して、もう一度お試しください。",
+  "mark_read": "既読にする",
+  "mark_unread": "未読にする",
+  "dismiss_notification": "受信箱から削除",
+  "dismiss_all_notifications": "受信箱を空にする",
+  "dismiss_all_notifications_confirm": "受信箱からすべての通知を削除しますか？投稿とコメントはそのまま残ります。"
 }

@@ -193,6 +193,39 @@ describe('ModernCommunitySettings', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('');
   });
 
+  it('locks the whole editor during a save and restores the draft after failure', async () => {
+    const pending = Promise.withResolvers<void>();
+    testState.publishCommunityEdit.mockReturnValueOnce(pending.promise);
+    await render();
+    const fields = Array.from(container.querySelectorAll('input, textarea, select'));
+    expect(fields.length).toBeGreaterThan(2);
+    const title = container.querySelector<HTMLInputElement>('input[value="Original title"]')!;
+    await type(title, 'My draft');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
+    expect(title.closest('[inert]')).not.toBeNull();
+    expect(getButton('save_options').disabled).toBe(true);
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    await act(async () => pending.reject(new Error('save failed')));
+    expect(title.matches(':disabled')).toBe(false);
+    expect(title.closest('[inert]')).toBeNull();
+    expect(title.value).toBe('My draft');
+    expect(getButton('save_options').disabled).toBe(false);
+  });
+
+  it('shows the permission notice and no save action to a remote reader', async () => {
+    testState.community = { ...testState.community, settings: undefined, roles: { 'someone-else.bso': { role: 'owner' } } };
+    await render();
+    expect(container.textContent).toContain('owner_settings_notice');
+    expect(container.textContent).not.toContain('json_settings');
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'save_options')).toBe(false);
+    testState.community = { ...testState.community, roles: { 'owner.bso': { role: 'admin' } } };
+    await render();
+    expect(container.textContent).not.toContain('owner_settings_notice');
+    expect(getButton('save_options').disabled).toBe(false);
+  });
+
   it('keeps a changed name unsaved when the owner declines the address change', async () => {
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await render();

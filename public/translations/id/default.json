@@ -164,10 +164,10 @@
   "create_community": "Buat komunitas",
   "single_comment_notice": "Anda sedang melihat benang komentar tunggal",
   "single_comment_link": "Lihat sisa komentar",
-  "owner_settings_notice": "Hanya pemilik komunitas yang dapat mengedit pengaturannya.",
+  "owner_settings_notice": "Hanya pemilik atau administrator yang dapat mengubah pengaturan komunitas ini dari jarak jauh.",
   "preview": "pratinjau",
   "shown_in_sidebar": "ditampilkan di bilah samping komunitas Anda",
-  "moderators_setting_info": "biarkan pengguna lain memoderasi dan memposting tanpa tantangan",
+  "moderators_setting_info": "Agar moderator dapat melewati tantangan, pilih peran mereka dalam grup pengecualian. Mereka juga harus memenuhi ketentuan lain dalam grup tersebut.",
   "add_moderator": "tambahkan moderator",
   "add_rule": "tambahkan aturan",
   "json_settings": "Pengaturan JSON",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Pengiriman belum dikonfirmasi. Periksa forum laporan sebelum mengirim ulang.",
   "bug_invalid": "Periksa apakah pesan berisi kunci privat, kata sandi, atau karakter yang tidak didukung.",
   "bug_privacy": "SpamBlocker menyimpan laporan dan alamat IP Anda serta membagikan alamat IP Anda untuk memeriksa kemungkinan penyalahgunaan. Jika Anda masuk, akun Anda akan ditautkan ke laporan ini.",
-  "bug_declined": "Komunitas menolak laporan ini. Periksa pesan Anda dan coba lagi."
+  "bug_declined": "Komunitas menolak laporan ini. Periksa pesan Anda dan coba lagi.",
+  "mark_read": "tandai sudah dibaca",
+  "mark_unread": "tandai belum dibaca",
+  "dismiss_notification": "hapus dari kotak masuk",
+  "dismiss_all_notifications": "kosongkan kotak masuk",
+  "dismiss_all_notifications_confirm": "Hapus semua notifikasi dari kotak masuk? Postingan dan komentar akan tetap ada."
 }

@@ -164,10 +164,10 @@
   "create_community": "커뮤니티 만들기",
   "single_comment_notice": "하나의 댓글 스레드를 보고 있습니다",
   "single_comment_link": "나머지 댓글 보기",
-  "owner_settings_notice": "커뮤니티의 소유자만 설정을 편집할 수 있습니다.",
+  "owner_settings_notice": "소유자 또는 관리자만 이 커뮤니티의 설정을 원격으로 변경할 수 있습니다.",
   "preview": "미리보기",
   "shown_in_sidebar": "귀하의 커뮤니티 사이드바에 표시됩니다",
-  "moderators_setting_info": "다른 사용자가 도전 없이 중재하고 게시하도록 허용합니다",
+  "moderators_setting_info": "중재자가 인증 단계를 건너뛰도록 하려면 제외 그룹에서 중재자 역할을 선택하세요. 그룹의 다른 조건도 충족해야 합니다.",
   "add_moderator": "모더레이터 추가",
   "add_rule": "규칙 추가",
   "json_settings": "JSON 설정",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "신고가 전달되었는지 확인할 수 없습니다. 다시 보내기 전에 신고 게시판을 확인하세요.",
   "bug_invalid": "메시지에 개인 키, 비밀번호 또는 지원되지 않는 문자가 포함되어 있는지 확인하세요.",
   "bug_privacy": "SpamBlocker는 신고 내용과 IP 주소를 저장하고 악용 여부를 확인하기 위해 IP 주소를 공유합니다. 로그인하면 계정이 신고와 연결됩니다.",
-  "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요."
+  "bug_declined": "커뮤니티에서 이 신고를 거부했습니다. 메시지를 확인하고 다시 시도하세요.",
+  "mark_read": "읽음으로 표시",
+  "mark_unread": "읽지 않음으로 표시",
+  "dismiss_notification": "받은편지함에서 제거",
+  "dismiss_all_notifications": "받은편지함 비우기",
+  "dismiss_all_notifications_confirm": "받은편지함에서 모든 알림을 지울까요? 게시물과 댓글은 그대로 유지됩니다."
 }

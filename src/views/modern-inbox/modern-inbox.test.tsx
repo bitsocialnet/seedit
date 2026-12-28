@@ -12,6 +12,9 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   inbox: {} as Record<string, unknown>,
   markAsRead: vi.fn(),
+  markAsUnread: vi.fn(),
+  deleteNotification: vi.fn(),
+  deleteAllNotifications: vi.fn(),
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -46,7 +49,17 @@ let container: HTMLDivElement;
 let root: Root;
 
 const render = (inbox: Record<string, unknown>) => {
-  testState.inbox = { account: {}, tab: 'all', error: undefined, shouldShowError: false, markAsRead: testState.markAsRead, ...inbox };
+  testState.inbox = {
+    account: {},
+    tab: 'all',
+    error: undefined,
+    shouldShowError: false,
+    markAsRead: testState.markAsRead,
+    markAsUnread: testState.markAsUnread,
+    deleteNotification: testState.deleteNotification,
+    deleteAllNotifications: testState.deleteAllNotifications,
+    ...inbox,
+  };
   return act(async () => root.render(createElement(ModernInbox)));
 };
 const markAllRead = () => container.querySelector<HTMLButtonElement>('header button');
@@ -79,6 +92,42 @@ describe('ModernInbox', () => {
 
     await act(async () => markAllRead()!.click());
     expect(testState.markAsRead).toHaveBeenCalledTimes(1);
+  });
+
+  const action = (label: string) => Array.from(container.querySelectorAll('button')).find((button) => button.textContent === label)!;
+
+  it('targets the exact moderation event even if the same CID also has a reply', async () => {
+    const notifications = [
+      { type: 'commentRemoved', cid: 'shared', markedAsRead: false, timestamp: 123 },
+      { type: 'reply', cid: 'shared', markedAsRead: true },
+    ];
+    await render({ notifications, comments: notifications, unreadNotificationCount: 1 });
+    await act(async () => action('mark_read').click());
+    await act(async () => action('mark_unread').click());
+    await act(async () => action('dismiss_notification').click());
+    expect(testState.markAsRead).toHaveBeenCalledWith(notifications[0]);
+    expect(testState.markAsUnread).toHaveBeenCalledWith(notifications[1]);
+    expect(testState.deleteNotification).toHaveBeenCalledWith(notifications[0]);
+  });
+
+  it('updates the unread tab and confirms clearing all notifications, including other tabs', async () => {
+    const notification = { cid: 'reply', markedAsRead: false };
+    const read = { cid: 'read', markedAsRead: true };
+    await render({ notifications: [notification, read], comments: [notification], tab: 'unread', unreadNotificationCount: 1 });
+    await act(async () => action('mark_read').click());
+    expect(testState.markAsRead).toHaveBeenCalledWith(notification);
+    await render({ notifications: [{ ...notification, markedAsRead: true }, read], comments: [], tab: 'unread', unreadNotificationCount: 0 });
+    expect(container.querySelector('article')).toBeNull();
+    expect(markAllRead()?.disabled).toBe(true);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    try {
+      await act(async () => action('dismiss_all_notifications').click());
+      expect(testState.deleteAllNotifications).not.toHaveBeenCalled();
+      await act(async () => action('dismiss_all_notifications').click());
+      expect(testState.deleteAllNotifications).toHaveBeenCalledTimes(1);
+    } finally {
+      confirm.mockRestore();
+    }
   });
 
   it('shows moderation notifications as moderation cards, not as replies', async () => {

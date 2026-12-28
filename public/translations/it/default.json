@@ -164,10 +164,10 @@
   "create_community": "Crea comunità",
   "single_comment_notice": "Stai vedendo una discussione derivante da un commento",
   "single_comment_link": "Guarda il resto dei commenti",
-  "owner_settings_notice": "Solo il proprietario della comunità può modificarne le impostazioni.",
+  "owner_settings_notice": "Solo il proprietario o un amministratore può modificare da remoto le impostazioni di questa comunità.",
   "preview": "anteprima",
   "shown_in_sidebar": "mostrato nella barra laterale della tua comunità",
-  "moderators_setting_info": "lascia che altri utenti moderino e pubblichino senza challenge",
+  "moderators_setting_info": "Per consentire ai moderatori di saltare una verifica, seleziona il loro ruolo in un gruppo di esclusione. Devono soddisfare anche le altre condizioni del gruppo.",
   "add_moderator": "aggiungi un moderatore",
   "add_rule": "aggiungi una regola",
   "json_settings": "impostazioni JSON",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Consegna non confermata. Controlla la board delle segnalazioni prima di inviare di nuovo.",
   "bug_invalid": "Controlla se il messaggio contiene chiavi private, password o caratteri non supportati.",
   "bug_privacy": "SpamBlocker conserva la segnalazione e il tuo indirizzo IP e condivide l’IP per verificare eventuali abusi. Se accedi, il tuo account viene associato alla segnalazione.",
-  "bug_declined": "La community ha rifiutato la segnalazione. Controlla il messaggio e riprova."
+  "bug_declined": "La community ha rifiutato la segnalazione. Controlla il messaggio e riprova.",
+  "mark_read": "segna come letta",
+  "mark_unread": "segna come da leggere",
+  "dismiss_notification": "rimuovi dalla posta in arrivo",
+  "dismiss_all_notifications": "svuota la posta in arrivo",
+  "dismiss_all_notifications_confirm": "Rimuovere tutte le notifiche dalla posta in arrivo? I post e i commenti rimarranno al loro posto."
 }

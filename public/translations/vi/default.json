@@ -164,10 +164,10 @@
   "create_community": "Tạo cộng đồng",
   "single_comment_notice": "Bạn đang xem một luồng bình luận duy nhất",
   "single_comment_link": "Xem phần còn lại của các bình luận",
-  "owner_settings_notice": "Chỉ chủ sở hữu cộng đồng mới có thể chỉnh sửa cài đặt của nó.",
+  "owner_settings_notice": "Chỉ chủ sở hữu hoặc quản trị viên mới có thể thay đổi cài đặt của cộng đồng này từ xa.",
   "preview": "xem trước",
   "shown_in_sidebar": "được hiển thị ở thanh bên của cộng đồng của bạn",
-  "moderators_setting_info": "cho phép người dùng khác kiểm duyệt và đăng bài mà không cần đối mặt với thách thức",
+  "moderators_setting_info": "Để cho phép người kiểm duyệt bỏ qua một thử thách, hãy chọn vai trò của họ trong một nhóm loại trừ. Họ cũng phải đáp ứng các điều kiện khác của nhóm.",
   "add_moderator": "thêm một quản trị viên",
   "add_rule": "thêm một quy tắc",
   "json_settings": "Cài đặt JSON",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Chưa thể xác nhận báo cáo đã đến nơi. Hãy kiểm tra diễn đàn báo lỗi trước khi gửi lại.",
   "bug_invalid": "Kiểm tra xem tin nhắn có chứa khóa riêng tư, mật khẩu hoặc ký tự không được hỗ trợ hay không.",
   "bug_privacy": "SpamBlocker lưu báo cáo và địa chỉ IP của bạn, đồng thời chia sẻ địa chỉ IP để kiểm tra hành vi lạm dụng. Khi bạn đăng nhập, tài khoản của bạn sẽ được liên kết với báo cáo.",
-  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại."
+  "bug_declined": "Cộng đồng đã từ chối báo cáo này. Hãy kiểm tra nội dung tin nhắn và thử lại.",
+  "mark_read": "đánh dấu đã đọc",
+  "mark_unread": "đánh dấu chưa đọc",
+  "dismiss_notification": "xóa khỏi hộp thư đến",
+  "dismiss_all_notifications": "dọn hộp thư đến",
+  "dismiss_all_notifications_confirm": "Xóa tất cả thông báo khỏi hộp thư đến? Bài viết và bình luận sẽ vẫn còn."
 }

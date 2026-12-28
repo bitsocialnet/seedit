@@ -164,10 +164,10 @@
   "create_community": "Vytvořit komunitu",
   "single_comment_notice": "Prohlížíte si vlákno jednoho komentáře",
   "single_comment_link": "Zobrazit zbytek komentářů",
-  "owner_settings_notice": "Pouze vlastník komunity může upravit její nastavení.",
+  "owner_settings_notice": "Nastavení této komunity může na dálku měnit jen vlastník nebo správce.",
   "preview": "Náhled",
   "shown_in_sidebar": "zobrazeno na boční liště vaší komunity",
-  "moderators_setting_info": "nechte ostatní uživatele moderovat a přispívat bez výzev",
+  "moderators_setting_info": "Chcete-li moderátorům umožnit přeskočit výzvu, vyberte jejich roli ve skupině výjimek. Musí splnit i ostatní podmínky skupiny.",
   "add_moderator": "přidat moderátora",
   "add_rule": "přidat pravidlo",
   "json_settings": "JSON nastavení",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Doručení nebylo potvrzeno. Před dalším odesláním zkontrolujte fórum hlášení.",
   "bug_invalid": "Zkontrolujte, zda zpráva neobsahuje soukromé klíče, hesla nebo nepodporované znaky.",
   "bug_privacy": "SpamBlocker ukládá vaše hlášení a IP adresu. Vaši IP adresu sdílí za účelem odhalování zneužití. Přihlášením propojíte svůj účet s hlášením.",
-  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu."
+  "bug_declined": "Komunita toto hlášení odmítla. Zkontrolujte zprávu a zkuste to znovu.",
+  "mark_read": "označit jako přečtené",
+  "mark_unread": "označit jako nepřečtené",
+  "dismiss_notification": "odebrat z doručených",
+  "dismiss_all_notifications": "vyprázdnit doručené",
+  "dismiss_all_notifications_confirm": "Odebrat všechna oznámení z doručených? Příspěvky a komentáře zůstanou beze změny."
 }

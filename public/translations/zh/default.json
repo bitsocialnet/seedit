@@ -164,10 +164,10 @@
   "create_community": "创建社区",
   "single_comment_notice": "您正在查看单个评论的主题",
   "single_comment_link": "查看其余评论",
-  "owner_settings_notice": "只有社区的所有者才能编辑其设置。",
+  "owner_settings_notice": "只有社区所有者或管理员才能远程更改此社区的设置。",
   "preview": "预览",
   "shown_in_sidebar": "显示在您社区的侧边栏中",
-  "moderators_setting_info": "允许其他用户在没有挑战的情况下进行管理和发布",
+  "moderators_setting_info": "要让版主跳过某项验证，请在豁免组中选择版主角色。他们还必须满足该组的其他条件。",
   "add_moderator": "添加一名版主",
   "add_rule": "添加一条规则",
   "json_settings": "JSON设置",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "尚未确认报告是否送达。请先查看错误报告版块，再决定是否重新发送。",
   "bug_invalid": "请检查消息中是否包含私钥、密码或不支持的字符。",
   "bug_privacy": "SpamBlocker 会保存你的报告和 IP 地址，并共享你的 IP 地址以检查是否存在滥用行为。登录后，你的账号将与此报告关联。",
-  "bug_declined": "社区拒绝了这份报告。请检查消息内容后重试。"
+  "bug_declined": "社区拒绝了这份报告。请检查消息内容后重试。",
+  "mark_read": "标为已读",
+  "mark_unread": "标为未读",
+  "dismiss_notification": "从收件箱移除",
+  "dismiss_all_notifications": "清空收件箱",
+  "dismiss_all_notifications_confirm": "移除收件箱中的所有通知？帖子和评论将会保留。"
 }

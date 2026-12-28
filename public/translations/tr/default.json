@@ -164,10 +164,10 @@
   "create_community": "Topluluk oluştur",
   "single_comment_notice": "Tek bir yorumun konusunu görüntülüyorsunuz",
   "single_comment_link": "Diğer yorumları görüntüle",
-  "owner_settings_notice": "Topluluğun sahibi yalnızca ayarlarını düzenleyebilir.",
+  "owner_settings_notice": "Bu topluluğun ayarlarını uzaktan yalnızca sahibi veya bir yönetici değiştirebilir.",
   "preview": "önizleme",
   "shown_in_sidebar": "topluluğunuzun yan çubuğunda gösterilir",
-  "moderators_setting_info": "diğer kullanıcıların sorunsuzca moderasyon yapmasına ve göndermesine izin verin",
+  "moderators_setting_info": "Moderatörlerin bir doğrulamayı atlayabilmesi için bir istisna grubunda moderatör rolünü seçin. Moderatörler grubun diğer koşullarını da karşılamalıdır.",
   "add_moderator": "bir moderatör ekleyin",
   "add_rule": "bir kural ekleyin",
   "json_settings": "JSON ayarları",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Raporun ulaştığı doğrulanamadı. Tekrar göndermeden önce hata raporları forumunu kontrol edin.",
   "bug_invalid": "Mesajınızda özel anahtar, parola veya desteklenmeyen karakter olup olmadığını kontrol edin.",
   "bug_privacy": "SpamBlocker raporunuzu ve IP adresinizi saklar. Kötüye kullanımı tespit etmek için IP adresinizi paylaşır. Oturum açarsanız hesabınız raporla ilişkilendirilir.",
-  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin."
+  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin.",
+  "mark_read": "okundu olarak işaretle",
+  "mark_unread": "okunmadı olarak işaretle",
+  "dismiss_notification": "gelen kutusundan kaldır",
+  "dismiss_all_notifications": "gelen kutusunu temizle",
+  "dismiss_all_notifications_confirm": "Gelen kutusundaki tüm bildirimler kaldırılsın mı? Gönderiler ve yorumlar kalır."
 }

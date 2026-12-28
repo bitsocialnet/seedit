@@ -164,10 +164,10 @@
   "create_community": "Lumikha ng komunidad",
   "single_comment_notice": "Nakikita mo ang isang thread ng isang komento lamang",
   "single_comment_link": "Tingnan ang iba pang mga komento",
-  "owner_settings_notice": "Tanging ang may-ari ng komunidad ang makakapag-edit ng mga setting nito.",
+  "owner_settings_notice": "Tanging ang may-ari o isang administrator ang puwedeng magbago ng mga setting ng komunidad na ito nang malayuan.",
   "preview": "preview",
   "shown_in_sidebar": "ipinapakita sa sidebar ng iyong komunidad",
-  "moderators_setting_info": "pabayaang mag-moderate at mag-post ang iba pang mga gumagamit nang walang mga hamon",
+  "moderators_setting_info": "Para malaktawan ng mga moderator ang isang hamon, piliin ang tungkulin nila sa isang grupo ng mga eksepsiyon. Kailangan din nilang matugunan ang iba pang kondisyon ng grupo.",
   "add_moderator": "magdagdag ng isang moderator",
   "add_rule": "magdagdag ng isang patakaran",
   "json_settings": "Mga setting ng JSON",
@@ -643,5 +643,10 @@
   "bug_unconfirmed": "Hindi pa kumpirmadong natanggap ang ulat. Tingnan muna ang board ng mga ulat bago muling magpadala.",
   "bug_invalid": "Tingnan kung may pribadong susi, password o hindi suportadong character ang mensahe.",
   "bug_privacy": "Iniimbak ng SpamBlocker ang ulat at IP address mo at ibinabahagi ang IP address mo para matukoy ang pang-aabuso. Kapag nag-sign in ka, maiuugnay ang account mo sa ulat.",
-  "bug_declined": "Tinanggihan ng komunidad ang ulat na ito. Suriin ang mensahe mo at subukang muli."
+  "bug_declined": "Tinanggihan ng komunidad ang ulat na ito. Suriin ang mensahe mo at subukang muli.",
+  "mark_read": "markahan bilang nabasa",
+  "mark_unread": "markahan bilang hindi pa nababasa",
+  "dismiss_notification": "alisin sa inbox",
+  "dismiss_all_notifications": "linisin ang inbox",
+  "dismiss_all_notifications_confirm": "Alisin ang lahat ng notification sa inbox mo? Mananatili ang mga post at komento."
 }
