@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCommunityChallengesDraft } from '../../hooks/use-community-settings-draft';
+import { useChallengeAddressDraft, useCommunityChallengesDraft } from '../../hooks/use-community-settings-draft';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import {
   EXCLUDE_PUBLICATION_TYPES,
   EXCLUDE_ROLES,
   getExcludeAddresses,
-  parseExcludeAddresses,
   setExcludeAddresses,
   setExcludeNumber,
   setExcludeRateLimitChallengeSuccess,
@@ -61,16 +60,8 @@ const RATE_LIMIT_MODES = [
   { value: false, label: 'Only actions that fail the challenge' },
 ] as const;
 
-const isSameAddressList = (a: string[], b: string[]) => [...a].sort().join(',') === [...b].sort().join(',');
-
-/**
- * Comma-separated author addresses. The typed text shows while it still parses to the stored addresses, so a trailing
- * comma or space survives; once the group holds other addresses, as after an earlier group is removed, those show.
- */
 const AddressesInput = ({ id, exclude, onChange }: { id: string; exclude: ChallengeExclude; onChange: (text: string) => void }) => {
-  const stored = getExcludeAddresses(exclude);
-  const [typed, setTyped] = useState<string>();
-  const value = typed !== undefined && isSameAddressList(parseExcludeAddresses(typed), stored) ? typed : stored.map(getDisplayAddress).join(', ');
+  const { value, setTyped } = useChallengeAddressDraft(exclude);
   return (
     <input
       id={id}

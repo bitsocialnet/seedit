@@ -1,17 +1,29 @@
+import { useState } from 'react';
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import {
   getChallengesOptions,
   getDefaultChallengeName,
+  getExcludeAddresses,
+  parseExcludeAddresses,
   removeChallengeAt,
   type ChallengeExclude,
   type ChallengeSetting,
   type OfferedChallenges,
 } from '../lib/utils/challenge-settings-utils';
+import { getDisplayAddress } from '../lib/utils/address-utils';
 import { MAX_GALLERY_ITEMS } from '../lib/utils/media-utils';
 import type { Roles } from '../lib/utils/user-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
 
 // Each hook reads one field of the community settings draft, so editing one field leaves the others' editors alone.
+
+/** Preserve commas and spaces while typing, but discard text that belongs to a removed exclusion group. */
+export const useChallengeAddressDraft = (exclude: ChallengeExclude) => {
+  const [typed, setTyped] = useState<string>();
+  const stored = getExcludeAddresses(exclude);
+  const matches = typed !== undefined && parseExcludeAddresses(typed).sort().join(',') === [...stored].sort().join(',');
+  return { value: matches ? typed : stored.map(getDisplayAddress).join(', '), setTyped };
+};
 
 /** The profile picture in the shared settings draft; pkc-js replaces suggested as one object. */
 export const useProfileAvatarDraft = () => {

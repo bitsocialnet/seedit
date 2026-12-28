@@ -148,6 +148,39 @@ describe('CommunitySettings field rendering', () => {
     vi.restoreAllMocks();
   });
 
+  it('locks the whole editor during a save and restores the draft after failure', async () => {
+    const pending = Promise.withResolvers<void>();
+    testState.publishCommunityEdit.mockReturnValueOnce(pending.promise);
+    await render();
+    const fields = Array.from(container.querySelectorAll('input, textarea, select'));
+    expect(fields.length).toBeGreaterThan(2);
+    const title = container.querySelector<HTMLInputElement>('input[value="Original title"]')!;
+    await changeInput(title, 'My draft');
+    await act(async () => getButton('save_options').click());
+    expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
+    expect(title.closest('[inert]')).not.toBeNull();
+    expect(getButton('save_options').disabled).toBe(true);
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    await act(async () => pending.reject(new Error('save failed')));
+    expect(title.matches(':disabled')).toBe(false);
+    expect(title.closest('[inert]')).toBeNull();
+    expect(title.value).toBe('My draft');
+    expect(getButton('save_options').disabled).toBe(false);
+  });
+
+  it('shows the permission notice and no save action to a remote reader', async () => {
+    testState.community = { ...testState.community, settings: undefined, roles: { 'someone-else.bso': { role: 'owner' } } };
+    await render();
+    expect(container.textContent).toContain('owner_settings_notice');
+    expect(container.textContent).not.toContain('json_settings');
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'save_options')).toBe(false);
+    testState.community = { ...testState.community, roles: { 'owner.bso': { role: 'admin' } } };
+    await render();
+    expect(container.textContent).not.toContain('owner_settings_notice');
+    expect(getButton('save_options').disabled).toBe(false);
+  });
+
   it('shows a community whose first load failed as failed, and why a retrying one has not loaded', async () => {
     const loadingStatus = () => container.querySelector('[data-loading-status]')?.getAttribute('data-loading-status') ?? undefined;
     testState.community = { state: 'failed', firstLoadFailed: true, error: new Error('No name resolver can handle this address') };
@@ -259,6 +292,32 @@ describe('CommunitySettings field rendering', () => {
     const groups: Record<string, unknown>[] = testState.lastEditOptions?.settings.challenges[0].exclude;
     expect(groups.flatMap((group) => (group.roles as string[] | undefined) ?? [])).toEqual(['moderator']);
     expect(groups.some((group) => 'role' in group)).toBe(false);
+  });
+
+  it('keeps names, public keys and group controls attached to the right challenge exclusions', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const addresses = () => Array.from(container.querySelectorAll<HTMLInputElement>('input[placeholder^="address1"]'));
+    for (const button of Array.from(container.querySelectorAll('button')).filter((item) => item.textContent === 'Show Group Settings')) {
+      await act(async () => button.click());
+    }
+    expect(addresses()).toHaveLength(2);
+    await changeInput(addresses()[0], 'alice.bso, ');
+    expect(addresses()[0].value).toBe('alice.bso, ');
+    await changeInput(addresses()[1], 'bob.bso, 12D3KooWKey');
+    await act(async () => (container.querySelector('[title="delete group"]') as HTMLElement).click());
+    expect(addresses()[0].value).toBe('bob.bso, 12D3KooWKey');
+    expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ publicationType: { reply: true }, names: ['bob.bso'], publicKeys: ['12D3KooWKey'] }]);
+    await changeInput(addresses()[0], '');
+    expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ publicationType: { reply: true } }]);
+  });
+
+  it('opens the new exclude group without expanding previously closed groups', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    await act(async () => getButton('Add Group').click());
+    const controls = Array.from(container.querySelectorAll('button')).filter((button) => button.textContent?.endsWith('Group Settings'));
+    expect(controls.map((button) => button.textContent)).toEqual(['Show Group Settings', 'Show Group Settings', 'Hide Group Settings']);
   });
 
   it('sets the post gallery limit with the community features it keeps', async () => {

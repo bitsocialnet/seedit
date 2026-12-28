@@ -454,6 +454,7 @@ const CommunitySettings = () => {
     );
   }
 
+  const busy = showSaving || showDeleting;
   return (
     <div className={styles.content}>
       {!isInCreateCommunityView && (
@@ -466,29 +467,31 @@ const CommunitySettings = () => {
       {!isInCreateCommunityView && hostErrorMessage && <div className={styles.infobar}>{hostErrorMessage}</div>}
       <CommunityReachabilityAlert className={`${styles.infobar} ${styles.infobarKeepCase}`} isHostedHere={isHostedHere} />
       {isChallengesReadOnly && <div className={styles.infobar}>cannot read or write challenges, community node isn't reachable.</div>}
-      {isInCreateCommunityView && (
-        <div className={styles.box}>
-          <div className={styles.boxTitle}>
-            <label htmlFor='community-directory'>{t('directories')}</label>
+      <fieldset className={styles.fields} disabled={busy} inert={busy}>
+        {isInCreateCommunityView && (
+          <div className={styles.box}>
+            <div className={styles.boxTitle}>
+              <label htmlFor='community-directory'>{t('directories')}</label>
+            </div>
+            <div className={styles.creation}>
+              <CommunityDirectory choice={directoryChoice} />
+              {createsOnDefaultHost && <ForgeCommunityHosting />}
+            </div>
           </div>
-          <div className={styles.creation}>
-            <CommunityDirectory choice={directoryChoice} />
-            {createsOnDefaultHost && <ForgeCommunityHosting />}
-          </div>
-        </div>
-      )}
-      {!isInCreateCommunityView && communityAddress && <ForgeCommunityHosting address={forgeAddress} />}
-      <Title isReadOnly={isReadOnly} />
-      {isAuthorProfile && <ProfileAvatar isReadOnly={isReadOnly} />}
-      <Description isReadOnly={isReadOnly} />
-      {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
-      <Rules isReadOnly={isReadOnly} />
-      <CreationOptions isCreating={isInCreateCommunityView}>
-        <GalleryLimit features={features} isReadOnly={isReadOnly} />
-        <Moderators isReadOnly={isReadOnly} />
-        <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
-      </CreationOptions>
-      {!isInCreateCommunityView && <JSONSettings communityAddress={communityAddress} />}
+        )}
+        {!isInCreateCommunityView && communityAddress && <ForgeCommunityHosting address={forgeAddress} />}
+        <Title isReadOnly={isReadOnly} />
+        {isAuthorProfile && <ProfileAvatar isReadOnly={isReadOnly} />}
+        <Description isReadOnly={isReadOnly} />
+        {!isInCreateCommunityView && <Address isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
+        <Rules isReadOnly={isReadOnly} />
+        <CreationOptions isCreating={isInCreateCommunityView}>
+          <GalleryLimit features={features} isReadOnly={isReadOnly} />
+          <Moderators isReadOnly={isReadOnly} />
+          <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
+        </CreationOptions>
+        {!isInCreateCommunityView && !isReadOnly && <JSONSettings communityAddress={communityAddress} />}
+      </fieldset>
       <div className={styles.saveOptions}>
         {!isInCreateCommunityView && !isReadOnly && (
           <div className={`${styles.box} ${styles.deleteCommunity}`}>
@@ -496,7 +499,7 @@ const CommunitySettings = () => {
             <div className={styles.boxSubtitle}>{t('delete_community_description')}</div>
             <div className={styles.boxInput}>
               <div className={styles.deleteCommunity}>
-                <button onClick={_deleteCommunity} disabled={showDeleting || showSaving}>
+                <button onClick={_deleteCommunity} disabled={busy}>
                   {t('delete')}
                 </button>
                 <span className={styles.deletingString}>{showDeleting && <LoadingEllipsis string={t('deleting')} />}</span>
@@ -505,7 +508,7 @@ const CommunitySettings = () => {
           </div>
         )}
         {!isReadOnly && (
-          <button onClick={() => (isInCreateCommunityView ? createCommunity() : saveCommunity())} disabled={showSaving || showDeleting || waitingForDirectory}>
+          <button onClick={() => (isInCreateCommunityView ? createCommunity() : saveCommunity())} disabled={busy || waitingForDirectory}>
             {isInCreateCommunityView ? t('create_community') : t('save_options')}
           </button>
         )}
