@@ -57,6 +57,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
               <div className={obscuredLabel ? styles.obscuredText : undefined} inert={obscuredLabel ? true : undefined}>
                 <Markdown
                   content={content}
+                  previewImageLinks
                   enableFivechanQuotes={typeof number === 'number'}
                   postOptions={getCommentPostOptions(post, communityAddress)}
                   quotedCids={quotedCids}

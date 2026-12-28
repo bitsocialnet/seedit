@@ -25,6 +25,7 @@ interface ExpandoProps {
   nsfw?: boolean;
   number?: number;
   postOptions?: PostOptionResultsInput;
+  previewImageLinks?: boolean;
   quotedCids?: string[];
   removed?: boolean;
   showContent: boolean;
@@ -55,6 +56,7 @@ const Expando = ({
   nsfw,
   number,
   postOptions,
+  previewImageLinks,
   quotedCids,
   removed,
   showContent,
@@ -171,7 +173,15 @@ const Expando = ({
       {(content || authorBanned) && showContent && (
         <div className={styles.usertext}>
           <div className={styles.markdown}>
-            {content && <Markdown content={content} enableFivechanQuotes={typeof number === 'number'} postOptions={postOptions} quotedCids={quotedCids} />}
+            {content && (
+              <Markdown
+                content={content}
+                previewImageLinks={previewImageLinks && expanded}
+                enableFivechanQuotes={typeof number === 'number'}
+                postOptions={postOptions}
+                quotedCids={quotedCids}
+              />
+            )}
             {authorBanned && <p className={styles.modReason}>{t('user_banned_for_this_post')}</p>}
             {removed && modEditReason && (
               <div className={styles.modReason}>

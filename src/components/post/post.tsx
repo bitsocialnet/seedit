@@ -308,6 +308,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
         nsfw={nsfw}
         number={number}
         postOptions={postOptions}
+        previewImageLinks
         quotedCids={quotedCids}
         deleted={deleted}
         removed={removed}
