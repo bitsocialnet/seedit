@@ -49,13 +49,14 @@ const useSubmitPost = () => {
 
   // the store is cleared when the pending post is created, so the published draft is kept aside to
   // put back in the form when the user abandons the challenge instead of publishing
-  const publishedDraftRef = useRef<Comment | undefined>(undefined);
+  const publishedDraftRef = useRef<{ draft: Comment; options: typeof publishCommentOptions } | undefined>(undefined);
   const restorePublishedDraft = () => {
-    const publishedDraft = publishedDraftRef.current;
+    const publishedDraft = publishedDraftRef.current?.draft;
     publishedDraftRef.current = undefined;
-    if (publishedDraft) {
-      setPublishPostStore(publishedDraft);
-    }
+    // The modal closes before cancellation finishes. Only restore into the empty store
+    // left by resetPublishPostStore, never over a later draft, flair choice or media upload.
+    const current = usePublishPostStore.getState();
+    if (publishedDraft && !current.mediaUpload && !Object.keys(current.publishCommentOptions).length) setPublishPostStore(publishedDraft);
   };
 
   const postFlairs = getPostFlairOptions(communityAddress, community, postFlairDraft);
@@ -74,16 +75,20 @@ const useSubmitPost = () => {
     }
 
     setShowErrors(false);
-    publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery, postFlairDraft } as Comment;
+    publishedDraftRef.current = {
+      draft: { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery, postFlairDraft } as Comment,
+      options: publishCommentOptions,
+    };
     publishComment(attempt);
   };
 
-  // redirect to pending page when pending comment is created
+  // The pending index can arrive after the author starts another draft or upload.
   useEffect(() => {
-    if (typeof index === 'number') {
-      resetPublishPostStore();
-      navigate(`/profile/${index}`);
-    }
+    if (typeof index !== 'number') return;
+    const current = usePublishPostStore.getState();
+    if (current.mediaUpload || current.publishCommentOptions !== publishedDraftRef.current?.options) return;
+    resetPublishPostStore();
+    navigate(`/profile/${index}`);
   }, [index, resetPublishPostStore, navigate]);
 
   useEffect(() => {

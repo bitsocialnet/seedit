@@ -17,6 +17,8 @@ const testState = vi.hoisted(() => ({
   analyticsMock: vi.fn(),
   lastOptions: undefined as Record<string, any> | undefined,
   routeCommunityAddress: undefined as string | undefined,
+  pendingIndex: undefined as number | undefined,
+  navigate: vi.fn(),
   publishComment: vi.fn(),
   translate: vi.fn((key: string) => key),
   communityFieldRender: vi.fn(),
@@ -73,7 +75,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   },
   usePublishComment: (options: Record<string, any>) => {
     testState.lastOptions = options;
-    return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: testState.publishComment };
+    return { abandonPublish: testState.abandonPublish, index: testState.pendingIndex, publishComment: testState.publishComment };
   },
 }));
 
@@ -104,7 +106,7 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children?: React.ReactNode }) => createElement('a', null, children),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => testState.navigate,
 }));
 
 vi.mock('../../hooks/use-default-subscriptions', () => ({
@@ -149,6 +151,7 @@ describe('SubmitPage', () => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
     testState.routeCommunityAddress = 'example.bso';
+    testState.pendingIndex = undefined;
     testState.platform = 'web';
     testState.account = { subscriptions: [] };
     testState.communityChallenges = undefined;
@@ -407,6 +410,59 @@ describe('SubmitPage', () => {
     expect(restoredStore.communityAddress).toBe('example.bso');
     expect(restoredStore.spoiler).toBe(true);
     expect(restoredStore.nsfw).toBe(true);
+  });
+
+  it.each([true, false])('clears only the submitted draft when the pending row arrives (newer selection %s)', async (changed) => {
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Submitted' }));
+    await act(async () =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'submit')!
+        .click(),
+    );
+    const newFlairs = { publicKey: 'key', selected: [{ text: 'news' }] };
+    if (changed) await act(async () => usePublishPostStore.getState().setPublishPostStore({ postFlairDraft: newFlairs }));
+    testState.pendingIndex = 0;
+    await act(async () => root.render(createElement(SubmitPage)));
+    if (changed) {
+      expect(usePublishPostStore.getState().postFlairDraft).toBe(newFlairs);
+      expect(testState.navigate).not.toHaveBeenCalled();
+    } else {
+      expect(usePublishPostStore.getState().title).toBeUndefined();
+      expect(testState.navigate).toHaveBeenCalledWith('/profile/0');
+    }
+  });
+
+  it.each(['a new post and its flairs', 'an upload'])('keeps %s started while an older challenge was being cancelled', async (kind) => {
+    const pending = Promise.withResolvers<void>();
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Old draft' }));
+    await act(async () =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'submit')!
+        .click(),
+    );
+    await act(async () => {
+      await testState.lastOptions?.onChallenge({ challenges: [] }, { title: 'Old draft' }, () => pending.promise);
+      usePublishPostStore.getState().resetPublishPostStore();
+    });
+    const cancellation = useChallengesStore.getState().abandonCurrentChallenge();
+    expect(useChallengesStore.getState().challenges).toHaveLength(0);
+    try {
+      await act(async () => {
+        const store = usePublishPostStore.getState();
+        if (kind === 'an upload') store.setMediaUpload('link');
+        else store.setPublishPostStore({ communityAddress: 'other.bso', title: 'New draft', postFlairDraft: { publicKey: 'other', selected: [{ text: 'news' }] } });
+      });
+      const current = usePublishPostStore.getState();
+      await act(async () => {
+        pending.resolve();
+        await cancellation;
+      });
+      expect(usePublishPostStore.getState().title).toBe(current.title);
+      expect(usePublishPostStore.getState().communityAddress).toBe(current.communityAddress);
+      expect(usePublishPostStore.getState().postFlairDraft).toBe(current.postFlairDraft);
+    } finally {
+      await act(async () => usePublishPostStore.getState().setMediaUpload(undefined));
+    }
   });
 
   it('passes an embedded crosspost to the publish hook', async () => {
