@@ -14,8 +14,8 @@ const idle = (status: DirectoryVotingState['status']): DirectoryVotingState => (
 const LOADING = idle('loading');
 const UNAVAILABLE = idle('unavailable');
 
-// The voting library and viem load with the first directory page, not with the app or the directory index. A failed
-// download leaves the page readable without votes.
+// The voting library and viem load after the app's first render, or with the first directory page if that comes first. A
+// failed download leaves the page readable without votes.
 const LiveDirectoryVoting = lazy(() =>
   import('./live-directory-voting').catch((error: unknown) => {
     console.warn('Failed to load directory voting', error);

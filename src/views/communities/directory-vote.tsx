@@ -33,14 +33,15 @@ const DirectoryTags = ({ tags, onSelect }: { tags: string[] | undefined; onSelec
 
 const DirectoryIndexRow = ({ directoryCode, query, onTagSelect }: { directoryCode: SeeditDirectoryCode; query: string; onTagSelect: (tag: string) => void }) => {
   const { t } = useTranslation();
-  const { list, error, title, description, tags, winner, matchesSearch } = useDirectoryEntry(directoryCode, query);
+  const { list, error, title, description, tags, winner, winnerRevision, matchesSearch } = useDirectoryEntry(directoryCode, query);
 
   if (!matchesSearch) return null;
 
   return (
     <li className={styles.directoryRow}>
       <div className={styles.directoryMidcol}>
-        {winner && list && <SubscribeButton address={winner.address} directoryCode={directoryCode} directoryRevision={list.revision} />}
+        {/* While the list loads, the winner may still turn out to be the published one, which is joined with its revision. */}
+        {winner && (list || error) && <SubscribeButton address={winner.address} directoryCode={directoryCode} directoryRevision={winnerRevision} />}
       </div>
       <div className={styles.directoryEntry}>
         <div className={styles.directoryTitle}>
@@ -104,7 +105,7 @@ interface CandidateRowsProps {
 
 const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => {
   const { t } = useTranslation();
-  const { list, error, ranked, listedWinner, isListBehindVotes, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
+  const { list, error, ranked, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
     tally: voting.tally,
     orderByVotes: voting.isTestnet === false,
   });
@@ -122,11 +123,6 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
   return (
     <>
       <DirectoryVoteStatus voting={voting} directoryCode={directoryCode} className={styles.voteStatus} />
-      {isListBehindVotes && listedWinner && (
-        <p className={styles.voteStatus}>
-          {t('directory_vote_winner_pending', { directoryCode, address: getDisplayAddress(listedWinner.address), interpolation: { escapeValue: false } })}
-        </p>
-      )}
       {ranked.length === 0 ? (
         <NoCommunitiesMessage />
       ) : visibleCandidates.length === 0 ? (
@@ -140,7 +136,7 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
             score={votes?.toString() ?? candidate.score}
             owner={candidate.owner}
             isWinner={isWinner}
-            winnerTitle={isListBehindVotes ? '' : t('directory_winner_explanation')}
+            winnerTitle={t('directory_winner_explanation')}
             isNominated={nominated}
             vote={{
               isVoted: voting.isVoted(candidate),

@@ -89,7 +89,7 @@ const ProposalRail = ({ directoryCode }: { directoryCode?: SeeditDirectoryCode }
 
 const DirectoryCard = ({ directoryCode, query, onTagSelect }: { directoryCode: SeeditDirectoryCode; query: string; onTagSelect: (tag: string) => void }) => {
   const { t } = useTranslation();
-  const { list, error, title, description, tags, winner, matchesSearch } = useDirectoryEntry(directoryCode, query);
+  const { list, error, title, description, tags, winner, winnerRevision, matchesSearch } = useDirectoryEntry(directoryCode, query);
   if (!matchesSearch) return null;
 
   return (
@@ -115,9 +115,10 @@ const DirectoryCard = ({ directoryCode, query, onTagSelect }: { directoryCode: S
           {list && <span>{capitalize(t('directory_list_revision', { revision: list.revision }))}</span>}
         </div>
       </div>
-      {winner && list && (
+      {/* While the list loads, the winner may still turn out to be the published one, which is joined with its revision. */}
+      {winner && (list || error) && (
         <div className={styles.action}>
-          <ModernJoinButton address={winner.address} directoryCode={directoryCode} directoryRevision={list.revision} />
+          <ModernJoinButton address={winner.address} directoryCode={directoryCode} directoryRevision={winnerRevision} />
         </div>
       )}
     </li>
@@ -202,7 +203,7 @@ interface CandidateRowsProps {
 
 const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => {
   const { t } = useTranslation();
-  const { list, error, listedWinner, isListBehindVotes, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
+  const { list, error, listedWinner, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
     tally: voting.tally,
     orderByVotes: voting.isTestnet === false,
   });
@@ -220,11 +221,6 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
   return (
     <>
       <DirectoryVoteStatus voting={voting} directoryCode={directoryCode} className={`${styles.notice} ${styles.voteStatus}`} linkClassName={styles.textLink} />
-      {isListBehindVotes && listedWinner && (
-        <p className={styles.notice}>
-          {t('directory_vote_winner_pending', { directoryCode, address: getDisplayAddress(listedWinner.address), interpolation: { escapeValue: false } })}
-        </p>
-      )}
       {visibleCandidates.length === 0 ? (
         <p className={styles.empty}>{capitalize(t('nothing_found'))}</p>
       ) : (

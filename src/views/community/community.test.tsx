@@ -75,7 +75,13 @@ vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: () => '' })
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: testState.isOffline }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.isNsfw }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({
-  default: () => ({ communityAddress: testState.resolvedAddress, directoryCode: 'news', directoryList: testState.directoryList, error: testState.routeError }),
+  default: () => ({
+    communityAddress: testState.resolvedAddress,
+    directoryCode: 'news',
+    directoryList: testState.directoryList,
+    directoryRevision: testState.directoryList?.revision,
+    error: testState.routeError,
+  }),
 }));
 vi.mock('../../hooks/use-time-filter', () => ({
   default: () => ({ timeFilterName: '24h', timeFilterSeconds: 86400, sessionKey: 'community' }),

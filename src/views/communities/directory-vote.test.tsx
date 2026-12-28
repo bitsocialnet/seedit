@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
+import '../../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useVotedWinnersStore from '../../stores/use-voted-winners-store';
 import { DirectoryCandidates, DirectoryIndex, DirectoryVoteNotice } from './directory-vote';
 
 const votingState = vi.hoisted(() => ({
@@ -51,7 +53,6 @@ vi.mock('react-i18next', () => ({
         directory_candidates_count: `candidates: ${values?.count}`,
         directory_list_revision: `directory revision ${values?.revision}`,
         directory_vote_explanation: "Seedit's short s/ routes are directories: communities compete for each route, and the highest rated candidate resolves it.",
-        directory_vote_winner_pending: `s/${values?.directoryCode} still opens ${values?.address}`,
         directory_winner_explanation: 'Highest rated candidate, so it currently resolves this route.',
         current_winner: 'current winner:',
         search_directories: 'search directories',
@@ -167,6 +168,7 @@ describe('directory vote views', () => {
     container.remove();
     window.location.hash = '';
     unfetchedLists.clear();
+    useVotedWinnersStore.setState({ winners: {} });
     votingState.tally = { state: 'unavailable', reason: 'no-voter' };
     votingState.toggleVote.mockClear();
   });
@@ -245,6 +247,20 @@ describe('directory vote views', () => {
     expect(container.textContent).not.toContain('nothing found');
   });
 
+  it('offers to join the saved voted winner by its address when the list failed to load, but not while it loads', async () => {
+    useVotedWinnersStore.setState({ winners: { aww: { address: 'voted-aww.bso' }, cats: { address: 'voted-cats.bso' } } });
+    unfetchedLists.set('aww', { loading: true, error: null });
+    unfetchedLists.set('cats', { loading: false, error: new Error('Directory list request failed with 503') });
+    await render(createElement(DirectoryIndex));
+    useVotedWinnersStore.setState({ winners: {} });
+
+    // While the list loads, the winner may turn out to be the published one, which is joined with its revision.
+    expect(container.querySelector('[data-directory-subscription="aww"]')).toBeNull();
+    const join = container.querySelector('[data-directory-subscription="cats"]');
+    expect(join?.getAttribute('data-address')).toBe('voted-cats.bso');
+    expect(join?.getAttribute('data-revision')).toBeNull();
+  });
+
   it('searches a directory without changing candidate ranks or winner state', async () => {
     await renderCandidates('aww');
 
@@ -275,48 +291,33 @@ describe('directory vote views', () => {
       ['cute-animals.bso', '9', 'false', 'false'],
       ['12D3KooWNominee', '20', 'false', 'true'],
     ]);
-    expect(container.textContent).not.toContain('still opens');
   });
 
-  it('orders by mainnet votes and picks the winner by them, saying where the route leads until the list follows', async () => {
+  it('orders by mainnet votes and names the community the route opens as the winner', async () => {
     votingState.tally = liveTally(1, { '12D3KooWCute': 9, '12D3KooWAww': 2 });
     await renderCandidates('aww');
+    expect(readRows()).toEqual([
+      ['cute-animals.bso', '9', 'false', 'false'],
+      ['aww.bso', '2', 'true', 'false'],
+    ]);
 
+    await act(async () => useVotedWinnersStore.setState({ winners: { aww: { address: 'cute-animals.bso', publicKey: '12D3KooWCute' } } }));
     expect(readRows()).toEqual([
       ['cute-animals.bso', '9', 'true', 'false'],
       ['aww.bso', '2', 'false', 'false'],
     ]);
-    expect(container.textContent).toContain('s/aww still opens aww.bso');
-
-    votingState.tally = liveTally(1, { '12D3KooWAww': 10 });
-    await renderCandidates('aww');
-    expect(readRows()[0]).toEqual(['aww.bso', '10', 'true', 'false']);
-    expect(container.textContent).not.toContain('still opens');
   });
 
-  it('names no winner while the leading votes wait for their check or their name', async () => {
-    votingState.tally = liveTally(1, { '12D3KooWCute': 5 }, { chainVerified: false });
+  it('names a submitted community as the winner, and joins it from the index without recording a directory choice', async () => {
+    useVotedWinnersStore.setState({ winners: { aww: { address: '12D3KooWNominee', publicKey: '12D3KooWNominee' } } });
+    votingState.tally = liveTally(1, { '12D3KooWNominee': 5 });
     await renderCandidates('aww');
-    expect(readRows()).toEqual([
-      ['cute-animals.bso', '5', 'false', 'false'],
-      ['aww.bso', '0', 'false', 'false'],
-    ]);
-    // The first row is not where the route leads, confirmed or not.
-    expect(container.textContent).toContain('s/aww still opens aww.bso');
+    expect(readRows()[0]).toEqual(['12D3KooWNominee', '5', 'true', 'true']);
 
-    votingState.tally = liveTally(1, { '12D3KooWAww': 5 }, { chainVerified: false });
-    await renderCandidates('aww');
-    expect(readRows()[0]).toEqual(['aww.bso', '5', 'false', 'false']);
-    expect(container.textContent).not.toContain('still opens');
-
-    // A submitted community stays off the page until its name resolves.
-    votingState.tally = liveTally(1, { '12D3KooWNominee': 5 }, { nameResolved: false });
-    await renderCandidates('aww');
-    expect(readRows()).toEqual([
-      ['aww.bso', '0', 'false', 'false'],
-      ['cute-animals.bso', '0', 'false', 'false'],
-    ]);
-    expect(container.textContent).not.toContain('still opens');
+    await render(createElement(DirectoryIndex));
+    const joinButton = container.querySelector('[data-directory-subscription="aww"]');
+    expect(joinButton?.getAttribute('data-address')).toBe('12D3KooWNominee');
+    expect(joinButton?.hasAttribute('data-revision')).toBe(false);
   });
 
   it('keeps the listed winner of a mainnet directory nobody has voted in', async () => {
@@ -324,7 +325,6 @@ describe('directory vote views', () => {
     await renderCandidates('aww');
 
     expect(readRows().filter(([, , isWinner]) => isWinner === 'true')).toEqual([['aww.bso', '0', 'true', 'false']]);
-    expect(container.textContent).not.toContain('still opens');
   });
 
   it('votes from a row, and keeps the rows inert without a peer-to-peer node', async () => {

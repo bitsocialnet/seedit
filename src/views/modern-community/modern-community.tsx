@@ -77,6 +77,7 @@ const ModernCommunity = () => {
     communityAddress: resolvedCommunityAddress,
     directoryCode,
     directoryList,
+    directoryRevision,
     error: directoryListError,
     isResolving,
   } = useResolvedCommunityRoute(rawCommunityIdentifier);
@@ -167,7 +168,7 @@ const ModernCommunity = () => {
                 <PlusIcon size={18} />
                 <span className={styles.createLabel}>{t('create')}</span>
               </Link>
-              <ModernJoinButton address={communityAddress} directoryCode={directoryCode} directoryRevision={directoryList?.revision} />
+              <ModernJoinButton address={communityAddress} directoryCode={directoryCode} directoryRevision={directoryRevision} />
               <CommunityMenu
                 address={communityAddress}
                 blocked={Boolean(communityBlocked)}
