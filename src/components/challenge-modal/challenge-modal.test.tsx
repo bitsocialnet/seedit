@@ -328,13 +328,21 @@ describe('ChallengeModal', () => {
 
     expect(container.textContent).toContain('first prompt');
     expect(container.textContent).toContain('1/3');
+    const controls = () => Array.from(container.querySelectorAll('button'), (button) => button.textContent);
+    expect(controls()).toEqual(['next', 'cancel']);
     await enterAnswer('one');
     await clickButton('next');
     expect(container.textContent).toContain('second prompt');
     expect(container.textContent).toContain('2/3');
+    expect(controls()).toEqual(['next', 'previous', 'cancel']);
+    await clickButton('previous');
+    expect(container.querySelector('input')?.value).toBe('one');
+    expect(controls()).toEqual(['next', 'cancel']);
+    await clickButton('next');
     await enterAnswer('two');
     await clickButton('next');
     expect(container.textContent).toContain('third prompt');
+    expect(controls()).toEqual(['submit', 'previous', 'cancel']);
     await enterAnswer('three');
     await clickButton('submit');
 
@@ -437,11 +445,12 @@ describe('ChallengeModal', () => {
       expect(dialog?.getAttribute('aria-modal')).toBe('true');
       expect(document.getElementById(dialog?.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('challenge_from');
       expect(container.textContent).toContain('1/2');
-      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'previous', 'next']);
+      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'next']);
 
       await enterAnswer('one');
       await clickButton('next');
       expect(container.textContent).toContain('second prompt');
+      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'previous', 'submit']);
       await enterAnswer('two');
       await clickButton('submit');
 
