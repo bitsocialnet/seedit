@@ -31,7 +31,7 @@ Candidates are ordered deterministically by:
 2. `addedAt`, ascending;
 3. exact address, ascending.
 
-Clients do not rotate to another candidate based on local availability. Every client using the same finalized snapshot must resolve the same winner, and clients that have received the same votes open the same community.
+Clients do not rotate to another candidate based on local availability. Every client using the same finalized snapshot must resolve the same published winner. Clients that have received and checked the same votes open the same community; until then, each opens the winner it last saved, or the published one (see [Votes](#votes)).
 
 The current `bitsocialnet/lists` publication is a bootstrap transport for these snapshots. It does not define the eventual decentralized voting or finalization protocol.
 
@@ -47,7 +47,7 @@ Directory pages count live votes over pubsub, one per address that passes the ga
 - An account without a peer-to-peer node cannot follow votes, so it opens the last voted community this browser saved, or the published winner.
 - Subscriptions, default communities, automatic switching and winner-change prompts keep following the published snapshot, never a live tally: only a new revision triggers the winner review.
 - Only the published winner is joined with directory provenance. Any other community, including one that votes chose or only nominate, is joined as an exact address.
-- Blocking a directory blocks the community its route opens at that moment and every later published winner. A community that votes choose later is not blocked, because one vote could then block a community the user follows.
+- Blocking a directory blocks the community its route opens at that moment, and the published winner, now and after each change of it. A community that votes choose later is not blocked, because one vote could then block a community the user follows.
 - The control for automatic switching applies to the subscription to the published winner. It stays available while votes make the route open another community, and then names that subscription.
 
 ## Subscription provenance

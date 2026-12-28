@@ -71,4 +71,13 @@ describe('CommunitiesDropdown', () => {
     expect(hrefs).not.toContain('#/s/gaming');
     useVotedWinnersStore.setState({ winners: {} });
   });
+
+  it('keeps naming a subscription by its directory when votes chose it with its name in another case', async () => {
+    useVotedWinnersStore.setState({ winners: { gaming: { address: 'Gaming-Posting.bso' } } });
+    await act(() => root.render(createElement(HashRouter, null, createElement(CommunitiesDropdown))));
+
+    const hrefs = Array.from(container.querySelectorAll<HTMLAnchorElement>('a')).map((link) => link.getAttribute('href'));
+    expect(hrefs).toContain('#/s/gaming');
+    useVotedWinnersStore.setState({ winners: {} });
+  });
 });

@@ -40,7 +40,8 @@ const DirectoryIndexRow = ({ directoryCode, query, onTagSelect }: { directoryCod
   return (
     <li className={styles.directoryRow}>
       <div className={styles.directoryMidcol}>
-        {winner && list && <SubscribeButton address={winner.address} directoryCode={directoryCode} directoryRevision={winnerRevision} />}
+        {/* While the list loads, the winner may still turn out to be the published one, which is joined with its revision. */}
+        {winner && (list || error) && <SubscribeButton address={winner.address} directoryCode={directoryCode} directoryRevision={winnerRevision} />}
       </div>
       <div className={styles.directoryEntry}>
         <div className={styles.directoryTitle}>
