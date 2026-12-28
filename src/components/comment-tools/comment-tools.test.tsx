@@ -92,6 +92,58 @@ describe('CommentTools', () => {
     expect(actions).toEqual(['comment', 'share', 'save', 'hide', 'crosspost']);
   });
 
+  it.each(['removed', 'deleted'] as const)('keeps a read-only link to the discussion when a post becomes %s', async (state) => {
+    await renderTools();
+    const previousLink = container.querySelector('a')?.getAttribute('href');
+    expect(previousLink).toBe('/s/community.bso/comments/comment-cid');
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid='comment-cid' communityAddress='community.bso' replyCount={3} deleted={state === 'deleted'} removed={state === 'removed'} />
+        </MemoryRouter>,
+      );
+    });
+
+    expect(container.textContent).toContain(state);
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(previousLink);
+    expect(container.querySelector('a')?.textContent).toBe('3 post_comments');
+    expect(container.querySelectorAll('li')).toHaveLength(2);
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.textContent).not.toMatch(/share|save|hide|crosspost|report|mod/);
+  });
+
+  it('does not make a broken link for a deleted post with no CID', async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid='' communityAddress='community.bso' deleted />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.textContent).toBe('deleted');
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('preserves the reply policy and moderator controls for removed posts', async () => {
+    const show = async (isReply: boolean, deleted = false) => {
+      await act(async () => {
+        root.render(
+          <MemoryRouter>
+            <CommentTools cid='comment-cid' communityAddress='community.bso' isReply={isReply} deleted={deleted} removed />
+          </MemoryRouter>,
+        );
+      });
+    };
+    await show(true);
+    expect(container.textContent).toBe('');
+    testState.moderator = true;
+    await show(false);
+    expect(container.textContent).toContain('mod');
+    await show(false, true);
+    expect(container.textContent).toContain('deleted');
+    expect(container.textContent).not.toContain('mod');
+  });
+
   it('toggles between save and unsave actions', async () => {
     await renderTools();
 
