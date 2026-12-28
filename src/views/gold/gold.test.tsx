@@ -64,10 +64,12 @@ describe('GoldFaq', () => {
     expect(directoryLinks.length).toBeGreaterThan(0);
   });
 
-  it('says votes do not move the s/ routes or the default communities', async () => {
+  it('says that votes decide what the s/ routes open, but not the default communities', async () => {
     await renderGoldFaq();
 
-    expect(container.textContent).toContain('The s/ routes and the default community list do not follow votes');
+    expect(container.textContent).toContain('the s/ route opens the community with the most votes');
+    expect(container.textContent).toContain('The default community list does not follow votes');
+    expect(container.textContent).not.toContain('not a final override');
     expect(container.textContent).not.toContain("decide Seedit's default community list");
     expect(container.textContent).not.toContain('voted toward being listed');
   });

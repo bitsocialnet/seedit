@@ -86,13 +86,12 @@ const GoldFaq = ({ classes, children }: GoldFaqProps) => (
     <h3 id='directoryVoting'>What is directory vote eligibility?</h3>
     <p>
       Each <Link to={DIRECTORY_INDEX_PATH}>directory page</Link> lists the communities that compete for a short s/ route. Where voting with gold is open, an account that
-      holds gold can cast one vote per directory, and votes order that page and name its winner. The s/ routes and the default community list do not follow votes: they
-      follow the directory lists published in{' '}
+      holds gold can cast one vote per directory, and the s/ route opens the community with the most votes. A directory without votes opens the winner of the list
+      published in{' '}
       <a href='https://github.com/bitsocialnet/lists' target='_blank' rel='noopener noreferrer'>
         bitsocialnet/lists
       </a>
-      . Directory voting is meant as a governance signal, not a final override: the direction is to keep it aligned with BSO holders and existing safeguards rather than
-      handing control to subscribers.
+      . The default community list does not follow votes: it is published there too.
     </p>
     <hr />
     <h3 id='whatItIsNot'>What does gold not do?</h3>
