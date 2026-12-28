@@ -52,6 +52,11 @@ const ROUTES: Record<string, Array<[input: string, sent: string]>> = {
     ['/s/private-community.bso/about', '/s/other/about'],
     ['/s/all/about', '/s/all/about'],
   ],
+  '/s/:communityAddress/about/moderators': [
+    [`/s/${memesKey}/about/moderators`, '/s/memes/about/moderators'],
+    ['/s/private-community.bso/about/moderators', '/s/other/about/moderators'],
+    ['/s/private-community.bso/about/moderators/extra', '/not-found'],
+  ],
   '/settings': [['/settings', '/settings']],
   '/s/:communityAddress/settings': [
     [`/s/${memes.address}/settings`, '/s/community/settings'],
@@ -205,6 +210,8 @@ describe('analytics page paths', () => {
     ['/s/memes/comments', '/s/[community]/comments'],
     ['/s/other/comments/about', '/s/[community]/comments/about'],
     ['/s/other/submit', '/s/[community]/submit'],
+    ['/s/memes/about/moderators', '/s/[community]/about/moderators'],
+    ['/s/other/about/moderators', '/s/[community]/about/moderators'],
     ['/s/all', '/s/all'],
     ['/s/mod', '/s/mod'],
     ['/s/all/about', '/s/all/about'],

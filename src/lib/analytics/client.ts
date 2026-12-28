@@ -62,7 +62,7 @@ const AUTHOR_TABS = new Set(['comments', 'submitted']);
 // A profile's tabs; the account's own profile also has its private ones.
 const PROFILE_TABS = new Set([...AUTHOR_TABS, 'upvoted', 'downvoted', 'hidden', 'saved']);
 
-// /s/<community>[/<sort>[/<time filter>]], /s/<community>/comments/<cid>[/about], /s/<community>/{about,submit,settings}.
+// /s/<community>[/<sort>[/<time filter>]], /s/<community>/comments/<cid>[/about], /s/<community>/{about[/moderators],submit,settings}.
 const getCommunityAnalyticsPath = ([routeSegment, ...rest]: string[]): string => {
   if (!routeSegment) return NOT_FOUND;
   // Community settings are mostly opened by the community's moderators, so they never name the community.
@@ -75,6 +75,7 @@ const getCommunityAnalyticsPath = ([routeSegment, ...rest]: string[]): string =>
     return NOT_FOUND;
   }
   if (rest.length === 1 && (rest[0] === 'about' || rest[0] === 'submit')) return `/s/${community}/${rest[0]}`;
+  if (rest.length === 2 && rest[0] === 'about' && rest[1] === 'moderators') return `/s/${community}/about/moderators`;
   return isValidFeedSegments(rest) ? `/s/${community}` : NOT_FOUND;
 };
 
