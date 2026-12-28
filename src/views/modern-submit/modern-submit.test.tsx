@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   account: {} as Record<string, unknown>,
   maxGalleryItems: 0,
   galleryError: undefined as string | undefined,
+  linkRequirementError: undefined as string | undefined,
   // upload boxes taken off the page, each ending the batch of uploads it owned
   dropzoneUnmounts: 0,
   subscriptions: ['first.bso', 'second.bso'] as string[] | undefined,
@@ -37,6 +38,7 @@ vi.mock('../../hooks/use-submit-post', async () => {
     offlineTitle: '',
     maxGalleryItems: testState.maxGalleryItems,
     galleryError: testState.galleryError,
+    linkRequirementError: testState.linkRequirementError,
     submitPost: testState.submitPost,
   });
   return { default: useSubmitPostMock };
@@ -96,6 +98,7 @@ describe('ModernSubmit', () => {
     testState.subscriptions = ['first.bso', 'second.bso'];
     testState.maxGalleryItems = 0;
     testState.galleryError = undefined;
+    testState.linkRequirementError = undefined;
     testState.account = {};
     testState.dropzoneUnmounts = 0;
     usePublishPostStore.getState().resetPublishPostStore();
@@ -122,6 +125,16 @@ describe('ModernSubmit', () => {
     expect(checkbox()?.checked).toBe(false);
     await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'author-key' }));
     expect(checkbox()).toBeNull();
+  });
+
+  it('shows a community link requirement and stops an otherwise valid submission', async () => {
+    testState.linkRequirementError = 'post_requires_media';
+    await act(async () => chip('second.bso').click());
+    await type(container.querySelector<HTMLTextAreaElement>('#modern-submit-title')!, 'A title');
+    expect(container.textContent).toContain('post_requires_media');
+    expect(postButton().disabled).toBe(true);
+    await act(async () => postButton().closest('form')!.requestSubmit());
+    expect(testState.submitPost).not.toHaveBeenCalled();
   });
 
   it('posts only once a community and a title are chosen', async () => {

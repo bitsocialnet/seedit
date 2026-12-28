@@ -656,5 +656,8 @@
   "local_community_karma": "Karma per gemenskap på den här enheten",
   "rpc_saved_status": "{{status}} (sparad RPC-anslutning)",
   "rpc_not_configured": "Ingen RPC-adress har sparats",
-  "local_account_backup_notice": "Din kontonyckel ligger på den här enheten. Seedit säkerhetskopierar den inte automatiskt."
+  "local_account_backup_notice": "Din kontonyckel ligger på den här enheten. Seedit säkerhetskopierar den inte automatiskt.",
+  "post_link_rules": "Länkar i inlägg",
+  "post_requires_link": "Inlägg måste innehålla en HTTPS-länk.",
+  "post_requires_media": "Inlägg måste innehålla en direkt HTTPS-länk till en bild, en video eller en ljudfil."
 }

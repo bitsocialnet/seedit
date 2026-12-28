@@ -656,5 +656,8 @@
   "local_community_karma": "کارما به تفکیک انجمن در این دستگاه",
   "rpc_saved_status": "{{status}} (اتصال ذخیره‌شدهٔ RPC)",
   "rpc_not_configured": "نشانی RPC ذخیره نشده است",
-  "local_account_backup_notice": "کلید حسابتان روی این دستگاه ذخیره می‌شود. Seedit به‌طور خودکار از آن نسخهٔ پشتیبان نمی‌گیرد."
+  "local_account_backup_notice": "کلید حسابتان روی این دستگاه ذخیره می‌شود. Seedit به‌طور خودکار از آن نسخهٔ پشتیبان نمی‌گیرد.",
+  "post_link_rules": "پیوندهای پست‌ها",
+  "post_requires_link": "پست‌ها باید پیوند HTTPS داشته باشند.",
+  "post_requires_media": "پست‌ها باید پیوند مستقیم HTTPS به تصویر، ویدیو یا فایل صوتی داشته باشند."
 }

@@ -6,7 +6,7 @@ import useCommunitySettings, { SaveCancelledError, SignInRequiredError } from '.
 import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunityRulesDraft, useProfileAvatarDraft } from '../../hooks/use-community-settings-draft';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
-import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting } from '../../components/community-creation';
+import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting, PostLinkRules } from '../../components/community-creation';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -487,6 +487,12 @@ const CommunitySettings = () => {
         <Rules isReadOnly={isReadOnly} />
         <CreationOptions isCreating={isInCreateCommunityView}>
           <GalleryLimit features={features} isReadOnly={isReadOnly} />
+          <div className={styles.box}>
+            <div className={styles.boxTitle}>{t('post_link_rules')}</div>
+            <div className={styles.creation}>
+              <PostLinkRules features={features} isReadOnly={isReadOnly} />
+            </div>
+          </div>
           <Moderators isReadOnly={isReadOnly} />
           <Challenges isReadOnly={isChallengesReadOnly} readOnlyChallenges={community?.challenges} challengeNames={challengeNames} challengesSettings={rpcChallenges} />
         </CreationOptions>

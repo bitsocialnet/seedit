@@ -656,5 +656,8 @@
   "local_community_karma": "Karma közösségenként ezen az eszközön",
   "rpc_saved_status": "{{status}} (mentett RPC-kapcsolat)",
   "rpc_not_configured": "Nincs mentett RPC-cím",
-  "local_account_backup_notice": "A fiókod kulcsa ezen az eszközön található. A Seedit nem készít róla automatikus biztonsági másolatot."
+  "local_account_backup_notice": "A fiókod kulcsa ezen az eszközön található. A Seedit nem készít róla automatikus biztonsági másolatot.",
+  "post_link_rules": "Hivatkozások a bejegyzésekben",
+  "post_requires_link": "A bejegyzéseknek HTTPS-hivatkozást kell tartalmazniuk.",
+  "post_requires_media": "A bejegyzéseknek közvetlen HTTPS-hivatkozást kell tartalmazniuk egy képre, videóra vagy hangfájlra."
 }

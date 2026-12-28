@@ -223,6 +223,9 @@
 
 .urlCancelButton {
   display: block;
+  padding: 0;
+  border: 0;
+  color: inherit;
   position: absolute;
   right: 6px;
   top: 6px;

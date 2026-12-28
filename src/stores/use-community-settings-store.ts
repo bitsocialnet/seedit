@@ -1,5 +1,6 @@
 import { PublishCommunityEditOptions } from '@bitsocial/bitsocial-react-hooks';
 import { Roles } from '../lib/utils/user-utils';
+import type { PostLinkRequirements } from '../lib/utils/post-link-utils';
 import { create } from 'zustand';
 
 export type CommunitySettingsState = {
@@ -13,6 +14,7 @@ export type CommunitySettingsState = {
   settings: any | undefined;
   /** The post gallery limit the draft sets; undefined until it is changed, so a save leaves the community's features alone. */
   maxPostGalleryItems: number | undefined;
+  postLinkRequirements: PostLinkRequirements | undefined;
   communityAddress: string | undefined;
   /** The address the community has now: the one its record shows, or the one last saved from this draft until the record changes. */
   currentAddress: string | undefined;
@@ -37,6 +39,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
   roles: undefined,
   settings: undefined,
   maxPostGalleryItems: undefined,
+  postLinkRequirements: undefined,
   communityAddress: undefined,
   currentAddress: undefined,
   recordAddress: undefined,
@@ -75,6 +78,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
         roles: undefined,
         settings: undefined,
         maxPostGalleryItems: undefined,
+        postLinkRequirements: undefined,
         communityAddress: undefined,
         currentAddress: undefined,
         recordAddress: undefined,

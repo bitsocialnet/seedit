@@ -656,5 +656,8 @@
   "local_community_karma": "Karma je Gemeinschaft auf diesem Gerät",
   "rpc_saved_status": "{{status}} (gespeicherte RPC-Verbindung)",
   "rpc_not_configured": "Keine RPC-URL gespeichert",
-  "local_account_backup_notice": "Dein Kontoschlüssel liegt auf diesem Gerät. Seedit erstellt davon keine automatische Sicherung."
+  "local_account_backup_notice": "Dein Kontoschlüssel liegt auf diesem Gerät. Seedit erstellt davon keine automatische Sicherung.",
+  "post_link_rules": "Links in Beiträgen",
+  "post_requires_link": "Beiträge müssen einen HTTPS-Link enthalten.",
+  "post_requires_media": "Beiträge müssen per HTTPS direkt auf ein Bild, ein Video oder eine Audiodatei verlinken."
 }

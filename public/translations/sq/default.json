@@ -656,5 +656,8 @@
   "local_community_karma": "Karma sipas komunitetit në këtë pajisje",
   "rpc_saved_status": "{{status}} (lidhja RPC e ruajtur)",
   "rpc_not_configured": "Nuk ka URL të ruajtur për RPC",
-  "local_account_backup_notice": "Çelësi i llogarisë tënde ruhet në këtë pajisje. Seedit nuk krijon automatikisht një kopje rezervë të tij."
+  "local_account_backup_notice": "Çelësi i llogarisë tënde ruhet në këtë pajisje. Seedit nuk krijon automatikisht një kopje rezervë të tij.",
+  "post_link_rules": "Lidhjet në postime",
+  "post_requires_link": "Postimet duhet të përmbajnë një lidhje HTTPS.",
+  "post_requires_media": "Postimet duhet të përmbajnë një lidhje të drejtpërdrejtë HTTPS për një imazh, video ose skedar audio."
 }

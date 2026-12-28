@@ -656,5 +656,8 @@
   "local_community_karma": "Karma sa bawat komunidad sa device na ito",
   "rpc_saved_status": "{{status}} (naka-save na koneksyon sa RPC)",
   "rpc_not_configured": "Walang naka-save na RPC URL",
-  "local_account_backup_notice": "Naka-save sa device na ito ang susi ng account mo. Hindi ito awtomatikong bina-back up ng Seedit."
+  "local_account_backup_notice": "Naka-save sa device na ito ang susi ng account mo. Hindi ito awtomatikong bina-back up ng Seedit.",
+  "post_link_rules": "Mga link sa post",
+  "post_requires_link": "Dapat may HTTPS link ang mga post.",
+  "post_requires_media": "Dapat may direktang HTTPS link sa larawan, video o audio file ang mga post."
 }

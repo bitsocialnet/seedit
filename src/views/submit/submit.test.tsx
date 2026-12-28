@@ -536,6 +536,35 @@ describe('SubmitPage', () => {
     expect(testState.analyticsMock.mock.calls).toEqual([['post_upload_failed', { kind: 'post' }]]);
   });
 
+  it.each([
+    [{ requirePostLink: true }, undefined, 'post_requires_link'],
+    [{ requirePostLink: true }, 'http://example.com/photo.png', 'post_requires_link'],
+    [{ requirePostLinkIsMedia: true }, undefined, 'post_requires_media'],
+    [{ requirePostLinkIsMedia: true }, 'https://example.com/article', 'post_requires_media'],
+  ] as const)('shows a community link requirement and stops an incompatible post (%o, %s)', async (features, link, message) => {
+    testState.communityRecord = { features };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso', title: 'Private title', link } as any));
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    expect(container.textContent).toContain(message);
+    await act(async () => submit.click());
+    expect(testState.publishComment).not.toHaveBeenCalled();
+
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/photo.PNG?size=large' } as any));
+    expect(container.textContent).not.toContain(message);
+    await act(async () => submit.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+  });
+
+  it('lets the author clear a link and shows the requirement again', async () => {
+    testState.communityRecord = { features: { requirePostLink: true } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso', link: 'https://example.com' } as any));
+    const field = container.querySelector<HTMLInputElement>('[aria-label="URL"]')!;
+    expect(field.getAttribute('aria-required')).toBe('true');
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="remove URL"]')!.click());
+    expect(field.value).toBe('');
+    expect(container.textContent).toContain('post_requires_link');
+  });
+
   it('counts a post the form rejects, without publishing it', async () => {
     vi.stubGlobal('alert', vi.fn());
     const submitButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit');

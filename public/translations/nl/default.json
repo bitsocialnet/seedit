@@ -656,5 +656,8 @@
   "local_community_karma": "Karma per gemeenschap op dit apparaat",
   "rpc_saved_status": "{{status}} (opgeslagen RPC-verbinding)",
   "rpc_not_configured": "Geen RPC-URL opgeslagen",
-  "local_account_backup_notice": "Je accountsleutel staat op dit apparaat. Seedit maakt er geen automatische back-up van."
+  "local_account_backup_notice": "Je accountsleutel staat op dit apparaat. Seedit maakt er geen automatische back-up van.",
+  "post_link_rules": "Links in berichten",
+  "post_requires_link": "Berichten moeten een HTTPS-link bevatten.",
+  "post_requires_media": "Berichten moeten een directe HTTPS-link naar een afbeelding, video of audiobestand bevatten."
 }

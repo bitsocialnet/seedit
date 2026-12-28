@@ -656,5 +656,8 @@
   "local_community_karma": "या डिव्हाइसवरील समुदायनिहाय कर्मा",
   "rpc_saved_status": "{{status}} (जतन केलेली RPC जोडणी)",
   "rpc_not_configured": "कोणताही RPC URL जतन केलेला नाही",
-  "local_account_backup_notice": "तुमच्या खात्याची किल्ली या डिव्हाइसवर जतन केली आहे. Seedit आपोआप तिचा बॅकअप घेत नाही."
+  "local_account_backup_notice": "तुमच्या खात्याची किल्ली या डिव्हाइसवर जतन केली आहे. Seedit आपोआप तिचा बॅकअप घेत नाही.",
+  "post_link_rules": "पोस्टमधील दुवे",
+  "post_requires_link": "पोस्टमध्ये HTTPS दुवा असणे आवश्यक आहे.",
+  "post_requires_media": "पोस्टमध्ये प्रतिमा, व्हिडिओ किंवा ऑडिओ फाइलचा थेट HTTPS दुवा असणे आवश्यक आहे."
 }

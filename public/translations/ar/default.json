@@ -656,5 +656,8 @@
   "local_community_karma": "الكارما حسب المجتمع على هذا الجهاز",
   "rpc_saved_status": "{{status}} (اتصال RPC المحفوظ)",
   "rpc_not_configured": "لم يتم حفظ عنوان URL لخدمة RPC",
-  "local_account_backup_notice": "يُخزَّن مفتاح حسابك على هذا الجهاز. لا ينشئ Seedit نسخة احتياطية منه تلقائيًا."
+  "local_account_backup_notice": "يُخزَّن مفتاح حسابك على هذا الجهاز. لا ينشئ Seedit نسخة احتياطية منه تلقائيًا.",
+  "post_link_rules": "روابط المنشورات",
+  "post_requires_link": "يجب أن تتضمن المنشورات رابط HTTPS.",
+  "post_requires_media": "يجب أن تتضمن المنشورات رابط HTTPS مباشرًا إلى صورة أو فيديو أو ملف صوتي."
 }

@@ -272,7 +272,11 @@ const GalleryField = ({ maxGalleryItems, galleryError }: { maxGalleryItems: numb
   );
 };
 
-const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
+const MediaField = ({
+  maxGalleryItems,
+  linkRequired,
+  linkRequirementError,
+}: Pick<ReturnType<typeof useSubmitPost>, 'maxGalleryItems' | 'linkRequired' | 'linkRequirementError'>) => {
   const { t } = useTranslation();
   const link = usePublishPostStore((state) => state.link);
   const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
@@ -293,6 +297,11 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
         <div className={styles.crosspost}>
           <CrosspostPreview crosspost={crosspost} modern />
         </div>
+        {linkRequirementError && (
+          <p role='status' className={styles.error}>
+            {linkRequirementError}
+          </p>
+        )}
       </div>
     );
   }
@@ -300,7 +309,7 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
   return (
     <div className={styles.field}>
       <label htmlFor='modern-submit-link' className={styles.label}>
-        <span className={modernStyles.sentenceCase}>{t('media_url')}</span> <span className={styles.optional}>({t('optional')})</span>
+        <span className={modernStyles.sentenceCase}>{t('media_url')}</span> {!linkRequired && <span className={styles.optional}>({t('optional')})</span>}
       </label>
       <div className={styles.inputWithIcon}>
         <input
@@ -310,7 +319,8 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
           inputMode='url'
           value={link ?? ''}
           placeholder='https://'
-          aria-invalid={isInvalidLink}
+          aria-required={linkRequired}
+          aria-invalid={isInvalidLink || Boolean(link && linkRequirementError)}
           aria-describedby='modern-submit-link-hint'
           autoCapitalize='off'
           autoCorrect='off'
@@ -324,8 +334,8 @@ const MediaField = ({ maxGalleryItems }: { maxGalleryItems: number }) => {
           </button>
         )}
       </div>
-      <p id='modern-submit-link-hint' className={`${styles.hint} ${isInvalidLink ? styles.error : ''}`}>
-        {isInvalidLink ? t('invalid_url_alert') : <span className={modernStyles.sentenceCase}>{t('submit_url_description')}</span>}
+      <p id='modern-submit-link-hint' role='status' className={`${styles.hint} ${isInvalidLink || linkRequirementError ? styles.error : ''}`}>
+        {linkRequirementError || (isInvalidLink ? t('invalid_url_alert') : <span className={modernStyles.sentenceCase}>{t('submit_url_description')}</span>)}
       </p>
       {link && !isInvalidLink ? (
         <div className={styles.mediaPreview}>
@@ -368,7 +378,8 @@ const OptionsField = () => {
 
 const ModernSubmit = () => {
   const { t } = useTranslation();
-  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost } = useSubmitPost();
+  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, linkRequired, linkRequirementError, submitPost } =
+    useSubmitPost();
   const title = usePublishPostStore((state) => state.title);
   const link = usePublishPostStore((state) => state.link);
   const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
@@ -377,7 +388,7 @@ const ModernSubmit = () => {
   const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
   // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
   const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
-  const canSubmit = Boolean(title?.trim() && communityAddress && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError);
+  const canSubmit = Boolean(title?.trim() && communityAddress && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError && !linkRequirementError);
 
   const documentTitle = t('submit_to_string', { string: community?.title || shortAddress || 'Seedit', interpolation: { escapeValue: false } });
   useEffect(() => {
@@ -399,7 +410,7 @@ const ModernSubmit = () => {
         {isOffline && communityAddress && offlineTitle && <p className={styles.notice}>{offlineTitle}</p>}
         <TitleField />
         <BodyField />
-        <MediaField maxGalleryItems={maxGalleryItems} />
+        <MediaField maxGalleryItems={maxGalleryItems} linkRequired={linkRequired} linkRequirementError={linkRequirementError} />
         {!crosspost && (hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && (
           <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />
         )}

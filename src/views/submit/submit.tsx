@@ -20,7 +20,7 @@ import InfoTooltip from '../../components/info-tooltip';
 import { SubmitProfilePreference } from '../../components/profile-preferences';
 import CrosspostPreview from '../../components/crosspost-preview';
 
-const UrlField = memo(function UrlField() {
+const UrlField = memo(function UrlField({ linkRequired, linkRequirementError }: Pick<ReturnType<typeof useSubmitPost>, 'linkRequired' | 'linkRequirementError'>) {
   const { t } = useTranslation();
   const url = usePublishPostStore((state) => state.link);
   const setPublishPostStore = usePublishPostStore((state) => state.setPublishPostStore);
@@ -50,19 +50,23 @@ const UrlField = memo(function UrlField() {
       ) : (
         <>
           <span className={styles.boxTitleOptional}>url</span>
-          <span className={styles.optional}> ({t('optional')})</span>
+          {linkRequired ? '*' : <span className={styles.optional}> ({t('optional')})</span>}
         </>
       )}
       <div className={styles.boxContent}>
         {url && (
-          <span className={styles.urlCancelButton} onClick={() => setPublishPostStore({ link: undefined })}>
+          <button type='button' className={styles.urlCancelButton} aria-label={`${t('remove')} URL`} onClick={() => setPublishPostStore({ link: '' })}>
             x
-          </span>
+          </button>
         )}
         <input
           className={`${styles.input} ${styles.inputUrl}`}
           type='text'
           value={url ?? ''}
+          aria-label='URL'
+          aria-required={linkRequired}
+          aria-invalid={Boolean(url && linkRequirementError)}
+          aria-describedby={linkRequirementError ? 'post-link-requirement' : undefined}
           autoCorrect='off'
           autoComplete='off'
           spellCheck='false'
@@ -472,7 +476,8 @@ const SubmitPage = () => {
   const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
   // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
   const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
-  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost } = useSubmitPost();
+  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, linkRequired, linkRequirementError, submitPost } =
+    useSubmitPost();
   const { rules, title: communityTitle } = community;
 
   const documentTitle = t('submit_to_string', {
@@ -510,11 +515,16 @@ const SubmitPage = () => {
             <CrosspostField />
           ) : (
             <>
-              <UrlField />
+              <UrlField linkRequired={linkRequired} linkRequirementError={linkRequirementError} />
               {/* One upload form at a time: the gallery's takes files for an empty link too. */}
               {!link && !hasGallery && !isUploadingGallery && <UploadMediaForm maxGalleryItems={maxGalleryItems} />}
               {(hasGallery || (link && maxGalleryItems > 0) || isUploadingGallery) && <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />}
             </>
+          )}
+          {linkRequirementError && (
+            <div role='status' id='post-link-requirement' className={styles.galleryError}>
+              {linkRequirementError}
+            </div>
           )}
           <TitleField />
           <ContentField />
@@ -525,7 +535,7 @@ const SubmitPage = () => {
           <div className={`${styles.box} ${styles.notice}`}>{t('submit_notice')}</div>
           <div>*{t('required')}</div>
           <div className={styles.submit}>
-            <button className={styles.submitButton} onClick={submitPost} disabled={isUploadingMedia}>
+            <button className={styles.submitButton} onClick={submitPost} disabled={isUploadingMedia || Boolean(linkRequirementError)}>
               {t('submit')}
             </button>
           </div>

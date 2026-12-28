@@ -656,5 +656,8 @@
   "local_community_karma": "คาร์มาแยกตามชุมชนในอุปกรณ์นี้",
   "rpc_saved_status": "{{status}} (การเชื่อมต่อ RPC ที่บันทึกไว้)",
   "rpc_not_configured": "ยังไม่ได้บันทึก URL ของ RPC",
-  "local_account_backup_notice": "คีย์บัญชีของคุณเก็บอยู่ในอุปกรณ์นี้ Seedit ไม่ได้สำรองข้อมูลคีย์โดยอัตโนมัติ"
+  "local_account_backup_notice": "คีย์บัญชีของคุณเก็บอยู่ในอุปกรณ์นี้ Seedit ไม่ได้สำรองข้อมูลคีย์โดยอัตโนมัติ",
+  "post_link_rules": "ลิงก์ในโพสต์",
+  "post_requires_link": "โพสต์ต้องมีลิงก์ HTTPS",
+  "post_requires_media": "โพสต์ต้องมีลิงก์ HTTPS ที่เชื่อมไปยังไฟล์รูปภาพ วิดีโอ หรือเสียงโดยตรง"
 }

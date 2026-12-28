@@ -656,5 +656,8 @@
   "local_community_karma": "此设备上各社区的声望",
   "rpc_saved_status": "{{status}}（已保存的 RPC 连接）",
   "rpc_not_configured": "尚未保存 RPC 地址",
-  "local_account_backup_notice": "你的账户密钥保存在这台设备上。Seedit 不会自动备份密钥。"
+  "local_account_backup_notice": "你的账户密钥保存在这台设备上。Seedit 不会自动备份密钥。",
+  "post_link_rules": "帖子链接",
+  "post_requires_link": "帖子必须包含 HTTPS 链接。",
+  "post_requires_media": "帖子必须包含直达图片、视频或音频文件的 HTTPS 链接。"
 }

@@ -5,6 +5,7 @@ import { type Comment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { startPostingAnalytics } from '../lib/posting-analytics';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { getMaxPostGalleryItems } from '../lib/utils/media-utils';
+import { getPostLinkError, getPostLinkRequirements } from '../lib/utils/post-link-utils';
 import { isValidURL } from '../lib/utils/url-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
 import { getCommunityIdentifier } from './use-community-identifier';
@@ -33,6 +34,9 @@ const useSubmitPost = () => {
   const shortAddress = communityAddress ? getShortDisplayAddress(communityAddress) : undefined;
   const { isOffline, offlineTitle } = useIsCommunityOffline(community);
   const maxGalleryItems = getMaxPostGalleryItems(community?.features);
+  const requirements = getPostLinkRequirements(community?.features);
+  const linkError = getPostLinkError(link, requirements);
+  const linkRequirementError = linkError ? t(linkError) : undefined;
   // The limit is known only once the community's record loads; until then the community decides on publish.
   const galleryError =
     gallery && community?.updatedAt && gallery.length > maxGalleryItems
@@ -57,6 +61,10 @@ const useSubmitPost = () => {
   const submitPost = () => {
     if (!requireSignIn()) return;
     const attempt = startPostingAnalytics({ kind: 'post' });
+    if (linkRequirementError) {
+      attempt.finish('post_validation_failed');
+      return;
+    }
     if (!title) {
       attempt.finish('post_validation_failed');
       alert(`Missing title`);
@@ -94,7 +102,18 @@ const useSubmitPost = () => {
     window.scrollTo(0, 0);
   }, []);
 
-  return { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, submitPost };
+  return {
+    communityAddress,
+    community,
+    shortAddress,
+    isOffline,
+    offlineTitle,
+    maxGalleryItems,
+    galleryError,
+    linkRequired: requirements.requirePostLink,
+    linkRequirementError,
+    submitPost,
+  };
 };
 
 export default useSubmitPost;

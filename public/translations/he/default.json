@@ -656,5 +656,8 @@
   "local_community_karma": "קארמה לפי קהילה במכשיר הזה",
   "rpc_saved_status": "{{status}} (חיבור RPC שמור)",
   "rpc_not_configured": "לא נשמרה כתובת URL של RPC",
-  "local_account_backup_notice": "מפתח החשבון שלך שמור במכשיר הזה. Seedit לא מגבה אותו באופן אוטומטי."
+  "local_account_backup_notice": "מפתח החשבון שלך שמור במכשיר הזה. Seedit לא מגבה אותו באופן אוטומטי.",
+  "post_link_rules": "קישורים בפוסטים",
+  "post_requires_link": "כל פוסט חייב לכלול קישור HTTPS.",
+  "post_requires_media": "כל פוסט חייב לכלול קישור HTTPS ישיר לתמונה, לסרטון או לקובץ שמע."
 }

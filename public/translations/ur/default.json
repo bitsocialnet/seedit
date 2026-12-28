@@ -656,5 +656,8 @@
   "local_community_karma": "اس ڈیوائس پر ہر کمیونٹی کا کرما",
   "rpc_saved_status": "{{status}} (محفوظ کردہ RPC کنکشن)",
   "rpc_not_configured": "کوئی RPC URL محفوظ نہیں ہے",
-  "local_account_backup_notice": "آپ کے اکاؤنٹ کی کلید اس ڈیوائس پر محفوظ ہے۔ Seedit خود بخود اس کی بیک اپ کاپی نہیں بناتا۔"
+  "local_account_backup_notice": "آپ کے اکاؤنٹ کی کلید اس ڈیوائس پر محفوظ ہے۔ Seedit خود بخود اس کی بیک اپ کاپی نہیں بناتا۔",
+  "post_link_rules": "پوسٹس کے لنکس",
+  "post_requires_link": "پوسٹس میں HTTPS لنک شامل ہونا ضروری ہے۔",
+  "post_requires_media": "پوسٹس میں تصویر، ویڈیو یا آڈیو فائل کا براہ راست HTTPS لنک شامل ہونا ضروری ہے۔"
 }
