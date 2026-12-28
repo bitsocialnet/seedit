@@ -157,6 +157,11 @@
   box-shadow: inset 3px 0 0 var(--m-accent);
 }
 
+.newBadge {
+  background: color-mix(in srgb, var(--m-accent) 15%, transparent);
+  color: var(--m-text);
+}
+
 .placeholder,
 .reason,
 .stateString {

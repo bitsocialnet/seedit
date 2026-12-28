@@ -124,6 +124,15 @@
   text-transform: lowercase;
 }
 
+.newEntry {
+  background-color: var(--yellow-highlight);
+}
+
+.newBadge {
+  margin-inline-end: 4px;
+  color: var(--text);
+}
+
 .stateString {
   font-size: x-small;
   color: var(--text-info);

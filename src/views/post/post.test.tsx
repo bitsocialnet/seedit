@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import '../../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -14,7 +15,7 @@ const testState = vi.hoisted(() => ({
   post: { cid: 'post-cid', communityAddress: 'example.bso', timestamp: 1, title: 'Test post', replyCount: 2 } as Record<string, any>,
   otherComments: {} as Record<string, Record<string, any>>,
   search: '',
-  account: { author: { address: 'reader.bso' } },
+  account: { id: 'alice', author: { address: 'reader.bso' } },
   ownCids: new Set<string>(),
   replies: [] as Record<string, any>[],
   loadMore: undefined as (() => Promise<void>) | undefined,
@@ -33,7 +34,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
   useCommunity: () => ({ title: 'Example' }),
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
   useLocation: () => ({ pathname: '/s/example.bso/comments/post-cid', search: testState.search }),
@@ -92,6 +93,41 @@ describe('Post reply identity', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+  });
+
+  it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      await render();
+      const picker = container.querySelector<HTMLSelectElement>('[aria-label="highlight_comments_since"]');
+      expect(picker?.value).toBe('123');
+      expect(Array.from(picker!.options, (item) => item.value)).toEqual(['123', '100', '']);
+      await act(async () => {
+        picker!.value = '100';
+        picker!.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await render();
+      expect(picker?.value).toBe('100');
+      expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number), 123, 100]]);
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('does not record a partial thread or any visits while the setting is off', async () => {
+    await render();
+    expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    try {
+      testState.post = { ...loadedPost, parentCid: 'parent', postCid: 'thread' };
+      await render();
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+    } finally {
+      localStorage.clear();
+    }
   });
 
   it('keeps a failed reply available for retry without counting it as a comment', async () => {

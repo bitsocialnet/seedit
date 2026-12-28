@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import useNsfwCommunityVisibility from '../../hooks/use-nsfw-community-visibility';
+import { useHighlightCommentsSetting } from '../../hooks/use-highlight-comments-setting';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { SettingsSection, SettingsSwitch, settingsStyles } from '../../components/modern-settings-section';
 
-/** What the modern interface shows: NSFW media and NSFW default communities. */
+/** Content preferences shared with the classic interface. */
 const ContentSettings = () => {
   const { t } = useTranslation();
   const blurNsfwThumbnails = useContentOptionsStore((state) => state.blurNsfwThumbnails);
   const setBlurNsfwThumbnails = useContentOptionsStore((state) => state.setBlurNsfwThumbnails);
   const { hideNsfwCommunities, changeVisibility } = useNsfwCommunityVisibility();
+  const { id, enabled, setEnabled } = useHighlightCommentsSetting();
 
   return (
     <>
@@ -27,6 +29,19 @@ const ContentSettings = () => {
           />
         </div>
       </SettingsSection>
+      {id && (
+        <SettingsSection title={t('comments')}>
+          <div className={settingsStyles.rows}>
+            <SettingsSwitch
+              id='modern-settings-highlight-comments'
+              label={t('highlight_new_comments')}
+              hint={t('highlight_new_comments_tip')}
+              checked={enabled}
+              onChange={setEnabled}
+            />
+          </div>
+        </SettingsSection>
+      )}
     </>
   );
 };

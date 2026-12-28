@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import useNsfwCommunityVisibility from '../../../hooks/use-nsfw-community-visibility';
+import { useHighlightCommentsSetting } from '../../../hooks/use-highlight-comments-setting';
 import styles from './content-options.module.css';
 import useContentOptionsStore from '../../../stores/use-content-options-store';
 import { useInfiniteFeedEnabled } from '../../../hooks/use-feed-pagination';
@@ -172,6 +173,7 @@ const FeedOptions = () => {
 
 const ContentOptions = () => {
   const { t } = useTranslation();
+  const { id, enabled, setEnabled } = useHighlightCommentsSetting();
 
   return (
     <div className={styles.content}>
@@ -193,6 +195,26 @@ const ContentOptions = () => {
           <FeedOptions />
         </span>
       </div>
+      {id && (
+        <div className={styles.category}>
+          <span className={styles.categoryTitle}>{t('comments')}</span>
+          <div className={styles.categorySettings}>
+            <label>
+              <input
+                id='highlight-comments'
+                type='checkbox'
+                checked={enabled}
+                onChange={(event) => setEnabled(event.target.checked)}
+                aria-describedby='highlight-comments-tip'
+              />{' '}
+              {t('highlight_new_comments')}
+            </label>
+            <p id='highlight-comments-tip' className={styles.hint}>
+              {t('highlight_new_comments_tip')}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
