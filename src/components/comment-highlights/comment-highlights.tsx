@@ -20,21 +20,26 @@ const CommentHighlights = ({ cid, modern = false, children }: { cid?: string; mo
       captured.current = undefined;
       return;
     }
+    let active = true;
+    const canCapture = () => active && document.visibilityState !== 'hidden' && captured.current !== key;
     const capture = () => {
-      if (document.visibilityState === 'hidden' || captured.current === key) return;
-      captured.current = key;
+      if (!canCapture()) return;
       void withVisitLock(id, () => {
-        if (visitSession(id) !== session || captured.current !== key) return;
+        // The reader can hide or leave the thread while another tab holds the lock.
+        if (!canCapture() || visitSession(id) !== session) return;
         const previous = recordVisit(id, cid);
+        captured.current = key;
         setVisit({ key, previous, since: previous[0] });
       }).catch(() => {
         // A refused storage lock must not prevent the thread from rendering.
-        if (captured.current === key) captured.current = undefined;
       });
     };
     capture();
     document.addEventListener('visibilitychange', capture);
-    return () => document.removeEventListener('visibilitychange', capture);
+    return () => {
+      active = false;
+      document.removeEventListener('visibilitychange', capture);
+    };
   }, [cid, id, key, session]);
 
   const current = visit?.key === key ? visit : undefined;

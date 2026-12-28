@@ -146,6 +146,46 @@ describe('Post reply identity', () => {
     }
   });
 
+  it.each(['closed', 'hidden'])('skips a queued visit if the page is %s before the lock arrives', async (state) => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const original = Object.getOwnPropertyDescriptor(navigator, 'locks');
+    const pending: (() => void)[] = [];
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: (_key: string, work: () => void) =>
+          new Promise<void>((resolve) => {
+            pending.push(() => {
+              work();
+              resolve();
+            });
+          }),
+      },
+    });
+    try {
+      await render();
+      expect(pending).toHaveLength(1);
+      if (state === 'closed') await act(async () => root.render(null));
+      else visible.mockReturnValue('hidden');
+      await act(async () => pending.shift()!());
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+      if (state === 'hidden') {
+        visible.mockReturnValue('visible');
+        await act(async () => {
+          document.dispatchEvent(new Event('visibilitychange'));
+          pending.shift()!();
+        });
+        expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number)]]);
+      }
+    } finally {
+      if (original) Object.defineProperty(navigator, 'locks', original);
+      else Reflect.deleteProperty(navigator, 'locks');
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
   it('does not record a partial thread or any visits while the setting is off', async () => {
     await render();
     expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
