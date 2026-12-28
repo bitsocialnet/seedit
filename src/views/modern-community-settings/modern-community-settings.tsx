@@ -362,6 +362,7 @@ const ModernCommunitySettings = () => {
     isOwnerOrAdmin,
     isReadOnly,
     isChallengesReadOnly,
+    canFetchThumbnails,
     challengeNames,
     challengesSettings,
     isSaving,
@@ -491,7 +492,7 @@ const ModernCommunitySettings = () => {
           <CreationOptions isCreating={isCreating}>
             <GalleryLimitField features={features} isReadOnly={isReadOnly} />
             <SettingsSection id='post-links' title={t('post_link_rules')}>
-              <PostLinkRules features={features} isReadOnly={isReadOnly} />
+              <PostLinkRules features={features} isReadOnly={isReadOnly} canFetchThumbnails={canFetchThumbnails} />
             </SettingsSection>
             <ModeratorsEditor isReadOnly={isReadOnly} />
             <ChallengeEditor

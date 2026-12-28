@@ -116,6 +116,15 @@ describe('ModernCommunityDataEditor', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
   });
 
+  it('cannot switch on thumbnail requests from a browser by editing the JSON', async () => {
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const original = JSON.parse(editor().value);
+    await type(JSON.stringify({ ...original, settings: { ...original.settings, fetchThumbnailUrls: true } }));
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+  });
+
   it('keeps editing and saving the open community when its communityAddress is changed in the JSON', async () => {
     await act(async () => root.render(createElement(ModernCommunityDataEditor)));
     const edited = JSON.stringify({ ...JSON.parse(editor().value), title: 'Edited title', communityAddress: 'other.bso' });

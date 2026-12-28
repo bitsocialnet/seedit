@@ -58,6 +58,7 @@ vi.mock('../../hooks/use-directory-list', () => ({
 
 // the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
 vi.mock('../../hooks/use-sign-in', () => ({
+  getActiveAccount: () => testState.account,
   useRequireSignIn: () => () => true,
   useSignIn: () => ({ available: testState.createsOnDefaultHost, signedIn: testState.signedIn }),
 }));
@@ -327,6 +328,78 @@ describe('ModernCommunitySettings', () => {
     await act(async () => container.querySelector('form')!.requestSubmit());
     expect(testState.lastEditOptions?.suggested).toEqual({ uiType: 'author', bannerUrl: 'https://example.com/banner.png', primaryColor: '#123456' });
     expect(testState.lastEditOptions?.settings).toEqual(testState.community.settings);
+  });
+
+  it('only offers thumbnail requests on the desktop RPC that runs this community', async () => {
+    const rpc = 'ws://localhost:9138';
+    const pkcOptions = { pkcRpcClientsOptions: [rpc] };
+    const pkc = { clients: { pkcRpcClients: { [rpc]: {} } }, communities: [{ publicKey: 'key', address: 'example.bso' }] };
+    const owner = { ...testState.account, id: 'alice', pkcOptions, pkc };
+    testState.account = owner;
+    testState.community = { ...testState.community, publicKey: 'key', settings: { ...testState.community.settings, fetchThumbnailUrls: true } };
+    const option = () => container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    vi.stubGlobal('defaultPkcOptions', pkcOptions);
+    await render();
+    expect(option()).toBeNull();
+    vi.stubGlobal('electronApi', { isElectron: true });
+    for (const change of [
+      { pkcOptions: { pkcRpcClientsOptions: [rpc, 'wss://remote.example'] } },
+      { pkcOptions: { pkcRpcClientsOptions: ['ws://localhost:9138@remote.example'] } },
+      { pkc: { ...pkc, clients: { pkcRpcClients: { 'wss://remote.example': {} } } } },
+      { pkc: { ...pkc, communities: [{ address: 'elsewhere.bso', publicKey: 'key' }] } },
+      { pkc: { ...pkc, communities: [{ address: 'example.bso', publicKey: 'another' }] } },
+      { author: { address: 'reader.bso' } },
+    ]) {
+      testState.account = { ...owner, ...change };
+      await render();
+      expect(option()).toBeNull();
+    }
+    testState.account = owner;
+    await render();
+    expect(option()?.checked).toBe(true);
+    // Saving an unrelated field must not forward the existing enabled setting onto a different client.
+    testState.account = { ...owner, pkc: { ...pkc, clients: { pkcRpcClients: { 'wss://remote.example': {} } } } };
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    testState.account = owner;
+    await render();
+    await act(async () => option()!.click());
+    expect(testState.lastEditOptions?.settings.fetchThumbnailUrls).toBe(false);
+    testState.rpcState = 'disconnected';
+    await render();
+    expect(option()).toBeNull();
+  });
+
+  it('refuses to enable a thumbnail draft after a silent account change or a switch to Forge', async () => {
+    const rpc = 'ws://localhost:9138';
+    const pkcOptions = { pkcRpcClientsOptions: [rpc] };
+    vi.stubGlobal('defaultPkcOptions', pkcOptions);
+    vi.stubGlobal('electronApi', { isElectron: true });
+    vi.stubGlobal(
+      'confirm',
+      vi.fn(() => true),
+    );
+    testState.account = {
+      ...testState.account,
+      id: 'alice',
+      pkcOptions,
+      pkc: { clients: { pkcRpcClients: { [rpc]: {} } }, communities: [{ publicKey: 'key', address: 'example.bso' }] },
+    };
+    testState.community.publicKey = 'key';
+    await render();
+    const option = container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    expect(option?.checked).toBe(false);
+    await act(async () => option!.click());
+    testState.account = { ...testState.account, id: 'bob' };
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+    testState.hostedState = { status: 'connected', community: { ...testState.community }, challenges: testState.connectedRpc.pkcRpcSettings.challenges };
+    await render();
+    expect(container.querySelector('[name="fetchThumbnailUrls"]')).toBeNull();
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.hostEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
   });
 
   it('sets and clears the hosted author profile picture through the existing Forge save flow', async () => {
