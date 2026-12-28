@@ -14,7 +14,10 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const LocationProbe = () => createElement('output', null, useLocation().pathname);
+const LocationProbe = () => {
+  const { pathname, search } = useLocation();
+  return createElement('output', null, pathname + search);
+};
 
 let container: HTMLDivElement;
 let root: Root;
@@ -51,14 +54,14 @@ describe('ValidFeedRoute', () => {
     container.remove();
   });
 
-  it.each(['/', '/new', '/hot/2w', '/active/3d', '/top/1w', '/topAll/all'])('renders the feed at %s', async (path) => {
+  it.each(['/', '/new', '/hot/2w', '/active/3d', '/top/1w', '/topAll/all', '/top?t=1h', '/top?t=7d'])('renders the feed at %s', async (path) => {
     await renderAt(path);
 
     expect(container.querySelector('main')?.textContent).toBe('feed');
     expect(container.querySelector('h1')).toBeNull();
   });
 
-  it.each(['/foo', '/hot/badfilter', '/top/2w', '/new/0d'])('renders not found at %s without changing the URL', async (path) => {
+  it.each(['/foo', '/hot/badfilter', '/top/2w', '/top?t=invalid', '/new/0d'])('renders not found at %s without changing the URL', async (path) => {
     await renderAt(path);
 
     expect(container.querySelector('main')).toBeNull();

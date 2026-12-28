@@ -49,11 +49,11 @@ describe('useTimeFilter', () => {
   });
 
   it.each([
-    ['home', 'sessionTimeFilter-home', '/:sortType/:timeFilterName?', '/top', '/top/1w'],
-    ['all', 'sessionTimeFilter-all', '/s/all/:sortType/:timeFilterName?', '/s/all/top', '/s/all/top/1w'],
-    ['moderated', 'sessionTimeFilter-mod', '/s/mod/:sortType/:timeFilterName?', '/s/mod/top', '/s/mod/top/1w'],
-    ['community', 'sessionTimeFilter-community-example.bso', '/s/:communityAddress/:sortType/:timeFilterName?', '/s/example.bso/top', '/s/example.bso/top/1w'],
-    ['domain', 'sessionTimeFilter-domain-example.com', '/domain/:domain/:sortType/:timeFilterName?', '/domain/example.com/top', '/domain/example.com/top/1w'],
+    ['home', 'sessionTimeFilter-home', '/:sortType/:timeFilterName?', '/top', '/top?t=1w'],
+    ['all', 'sessionTimeFilter-all', '/s/all/:sortType/:timeFilterName?', '/s/all/top', '/s/all/top?t=1w'],
+    ['moderated', 'sessionTimeFilter-mod', '/s/mod/:sortType/:timeFilterName?', '/s/mod/top', '/s/mod/top?t=1w'],
+    ['community', 'sessionTimeFilter-community-example.bso', '/s/:communityAddress/:sortType/:timeFilterName?', '/s/example.bso/top', '/s/example.bso/top?t=1w'],
+    ['domain', 'sessionTimeFilter-domain-example.com', '/domain/:domain/:sortType/:timeFilterName?', '/domain/example.com/top', '/domain/example.com/top?t=1w'],
   ])('returns an explicit remembered top route for the %s feed', async (_view, sessionKey, routePath, initialEntry, expectedPath) => {
     sessionStorage.setItem(sessionKey, '1w');
 
@@ -63,12 +63,35 @@ describe('useTimeFilter', () => {
     expect(result?.timeFilterName).toBe('1w');
   });
 
-  it('does not replace an explicit top route', async () => {
+  it.each([
+    ['24h', '24h', 86400],
+    ['7d', '1w', 604800],
+    ['all', 'all', undefined],
+  ])('honors an explicit ?t=%s instead of the saved preference', async (input, name, seconds) => {
+    sessionStorage.setItem('sessionTimeFilter-home', '1m');
+    await renderRoute('/:sortType/:timeFilterName?', '/top?t=' + input);
+    expect(result?.preferredTopTimeFilterPath).toBeNull();
+    expect(result?.timeFilterName).toBe(name);
+    expect(result?.timeFilterSeconds).toBe(seconds);
+  });
+
+  it('moves a legacy top time segment into the query without losing other parameters', async () => {
     sessionStorage.setItem('sessionTimeFilter-home', '1w');
 
-    await renderRoute('/:sortType/:timeFilterName?', '/top/24h');
-    expect(result?.preferredTopTimeFilterPath).toBeNull();
+    await renderRoute('/:sortType/:timeFilterName?', '/top/24h/?other=here&t=1m');
+    expect(result?.preferredTopTimeFilterPath).toBe('/top?other=here&t=24h');
     expect(result?.timeFilterName).toBe('24h');
+  });
+
+  it('replaces an encoded legacy sort and time segment together, preserving the community name', async () => {
+    await renderRoute('/s/:communityAddress/:sortType/:timeFilterName?', '/s/topAll/%74opAll/%31w/?from=old');
+    expect(result?.preferredTopTimeFilterPath).toBe('/s/topAll/top?from=old&t=1w');
+    expect(result?.timeFilterSeconds).toBe(604800);
+  });
+
+  it('keeps an explicit query while migrating the old sort name', async () => {
+    await renderRoute('/:sortType/:timeFilterName?', '/topAll?t=1m');
+    expect(result?.preferredTopTimeFilterPath).toBe('/top?t=1m');
   });
 
   it('falls back to all time when session storage cannot be read', async () => {
