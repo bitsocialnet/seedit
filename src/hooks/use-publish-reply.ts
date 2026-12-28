@@ -1,9 +1,12 @@
 import { useCallback, useMemo, useRef } from 'react';
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import usePublishReplyStore from '../stores/use-publish-reply-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
 import { useRequireSignIn } from './use-sign-in';
+
+// An inbox row can unmount while its save is in flight. The draft's identity survives the remount.
+const savingReplies = new WeakMap<object, Set<string | undefined>>();
 
 const replyFields = (parentCid: string, communityAddress: string, postCid?: string) => {
   const update = (changes: Comment) => {
@@ -19,6 +22,7 @@ const replyFields = (parentCid: string, communityAddress: string, postCid?: stri
 };
 
 const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; communityAddress: string; postCid: string | undefined }) => {
+  const accountId = useAccount()?.id;
   const publishReplyOptions = usePublishReplyStore((state) => state.publishReplyOptions[cid]);
   const setPublishReplyOptions = useMemo(() => replyFields(cid, communityAddress, postCid), [cid, communityAddress, postCid]);
   const publishedDraftRef = useRef<Comment | undefined>(undefined);
@@ -39,11 +43,19 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
 
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishReplyOptions, restorePublishedDraft);
   const requireSignIn = useRequireSignIn();
-  const publishReply = (attempt?: PostingAnalyticsAttempt) => {
+  const publishReply = async (attempt?: PostingAnalyticsAttempt) => {
     // the draft stays in the form while the user signs up
-    if (!requireSignIn()) return;
+    if (!requireSignIn() || !publishReplyOptions || usePublishReplyStore.getState().publishReplyOptions[cid] !== publishReplyOptions) return;
+    const saving = savingReplies.get(publishReplyOptions) ?? new Set<string | undefined>();
+    if (saving.has(accountId)) return;
+    saving.add(accountId);
+    savingReplies.set(publishReplyOptions, saving);
     publishedDraftRef.current = publishReplyOptions;
-    publishComment(attempt);
+    try {
+      await publishComment(attempt, resetPublishReplyOptions);
+    } finally {
+      saving.delete(accountId);
+    }
   };
 
   return { setPublishReplyOptions, resetPublishReplyOptions, replyIndex: index, publishReply, publishReplyOptions };
