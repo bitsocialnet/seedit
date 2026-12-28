@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import useCommunityPreference from '../../hooks/use-community-preference';
-import { savePreference } from '../../lib/utils/community-preferences';
+import { savePreference } from '../../stores/community-preferences';
 import styles from './ignored-roles.module.css';
 
 export const IgnoreRole = ({ address, onIgnore }: { address: string; onIgnore: (address: string) => void }) => {
