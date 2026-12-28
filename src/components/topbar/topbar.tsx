@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useRef, useState, useMemo, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAccount, useAccountCommunities } from '@bitsocial/bitsocial-react-hooks';
+import { useAccountCommunities } from '@bitsocial/bitsocial-react-hooks';
+import useSubscriptionOrder, { type ReorderLink } from '../../hooks/use-subscription-order';
 import { isAllView, isHomeView, isModView } from '../../lib/utils/view-utils';
 import { getCompactCommunityDisplayName } from '../../lib/utils/address-utils';
 import useContentOptionsStore from '../../stores/use-content-options-store';
@@ -29,10 +30,22 @@ const useOpenedDirectoryCode = () => {
   };
 };
 
-const CommunityLink = ({ address, path, className, children }: { address: string; path: string; className: string; children: ReactNode }) => {
+const CommunityLink = ({
+  address,
+  path,
+  className,
+  children,
+  reorder,
+}: {
+  address: string;
+  path: string;
+  className: string;
+  children: ReactNode;
+  reorder?: ReorderLink;
+}) => {
   const prefetchCommunity = usePrefetchIntent({ communityAddress: address });
   return (
-    <Link to={path} className={className} {...prefetchCommunity}>
+    <Link to={path} className={className} {...prefetchCommunity} {...reorder?.(address)}>
       {children}
     </Link>
   );
@@ -40,9 +53,7 @@ const CommunityLink = ({ address, path, className, children }: { address: string
 
 export const CommunitiesDropdown = () => {
   const { t } = useTranslation();
-  const account = useAccount();
-  const subscriptions = useMemo(() => account?.subscriptions, [account?.subscriptions]);
-  const reversedSubscriptions = useMemo(() => (subscriptions ? [...subscriptions].reverse() : []), [subscriptions]);
+  const { subscriptions, reorder } = useSubscriptionOrder('vertical');
   const defaultCommunities = useDefaultSubscriptions();
   const getOpenedDirectoryCode = useOpenedDirectoryCode();
   const defaultCommunityByAddress = new Map(defaultCommunities.map((community) => [community.address, community]));
@@ -75,11 +86,11 @@ export const CommunitiesDropdown = () => {
     <div className={`${styles.dropdown} ${styles.subsDropdown}`} ref={subsDropdownRef} onClick={toggleSubsDropdown}>
       <span className={styles.selectedTitle}>{t('my_communities')}</span>
       <div className={`${styles.dropChoices} ${styles.subsDropChoices} ${subsDropdownClass}`} ref={subsdropdownItemsRef}>
-        {reversedSubscriptions?.map((subscription: string) => {
+        {subscriptions.map((subscription) => {
           const directoryCode = getOpenedDirectoryCode(defaultCommunityByAddress.get(subscription));
           const { displayName, path } = getTopbarCommunityLink({ address: subscription, directoryCode });
           return (
-            <Link key={subscription} to={path} className={styles.dropdownItem}>
+            <Link key={subscription} to={path} className={styles.dropdownItem} {...reorder(subscription)}>
               {displayName}
             </Link>
           );
@@ -107,11 +118,9 @@ const TopBar = memo(() => {
   const { accountCommunities } = useAccountCommunities();
   const accountCommunityAddresses = useMemo(() => Object.keys(accountCommunities), [accountCommunities]);
 
-  const account = useAccount();
-  const subscriptions = useMemo(() => account?.subscriptions, [account?.subscriptions]);
-  const reversedSubscriptions = useMemo(() => (subscriptions ? [...subscriptions].reverse() : []), [subscriptions]);
+  const { subscriptions, reorder } = useSubscriptionOrder('horizontal');
 
-  const subscriptionSet = new Set(subscriptions ?? []);
+  const subscriptionSet = new Set(subscriptions);
   const defaultCommunityByAddress = new Map(defaultCommunities.map((community) => [community.address, community]));
   const filteredDefaultCommunities = defaultCommunities.filter(({ address }) => !subscriptionSet.has(address));
   const { communityAddress: activeCommunityAddress, directoryCode: activeDirectoryCode } = useResolvedCommunityRoute();
@@ -141,15 +150,15 @@ const TopBar = memo(() => {
                 </Link>
               </li>
             )}
-            {subscriptions?.length > 0 && <span className={styles.separator}> | </span>}
-            {reversedSubscriptions?.map((subscription: string, index: number) => {
+            {subscriptions.length > 0 && <span className={styles.separator}> | </span>}
+            {subscriptions.map((subscription, index) => {
               const directoryCode = getOpenedDirectoryCode(defaultCommunityByAddress.get(subscription));
               const { displayName, path } = getTopbarCommunityLink({ address: subscription, directoryCode });
               const isActive = directoryCode ? activeDirectoryCode === directoryCode : activeCommunityAddress === subscription;
               return (
                 <li key={subscription}>
                   {index !== 0 && <span className={styles.separator}>-</span>}
-                  <CommunityLink address={subscription} path={path} className={isActive ? styles.selected : styles.choice}>
+                  <CommunityLink address={subscription} path={path} className={isActive ? styles.selected : styles.choice} reorder={reorder}>
                     {displayName}
                   </CommunityLink>
                 </li>

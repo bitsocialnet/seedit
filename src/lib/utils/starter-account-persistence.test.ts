@@ -1,3 +1,6 @@
+// @vitest-environment jsdom
+
+import '../test-utils/jsdom-storage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarterAccount } from './starter-account';
 import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate } from './starter-account-persistence';
@@ -53,6 +56,20 @@ describe('deleteAccountAfterStarterWrites', () => {
       delete accounts[accountId];
       fake.state.accounts = accounts;
     });
+  });
+
+  it('forgets only the deleted account’s saved subscription order after a successful deletion', async () => {
+    const ownKey = 'seedit:subscription-order:' + account.id;
+    const otherKey = 'seedit:subscription-order:second';
+    localStorage.setItem(ownKey, '["one.bso"]');
+    localStorage.setItem(otherKey, '["two.bso"]');
+    fake.deleteAccount.mockRejectedValueOnce(new Error('offline'));
+    await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('offline');
+    expect(localStorage.getItem(ownKey)).toBe('["one.bso"]');
+    deleteCanFinish.resolve();
+    await deleteAccountAfterStarterWrites(account.name);
+    expect(localStorage.getItem(ownKey)).toBeNull();
+    expect(localStorage.getItem(otherKey)).toBe('["two.bso"]');
   });
 
   it('deletes the account only after a default-communities write in flight has landed', async () => {
