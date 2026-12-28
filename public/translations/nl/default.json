@@ -644,5 +644,10 @@
   "bug_unconfirmed": "Ontvangst niet bevestigd. Controleer het meldingenforum voordat je de melding opnieuw verstuurt.",
   "bug_invalid": "Controleer of je bericht privésleutels, wachtwoorden of niet-ondersteunde tekens bevat.",
   "bug_privacy": "SpamBlocker slaat je melding en IP-adres op en deelt je IP-adres om te controleren op misbruik. Als je inlogt, wordt je account aan de melding gekoppeld.",
-  "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw."
+  "bug_declined": "De community heeft deze melding afgewezen. Controleer je bericht en probeer het opnieuw.",
+  "mark_read": "markeren als gelezen",
+  "mark_unread": "markeren als ongelezen",
+  "dismiss_notification": "uit inbox verwijderen",
+  "dismiss_all_notifications": "inbox leegmaken",
+  "dismiss_all_notifications_confirm": "Alle meldingen uit je inbox verwijderen? Berichten en reacties blijven behouden."
 }

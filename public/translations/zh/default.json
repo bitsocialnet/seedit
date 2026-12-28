@@ -644,5 +644,10 @@
   "bug_unconfirmed": "尚未确认报告是否送达。请先查看错误报告版块，再决定是否重新发送。",
   "bug_invalid": "请检查消息中是否包含私钥、密码或不支持的字符。",
   "bug_privacy": "SpamBlocker 会保存你的报告和 IP 地址，并共享你的 IP 地址以检查是否存在滥用行为。登录后，你的账号将与此报告关联。",
-  "bug_declined": "社区拒绝了这份报告。请检查消息内容后重试。"
+  "bug_declined": "社区拒绝了这份报告。请检查消息内容后重试。",
+  "mark_read": "标为已读",
+  "mark_unread": "标为未读",
+  "dismiss_notification": "从收件箱移除",
+  "dismiss_all_notifications": "清空收件箱",
+  "dismiss_all_notifications_confirm": "移除收件箱中的所有通知？帖子和评论将会保留。"
 }

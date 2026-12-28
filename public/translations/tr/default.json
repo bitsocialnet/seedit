@@ -644,5 +644,10 @@
   "bug_unconfirmed": "Raporun ulaştığı doğrulanamadı. Tekrar göndermeden önce hata raporları forumunu kontrol edin.",
   "bug_invalid": "Mesajınızda özel anahtar, parola veya desteklenmeyen karakter olup olmadığını kontrol edin.",
   "bug_privacy": "SpamBlocker raporunuzu ve IP adresinizi saklar. Kötüye kullanımı tespit etmek için IP adresinizi paylaşır. Oturum açarsanız hesabınız raporla ilişkilendirilir.",
-  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin."
+  "bug_declined": "Topluluk bu raporu reddetti. Mesajınızı kontrol edip tekrar deneyin.",
+  "mark_read": "okundu olarak işaretle",
+  "mark_unread": "okunmadı olarak işaretle",
+  "dismiss_notification": "gelen kutusundan kaldır",
+  "dismiss_all_notifications": "gelen kutusunu temizle",
+  "dismiss_all_notifications_confirm": "Gelen kutusundaki tüm bildirimler kaldırılsın mı? Gönderiler ve yorumlar kalır."
 }

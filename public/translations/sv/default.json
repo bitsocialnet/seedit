@@ -644,5 +644,10 @@
   "bug_unconfirmed": "Leveransen har inte bekräftats. Kontrollera forumet för felrapporter innan du skickar igen.",
   "bug_invalid": "Kontrollera om meddelandet innehåller privata nycklar, lösenord eller tecken som inte stöds.",
   "bug_privacy": "SpamBlocker sparar din rapport och din IP-adress och delar IP-adressen för att upptäcka missbruk. Om du loggar in kopplas ditt konto till rapporten.",
-  "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen."
+  "bug_declined": "Gemenskapen avvisade rapporten. Kontrollera ditt meddelande och försök igen.",
+  "mark_read": "markera som läst",
+  "mark_unread": "markera som oläst",
+  "dismiss_notification": "ta bort från inkorgen",
+  "dismiss_all_notifications": "töm inkorgen",
+  "dismiss_all_notifications_confirm": "Ta bort alla aviseringar från inkorgen? Inläggen och kommentarerna finns kvar."
 }

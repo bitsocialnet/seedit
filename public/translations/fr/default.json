@@ -644,5 +644,10 @@
   "bug_unconfirmed": "Réception non confirmée. Consultez le forum des rapports de bugs avant de renvoyer le rapport.",
   "bug_invalid": "Vérifiez que le message ne contient ni clés privées, ni mots de passe, ni caractères non pris en charge.",
   "bug_privacy": "SpamBlocker conserve votre rapport et votre adresse IP et partage votre adresse IP pour détecter les abus. Si vous vous connectez, votre compte sera associé au rapport.",
-  "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez."
+  "bug_declined": "La communauté a refusé ce rapport. Vérifiez votre message et réessayez.",
+  "mark_read": "marquer comme lue",
+  "mark_unread": "marquer comme non lue",
+  "dismiss_notification": "retirer de la boîte de réception",
+  "dismiss_all_notifications": "vider la boîte de réception",
+  "dismiss_all_notifications_confirm": "Retirer toutes les notifications de votre boîte de réception ? Les publications et les commentaires seront conservés."
 }

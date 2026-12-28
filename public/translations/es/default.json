@@ -644,5 +644,10 @@
   "bug_unconfirmed": "No se ha confirmado la entrega. Consulta el foro de informes de errores antes de volver a enviarlo.",
   "bug_invalid": "Comprueba si el mensaje contiene claves privadas, contraseñas o caracteres no admitidos.",
   "bug_privacy": "SpamBlocker guarda tu informe y tu dirección IP y comparte tu IP para detectar abusos. Si inicias sesión, tu cuenta quedará vinculada al informe.",
-  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo."
+  "bug_declined": "La comunidad ha rechazado este informe. Revisa tu mensaje e inténtalo de nuevo.",
+  "mark_read": "marcar como leída",
+  "mark_unread": "marcar como no leída",
+  "dismiss_notification": "quitar de la bandeja de entrada",
+  "dismiss_all_notifications": "vaciar bandeja de entrada",
+  "dismiss_all_notifications_confirm": "¿Quitar todas las notificaciones de la bandeja de entrada? Las publicaciones y los comentarios se conservarán."
 }

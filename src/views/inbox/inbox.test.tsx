@@ -30,6 +30,9 @@ const testState = vi.hoisted(() => ({
   account: { unreadNotificationCount: 2 } as Record<string, unknown>,
   notifications: [] as NotificationFixture[],
   markAsRead: vi.fn(),
+  markAsUnread: vi.fn(),
+  deleteNotification: vi.fn(),
+  deleteAllNotifications: vi.fn(),
   restoredSnapshots: [] as (SnapshotFixture | undefined)[],
   rowKeys: [] as Key[],
   scrollTop: 0,
@@ -37,7 +40,7 @@ const testState = vi.hoisted(() => ({
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
-  useNotifications: () => ({ notifications: testState.notifications, markAsRead: testState.markAsRead }),
+  useNotifications: () => testState,
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
@@ -110,6 +113,36 @@ describe('Inbox virtualized updates', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  const action = (label: string) => Array.from(container.querySelectorAll('button')).find((button) => button.textContent === label)!;
+
+  it('marks individual notifications in either direction and removes only the chosen inbox row', async () => {
+    testState.notifications[1].markedAsRead = true;
+    await renderInbox();
+    await act(async () => action('mark_read').click());
+    await act(async () => action('mark_unread').click());
+    await act(async () => action('dismiss_notification').click());
+    expect(testState.markAsRead).toHaveBeenCalledWith(testState.notifications[0]);
+    expect(testState.markAsUnread).toHaveBeenCalledWith(testState.notifications[1]);
+    expect(testState.deleteNotification).toHaveBeenCalledWith(testState.notifications[0]);
+    expect(testState.deleteAllNotifications).not.toHaveBeenCalled();
+  });
+
+  it('passes no event to mark all read and confirms dismissing all local notifications', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    try {
+      await renderInbox();
+      await act(async () => action('mark_all_read').click());
+      expect(testState.markAsRead).toHaveBeenCalledWith();
+      await act(async () => action('dismiss_all_notifications').click());
+      expect(testState.deleteAllNotifications).not.toHaveBeenCalled();
+      await act(async () => action('dismiss_all_notifications').click());
+      expect(confirm).toHaveBeenCalledWith('dismiss_all_notifications_confirm');
+      expect(testState.deleteAllNotifications).toHaveBeenCalledTimes(1);
+    } finally {
+      confirm.mockRestore();
+    }
   });
 
   it('preserves notification DOM and local state when replies reorder and prepend', async () => {
