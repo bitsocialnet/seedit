@@ -2,12 +2,13 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useCommunities, type Community } from '@bitsocial/bitsocial-react-hooks';
 import { isDirectoryCode, isWellFormedDirectoryCode, type SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import type { ContestTally } from '@bitsocial/pubsub-voting';
-import { hasVotes, isVoteCountPending, pickVoteWinner, rankDirectoryCommunitiesByVoteTally } from '../lib/directory-vote-ranking';
-import { pickDirectoryWinner, type DirectoryListCommunity } from '../lib/utils/directory-list-utils';
+import { isVoteCountPending, rankDirectoryCommunitiesByVoteTally } from '../lib/directory-vote-ranking';
+import { isSameCommunity, pickDirectoryWinner, pickRouteWinner, type DirectoryListCommunity } from '../lib/utils/directory-list-utils';
 import { communityMatchesSearch, directoryMatchesSearch, getDirectoryMetadata, getDirectorySearchTags } from '../lib/utils/directory-search-utils';
 import { getCommunityIdentifiers } from './use-community-identifier';
 import { useDirectoryList } from './use-directory-list';
 import { useDirectoryRegistry } from './use-directory-registry';
+import useVotedWinnersStore from '../stores/use-voted-winners-store';
 
 // Directories are the reserved /s/ routes communities compete for; both interfaces' directory pages use these hooks.
 
@@ -43,10 +44,17 @@ export const useDirectoryIndex = (query: string) => {
   return { codes, hasMatch };
 };
 
-/** One directory's title, description, tags, current list and winner, and whether it matches the search text. */
+/**
+ * One directory's title, description, tags and current list, the community its /s/ route opens, and whether it matches the
+ * search text. `listedWinner` is the published list's, which subscriptions follow; `winnerRevision` is set while both are one
+ * community, and only then is the winner joined as the directory's choice (see docs/architecture/directory-routes.md).
+ */
 export const useDirectoryEntry = (directoryCode: SeeditDirectoryCode, query = '') => {
   const { list, error } = useDirectoryList(directoryCode);
   const { defaults } = useDirectoryRegistry();
+  const votedWinner = useVotedWinnersStore(({ winners }) => winners[directoryCode]);
+  const listedWinner = list ? pickDirectoryWinner(list.communities) : undefined;
+  const winner = pickRouteWinner(list, votedWinner);
   const metadata = getDirectoryMetadata(directoryCode, defaults);
   const tags = getDirectorySearchTags(directoryCode, defaults);
   return {
@@ -55,7 +63,9 @@ export const useDirectoryEntry = (directoryCode: SeeditDirectoryCode, query = ''
     title: metadata.title,
     description: metadata.description,
     tags,
-    winner: list ? pickDirectoryWinner(list.communities) : undefined,
+    winner,
+    listedWinner,
+    winnerRevision: winner === listedWinner ? list?.revision : undefined,
     matchesSearch: directoryMatchesSearch(query, directoryCode, metadata, tags),
   };
 };
@@ -76,23 +86,18 @@ export interface DirectoryCandidate {
 
 interface DirectoryVotes {
   tally?: ContestTally;
-  /** Whether votes order the candidates and pick the winner. Testnet votes are only shown. */
+  /** Whether votes order the candidates. Testnet votes are only shown. */
   orderByVotes: boolean;
 }
 
 /**
- * A directory's candidates in rank order, loaded as communities, with those matching the search text. Where votes decide,
- * none is marked as the winner until the leading votes are confirmed. `listedWinner` is the published list's, which the
- * /s/ route and subscriptions keep following until a new list revision names another; `isListBehindVotes` says that the
- * votes put another community first (see docs/architecture/directory-routes.md).
+ * A directory's candidates in rank order, loaded as communities, with those matching the search text. The winner is the one
+ * its /s/ route opens, which follows the votes once they are confirmed (watchVotedWinners in hooks/use-vote-tally).
  */
 export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query: string, { tally, orderByVotes }: DirectoryVotes) => {
-  const { list, error, winner: listedWinner } = useDirectoryEntry(directoryCode);
+  const { list, error, winner, listedWinner } = useDirectoryEntry(directoryCode);
   const rows = list ? rankDirectoryCommunitiesByVoteTally(list.communities, tally, { orderByVotes }) : [];
   const ranked = rows.map(({ community }) => community);
-  const winner = orderByVotes && tally && hasVotes(tally) ? pickVoteWinner(rows, tally) : listedWinner;
-  // The route follows the published list, so a row that leads by votes it does not carry yet must not read as where s/ leads.
-  const isListBehindVotes = orderByVotes && !!rows[0]?.weight && ranked[0].address !== listedWinner?.address;
   // Any wallet can sign a ballot, so a submitted community is not loaded before the network has confirmed its votes. A new
   // vote has to be confirmed again, so the rows show whatever is loaded already.
   const loadable = rows.filter((row) => !row.nominated || !isVoteCountPending(row));
@@ -113,8 +118,7 @@ export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query
         candidate,
         community,
         rankIndex,
-        // Not by address: a submitted community can carry the name of a listed one with another key.
-        isWinner: candidate === winner,
+        isWinner: Boolean(winner && isSameCommunity(candidate, winner)),
         votes: row.weight,
         isVoteCountPending: isVoteCountPending(row),
         nominated: Boolean(row.nominated),
@@ -122,5 +126,5 @@ export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query
     }
     return matches;
   }, []);
-  return { list, error, ranked, listedWinner, isListBehindVotes, visibleCandidates };
+  return { list, error, ranked, listedWinner, visibleCandidates };
 };

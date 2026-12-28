@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 
+import '../../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useVotedWinnersStore from '../../stores/use-voted-winners-store';
 import ModernDirectories from './modern-directories';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -93,6 +95,7 @@ describe('ModernDirectories', () => {
     vi.stubGlobal('scrollTo', vi.fn());
     testState.params = {};
     testState.cachedNames.clear();
+    useVotedWinnersStore.setState({ winners: {} });
     testState.tally = { state: 'unavailable', reason: 'no-voter' };
     testState.searchParams = new URLSearchParams();
     container = document.createElement('div');
@@ -162,15 +165,15 @@ describe('ModernDirectories', () => {
     expect(nominee.querySelector('[aria-label="pending"]')).not.toBeNull();
     // Joining a nomination must not be recorded as following the directory's recommendation.
     expect(nominee.querySelector('article')?.hasAttribute('data-directory')).toBe(false);
-    expect(container.textContent).not.toContain('directory_vote_winner_pending');
 
     await act(async () => second.querySelector<HTMLButtonElement>('button[aria-label="upvote"]')!.click());
     expect(testState.toggleVote).toHaveBeenCalledWith({ name: 'second.bso', publicKey: '12D3KooWSecond' });
   });
 
-  it('orders by mainnet votes and picks the winner by them, saying where the route leads until the list follows', async () => {
+  it('orders by mainnet votes and names the community the route opens as the winner', async () => {
     testState.params = { directoryCode: 'memes' };
     testState.tally = liveTally(1);
+    useVotedWinnersStore.setState({ winners: { memes: { address: 'second.bso', publicKey: '12D3KooWSecond' } } });
     await render();
 
     expect(readRows()).toEqual([
@@ -178,7 +181,6 @@ describe('ModernDirectories', () => {
       ['nominee.bso', false],
       ['first.bso', false],
     ]);
-    expect(container.textContent).toContain('directory_vote_winner_pending first.bso');
     // Only the published winner is joined as the directory's choice; the voted one is not that list revision's winner.
     expect(Array.from(container.querySelectorAll('article')).map((row) => row.getAttribute('data-directory'))).toEqual([null, null, 'memes']);
   });
@@ -223,21 +225,6 @@ describe('ModernDirectories', () => {
     // React reports two rows with one key.
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
-  });
-
-  it('names no winner while the leading votes are still being checked', async () => {
-    testState.params = { directoryCode: 'memes' };
-    const live = liveTally(1);
-    live.tally.ranking[0].chainVerified = false;
-    testState.tally = live;
-    await render();
-
-    expect(readRows()).toEqual([
-      ['second.bso', false],
-      ['nominee.bso', false],
-      ['first.bso', false],
-    ]);
-    expect(container.textContent).toContain('directory_vote_winner_pending first.bso');
   });
 
   it('shows not found for a code that names no directory', async () => {

@@ -142,7 +142,13 @@ const CommunityView = () => {
   const params = useParams();
 
   const rawCommunityIdentifier = params?.communityAddress || '';
-  const { communityAddress: resolvedCommunityAddress, directoryCode, directoryList, error: directoryListError } = useResolvedCommunityRoute(rawCommunityIdentifier);
+  const {
+    communityAddress: resolvedCommunityAddress,
+    directoryCode,
+    directoryList,
+    directoryRevision,
+    error: directoryListError,
+  } = useResolvedCommunityRoute(rawCommunityIdentifier);
   const communityAddress = resolvedCommunityAddress || '';
   const canLoadCommunity = !!communityAddress && isResolvableCommunityAddress(communityAddress);
   const community = useCommunity(canLoadCommunity ? { community: getCommunityIdentifier(communityAddress) } : undefined);
@@ -244,7 +250,7 @@ const CommunityView = () => {
           community={community}
           communityAddress={communityAddress}
           directoryCode={directoryCode}
-          directoryRevision={directoryList?.revision}
+          directoryRevision={directoryRevision}
           isSubCreatedButNotYetPublished={started && isSubCreatedButNotYetPublished}
           settings={settings}
           reset={reset}

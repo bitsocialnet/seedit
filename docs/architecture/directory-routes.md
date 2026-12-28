@@ -8,13 +8,13 @@ Accepted.
 
 Seedit directory codes are mutable discovery routes, not subscription identities.
 
-- `/s/funny` resolves the finalized `funny` directory snapshot and displays its deterministic winner.
+- `/s/funny` opens the community that the directory's votes chose (see [Votes](#votes)), or else the deterministic winner of the finalized `funny` directory snapshot.
 - `/s/funny.bso` and `/s/funny-posting.bso` identify exact communities.
 - `account.subscriptions` contains only exact community addresses or public keys. A directory code is never stored there.
 - The home feed reads the exact subscription array directly and never resolves directory codes.
-- The topbar and `My Communities` dropdown link current directory-backed defaults by code (`funny` to `/s/funny`); other subscriptions continue to use their exact short addresses.
-- In the modern interface, community links in feeds, comments, notifications and the navigation name and link a directory's current winner by its code (`funny-posting.bso` as `s/funny` to `/s/funny`), checked against the directory's current list; a former winner keeps its exact address. Only communities the bundled lists name are checked, so outside its directory route a winner no bundled list names also keeps its exact address, which avoids loading every directory's list for feed links.
-- Joining from `/s/funny` atomically subscribes to the exact current winner and records Seedit-only directory provenance.
+- The topbar and `My Communities` dropdown link current directory-backed defaults by code (`funny` to `/s/funny`); other subscriptions, and a default whose directory opens another community because of votes, use their exact short addresses.
+- In the modern interface, community links in feeds, comments, notifications and the navigation name and link a directory's current winner by its code (`funny-posting.bso` as `s/funny` to `/s/funny`), checked against the directory's votes, or its current list where there are none; a former winner keeps its exact address. Without votes, only communities the bundled lists name are checked, so outside its directory route a winner no bundled list names also keeps its exact address, which avoids loading every directory's list for feed links.
+- Joining from `/s/funny` atomically subscribes to the exact community it opens. Seedit-only directory provenance is recorded only when that community is also the published winner.
 - Generated post permalinks always use the post owner's exact community address and `/comments/<cid>`.
 - A winner change does not alter a subscription by default. Seedit presents an inline choice to switch, keep both, or keep the current community.
 - Automatic switching is an explicit per-directory preference. An automatic change produces a persistent notice with undo.
@@ -31,7 +31,7 @@ Candidates are ordered deterministically by:
 2. `addedAt`, ascending;
 3. exact address, ascending.
 
-Clients do not rotate to another candidate based on local availability. Every client using the same finalized snapshot must resolve the same winner.
+Clients do not rotate to another candidate based on local availability. Every client using the same finalized snapshot must resolve the same winner, and clients that have received the same votes open the same community.
 
 The current `bitsocialnet/lists` publication is a bootstrap transport for these snapshots. It does not define the eventual decentralized voting or finalization protocol.
 
@@ -40,9 +40,15 @@ The current `bitsocialnet/lists` publication is a bootstrap transport for these 
 Directory pages count live votes over pubsub, one per address that passes the gate in `src/data/seedit-directory-criteria.jsonc` (the published copy in `bitsocialnet/lists` takes precedence).
 
 - While the contests are gated by a testnet contract, votes are shown but change neither the order nor the winner.
-- Once they are gated on Ethereum mainnet, a directory page orders candidates by votes and names the confirmed leader as the winner.
-- `/s/<code>`, subscriptions and winner-change prompts keep following the published snapshot, never a live tally: a tally differs between clients while votes arrive, and only a new revision triggers the winner review. When the two disagree, the page says which community the route still opens.
-- Only the published winner is joined with directory provenance. Any other community on the page, including one that leads the votes or is only nominated by them, is joined as an exact address.
+- Once they are gated on Ethereum mainnet, a directory page orders candidates by votes, and `/s/<code>` opens the most voted community, submitted ones included. One confirmed vote is enough. The page marks the community the route opens as the winner.
+- Seedit follows every directory's votes while it is open. A vote counts here once its voter's Gold is checked on chain. Votes nobody has checked are waited for only during the first minute, except votes for the community that votes last chose for the directory.
+- The last voted winner is saved in the browser, so the next visit opens it before the votes have loaded. It is forgotten when peers report no votes for the directory, or when its contest leaves the manifest.
+- A tally differs between clients while votes arrive, so two clients can open different communities for a short time. Post permalinks are not affected: they always use the exact address.
+- An account without a peer-to-peer node cannot follow votes, so it opens the last voted community this browser saved, or the published winner.
+- Subscriptions, default communities, automatic switching and winner-change prompts keep following the published snapshot, never a live tally: only a new revision triggers the winner review.
+- Only the published winner is joined with directory provenance. Any other community, including one that votes chose or only nominate, is joined as an exact address.
+- Blocking a directory blocks the community its route opens at that moment and every later published winner. A community that votes choose later is not blocked, because one vote could then block a community the user follows.
+- The control for automatic switching applies to the subscription to the published winner. It stays available while votes make the route open another community, and then names that subscription.
 
 ## Subscription provenance
 
@@ -64,6 +70,6 @@ The topbar and `My Communities` dropdown use that metadata for stable discovery 
 
 - Directory codes in `account.subscriptions`: this makes feeds change at read time and is not portable across clients.
 - Directory-coded post permalinks: a winner change can make an old post URL resolve through the wrong community.
-- Client-local offline failover: two clients could resolve the same short route to different communities.
+- Client-local offline failover: two clients could keep resolving the same short route to different communities.
 - Permanent Seedit-owned community subdomains: community identity should remain portable between Bitsocial clients.
 - Administrator allocation of short names: this recreates the centralized veto power the directory mechanism is meant to replace.
