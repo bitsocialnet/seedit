@@ -421,6 +421,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
       </div>
       <div>
         <input
+          aria-describedby={currentChallenge?.caseInsensitive === true ? `${headingId}-case` : undefined}
           onKeyDown={onEnterKey}
           onChange={onAnswersChange}
           value={answers[currentChallengeIndex] || ''}
@@ -429,6 +430,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
           autoComplete='off'
           spellCheck='false'
         />
+        {currentChallenge?.caseInsensitive === true && <small id={`${headingId}-case`}>{t('challenge_case_insensitive')}</small>}
       </div>
       <div className={styles.challengeFooter}>
         {/* the modern interface counts only when there is more than one challenge */}

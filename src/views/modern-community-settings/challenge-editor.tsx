@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import ChallengeApproval from '../../components/challenge-approval';
 import { useChallengeAddressDraft, useCommunityChallengesDraft } from '../../hooks/use-community-settings-draft';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import {
@@ -294,6 +295,7 @@ const ChallengeCard = ({
           </label>
         );
       })}
+      <ChallengeApproval challenge={challenge} index={index} className={settingsStyles.field} onChange={isReadOnly ? undefined : draft.setPendingApproval} />
       {isReadOnly ? (
         groups.length > 0 && (
           <div className={settingsStyles.field}>

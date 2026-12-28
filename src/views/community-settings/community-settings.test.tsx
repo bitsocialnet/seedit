@@ -256,6 +256,22 @@ describe('CommunitySettings field rendering', () => {
     expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
   });
 
+  it('edits pending approval on the challenge itself without rewriting its plugin options or exemptions', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const approval = container.querySelector<HTMLInputElement>('#community-challenge-0-approval');
+    expect(approval?.checked).toBe(false);
+    await act(async () => approval!.click());
+    await changeInput(getInput('3'), '5');
+    expect(testState.lastEditOptions?.settings.challenges[0]).toEqual({
+      ...testState.community.settings.challenges[0],
+      options: { difficulty: '5' },
+      pendingApproval: true,
+    });
+    await act(async () => approval!.click());
+    expect(testState.lastEditOptions?.settings.challenges[0].pendingApproval).toBe(false);
+  });
+
   it('updates each field from its store subscription and keeps challenge option and exclusion edits live', async () => {
     await render();
 

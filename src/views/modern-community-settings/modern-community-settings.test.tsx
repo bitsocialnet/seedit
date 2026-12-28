@@ -365,6 +365,17 @@ describe('ModernCommunitySettings', () => {
     expect(help?.textContent).toContain('bso_community_address_finish');
   });
 
+  it('loads the approval switch per challenge and changes only the requested one', async () => {
+    const [first, second] = testState.community.settings.challenges;
+    testState.community.settings.challenges = [{ ...first, pendingApproval: true }, second];
+    await render();
+    const approval = container.querySelector<HTMLInputElement>('#community-challenge-0-approval');
+    expect(approval?.checked).toBe(true);
+    expect(container.querySelector<HTMLInputElement>('#community-challenge-1-approval')?.checked).toBe(false);
+    await act(async () => approval!.click());
+    expect(testState.lastEditOptions?.settings.challenges).toEqual([{ ...first, pendingApproval: false }, second]);
+  });
+
   it('writes exclude groups in the fields pkc-js reads', async () => {
     await render();
     const groupRoles = container.querySelector('[aria-labelledby="community-challenge-0-group-0-roles"]');
@@ -386,9 +397,20 @@ describe('ModernCommunitySettings', () => {
       ...testState.community,
       settings: undefined,
       features: { requirePostLinkIsMedia: true },
-      challenges: [{ type: 'text/plain', description: 'Question challenge', exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }] }],
+      challenges: [
+        {
+          type: 'text/plain',
+          description: 'Question challenge',
+          pendingApproval: true,
+          caseInsensitive: true,
+          exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }],
+        },
+      ],
     };
     await render();
+    expect(container.querySelector('#community-challenge-0-approval')).toBeNull();
+    expect(container.textContent).toContain('pending_approval');
+    expect(container.textContent).toContain('challenge_case_insensitive');
 
     expect(container.textContent).toContain('owner_settings_notice');
     expect(container.querySelector('button[type="submit"]')).toBeNull();

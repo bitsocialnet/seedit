@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import ChallengeApproval from '../../../components/challenge-approval';
 import { isCreateCommunityView } from '../../../lib/utils/view-utils';
 import {
   EXCLUDE_PUBLICATION_TYPES,
@@ -115,6 +116,7 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
           )}
         </div>
       ))}
+      <ChallengeApproval challenge={challenge} index={index} className={styles.challengeOption} onChange={isReadOnly ? undefined : draft.setPendingApproval} />
       <div className={styles.challengeDescription}>Exclude groups for challenge #{index + 1}</div>
       <div className={styles.excludeGroupSection}>
         {!isReadOnly && (
