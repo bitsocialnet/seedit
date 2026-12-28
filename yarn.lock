@@ -1435,21 +1435,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bitsocial/pubsub-voting@npm:0.7.17":
-  version: 0.7.17
-  resolution: "@bitsocial/pubsub-voting@npm:0.7.17"
+"@bitsocial/pubsub-voting@npm:0.8.4":
+  version: 0.8.4
+  resolution: "@bitsocial/pubsub-voting@npm:0.8.4"
   dependencies:
     "@ipld/dag-cbor": "npm:10.0.2"
     "@libp2p/interface": "npm:3.4.0"
+    "@libp2p/logger": "npm:6.2.17"
+    "@pkcprotocol/delegated-routing-v1-http-api-client": "npm:9.0.3-pkc.1"
     "@pkcprotocol/pkc-logger": "npm:0.3.1"
     better-sqlite3: "npm:12.9.0"
     helia: "npm:7.1.16"
     localforage: "npm:1.10.0"
     multiformats: "npm:14.0.7"
     p-limit: "npm:7.3.3"
-    viem: "npm:2.57.4"
+    viem: "npm:2.58.10"
     zod: "npm:4.6.7"
-  checksum: 10c0/12e5ff1801ed7def4417af63d34ce47f153a040660b7a28073b19ec5cb4399eea2770d5473eaeac3bb50f691db2550eda21d794d5a1cff84d11631a2a21eb999
+  checksum: 10c0/e5e437a0ff9e0abca4af983d2ebb366d210d6292965a2bb468344fb6948b6ef853c0412f5a1772a61d1792c0554980dff85b3df41bf3d7c40a201a6712c1e311
   languageName: node
   linkType: hard
 
@@ -4220,6 +4222,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@libp2p/logger@npm:6.2.17":
+  version: 6.2.17
+  resolution: "@libp2p/logger@npm:6.2.17"
+  dependencies:
+    "@libp2p/interface": "npm:^3.4.0"
+    "@multiformats/multiaddr": "npm:^13.0.3"
+    interface-datastore: "npm:^10.0.1"
+    multiformats: "npm:^14.0.0"
+    weald: "npm:^1.1.0"
+  checksum: 10c0/36edd271a412a098e93916afc8711c419088fe79d1e01d37acf630e98acb2b55af4c67d222535f57e16c0571453a109f0f6cc91cd8ccde26e91c5ca382a8c19d
+  languageName: node
+  linkType: hard
+
 "@libp2p/logger@npm:^6.0.4, @libp2p/logger@npm:^6.0.5, @libp2p/logger@npm:^6.2.2":
   version: 6.2.2
   resolution: "@libp2p/logger@npm:6.2.2"
@@ -6510,6 +6525,26 @@ __metadata:
     tslib: "npm:^2.8.1"
     tsyringe: "npm:^4.10.0"
   checksum: 10c0/bde17950e1dbfeb9f74f50c8dc55828590eba55e5fd1e39d7290dcdbc8401d96cd84b8b24faf763909136aba69256bad8d1aef08bb9fcf5670fb36e1b8c0e635
+  languageName: node
+  linkType: hard
+
+"@pkcprotocol/delegated-routing-v1-http-api-client@npm:9.0.3-pkc.1":
+  version: 9.0.3-pkc.1
+  resolution: "@pkcprotocol/delegated-routing-v1-http-api-client@npm:9.0.3-pkc.1"
+  dependencies:
+    "@libp2p/interface": "npm:^3.2.2"
+    "@libp2p/peer-id": "npm:^6.0.9"
+    "@libp2p/utils": "npm:^7.2.2"
+    "@multiformats/multiaddr": "npm:^13.0.3"
+    any-signal: "npm:^4.2.0"
+    browser-readablestream-to-it: "npm:^2.0.12"
+    it-first: "npm:^3.0.11"
+    it-map: "npm:^3.1.6"
+    it-ndjson: "npm:^2.0.0"
+    multiformats: "npm:^14.0.0"
+    race-signal: "npm:^2.0.2"
+    uint8arrays: "npm:^6.1.1"
+  checksum: 10c0/362cf8af1fd94a56ebdd220dd34aa4db4ff75139ed24651b2ad523ca44e9c313e8908069e8c3595e6a9a2b24d737a69e1f7cd019cb78a624ad2f3cf359c37188
   languageName: node
   linkType: hard
 
@@ -19765,7 +19800,7 @@ __metadata:
     "@babel/core": "npm:7.29.7"
     "@bitsocial/bitsocial-react-hooks": "npm:0.11.1"
     "@bitsocial/bso-resolver": "npm:0.3.2"
-    "@bitsocial/pubsub-voting": "npm:0.7.17"
+    "@bitsocial/pubsub-voting": "npm:0.8.4"
     "@capacitor/android": "npm:7.6.9"
     "@capacitor/app": "npm:7.0.1"
     "@capacitor/cli": "npm:7.6.9"

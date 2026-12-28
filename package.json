@@ -13,7 +13,7 @@
   "dependencies": {
     "@bitsocial/bitsocial-react-hooks": "0.11.1",
     "@bitsocial/bso-resolver": "0.3.2",
-    "@bitsocial/pubsub-voting": "0.7.17",
+    "@bitsocial/pubsub-voting": "0.8.4",
     "@capacitor/app": "7.0.1",
     "@capacitor/filesystem": "7.1.4",
     "@capacitor/local-notifications": "7.0.1",

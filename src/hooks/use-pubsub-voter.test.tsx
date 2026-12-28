@@ -117,6 +117,7 @@ describe('usePubsubVoter', () => {
       key: 'bso-test',
       provider: 'test',
       canResolve: vi.fn(() => true),
+      normalize: ({ name }) => name,
       resolve: vi.fn(),
     } satisfies NameResolver;
     const nameResolvers = [resolver];
