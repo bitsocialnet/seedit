@@ -1,19 +1,61 @@
-.eligibility {
-  margin-top: 3px;
+/* Reserves its usual height, so the arrows below stay put while the vote loads. */
+.voteStatus {
+  max-width: 72ch;
+  min-height: 3em;
+  padding: 0 5px;
+  margin: 5px 0;
+  color: var(--text-info);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
-.eligibility a {
+.voteForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  margin-top: 10px;
+}
+
+.voteFormLabel {
+  flex-basis: 100%;
+  color: var(--text-info);
+  font-size: 11px;
+}
+
+.voteFormInput {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--border-text);
+  background: var(--background);
+  color: var(--text-input);
+  font-size: 13px;
+}
+
+.voteFormInput:focus-visible {
+  outline: 1px dotted var(--border-contrast);
+  outline-offset: 1px;
+}
+
+.voteFormButton {
+  padding: 4px 8px;
+}
+
+.voteStatus a {
   color: var(--link-primary);
   font-weight: bold;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.eligibility a:hover {
+.voteStatus a:hover {
   color: var(--link);
 }
 
-.eligibility a:focus-visible,
+.voteStatus a:focus-visible,
 .directoryIndex a:focus-visible,
 .directoryHeading a:focus-visible {
   outline: 1px dotted var(--border-contrast);

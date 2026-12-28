@@ -10,6 +10,10 @@ import ModernDirectories from './modern-directories';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
+  tally: { state: 'unavailable', reason: 'no-voter' } as Record<string, unknown>,
+  toggleVote: vi.fn(async () => ({ status: 'voted' })),
+  loadedNames: [] as (string | undefined)[],
+  cachedNames: new Set<string | undefined>(),
   params: {} as { directoryCode?: string },
   searchParams: new URLSearchParams(),
   setSearchParams: vi.fn(),
@@ -29,8 +33,8 @@ const testState = vi.hoisted(() => ({
         revision: 3,
         directoryCode: 'memes',
         communities: [
-          { address: 'second.bso', score: 1, owner: 'bob.bso' },
-          { address: 'first.bso', score: 5, owner: 'alice.bso' },
+          { address: 'second.bso', publicKey: '12D3KooWSecond', score: 1, owner: 'bob.bso' },
+          { address: 'first.bso', publicKey: '12D3KooWFirst', score: 5, owner: 'alice.bso' },
         ],
       },
     },
@@ -38,12 +42,24 @@ const testState = vi.hoisted(() => ({
   } as Record<string, { list?: Record<string, any>; error?: Error }>,
 }));
 
+vi.mock('../../hooks/use-vote-tally', () => ({ useVoteTally: () => testState.tally }));
+vi.mock('../../hooks/use-directory-vote', () => ({ useDirectoryVote: () => ({ toggleVote: testState.toggleVote }) }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useCommunities: ({ communities }: { communities: { name?: string }[] }) => ({
-    communities: communities.map(({ name }) => ({ address: name, createdAt: 1, title: name === 'first.bso' ? 'First' : 'Second' })),
-  }),
+  useAccount: () => ({ pkc: {} }),
+  useCommunities: ({ communities, onlyIfCached }: { communities: { name?: string }[]; onlyIfCached?: boolean }) => {
+    const names = communities.map(({ name }) => name);
+    if (!onlyIfCached) {
+      testState.loadedNames = names;
+      names.forEach((name) => testState.cachedNames.add(name));
+    }
+    const cached = names.filter((name) => testState.cachedNames.has(name));
+    return { communities: cached.map((name) => ({ address: name, createdAt: 1, title: name === 'first.bso' ? 'First' : 'Second' })) };
+  },
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({
+  Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
+  useTranslation: () => ({ t: (key: string, values?: { address?: string }) => (values?.address ? `${key} ${values.address}` : key) }),
+}));
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to, className }: { children: React.ReactNode; to: string; className?: string }) => createElement('a', { href: to, className }, children),
   useParams: () => testState.params,
@@ -53,7 +69,8 @@ vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () 
 vi.mock('../../hooks/use-directory-list', () => ({ useDirectoryList: (code: string) => testState.lists[code] ?? {} }));
 vi.mock('../../components/modern-community-about', () => ({ ModernJoinButton: ({ address }: { address: string }) => createElement('button', null, `join ${address}`) }));
 vi.mock('../../components/modern-community-row', () => ({
-  default: ({ address, facts }: { address: string; facts?: React.ReactNode }) => createElement('article', { 'data-address': address }, facts),
+  default: ({ address, community, facts, directoryCode }: { address: string; community?: object; facts?: React.ReactNode; directoryCode?: string }) =>
+    createElement('article', { 'data-address': address, 'data-loaded': Boolean(community), 'data-directory': directoryCode }, facts),
 }));
 vi.mock('../../components/modern-layout', () => ({
   ModernColumns: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
@@ -64,13 +81,19 @@ vi.mock('../../components/modern-layout', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-const render = () => act(async () => root.render(createElement(ModernDirectories)));
+const render = async () => {
+  await act(async () => root.render(createElement(ModernDirectories)));
+  // The voting code is downloaded on demand.
+  await act(async () => void (await vi.dynamicImportSettled()));
+};
 
 describe('ModernDirectories', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubGlobal('scrollTo', vi.fn());
     testState.params = {};
+    testState.cachedNames.clear();
+    testState.tally = { state: 'unavailable', reason: 'no-voter' };
     testState.searchParams = new URLSearchParams();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -106,6 +129,115 @@ describe('ModernDirectories', () => {
     expect(rows[0].textContent).toContain('winner');
     expect(rows[0].textContent).toContain('u/alice.bso');
     expect(rows[1].textContent).not.toContain('winner');
+  });
+
+  const liveTally = (bucketChainId: number) => ({
+    state: 'ready',
+    criteria: { bucketChainId },
+    contest: {},
+    tally: {
+      contestId: 'seedit-dir-memes-vote-test-1',
+      ranking: [
+        { community: { name: 'second.bso', publicKey: '12D3KooWSecond' }, weight: BigInt(9), chainVerified: true, nameResolved: true },
+        { community: { name: 'nominee.bso', publicKey: '12D3KooWNominee' }, weight: BigInt(3), chainVerified: false, nameResolved: true },
+      ],
+    },
+  });
+  const readRows = () =>
+    Array.from(container.querySelectorAll('ol > li')).map((item) => [item.querySelector('article')?.getAttribute('data-address'), item.textContent?.includes('winner')]);
+
+  it('shows testnet votes and nominations without changing the listed order or the winner', async () => {
+    testState.params = { directoryCode: 'memes' };
+    testState.tally = liveTally(84532);
+    await render();
+
+    expect(readRows()).toEqual([
+      ['first.bso', true],
+      ['second.bso', false],
+      ['nominee.bso', false],
+    ]);
+    const [, second, nominee] = Array.from(container.querySelectorAll('ol > li'));
+    expect(second.textContent).toContain('9');
+    expect(nominee.textContent).toContain('directory_nominated');
+    expect(nominee.querySelector('[aria-label="pending"]')).not.toBeNull();
+    // Joining a nomination must not be recorded as following the directory's recommendation.
+    expect(nominee.querySelector('article')?.hasAttribute('data-directory')).toBe(false);
+    expect(container.textContent).not.toContain('directory_vote_winner_pending');
+
+    await act(async () => second.querySelector<HTMLButtonElement>('button[aria-label="upvote"]')!.click());
+    expect(testState.toggleVote).toHaveBeenCalledWith({ name: 'second.bso', publicKey: '12D3KooWSecond' });
+  });
+
+  it('orders by mainnet votes and picks the winner by them, saying where the route leads until the list follows', async () => {
+    testState.params = { directoryCode: 'memes' };
+    testState.tally = liveTally(1);
+    await render();
+
+    expect(readRows()).toEqual([
+      ['second.bso', true],
+      ['nominee.bso', false],
+      ['first.bso', false],
+    ]);
+    expect(container.textContent).toContain('directory_vote_winner_pending first.bso');
+    // Only the published winner is joined as the directory's choice; the voted one is not that list revision's winner.
+    expect(Array.from(container.querySelectorAll('article')).map((row) => row.getAttribute('data-directory'))).toEqual([null, null, 'memes']);
+  });
+
+  it('loads a submitted community only once its votes are confirmed', async () => {
+    testState.params = { directoryCode: 'memes' };
+    const live = liveTally(1);
+    testState.tally = live;
+    const isNomineeLoaded = () => container.querySelector('[data-address="nominee.bso"]')?.getAttribute('data-loaded');
+    const renderAgain = async (chainVerified: boolean) => {
+      await act(async () => root.render(null));
+      live.tally.ranking[1].chainVerified = chainVerified;
+      await render();
+    };
+    await render();
+    expect(testState.loadedNames).toEqual(['second.bso', 'first.bso']);
+    expect(isNomineeLoaded()).toBe('false');
+
+    await renderAgain(true);
+    expect(testState.loadedNames).toEqual(['second.bso', 'nominee.bso', 'first.bso']);
+    expect(isNomineeLoaded()).toBe('true');
+
+    // A new vote for it has to be confirmed again, which must not take its details off the page.
+    await renderAgain(false);
+    expect(isNomineeLoaded()).toBe('true');
+  });
+
+  it('keeps a submitted key apart from the published winner with the same name', async () => {
+    const consoleError = vi.spyOn(console, 'error');
+    testState.params = { directoryCode: 'memes' };
+    const live = liveTally(84532);
+    live.tally.ranking = [{ community: { name: 'first.bso', publicKey: '12D3KooWNewKey' }, weight: BigInt(4), chainVerified: true, nameResolved: true }];
+    testState.tally = live;
+    await render();
+
+    expect(readRows()).toEqual([
+      ['first.bso', true],
+      ['second.bso', false],
+      ['first.bso', false],
+    ]);
+    expect(Array.from(container.querySelectorAll('article')).map((row) => row.getAttribute('data-directory'))).toEqual(['memes', null, null]);
+    // React reports two rows with one key.
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it('names no winner while the leading votes are still being checked', async () => {
+    testState.params = { directoryCode: 'memes' };
+    const live = liveTally(1);
+    live.tally.ranking[0].chainVerified = false;
+    testState.tally = live;
+    await render();
+
+    expect(readRows()).toEqual([
+      ['second.bso', false],
+      ['nominee.bso', false],
+      ['first.bso', false],
+    ]);
+    expect(container.textContent).toContain('directory_vote_winner_pending first.bso');
   });
 
   it('shows not found for a code that names no directory', async () => {
