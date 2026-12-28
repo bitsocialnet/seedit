@@ -69,6 +69,38 @@ describe('CommentEditForm', () => {
     container.remove();
   });
 
+  it.each(['', '  \n  ', 'edit: removed the body'])('keeps the form open when the parsed edit would remove the original text (%j)', async (text) => {
+    const hide = vi.fn();
+    await renderForm(hide);
+    await typeContent(text);
+    await clickSave();
+
+    expect(testState.publishedOptions).toHaveLength(0);
+    expect(useCommentEditDraftStore.getState().drafts).toEqual({});
+    expect(hide).not.toHaveBeenCalled();
+    expect(container.querySelector('textarea')?.value).toBe(text);
+    expect(container.textContent).toContain('empty_comment_alert');
+
+    await typeContent('Correction');
+    expect(container.textContent).not.toContain('empty_comment_alert');
+    await clickSave();
+    expect(testState.publishedOptions[0]).toMatchObject({ content: 'Correction' });
+    expect(hide).toHaveBeenCalledOnce();
+  });
+
+  it('still lets an author update the flags on a link-only post', async () => {
+    testState.comment = { ...testState.comment, link: 'https://example.com', content: undefined };
+    await renderForm();
+    await act(async () =>
+      Array.from(container.querySelectorAll('span'))
+        .find((el) => el.textContent === 'options')!
+        .click(),
+    );
+    await act(async () => container.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());
+    await clickSave();
+    expect(testState.publishedOptions[0]).toMatchObject({ spoiler: true });
+  });
+
   it('publishes on save with a trailing "edit:" line parsed into the edit reason', async () => {
     const hideCommentEditForm = vi.fn();
     await act(async () => root.render(createElement(CommentEditForm, { commentCid: 'comment-cid', hideCommentEditForm })));
