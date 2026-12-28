@@ -666,5 +666,9 @@
   "about_moderation_team": "Acerca del equipo de moderación",
   "more_moderators": "y {{count}} más…",
   "pending_edit_info": "Esperando a que la comunidad confirme esta edición.",
-  "failed_edit_info": "La comunidad no confirmó esta edición."
+  "failed_edit_info": "La comunidad no confirmó esta edición.",
+  "media_hosting_ordered": "En orden",
+  "media_hosting_move_up": "Subir",
+  "media_hosting_move_down": "Bajar",
+  "media_hosting_retry_notice": "Si falla la subida, Seedit puede enviar el archivo al siguiente proveedor que hayas seleccionado."
 }

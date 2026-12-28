@@ -666,5 +666,9 @@
   "about_moderation_team": "Om moderatorerna",
   "more_moderators": "och {{count}} till…",
   "pending_edit_info": "Väntar på att communityn ska bekräfta ändringen.",
-  "failed_edit_info": "Communityn bekräftade inte den här ändringen."
+  "failed_edit_info": "Communityn bekräftade inte den här ändringen.",
+  "media_hosting_ordered": "I ordning",
+  "media_hosting_move_up": "Flytta upp",
+  "media_hosting_move_down": "Flytta ned",
+  "media_hosting_retry_notice": "Om en uppladdning misslyckas kan Seedit skicka filen till nästa leverantör du har valt."
 }

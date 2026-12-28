@@ -666,5 +666,9 @@
   "about_moderation_team": "A moderátorokról",
   "more_moderators": "és még {{count}} fő…",
   "pending_edit_info": "Várakozás a módosítás közösségi megerősítésére.",
-  "failed_edit_info": "A közösség nem erősítette meg ezt a módosítást."
+  "failed_edit_info": "A közösség nem erősítette meg ezt a módosítást.",
+  "media_hosting_ordered": "Sorrendben",
+  "media_hosting_move_up": "Mozgatás felfelé",
+  "media_hosting_move_down": "Mozgatás lefelé",
+  "media_hosting_retry_notice": "Ha a feltöltés sikertelen, a Seedit elküldheti a fájlt a következő kiválasztott szolgáltatónak."
 }

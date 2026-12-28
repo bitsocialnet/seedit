@@ -666,5 +666,9 @@
   "about_moderation_team": "Rreth ekipit të moderimit",
   "more_moderators": "dhe {{count}} të tjerë…",
   "pending_edit_info": "Po pritet që komuniteti ta konfirmojë këtë ndryshim.",
-  "failed_edit_info": "Komuniteti nuk e konfirmoi këtë ndryshim."
+  "failed_edit_info": "Komuniteti nuk e konfirmoi këtë ndryshim.",
+  "media_hosting_ordered": "Sipas radhës",
+  "media_hosting_move_up": "Zhvendose lart",
+  "media_hosting_move_down": "Zhvendose poshtë",
+  "media_hosting_retry_notice": "Nëse ngarkimi dështon, Seedit mund t’ia dërgojë skedarin ofruesit të radhës që ke zgjedhur."
 }

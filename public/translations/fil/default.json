@@ -666,5 +666,9 @@
   "about_moderation_team": "Tungkol sa mga moderator",
   "more_moderators": "at {{count}} pa…",
   "pending_edit_info": "Hinihintay na kumpirmahin ng komunidad ang pagbabagong ito.",
-  "failed_edit_info": "Hindi kinumpirma ng komunidad ang pagbabagong ito."
+  "failed_edit_info": "Hindi kinumpirma ng komunidad ang pagbabagong ito.",
+  "media_hosting_ordered": "Ayon sa pagkakasunod-sunod",
+  "media_hosting_move_up": "Ilipat pataas",
+  "media_hosting_move_down": "Ilipat pababa",
+  "media_hosting_retry_notice": "Kung hindi matuloy ang pag-upload, maaaring ipadala ng Seedit ang file sa susunod na provider na pinili mo."
 }

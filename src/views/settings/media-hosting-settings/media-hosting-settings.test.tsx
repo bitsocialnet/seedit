@@ -42,7 +42,7 @@ describe('MediaHostingSettings', () => {
     vi.mocked(getMediaHostingRuntime).mockReturnValue('web');
     vi.mocked(getProviderAvailabilitySnapshot).mockReturnValue({});
     vi.mocked(isForgeImagesHostname).mockReturnValue(true);
-    useMediaHostingStore.setState({ uploadMode: 'preferred', preferredProvider: 'forge' });
+    useMediaHostingStore.setState({ uploadMode: 'preferred', preferredProvider: 'forge', providerOrder: undefined });
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -86,7 +86,7 @@ describe('MediaHostingSettings', () => {
     vi.mocked(getMediaHostingRuntime).mockReturnValue('electron');
     render();
 
-    expect(radioValues()).toEqual(['random', 'forge', 'catbox', 'imgur', 'imgbb', 'none']);
+    expect(radioValues()).toEqual(['random', 'ordered', 'forge', 'catbox', 'imgur', 'imgbb', 'none']);
     expect(container.textContent).not.toContain('media_hosting_more_providers_in_apps');
 
     act(() => radio('catbox')?.click());
@@ -95,6 +95,59 @@ describe('MediaHostingSettings', () => {
     act(() => radio('random')?.click());
     expect(useMediaHostingStore.getState().uploadMode).toBe('random');
     expect(radio('catbox')?.checked).toBe(false);
+  });
+
+  it('keeps exclusions when switching between shuffled and manual priority', () => {
+    vi.mocked(getMediaHostingRuntime).mockReturnValue('android');
+    render();
+    act(() => radio('random')!.click());
+    const checkbox = (id: string) => container.querySelector<HTMLInputElement>(`input[type="checkbox"][value="${id}"]`)!;
+    expect(checkbox('catbox')?.checked).toBe(true);
+    act(() => checkbox('catbox').click());
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['forge', 'imgur', 'imgbb']);
+    expect(radio('random')?.checked).toBe(true);
+    const up = container.querySelector<HTMLButtonElement>('button[aria-label*="Imgur"][aria-label*="media_hosting_move_up"]')!;
+    act(() => up.click());
+    expect(radio('ordered')?.checked).toBe(true);
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['imgur', 'forge', 'imgbb']);
+    act(() => radio('random')!.click());
+    expect(checkbox('catbox').checked).toBe(false);
+    expect(JSON.parse(localStorage.getItem('media-hosting-storage')!).state.providerOrder).toEqual(['imgur', 'forge', 'imgbb']);
+  });
+
+  it('lets the last provider be disabled without silently re-enabling it on a mode change', () => {
+    vi.mocked(getMediaHostingRuntime).mockReturnValue('electron');
+    render();
+    act(() => radio('ordered')!.click());
+    const checkbox = (id: string) => container.querySelector<HTMLInputElement>(`input[type="checkbox"][value="${id}"]`)!;
+    act(() => checkbox('forge').click());
+    expect(useMediaHostingStore.getState().providerOrder).toEqual([]);
+    act(() => radio('random')!.click());
+    expect(container.querySelector('input[type="checkbox"]:checked')).toBeNull();
+    expect(container.querySelector('fieldset')?.textContent).toContain('media_hosting_none_tip');
+    act(() => checkbox('imgur').click());
+    expect(useMediaHostingStore.getState()).toMatchObject({ uploadMode: 'random', providerOrder: ['imgur'] });
+  });
+
+  it('keeps the edges of a priority list in place when a keyboard user activates a disabled direction', () => {
+    vi.mocked(getMediaHostingRuntime).mockReturnValue('electron');
+    useMediaHostingStore.setState({ uploadMode: 'ordered', providerOrder: ['imgbb', 'imgur'] });
+    render();
+    const disabled = container.querySelectorAll<HTMLButtonElement>('button[aria-disabled="true"]');
+    expect(disabled).toHaveLength(2);
+    act(() => disabled.forEach((button) => button.click()));
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['imgbb', 'imgur']);
+  });
+
+  it('starts a new ordered list with the current provider and allows adding another', () => {
+    vi.mocked(getMediaHostingRuntime).mockReturnValue('electron');
+    render();
+    act(() => radio('ordered')!.click());
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['forge']);
+    act(() => container.querySelector<HTMLInputElement>('input[type="checkbox"][value="imgur"]')!.click());
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['forge', 'imgur']);
+    act(() => radio('none')!.click());
+    expect(container.querySelector('input[type="checkbox"]')).toBeNull();
   });
 
   it('shows a stored provider the web app cannot use as Forge Images', () => {

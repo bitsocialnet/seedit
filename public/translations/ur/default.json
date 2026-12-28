@@ -666,5 +666,9 @@
   "about_moderation_team": "نگران ٹیم کے بارے میں",
   "more_moderators": "اور مزید {{count}} افراد…",
   "pending_edit_info": "کمیونٹی کی طرف سے اس ترمیم کی تصدیق کا انتظار ہے۔",
-  "failed_edit_info": "کمیونٹی نے اس ترمیم کی تصدیق نہیں کی۔"
+  "failed_edit_info": "کمیونٹی نے اس ترمیم کی تصدیق نہیں کی۔",
+  "media_hosting_ordered": "ترتیب سے",
+  "media_hosting_move_up": "اوپر لے جائیں",
+  "media_hosting_move_down": "نیچے لے جائیں",
+  "media_hosting_retry_notice": "اگر اپ لوڈ ناکام ہو جائے تو Seedit فائل کو آپ کے منتخب کردہ اگلے سروس فراہم کنندہ کو بھیج سکتا ہے۔"
 }

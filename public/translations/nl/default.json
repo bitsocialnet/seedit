@@ -666,5 +666,9 @@
   "about_moderation_team": "Over het moderatieteam",
   "more_moderators": "en nog {{count}}…",
   "pending_edit_info": "Wachten tot de community deze wijziging bevestigt.",
-  "failed_edit_info": "De community heeft deze wijziging niet bevestigd."
+  "failed_edit_info": "De community heeft deze wijziging niet bevestigd.",
+  "media_hosting_ordered": "Op volgorde",
+  "media_hosting_move_up": "Omhoog verplaatsen",
+  "media_hosting_move_down": "Omlaag verplaatsen",
+  "media_hosting_retry_notice": "Als het uploaden mislukt, kan Seedit het bestand naar de volgende door jou gekozen aanbieder sturen."
 }

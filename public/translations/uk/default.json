@@ -666,5 +666,9 @@
   "about_moderation_team": "Про команду модераторів",
   "more_moderators": "і ще {{count}}…",
   "pending_edit_info": "Очікуємо підтвердження цієї зміни спільнотою.",
-  "failed_edit_info": "Спільнота не підтвердила цю зміну."
+  "failed_edit_info": "Спільнота не підтвердила цю зміну.",
+  "media_hosting_ordered": "За порядком",
+  "media_hosting_move_up": "Перемістити вгору",
+  "media_hosting_move_down": "Перемістити вниз",
+  "media_hosting_retry_notice": "Якщо завантаження не вдасться, Seedit може надіслати файл наступному вибраному вами постачальнику послуг."
 }

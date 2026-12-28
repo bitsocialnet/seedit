@@ -666,5 +666,9 @@
   "about_moderation_team": "เกี่ยวกับทีมผู้ดูแล",
   "more_moderators": "และอีก {{count}} คน…",
   "pending_edit_info": "กำลังรอให้ชุมชนยืนยันการแก้ไขนี้",
-  "failed_edit_info": "ชุมชนไม่ได้ยืนยันการแก้ไขนี้"
+  "failed_edit_info": "ชุมชนไม่ได้ยืนยันการแก้ไขนี้",
+  "media_hosting_ordered": "ตามลำดับ",
+  "media_hosting_move_up": "เลื่อนขึ้น",
+  "media_hosting_move_down": "เลื่อนลง",
+  "media_hosting_retry_notice": "หากอัปโหลดไม่สำเร็จ Seedit อาจส่งไฟล์ไปยังผู้ให้บริการรายถัดไปที่คุณเลือกไว้"
 }

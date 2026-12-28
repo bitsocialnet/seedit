@@ -666,5 +666,9 @@
   "about_moderation_team": "O zespole moderatorów",
   "more_moderators": "i jeszcze {{count}}…",
   "pending_edit_info": "Oczekiwanie na potwierdzenie tej zmiany przez społeczność.",
-  "failed_edit_info": "Społeczność nie potwierdziła tej zmiany."
+  "failed_edit_info": "Społeczność nie potwierdziła tej zmiany.",
+  "media_hosting_ordered": "Po kolei",
+  "media_hosting_move_up": "Przenieś w górę",
+  "media_hosting_move_down": "Przenieś w dół",
+  "media_hosting_retry_notice": "Jeśli przesyłanie się nie powiedzie, Seedit może wysłać plik do kolejnego wybranego dostawcy."
 }

@@ -666,5 +666,9 @@
   "about_moderation_team": "عن فريق الإشراف",
   "more_moderators": "و{{count}} آخرين…",
   "pending_edit_info": "بانتظار تأكيد التعديل من المجتمع.",
-  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل."
+  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل.",
+  "media_hosting_ordered": "بالترتيب",
+  "media_hosting_move_up": "نقل لأعلى",
+  "media_hosting_move_down": "نقل لأسفل",
+  "media_hosting_retry_notice": "إذا فشل الرفع، قد يرسل Seedit الملف إلى المزوّد التالي الذي اخترته."
 }

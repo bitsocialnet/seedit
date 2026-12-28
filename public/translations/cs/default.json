@@ -666,5 +666,9 @@
   "about_moderation_team": "O moderátorech",
   "more_moderators": "a další ({{count}})…",
   "pending_edit_info": "Čeká se na potvrzení úpravy komunitou.",
-  "failed_edit_info": "Komunita tuto úpravu nepotvrdila."
+  "failed_edit_info": "Komunita tuto úpravu nepotvrdila.",
+  "media_hosting_ordered": "Podle pořadí",
+  "media_hosting_move_up": "Posunout nahoru",
+  "media_hosting_move_down": "Posunout dolů",
+  "media_hosting_retry_notice": "Pokud se nahrání nezdaří, Seedit může soubor odeslat dalšímu vybranému poskytovateli."
 }

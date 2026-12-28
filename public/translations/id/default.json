@@ -666,5 +666,9 @@
   "about_moderation_team": "Tentang tim moderator",
   "more_moderators": "dan {{count}} lainnya…",
   "pending_edit_info": "Menunggu komunitas mengonfirmasi suntingan ini.",
-  "failed_edit_info": "Komunitas tidak mengonfirmasi suntingan ini."
+  "failed_edit_info": "Komunitas tidak mengonfirmasi suntingan ini.",
+  "media_hosting_ordered": "Sesuai urutan",
+  "media_hosting_move_up": "Pindahkan ke atas",
+  "media_hosting_move_down": "Pindahkan ke bawah",
+  "media_hosting_retry_notice": "Jika unggahan gagal, Seedit dapat mengirim file ke penyedia berikutnya yang Anda pilih."
 }

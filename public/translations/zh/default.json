@@ -666,5 +666,9 @@
   "about_moderation_team": "关于版主团队",
   "more_moderators": "另有 {{count}} 人…",
   "pending_edit_info": "正在等待社区确认此次编辑。",
-  "failed_edit_info": "社区未确认此次编辑。"
+  "failed_edit_info": "社区未确认此次编辑。",
+  "media_hosting_ordered": "按顺序",
+  "media_hosting_move_up": "上移",
+  "media_hosting_move_down": "下移",
+  "media_hosting_retry_notice": "如果上传失败，Seedit 可能会将文件发送给你选择的下一个服务商。"
 }

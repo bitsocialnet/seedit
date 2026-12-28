@@ -666,5 +666,9 @@
   "about_moderation_team": "운영진 소개",
   "more_moderators": "외 {{count}}명…",
   "pending_edit_info": "커뮤니티에서 이 수정 사항을 확인하기를 기다리는 중입니다.",
-  "failed_edit_info": "커뮤니티에서 이 수정 사항을 확인하지 않았습니다."
+  "failed_edit_info": "커뮤니티에서 이 수정 사항을 확인하지 않았습니다.",
+  "media_hosting_ordered": "지정한 순서대로",
+  "media_hosting_move_up": "위로 이동",
+  "media_hosting_move_down": "아래로 이동",
+  "media_hosting_retry_notice": "업로드에 실패하면 Seedit이 선택한 목록의 다음 제공업체로 파일을 보낼 수 있습니다."
 }

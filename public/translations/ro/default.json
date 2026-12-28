@@ -666,5 +666,9 @@
   "about_moderation_team": "Despre echipa de moderare",
   "more_moderators": "și încă {{count}}…",
   "pending_edit_info": "Se așteaptă confirmarea acestei modificări de către comunitate.",
-  "failed_edit_info": "Comunitatea nu a confirmat această modificare."
+  "failed_edit_info": "Comunitatea nu a confirmat această modificare.",
+  "media_hosting_ordered": "În ordine",
+  "media_hosting_move_up": "Mută în sus",
+  "media_hosting_move_down": "Mută în jos",
+  "media_hosting_retry_notice": "Dacă încărcarea eșuează, Seedit poate trimite fișierul următorului furnizor pe care l-ai selectat."
 }

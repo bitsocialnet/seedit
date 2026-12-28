@@ -666,5 +666,9 @@
   "about_moderation_team": "नियामक संघाबद्दल",
   "more_moderators": "आणखी {{count}} जण…",
   "pending_edit_info": "समुदायाकडून या बदलाच्या पुष्टीची प्रतीक्षा आहे.",
-  "failed_edit_info": "समुदायाने या बदलाची पुष्टी केली नाही."
+  "failed_edit_info": "समुदायाने या बदलाची पुष्टी केली नाही.",
+  "media_hosting_ordered": "क्रमानुसार",
+  "media_hosting_move_up": "वर हलवा",
+  "media_hosting_move_down": "खाली हलवा",
+  "media_hosting_retry_notice": "अपलोड अयशस्वी झाल्यास Seedit तुम्ही निवडलेल्या पुढील सेवा प्रदात्याकडे फाइल पाठवू शकते."
 }

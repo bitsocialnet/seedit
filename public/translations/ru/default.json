@@ -666,5 +666,9 @@
   "about_moderation_team": "О команде модераторов",
   "more_moderators": "и ещё {{count}}…",
   "pending_edit_info": "Ожидается подтверждение правки сообществом.",
-  "failed_edit_info": "Сообщество не подтвердило эту правку."
+  "failed_edit_info": "Сообщество не подтвердило эту правку.",
+  "media_hosting_ordered": "По порядку",
+  "media_hosting_move_up": "Переместить вверх",
+  "media_hosting_move_down": "Переместить вниз",
+  "media_hosting_retry_notice": "Если загрузить файл не удастся, Seedit может отправить его следующему выбранному вами провайдеру."
 }

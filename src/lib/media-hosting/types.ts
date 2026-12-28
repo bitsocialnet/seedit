@@ -2,7 +2,7 @@
 export type ProviderId = 'forge' | 'catbox' | 'imgur' | 'imgbb';
 
 /** User-facing upload mode */
-export type UploadMode = 'random' | 'preferred' | 'none';
+export type UploadMode = 'random' | 'ordered' | 'preferred' | 'none';
 
 /** Runtime environment for automation support */
 export type MediaHostingRuntime = 'web' | 'electron' | 'android';

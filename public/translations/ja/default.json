@@ -666,5 +666,9 @@
   "about_moderation_team": "モデレーションチームについて",
   "more_moderators": "ほか{{count}}人…",
   "pending_edit_info": "コミュニティによるこの編集の確認を待っています。",
-  "failed_edit_info": "コミュニティによるこの編集の確認が取れませんでした。"
+  "failed_edit_info": "コミュニティによるこの編集の確認が取れませんでした。",
+  "media_hosting_ordered": "指定した順番",
+  "media_hosting_move_up": "上に移動",
+  "media_hosting_move_down": "下に移動",
+  "media_hosting_retry_notice": "アップロードに失敗した場合、Seedit は選択した次のプロバイダーにファイルを送信することがあります。"
 }

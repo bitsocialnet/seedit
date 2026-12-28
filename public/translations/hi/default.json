@@ -666,5 +666,9 @@
   "about_moderation_team": "मॉडरेटर टीम के बारे में",
   "more_moderators": "और {{count}} अन्य…",
   "pending_edit_info": "समुदाय से इस बदलाव की पुष्टि का इंतज़ार है।",
-  "failed_edit_info": "समुदाय ने इस बदलाव की पुष्टि नहीं की।"
+  "failed_edit_info": "समुदाय ने इस बदलाव की पुष्टि नहीं की।",
+  "media_hosting_ordered": "क्रम से",
+  "media_hosting_move_up": "ऊपर ले जाएँ",
+  "media_hosting_move_down": "नीचे ले जाएँ",
+  "media_hosting_retry_notice": "अगर अपलोड विफल होता है, तो Seedit फ़ाइल को आपके चुने हुए अगले सेवा प्रदाता को भेज सकता है।"
 }

@@ -666,5 +666,9 @@
   "about_moderation_team": "মডারেটর দল সম্পর্কে",
   "more_moderators": "এবং আরও {{count}} জন…",
   "pending_edit_info": "এই সম্পাদনার জন্য কমিউনিটির নিশ্চিতকরণের অপেক্ষায়।",
-  "failed_edit_info": "কমিউনিটি এই সম্পাদনা নিশ্চিত করেনি।"
+  "failed_edit_info": "কমিউনিটি এই সম্পাদনা নিশ্চিত করেনি।",
+  "media_hosting_ordered": "ক্রম অনুযায়ী",
+  "media_hosting_move_up": "উপরে সরান",
+  "media_hosting_move_down": "নিচে সরান",
+  "media_hosting_retry_notice": "আপলোড ব্যর্থ হলে Seedit আপনার নির্বাচিত তালিকার পরবর্তী সেবাদাতার কাছে ফাইলটি পাঠাতে পারে।"
 }

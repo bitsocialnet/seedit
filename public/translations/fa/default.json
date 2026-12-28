@@ -666,5 +666,9 @@
   "about_moderation_team": "دربارهٔ تیم مدیریت",
   "more_moderators": "و {{count}} نفر دیگر…",
   "pending_edit_info": "در انتظار تأیید این ویرایش از سوی انجمن.",
-  "failed_edit_info": "انجمن این ویرایش را تأیید نکرد."
+  "failed_edit_info": "انجمن این ویرایش را تأیید نکرد.",
+  "media_hosting_ordered": "به‌ترتیب",
+  "media_hosting_move_up": "انتقال به بالا",
+  "media_hosting_move_down": "انتقال به پایین",
+  "media_hosting_retry_notice": "اگر بارگذاری ناموفق باشد، ممکن است Seedit فایل را به ارائه‌دهندهٔ بعدی که انتخاب کرده‌اید بفرستد."
 }

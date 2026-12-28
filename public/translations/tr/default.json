@@ -666,5 +666,9 @@
   "about_moderation_team": "Moderatör ekibi hakkında",
   "more_moderators": "ve {{count}} kişi daha…",
   "pending_edit_info": "Topluluğun bu düzenlemeyi onaylaması bekleniyor.",
-  "failed_edit_info": "Topluluk bu düzenlemeyi onaylamadı."
+  "failed_edit_info": "Topluluk bu düzenlemeyi onaylamadı.",
+  "media_hosting_ordered": "Sırayla",
+  "media_hosting_move_up": "Yukarı taşı",
+  "media_hosting_move_down": "Aşağı taşı",
+  "media_hosting_retry_notice": "Yükleme başarısız olursa Seedit dosyayı seçtiğiniz bir sonraki sağlayıcıya gönderebilir."
 }

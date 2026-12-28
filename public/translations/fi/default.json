@@ -665,5 +665,9 @@
   "about_moderation_team": "Tietoja moderaattoreista",
   "more_moderators": "ja {{count}} muuta…",
   "pending_edit_info": "Odotetaan, että yhteisö vahvistaa muokkauksen.",
-  "failed_edit_info": "Yhteisö ei vahvistanut tätä muokkausta."
+  "failed_edit_info": "Yhteisö ei vahvistanut tätä muokkausta.",
+  "media_hosting_ordered": "Järjestyksessä",
+  "media_hosting_move_up": "Siirrä ylös",
+  "media_hosting_move_down": "Siirrä alas",
+  "media_hosting_retry_notice": "Jos lähetys epäonnistuu, Seedit voi lähettää tiedoston seuraavalle valitsemallesi palveluntarjoajalle."
 }

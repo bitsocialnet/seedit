@@ -666,5 +666,9 @@
   "about_moderation_team": "על צוות הניהול",
   "more_moderators": "ועוד {{count}}…",
   "pending_edit_info": "בהמתנה לאישור העריכה על ידי הקהילה.",
-  "failed_edit_info": "הקהילה לא אישרה את העריכה הזו."
+  "failed_edit_info": "הקהילה לא אישרה את העריכה הזו.",
+  "media_hosting_ordered": "לפי הסדר",
+  "media_hosting_move_up": "העברה למעלה",
+  "media_hosting_move_down": "העברה למטה",
+  "media_hosting_retry_notice": "אם ההעלאה נכשלת, ייתכן ש־Seedit ישלח את הקובץ לספק הבא שבחרת."
 }
