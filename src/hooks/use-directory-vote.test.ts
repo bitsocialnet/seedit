@@ -285,6 +285,32 @@ describe('useDirectoryVote toggleVote against the stored vote', () => {
     expect(state.pendingVote).toBeUndefined();
     act(() => root.unmount());
   });
+
+  it('keeps the mark of a second vote when the first one settles', async () => {
+    await start();
+    const finish: ((result: unknown) => void)[] = [];
+    testState.publishDirectoryVote.mockImplementation(() => new Promise((resolve) => finish.push(resolve)));
+    testState.resolveDirectoryCommunity = async (publicKey) => ({ publicKey });
+    const published = { status: 'published', topic: 'topic-a', blockNumber: 3600 };
+
+    let votes: Promise<unknown>[] = [];
+    await act(async () => void (votes = [state.toggleVote(other), state.voteForAddress('12D3KooWThird', { source: 'form' })]));
+    expect(state.pendingVote).toEqual({ source: 'form' });
+
+    await act(async () => {
+      finish[0](published);
+      await votes[0];
+    });
+    expect(state.pendingVote).toEqual({ source: 'form' });
+
+    await vi.waitFor(() => expect(finish).toHaveLength(2));
+    await act(async () => {
+      finish[1](published);
+      await votes[1];
+    });
+    expect(state.pendingVote).toBeUndefined();
+    act(() => root.unmount());
+  });
 });
 
 describe('useDirectoryVote submitCommunity', () => {

@@ -131,7 +131,8 @@ export const useDirectoryVote = (voteTally: VoteTallyState): DirectoryVoteState 
     try {
       return await send();
     } finally {
-      setPendingVotes((votes) => ({ ...votes, [voteKey]: undefined }));
+      // A vote sent meanwhile has its own mark.
+      setPendingVotes((votes) => (votes[voteKey] === pending ? { ...votes, [voteKey]: undefined } : votes));
     }
   };
 

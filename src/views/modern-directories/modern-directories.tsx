@@ -221,7 +221,7 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
     <>
       <DirectoryVoteStatus voting={voting} directoryCode={directoryCode} className={`${styles.notice} ${styles.voteStatus}`} linkClassName={styles.textLink} />
       {/* The route follows the published list, so a vote it does not carry yet must not read as where s/ leads. */}
-      {listedWinner && winner?.address !== listedWinner.address && (
+      {listedWinner && winner && winner.address !== listedWinner.address && (
         <p className={styles.notice}>
           {t('directory_vote_winner_pending', { directoryCode, address: getDisplayAddress(listedWinner.address), interpolation: { escapeValue: false } })}
         </p>

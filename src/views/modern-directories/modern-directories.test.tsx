@@ -174,6 +174,21 @@ describe('ModernDirectories', () => {
     expect(Array.from(container.querySelectorAll('article')).map((row) => row.getAttribute('data-directory'))).toEqual([null, null, 'memes']);
   });
 
+  it('names no winner while the leading votes are still being checked', async () => {
+    testState.params = { directoryCode: 'memes' };
+    const live = liveTally(1);
+    live.tally.ranking[0].chainVerified = false;
+    testState.tally = live;
+    await render();
+
+    expect(readRows()).toEqual([
+      ['second.bso', false],
+      ['nominee.bso', false],
+      ['first.bso', false],
+    ]);
+    expect(container.textContent).not.toContain('directory_vote_winner_pending');
+  });
+
   it('shows not found for a code that names no directory', async () => {
     testState.params = { directoryCode: 'not-a-directory' };
     await render();

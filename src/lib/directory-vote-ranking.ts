@@ -70,12 +70,13 @@ export const isVoteCountPending = ({ weight, chainVerified, nameResolved }: Rank
 
 /**
  * The community that wins a directory ranked by votes: the first, once its votes are confirmed and no submitted community
- * with more votes still waits for its name, which keeps it off the page. A directory without votes has no vote winner and
- * keeps the one its published list names.
+ * with more votes still waits for its name, which keeps it off the page.
  */
 export const pickVoteWinner = (ranked: readonly RankedDirectoryVoteCommunity[], tally: ContestTally | undefined): DirectoryListCommunity | undefined => {
   const leader = ranked[0];
   if (!leader?.weight || isVoteCountPending(leader)) return undefined;
-  const { weight } = leader;
-  return tally?.ranking.some((row) => row.nameResolved === false && row.weight > weight) ? undefined : leader.community;
+  const { nominated, weight } = leader;
+  // Listed communities win ties; two submitted ones are in the tally's order, where the waiting one can be first.
+  const isAhead = (row: ContestTally['ranking'][number]) => row.weight > weight || (nominated && row.weight === weight);
+  return tally?.ranking.some((row) => row.nameResolved === false && isAhead(row)) ? undefined : leader.community;
 };

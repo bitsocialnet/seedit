@@ -119,7 +119,7 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
     );
   }
   // The route follows the published list, so a vote it does not carry yet must not read as where s/ leads.
-  const isListBehindVotes = winner?.address !== listedWinner?.address;
+  const isListBehindVotes = !!winner && winner.address !== listedWinner?.address;
 
   return (
     <>
