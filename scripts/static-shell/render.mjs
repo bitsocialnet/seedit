@@ -3,6 +3,7 @@
 // into the Vite build that invokes it (scripts/vite-static-shell.mjs).
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { createServer, loadConfigFromFile } from 'vite';
 
@@ -44,7 +45,7 @@ dom.window.BITSOCIAL_REACT_HOOKS_ACCOUNTS_STORE_INITIALIZED_ONCE = true;
 dom.window.BITSOCIAL_REACT_HOOKS_ACCOUNTS_STORE_INITIALIZING = true;
 
 // App modules log on import (notification setup, deprecation notices); only the JSON result belongs on stdout.
-const write = process.stdout.write.bind(process.stdout);
+const write = promisify(process.stdout.write.bind(process.stdout));
 console.log = console.info = console.warn = console.debug = () => {};
 process.on('unhandledRejection', () => {
   // Storage-backed stores start async initialization on import; jsdom has no IndexedDB and the render does not need it.
@@ -72,7 +73,8 @@ try {
   const { renderStaticShell, STATIC_SHELL_UI_MODE } = await server.ssrLoadModule('/src/static-shell.tsx');
   const rendered = {};
   for (const [name, variant] of Object.entries(variants)) rendered[name] = await renderStaticShell(variant);
-  write(JSON.stringify({ variants: rendered, uiMode: STATIC_SHELL_UI_MODE }));
+  // A pipe can accept only part of the JSON before the explicit exit below.
+  await write(JSON.stringify({ variants: rendered, uiMode: STATIC_SHELL_UI_MODE }));
 } finally {
   await server.close();
 }
