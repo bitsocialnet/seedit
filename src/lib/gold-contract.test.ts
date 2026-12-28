@@ -94,6 +94,7 @@ const createClient = ({ tokenId = BigInt(0), expiresAt = BigInt(0), receipt = {}
     client: { readContract, simulateContract, getTransaction, getTransactionReceipt, waitForTransactionReceipt } as unknown as PublicClient,
     readContract,
     getTransaction,
+    getTransactionReceipt,
     simulateContract,
     waitForTransactionReceipt,
   };
@@ -324,6 +325,28 @@ describe('purchaseGold', () => {
       name: 'GoldPurchaseUnconfirmedError',
       payment,
       receiptError: lookupError,
+    });
+  });
+
+  // The expiry is a separate read of the latest block, which a node that is a block behind can answer.
+  it("goes by an included payment's own receipt, whatever expiry is read", async () => {
+    const stale = createClient({ tokenId: BigInt(1), expiresAt: BigInt(1_800_000_000) });
+    stale.getTransaction.mockResolvedValue({ blockNumber: BigInt(5) });
+    stale.getTransactionReceipt.mockResolvedValue({ status: 'success', transactionHash: HASH, logs: [purchasedLog()] } as never);
+    const payment = { hash: HASH, expiryBefore: 1_800_000_000 } as const;
+    expect(await findLandedGoldPayment({ deployment, holder: HOLDER, client: stale.client, ...payment })).toEqual({ hash: HASH, expiresAt: PAID_EXPIRY });
+
+    // A reverted payment bought nothing, also when another payment has moved the expiry since.
+    const other = createClient({ tokenId: BigInt(1), expiresAt: BigInt(PAID_EXPIRY) });
+    other.getTransaction.mockResolvedValue({ blockNumber: BigInt(5) });
+    other.getTransactionReceipt.mockResolvedValue({ status: 'reverted', transactionHash: HASH, logs: [] } as never);
+    expect(await findLandedGoldPayment({ deployment, holder: HOLDER, client: other.client, ...payment })).toBeUndefined();
+
+    // Included, but the receipt cannot be read: nothing says that it is unpaid.
+    other.getTransactionReceipt.mockRejectedValue(new Error('The request took too long to respond'));
+    await expect(findLandedGoldPayment({ deployment, holder: HOLDER, client: other.client, ...payment })).rejects.toMatchObject({
+      name: 'GoldPurchaseUnconfirmedError',
+      payment,
     });
   });
 

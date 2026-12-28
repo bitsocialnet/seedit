@@ -48,5 +48,11 @@ it('keeps the payment the browser refused to store when another tab only gives u
   localStorage.setItem(key, newValue);
   window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
   expect(parseGoldPayment(readGoldPayment(deployment, HOLDER))).toEqual(UNSTORED);
+
+  // Settling the payment kept here leaves the other tab's record: its older payment can still land, and the next
+  // purchase has to look for it first.
+  removeGoldPayment(deployment, HOLDER, UNSTORED.hash);
+  expect(localStorage.getItem(key)).toBe(newValue);
+  expect(parseGoldPayment(readGoldPayment(deployment, HOLDER))).toEqual({ ...OTHER_TAB, isGivenUp: true });
   unsubscribe();
 });

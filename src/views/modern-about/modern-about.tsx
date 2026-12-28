@@ -7,6 +7,7 @@ import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route'
 import useScrollToTop from '../../hooks/use-scroll-to-top';
 import { DIRECTORY_INDEX_PATH, getDirectoryCandidatesPath } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
+import BugReportItem from '../../components/bug-report-item';
 import FAQ from '../../components/faq';
 import ModernCommunityAbout from '../../components/modern-community-about';
 import { ModernColumns } from '../../components/modern-layout';
@@ -17,7 +18,6 @@ const LINKS: { label: string; href?: string; to?: string }[] = [
   { label: 'Seedit Gold', to: '/gold' },
   { label: 'Blog', href: 'https://bitsocial.net/blog?q=seedit' },
   { label: 'Docs', href: 'https://bitsocial.net/docs' },
-  { label: 'Feedback', href: 'https://github.com/bitsocialnet/seedit/issues/new' },
   { label: 'Contributors', href: 'https://github.com/bitsocialnet/seedit/graphs/contributors' },
   { label: 'Source code', href: 'https://github.com/bitsocialnet/seedit' },
 ];
@@ -49,6 +49,7 @@ const SiteAbout = () => {
               )}
             </li>
           ))}
+          <BugReportItem />
         </ul>
       </section>
     </ModernColumns>

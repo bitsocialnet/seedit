@@ -243,6 +243,11 @@ describe('GoldPurchase', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toContain(strings.gold_buy_success);
     expect(container.querySelector('[role="status"] a')).toBeNull();
 
+    // A click that found an earlier payment paid nothing, and is not shown as a payment that was confirmed.
+    await render(loadedState({ purchase: { status: 'purchased', expiresAt: Math.floor(Date.now() / 1000) + YEAR, isEarlier: true } }));
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('An earlier payment for your seedit gold was confirmed. Nothing was paid now.');
+    expect(container.querySelector('[role="status"]')?.textContent).not.toContain(strings.gold_buy_success);
+
     await render(loadedState({ purchase: { status: 'no-wallet' } }));
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(strings.gold_buy_no_wallet);
 

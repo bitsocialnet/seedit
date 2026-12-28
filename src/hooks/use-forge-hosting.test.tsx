@@ -215,7 +215,7 @@ describe('useForgeCommunity', () => {
     expect(board.state).toEqual({ status: 'connected', community: { address: '12D3KooWBoard', title: 'Tech', settings: { challenges: [] } }, challenges: { spam: {} } });
 
     const challenges = [{ name: '@bitsocial/spam-blocker-challenge' }];
-    await act(async () => board.edit({ settings: { challenges } }));
+    await act(async () => void (await board.edit({ settings: { challenges } })));
     expect(hosted.edit).toHaveBeenCalledWith({ settings: { challenges } });
     expect(board.state).toMatchObject({ status: 'connected', community: { settings: { challenges } } });
 

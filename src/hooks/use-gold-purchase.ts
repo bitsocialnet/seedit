@@ -23,6 +23,7 @@ import {
   removeGoldPayment,
   storeGoldPayment,
   subscribeToGoldPayments,
+  withGoldPaymentLock,
   type SentGoldPayment,
 } from '../lib/gold-payment';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
@@ -38,7 +39,8 @@ const getConfirmedExpiryKey = ({ chain, address }: GoldDeployment, holder: Addre
 export type GoldPurchaseStatus =
   | { status: 'idle' }
   | { status: 'pending'; step: GoldPurchaseStep }
-  | ({ status: 'purchased' } & GoldPayment)
+  /** `isEarlier` when a click on Pay found the gold already paid for and asked the wallet for nothing. */
+  | ({ status: 'purchased'; isEarlier?: true } & GoldPayment)
   /** Sent, but its receipt could not be read. It can still be included, so it must not be paid a second time. */
   | ({ status: 'unconfirmed' } & SentGoldPayment)
   | { status: 'no-wallet' }
@@ -74,7 +76,7 @@ const IDLE: GoldPurchaseStatus = { status: 'idle' };
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
 /** How a payment ended. */
-const settlePayment = async (payment: Promise<GoldPayment>): Promise<GoldPurchaseStatus> => {
+const settlePayment = async (payment: Promise<GoldPayment & { isEarlier?: true }>): Promise<GoldPurchaseStatus> => {
   try {
     return { status: 'purchased', ...(await payment) };
   } catch (error) {
@@ -146,31 +148,47 @@ export const useGoldPurchase = (deployment: GoldDeployment): GoldPurchaseState =
   const buy = async (planId: number) => {
     if (needsSignIn) return openSignIn('signup');
     if (!holder || isLegacyWallet || purchase.status === 'unconfirmed') return;
-    // A payment given up on can still have landed since: a replacement may have been pending back then.
-    const givenUp = parseGoldPayment(readGoldPayment(deployment, holder));
-    if (givenUp && !givenUp.isGivenUp) return;
     let settling: SentGoldPayment | undefined;
-    const result = await run(holder, (onStatus) => {
-      const pay = async () => {
-        if (givenUp) {
-          onStatus({ status: 'pending', step: 'connecting' });
-          const landed = await findLandedGoldPayment({ deployment, holder, ...givenUp });
-          settling = landed && givenUp;
-          if (landed) return landed;
-        }
-        return purchaseGold({
-          deployment,
-          holder,
-          planId,
-          expiryKnown: Math.max(gold?.expiresAt ?? 0, confirmedExpiries.get(getConfirmedExpiryKey(deployment, holder)) ?? 0),
-          onStep: (step) => onStatus({ status: 'pending', step }),
-          onSent: (payment) => {
-            settling = payment;
-            storeGoldPayment(deployment, holder, payment);
-          },
+    const result = await run(holder, async (onStatus) => {
+      let paid: Promise<GoldPurchaseStatus> | undefined;
+      const ask = () =>
+        new Promise<void>((answered) => {
+          // Read under the lock: the tab that held it before can have sent a payment meanwhile. A payment given up on
+          // can still have landed since: a replacement may have been pending back then.
+          const givenUp = parseGoldPayment(readGoldPayment(deployment, holder));
+          if (givenUp && !givenUp.isGivenUp) return answered();
+          const pay = async () => {
+            if (givenUp) {
+              onStatus({ status: 'pending', step: 'connecting' });
+              const landed = await findLandedGoldPayment({ deployment, holder, ...givenUp });
+              settling = landed && givenUp;
+              // A later expiry does not say which payment brought it, so this click is not reported as a payment
+              // that was confirmed: it paid nothing.
+              if (landed) return { ...landed, isEarlier: true as const };
+            }
+            return purchaseGold({
+              deployment,
+              holder,
+              planId,
+              expiryKnown: Math.max(gold?.expiresAt ?? 0, confirmedExpiries.get(getConfirmedExpiryKey(deployment, holder)) ?? 0),
+              onStep: (step) => onStatus({ status: 'pending', step }),
+              onSent: (payment) => {
+                settling = payment;
+                storeGoldPayment(deployment, holder, payment);
+                answered();
+              },
+            });
+          };
+          paid = settlePayment(pay()).finally(answered);
         });
-      };
-      return settlePayment(pay());
+      try {
+        // While another tab is asking the wallet, this one waits for the answer and pays nothing: the buyer sees what
+        // came of it, and asks again if it was nothing.
+        await withGoldPaymentLock(deployment, holder, ask, () => onStatus({ status: 'pending', step: 'confirming' }));
+      } catch (error) {
+        return { status: 'failed', error: asError(error) };
+      }
+      return paid ?? IDLE;
     });
     if (settling && result && result.status !== 'unconfirmed') removeGoldPayment(deployment, holder, settling.hash);
   };

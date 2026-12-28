@@ -98,8 +98,9 @@ function showWidgetContainer(container: HTMLDivElement) {
  * Cloudflare demands interaction, and is removed once the token (or an error)
  * arrives. Rejects on script load failure, widget error, expiry or timeout.
  */
-export async function getTurnstileToken(sitekey: string, action?: 'signup'): Promise<string> {
+export async function getTurnstileToken(sitekey: string, action?: 'signup', signal?: AbortSignal): Promise<string> {
   const turnstile = await loadTurnstile();
+  signal?.throwIfAborted();
 
   return new Promise<string>((resolve, reject) => {
     const container = createWidgetContainer();
@@ -116,10 +117,14 @@ export async function getTurnstileToken(sitekey: string, action?: 'signup'): Pro
       }
     };
 
+    const abort = () => finish(new DOMException('Verification cancelled', 'AbortError'));
+    signal?.addEventListener('abort', abort, { once: true });
+
     function finish(error: Error | null, token?: string) {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeoutId);
+      signal?.removeEventListener('abort', abort);
       removeWidget();
       container.remove();
       if (error) {
@@ -130,7 +135,7 @@ export async function getTurnstileToken(sitekey: string, action?: 'signup'): Pro
     }
 
     // A modal makes everything outside it inert, including a verification challenge.
-    const target = document.querySelector('dialog[open][data-account-dialog]') ?? document.body;
+    const target = document.querySelector('dialog[open][data-account-dialog], dialog[open][data-bug-report]') ?? document.body;
     target.appendChild(container);
     try {
       widgetId = turnstile.render(container, {

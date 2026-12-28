@@ -220,11 +220,13 @@ export const useForgeCommunity = (communityAddress: string | undefined) => {
         ? { status: 'connected', community: result.community, challenges: result.challenges }
         : { status: 'failed', error: result.error };
 
+  /** Edits the community on the host; resolves the community as the host has it afterwards. */
   const edit = async (communityEdit: Record<string, unknown>) => {
     const community = communityRef.current;
     if (!community || !connectionKey || result?.status !== 'connected') throw new Error('not connected to the community host');
     await editForgeCommunity(community, communityEdit);
     setResult({ connectionKey, status: 'connected', community: readForgeCommunity(community), challenges: result.challenges });
+    return community;
   };
 
   /** Deletes the community from the host and marks it deleted; the anchor key stays in the account. A deleted profile is forgotten. */

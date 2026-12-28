@@ -90,14 +90,26 @@ function getTurnstileSession() {
   return ses;
 }
 
+// A report can be dismissed while another upload in the same window is
+// checking. Only the requesting window can cancel its own matching check.
+const pendingChecks = new Set();
+
+export function cancelForgeTurnstileToken(parent, requestId) {
+  if (!parent || typeof requestId !== 'string' || !requestId) return;
+  for (const check of pendingChecks) {
+    if (check.parent === parent && check.requestId === requestId && !check.win.isDestroyed()) check.win.destroy();
+  }
+}
+
 /**
  * Returns a fresh single-use Turnstile token for the sitekey.
  * @param {Object} options
+ * @param {string} [options.requestId] - Identifies a cancellable renderer request
  * @param {string} options.sitekey - Turnstile sitekey of the Forge Images widget
  * @param {import('electron').BrowserWindow | null} options.parent - Window the challenge belongs to
  * @returns {Promise<string>}
  */
-export async function getForgeTurnstileToken({ sitekey, parent }) {
+export async function getForgeTurnstileToken({ sitekey, parent, requestId }) {
   if (typeof sitekey !== 'string' || !SITEKEY_PATTERN.test(sitekey)) {
     throw new Error('Invalid Turnstile sitekey');
   }
@@ -138,6 +150,8 @@ export async function getForgeTurnstileToken({ sitekey, parent }) {
   win.webContents.on('did-fail-load', (_event, code, description, _url, isMainFrame) => {
     if (isMainFrame) abort(new Error(`Turnstile page failed to load: ${code} ${description}`));
   });
+  const check = { parent, requestId, win };
+  if (requestId) pendingChecks.add(check);
   const timeoutId = setTimeout(() => abort(new Error('Turnstile check timed out')), WINDOW_TIMEOUT_MS);
 
   try {
@@ -163,6 +177,7 @@ export async function getForgeTurnstileToken({ sitekey, parent }) {
     if (typeof result?.token === 'string' && result.token) return result.token;
     throw new Error(typeof result?.error === 'string' ? result.error : 'Turnstile returned no token');
   } finally {
+    pendingChecks.delete(check);
     clearTimeout(timeoutId);
     if (!win.isDestroyed()) win.destroy();
   }

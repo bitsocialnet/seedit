@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import useCommunityDataEditor from '../../hooks/use-community-data-editor';
-import { SignInRequiredError } from '../../hooks/use-community-settings';
+import { SaveCancelledError, SignInRequiredError } from '../../hooks/use-community-settings';
 import useStateString from '../../hooks/use-state-string';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import ErrorDisplay from '../../components/error-display';
@@ -15,8 +15,8 @@ const CommunityDataEditor = () => {
   const { community, communityAddress, loadError, hasFailedToLoad, isReady, text, setText, reset, save, isSaving, error } = useCommunityDataEditor();
   const saveCommunitySettings = async () => {
     const saveError = await save();
-    // the sign-up dialog is already open
-    if (saveError instanceof SignInRequiredError) return;
+    // the sign-up dialog is already open, or the owner declined the address change
+    if (saveError instanceof SignInRequiredError || saveError instanceof SaveCancelledError) return;
     alert(saveError ? saveError.message || 'Error: ' + saveError : t('settings_saved', { communityAddress }));
   };
   const loadingStateString = useStateString(community);
