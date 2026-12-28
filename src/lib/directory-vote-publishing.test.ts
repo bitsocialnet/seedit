@@ -20,6 +20,7 @@ const createResolver = (records: Record<string, string>): NameResolver => ({
   key: 'bso-test',
   provider: 'test',
   canResolve: ({ name }) => name.endsWith('.bso'),
+  normalize: ({ name }) => name.toLowerCase(),
   resolve: vi.fn(({ name }: { name: string }) => Promise.resolve(records[name] ? { publicKey: records[name] } : undefined)),
 });
 
