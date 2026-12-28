@@ -121,14 +121,19 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
   const [showFormattingHelp, setShowFormattingHelp] = useState(false);
   const [isTextareaFocused, setIsTextareaFocused] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({ cid, communityAddress, postCid });
+  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
+  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({
+    cid,
+    communityAddress,
+    postCid,
+    community,
+  });
 
   const mdContainerClass = isReplyingToReply ? `${formStyles.mdContainer} ${styles.mdContainerReplying}` : formStyles.mdContainer;
   const urlClass = showOptions ? styles.urlVisible : styles.urlHidden;
   const spoilerClass = showOptions ? styles.spoilerVisible : styles.spoilerHidden;
   const nsfwClass = showOptions ? styles.spoilerVisible : styles.spoilerHidden;
 
-  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const { isOffline, offlineTitle } = useIsCommunityOffline(community);
 
   // focus on the textarea when replying to a reply

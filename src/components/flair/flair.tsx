@@ -1,4 +1,5 @@
 import styles from './flair.module.css';
+import { activeAuthorFlairs } from '../../lib/utils/author-flair';
 
 interface FlairProps {
   flair: {
@@ -41,5 +42,13 @@ const Flair = ({ flair, author }: FlairProps) => {
     </span>
   );
 };
+
+export const AuthorFlairs = ({ flairs }: { flairs?: unknown }) => (
+  <>
+    {activeAuthorFlairs(flairs).map((flair) => (
+      <Flair key={JSON.stringify(flair)} flair={flair} author />
+    ))}
+  </>
+);
 
 export default Flair;

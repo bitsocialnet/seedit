@@ -120,6 +120,15 @@ describe('ModernComment actions', () => {
     expect(loadMore).toHaveBeenCalledOnce();
   });
 
+  it('shows published author flairs without revealing them for removed replies', async () => {
+    const author = { address: 'artist.bso', flairs: [{ text: 'artist' }, { text: 'expired', expiresAt: 1 }] };
+    await render({ author });
+    expect(container.textContent).toContain('artist');
+    expect(container.textContent).not.toContain('expired');
+    await render({ author, removed: true });
+    expect(container.textContent).not.toContain('artist');
+  });
+
   it('shows the votes, share and menu on a published reply', async () => {
     await render({});
     expect(parts()).toEqual(['votes', 'share', 'menu']);

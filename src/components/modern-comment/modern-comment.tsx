@@ -23,6 +23,7 @@ import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernAuthorAvatar from '../modern-author-avatar';
+import { AuthorFlairs } from '../flair';
 import ModernCommentMenu, { ModernApprovalBar, ModernEditForm } from '../modern-comment-menu';
 import { CommentIcon, MinusIcon, PinIcon, PlusIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -179,6 +180,7 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
             </Link>
           )
         )}
+        {!collapsed && !isRemovedOrDeleted && verifiedAuthorAddress && author?.flairs && <AuthorFlairs flairs={author.flairs} />}
         {isSubmitter && !isRemovedOrDeleted && <span className={`${styles.badge} ${styles.submitter} ${modernStyles.sentenceCase}`}>{t('submitter')}</span>}
         {authorRole && !isRemovedOrDeleted && <span className={`${styles.badge} ${styles.role} ${modernStyles.sentenceCase}`}>{t(authorRole)}</span>}
         {isNew && <span className={`${styles.badge} ${styles.newBadge} ${modernStyles.sentenceCase}`}>{t('new')}</span>}

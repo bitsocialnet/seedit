@@ -14,13 +14,15 @@ const testState = vi.hoisted(() => ({
   accountReady: true,
   loading: false,
   community: {} as Partial<Community>,
+  saveAccount: vi.fn(),
   block: vi.fn(),
   unblock: vi.fn(),
   reset: vi.fn(),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => (testState.accountReady ? { author: { address: 'author.bso' } } : undefined),
+  useAccount: () => (testState.accountReady ? { id: 'alice', author: { address: 'author.bso' } } : undefined),
+  setAccount: testState.saveAccount,
   useBlock: ({ address }: { address?: string }) => ({
     blocked: testState.blocked,
     block: () => testState.block(address),
@@ -31,6 +33,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
+  default: { getState: () => ({ activeAccountId: 'alice', accounts: { alice: { id: 'alice', subscriptions: ['recent.bso'], author: { address: 'author.bso' } } } }) },
+}));
 vi.mock('../../hooks/use-community-subtitles', () => ({ default: () => [] }));
 vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false, isOnlineStatusLoading: testState.loading }) }));
@@ -89,6 +94,7 @@ describe('Sidebar block confirmation', () => {
     testState.block.mockReset();
     testState.unblock.mockReset();
     testState.reset.mockReset();
+    testState.saveAccount.mockReset();
   });
 
   it.each([
@@ -103,6 +109,30 @@ describe('Sidebar block confirmation', () => {
     const link = container.querySelector('a[href$="/about/moderators"]');
     expect(link?.getAttribute('href')).toBe('/s/second.bso/about/moderators');
     expect(link?.textContent).toBe(label);
+  });
+
+  it('offers active community flairs only after opt-in and saves a single choice outside the global author', async () => {
+    expect(container.querySelector('input[type=radio]')).toBeNull();
+    testState.community = {
+      publicKey: 'community-key',
+      features: { authorFlairs: true },
+      flairs: { author: [{ text: 'expired', expiresAt: 1 }, { text: 'helper' }, { text: 'helper' }, null] },
+    };
+    await clickText('go to second');
+    const choices = container.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    expect(choices).toHaveLength(2);
+    expect(choices[0].checked).toBe(true);
+    expect(container.textContent).toContain('helper');
+    expect(container.textContent).not.toContain('expired');
+    await act(async () => choices[1].click());
+    expect(testState.saveAccount).not.toHaveBeenCalled();
+    await act(async () => container.querySelector<HTMLButtonElement>('details button')?.click());
+    expect(testState.saveAccount).toHaveBeenCalledWith({
+      id: 'alice',
+      subscriptions: ['recent.bso'],
+      author: { address: 'author.bso' },
+      'seeditAuthorFlair:community-key': { text: 'helper' },
+    });
   });
 
   it('can show a cached moderation team while the active account is loading', async () => {

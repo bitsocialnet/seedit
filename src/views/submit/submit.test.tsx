@@ -175,6 +175,22 @@ describe('SubmitPage', () => {
     vi.restoreAllMocks();
   });
 
+  it('adds the selected author flair only to posts addressed to the matching community', async () => {
+    testState.account = { id: 'alice', subscriptions: [], 'seeditAuthorFlair:pub': { text: 'helper' } };
+    testState.communityRecord = {
+      address: 'example.bso',
+      publicKey: 'pub',
+      features: { authorFlairs: true },
+      flairs: { author: [{ text: 'helper', signer: 'untrusted' }] },
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    expect(testState.lastOptions?.author).toEqual({ flairs: [{ text: 'helper' }] });
+    expect(testState.lastOptions?.validatePreparedComment({}, 'pub')).toBe(true);
+    expect(testState.lastOptions?.validatePreparedComment({}, 'replacement')).toBe(false);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso' }));
+    expect(testState.lastOptions?.author).toBeUndefined();
+  });
+
   it('isolates unrelated fields and the text preview from title changes while keeping publish options current', async () => {
     await act(async () => {
       usePublishPostStore.getState().setPublishPostStore({ content: 'Draft text' });

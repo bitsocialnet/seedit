@@ -57,7 +57,7 @@ const useSubmitPost = () => {
     }
   };
 
-  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft);
+  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft, undefined, community);
 
   const [showErrors, setShowErrors] = useState(false);
   const invalidField = !title?.trim() ? 'title' : link && !isValidURL(link) ? 'link' : !communityAddress?.trim() ? 'community' : undefined;

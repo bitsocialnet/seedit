@@ -8,6 +8,7 @@ import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
 import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
 import { getProfilePath } from '../../lib/utils/view-utils';
 import Markdown from '../markdown';
+import CommunityAuthorFlair from '../author-flair';
 import ModernCommunityAvatar from '../modern-community-avatar';
 import ModerationTeamLink, { MODERATOR_PREVIEW_SIZE, getModerationTeam } from '../moderation-team-link';
 import { ModernRailSection, modernStyles } from '../modern-layout';
@@ -68,6 +69,7 @@ const ModernCommunityAbout = ({ community, communityAddress, showIdentity }: Mod
             <ModernJoinButton address={communityAddress} />
           </div>
         )}
+        {community?.features?.authorFlairs === true && <CommunityAuthorFlair community={community} />}
         {description && (
           <div className={styles.description}>
             <Markdown content={description} />

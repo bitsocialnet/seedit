@@ -45,6 +45,7 @@ import LoadingEllipsis from '../loading-ellipsis';
 import Markdown from '../markdown';
 import SearchBar from '../search-bar';
 import SubscribeButton from '../subscribe-button';
+import CommunityAuthorFlair from '../author-flair';
 import DirectoryAutoSwitchControl from '../directory-auto-switch-control';
 import { Version } from '../version';
 import styles from './sidebar.module.css';
@@ -378,6 +379,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
               )}
             </div>
             <CommunityReachabilityAlert className={styles.reachabilityAlert} isHostedHere={isOwner} />
+            {community?.features?.authorFlairs === true && <CommunityAuthorFlair community={community} />}
             {description && description.length > 0 && (
               <div>
                 {title && title.length > 0 && (

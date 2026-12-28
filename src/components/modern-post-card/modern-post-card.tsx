@@ -25,6 +25,7 @@ import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernAuthorAvatar from '../modern-author-avatar';
+import { AuthorFlairs } from '../flair';
 import ModernCommentMenu, { ModernApprovalBar } from '../modern-comment-menu';
 import { ModernJoinButton } from '../modern-community-about';
 import ModernCommunityAvatar from '../modern-community-avatar';
@@ -75,6 +76,12 @@ export const PostMeta = ({ post, editState, showCommunity, showEdited, inFeed }:
       {inFeed && !post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
       <span>
         {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}
+        {!post.removed && !post.deleted && author?.flairs && (
+          <>
+            {' '}
+            <AuthorFlairs flairs={author.flairs} />
+          </>
+        )}
       </span>
     </Link>
   );
