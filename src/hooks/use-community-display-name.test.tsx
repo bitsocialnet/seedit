@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 
+import '../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import useVotedWinnersStore from '../stores/use-voted-winners-store';
 import { useCommunityDisplayName, useCommunityLink, useCommunityName, useCurrentCommunityName } from './use-community-display-name';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -58,6 +60,42 @@ describe('useCommunityName', () => {
     testState.route = { communityAddress: 'new-funny.bso', directoryCode: 'funny' };
     await act(async () => root.render(createElement(Harness)));
     expect(names.name('new-funny.bso')).toBe('funny');
+  });
+});
+
+describe('a directory whose votes chose another community', () => {
+  let current: (address: string | undefined) => string;
+  const VotedHarness = () => {
+    names = { name: useCommunityName(), displayName: useCommunityDisplayName() };
+    current = useCurrentCommunityName();
+    return createElement(LinkHarness, { addresses: ['Submitted.bso', 'funny-posting.bso'] });
+  };
+
+  beforeEach(() => {
+    testState.route = {};
+    testState.liveWinners = {};
+    root = createRoot(document.createElement('div'));
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    useVotedWinnersStore.setState({ winners: {} });
+  });
+
+  it('names and links that community by the directory, and the published winner by its address, until the votes are gone', async () => {
+    await act(async () => root.render(createElement(VotedHarness)));
+    await act(async () => useVotedWinnersStore.setState({ winners: { funny: { address: 'submitted.bso' } } }));
+
+    for (const getName of [names.name, current]) {
+      expect(getName('Submitted.bso')).toBe('funny');
+      expect(getName('funny-posting.bso')).toBe('funny-posting.bso');
+    }
+    expect(links['Submitted.bso']).toEqual({ name: 'funny', path: '/s/funny' });
+    expect(links['funny-posting.bso']).toEqual({ name: 'funny-posting.bso', path: '/s/funny-posting.bso' });
+
+    await act(async () => useVotedWinnersStore.setState({ winners: {} }));
+    expect(names.name('funny-posting.bso')).toBe('funny');
+    expect(links['funny-posting.bso']).toEqual({ name: 'funny', path: '/s/funny' });
   });
 });
 

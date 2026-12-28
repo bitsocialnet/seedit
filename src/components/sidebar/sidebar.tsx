@@ -356,9 +356,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
               </span>
               <span className={styles.subscribers}>{t('members_count', { count: allActiveUserCount })}</span>
             </div>
-            {directoryCode && directoryRevision && address && (
-              <DirectoryAutoSwitchControl address={address} directoryCode={directoryCode} directoryRevision={directoryRevision} />
-            )}
+            {directoryCode && address && <DirectoryAutoSwitchControl directoryCode={directoryCode} openedAddress={address} />}
             <div className={styles.onlineLine}>
               <span className={`${styles.onlineIndicator} ${!isOffline ? styles.online : styles.offline}`} title={!isOffline ? t('online') : t('offline')} />
               <span>{isSubCreatedButNotYetPublished ? subCreatedButNotYetPublishedStatus : onlineStatus}</span>

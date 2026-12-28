@@ -8,6 +8,7 @@ import useContentOptionsStore from '../../stores/use-content-options-store';
 import { useDefaultSubscriptions, useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
 import type { DefaultSubscription } from '../../lib/utils/starter-community-list';
 import { DIRECTORY_INDEX_PATH, getCommunityPath, getDirectoryPath } from '../../lib/utils/community-route-utils';
+import useVotedWinnersStore from '../../stores/use-voted-winners-store';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
 import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import styles from './topbar.module.css';
@@ -18,6 +19,15 @@ const getTopbarCommunityLink = ({ address, directoryCode }: Pick<DefaultSubscrip
   displayName: directoryCode ?? getSubscriptionDisplayName(address),
   path: directoryCode ? getDirectoryPath(directoryCode) : getCommunityPath(address),
 });
+
+/** A default community is named by its directory only while /s/<code> opens it; votes can choose another one. */
+const useOpenedDirectoryCode = () => {
+  const winners = useVotedWinnersStore((state) => state.winners);
+  return (community: DefaultSubscription | undefined) => {
+    const votedWinner = community?.directoryCode && winners[community.directoryCode];
+    return votedWinner && votedWinner.address !== community.address ? undefined : community?.directoryCode;
+  };
+};
 
 const CommunityLink = ({ address, path, className, children }: { address: string; path: string; className: string; children: ReactNode }) => {
   const prefetchCommunity = usePrefetchIntent({ communityAddress: address });
@@ -34,6 +44,7 @@ export const CommunitiesDropdown = () => {
   const subscriptions = useMemo(() => account?.subscriptions, [account?.subscriptions]);
   const reversedSubscriptions = useMemo(() => (subscriptions ? [...subscriptions].reverse() : []), [subscriptions]);
   const defaultCommunities = useDefaultSubscriptions();
+  const getOpenedDirectoryCode = useOpenedDirectoryCode();
   const defaultCommunityByAddress = new Map(defaultCommunities.map((community) => [community.address, community]));
 
   const [isSubsDropdownOpen, setIsSubsDropdownOpen] = useState(false);
@@ -65,7 +76,7 @@ export const CommunitiesDropdown = () => {
       <span className={styles.selectedTitle}>{t('my_communities')}</span>
       <div className={`${styles.dropChoices} ${styles.subsDropChoices} ${subsDropdownClass}`} ref={subsdropdownItemsRef}>
         {reversedSubscriptions?.map((subscription: string) => {
-          const directoryCode = defaultCommunityByAddress.get(subscription)?.directoryCode;
+          const directoryCode = getOpenedDirectoryCode(defaultCommunityByAddress.get(subscription));
           const { displayName, path } = getTopbarCommunityLink({ address: subscription, directoryCode });
           return (
             <Link key={subscription} to={path} className={styles.dropdownItem}>
@@ -92,6 +103,7 @@ const TopBar = memo(() => {
 
   const { hideDefaultCommunities } = useContentOptionsStore();
   const defaultCommunities = useFilteredDefaultSubscriptions();
+  const getOpenedDirectoryCode = useOpenedDirectoryCode();
   const { accountCommunities } = useAccountCommunities();
   const accountCommunityAddresses = useMemo(() => Object.keys(accountCommunities), [accountCommunities]);
 
@@ -131,7 +143,7 @@ const TopBar = memo(() => {
             )}
             {subscriptions?.length > 0 && <span className={styles.separator}> | </span>}
             {reversedSubscriptions?.map((subscription: string, index: number) => {
-              const directoryCode = defaultCommunityByAddress.get(subscription)?.directoryCode;
+              const directoryCode = getOpenedDirectoryCode(defaultCommunityByAddress.get(subscription));
               const { displayName, path } = getTopbarCommunityLink({ address: subscription, directoryCode });
               const isActive = directoryCode ? activeDirectoryCode === directoryCode : activeCommunityAddress === subscription;
               return (
@@ -145,7 +157,9 @@ const TopBar = memo(() => {
             })}
             {!hideDefaultCommunities && filteredDefaultCommunities.length > 0 && <span className={styles.separator}> | </span>}
             {!hideDefaultCommunities &&
-              filteredDefaultCommunities.map(({ address, directoryCode }, index) => {
+              filteredDefaultCommunities.map((community, index) => {
+                const { address } = community;
+                const directoryCode = getOpenedDirectoryCode(community);
                 const { displayName, path } = getTopbarCommunityLink({ address, directoryCode });
                 const isActive = directoryCode ? activeDirectoryCode === directoryCode : activeCommunityAddress === address;
                 return (

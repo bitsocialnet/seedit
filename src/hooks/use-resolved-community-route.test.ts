@@ -24,8 +24,26 @@ describe('resolveCommunityRouteSnapshot', () => {
     });
   });
 
+  it('resolves a directory with votes to the community they chose, which the published list did not', () => {
+    const revision = (votedWinner?: { address: string; publicKey?: string }, list: DirectoryList | null = funnyList) =>
+      resolveCommunityRouteSnapshot('funny', list, false, null, undefined, votedWinner);
+
+    expect(revision({ address: 'submitted.bso', publicKey: 'KeySubmitted' })).toMatchObject({
+      communityAddress: 'submitted.bso',
+      directoryCode: 'funny',
+      // Without the revision, joining from the route subscribes to the exact community and records no directory choice.
+      directoryRevision: undefined,
+    });
+    expect(revision({ address: 'first-funny.bso' })).toMatchObject({ communityAddress: 'first-funny.bso', directoryRevision: undefined });
+    // The votes confirm the published winner.
+    expect(revision({ address: 'best-funny.bso' })).toMatchObject({ communityAddress: 'best-funny.bso', directoryRevision: 2 });
+    expect(revision()).toMatchObject({ communityAddress: 'best-funny.bso', directoryRevision: 2 });
+    // A directory published after this build has no bundled list until its request completes.
+    expect(revision({ address: 'submitted.bso' }, null)).toMatchObject({ communityAddress: 'submitted.bso', isResolving: false });
+  });
+
   it('keeps explicit and unreserved community references independent from directory data', () => {
-    expect(resolveCommunityRouteSnapshot('funny.bso', funnyList, false, null)).toMatchObject({
+    expect(resolveCommunityRouteSnapshot('funny.bso', funnyList, false, null, undefined, { address: 'submitted.bso' })).toMatchObject({
       communityAddress: 'funny.bso',
       directoryCode: undefined,
       directoryList: null,

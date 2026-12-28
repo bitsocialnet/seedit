@@ -1,9 +1,11 @@
 .control {
-  display: block;
   margin-top: 4px;
   color: var(--text-info);
   font-size: 10px;
   line-height: 1.35;
+}
+
+.control label {
   cursor: pointer;
 }
 

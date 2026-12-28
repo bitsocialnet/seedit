@@ -7,8 +7,8 @@ const REFRESH_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 
 /**
  * Keeps the account's directory votes alive while Seedit is open: on start, on refocus, and hourly.
- * The refresh is imported only once a vote is stored, so the libraries it signs and publishes with
- * (viem and pubsub-voting) are not downloaded by accounts that never voted.
+ * The refresh is imported only once a vote is stored, so the code it signs and publishes with
+ * is not downloaded by accounts that never voted.
  */
 export const useDirectoryVoteRefresh = (): void => {
   const account = useAccount();

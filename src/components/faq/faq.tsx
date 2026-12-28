@@ -148,7 +148,8 @@ const FAQ = ({ footer, classes }: FAQProps) => {
         <p>
           Seedit also has default communities and short <code>s/</code> directory routes for public discovery. You can{' '}
           <Link to={DIRECTORY_INDEX_PATH}>inspect the current directories and their candidates</Link>, and holders of <Link to='/gold'>Seedit Gold</Link> vote on each
-          directory&apos;s page: votes order the page and name its winner. The routes and the default community list follow the directory lists published in{' '}
+          directory&apos;s page: the short route opens the community with the most votes. A directory without votes and the default community list follow the lists
+          published in{' '}
           <a href='https://github.com/bitsocialnet/lists' target='_blank' rel='noopener noreferrer'>
             bitsocialnet/lists
           </a>

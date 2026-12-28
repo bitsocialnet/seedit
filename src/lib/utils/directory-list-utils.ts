@@ -166,6 +166,16 @@ export const sortDirectoryCommunitiesByRank = (communities: readonly DirectoryLi
 /** Select the published snapshot's deterministic winner without client-local failover. */
 export const pickDirectoryWinner = (communities: readonly DirectoryListCommunity[]): DirectoryListCommunity | undefined => sortDirectoryCommunitiesByRank(communities)[0];
 
+/** Whether two entries are one community. A name can move to a new key, so the keys decide where both are known. */
+export const isSameCommunity = (first: DirectoryListCommunity, second: DirectoryListCommunity): boolean =>
+  first.publicKey && second.publicKey ? first.publicKey === second.publicKey : first.address.toLowerCase() === second.address.toLowerCase();
+
+/** The community /s/<code> opens: the one the last confirmed votes chose, else the published list's winner. */
+export const pickRouteWinner = (list: DirectoryList | null, votedWinner: DirectoryListCommunity | undefined): DirectoryListCommunity | undefined => {
+  if (votedWinner) return list?.communities.find((community) => isSameCommunity(community, votedWinner)) ?? votedWinner;
+  return list ? pickDirectoryWinner(list.communities) : undefined;
+};
+
 const hasSameCandidateAddresses = (first: DirectoryList, second: DirectoryList): boolean => {
   if (first.communities.length !== second.communities.length) return false;
   const firstAddresses = new Set(first.communities.map(({ address }) => address));

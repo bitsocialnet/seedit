@@ -4,6 +4,7 @@ import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { getCommunityPath, getDirectoryPath } from '../lib/utils/community-route-utils';
 import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import { pickDirectoryWinner, type DirectoryList } from '../lib/utils/directory-list-utils';
+import useVotedWinnersStore, { findVotedDirectoryCode } from '../stores/use-voted-winners-store';
 import { getDirectoryListSnapshot, useDirectoryList } from './use-directory-list';
 import useResolvedCommunityRoute from './use-resolved-community-route';
 
@@ -37,10 +38,13 @@ const isDirectoryWinner = (list: DirectoryList | null | undefined, lowercaseAddr
  * For an event handler, such as a chosen search suggestion: the directory that resolves to this community by the list
  * this page load holds for it, as useCommunityLink decides it during render.
  */
-export const getCurrentDirectoryCode = (address: string): SeeditDirectoryCode | undefined => {
+export const getCurrentDirectoryCode = (address: string, { winners } = useVotedWinnersStore.getState()): SeeditDirectoryCode | undefined => {
+  const votedCode = findVotedDirectoryCode(winners, address);
+  if (votedCode) return votedCode;
   const lowercaseAddress = address.toLowerCase();
   const directoryCode = vendoredDirectoryByAddress.get(lowercaseAddress);
-  return directoryCode && isDirectoryWinner(getDirectoryListSnapshot(directoryCode).list, lowercaseAddress) ? directoryCode : undefined;
+  // Where votes chose a community, the published list names none.
+  return directoryCode && !winners[directoryCode] && isDirectoryWinner(getDirectoryListSnapshot(directoryCode).list, lowercaseAddress) ? directoryCode : undefined;
 };
 
 /**
@@ -49,18 +53,20 @@ export const getCurrentDirectoryCode = (address: string): SeeditDirectoryCode | 
  * directory but is not its winner, whose identity is its address.
  *
  * The active route is the authoritative source, because it has already resolved its directory against the live list;
- * the vendored winners only answer for a community named somewhere other than the route being viewed.
+ * the votes and the vendored winners only answer for a community named somewhere other than the route being viewed.
  */
 export const useCommunityName = (): ((address: string | undefined) => string) => {
   const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
+  const winners = useVotedWinnersStore((state) => state.winners);
 
   return useCallback(
     (address) => {
       if (!address) return '';
       if (routeDirectoryCode && routeAddress && routeAddress.toLowerCase() === address.toLowerCase()) return routeDirectoryCode;
-      return vendoredWinnersByAddress.get(address.toLowerCase()) ?? getShortDisplayAddress(address);
+      const vendoredCode = vendoredWinnersByAddress.get(address.toLowerCase());
+      return findVotedDirectoryCode(winners, address) ?? (vendoredCode && !winners[vendoredCode] ? vendoredCode : getShortDisplayAddress(address));
     },
-    [routeAddress, routeDirectoryCode],
+    [routeAddress, routeDirectoryCode, winners],
   );
 };
 
@@ -71,14 +77,15 @@ export const useCommunityName = (): ((address: string | undefined) => string) =>
  */
 export const useCurrentCommunityName = (): ((address: string | undefined) => string) => {
   const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
+  const winners = useVotedWinnersStore((state) => state.winners);
 
   return useCallback(
     (address) => {
       if (!address) return '';
       if (routeDirectoryCode && routeAddress && routeAddress.toLowerCase() === address.toLowerCase()) return routeDirectoryCode;
-      return getCurrentDirectoryCode(address) ?? getShortDisplayAddress(address);
+      return getCurrentDirectoryCode(address, { winners }) ?? getShortDisplayAddress(address);
     },
-    [routeAddress, routeDirectoryCode],
+    [routeAddress, routeDirectoryCode, winners],
   );
 };
 
@@ -90,7 +97,7 @@ export const useCommunityDisplayName = (): ((address: string | undefined) => str
 
 /**
  * How one community is named and linked: by its directory, `s/<code>` and its route, while it is the community that
- * directory currently resolves to, as the directory's current list says; by its own address otherwise, including once
+ * directory currently resolves to, as its votes or its current list say; by its own address otherwise, including once
  * another community has taken the directory over. Post permalinks keep the exact address (see
  * docs/architecture/directory-routes.md).
  */
@@ -98,11 +105,13 @@ export const useCommunityLink = (address: string | undefined): { name: string; p
   const { communityAddress: routeAddress, directoryCode: routeDirectoryCode } = useResolvedCommunityRoute();
   const lowercaseAddress = address?.toLowerCase();
   const isRouteWinner = Boolean(routeDirectoryCode && lowercaseAddress && routeAddress?.toLowerCase() === lowercaseAddress);
-  // Only a community the bundled lists name is checked against its directory's current list.
-  const candidateCode = !isRouteWinner && lowercaseAddress ? vendoredDirectoryByAddress.get(lowercaseAddress) : undefined;
+  const winners = useVotedWinnersStore((state) => state.winners);
+  const votedCode = findVotedDirectoryCode(winners, address);
+  // Only a community the bundled lists name is checked against its directory's current list, unless votes chose one there.
+  const listedCode = !isRouteWinner && !votedCode && lowercaseAddress ? vendoredDirectoryByAddress.get(lowercaseAddress) : undefined;
+  const candidateCode = listedCode && !winners[listedCode] ? listedCode : undefined;
   const { list } = useDirectoryList(candidateCode);
-  const isCurrentWinner = isDirectoryWinner(list, lowercaseAddress);
-  const directoryCode = isRouteWinner ? routeDirectoryCode : isCurrentWinner ? candidateCode : undefined;
+  const directoryCode = isRouteWinner ? routeDirectoryCode : (votedCode ?? (isDirectoryWinner(list, lowercaseAddress) ? candidateCode : undefined));
 
   if (!address) return { name: '', path: '' };
   if (directoryCode) return { name: directoryCode, path: getDirectoryPath(directoryCode) };
