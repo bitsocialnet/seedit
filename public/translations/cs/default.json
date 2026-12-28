@@ -652,5 +652,9 @@
   "publishing_community": "Publikování komunity",
   "checking_default_communities": "Na GitHubu se hledá nejnovější seznam výchozích komunit…",
   "create_default_communities_notice": "Nové účty se připojí k výchozím komunitám. Vytvořením komunity ji do tohoto seznamu nepřidáte.",
-  "show_new_posts": "Zobrazit nové příspěvky"
+  "show_new_posts": "Zobrazit nové příspěvky",
+  "local_community_karma": "Karma podle komunit na tomto zařízení",
+  "rpc_saved_status": "{{status}} (uložené připojení RPC)",
+  "rpc_not_configured": "Není uložená žádná adresa URL pro RPC",
+  "local_account_backup_notice": "Klíč k účtu máte na tomto zařízení. Seedit ho automaticky nezálohuje."
 }

@@ -93,6 +93,18 @@ describe('ModernSettings', () => {
     expect(container.querySelector('[data-page]')?.getAttribute('data-page')).toBe('content');
   });
 
+  it('describes the saved full node connection alongside the editable URL', async () => {
+    await render('/settings/advanced');
+    const status = () => container.querySelector('#fullNodeRpc [role=status]');
+    expect(status()?.textContent).toBe('rpc_not_configured');
+    await render('/settings');
+    testState.advanced.rpcStatus = 'online';
+    await render('/settings/advanced');
+    expect(status()?.textContent).toBe('rpc_saved_status');
+    expect(container.querySelector('#fullNodeRpc input')?.getAttribute('aria-describedby')).toBe(status()?.id);
+    expect(testState.save).not.toHaveBeenCalled();
+  });
+
   it('saves edited advanced options and keeps the saved values of fields pure P2P hides', async () => {
     await render('/settings/advanced');
     expect(container.querySelector('#modern-settings-ipfs-gateways')).toBeNull();

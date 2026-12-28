@@ -207,6 +207,26 @@ describe('WalletSettings', () => {
     expect(testState.account.author.wallets).toEqual({});
   });
 
+  it('numbers the steps and fills a blank timestamp with the time in the copied message', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    await act(async () => root.render(createElement(WalletSettings)));
+    await act(async () => getButton('show').click());
+    const steps = container.querySelectorAll('ol > li');
+    expect(steps).toHaveLength(3);
+    expect(steps[0].textContent).toContain('chain_ticker');
+    expect(steps[0].textContent).toContain('wallet_address');
+    expect(steps[1].textContent).toContain('copy_message_etherscan');
+    expect(steps[2].textContent).toContain('paste_signature');
+    const timestamp = getInputWithValue(String(savedEthWallet.timestamp));
+    await clearInput(timestamp);
+    vi.spyOn(Date, 'now').mockReturnValue(1790000050700);
+    await act(async () => getButton('copy_message_etherscan').click());
+    expect(timestamp.value).toBe('1790000050');
+    expect(JSON.parse(writeText.mock.calls[0][0]).timestamp).toBe(Number(timestamp.value));
+    expect(testState.setAccount).not.toHaveBeenCalled();
+  });
+
   it('copies the BSIP-22 message, over the key address and the lowercase wallet address', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });

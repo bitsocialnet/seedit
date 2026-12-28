@@ -1,0 +1,41 @@
+.breakdown {
+  min-width: 0;
+  width: 100%;
+  margin-block: 8px;
+  color: var(--m-text-secondary, var(--text-info));
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.breakdown summary {
+  color: var(--m-link, var(--link-primary));
+  cursor: pointer;
+}
+
+.breakdown table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown :is(th, td) {
+  padding-block: 4px;
+  border-bottom: 1px solid var(--m-border, var(--border-primary));
+  text-align: end;
+}
+
+.breakdown th:first-child {
+  text-align: start;
+  width: 40%;
+}
+
+.breakdown th[scope='row'] {
+  font-weight: normal;
+}
+
+.breakdown a {
+  color: var(--m-link, var(--link-primary));
+}

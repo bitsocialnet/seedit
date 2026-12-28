@@ -7,6 +7,7 @@ import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
 import { LocalProfileAction, ProfilePreferences } from '../../components/profile-preferences';
+import LocalAccountNotice from '../../components/local-account-notice';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import useWindowWidth from '../../hooks/use-window-width';
@@ -438,6 +439,7 @@ const Profile = () => {
     <div className={styles.content}>
       <div className={isMobile ? styles.sidebarMobile : styles.sidebarDesktop}>
         <AuthorSidebar profile={profile} links={ownProfileAddress && <OwnProfileLinks profileAddress={ownProfileAddress} />} />
+        {profile.localAccountId && <LocalAccountNotice key={profile.localAccountId} accountId={profile.localAccountId} profile />}
         {profile.canCreateProfile && <CreateProfileInfobar />}
         {profile.canCreateLocalProfile && <LocalProfileAction rotate={profile.profileStatus === 'found'} />}
         {ownProfileAddress && <ProfilePreferences address={ownProfileAddress} started={profile.localProfileStarted} />}

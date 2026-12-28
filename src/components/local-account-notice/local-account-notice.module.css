@@ -1,0 +1,40 @@
+.classic,
+.modern {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--yellow-box-contrast);
+  color: var(--text);
+  background-color: var(--yellow-box-background);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.modern {
+  color: var(--m-text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.classic button,
+.modern button {
+  flex: 0 0 24px;
+  margin-inline-start: auto;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.classic a,
+.modern a {
+  color: inherit;
+  text-decoration: underline;
+}

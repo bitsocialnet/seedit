@@ -652,5 +652,9 @@
   "publishing_community": "Udgiver fællesskabet",
   "checking_default_communities": "Søger på GitHub efter den nyeste liste over standardfællesskaber…",
   "create_default_communities_notice": "Nye konti følger standardfællesskaberne. Når du opretter et fællesskab, kommer det ikke automatisk på listen.",
-  "show_new_posts": "Vis nye opslag"
+  "show_new_posts": "Vis nye opslag",
+  "local_community_karma": "Karma pr. fællesskab på denne enhed",
+  "rpc_saved_status": "{{status}} (gemt RPC-forbindelse)",
+  "rpc_not_configured": "Ingen RPC-URL er gemt",
+  "local_account_backup_notice": "Din kontonøgle er gemt på denne enhed. Seedit sikkerhedskopierer den ikke automatisk."
 }

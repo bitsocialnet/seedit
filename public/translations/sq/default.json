@@ -652,5 +652,9 @@
   "publishing_community": "Po publikohet komuniteti",
   "checking_default_communities": "Po kontrollohet GitHub për listën më të fundit të komuniteteve të paracaktuara…",
   "create_default_communities_notice": "Llogaritë e reja u bashkohen komuniteteve të paracaktuara. Krijimi i një komuniteti nuk e shton atë në këtë listë.",
-  "show_new_posts": "Shfaq postimet e reja"
+  "show_new_posts": "Shfaq postimet e reja",
+  "local_community_karma": "Karma sipas komunitetit në këtë pajisje",
+  "rpc_saved_status": "{{status}} (lidhja RPC e ruajtur)",
+  "rpc_not_configured": "Nuk ka URL të ruajtur për RPC",
+  "local_account_backup_notice": "Çelësi i llogarisë tënde ruhet në këtë pajisje. Seedit nuk krijon automatikisht një kopje rezervë të tij."
 }

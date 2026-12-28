@@ -652,5 +652,9 @@
   "publishing_community": "Publicando a comunidade",
   "checking_default_communities": "Buscando no GitHub a lista mais recente de comunidades padrão…",
   "create_default_communities_notice": "Novas contas entram nas comunidades padrão. Criar uma comunidade não a adiciona a essa lista.",
-  "show_new_posts": "Mostrar novas publicações"
+  "show_new_posts": "Mostrar novas publicações",
+  "local_community_karma": "Karma por comunidade neste dispositivo",
+  "rpc_saved_status": "{{status}} (conexão RPC salva)",
+  "rpc_not_configured": "Nenhuma URL de RPC salva",
+  "local_account_backup_notice": "A chave da sua conta fica guardada neste dispositivo. O Seedit não faz uma cópia de segurança automática."
 }

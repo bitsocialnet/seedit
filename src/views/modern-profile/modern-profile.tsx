@@ -6,6 +6,7 @@ import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
 import { LocalProfileAction, ProfilePreferences } from '../../components/profile-preferences';
+import LocalAccountNotice from '../../components/local-account-notice';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import { getAccountHistoryOrder } from '../../lib/utils/account-history-utils';
@@ -223,7 +224,12 @@ const ModernProfile = () => {
   else if (tab === 'saved') list = <SavedList savedCids={account.savedComments ?? []} />;
   else list = <AccountCommentsList tab={tab} sortType={sortType} profileAddress={ownProfileAddress} />;
 
-  const stats = { karma: profile.postKarma + profile.commentKarma, contributions: profile.contributions, accountAgeTimestamp: profile.oldestCommentTimestamp };
+  const stats = {
+    karma: profile.postKarma + profile.commentKarma,
+    karmaByCommunity: profile.karmaByCommunity,
+    contributions: profile.contributions,
+    accountAgeTimestamp: profile.oldestCommentTimestamp,
+  };
   const blockButton = isOtherAuthor && <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />;
 
   const rail = (
@@ -243,6 +249,7 @@ const ModernProfile = () => {
 
   return (
     <ModernColumns rail={rail}>
+      {profile.localAccountId && <LocalAccountNotice key={profile.localAccountId} accountId={profile.localAccountId} profile modern />}
       {profile.canCreateProfile && <CreateProfileNotice />}
       {profile.canCreateLocalProfile && (
         <div className={styles.toolbar}>

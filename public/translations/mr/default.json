@@ -652,5 +652,9 @@
   "publishing_community": "समुदाय प्रकाशित होत आहे",
   "checking_default_communities": "GitHub वर डीफॉल्ट समुदायांची नवीनतम यादी तपासत आहोत…",
   "create_default_communities_notice": "नवीन खाती डीफॉल्ट समुदायांमध्ये सामील होतात. समुदाय तयार केल्याने तो या यादीत जोडला जात नाही.",
-  "show_new_posts": "नवीन पोस्ट दाखवा"
+  "show_new_posts": "नवीन पोस्ट दाखवा",
+  "local_community_karma": "या डिव्हाइसवरील समुदायनिहाय कर्मा",
+  "rpc_saved_status": "{{status}} (जतन केलेली RPC जोडणी)",
+  "rpc_not_configured": "कोणताही RPC URL जतन केलेला नाही",
+  "local_account_backup_notice": "तुमच्या खात्याची किल्ली या डिव्हाइसवर जतन केली आहे. Seedit आपोआप तिचा बॅकअप घेत नाही."
 }

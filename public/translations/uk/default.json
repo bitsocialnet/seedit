@@ -652,5 +652,9 @@
   "publishing_community": "Публікація спільноти",
   "checking_default_communities": "Перевіряємо актуальний список типових спільнот на GitHub…",
   "create_default_communities_notice": "Нові облікові записи приєднуються до типових спільнот. Створення спільноти не додає її до цього списку.",
-  "show_new_posts": "Показати нові дописи"
+  "show_new_posts": "Показати нові дописи",
+  "local_community_karma": "Карма за спільнотами на цьому пристрої",
+  "rpc_saved_status": "{{status}} (збережене RPC-з’єднання)",
+  "rpc_not_configured": "URL для RPC не збережено",
+  "local_account_backup_notice": "Ключ вашого облікового запису зберігається на цьому пристрої. Seedit не створює його резервну копію автоматично."
 }

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { type Account, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { AccountAccess } from '../../components/sign-in-modal';
 import useAccountBackup from '../../hooks/use-account-backup';
+import LocalAccountNotice from '../../components/local-account-notice';
 import useCheckForUpdates, { type UpdateCheckResult } from '../../hooks/use-check-for-updates';
 import useCryptoAddressSetting from '../../hooks/use-crypto-address-setting';
 import useCryptoWallets from '../../hooks/use-crypto-wallets';
@@ -222,70 +223,78 @@ const WalletsForm = ({ account }: { account: Account }) => {
               {t('wallet_sign_again')}
             </p>
           )}
-          <label className={settingsStyles.field}>
-            {t('chain_ticker')}
-            <input
-              className={settingsStyles.input}
-              autoCapitalize='off'
-              spellCheck={false}
-              placeholder='eth'
-              value={wallet.chainTicker}
-              onChange={(event) => setWalletProperty(index, 'chainTicker', event.target.value)}
-            />
-          </label>
-          <label className={settingsStyles.field}>
-            {t('wallet_address')}
-            <input
-              className={settingsStyles.input}
-              autoCapitalize='off'
-              spellCheck={false}
-              placeholder='0x...'
-              value={wallet.address}
-              onChange={(event) => setWalletProperty(index, 'address', event.target.value)}
-            />
-          </label>
-          <p className={settingsStyles.status}>
-            <Trans
-              i18nKey='copy_message_etherscan'
-              values={{ copy: hasCopied ? t('copied') : t('copy') }}
-              components={{
-                1: <button key='copy' type='button' className={`${settingsStyles.textButton} ${settingsStyles.link}`} onClick={() => copyMessageToSign(index)} />,
-                2: <a key='etherscan' className={settingsStyles.link} href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
-              }}
-            />
-          </p>
-          <label className={settingsStyles.field}>
-            Timestamp
-            <input
-              className={settingsStyles.input}
-              autoComplete='off'
-              value={wallet.timestamp || ''}
-              onChange={(event) => setWalletProperty(index, 'timestamp', Number(event.target.value))}
-            />
-          </label>
-          <label className={settingsStyles.field}>
-            <span className={modernStyles.sentenceCase}>{t('paste_signature')}</span>
-            <input
-              className={settingsStyles.input}
-              autoCapitalize='off'
-              spellCheck={false}
-              placeholder='0x...'
-              value={wallet.signature}
-              onChange={(event) => setWalletProperty(index, 'signature', event.target.value)}
-            />
-          </label>
-          <div className={settingsStyles.controls}>
-            <button
-              type='button'
-              className={`${modernStyles.primaryButton} ${settingsStyles.button}`}
-              disabled={isWriting}
-              onClick={async () => {
-                if (await save()) alert(t('saved'));
-              }}
-            >
-              <span className={modernStyles.sentenceCase}>{t('save')}</span>
-            </button>
-          </div>
+          <ol className={styles.walletSteps}>
+            <li>
+              <label className={settingsStyles.field}>
+                {t('chain_ticker')}
+                <input
+                  className={settingsStyles.input}
+                  autoCapitalize='off'
+                  spellCheck={false}
+                  placeholder='eth'
+                  value={wallet.chainTicker}
+                  onChange={(event) => setWalletProperty(index, 'chainTicker', event.target.value)}
+                />
+              </label>
+              <label className={settingsStyles.field}>
+                {t('wallet_address')}
+                <input
+                  className={settingsStyles.input}
+                  autoCapitalize='off'
+                  spellCheck={false}
+                  placeholder='0x...'
+                  value={wallet.address}
+                  onChange={(event) => setWalletProperty(index, 'address', event.target.value)}
+                />
+              </label>
+            </li>
+            <li>
+              <p className={settingsStyles.status}>
+                <Trans
+                  i18nKey='copy_message_etherscan'
+                  values={{ copy: hasCopied ? t('copied') : t('copy') }}
+                  components={{
+                    1: <button key='copy' type='button' className={`${settingsStyles.textButton} ${settingsStyles.link}`} onClick={() => copyMessageToSign(index)} />,
+                    2: <a key='etherscan' className={settingsStyles.link} href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
+                  }}
+                />
+              </p>
+              <label className={settingsStyles.field}>
+                Timestamp
+                <input
+                  className={settingsStyles.input}
+                  autoComplete='off'
+                  value={wallet.timestamp || ''}
+                  onChange={(event) => setWalletProperty(index, 'timestamp', Number(event.target.value))}
+                />
+              </label>
+            </li>
+            <li>
+              <label className={settingsStyles.field}>
+                <span className={modernStyles.sentenceCase}>{t('paste_signature')}</span>
+                <input
+                  className={settingsStyles.input}
+                  autoCapitalize='off'
+                  spellCheck={false}
+                  placeholder='0x...'
+                  value={wallet.signature}
+                  onChange={(event) => setWalletProperty(index, 'signature', event.target.value)}
+                />
+              </label>
+              <div className={settingsStyles.controls}>
+                <button
+                  type='button'
+                  className={`${modernStyles.primaryButton} ${settingsStyles.button}`}
+                  disabled={isWriting}
+                  onClick={async () => {
+                    if (await save()) alert(t('saved'));
+                  }}
+                >
+                  <span className={modernStyles.sentenceCase}>{t('save')}</span>
+                </button>
+              </div>
+            </li>
+          </ol>
         </div>
       ))}
       <div className={settingsStyles.controls}>
@@ -470,6 +479,7 @@ const AccountSection = () => {
   return (
     // A password cannot be reset, so a signed-in account is told why the backup matters.
     <SettingsSection id='exportAccount' title={t('account')} description={signedIn ? t('account_backup_notice') : undefined}>
+      {!signedIn && account?.id && <LocalAccountNotice key={account.id} accountId={account.id} modern />}
       <div className={settingsStyles.rows}>
         <SettingsRow label={signedIn ? t('logged_in_as') : t('account')} hint={signedIn ? email : `u/${getDisplayAddress(account?.author?.shortAddress || '')}`}>
           <Link to='/settings/account-data' className={settingsStyles.link}>

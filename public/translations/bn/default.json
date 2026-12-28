@@ -652,5 +652,9 @@
   "publishing_community": "কমিউনিটি প্রকাশ করা হচ্ছে",
   "checking_default_communities": "GitHub-এ ডিফল্ট কমিউনিটির সর্বশেষ তালিকা খোঁজা হচ্ছে…",
   "create_default_communities_notice": "নতুন অ্যাকাউন্টগুলো ডিফল্ট কমিউনিটিগুলোতে যোগ দেয়। কমিউনিটি তৈরি করলেই সেটি ওই তালিকায় যুক্ত হয় না।",
-  "show_new_posts": "নতুন পোস্ট দেখুন"
+  "show_new_posts": "নতুন পোস্ট দেখুন",
+  "local_community_karma": "এই ডিভাইসে কমিউনিটি অনুযায়ী কার্মা",
+  "rpc_saved_status": "{{status}} (সংরক্ষিত RPC সংযোগ)",
+  "rpc_not_configured": "কোনো RPC URL সংরক্ষিত নেই",
+  "local_account_backup_notice": "আপনার অ্যাকাউন্টের চাবি এই ডিভাইসে থাকে। Seedit স্বয়ংক্রিয়ভাবে এটির ব্যাকআপ রাখে না।"
 }

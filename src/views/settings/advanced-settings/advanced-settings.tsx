@@ -138,6 +138,7 @@ const FullNodeRpcSettings = ({ fullNodeRpcRef }: SettingsProps) => {
       <input
         type='text'
         aria-label='Full node WebSocket RPC URL'
+        aria-describedby='full-node-rpc-status'
         defaultValue={pkcRpcClientsOptions?.[0]}
         placeholder='ws://<IP>:<port>/<secretAuthKey>'
         ref={fullNodeRpcRef}
@@ -200,7 +201,7 @@ const isElectron = window.electronApi?.isElectron === true;
 const AdvancedSettings = () => {
   const { t } = useTranslation();
   const location = useLocation();
-  const { canConfigurePureP2PBrowser, browserPureP2PEnabled, setBrowserPureP2PEnabled, showsGatewaySettings, save } = useAdvancedSettings();
+  const { rpcStatus, canConfigurePureP2PBrowser, browserPureP2PEnabled, setBrowserPureP2PEnabled, showsGatewaySettings, save } = useAdvancedSettings();
   const shouldShowGatewayModeSettings = showsGatewaySettings;
 
   const ipfsGatewayUrlsRef = useRef<HTMLTextAreaElement>(null);
@@ -265,6 +266,9 @@ const AdvancedSettings = () => {
         <span className={styles.categoryTitle}>full node websocket rpc</span>
         <span className={styles.categorySettings}>
           <FullNodeRpcSettings fullNodeRpcRef={fullNodeRpcRef} />
+          <div id='full-node-rpc-status' role='status'>
+            {rpcStatus ? t('rpc_saved_status', { status: t(rpcStatus) }) : t('rpc_not_configured')}
+          </div>
         </span>
       </div>
       {isElectron && (

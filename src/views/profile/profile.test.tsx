@@ -105,6 +105,16 @@ describe('Profile', () => {
     container.remove();
   });
 
+  it('offers backup settings only on the local account profile', async () => {
+    testState.profile.localAccountId = 'local-account';
+    await render('/u/alice.bso');
+    expect(container.textContent).toContain('local_account_backup_notice');
+    expect(container.querySelector('a[href="/settings#exportAccount"]')).toBeTruthy();
+    testState.profile = otherProfile();
+    await render('/u/bob.bso');
+    expect(container.textContent).not.toContain('local_account_backup_notice');
+  });
+
   it("links the account's own profile to posting to it and customizing it", async () => {
     await render('/u/alice.bso');
     expect(container.querySelector('a[href="/s/alice.bso/submit"]')?.textContent).toBe('submit_post');

@@ -38,7 +38,7 @@ const TextareaSetting = ({ id, label, hideLabel, value, disabled, onChange }: Te
  */
 const AdvancedSettings = () => {
   const { t } = useTranslation();
-  const { isConnectedToRpc, canConfigurePureP2PBrowser, browserPureP2PEnabled, setBrowserPureP2PEnabled, showsGatewaySettings, savedValues, save } =
+  const { isConnectedToRpc, rpcStatus, canConfigurePureP2PBrowser, browserPureP2PEnabled, setBrowserPureP2PEnabled, showsGatewaySettings, savedValues, save } =
     useAdvancedSettings();
   const [values, setValues] = useState(savedValues);
   const update = (key: keyof typeof values) => (value: string) => setValues((current) => ({ ...current, [key]: value }));
@@ -124,12 +124,16 @@ const AdvancedSettings = () => {
         <input
           className={`${settingsStyles.input} ${settingsStyles.inputFull}`}
           aria-label='Full node WebSocket RPC URL'
+          aria-describedby='full-node-rpc-status'
           placeholder='ws://<IP>:<port>/<secretAuthKey>'
           value={values.fullNodeRpc}
           autoCapitalize='off'
           spellCheck={false}
           onChange={(event) => update('fullNodeRpc')(event.target.value)}
         />
+        <p id='full-node-rpc-status' className={settingsStyles.status} role='status'>
+          {rpcStatus ? t('rpc_saved_status', { status: t(rpcStatus) }) : t('rpc_not_configured')}
+        </p>
       </SettingsSection>
       {isElectron && (
         <SettingsSection title='p2p data path'>

@@ -652,5 +652,9 @@
   "publishing_community": "Community publiceren",
   "checking_default_communities": "De nieuwste lijst met standaardcommunity’s op GitHub wordt gecontroleerd…",
   "create_default_communities_notice": "Nieuwe accounts worden lid van de standaardcommunity’s. Als je een community maakt, komt deze niet automatisch op die lijst.",
-  "show_new_posts": "Nieuwe berichten tonen"
+  "show_new_posts": "Nieuwe berichten tonen",
+  "local_community_karma": "Karma per gemeenschap op dit apparaat",
+  "rpc_saved_status": "{{status}} (opgeslagen RPC-verbinding)",
+  "rpc_not_configured": "Geen RPC-URL opgeslagen",
+  "local_account_backup_notice": "Je accountsleutel staat op dit apparaat. Seedit maakt er geen automatische back-up van."
 }
