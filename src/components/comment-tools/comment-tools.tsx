@@ -44,29 +44,6 @@ interface CommentToolsProps {
   showReplyForm?: () => void;
 }
 
-interface ModOrReportButtonProps {
-  cid: string;
-  isAuthor: boolean | undefined;
-  isAccountMod: boolean | undefined;
-  isCommentAuthorMod?: boolean;
-}
-
-const ModOrReportButton = ({ cid, isAuthor, isAccountMod, isCommentAuthorMod }: ModOrReportButtonProps) => {
-  const { t } = useTranslation();
-
-  return isAccountMod ? (
-    <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />
-  ) : (
-    !isAuthor && (
-      <li className={`${styles.button} ${styles.reportButton}`}>
-        <button type='button' className={styles.actionButton} onClick={() => window.alert(t('feature_not_available_yet'))}>
-          {t('report')}
-        </button>
-      </li>
-    )
-  );
-};
-
 const SaveButton = ({ cid }: { cid?: string }) => {
   const { t } = useTranslation();
   const { saved, saveComment, unsaveComment } = useSaveComment({ commentCid: cid });
@@ -197,8 +174,8 @@ const PostTools = ({
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
-      <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
-      <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
+      {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
       {startCrosspost && !failed && (
         <li className={`${styles.button} ${styles.crosspostButton}`}>
           <button type='button' className={styles.actionButton} onClick={startCrosspost}>
@@ -239,11 +216,11 @@ const ReplyTools = ({
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
-      <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
       <li className={!cid ? styles.hideReply : styles.button}>
         <span onClick={() => cid && showReplyForm?.()}>{t('reply_reply')}</span>
       </li>
-      <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
+      {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
     </>
   );
 };
@@ -300,11 +277,11 @@ const SingleReplyTools = ({
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
       <li className={styles.button}>{contextButton}</li>
       <li className={styles.button}>{fullCommentsButton}</li>
-      <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
       <li className={!cid ? styles.hideReply : styles.button}>
         <span onClick={() => cid && showReplyForm?.()}>{t('reply_reply')}</span>
       </li>
-      <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
+      {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
     </>
   );
 };
