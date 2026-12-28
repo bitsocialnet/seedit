@@ -111,4 +111,13 @@ describe('useCommentMediaInfo', () => {
     await render({ cid: 'other-cid', link: 'https://example.com/other' }, '/s/example.bso');
     expect(testState.fetchThumbnail).not.toHaveBeenCalled();
   });
+
+  it('uses extensionless media hints on a post or in a feed without probing the webpage', async () => {
+    const link = 'https://example.com/media';
+    await render({ link, linkHtmlTagName: 'video' });
+    expect(results.at(-1)).toMatchObject({ type: 'video', url: link });
+    await render({ link, linkHtmlTagName: 'img' }, '/s/example.bso');
+    expect(results.at(-1)).toMatchObject({ type: 'image', url: link });
+    expect(testState.fetchThumbnail).not.toHaveBeenCalled();
+  });
 });

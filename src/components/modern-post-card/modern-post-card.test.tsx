@@ -145,6 +145,17 @@ describe('PostMedia', () => {
 
   const renderLink = (link: string) => act(async () => root.render(createElement(PostMedia, { mediaInfo: { url: link, type: 'iframe' }, link, onReveal: vi.fn() })));
 
+  it('drops failed webpage thumbnails and keeps the original link usable', async () => {
+    const link = 'https://example.com/news';
+    const mediaInfo = { url: link, type: 'webpage', thumbnail: link + '.jpg' };
+    await act(async () => root.render(createElement(PostMedia, { mediaInfo, link, onReveal: vi.fn() })));
+    await act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('a')?.href).toBe(link);
+  });
+
   it('plays a YouTube link in place, as Reddit does', async () => {
     for (const [link, src] of [
       ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],

@@ -1,4 +1,5 @@
 import localForageLru from '@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js';
+import { getCommentMedia } from '@bitsocial/bitsocial-react-hooks/dist/hooks/comment-media.js';
 import type { Comment, CommentGalleryItem } from '@bitsocial/bitsocial-react-hooks';
 import { MEDIA_EXTENSIONS } from '../../data/media-extensions';
 import { canEmbed } from './embed-utils';
@@ -22,6 +23,8 @@ const getPathMediaType = (pathname: string): string | undefined => {
 export interface CommentMediaInfo {
   url: string;
   type: string;
+  width?: number;
+  height?: number;
   thumbnail?: string;
   patternThumbnailUrl?: string;
 }
@@ -113,27 +116,30 @@ export const getLinkMediaInfo = memoize(
   { max: 1000 },
 );
 
+const mediaDimension = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
+
 export const getCommentMediaInfo = (comment: Comment): CommentMediaInfo | undefined => {
-  if (!comment?.thumbnailUrl && !comment?.link) {
-    return;
-  }
-  const linkInfo = comment.link ? getLinkMediaInfo(comment.link) : undefined;
-  if (linkInfo) {
-    const linkInfoClone: CommentMediaInfo = { ...linkInfo };
-    if (isThumbnailDomainBlacklisted(comment.link)) {
-      linkInfoClone.thumbnail = undefined;
-      linkInfoClone.patternThumbnailUrl = undefined;
-    } else if (comment.thumbnailUrl) {
-      linkInfoClone.thumbnail = comment.thumbnailUrl;
-    }
-    return linkInfoClone;
-  }
-  return;
+  if (!comment?.link) return;
+  const { mediaType, mediaUrl, thumbnailUrl } = getCommentMedia(comment);
+  if (!mediaType || !mediaUrl) return;
+
+  // Only the URL lookup is cached. Two comments can give the same URL different tag hints.
+  const local = getLinkMediaInfo(mediaUrl);
+  if (!local) return;
+  const blocked = isThumbnailDomainBlacklisted(mediaUrl);
+  // Keep Seedit's provider embeds and extra file extensions, but leave SVGs as plain links.
+  const fallback = mediaType === 'webpage' && !/\.svgz?$/i.test(decodeURIComponent(new URL(mediaUrl).pathname));
+  return {
+    url: mediaUrl,
+    type: local.type === 'iframe' || fallback ? local.type : mediaType,
+    thumbnail: blocked ? undefined : thumbnailUrl,
+    patternThumbnailUrl: blocked ? undefined : local.patternThumbnailUrl,
+    width: mediaDimension(comment.linkWidth),
+    height: mediaDimension(comment.linkHeight),
+  };
 };
 
 export interface GalleryMediaInfo extends CommentMediaInfo {
-  width?: number;
-  height?: number;
   /** The author's text description of the item. */
   alt?: string;
 }
@@ -148,8 +154,6 @@ const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
 // The protocol sets no maximum and communities check theirs only on publish, so one comment could otherwise make
 // every reader load hundreds of files.
 export const MAX_GALLERY_ITEMS = 20;
-
-const getGalleryDimension = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
 
 const isHttpUrl = (url: string): boolean => {
   try {
@@ -176,8 +180,8 @@ export const getCommentGalleryMediaInfos = (gallery: unknown): GalleryMediaInfo[
       url,
       // A GIF keeps its own type, so feeds show it as they show a linked GIF.
       type: type === 'image' && getLinkMediaInfo(url)?.type === 'gif' ? 'gif' : type,
-      width: getGalleryDimension(width),
-      height: getGalleryDimension(height),
+      width: mediaDimension(width),
+      height: mediaDimension(height),
       alt: typeof alt === 'string' && alt.trim() ? alt : undefined,
     });
   }
