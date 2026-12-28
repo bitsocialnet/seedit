@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { HashLink } from 'react-router-hash-link';
+import { GOLD_PAYOUT_ADDRESS } from '../../lib/gold-deployment-id';
 import { DIRECTORY_INDEX_PATH } from '../../lib/utils/community-route-utils';
 
 export interface GoldFaqClasses {
@@ -125,8 +126,13 @@ const GoldFaq = ({ classes, children }: GoldFaqProps) => (
     <h3 id='proceeds'>Where do the proceeds go?</h3>
     <p>
       Net proceeds from seedit gold are intended to support the continued development and operation of Seedit, including compensating core contributors and covering
-      infrastructure and other project costs. Any future allocation to buying or burning BSO will be disclosed separately before it takes effect. Purchases are public
-      on-chain transactions, so assume the wallet activity of a purchase can be seen by anyone.
+      infrastructure and other project costs. Each payment goes straight from the contract to{' '}
+      <a href={`https://etherscan.io/address/${GOLD_PAYOUT_ADDRESS}`} target='_blank' rel='noopener noreferrer' style={{ overflowWrap: 'anywhere' }}>
+        {GOLD_PAYOUT_ADDRESS}
+      </a>
+      , a multisig wallet on Ethereum controlled by Bitsocial&apos;s core developers, not by Bitsocial Forge. Every Bitsocial pass pays into the same wallet. Any future
+      allocation to buying or burning BSO will be disclosed separately before it takes effect. Purchases are public on-chain transactions, so assume the wallet activity
+      of a purchase can be seen by anyone.
     </p>
     <hr />
     <h3 id='needGold'>Do I need it to browse or post?</h3>

@@ -48,6 +48,14 @@ describe('GoldFaq', () => {
     expect(container.textContent).not.toContain('automatically in the smart contract');
   });
 
+  it('names the wallet the proceeds go to and who controls it', async () => {
+    await renderGoldFaq();
+
+    const safe = '0x442A54b2AFEe1db441Df5aA825059d663c96AA6E';
+    expect(container.querySelector(`a[href="https://etherscan.io/address/${safe}"]`)?.textContent).toBe(safe);
+    expect(container.textContent).toContain("controlled by Bitsocial's core developers, not by Bitsocial Forge");
+  });
+
   it('links directory vote eligibility to the default community list route', async () => {
     await renderGoldFaq();
 

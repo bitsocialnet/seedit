@@ -5,3 +5,6 @@ export const DEFAULT_GOLD_DEPLOYMENT_ID: string | undefined = '1:0x0000000000000
 
 /** `<chainId>:<address>` of the Seedit Gold contract. `VITE_GOLD_DEPLOYMENT` points a dev build at a local or test contract. */
 export const GOLD_DEPLOYMENT_ID: string | undefined = import.meta.env.VITE_GOLD_DEPLOYMENT ?? DEFAULT_GOLD_DEPLOYMENT_ID;
+
+/** The Safe the mainnet contract forwards every payment to; Bitsocial's core developers control it. */
+export const GOLD_PAYOUT_ADDRESS = '0x442A54b2AFEe1db441Df5aA825059d663c96AA6E';
