@@ -8,7 +8,6 @@ import {
   useAuthorComments,
   useBlock,
   useComments,
-  useCommunities,
   useCommunity,
   useFeed,
   type Comment,
@@ -25,11 +24,10 @@ import {
 } from '../lib/utils/author-profile-utils';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
-import { estimateAuthorKarma, findAuthorCommunities } from '../lib/utils/user-utils';
+import { estimateAuthorKarma } from '../lib/utils/user-utils';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
 import { useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
-import { useDefaultSubscriptionAddresses } from './use-default-subscriptions';
 import { useSignIn } from './use-sign-in';
 
 /** Whether an address has a profile: `found` once its BSIP-14 author community loads, `missing` if it has none. */
@@ -132,14 +130,6 @@ const useAuthorProfile = () => {
   const author = useAuthor(otherAuthorAddress && commentCid ? { authorAddress: otherAuthorAddress, commentCid } : undefined);
   const { authorComments } = useAuthorComments({ authorAddress: otherAuthorAddress, commentCid: otherAuthorAddress ? commentCid : undefined });
 
-  // An author's moderated communities are found among the communities already cached for this account.
-  const defaultCommunityAddresses = useDefaultSubscriptionAddresses();
-  const cachedCommunityIdentifiers = useMemo(
-    () => getCommunityIdentifiers([...(account?.subscriptions || []), ...defaultCommunityAddresses]),
-    [account?.subscriptions, defaultCommunityAddresses],
-  );
-  const cachedCommunities = useCommunities({ communities: cachedCommunityIdentifiers, onlyIfCached: true }).communities?.filter(Boolean) || [];
-
   // Known posts and replies of another author: the history from their comments and the profile's own posts, once each.
   const knownComments = useMemo(() => {
     const byCid = new Map<string, Comment>();
@@ -182,10 +172,14 @@ const useAuthorProfile = () => {
   const shortAddress: string | undefined =
     (isOwnProfile ? account?.author?.shortAddress : otherAuthor?.shortAddress) || getShortDisplayAddress(authorAddress) || undefined;
 
-  // The profile is a community the account owns, which is not one it moderates.
-  const moderatedCommunities = [
-    ...new Set(isOwnProfile ? Object.keys(accountCommunities || {}) : findAuthorCommunities(authorAddress, Object.values(cachedCommunities))),
-  ].filter((address) => address !== authorAddress && address !== profileKeyAddress && address !== ownProfileAddress);
+  // The hook matches verified names and keys against the latest known community records.
+  // An empty list means no known roles. Exclude the profile community itself, including aliases.
+  const communities = isOwnProfile
+    ? Object.keys(accountCommunities || {})
+    : author.knownCommunityRoles
+        .filter(({ communityPublicKey }) => !communityPublicKey || communityPublicKey !== profileKeyAddress)
+        .map(({ communityAddress }) => communityAddress);
+  const moderatedCommunities = [...new Set(communities)].filter((address) => address !== authorAddress && address !== profileKeyAddress && address !== ownProfileAddress);
 
   return {
     address: authorAddress,
@@ -199,6 +193,7 @@ const useAuthorProfile = () => {
     profileResolution: profileAddress,
     postKarma: hasProfile ? postScore : postScore + 1,
     commentKarma: replyScore,
+    karmaByCommunity: isOwnProfile ? account?.karmaByCommunity : undefined,
     /** Posts and replies: the account's own from this device and its profile's posts from others, the known ones of another author. */
     contributions: isOwnProfile ? ownContributions : knownComments.length,
     /** The oldest known sign of the account: its oldest comment or its profile's creation. */

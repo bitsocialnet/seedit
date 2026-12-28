@@ -223,7 +223,12 @@ const ModernProfile = () => {
   else if (tab === 'saved') list = <SavedList savedCids={account.savedComments ?? []} />;
   else list = <AccountCommentsList tab={tab} sortType={sortType} profileAddress={ownProfileAddress} />;
 
-  const stats = { karma: profile.postKarma + profile.commentKarma, contributions: profile.contributions, accountAgeTimestamp: profile.oldestCommentTimestamp };
+  const stats = {
+    karma: profile.postKarma + profile.commentKarma,
+    karmaByCommunity: profile.karmaByCommunity,
+    contributions: profile.contributions,
+    accountAgeTimestamp: profile.oldestCommentTimestamp,
+  };
   const blockButton = isOtherAuthor && <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />;
 
   const rail = (

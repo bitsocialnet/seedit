@@ -652,5 +652,6 @@
   "publishing_community": "جارٍ نشر المجتمع",
   "checking_default_communities": "جارٍ البحث عن أحدث قائمة للمجتمعات الافتراضية على GitHub…",
   "create_default_communities_notice": "تشترك الحسابات الجديدة في المجتمعات الافتراضية. إنشاء مجتمع لا يضيفه إلى تلك القائمة.",
-  "show_new_posts": "عرض المنشورات الجديدة"
+  "show_new_posts": "عرض المنشورات الجديدة",
+  "local_community_karma": "الكارما حسب المجتمع على هذا الجهاز"
 }

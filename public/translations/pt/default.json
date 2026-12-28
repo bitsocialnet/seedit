@@ -652,5 +652,6 @@
   "publishing_community": "Publicando a comunidade",
   "checking_default_communities": "Buscando no GitHub a lista mais recente de comunidades padrão…",
   "create_default_communities_notice": "Novas contas entram nas comunidades padrão. Criar uma comunidade não a adiciona a essa lista.",
-  "show_new_posts": "Mostrar novas publicações"
+  "show_new_posts": "Mostrar novas publicações",
+  "local_community_karma": "Karma por comunidade neste dispositivo"
 }

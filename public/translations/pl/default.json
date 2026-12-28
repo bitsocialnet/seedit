@@ -652,5 +652,6 @@
   "publishing_community": "Publikowanie społeczności",
   "checking_default_communities": "Sprawdzanie najnowszej listy domyślnych społeczności w serwisie GitHub…",
   "create_default_communities_notice": "Nowe konta dołączają do domyślnych społeczności. Utworzenie społeczności nie dodaje jej do tej listy.",
-  "show_new_posts": "Pokaż nowe posty"
+  "show_new_posts": "Pokaż nowe posty",
+  "local_community_karma": "Karma według społeczności na tym urządzeniu"
 }

@@ -652,5 +652,6 @@
   "publishing_community": "Inilalathala ang komunidad",
   "checking_default_communities": "Hinahanap sa GitHub ang pinakabagong listahan ng mga default na komunidad…",
   "create_default_communities_notice": "Sumasali ang mga bagong account sa mga default na komunidad. Hindi naidaragdag sa listahang iyon ang komunidad sa paggawa lang nito.",
-  "show_new_posts": "Ipakita ang mga bagong post"
+  "show_new_posts": "Ipakita ang mga bagong post",
+  "local_community_karma": "Karma sa bawat komunidad sa device na ito"
 }

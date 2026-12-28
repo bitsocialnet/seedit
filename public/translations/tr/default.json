@@ -652,5 +652,6 @@
   "publishing_community": "Topluluk yayımlanıyor",
   "checking_default_communities": "GitHub’da varsayılan toplulukların en güncel listesi kontrol ediliyor…",
   "create_default_communities_notice": "Yeni hesaplar varsayılan topluluklara katılır. Bir topluluk oluşturmak onu bu listeye eklemez.",
-  "show_new_posts": "Yeni gönderileri göster"
+  "show_new_posts": "Yeni gönderileri göster",
+  "local_community_karma": "Bu cihazda topluluğa göre karma"
 }

@@ -652,5 +652,6 @@
   "publishing_community": "समुदाय प्रकाशित हो रहा है",
   "checking_default_communities": "GitHub पर डिफ़ॉल्ट समुदायों की सबसे नई सूची देखी जा रही है…",
   "create_default_communities_notice": "नए खाते डिफ़ॉल्ट समुदायों में शामिल होते हैं। समुदाय बनाने से वह इस सूची में नहीं जुड़ता।",
-  "show_new_posts": "नई पोस्ट दिखाएँ"
+  "show_new_posts": "नई पोस्ट दिखाएँ",
+  "local_community_karma": "इस डिवाइस पर हर समुदाय का कर्मा"
 }

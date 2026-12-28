@@ -652,5 +652,6 @@
   "publishing_community": "Publiserer fellesskapet",
   "checking_default_communities": "Sjekker GitHub for den nyeste listen over standardfellesskap…",
   "create_default_communities_notice": "Nye kontoer blir med i standardfellesskapene. Et fellesskap legges ikke til i listen når du oppretter det.",
-  "show_new_posts": "Vis nye innlegg"
+  "show_new_posts": "Vis nye innlegg",
+  "local_community_karma": "Karma per fellesskap på denne enheten"
 }

@@ -652,5 +652,6 @@
   "publishing_community": "Community wird veröffentlicht",
   "checking_default_communities": "Auf GitHub wird nach der aktuellen Liste der Standard-Communitys gesucht…",
   "create_default_communities_notice": "Neue Konten abonnieren die Standard-Communitys. Wenn du eine Community erstellst, wird sie dadurch nicht in diese Liste aufgenommen.",
-  "show_new_posts": "Neue Beiträge anzeigen"
+  "show_new_posts": "Neue Beiträge anzeigen",
+  "local_community_karma": "Karma je Gemeinschaft auf diesem Gerät"
 }

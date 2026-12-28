@@ -652,5 +652,6 @@
   "publishing_community": "Közösség közzététele",
   "checking_default_communities": "Az alapértelmezett közösségek legfrissebb listájának keresése a GitHubon…",
   "create_default_communities_notice": "Az új fiókok csatlakoznak az alapértelmezett közösségekhez. A létrehozott közösség nem kerül fel automatikusan erre a listára.",
-  "show_new_posts": "Új bejegyzések megjelenítése"
+  "show_new_posts": "Új bejegyzések megjelenítése",
+  "local_community_karma": "Karma közösségenként ezen az eszközön"
 }

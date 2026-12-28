@@ -652,5 +652,6 @@
   "publishing_community": "커뮤니티 게시 중",
   "checking_default_communities": "GitHub에서 최신 기본 커뮤니티 목록을 확인하는 중…",
   "create_default_communities_notice": "새 계정은 기본 커뮤니티에 가입합니다. 커뮤니티를 만들어도 이 목록에 추가되지는 않습니다.",
-  "show_new_posts": "새 게시물 보기"
+  "show_new_posts": "새 게시물 보기",
+  "local_community_karma": "이 기기의 커뮤니티별 카르마"
 }

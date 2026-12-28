@@ -652,5 +652,6 @@
   "publishing_community": "در حال انتشار انجمن",
   "checking_default_communities": "در حال بررسی GitHub برای یافتن تازه‌ترین فهرست انجمن‌های پیش‌فرض…",
   "create_default_communities_notice": "حساب‌های جدید عضو انجمن‌های پیش‌فرض می‌شوند. ایجاد انجمن آن را به این فهرست اضافه نمی‌کند.",
-  "show_new_posts": "نمایش پست‌های جدید"
+  "show_new_posts": "نمایش پست‌های جدید",
+  "local_community_karma": "کارما به تفکیک انجمن در این دستگاه"
 }

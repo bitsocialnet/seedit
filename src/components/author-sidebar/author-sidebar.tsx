@@ -7,6 +7,7 @@ import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import type useAuthorProfile from '../../hooks/use-author-profile';
 import { useCommunityName } from '../../hooks/use-community-display-name';
+import CommunityKarma from '../community-karma';
 
 const AuthorModeratingList = ({ communityAddresses }: { communityAddresses: string[] }) => {
   const { t } = useTranslation();
@@ -105,6 +106,7 @@ const AuthorSidebar = ({ profile, links }: AuthorSidebarProps) => {
         <div>
           <span className={styles.karma}>{commentKarma}</span> {t('comment_karma')}
         </div>
+        <CommunityKarma scores={profile.karmaByCommunity} />
         {links}
         <div className={styles.bottom}>
           {isOtherAuthor &&

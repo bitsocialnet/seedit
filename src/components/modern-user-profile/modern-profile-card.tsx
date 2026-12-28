@@ -1,6 +1,8 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import type { UseAccountResult } from '@bitsocial/bitsocial-react-hooks';
+import CommunityKarma from '../community-karma';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
 import { getProfileUrl } from '../../lib/utils/view-utils';
@@ -12,13 +14,14 @@ import styles from './modern-user-profile.module.css';
 
 interface ModernProfileStatsProps {
   karma: number;
+  karmaByCommunity?: UseAccountResult['karmaByCommunity'];
   contributions: number;
   /** The oldest known sign of the account, in seconds. */
   accountAgeTimestamp: number | undefined;
 }
 
 /** The profile's numbers that Seedit can know: karma, posts and replies, and how old the account is at least. */
-export const ModernProfileStats = ({ karma, contributions, accountAgeTimestamp }: ModernProfileStatsProps) => {
+export const ModernProfileStats = ({ karma, karmaByCommunity, contributions, accountAgeTimestamp }: ModernProfileStatsProps) => {
   const { t } = useTranslation();
   const stats = [
     { label: t('karma'), value: karma.toLocaleString('en') },
@@ -26,17 +29,20 @@ export const ModernProfileStats = ({ karma, contributions, accountAgeTimestamp }
     { label: t('account_age'), value: getFormattedTimeDuration(accountAgeTimestamp) },
   ];
   return (
-    <dl className={styles.statsGrid}>
-      {stats.map(({ label, value }) => (
-        // The value shows above its label, as on Reddit.
-        <div key={label} className={styles.stat}>
-          <dt className={styles.statLabel}>
-            <span className={modernStyles.sentenceCase}>{label}</span>
-          </dt>
-          <dd className={styles.statValue}>{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <dl className={styles.statsGrid}>
+        {stats.map(({ label, value }) => (
+          // The value shows above its label, as on Reddit.
+          <div key={label} className={styles.stat}>
+            <dt className={styles.statLabel}>
+              <span className={modernStyles.sentenceCase}>{label}</span>
+            </dt>
+            <dd className={styles.statValue}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <CommunityKarma scores={karmaByCommunity} />
+    </>
   );
 };
 

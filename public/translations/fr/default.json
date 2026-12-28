@@ -652,5 +652,6 @@
   "publishing_community": "Publication de la communauté",
   "checking_default_communities": "Recherche de la dernière liste des communautés par défaut sur GitHub…",
   "create_default_communities_notice": "Les nouveaux comptes rejoignent les communautés par défaut. Créer une communauté ne l’ajoute pas à cette liste.",
-  "show_new_posts": "Afficher les nouvelles publications"
+  "show_new_posts": "Afficher les nouvelles publications",
+  "local_community_karma": "Karma par communauté sur cet appareil"
 }

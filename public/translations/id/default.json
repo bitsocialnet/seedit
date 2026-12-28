@@ -652,5 +652,6 @@
   "publishing_community": "Menerbitkan komunitas",
   "checking_default_communities": "Memeriksa daftar komunitas bawaan terbaru di GitHub…",
   "create_default_communities_notice": "Akun baru bergabung dengan komunitas bawaan. Membuat komunitas tidak menambahkannya ke daftar tersebut.",
-  "show_new_posts": "Tampilkan postingan baru"
+  "show_new_posts": "Tampilkan postingan baru",
+  "local_community_karma": "Karma per komunitas di perangkat ini"
 }

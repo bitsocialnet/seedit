@@ -652,5 +652,6 @@
   "publishing_community": "コミュニティを公開中",
   "checking_default_communities": "GitHub でデフォルトのコミュニティの最新リストを確認中…",
   "create_default_communities_notice": "新しいアカウントはデフォルトのコミュニティに参加します。コミュニティを作成しても、このリストには追加されません。",
-  "show_new_posts": "新しい投稿を表示"
+  "show_new_posts": "新しい投稿を表示",
+  "local_community_karma": "この端末でのコミュニティ別カルマ"
 }

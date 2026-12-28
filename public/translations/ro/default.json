@@ -652,5 +652,6 @@
   "publishing_community": "Se publică comunitatea",
   "checking_default_communities": "Se caută pe GitHub cea mai recentă listă a comunităților implicite…",
   "create_default_communities_notice": "Conturile noi se alătură comunităților implicite. Crearea unei comunități nu o adaugă pe această listă.",
-  "show_new_posts": "Arată postările noi"
+  "show_new_posts": "Arată postările noi",
+  "local_community_karma": "Karma pe comunități pe acest dispozitiv"
 }

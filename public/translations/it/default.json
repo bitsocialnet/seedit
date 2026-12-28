@@ -652,5 +652,6 @@
   "publishing_community": "Pubblicazione della comunità",
   "checking_default_communities": "Ricerca su GitHub dell’elenco aggiornato delle comunità predefinite…",
   "create_default_communities_notice": "I nuovi account si iscrivono alle comunità predefinite. Creare una comunità non la aggiunge a questo elenco.",
-  "show_new_posts": "Mostra nuovi post"
+  "show_new_posts": "Mostra nuovi post",
+  "local_community_karma": "Karma per comunità su questo dispositivo"
 }

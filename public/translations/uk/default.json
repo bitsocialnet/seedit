@@ -652,5 +652,6 @@
   "publishing_community": "Публікація спільноти",
   "checking_default_communities": "Перевіряємо актуальний список типових спільнот на GitHub…",
   "create_default_communities_notice": "Нові облікові записи приєднуються до типових спільнот. Створення спільноти не додає її до цього списку.",
-  "show_new_posts": "Показати нові дописи"
+  "show_new_posts": "Показати нові дописи",
+  "local_community_karma": "Карма за спільнотами на цьому пристрої"
 }

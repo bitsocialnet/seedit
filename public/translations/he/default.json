@@ -652,5 +652,6 @@
   "publishing_community": "פרסום הקהילה",
   "checking_default_communities": "מתבצעת בדיקה ב־GitHub של הרשימה העדכנית של קהילות ברירת המחדל…",
   "create_default_communities_notice": "חשבונות חדשים מצטרפים לקהילות ברירת המחדל. יצירת קהילה אינה מוסיפה אותה לרשימה זו.",
-  "show_new_posts": "הצגת פוסטים חדשים"
+  "show_new_posts": "הצגת פוסטים חדשים",
+  "local_community_karma": "קארמה לפי קהילה במכשיר הזה"
 }
