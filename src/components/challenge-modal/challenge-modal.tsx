@@ -391,8 +391,8 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
       {t('cancel')}
     </ChallengeButton>
   );
-  const previousButton = challengeEntries.length > 1 && (
-    <ChallengeButton modern={modern} disabled={!challengeEntries[currentChallengeIndex - 1]} onClick={() => setCurrentChallengeIndex((prev) => prev - 1)}>
+  const previousButton = currentChallengeIndex > 0 && (
+    <ChallengeButton modern={modern} onClick={() => setCurrentChallengeIndex((prev) => prev - 1)}>
       {t('previous')}
     </ChallengeButton>
   );
@@ -444,10 +444,9 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
             </>
           ) : (
             <>
-              {submitButton}
-              {cancelButton}
+              {nextButton ?? submitButton}
               {previousButton}
-              {nextButton}
+              {cancelButton}
             </>
           )}
         </span>

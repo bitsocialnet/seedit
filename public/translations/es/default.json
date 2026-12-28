@@ -648,5 +648,9 @@
   "mark_unread": "marcar como no leída",
   "dismiss_notification": "quitar de la bandeja de entrada",
   "dismiss_all_notifications": "vaciar bandeja de entrada",
-  "dismiss_all_notifications_confirm": "¿Quitar todas las notificaciones de la bandeja de entrada? Las publicaciones y los comentarios se conservarán."
+  "dismiss_all_notifications_confirm": "¿Quitar todas las notificaciones de la bandeja de entrada? Las publicaciones y los comentarios se conservarán.",
+  "publishing_community": "Publicando la comunidad",
+  "checking_default_communities": "Buscando en GitHub la lista más reciente de comunidades predeterminadas…",
+  "create_default_communities_notice": "Las cuentas nuevas se unen a las comunidades predeterminadas. Crear una comunidad no la añade a esa lista.",
+  "show_new_posts": "Mostrar publicaciones nuevas"
 }

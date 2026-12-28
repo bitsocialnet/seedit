@@ -1,0 +1,15 @@
+button.more {
+  display: block;
+  margin: 4px 0;
+  border: none;
+  padding: 6px 0;
+  background: none;
+  color: var(--m-link, var(--link-primary));
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.more:hover {
+  text-decoration: underline;
+}

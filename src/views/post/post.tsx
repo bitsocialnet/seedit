@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Comment, useComment, useIsAccountComment } from '@bitsocial/bitsocial-react-hooks';
 import useReplyContext from '../../hooks/use-reply-context';
 import { getCommentCommunityAddress, isCommentLoadFailed, isCommentPublicationFailed, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
-import { THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
+import { countThreadReplies, THREAD_REPLY_SORTS, type ThreadReplySort } from '../../lib/utils/post-utils';
 import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
+import LoadMoreReplies from '../../components/load-more-replies';
 import useStateString from '../../hooks/use-state-string';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -95,13 +96,13 @@ const PendingApprovalInfobar = ({ comment }: { comment: Comment }) => {
 const Post = ({ post }: { post: Comment }) => {
   const { t } = useTranslation();
 
-  const { cid, deleted, depth, locked, removed, postCid, replyCount, state, timestamp } = post || {};
+  const { cid, deleted, depth, locked, removed, postCid, state, timestamp } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
 
   const [sortBy, setSortBy] = useState<ThreadReplySort>('best');
-  const replies = useSortedReplies(post, sortBy);
-
   const isSingleComment = post?.parentCid ? true : false;
+  const { replies, loadMore } = useSortedReplies(isSingleComment ? undefined : post, sortBy);
+  const replyCount = post?.replyCount === undefined ? undefined : Math.max(post.replyCount, countThreadReplies(replies));
 
   const commentCount = replyCount === 0 ? t('no_comments') : replyCount === 1 ? t('one_comment') : t('all_comments', { count: replyCount });
   const stateString = useStateString(post);
@@ -183,6 +184,7 @@ const Post = ({ post }: { post: Comment }) => {
             ) : (
               replies.map((reply, index) => <Reply key={reply.cid ?? `pending-reply-${index}`} reply={reply} depth={depth} />)
             )}
+            {!isSingleComment && loadMore && <LoadMoreReplies loadMore={loadMore} />}
           </div>
         </div>
       )}

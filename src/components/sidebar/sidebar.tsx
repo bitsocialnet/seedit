@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAccount, useBlock, Role, Community, useCommunityStats, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
 import { getPostScore } from '../../lib/utils/post-utils';
+import { isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getFormattedDate, getFormattedTimeDuration, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { findCommunityCreator } from '../../lib/utils/user-utils';
 import { isStaticShellFrame } from '../../lib/utils/static-shell-utils';
@@ -151,7 +152,6 @@ interface SidebarProps {
   communityAddress?: string;
   directoryCode?: SeeditDirectoryCode;
   directoryRevision?: number;
-  isSubCreatedButNotYetPublished?: boolean;
   settings?: any;
   community?: Community;
   reset?: () => void;
@@ -184,17 +184,17 @@ const Footer = () => {
   );
 };
 
-const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, isSubCreatedButNotYetPublished, settings, community, reset }: SidebarProps) => {
+const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, settings, community, reset }: SidebarProps) => {
   const { t } = useTranslation();
   const { address: loadedCommunityAddress, createdAt, description, roles, rules, title, updatedAt } = community || {};
   const address = loadedCommunityAddress || communityAddress;
   const { allActiveUserCount, hourActiveUserCount } = useCommunityStats(address ? { community: getCommunityIdentifier(address) } : undefined);
-  const { isOffline, offlineTitle } = useIsCommunityOffline(community || {});
+  const { isOffline, isOnlineStatusLoading, offlineTitle } = useIsCommunityOffline(community || {});
+  const publishing = isCommunityPublishing(community);
+  const loading = publishing || isOnlineStatusLoading;
   const onlineNotice = t('users_online', { count: hourActiveUserCount || 0 });
   const offlineNotice = updatedAt ? t('posts_last_synced', { dateAgo: getFormattedTimeAgo(updatedAt) }) : offlineTitle;
   const onlineStatus = !isOffline ? onlineNotice : offlineNotice;
-
-  const subCreatedButNotYetPublishedStatus = <LoadingEllipsis string='Publishing community over IPFS' />;
 
   const location = useLocation();
   const params = useParams();
@@ -354,12 +354,20 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
               <span className={styles.subscribeButton}>
                 <SubscribeButton address={address} directoryCode={directoryCode} directoryRevision={directoryRevision} />
               </span>
-              <span className={styles.subscribers}>{t('members_count', { count: allActiveUserCount })}</span>
+              {!loading && <span className={styles.subscribers}>{t('members_count', { count: allActiveUserCount })}</span>}
             </div>
             {directoryCode && address && <DirectoryAutoSwitchControl directoryCode={directoryCode} openedAddress={address} />}
             <div className={styles.onlineLine}>
-              <span className={`${styles.onlineIndicator} ${!isOffline ? styles.online : styles.offline}`} title={!isOffline ? t('online') : t('offline')} />
-              <span>{isSubCreatedButNotYetPublished ? subCreatedButNotYetPublishedStatus : onlineStatus}</span>
+              {loading ? (
+                <span role='status'>
+                  <LoadingEllipsis string={t(publishing ? 'publishing_community' : 'loading')} />
+                </span>
+              ) : (
+                <>
+                  <span className={`${styles.onlineIndicator} ${!isOffline ? styles.online : styles.offline}`} title={!isOffline ? t('online') : t('offline')} />
+                  <span>{onlineStatus}</span>
+                </>
+              )}
               {moderatorRole && (
                 <div className={styles.moderatorStatus}>
                   {moderatorRole === 'moderator' ? t('you_are_moderator') : moderatorRole === 'admin' ? t('you_are_admin') : t('you_are_owner')}

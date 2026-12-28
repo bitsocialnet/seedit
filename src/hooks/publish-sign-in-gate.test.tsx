@@ -22,6 +22,8 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   signedIn: true,
+  ownComment: false,
+  vote: undefined as number | undefined,
   publishVote: vi.fn(),
   publishComment: vi.fn(),
   publishCommentEdit: vi.fn(),
@@ -45,7 +47,8 @@ vi.mock('./use-sign-in', () => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   deleteCommunity: testState.deleteCommunity,
   useAccount: () => ({ author: { address: 'me.bso' } }),
-  useAccountVote: () => ({ vote: undefined }),
+  useAccountVote: () => ({ vote: testState.vote }),
+  useIsAccountComment: (options?: { comment: Comment }) => Boolean(options?.comment && testState.ownComment),
   useComment: () => ({ cid: 'comment-cid', communityAddress: 'music.bso', content: 'old text' }),
   useCommunity: () => ({ address: 'music.bso', shortAddress: 'music.bso', createdAt: 1, roles: { 'me.bso': { role: 'owner' } } }),
   useCreateCommunity: () => ({ createCommunity: testState.createCommunity }),
@@ -55,7 +58,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   usePublishCommentEdit: () => ({ publishCommentEdit: testState.publishCommentEdit }),
   usePublishCommentModeration: () => ({ publishCommentModeration: testState.publishCommentModeration }),
   usePublishCommunityEdit: () => ({ publishCommunityEdit: testState.publishCommunityEdit }),
-  usePublishVote: () => ({ publishVote: testState.publishVote, abandonPublish: vi.fn() }),
+  usePublishVote: ({ vote }: { vote: number }) => ({ publishVote: () => testState.publishVote(vote), abandonPublish: vi.fn() }),
   useSubscribe: () => ({ subscribe: vi.fn() }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -91,6 +94,8 @@ describe('publishing needs a signed-in account', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.signedIn = true;
+    testState.ownComment = false;
+    testState.vote = undefined;
     testState.pathname = '/s/music.bso/settings';
     useSignInModalStore.getState().close();
     usePublishPostStore.getState().resetPublishPostStore();
@@ -109,6 +114,35 @@ describe('publishing needs a signed-in account', () => {
     testState.signedIn = false;
   };
   const expectSignUpOpen = () => expect(useSignInModalStore.getState().mode).toBe('signup');
+
+  it.each([
+    [undefined, true, -1],
+    [0, true, -1],
+    [-1, false, 0],
+    [1, true, 0],
+  ] as const)('shows the implicit vote on my reply without publishing anything until I click (stored vote %s)', async (vote, selected, sent) => {
+    testState.ownComment = true;
+    testState.vote = vote;
+    await renderHook(() => useUpvote({ ...comment, parentCid: 'parent' }));
+    expect(testState.publishVote).not.toHaveBeenCalled();
+    expect(latest[0]).toBe(selected);
+    latest[1]();
+    expect(testState.publishVote).toHaveBeenCalledExactlyOnceWith(sent);
+  });
+
+  it('keeps ordinary votes on posts and another account’s replies', async () => {
+    testState.ownComment = true;
+    await renderHook(() => useUpvote(comment));
+    expect(latest[0]).toBe(false);
+    latest[1]();
+    expect(testState.publishVote).toHaveBeenLastCalledWith(1);
+
+    testState.ownComment = false;
+    await renderHook(() => useUpvote({ ...comment, parentCid: 'parent' }));
+    expect(latest[0]).toBe(false);
+    latest[1]();
+    expect(testState.publishVote).toHaveBeenLastCalledWith(1);
+  });
 
   it('votes when signed in, and opens sign-up instead of voting when signed out', async () => {
     await renderHook(() => [...useUpvote(comment), ...useDownvote(comment)]);

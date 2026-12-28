@@ -648,5 +648,9 @@
   "mark_unread": "marquer comme non lue",
   "dismiss_notification": "retirer de la boîte de réception",
   "dismiss_all_notifications": "vider la boîte de réception",
-  "dismiss_all_notifications_confirm": "Retirer toutes les notifications de votre boîte de réception ? Les publications et les commentaires seront conservés."
+  "dismiss_all_notifications_confirm": "Retirer toutes les notifications de votre boîte de réception ? Les publications et les commentaires seront conservés.",
+  "publishing_community": "Publication de la communauté",
+  "checking_default_communities": "Recherche de la dernière liste des communautés par défaut sur GitHub…",
+  "create_default_communities_notice": "Les nouveaux comptes rejoignent les communautés par défaut. Créer une communauté ne l’ajoute pas à cette liste.",
+  "show_new_posts": "Afficher les nouvelles publications"
 }

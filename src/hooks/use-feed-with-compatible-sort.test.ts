@@ -98,6 +98,7 @@ describe('useFeedWithCompatibleSort', () => {
     hookMocks.communities = [];
     hookMocks.communityLoadStatuses = [];
     hookMocks.feedCalls = [];
+    hookMocks.feedResult = { ...hookMocks.feedResult, feed: [], updatedFeed: [], bufferedFeed: [] };
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -106,6 +107,24 @@ describe('useFeedWithCompatibleSort', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('refreshes loaded post data in place without inserting a buffered post or restoring a removed row', () => {
+    const first = { ...post('first', 10, 1), updatedAt: 12 };
+    const second = { ...post('second', 11, 2), updatedAt: 17 };
+    const edited = { ...first, updatedAt: 18, content: 'edited', replyCount: 2 };
+    const pending = post('new', 20, 7);
+    hookMocks.feedResult = {
+      ...hookMocks.feedResult,
+      feed: [first, second],
+      updatedFeed: [edited, { ...second, updatedAt: 14, content: 'stale' }, post('removed', 8, 2)],
+      bufferedFeed: [pending],
+    };
+    act(() => root.render(createElement(Harness, { options: {} })));
+    expect(result.feed).toEqual([edited, second]);
+    hookMocks.feedResult = { ...hookMocks.feedResult, feed: [pending] };
+    act(() => root.render(createElement(Harness, { options: {} })));
+    expect(result.feed).toBe(hookMocks.feedResult.feed);
   });
 
   it('passes all communities to a single stable useFeed call as communities resolve and preserves feed order', () => {

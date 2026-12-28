@@ -648,5 +648,9 @@
   "mark_unread": "未読にする",
   "dismiss_notification": "受信箱から削除",
   "dismiss_all_notifications": "受信箱を空にする",
-  "dismiss_all_notifications_confirm": "受信箱からすべての通知を削除しますか？投稿とコメントはそのまま残ります。"
+  "dismiss_all_notifications_confirm": "受信箱からすべての通知を削除しますか？投稿とコメントはそのまま残ります。",
+  "publishing_community": "コミュニティを公開中",
+  "checking_default_communities": "GitHub でデフォルトのコミュニティの最新リストを確認中…",
+  "create_default_communities_notice": "新しいアカウントはデフォルトのコミュニティに参加します。コミュニティを作成しても、このリストには追加されません。",
+  "show_new_posts": "新しい投稿を表示"
 }

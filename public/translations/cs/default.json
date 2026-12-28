@@ -648,5 +648,9 @@
   "mark_unread": "označit jako nepřečtené",
   "dismiss_notification": "odebrat z doručených",
   "dismiss_all_notifications": "vyprázdnit doručené",
-  "dismiss_all_notifications_confirm": "Odebrat všechna oznámení z doručených? Příspěvky a komentáře zůstanou beze změny."
+  "dismiss_all_notifications_confirm": "Odebrat všechna oznámení z doručených? Příspěvky a komentáře zůstanou beze změny.",
+  "publishing_community": "Publikování komunity",
+  "checking_default_communities": "Na GitHubu se hledá nejnovější seznam výchozích komunit…",
+  "create_default_communities_notice": "Nové účty se připojí k výchozím komunitám. Vytvořením komunity ji do tohoto seznamu nepřidáte.",
+  "show_new_posts": "Zobrazit nové příspěvky"
 }

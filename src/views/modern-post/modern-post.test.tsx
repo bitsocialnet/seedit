@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   page: {} as Record<string, any>,
   comments: {} as Record<string, Record<string, any>>,
   replies: [] as Record<string, any>[],
+  loadMore: undefined as (() => Promise<void>) | undefined,
   account: { author: { address: 'reader.bso' } },
   ownCids: new Set<string>(),
 }));
@@ -30,7 +31,7 @@ vi.mock('react-router-dom', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => createElement('a', { href: to }, children),
 }));
 vi.mock('../../hooks/use-post-page', () => ({ default: () => testState.page }));
-vi.mock('../../hooks/use-sorted-replies', () => ({ default: () => testState.replies }));
+vi.mock('../../hooks/use-sorted-replies', () => ({ default: () => ({ replies: testState.replies, loadMore: testState.loadMore }) }));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
 vi.mock('../../components/error-display', () => ({ default: () => null }));
 vi.mock('../../components/over-18-warning', () => ({ default: () => createElement('div', { 'data-over-18': true }) }));
@@ -70,6 +71,7 @@ describe('ModernPost', () => {
   beforeEach(() => {
     testState.page = { post: post(), community: { roles: {} }, communityAddress: 'example.bso', replyContextDepth: 0, isNsfwGated: false, shouldShowError: false };
     testState.comments = {};
+    testState.loadMore = undefined;
     testState.ownCids = new Set();
     testState.replies = [
       { cid: 'first', postCid: 'post-cid', parentCid: 'post-cid' },
@@ -78,6 +80,26 @@ describe('ModernPost', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+  });
+
+  it('keeps a failed reply available for retry without counting it as a comment', async () => {
+    testState.page.post = post({ replyCount: 0 });
+    testState.replies = [{ content: 'unsent', timestamp: 3, index: 0, state: 'failed', publishingState: 'failed' }];
+    await render();
+    expect(container.textContent).toContain('no_comments');
+    expect(container.querySelectorAll('[data-can-reply]')).toHaveLength(1);
+  });
+
+  it('lets the reader load buffered replies without showing a stale empty count', async () => {
+    testState.page.post = post({ replyCount: 0 });
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+    await render();
+    expect(container.textContent).not.toContain('no_comments');
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    expect(loadMore).not.toHaveBeenCalled();
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
   });
 
   afterEach(async () => {

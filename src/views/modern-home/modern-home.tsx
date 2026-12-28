@@ -63,7 +63,7 @@ const ModernHome = () => {
   const communityAddresses: string[] = account?.subscriptions ?? NO_SUBSCRIPTIONS;
 
   useRedirectToDefaultSort();
-  const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const subscriptionState = useHomeSubscriptionState(feed.length);
 
   useEffect(() => {
@@ -100,6 +100,7 @@ const ModernHome = () => {
           hasMore={subscriptionState === 'loading' || hasMore}
           loadMore={loadMore}
           reset={reset}
+          hasNewPosts={hasNewPosts}
           sessionKey={sessionKey}
           sortType={sortType}
           timeFilterName={timeFilterName}

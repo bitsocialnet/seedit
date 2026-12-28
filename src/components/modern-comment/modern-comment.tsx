@@ -7,6 +7,7 @@ import useCommentTripcode from '../../hooks/use-comment-tripcode';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useReplies from '../../hooks/use-replies';
+import LoadMoreReplies from '../load-more-replies';
 import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { includeContextChild } from '../../lib/utils/cid-utils';
@@ -14,7 +15,7 @@ import { getCommentCommunityAddress, isAuthorBannedForComment, isPendingPublicat
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
-import { formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
+import { countThreadReplies, formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
 import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
@@ -87,10 +88,11 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
   const trip = useCommentTripcode(reply);
   const stateString = useStateString(reply);
   const contextChild = contextPath?.get(cid);
-  const replies = includeContextChild(useReplies(reply), contextChild);
+  const { replies: loadedReplies, loadMore } = useReplies(reply);
+  const replies = includeContextChild(loadedReplies, contextChild);
   const atDepthLimit = depth + 1 >= MAX_DEPTH;
   const visibleReplies = atDepthLimit ? replies.filter((child) => contextChild && child.cid === contextChild.cid) : replies;
-  const childrenCount: number = reply.replyCount || replies.length;
+  const childrenCount = Math.max(reply.replyCount ?? 0, countThreadReplies(replies));
 
   const mediaInfo = useCommentMediaInfo(reply);
   // Media in an NSFW community starts covered, but only a comment marked NSFW gets the badge, as in the old interface.
@@ -295,6 +297,7 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
                   submitterAddress={submitterAddress}
                 />
               ))}
+              {!atDepthLimit && loadMore && <LoadMoreReplies loadMore={loadMore} />}
             </div>
           )}
           {replies.length > visibleReplies.length && cid && communityAddress && (

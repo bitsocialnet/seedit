@@ -648,5 +648,9 @@
   "mark_unread": "отметить как непрочитанное",
   "dismiss_notification": "убрать из входящих",
   "dismiss_all_notifications": "очистить входящие",
-  "dismiss_all_notifications_confirm": "Убрать все уведомления из входящих? Публикации и комментарии останутся на месте."
+  "dismiss_all_notifications_confirm": "Убрать все уведомления из входящих? Публикации и комментарии останутся на месте.",
+  "publishing_community": "Публикация сообщества",
+  "checking_default_communities": "Проверяем актуальный список сообществ по умолчанию на GitHub…",
+  "create_default_communities_notice": "Новые аккаунты подписываются на сообщества по умолчанию. Создание сообщества не добавляет его в этот список.",
+  "show_new_posts": "Показать новые публикации"
 }

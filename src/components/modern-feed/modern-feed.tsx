@@ -12,6 +12,7 @@ import { getFeedLoadFailure } from '../../lib/utils/community-load-utils';
 import { getTopTimeFilterPath } from '../../lib/utils/time-filter-utils';
 import useModernFeedViewStore, { type ModernFeedView } from '../../stores/use-modern-feed-view-store';
 import DevelopmentFeedResetButton from '../development-feed-reset-button';
+import NewPostsButton from '../new-posts-button';
 import { shouldShowEmptyFeed } from '../feed-footer';
 import { CardViewIcon, CheckIcon, ChevronDownIcon, CompactViewIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -232,6 +233,7 @@ interface ModernFeedProps {
   hasMore: boolean;
   loadMore: () => void;
   reset: () => void;
+  hasNewPosts?: boolean;
   sessionKey: string | null;
   showCommunity?: boolean;
   sortType: string;
@@ -247,6 +249,7 @@ const ModernFeed = ({
   hasMore,
   loadMore,
   reset,
+  hasNewPosts,
   sessionKey,
   showCommunity = true,
   sortType,
@@ -280,6 +283,7 @@ const ModernFeed = ({
     <div className={styles.feed} data-feed-view={feedView}>
       <ModernSortBar basePath={basePath} sortType={sortType} timeFilterName={timeFilterName} sessionKey={sessionKey} extraTab={extraTab} />
       <DevelopmentFeedResetButton onReset={reset} />
+      {hasNewPosts && <NewPostsButton onReset={reset} modern />}
       <Virtuoso<Comment, FeedFooterContext>
         increaseViewportBy={{ bottom: 1200, top: 600 }}
         totalCount={feed.length}

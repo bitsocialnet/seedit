@@ -11,7 +11,12 @@ import ModernComment from './modern-comment';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
-const testState = vi.hoisted(() => ({ roles: {} as Record<string, { role: string }>, authorAddress: 'them.bso', avatarUrl: undefined as string | undefined }));
+const testState = vi.hoisted(() => ({
+  roles: {} as Record<string, { role: string }>,
+  authorAddress: 'them.bso',
+  avatarUrl: undefined as string | undefined,
+  loadMore: undefined as (() => Promise<void>) | undefined,
+}));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ author: { address: 'me.bso' } }),
@@ -32,7 +37,10 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../../hooks/use-comment-media-info', () => ({ useCommentMediaInfo: () => undefined }));
 vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-post-obscuring', () => ({ default: () => ({ obscuredLabel: undefined, reveal: vi.fn() }) }));
-vi.mock('../../hooks/use-replies', () => ({ default: () => [] }));
+vi.mock('../../hooks/use-replies', () => ({
+  default: (comment: Comment) =>
+    comment.cid === 'reply' && testState.loadMore ? { replies: [{ ...comment, cid: 'child', parentCid: 'reply' }], loadMore: testState.loadMore } : { replies: [] },
+}));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => undefined }));
 // The actions have their own behavior; which of them the comment shows is what is under test.
 vi.mock('../modern-actions', () => ({
@@ -66,6 +74,7 @@ describe('ModernComment actions', () => {
     testState.roles = {};
     testState.authorAddress = 'them.bso';
     testState.avatarUrl = undefined;
+    testState.loadMore = undefined;
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -79,6 +88,16 @@ describe('ModernComment actions', () => {
     for (let i = 0; i < 8; i++) path.set(i === 0 ? 'reply' : 'linked-' + (i - 1), { ...reply, cid: 'linked-' + i, parentCid: i === 0 ? 'reply' : 'linked-' + (i - 1) });
     await act(async () => root.render(createElement(ModernComment, { reply, contextPath: path, depth: 0, canReply: true, canVote: true })));
     expect(container.querySelectorAll('[data-part="menu"]')).toHaveLength(9);
+  });
+
+  it('loads buffered children only on demand for the requested parent', async () => {
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+    await render({});
+    const buttons = Array.from(container.querySelectorAll('button')).filter((item) => item.textContent === 'load_more');
+    expect(buttons).toHaveLength(1);
+    await act(async () => buttons[0].click());
+    expect(loadMore).toHaveBeenCalledOnce();
   });
 
   it('shows the votes, share and menu on a published reply', async () => {

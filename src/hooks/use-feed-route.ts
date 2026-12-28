@@ -37,7 +37,8 @@ const useFeedRoute = (communityAddresses: string[], filter?: CommentsFilter) => 
   else if (preferredTopTimeFilterPath) redirectPath = preferredTopTimeFilterPath;
   else if (sortType !== 'top' && params.timeFilterName) redirectPath = getPathWithoutTimeFilter(location.pathname, params.timeFilterName, location.search);
 
-  return { ...feedResult, sortType, timeFilterName, sessionKey, redirectPath };
+  const hasNewPosts = Boolean(feedResult.communityKeysWithNewerPosts?.length);
+  return { ...feedResult, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath };
 };
 
 export default useFeedRoute;

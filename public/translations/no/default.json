@@ -648,5 +648,9 @@
   "mark_unread": "merk som ulest",
   "dismiss_notification": "fjern fra innboksen",
   "dismiss_all_notifications": "tøm innboksen",
-  "dismiss_all_notifications_confirm": "Vil du fjerne alle varsler fra innboksen? Innlegg og kommentarer blir værende."
+  "dismiss_all_notifications_confirm": "Vil du fjerne alle varsler fra innboksen? Innlegg og kommentarer blir værende.",
+  "publishing_community": "Publiserer fellesskapet",
+  "checking_default_communities": "Sjekker GitHub for den nyeste listen over standardfellesskap…",
+  "create_default_communities_notice": "Nye kontoer blir med i standardfellesskapene. Et fellesskap legges ikke til i listen når du oppretter det.",
+  "show_new_posts": "Vis nye innlegg"
 }
