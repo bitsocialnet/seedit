@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useMemo, type ComponentProps } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { Virtuoso, VirtuosoHandle, StateSnapshot } from 'react-virtuoso';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import NewPostsButton from '../../components/new-posts-button';
 import useDomainFeed from '../../hooks/use-domain-feed';
 import { useInfiniteFeedEnabled } from '../../hooks/use-feed-pagination';
 import FeedFooter from '../../components/feed-footer';
@@ -23,7 +24,8 @@ const renderPost = (index: number, post: Comment) => <Post index={index} post={p
 const Domain = () => {
   const params = useParams<{ domain?: string; sortType?: string; timeFilterName?: string }>();
   const domain = params?.domain;
-  const { feed, hasMore, loadMore, requestKey, communityAddresses, sortType, timeFilterName, sessionKey, redirectPath, showNoResults } = useDomainFeed(domain);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, requestKey, communityAddresses, sortType, timeFilterName, sessionKey, redirectPath, showNoResults } =
+    useDomainFeed(domain);
   const currentTimeFilterName = params.timeFilterName || timeFilterName || 'all';
 
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
@@ -81,6 +83,7 @@ const Domain = () => {
           </div>
         ) : (
           <>
+            {hasNewPosts && <NewPostsButton onReset={reset} />}
             {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={currentTimeFilterName} sessionKey={sessionKey} />}
             <Virtuoso<Comment, DomainFeedContext>
               increaseViewportBy={{ bottom: 1200, top: 600 }}

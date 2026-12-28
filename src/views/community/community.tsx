@@ -18,6 +18,7 @@ import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import ErrorDisplay from '../../components/error-display';
 import EmptyFeedMessage from '../../components/empty-feed-message';
 import FeedPagination from '../../components/feed-pagination';
+import NewPostsButton from '../../components/new-posts-button';
 import DevelopmentFeedResetButton from '../../components/development-feed-reset-button';
 import TopTimeFilter from '../../components/top-time-filter';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -157,7 +158,7 @@ const CommunityView = () => {
   const publishing = isCommunityPublishing(community);
 
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]) as string[];
-  const { feed, hasMore, loadMore, reset, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
   const combinedFeed = useCommunityFeedWithAccountPosts(communityAddress, feed, reset);
 
@@ -245,6 +246,7 @@ const CommunityView = () => {
       )}
       <div className={layoutStyles.feed}>
         <DevelopmentFeedResetButton onReset={reset} />
+        {hasNewPosts && <NewPostsButton onReset={reset} />}
         {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={timeFilterName || 'all'} sessionKey={sessionKey} />}
         <Virtuoso<Comment, FooterProps>
           increaseViewportBy={{ bottom: 1200, top: 600 }}

@@ -651,5 +651,6 @@
   "dismiss_all_notifications_confirm": "Xóa tất cả thông báo khỏi hộp thư đến? Bài viết và bình luận sẽ vẫn còn.",
   "publishing_community": "Đang đăng cộng đồng",
   "checking_default_communities": "Đang kiểm tra danh sách cộng đồng mặc định mới nhất trên GitHub…",
-  "create_default_communities_notice": "Các tài khoản mới tham gia những cộng đồng mặc định. Việc tạo cộng đồng không thêm cộng đồng đó vào danh sách này."
+  "create_default_communities_notice": "Các tài khoản mới tham gia những cộng đồng mặc định. Việc tạo cộng đồng không thêm cộng đồng đó vào danh sách này.",
+  "show_new_posts": "Hiện bài đăng mới"
 }

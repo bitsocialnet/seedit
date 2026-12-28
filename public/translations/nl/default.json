@@ -651,5 +651,6 @@
   "dismiss_all_notifications_confirm": "Alle meldingen uit je inbox verwijderen? Berichten en reacties blijven behouden.",
   "publishing_community": "Community publiceren",
   "checking_default_communities": "De nieuwste lijst met standaardcommunity’s op GitHub wordt gecontroleerd…",
-  "create_default_communities_notice": "Nieuwe accounts worden lid van de standaardcommunity’s. Als je een community maakt, komt deze niet automatisch op die lijst."
+  "create_default_communities_notice": "Nieuwe accounts worden lid van de standaardcommunity’s. Als je een community maakt, komt deze niet automatisch op die lijst.",
+  "show_new_posts": "Nieuwe berichten tonen"
 }

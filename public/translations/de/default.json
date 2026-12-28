@@ -651,5 +651,6 @@
   "dismiss_all_notifications_confirm": "Alle Benachrichtigungen aus dem Posteingang entfernen? Beiträge und Kommentare bleiben erhalten.",
   "publishing_community": "Community wird veröffentlicht",
   "checking_default_communities": "Auf GitHub wird nach der aktuellen Liste der Standard-Communitys gesucht…",
-  "create_default_communities_notice": "Neue Konten abonnieren die Standard-Communitys. Wenn du eine Community erstellst, wird sie dadurch nicht in diese Liste aufgenommen."
+  "create_default_communities_notice": "Neue Konten abonnieren die Standard-Communitys. Wenn du eine Community erstellst, wird sie dadurch nicht in diese Liste aufgenommen.",
+  "show_new_posts": "Neue Beiträge anzeigen"
 }

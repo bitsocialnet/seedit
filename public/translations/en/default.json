@@ -659,5 +659,6 @@
   "dismiss_all_notifications_confirm": "Remove all notifications from your inbox? Posts and comments will stay where they are.",
   "publishing_community": "Publishing community",
   "checking_default_communities": "Checking GitHub for the latest list of default communities…",
-  "create_default_communities_notice": "New accounts join the default communities. Creating a community doesn’t add it to that list."
+  "create_default_communities_notice": "New accounts join the default communities. Creating a community doesn’t add it to that list.",
+  "show_new_posts": "Show new posts"
 }

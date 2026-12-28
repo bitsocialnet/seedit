@@ -7,6 +7,7 @@ import { useDefaultSubscriptionAddresses } from '../../hooks/use-default-subscri
 import { useInfiniteFeedEnabled } from '../../hooks/use-feed-pagination';
 import useFeedRoute from '../../hooks/use-feed-route';
 import FeedFooter from '../../components/feed-footer';
+import NewPostsButton from '../../components/new-posts-button';
 import DevelopmentFeedResetButton from '../../components/development-feed-reset-button';
 import TopTimeFilter from '../../components/top-time-filter';
 import Post from '../../components/post';
@@ -25,7 +26,7 @@ const renderPost = (index: number, post: Comment) => <Post key={post?.cid} index
 
 const All = () => {
   const communityAddresses = useDefaultSubscriptionAddresses();
-  const { feed, hasMore, loadMore, reset, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const currentTimeFilterName = timeFilterName || (sortType === 'top' ? 'all' : '24h');
 
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
@@ -77,6 +78,7 @@ const All = () => {
         </div>
         <div className={layoutStyles.feed}>
           <DevelopmentFeedResetButton onReset={reset} />
+          {hasNewPosts && <NewPostsButton onReset={reset} />}
           {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={currentTimeFilterName} sessionKey={sessionKey} />}
           <Virtuoso<Comment, AllFeedContext>
             increaseViewportBy={{ bottom: 1200, top: 600 }}

@@ -651,5 +651,6 @@
   "dismiss_all_notifications_confirm": "Hapus semua notifikasi dari kotak masuk? Postingan dan komentar akan tetap ada.",
   "publishing_community": "Menerbitkan komunitas",
   "checking_default_communities": "Memeriksa daftar komunitas bawaan terbaru di GitHub…",
-  "create_default_communities_notice": "Akun baru bergabung dengan komunitas bawaan. Membuat komunitas tidak menambahkannya ke daftar tersebut."
+  "create_default_communities_notice": "Akun baru bergabung dengan komunitas bawaan. Membuat komunitas tidak menambahkannya ke daftar tersebut.",
+  "show_new_posts": "Tampilkan postingan baru"
 }

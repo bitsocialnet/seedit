@@ -24,7 +24,7 @@ const AllRail = () => {
 const ModernAll = () => {
   const { t } = useTranslation();
   const communityAddresses = useDefaultSubscriptionAddresses();
-  const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
 
   const documentTitle = `seedit: ${t('all_communities')}`;
   useEffect(() => {
@@ -42,6 +42,7 @@ const ModernAll = () => {
         hasMore={hasMore}
         loadMore={loadMore}
         reset={reset}
+        hasNewPosts={hasNewPosts}
         sessionKey={sessionKey}
         sortType={sortType}
         timeFilterName={timeFilterName}

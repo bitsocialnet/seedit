@@ -89,7 +89,7 @@ const ModernCommunity = () => {
   const publishing = isCommunityPublishing(community);
 
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]);
-  const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const combinedFeed = useCommunityFeedWithAccountPosts(communityAddress, feed, reset);
   const { blocked: communityBlocked, block, unblock } = useBlock({ address: communityAddress });
   const unblockCommunity = () => {
@@ -213,6 +213,7 @@ const ModernCommunity = () => {
             hasMore={hasMore || isResolving}
             loadMore={loadMore}
             reset={reset}
+            hasNewPosts={hasNewPosts}
             sessionKey={sessionKey}
             showCommunity={false}
             sortType={sortType}
