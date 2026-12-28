@@ -70,7 +70,6 @@ vi.mock('../expand-button', () => ({
     return null;
   },
 }));
-vi.mock('../flair', () => ({ default: () => null }));
 vi.mock('../markdown', () => ({ loadMarkdown: () => testState.markdown }));
 vi.mock('../thumbnail', () => ({
   default: (props: Record<string, any>) => {
@@ -124,6 +123,19 @@ describe('Post content and media', () => {
     testState.accountId = 'alice';
     testState.abandonVote.mockClear();
     useChallengesStore.setState({ challenges: [] });
+  });
+
+  it('keeps the first post flair by the title with one disclosure for every other visible flair', async () => {
+    const first = { text: 'News' };
+    await render({ ...imagePost, flair: first, flairs: [first, null, { text: {} }, { text: 'Expired', expiresAt: 1 }, { text: 'Guides' }, { text: 'Science' }] });
+    const more = container.querySelector('button[popovertarget]');
+    expect(more?.textContent).toBe('+2');
+    const popup = document.getElementById(more!.getAttribute('popovertarget')!);
+    expect(popup?.getAttribute('popover')).toBe('auto');
+    expect(Array.from(popup!.querySelectorAll('[role="listitem"]'), (el) => el.textContent)).toEqual(['News', 'Guides', 'Science']);
+    await render({ ...imagePost, flair: first });
+    expect(container.textContent).toContain('News');
+    expect(container.querySelector('button[popovertarget]')).toBeNull();
   });
 
   it('lets readers show the full date and return to the relative time without leaving the post', async () => {

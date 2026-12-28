@@ -19,6 +19,7 @@ import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
 import CommentTime from '../comment-time';
+import { getPostFlairs, PostFlairs } from '../flair';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
@@ -201,19 +202,16 @@ interface PostTagsProps {
   nsfw: boolean;
 }
 
-export const PostTags = ({ post: { flair, spoiler }, nsfw }: PostTagsProps) => {
+export const PostTags = ({ post, nsfw }: PostTagsProps) => {
   const { t } = useTranslation();
-  if (!flair?.text && !nsfw && !spoiler) return null;
+  const flairs = getPostFlairs(post);
+  if (!flairs.length && !nsfw && !post.spoiler) return null;
 
   return (
     <div className={styles.tags}>
       {nsfw && <span className={`${styles.badge} ${styles.nsfwBadge}`}>{t('nsfw')}</span>}
-      {spoiler && <span className={styles.badge}>{t('spoiler')}</span>}
-      {flair?.text && (
-        <span className={styles.flair} style={{ backgroundColor: flair.backgroundColor, color: flair.textColor }}>
-          {flair.text}
-        </span>
-      )}
+      {post.spoiler && <span className={styles.badge}>{t('spoiler')}</span>}
+      <PostFlairs flairs={flairs} className={styles.flair} />
     </div>
   );
 };

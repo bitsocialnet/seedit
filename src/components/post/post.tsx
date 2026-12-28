@@ -35,7 +35,7 @@ import useWindowWidth from '../../hooks/use-window-width';
 import CommentEditForm from '../comment-edit-form';
 import ExpandButton from '../expand-button';
 import Expando from '../expando';
-import Flair, { type FlairData } from '../flair';
+import Flair, { type FlairData, getPostFlairs, PostFlairs } from '../flair';
 import CommentTools from '../comment-tools';
 import Thumbnail from '../thumbnail';
 import CrosspostPreview from '../crosspost-preview';
@@ -157,7 +157,6 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     crosspost,
     deleted,
     edit,
-    flair,
     link: postLink,
     linkHeight: postLinkHeight,
     linkWidth: postLinkWidth,
@@ -173,6 +172,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     title,
   } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
+  const postFlairs = getPostFlairs(post);
   // Like Reddit, an author-deleted post keeps its title and replies but stops showing the link or media its author shared.
   const link = deleted ? undefined : postLink;
   const linkHeight = deleted ? undefined : postLinkHeight;
@@ -363,10 +363,10 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                       {finalTitle}
                     </Link>
                   )}
-                  {flair && (
+                  {postFlairs.length > 0 && (
                     <>
                       {' '}
-                      <Flair flair={flair} />
+                      <PostFlairs flairs={postFlairs} />
                     </>
                   )}{' '}
                   <span className={styles.domain}>

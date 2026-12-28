@@ -4,7 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PostActions, PostGallery, PostHeader, PostMedia } from './modern-post-card';
+import { PostActions, PostGallery, PostHeader, PostMedia, PostTags } from './modern-post-card';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -221,6 +221,16 @@ describe('PostHeader', () => {
 
   const hideButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="hide"]');
   const hideInMenu = () => container.querySelector('[data-part="menu"]')?.getAttribute('data-hide-in-menu');
+
+  it('accepts a post flair list without the legacy field and keeps other tags visible', async () => {
+    await act(async () => root.render(createElement(PostTags, { post: { ...post, flairs: [{ text: 'News' }, { text: 'Science' }], spoiler: true }, nsfw: true })));
+    const more = container.querySelector('button[popovertarget]');
+    expect(more?.textContent).toBe('+1');
+    expect(container.textContent).toContain('spoiler');
+    expect(container.textContent).toContain('nsfw');
+    const popup = document.getElementById(more!.getAttribute('popovertarget')!);
+    expect(Array.from(popup!.querySelectorAll('[role="listitem"]'), (el) => el.textContent)).toEqual(['News', 'Science']);
+  });
 
   it('toggles the full UTC date on a feed card and resets when reused for another post', async () => {
     await render({ inFeed: true });
