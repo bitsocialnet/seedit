@@ -35,6 +35,7 @@ const testState = vi.hoisted(() => ({
   accountComments: [] as Comment[],
   feed: [{ cid: 'first-post' }] as Comment[],
   hasMore: true,
+  feedStatus: vi.fn(() => ''),
   isOffline: false,
   isNsfw: false,
   blocked: false,
@@ -71,7 +72,7 @@ vi.mock('react-virtuoso', () => ({
 }));
 
 vi.mock('../../hooks/use-feed-pagination', () => ({ FEED_POSTS_PER_PAGE: 25, useInfiniteFeedEnabled: () => false }));
-vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: () => '' }));
+vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: testState.feedStatus }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: testState.isOffline }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.isNsfw }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({
@@ -178,6 +179,18 @@ describe('Community feed updates', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it('only follows community loading status while it can be displayed', async () => {
+    await renderCommunity();
+    expect(testState.feedStatus).toHaveBeenLastCalledWith(undefined);
+    testState.isOffline = true;
+    await renderCommunity();
+    expect(testState.feedStatus).toHaveBeenLastCalledWith(['first.bso']);
+    testState.feed = [];
+    testState.blocked = true;
+    await renderCommunity();
+    expect(testState.feedStatus).toHaveBeenLastCalledWith(undefined);
   });
 
   it("opens an author community as the author's profile", async () => {

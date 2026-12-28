@@ -153,10 +153,10 @@ interface FeedFooterContext {
 
 const Footer = ({ context: { communityAddresses, feedLength, feedView, hasMore } }: { context: FeedFooterContext }) => {
   const { t } = useTranslation();
-  const feedCommunityIdentifiers = useCommunityIdentifiers(communityAddresses);
+  const feedCommunityIdentifiers = useCommunityIdentifiers(feedLength === 0 ? communityAddresses : undefined);
   const { communities, communityLoadStatuses } = useCommunities({ communities: feedCommunityIdentifiers });
   const blockedAddresses = useAccount()?.blockedAddresses;
-  const feedStateString = useFeedStateString(communityAddresses);
+  const feedStateString = useFeedStateString(feedLength === 0 || hasMore ? communityAddresses : undefined);
   // an empty feed whose communities failed to load says so, and why, instead of loading forever
   const feedLoadFailure = feedLength === 0 ? getFeedLoadFailure(feedCommunityIdentifiers, communityLoadStatuses, blockedAddresses) : undefined;
   const isEmpty =

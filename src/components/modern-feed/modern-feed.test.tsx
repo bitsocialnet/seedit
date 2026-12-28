@@ -29,9 +29,6 @@ vi.mock('react-virtuoso', () => ({
   // the footer is what this test reads
   Virtuoso: ({ components, context }: { components: { Footer: ComponentType<{ context: unknown }> }; context: unknown }) => createElement(components.Footer, { context }),
 }));
-vi.mock('../../hooks/use-community-identifier', () => ({
-  useCommunityIdentifiers: (addresses: string[]) => addresses.map((address) => ({ name: address })),
-}));
 vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: () => '' }));
 vi.mock('../modern-post-card', () => ({ default: () => null }));
 vi.mock('../development-feed-reset-button', () => ({ default: () => null }));

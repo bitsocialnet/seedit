@@ -171,10 +171,20 @@ describe('Mod feed updates', () => {
 
     testState.accountCommunities = { 'owned.bso': {} };
     await renderMod();
+    expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [] });
+    const populatedFeed = testState.feed;
+    // An empty feed needs the new addresses to decide between loading and a failed lookup.
+    testState.feed = [];
+    await renderMod();
     expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [{ name: 'owned.bso' }] });
     expect(testState.readFeed).toHaveBeenLastCalledWith(expect.objectContaining({ feedOptions: expect.objectContaining({ communities: [{ name: 'owned.bso' }] }) }));
 
+    testState.feed = populatedFeed;
+    await renderMod();
+    expect(container.querySelector('button')?.textContent).toBe('load_more');
     testState.hasMore = false;
+    await renderMod();
+    expect(container.querySelector('button')).toBeNull();
     testState.accountCommunities = {};
     await renderMod();
     expect(container.querySelector('button')).toBeNull();
