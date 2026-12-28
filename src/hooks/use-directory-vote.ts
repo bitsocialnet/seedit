@@ -256,16 +256,14 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
       const key = getDirectoryVoteKey(storedVote.address, storedVote.contestId);
       // Stamped before the visits are read, so a visit made while the vote publishes counts for the next refresh.
       const checkedAt = Date.now();
+      const isExpired = isDirectoryVoteExpired(criteria, storedVote.blockNumber, head);
+      const forgetVote = () =>
+        withStoredDirectoryVotesLock(async () => {
+          if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
+        });
       // A same-bucket change is the user's own choice still settling, so it is re-signed regardless.
       if (isSettledWithdrawal || (!storedVote.resignNextBucket && !isDirectoryVoteEngaged(storedVote, getDirectoryVoteVisits()))) {
-        if (isSettledWithdrawal || isDirectoryVoteExpired(criteria, storedVote.blockNumber, head)) {
-          await withDirectoryVoteLock(key, () =>
-            withStoredDirectoryVotesLock(async () => {
-              if (isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote))
-                useDirectoryVotesStore.getState().removeVote(storedVote.address, storedVote.contestId);
-            }),
-          );
-        }
+        if (isSettledWithdrawal || isExpired) await withDirectoryVoteLock(key, forgetVote);
         continue;
       }
 
@@ -275,8 +273,9 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         const voter = getOrCreateBrowserPubsubVoter({ helia, nameResolvers });
         // A record without a community is a withdrawal that still had to win against a same-bucket vote.
         const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: storedVote.community });
-        // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal.
-        if (result.status !== 'published') return;
+        // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal. Once the ballot
+        // has expired too, the network has dropped it, and the page must not go on showing it as standing.
+        if (result.status !== 'published') return isExpired ? forgetVote() : undefined;
         const { address, contestId, community } = storedVote;
         // Settling a same-bucket change is not a refresh: the user's cast still counts as their visit.
         const refreshedAt = storedVote.resignNextBucket ? storedVote.refreshedAt : checkedAt;

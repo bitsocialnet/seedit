@@ -13,6 +13,9 @@ interface RankedDirectoryVoteCommunity {
 const compareWeight = (first: RankedDirectoryVoteCommunity, second: RankedDirectoryVoteCommunity) =>
   first.weight! === second.weight! ? 0 : first.weight! > second.weight! ? -1 : 1;
 
+/** Whether anybody has voted in a directory; until then its published list decides. */
+export const hasVotes = (tally: ContestTally): boolean => tally.ranking.some(({ weight }) => weight > BigInt(0));
+
 /**
  * Rank a directory by its vote tally; a tally row is identified by its public key. Voted communities
  * missing from the directory file are appended as nominations, which is how communities are submitted
@@ -25,10 +28,11 @@ export const rankDirectoryCommunitiesByVoteTally = (
 ): RankedDirectoryVoteCommunity[] => {
   if (!tally) return sortDirectoryCommunitiesByRank(communities).map((community) => ({ community }));
 
-  // Live ties ignore the file's manual scores; without vote ordering the file's full ranking applies.
-  const fallbackOrder = orderByVotes
-    ? sortDirectoryCommunitiesByRank(communities.map((community) => ({ ...community, score: undefined })))
-    : sortDirectoryCommunitiesByRank(communities);
+  // Live ties ignore the file's manual scores; without votes or vote ordering the file's full ranking applies.
+  const fallbackOrder =
+    orderByVotes && hasVotes(tally)
+      ? sortDirectoryCommunitiesByRank(communities.map((community) => ({ ...community, score: undefined })))
+      : sortDirectoryCommunitiesByRank(communities);
   const fallbackIndex = new Map(fallbackOrder.map(({ address }, index) => [address, index]));
   const tallyByPublicKey = new Map(tally.ranking.map((row) => [row.community.publicKey, row]));
   // A community listed without a public key is matched by its address, a name or the key itself; the tally

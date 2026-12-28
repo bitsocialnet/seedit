@@ -2,7 +2,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useCommunities, type Community } from '@bitsocial/bitsocial-react-hooks';
 import { isDirectoryCode, isWellFormedDirectoryCode, type SeeditDirectoryCode } from '../lib/utils/directory-codes';
 import type { ContestTally } from '@bitsocial/pubsub-voting';
-import { isVoteCountPending, pickVoteWinner, rankDirectoryCommunitiesByVoteTally } from '../lib/directory-vote-ranking';
+import { hasVotes, isVoteCountPending, pickVoteWinner, rankDirectoryCommunitiesByVoteTally } from '../lib/directory-vote-ranking';
 import { pickDirectoryWinner, type DirectoryListCommunity } from '../lib/utils/directory-list-utils';
 import { communityMatchesSearch, directoryMatchesSearch, getDirectoryMetadata, getDirectorySearchTags } from '../lib/utils/directory-search-utils';
 import { getCommunityIdentifiers } from './use-community-identifier';
@@ -90,8 +90,7 @@ export const useDirectoryCandidates = (directoryCode: SeeditDirectoryCode, query
   const { list, error, winner: listedWinner } = useDirectoryEntry(directoryCode);
   const rows = list ? rankDirectoryCommunitiesByVoteTally(list.communities, tally, { orderByVotes }) : [];
   const ranked = rows.map(({ community }) => community);
-  const hasVotes = tally?.ranking.some(({ weight }) => weight > BigInt(0));
-  const winner = orderByVotes && hasVotes ? pickVoteWinner(rows, tally) : listedWinner;
+  const winner = orderByVotes && tally && hasVotes(tally) ? pickVoteWinner(rows, tally) : listedWinner;
   const { communities } = useCommunities({ communities: getCommunityIdentifiers(ranked.map(({ address }) => address)) });
   // Index by address rather than by request position: a candidate that has not loaded yet must keep
   // its rank instead of dropping out of the competition, and must never inherit a neighbour's data.
