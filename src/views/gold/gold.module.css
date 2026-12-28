@@ -11,3 +11,82 @@
   color: var(--gold-text);
   font-weight: bold;
 }
+
+/* the purchase box: a compact bordered box like the notice, with browser-native controls */
+.purchase {
+  margin-bottom: 15px;
+  padding: 5px 10px;
+  border: 1px solid var(--gold-border);
+  line-height: 20px;
+}
+
+.purchase h3 {
+  margin-top: 5px;
+}
+
+.purchase fieldset {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.purchase legend {
+  padding: 0;
+  font-weight: bold;
+}
+
+.purchase label {
+  display: block;
+}
+
+.address {
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.valid,
+.expired {
+  font-weight: bold;
+}
+
+.valid {
+  color: var(--green);
+}
+
+.expired {
+  color: var(--red);
+}
+
+.payButton {
+  margin-bottom: 8px;
+}
+
+/* a text action inside a sentence, as a real button for keyboards */
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--markdown-link);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.textButton:hover {
+  text-decoration: underline;
+}
+
+.purchaseNotice {
+  margin: 0 0 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border-text);
+  list-style: none;
+}
+
+.currentStep {
+  font-weight: bold;
+}
+
+.otherStep {
+  color: var(--text-info);
+}

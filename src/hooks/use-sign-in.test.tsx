@@ -76,6 +76,7 @@ vi.mock('./use-forge-hosting', async () => ({
   createProfileOnForge: testState.createProfileOnForge,
 }));
 
+import { getGoldHolderAddress, isLegacyWalletAccount } from '../lib/gold-holder';
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import {
   changeCredentials,
@@ -544,5 +545,67 @@ describe('BSIP-26 services', () => {
     expect(testState.changeForgeCredentials).toHaveBeenCalledWith({ ...request, service, accountPrivateKey: key + '=' });
     expect(testState.accounts[active.id].forgeHosting.pending).toBeUndefined();
     expect(testState.connectToForge).not.toHaveBeenCalled();
+  });
+});
+
+// Seedit gold can never be moved, so an account that can buy it must get the same address back from its key.
+describe('the seedit gold holder after a restore on another device', () => {
+  const key = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=';
+  const signer = { address: '12D3KooWowner', privateKey: key };
+
+  const buyer = (wallet: TestAccount) => {
+    testState.accounts = { 'account-1': hiddenAccount('account-1', { signer, ...wallet }) };
+    testState.activeAccountId = 'account-1';
+    return testState.accounts['account-1'];
+  };
+  const openNewDevice = () => {
+    testState.accounts = { 'account-1': hiddenAccount('account-1') };
+    testState.activeAccountId = 'account-1';
+    // Like pkc-js, the signer keeps the private key it is given.
+    testState.accounts['account-1'].pkc = {
+      createSigner: async ({ privateKey }: { privateKey: string }) => ({ address: signer.address, privateKey, type: 'ed25519' }),
+    };
+  };
+  const importDownloadedKey = async () => {
+    await downloadAccountKey();
+    const { content } = testState.exportFile.mock.calls[0][0];
+    openNewDevice();
+    await importAccountKey(content);
+  };
+  const logInOnNewDevice = async () => {
+    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_app', privateKey: key });
+    testState.connectToForge.mockRejectedValue(new Error('offline'));
+    openNewDevice();
+    await logIn({ email: 'me@example.com', password: 'correct horse' });
+  };
+  const restores = [
+    ['the downloaded key', importDownloadedKey],
+    ['email log-in', logInOnNewDevice],
+  ] as const;
+
+  it.each(restores)('is the same address with %s, for an account that never had the legacy wallet and for one moved off it', async (_name, restore) => {
+    for (const signerSeedExposed of [false, true]) {
+      testState.exportFile.mockClear();
+      const account = buyer({ ethWalletDerivation: 'hkdf-v1', signerSeedExposed });
+      const holder = getGoldHolderAddress(account);
+      expect(holder).toMatch(/^0x/);
+      expect(isLegacyWalletAccount(account)).toBe(false);
+
+      await restore();
+      const restored = testState.accounts[testState.activeAccountId!];
+      expect(restored.signer.address).toBe(signer.address);
+      expect(getGoldHolderAddress(restored)).toBe(holder);
+    }
+  });
+
+  it.each(restores)('is another address with %s for an account on the legacy wallet, which is why gold is not sold for it', async (_name, restore) => {
+    const account = buyer({ ethWalletDerivation: 'legacy', signerSeedExposed: true });
+    const holder = getGoldHolderAddress(account);
+    expect(isLegacyWalletAccount(account)).toBe(true);
+
+    await restore();
+    const restored = testState.accounts[testState.activeAccountId!];
+    expect(getGoldHolderAddress(restored)).not.toBe(holder);
+    expect(isLegacyWalletAccount(restored)).toBe(false);
   });
 });

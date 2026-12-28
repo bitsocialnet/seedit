@@ -1,6 +1,13 @@
 /// <reference types="vite/client" />
 /// <reference types="vite-plugin-pwa/client" />
 
+interface ImportMetaEnv {
+  /** `<chainId>:<address>` of a Seedit Gold contract, to develop against a local or test deployment. */
+  readonly VITE_GOLD_DEPLOYMENT?: string;
+  /** RPC for `VITE_GOLD_DEPLOYMENT`; required for a local chain. */
+  readonly VITE_GOLD_RPC_URL?: string;
+}
+
 declare module '*.svg' {
   import * as React from 'react';
 
