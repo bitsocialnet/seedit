@@ -101,6 +101,17 @@ describe('CommentEditForm', () => {
     expect(testState.publishedOptions[0]).toMatchObject({ spoiler: true });
   });
 
+  it('lets a link-only post set a reason with a trailing edit line without publishing empty content', async () => {
+    testState.comment = { ...testState.comment, link: 'https://example.com', content: undefined };
+    await renderForm();
+    await typeContent('edit: corrected the description');
+    expect(container.textContent).not.toContain('empty_comment_alert');
+    await clickSave();
+    expect(testState.publishedOptions).toHaveLength(1);
+    expect(testState.publishedOptions[0]).toMatchObject({ reason: 'corrected the description' });
+    expect(testState.publishedOptions[0].content).toBeUndefined();
+  });
+
   it('publishes on save with a trailing "edit:" line parsed into the edit reason', async () => {
     const hideCommentEditForm = vi.fn();
     await act(async () => root.render(createElement(CommentEditForm, { commentCid: 'comment-cid', hideCommentEditForm })));

@@ -59,8 +59,10 @@ const useCommentEdit = (commentCid: string) => {
   // publish something else.
   const parsedEditContent = typeof options.content === 'string' && options.content !== savedDraft?.content ? parseEditContent(options.content, options.reason) : {};
   const editOptions: PublishCommentEditOptions = { ...options, ...parsedEditContent };
-  // A trailing "edit:" line is a reason, not the body. A link-only post can still have its flags edited.
-  const canSave = Boolean(editOptions.content?.trim()) || (!content?.trim() && !options.content);
+  // A trailing "edit:" line can supply a reason on a link-only post. Omit the body in that case.
+  const hasText = Boolean(editOptions.content?.trim());
+  const canSave = hasText || !content?.trim();
+  if (!hasText) editOptions.content = undefined;
   const editDraft = { content: editOptions.content, reason: editOptions.reason, spoiler: editOptions.spoiler, nsfw: editOptions.nsfw };
   const { publishCommentEdit } = usePublishCommentEdit({
     ...editOptions,
