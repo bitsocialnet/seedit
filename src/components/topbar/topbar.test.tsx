@@ -79,6 +79,24 @@ describe('CommunitiesDropdown', () => {
     expect(order()).toEqual(['manual-new', 'gaming', 'manual-community', 'gaming-runner-up']);
   });
 
+  it('forgets the last saved position after reload so rejoining puts the community first', async () => {
+    account.id = 'after-reload';
+    localStorage.setItem('seedit:subscription-order:after-reload', '["manual-community.bso"]');
+    const render = async () => act(() => root.render(createElement(HashRouter, null, createElement(CommunitiesDropdown))));
+    const order = () =>
+      Array.from(container.querySelectorAll<HTMLAnchorElement>('a'))
+        .slice(0, account.subscriptions.length)
+        .map((link) => link.textContent);
+    await render();
+    expect(order()).toEqual(['gaming-runner-up', 'gaming', 'manual-community']);
+    account.subscriptions = account.subscriptions.slice(1);
+    await render();
+    expect(localStorage.getItem('seedit:subscription-order:after-reload')).toBeNull();
+    account.subscriptions = [...account.subscriptions, 'manual-community.bso'];
+    await render();
+    expect(order()).toEqual(['manual-community', 'gaming-runner-up', 'gaming']);
+  });
+
   it('ignores malformed saved orders and drops dragged outside this account', async () => {
     const render = async () => act(() => root.render(createElement(HashRouter, null, createElement(CommunitiesDropdown))));
     const links = () => Array.from(container.querySelectorAll<HTMLAnchorElement>('a')).slice(0, account.subscriptions.length);

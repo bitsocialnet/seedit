@@ -14,12 +14,8 @@ export const readOrder = (id: string): string[] => {
 };
 
 export const saveOrder = (id: string, order: string[]) => {
-  subscriptionOrders.setState((current) => {
-    const next = new Map(current);
-    if (order.length) next.set(id, order);
-    else next.delete(id);
-    return next;
-  }, true);
+  // An empty order must also invalidate mounted consumers that read the previous value only from storage.
+  subscriptionOrders.setState((current) => new Map(current).set(id, order), true);
   try {
     if (order.length) localStorage.setItem(storageKey(id), JSON.stringify(order));
     else localStorage.removeItem(storageKey(id));
