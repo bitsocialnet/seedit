@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarterAccount } from './starter-account';
 import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate } from './starter-account-persistence';
 import { writeOrder } from './subscription-order';
+import { saveOrder } from '../../stores/subscription-order';
 
 const fake = vi.hoisted(() => {
   const state = { accounts: {} as Record<string, unknown>, accountNamesToAccountIds: {} as Record<string, string> };
@@ -16,12 +17,13 @@ const fake = vi.hoisted(() => {
       setState: (update: object | ((current: typeof state) => object)) => Object.assign(state, typeof update === 'function' ? update(state) : update),
     },
     addAccount: vi.fn(),
+    readMetadata: vi.fn(),
     deleteAccount: vi.fn(),
   };
 });
 
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js', () => ({
-  default: { addAccount: fake.addAccount, accountsMetadataDatabase: { getItem: async () => [...fake.database.keys()] } },
+  default: { addAccount: fake.addAccount, accountsMetadataDatabase: { getItem: fake.readMetadata } },
 }));
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({ default: fake.store }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ deleteAccount: fake.deleteAccount }));
@@ -47,6 +49,7 @@ describe('deleteAccountAfterStarterWrites', () => {
     fake.state.accountNamesToAccountIds = { [account.name]: account.id };
     fake.database.clear();
     fake.database.set(account.id, account);
+    fake.readMetadata.mockImplementation(async () => [...fake.database.keys()]);
     fake.addAccount.mockImplementation(async (nextAccount: StarterAccount) => {
       fake.database.set(nextAccount.id, nextAccount);
     });
@@ -115,6 +118,77 @@ describe('deleteAccountAfterStarterWrites', () => {
     } finally {
       set.mockRestore();
     }
+  });
+
+  it('continues account deletion after clearing the saved order even if writing a marker still fails', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    localStorage.setItem(key, '["one.bso"]');
+    const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('writes blocked');
+    });
+    deleteCanFinish.resolve();
+    try {
+      await deleteAccountAfterStarterWrites(account.name);
+      expect(fake.database.has(account.id)).toBe(false);
+      expect(localStorage.getItem(key)).toBeNull();
+    } finally {
+      set.mockRestore();
+    }
+  });
+
+  it('keeps the original error and releases a surviving account when restoring its order fails', async () => {
+    localStorage.setItem('seedit:subscription-order:' + account.id, '["one.bso"]');
+    const set = vi.spyOn(Storage.prototype, 'setItem');
+    fake.deleteAccount.mockImplementationOnce(async () => {
+      set.mockImplementation(() => {
+        throw new Error('order restore blocked');
+      });
+      throw new Error('account deletion failed');
+    });
+    try {
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('account deletion failed');
+    } finally {
+      set.mockRestore();
+    }
+    expect(writeOrder(account.id, ['new.bso'])).toBe(true);
+  });
+
+  it.each([true, false])('rechecks unreadable metadata before a later save when account survival is %s', async (survives) => {
+    const key = 'seedit:subscription-order:' + account.id;
+    localStorage.setItem(key, '["one.bso"]');
+    fake.readMetadata.mockRejectedValueOnce(new Error('metadata unavailable'));
+    fake.deleteAccount.mockImplementationOnce(async () => {
+      if (!survives) fake.database.delete(account.id);
+      throw new Error('account deletion failed');
+    });
+    await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('account deletion failed');
+    expect(localStorage.getItem(key)).toBeNull();
+    await saveOrder(account.id, ['new.bso']);
+    expect(fake.readMetadata).toHaveBeenCalledTimes(2);
+    expect(localStorage.getItem(key)).toBe(survives ? '["new.bso"]' : null);
+  });
+
+  it('discards an old recovery result when a second deletion also fails to read metadata', async () => {
+    const key = 'seedit:subscription-order:' + account.id;
+    const metadata = createDeferred();
+    fake.deleteAccount.mockRejectedValueOnce(new Error('before removal'));
+    fake.readMetadata.mockRejectedValueOnce(new Error('unavailable'));
+    await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('before removal');
+    fake.readMetadata.mockImplementationOnce(async () => {
+      await metadata.promise;
+      return [account.id];
+    });
+    const pending = saveOrder(account.id, ['obsolete.bso']);
+    fake.deleteAccount.mockImplementationOnce(async () => {
+      fake.database.delete(account.id);
+      throw new Error('after removal');
+    });
+    fake.readMetadata.mockRejectedValueOnce(new Error('unavailable'));
+    await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('after removal');
+    metadata.resolve();
+    await pending;
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(writeOrder(account.id, ['stale.bso'])).toBe(false);
   });
 
   it('removes a stale write even if the account is retired during the write', () => {

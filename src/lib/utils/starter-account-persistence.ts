@@ -22,6 +22,15 @@ const setStoreAccountIfCurrent = (accountId: string, expectedAccount: StarterAcc
 const pendingWriteAccountIds = new Map<Promise<void>, string>();
 const accountDeletions = new Map<string, Promise<void>>();
 
+export const accountExists = async (id: string) => {
+  try {
+    const ids = await accountsDatabase.accountsMetadataDatabase.getItem<string[]>('accountIds');
+    return ids?.includes(id);
+  } catch {
+    return undefined;
+  }
+};
+
 export const persistStarterAccountUpdate = (accountId: string, computeAccount: (account: StarterAccount) => StarterAccount): Promise<void> => {
   if (accountDeletions.has(accountId)) return Promise.reject(new Error('Account disappeared while updating default communities'));
   const write = persistRebasedStarterAccount({
@@ -52,10 +61,7 @@ export const deleteAccountAfterStarterWrites = (accountName: string): Promise<vo
         await deleteAccount(accountName);
       } catch (error) {
         // A late failure can follow removal of the account itself. Never restore its data in that case.
-        if (restoreOrder) {
-          const ids = await accountsDatabase.accountsMetadataDatabase.getItem<string[]>('accountIds').catch(() => undefined);
-          if (ids?.includes(accountId)) restoreOrder();
-        }
+        restoreOrder?.(await accountExists(accountId));
         throw error;
       }
     } finally {

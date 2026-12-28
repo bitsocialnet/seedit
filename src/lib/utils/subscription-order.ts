@@ -1,6 +1,40 @@
 const storageKey = (id: string) => 'seedit:subscription-order:' + id;
 const retiredKey = (id: string) => 'seedit:retired:' + id;
 
+// A storage failure must not mask a deletion error or stop deletion when only the marker is blocked.
+const setMarker = (id: string, value: string) => {
+  try {
+    localStorage.setItem(retiredKey(id), value);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const releaseMarker = (id: string) => {
+  try {
+    localStorage.removeItem(retiredKey(id));
+  } catch {
+    setMarker(id, '');
+  }
+};
+
+/** Recheck a failed deletion after the metadata database becomes readable, never during deletion. */
+export const resumeAfterFailedDeletion = async (id: string, accountExists: (id: string) => Promise<boolean | undefined>) => {
+  try {
+    const marker = localStorage.getItem(retiredKey(id));
+    if (!marker?.startsWith('retry:')) return false;
+    const survives = await accountExists(id);
+    if (localStorage.getItem(retiredKey(id)) === marker) {
+      if (survives === true) releaseMarker(id);
+      if (survives === false) setMarker(id, '1');
+    }
+    return !localStorage.getItem(retiredKey(id));
+  } catch {
+    return false;
+  }
+};
+
 export const readOrder = (id: string): string[] => {
   try {
     if (localStorage.getItem(retiredKey(id))) return [];
@@ -44,17 +78,30 @@ export const retireOrder = (id: string) => {
     // Neither reading nor writing preferences is available here.
     return;
   }
+  // Distinguish attempts so a delayed metadata read cannot undo a later deletion in another tab.
+  const marker = globalThis.crypto?.randomUUID?.() ?? String(Math.random());
+  const marked = setMarker(id, marker);
+  if (!marked && !previous) return;
   try {
-    localStorage.setItem(retiredKey(id), '1');
-  } catch {
-    if (!previous) return;
-    // A full store may only have room for the retirement marker after dropping the addresses.
     clearStoredOrder(id);
-    localStorage.setItem(retiredKey(id), '1');
+  } catch (error) {
+    if (marked) releaseMarker(id);
+    throw error;
   }
-  clearStoredOrder(id);
-  return () => {
-    if (previous) localStorage.setItem(storageKey(id), previous);
-    localStorage.removeItem(retiredKey(id));
+  // A full store may only have room for the retirement marker after dropping the addresses.
+  if (!marked && !setMarker(id, marker)) return;
+  return (survives: boolean | undefined) => {
+    try {
+      if (localStorage.getItem(retiredKey(id)) !== marker) return;
+      if (survives === undefined) setMarker(id, 'retry:' + marker);
+      if (!survives) return;
+      try {
+        if (previous) localStorage.setItem(storageKey(id), previous);
+      } finally {
+        releaseMarker(id);
+      }
+    } catch {
+      // Keep the original account error even if the order cannot be restored.
+    }
   };
 };
