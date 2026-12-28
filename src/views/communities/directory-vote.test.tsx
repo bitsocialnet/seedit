@@ -248,6 +248,20 @@ describe('directory vote views', () => {
     expect(container.textContent).not.toContain('nothing found');
   });
 
+  it('offers to join the saved voted winner by its address when the list failed to load, but not while it loads', async () => {
+    useVotedWinnersStore.setState({ winners: { aww: { address: 'voted-aww.bso' }, cats: { address: 'voted-cats.bso' } } });
+    unfetchedLists.set('aww', { loading: true, error: null });
+    unfetchedLists.set('cats', { loading: false, error: new Error('Directory list request failed with 503') });
+    await render(createElement(DirectoryIndex));
+    useVotedWinnersStore.setState({ winners: {} });
+
+    // While the list loads, the winner may turn out to be the published one, which is joined with its revision.
+    expect(container.querySelector('[data-directory-subscription="aww"]')).toBeNull();
+    const join = container.querySelector('[data-directory-subscription="cats"]');
+    expect(join?.getAttribute('data-address')).toBe('voted-cats.bso');
+    expect(join?.getAttribute('data-revision')).toBeNull();
+  });
+
   it('searches a directory without changing candidate ranks or winner state', async () => {
     await renderCandidates('aww');
 

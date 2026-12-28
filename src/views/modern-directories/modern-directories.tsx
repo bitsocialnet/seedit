@@ -115,7 +115,8 @@ const DirectoryCard = ({ directoryCode, query, onTagSelect }: { directoryCode: S
           {list && <span>{capitalize(t('directory_list_revision', { revision: list.revision }))}</span>}
         </div>
       </div>
-      {winner && list && (
+      {/* While the list loads, the winner may still turn out to be the published one, which is joined with its revision. */}
+      {winner && (list || error) && (
         <div className={styles.action}>
           <ModernJoinButton address={winner.address} directoryCode={directoryCode} directoryRevision={winnerRevision} />
         </div>
