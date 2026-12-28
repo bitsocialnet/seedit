@@ -653,5 +653,8 @@
   "checking_default_communities": "Söker efter den senaste listan över standardcommunityn på GitHub…",
   "create_default_communities_notice": "Nya konton går med i de communityn som valts som standard. En community läggs inte till i listan när du skapar den.",
   "show_new_posts": "Visa nya inlägg",
-  "local_community_karma": "Karma per gemenskap på den här enheten"
+  "local_community_karma": "Karma per gemenskap på den här enheten",
+  "rpc_saved_status": "{{status}} (sparad RPC-anslutning)",
+  "rpc_not_configured": "Ingen RPC-adress har sparats",
+  "local_account_backup_notice": "Din kontonyckel ligger på den här enheten. Seedit säkerhetskopierar den inte automatiskt."
 }

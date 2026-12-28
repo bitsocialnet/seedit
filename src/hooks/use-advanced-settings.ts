@@ -63,6 +63,14 @@ const applyBrowserGatewayPkcOptions = (
   };
 };
 
+/** The hook tracks the saved account's connection. A draft URL is not probed. */
+const getSavedRpcStatus = (url?: string, state?: string) => {
+  if (!url) return undefined;
+  if (state === 'connected') return 'online';
+  if (state === 'disconnected' || state === 'failed') return 'offline';
+  return 'loading';
+};
+
 /**
  * The account's P2P options: gateways, pubsub providers, routers, chain RPCs, a full node, and pure P2P in the browser.
  * Saving writes the account and reloads, since the P2P client starts with them. Both interfaces' settings pages use it.
@@ -144,6 +152,7 @@ const useAdvancedSettings = () => {
 
   return {
     isConnectedToRpc: pkcRpc?.state === 'connected',
+    rpcStatus: getSavedRpcStatus(protocolOptions?.pkcRpcClientsOptions?.[0], pkcRpc?.state),
     canConfigurePureP2PBrowser,
     browserPureP2PEnabled,
     setBrowserPureP2PEnabled: setBrowserPureP2PSelection,

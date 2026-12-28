@@ -653,5 +653,8 @@
   "checking_default_communities": "Sjekker GitHub for den nyeste listen over standardfellesskap…",
   "create_default_communities_notice": "Nye kontoer blir med i standardfellesskapene. Et fellesskap legges ikke til i listen når du oppretter det.",
   "show_new_posts": "Vis nye innlegg",
-  "local_community_karma": "Karma per fellesskap på denne enheten"
+  "local_community_karma": "Karma per fellesskap på denne enheten",
+  "rpc_saved_status": "{{status}} (lagret RPC-tilkobling)",
+  "rpc_not_configured": "Ingen RPC-adresse er lagret",
+  "local_account_backup_notice": "Kontonøkkelen din er lagret på denne enheten. Seedit tar ikke automatisk sikkerhetskopi av den."
 }

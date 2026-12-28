@@ -653,5 +653,8 @@
   "checking_default_communities": "Ricerca su GitHub dell’elenco aggiornato delle comunità predefinite…",
   "create_default_communities_notice": "I nuovi account si iscrivono alle comunità predefinite. Creare una comunità non la aggiunge a questo elenco.",
   "show_new_posts": "Mostra nuovi post",
-  "local_community_karma": "Karma per comunità su questo dispositivo"
+  "local_community_karma": "Karma per comunità su questo dispositivo",
+  "rpc_saved_status": "{{status}} (connessione RPC salvata)",
+  "rpc_not_configured": "Nessun URL RPC salvato",
+  "local_account_backup_notice": "La chiave del tuo account è salvata su questo dispositivo. Seedit non ne crea automaticamente una copia di sicurezza."
 }

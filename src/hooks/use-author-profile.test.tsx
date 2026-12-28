@@ -30,6 +30,8 @@ const testState = vi.hoisted(() => ({
   optimisticSuggested: undefined as Record<string, any> | undefined,
   resolvedAddress: undefined as string | undefined,
   resolutionState: 'initializing',
+  signedIn: true,
+  signInAvailable: true,
   resolutionError: undefined as Error | undefined,
   communityOptions: undefined as unknown,
   accountComments: [] as CommentFixture[],
@@ -51,6 +53,7 @@ vi.mock('react-router-dom', () => ({
 }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({
+    id: 'local-id',
     author: { address: testState.accountAddress, displayName: 'Alice' },
     signer: { address: testState.signerAddress },
     karma: testState.karma,
@@ -92,7 +95,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
       : {};
   },
 }));
-vi.mock('./use-sign-in', () => ({ useSignIn: () => ({ available: true, signedIn: true, profileAddress: testState.ownProfileAddress }) }));
+vi.mock('./use-sign-in', () => ({
+  useSignIn: () => ({ available: testState.signInAvailable, signedIn: testState.signedIn, profileAddress: testState.ownProfileAddress }),
+}));
 
 let result: ReturnType<typeof useAuthorProfile>;
 const ProfileProbe = () => {
@@ -117,6 +122,8 @@ describe('useAuthorProfile', () => {
     testState.accountAddress = 'account-key';
     testState.signerAddress = undefined;
     testState.ownProfileAddress = PROFILE;
+    testState.signedIn = true;
+    testState.signInAvailable = true;
     testState.published = {
       updatedAt: 1,
       createdAt: 50,
@@ -146,6 +153,20 @@ describe('useAuthorProfile', () => {
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
+  });
+
+  it('offers the local key reminder to local accounts only and never on another profile', async () => {
+    await render();
+    expect(result.localAccountId).toBeUndefined();
+    testState.signedIn = false;
+    await render();
+    expect(result.localAccountId).toBeUndefined();
+    testState.signInAvailable = false;
+    await render();
+    expect(result.localAccountId).toBe('local-id');
+    testState.ownProfileAddress = undefined;
+    await render();
+    expect(result.localAccountId).toBeUndefined();
   });
 
   it('counts posts from other devices once without adding votes on the profile itself', async () => {

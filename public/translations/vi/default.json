@@ -653,5 +653,8 @@
   "checking_default_communities": "Đang kiểm tra danh sách cộng đồng mặc định mới nhất trên GitHub…",
   "create_default_communities_notice": "Các tài khoản mới tham gia những cộng đồng mặc định. Việc tạo cộng đồng không thêm cộng đồng đó vào danh sách này.",
   "show_new_posts": "Hiện bài đăng mới",
-  "local_community_karma": "Karma theo cộng đồng trên thiết bị này"
+  "local_community_karma": "Karma theo cộng đồng trên thiết bị này",
+  "rpc_saved_status": "{{status}} (kết nối RPC đã lưu)",
+  "rpc_not_configured": "Chưa lưu URL RPC nào",
+  "local_account_backup_notice": "Khóa tài khoản của bạn được lưu trên thiết bị này. Seedit không tự động sao lưu khóa này."
 }

@@ -653,5 +653,8 @@
   "checking_default_communities": "กำลังตรวจสอบรายชื่อชุมชนเริ่มต้นล่าสุดบน GitHub…",
   "create_default_communities_notice": "บัญชีใหม่จะเข้าร่วมชุมชนเริ่มต้น การสร้างชุมชนจะไม่เพิ่มชุมชนนั้นลงในรายชื่อนี้",
   "show_new_posts": "แสดงโพสต์ใหม่",
-  "local_community_karma": "คาร์มาแยกตามชุมชนในอุปกรณ์นี้"
+  "local_community_karma": "คาร์มาแยกตามชุมชนในอุปกรณ์นี้",
+  "rpc_saved_status": "{{status}} (การเชื่อมต่อ RPC ที่บันทึกไว้)",
+  "rpc_not_configured": "ยังไม่ได้บันทึก URL ของ RPC",
+  "local_account_backup_notice": "คีย์บัญชีของคุณเก็บอยู่ในอุปกรณ์นี้ Seedit ไม่ได้สำรองข้อมูลคีย์โดยอัตโนมัติ"
 }

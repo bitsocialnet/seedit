@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { type Account, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { AccountAccess } from '../../components/sign-in-modal';
 import useAccountBackup from '../../hooks/use-account-backup';
+import LocalAccountNotice from '../../components/local-account-notice';
 import useCheckForUpdates, { type UpdateCheckResult } from '../../hooks/use-check-for-updates';
 import useCryptoAddressSetting from '../../hooks/use-crypto-address-setting';
 import useCryptoWallets from '../../hooks/use-crypto-wallets';
@@ -470,6 +471,7 @@ const AccountSection = () => {
   return (
     // A password cannot be reset, so a signed-in account is told why the backup matters.
     <SettingsSection id='exportAccount' title={t('account')} description={signedIn ? t('account_backup_notice') : undefined}>
+      {!signedIn && account?.id && <LocalAccountNotice key={account.id} accountId={account.id} modern />}
       <div className={settingsStyles.rows}>
         <SettingsRow label={signedIn ? t('logged_in_as') : t('account')} hint={signedIn ? email : `u/${getDisplayAddress(account?.author?.shortAddress || '')}`}>
           <Link to='/settings/account-data' className={settingsStyles.link}>

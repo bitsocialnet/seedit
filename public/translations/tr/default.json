@@ -653,5 +653,8 @@
   "checking_default_communities": "GitHub’da varsayılan toplulukların en güncel listesi kontrol ediliyor…",
   "create_default_communities_notice": "Yeni hesaplar varsayılan topluluklara katılır. Bir topluluk oluşturmak onu bu listeye eklemez.",
   "show_new_posts": "Yeni gönderileri göster",
-  "local_community_karma": "Bu cihazda topluluğa göre karma"
+  "local_community_karma": "Bu cihazda topluluğa göre karma",
+  "rpc_saved_status": "{{status}} (kayıtlı RPC bağlantısı)",
+  "rpc_not_configured": "Kayıtlı RPC adresi yok",
+  "local_account_backup_notice": "Hesap anahtarınız bu cihazda saklanır. Seedit anahtarınızı otomatik olarak yedeklemez."
 }

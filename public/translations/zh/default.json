@@ -653,5 +653,8 @@
   "checking_default_communities": "正在检查 GitHub 上最新的默认社区列表…",
   "create_default_communities_notice": "新账号会加入默认社区。创建社区不会将其添加到该列表中。",
   "show_new_posts": "显示新帖子",
-  "local_community_karma": "此设备上各社区的声望"
+  "local_community_karma": "此设备上各社区的声望",
+  "rpc_saved_status": "{{status}}（已保存的 RPC 连接）",
+  "rpc_not_configured": "尚未保存 RPC 地址",
+  "local_account_backup_notice": "你的账户密钥保存在这台设备上。Seedit 不会自动备份密钥。"
 }

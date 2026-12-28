@@ -653,5 +653,8 @@
   "checking_default_communities": "در حال بررسی GitHub برای یافتن تازه‌ترین فهرست انجمن‌های پیش‌فرض…",
   "create_default_communities_notice": "حساب‌های جدید عضو انجمن‌های پیش‌فرض می‌شوند. ایجاد انجمن آن را به این فهرست اضافه نمی‌کند.",
   "show_new_posts": "نمایش پست‌های جدید",
-  "local_community_karma": "کارما به تفکیک انجمن در این دستگاه"
+  "local_community_karma": "کارما به تفکیک انجمن در این دستگاه",
+  "rpc_saved_status": "{{status}} (اتصال ذخیره‌شدهٔ RPC)",
+  "rpc_not_configured": "نشانی RPC ذخیره نشده است",
+  "local_account_backup_notice": "کلید حسابتان روی این دستگاه ذخیره می‌شود. Seedit به‌طور خودکار از آن نسخهٔ پشتیبان نمی‌گیرد."
 }

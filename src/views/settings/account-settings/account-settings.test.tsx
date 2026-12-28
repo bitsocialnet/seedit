@@ -97,6 +97,23 @@ describe('AccountSettings account deletion', () => {
 
   const getDeleteButton = () => getButton('delete_this_account');
 
+  it('keeps the local key reminder across visits until dismissed for that account', () => {
+    const visit = () => {
+      act(() => root.render(null));
+      render();
+    };
+    for (let i = 0; i < 5; i++) {
+      visit();
+      expect(container.textContent).toContain('local_account_backup_notice');
+    }
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label=close]')!.click());
+    visit();
+    expect(container.textContent).not.toContain('local_account_backup_notice');
+    hookMocks.useAccount.mockReturnValue({ id: 'other', name: 'another local account' });
+    render();
+    expect(container.textContent).toContain('local_account_backup_notice');
+  });
+
   it('deletes the account through the helper that waits for its default-community writes', () => {
     render();
 
@@ -138,6 +155,7 @@ describe('AccountSettings with sign-in', () => {
   it('shows nothing of the generated account when signed out, only log in and sign up', () => {
     Object.assign(signInState, { available: true, signedIn: false, email: undefined });
     render();
+    expect(container.textContent).not.toContain('local_account_backup_notice');
 
     expect(container.textContent).not.toContain('current');
     expect(getButton('download_account_backup')).toBeUndefined();
@@ -189,6 +207,7 @@ describe('AccountSettings with sign-in', () => {
   it('shows the email, the backup with why it matters, and log out when signed in', async () => {
     Object.assign(signInState, { available: true, signedIn: true, email: 'me@example.com' });
     render();
+    expect(container.textContent).not.toContain('local_account_backup_notice');
 
     expect(container.textContent).toContain('me@example.com');
     expect(container.textContent).toContain('account_backup_notice');

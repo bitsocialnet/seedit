@@ -653,5 +653,8 @@
   "checking_default_communities": "מתבצעת בדיקה ב־GitHub של הרשימה העדכנית של קהילות ברירת המחדל…",
   "create_default_communities_notice": "חשבונות חדשים מצטרפים לקהילות ברירת המחדל. יצירת קהילה אינה מוסיפה אותה לרשימה זו.",
   "show_new_posts": "הצגת פוסטים חדשים",
-  "local_community_karma": "קארמה לפי קהילה במכשיר הזה"
+  "local_community_karma": "קארמה לפי קהילה במכשיר הזה",
+  "rpc_saved_status": "{{status}} (חיבור RPC שמור)",
+  "rpc_not_configured": "לא נשמרה כתובת URL של RPC",
+  "local_account_backup_notice": "מפתח החשבון שלך שמור במכשיר הזה. Seedit לא מגבה אותו באופן אוטומטי."
 }

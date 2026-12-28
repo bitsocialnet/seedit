@@ -653,5 +653,8 @@
   "checking_default_communities": "GitHub پر طے شدہ کمیونٹیز کی تازہ ترین فہرست دیکھی جا رہی ہے…",
   "create_default_communities_notice": "نئے اکاؤنٹس طے شدہ کمیونٹیز میں شامل ہو جاتے ہیں۔ کمیونٹی بنانے سے وہ اس فہرست میں شامل نہیں ہوتی۔",
   "show_new_posts": "نئی پوسٹس دکھائیں",
-  "local_community_karma": "اس ڈیوائس پر ہر کمیونٹی کا کرما"
+  "local_community_karma": "اس ڈیوائس پر ہر کمیونٹی کا کرما",
+  "rpc_saved_status": "{{status}} (محفوظ کردہ RPC کنکشن)",
+  "rpc_not_configured": "کوئی RPC URL محفوظ نہیں ہے",
+  "local_account_backup_notice": "آپ کے اکاؤنٹ کی کلید اس ڈیوائس پر محفوظ ہے۔ Seedit خود بخود اس کی بیک اپ کاپی نہیں بناتا۔"
 }

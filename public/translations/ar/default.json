@@ -653,5 +653,8 @@
   "checking_default_communities": "جارٍ البحث عن أحدث قائمة للمجتمعات الافتراضية على GitHub…",
   "create_default_communities_notice": "تشترك الحسابات الجديدة في المجتمعات الافتراضية. إنشاء مجتمع لا يضيفه إلى تلك القائمة.",
   "show_new_posts": "عرض المنشورات الجديدة",
-  "local_community_karma": "الكارما حسب المجتمع على هذا الجهاز"
+  "local_community_karma": "الكارما حسب المجتمع على هذا الجهاز",
+  "rpc_saved_status": "{{status}} (اتصال RPC المحفوظ)",
+  "rpc_not_configured": "لم يتم حفظ عنوان URL لخدمة RPC",
+  "local_account_backup_notice": "يُخزَّن مفتاح حسابك على هذا الجهاز. لا ينشئ Seedit نسخة احتياطية منه تلقائيًا."
 }

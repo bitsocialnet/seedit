@@ -652,5 +652,8 @@
   "checking_default_communities": "Tarkistetaan oletusyhteisöjen uusin luettelo GitHubista…",
   "create_default_communities_notice": "Uudet tilit liittyvät oletusyhteisöihin. Yhteisön luominen ei lisää sitä tähän luetteloon.",
   "show_new_posts": "Näytä uudet julkaisut",
-  "local_community_karma": "Yhteisökohtainen karma tällä laitteella"
+  "local_community_karma": "Yhteisökohtainen karma tällä laitteella",
+  "rpc_saved_status": "{{status}} (tallennettu RPC-yhteys)",
+  "rpc_not_configured": "RPC-osoitetta ei ole tallennettu",
+  "local_account_backup_notice": "Tilisi avain on tallennettu tälle laitteelle. Seedit ei varmuuskopioi sitä automaattisesti."
 }

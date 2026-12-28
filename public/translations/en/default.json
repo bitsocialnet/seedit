@@ -661,5 +661,8 @@
   "checking_default_communities": "Checking GitHub for the latest list of default communities…",
   "create_default_communities_notice": "New accounts join the default communities. Creating a community doesn’t add it to that list.",
   "show_new_posts": "Show new posts",
-  "local_community_karma": "Karma by community on this device"
+  "local_community_karma": "Karma by community on this device",
+  "rpc_saved_status": "{{status}} (saved RPC connection)",
+  "rpc_not_configured": "No RPC URL saved",
+  "local_account_backup_notice": "Your account key is stored on this device. Seedit does not back it up automatically."
 }

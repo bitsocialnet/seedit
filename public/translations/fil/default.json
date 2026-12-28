@@ -653,5 +653,8 @@
   "checking_default_communities": "Hinahanap sa GitHub ang pinakabagong listahan ng mga default na komunidad…",
   "create_default_communities_notice": "Sumasali ang mga bagong account sa mga default na komunidad. Hindi naidaragdag sa listahang iyon ang komunidad sa paggawa lang nito.",
   "show_new_posts": "Ipakita ang mga bagong post",
-  "local_community_karma": "Karma sa bawat komunidad sa device na ito"
+  "local_community_karma": "Karma sa bawat komunidad sa device na ito",
+  "rpc_saved_status": "{{status}} (naka-save na koneksyon sa RPC)",
+  "rpc_not_configured": "Walang naka-save na RPC URL",
+  "local_account_backup_notice": "Naka-save sa device na ito ang susi ng account mo. Hindi ito awtomatikong bina-back up ng Seedit."
 }

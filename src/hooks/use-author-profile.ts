@@ -201,6 +201,8 @@ const useAuthorProfile = () => {
     moderatedCommunities,
     commentCid,
     isOwnProfile,
+    /** A default host can keep an encrypted key. Its signed-out browsing account stays hidden. */
+    localAccountId: isOwnProfile && !signedIn && !signInAvailable ? account?.id : undefined,
     /** Another author's page, which the account can block. */
     isOtherAuthor: Boolean(authorAddress) && !isOwnProfile,
     /** The account's own profile that the default host has not created yet: creating it can be retried here. */
