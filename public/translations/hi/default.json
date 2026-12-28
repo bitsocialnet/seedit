@@ -664,5 +664,7 @@
   "ignore_role_confirm": "इस डिवाइस पर s/{{address}} में अपनी भूमिका अनदेखी करें? आपकी भूमिका और सदस्यताएँ नहीं बदलेंगी।",
   "ignored_roles": "अनदेखी की गई भूमिकाएँ",
   "about_moderation_team": "मॉडरेटर टीम के बारे में",
-  "more_moderators": "और {{count}} अन्य…"
+  "more_moderators": "और {{count}} अन्य…",
+  "pending_edit_info": "समुदाय से इस बदलाव की पुष्टि का इंतज़ार है।",
+  "failed_edit_info": "समुदाय ने इस बदलाव की पुष्टि नहीं की।"
 }

@@ -18,7 +18,7 @@ const CommentEditForm = ({ commentCid, hideCommentEditForm }: CommentEditFormPro
   const [showPreview, setShowPreview] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
 
-  const { options: publishCommentEditOptions, update, save } = useCommentEdit(commentCid);
+  const { options: publishCommentEditOptions, update, save, canSave } = useCommentEdit(commentCid);
 
   useEffect(() => {
     if (textRef.current) {
@@ -54,13 +54,20 @@ const CommentEditForm = ({ commentCid, hideCommentEditForm }: CommentEditFormPro
           </div>
         )}
         {!showPreview ? (
-          <textarea className={formStyles.textarea} value={publishCommentEditOptions.content} ref={textRef} onChange={(e) => update({ content: e.target.value })} />
+          <textarea
+            className={formStyles.textarea}
+            value={publishCommentEditOptions.content ?? ''}
+            aria-invalid={!canSave}
+            ref={textRef}
+            onChange={(e) => update({ content: e.target.value })}
+          />
         ) : (
           <div className={formStyles.preview}>
             <Markdown content={publishCommentEditOptions.content} />
           </div>
         )}
       </div>
+      {!canSave && <div role='status'>{t('empty_comment_alert')}</div>}
       <div className={formStyles.bottomArea}>
         <span
           className={formStyles.optionsButton}
@@ -78,6 +85,7 @@ const CommentEditForm = ({ commentCid, hideCommentEditForm }: CommentEditFormPro
         </span>
         <button
           className={formStyles.save}
+          disabled={!canSave}
           onClick={() => {
             save();
             if (hideCommentEditForm) hideCommentEditForm();

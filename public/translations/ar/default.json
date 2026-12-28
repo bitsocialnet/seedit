@@ -664,5 +664,7 @@
   "ignore_role_confirm": "هل تريد تجاهل دورك في s/{{address}} على هذا الجهاز؟ لن يتغيّر دورك أو اشتراكاتك.",
   "ignored_roles": "الأدوار المتجاهلة",
   "about_moderation_team": "عن فريق الإشراف",
-  "more_moderators": "و{{count}} آخرين…"
+  "more_moderators": "و{{count}} آخرين…",
+  "pending_edit_info": "بانتظار تأكيد التعديل من المجتمع.",
+  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل."
 }

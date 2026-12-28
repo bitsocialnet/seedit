@@ -672,5 +672,7 @@
   "ignore_role_confirm": "Ignore your role in s/{{address}} on this device? Your role and subscriptions will stay the same.",
   "ignored_roles": "Ignored roles",
   "about_moderation_team": "About the moderation team",
-  "more_moderators": "and {{count}} more…"
+  "more_moderators": "and {{count}} more…",
+  "pending_edit_info": "Waiting for the community to confirm this edit.",
+  "failed_edit_info": "The community did not confirm this edit."
 }

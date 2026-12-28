@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Vill du ignorera din roll i s/{{address}} på den här enheten? Din roll och dina prenumerationer påverkas inte.",
   "ignored_roles": "Ignorerade roller",
   "about_moderation_team": "Om moderatorerna",
-  "more_moderators": "och {{count}} till…"
+  "more_moderators": "och {{count}} till…",
+  "pending_edit_info": "Väntar på att communityn ska bekräfta ändringen.",
+  "failed_edit_info": "Communityn bekräftade inte den här ändringen."
 }

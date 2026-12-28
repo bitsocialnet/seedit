@@ -664,5 +664,7 @@
   "ignore_role_confirm": "এই ডিভাইসে s/{{address}}-এ আপনার ভূমিকা উপেক্ষা করবেন? আপনার ভূমিকা বা সাবস্ক্রিপশন বদলাবে না।",
   "ignored_roles": "উপেক্ষিত ভূমিকা",
   "about_moderation_team": "মডারেটর দল সম্পর্কে",
-  "more_moderators": "এবং আরও {{count}} জন…"
+  "more_moderators": "এবং আরও {{count}} জন…",
+  "pending_edit_info": "এই সম্পাদনার জন্য কমিউনিটির নিশ্চিতকরণের অপেক্ষায়।",
+  "failed_edit_info": "কমিউনিটি এই সম্পাদনা নিশ্চিত করেনি।"
 }

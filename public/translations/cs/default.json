@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Ignorovat na tomto zařízení vaši roli v s/{{address}}? Vaše role ani odběry se nezmění.",
   "ignored_roles": "Ignorované role",
   "about_moderation_team": "O moderátorech",
-  "more_moderators": "a další ({{count}})…"
+  "more_moderators": "a další ({{count}})…",
+  "pending_edit_info": "Čeká se na potvrzení úpravy komunitou.",
+  "failed_edit_info": "Komunita tuto úpravu nepotvrdila."
 }

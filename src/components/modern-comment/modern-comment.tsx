@@ -16,7 +16,8 @@ import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/commu
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
 import { countThreadReplies, formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
@@ -181,9 +182,9 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
         <span className={styles.dot} aria-hidden='true'>
           ·
         </span>
-        <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
+        <CommentTime timestamp={timestamp} language={i18n.language}>
           {getFormattedTimeAgo(timestamp)}
-        </time>
+        </CommentTime>
         {edit?.timestamp && <span className={styles.edited}>{t('edited_timestamp', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
         {pinned && (
           <span className={styles.pinned}>
@@ -193,8 +194,16 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
         {state === 'failed' && !isUnconfirmedPublication(reply) && <span className={styles.failed}>{t('failed')}</span>}
         {!cid && isPendingPublication(reply) && <span className={styles.badge}>{t('pending')}</span>}
         {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
-        {editState === 'failed' && <span className={styles.failed}>{t('failed_edit')}</span>}
-        {editState === 'pending' && <span className={styles.badge}>{t('pending_edit')}</span>}
+        {editState === 'failed' && (
+          <span className={styles.failed} title={t('failed_edit_info')}>
+            {t('failed_edit')}
+          </span>
+        )}
+        {editState === 'pending' && (
+          <span className={styles.badge} title={t('pending_edit_info')}>
+            {t('pending_edit')}
+          </span>
+        )}
         {nsfw && <span className={`${styles.badge} ${styles.nsfw}`}>{t('nsfw')}</span>}
         {spoiler && <span className={styles.badge}>{t('spoiler')}</span>}
         {flair?.text && !collapsed && (

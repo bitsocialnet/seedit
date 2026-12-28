@@ -4,7 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PostActions, PostGallery, PostHeader, PostMedia } from './modern-post-card';
+import { PostActions, PostGallery, PostHeader, PostMedia, PostTags } from './modern-post-card';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -221,6 +221,34 @@ describe('PostHeader', () => {
 
   const hideButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="hide"]');
   const hideInMenu = () => container.querySelector('[data-part="menu"]')?.getAttribute('data-hide-in-menu');
+
+  it('accepts a post flair list without the legacy field and keeps other tags visible', async () => {
+    await act(async () => root.render(createElement(PostTags, { post: { ...post, flairs: [{ text: 'News' }, { text: 'Science' }], spoiler: true }, nsfw: true })));
+    const more = container.querySelector('button[popovertarget]');
+    expect(more?.textContent).toBe('+1');
+    expect(container.textContent).toContain('spoiler');
+    expect(container.textContent).toContain('nsfw');
+    const popup = document.getElementById(more!.getAttribute('popovertarget')!);
+    expect(Array.from(popup!.querySelectorAll('[role="listitem"]'), (el) => el.textContent)).toEqual(['News', 'Science']);
+  });
+
+  it('toggles the full UTC date on a feed card and resets when reused for another post', async () => {
+    await render({ inFeed: true });
+    const time = container.querySelector('button time')!;
+    expect(time?.getAttribute('datetime')).toBe('1970-01-01T00:00:01.000Z');
+    expect(time.textContent).not.toContain('UTC');
+    await act(async () => time.parentElement!.click());
+    expect(time.textContent).toContain('00:00:01 UTC');
+    await render({ inFeed: true, post: { ...post, timestamp: 2 } });
+    expect(container.querySelector('button time')?.textContent).not.toContain('UTC');
+    await render({ inFeed: true, post: { ...post, timestamp: undefined } });
+    expect(container.querySelector('button time')).toBeNull();
+  });
+
+  it.each(['pending', 'failed'])('explains a %s edit on the post page', async (editState) => {
+    await render({ editState, showEdited: true });
+    expect(container.querySelector(`[title="${editState}_edit_info"]`)?.textContent).toBe(`${editState}_edit`);
+  });
 
   it('shows a mixed feed the community and time only, with join, options and an x that hides', async () => {
     await render({ inFeed: true });

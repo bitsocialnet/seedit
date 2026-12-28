@@ -23,7 +23,8 @@ import { getHostname } from '../../lib/utils/url-utils';
 import { countThreadReplies, formatScore, getReplyScore } from '../../lib/utils/post-utils';
 import { flattenCommentsPages } from '@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js';
 import { type CommentMediaInfo, type GalleryMediaInfo, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
 import useReplies from '../../hooks/use-replies';
@@ -528,8 +529,8 @@ const Reply = ({
       {publicationFailed && !isUnconfirmedPublication(reply) && <Label color='red' text={t('failed')} />}
       {publicationPending && <Label color='yellow' text={t('pending')} />}
       {pendingApproval === true && <Label color='yellow' text={t('pending_approval')} />}
-      {editState === 'failed' && <Label color='red' text={t('failed_edit')} />}
-      {editState === 'pending' && <Label color='yellow' text={t('pending_edit')} />}
+      {editState === 'failed' && <Label color='red' text={t('failed_edit')} title={t('failed_edit_info')} />}
+      {editState === 'pending' && <Label color='yellow' text={t('pending_edit')} title={t('pending_edit_info')} />}
       {spoiler && <Label color='black' text={t('spoiler')} />}
       {nsfw && <Label color='red' text={t('nsfw')} />}
     </span>
@@ -595,7 +596,9 @@ const Reply = ({
                 />
                 <span className={styles.score}>{scoreString}</span>{' '}
                 <span className={styles.time}>
-                  <span title={formatLocalizedUTCTimestamp(timestamp, language)}>{getFormattedTimeAgo(timestamp)}</span>
+                  <CommentTime timestamp={timestamp} language={language}>
+                    {getFormattedTimeAgo(timestamp)}
+                  </CommentTime>
                   {edit && <span className={styles.timeEdited}> {t('edited_timestamp', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
                 </span>
                 {pinned && <span className={styles.pinned}> - {t('stickied_comment')}</span>}

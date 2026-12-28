@@ -663,5 +663,7 @@
   "ignore_role_confirm": "Ohitetaanko roolisi yhteisössä s/{{address}} tällä laitteella? Roolisi ja tilauksesi eivät muutu.",
   "ignored_roles": "Ohitetut roolit",
   "about_moderation_team": "Tietoja moderaattoreista",
-  "more_moderators": "ja {{count}} muuta…"
+  "more_moderators": "ja {{count}} muuta…",
+  "pending_edit_info": "Odotetaan, että yhteisö vahvistaa muokkauksen.",
+  "failed_edit_info": "Yhteisö ei vahvistanut tätä muokkausta."
 }

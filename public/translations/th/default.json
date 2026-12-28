@@ -664,5 +664,7 @@
   "ignore_role_confirm": "ละเว้นบทบาทของคุณใน s/{{address}} บนอุปกรณ์นี้หรือไม่ บทบาทและการติดตามของคุณจะไม่เปลี่ยนแปลง",
   "ignored_roles": "บทบาทที่ละเว้น",
   "about_moderation_team": "เกี่ยวกับทีมผู้ดูแล",
-  "more_moderators": "และอีก {{count}} คน…"
+  "more_moderators": "และอีก {{count}} คน…",
+  "pending_edit_info": "กำลังรอให้ชุมชนยืนยันการแก้ไขนี้",
+  "failed_edit_info": "ชุมชนไม่ได้ยืนยันการแก้ไขนี้"
 }

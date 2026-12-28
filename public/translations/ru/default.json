@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Игнорировать вашу роль в s/{{address}} на этом устройстве? Ваша роль и подписки не изменятся.",
   "ignored_roles": "Игнорируемые роли",
   "about_moderation_team": "О команде модераторов",
-  "more_moderators": "и ещё {{count}}…"
+  "more_moderators": "и ещё {{count}}…",
+  "pending_edit_info": "Ожидается подтверждение правки сообществом.",
+  "failed_edit_info": "Сообщество не подтвердило эту правку."
 }

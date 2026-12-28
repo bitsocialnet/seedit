@@ -302,8 +302,8 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
     { show: failed && !isUnconfirmedPublication(comment), color: 'red', text: t('failed') },
     { show: deleted, color: 'red', text: t('deleted') },
     { show: removed, color: 'red', text: t('removed') },
-    { show: failedEdit, color: 'red', text: t('failed_edit') },
-    { show: pendingEdit, color: 'yellow', text: t('pending_edit') },
+    { show: failedEdit, color: 'red', text: t('failed_edit'), title: failedEdit ? t('failed_edit_info') : undefined },
+    { show: pendingEdit, color: 'yellow', text: t('pending_edit'), title: pendingEdit ? t('pending_edit_info') : undefined },
   ];
 
   const visibleLabels = labels.filter((label) => label.show);
@@ -311,7 +311,7 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
   return (
     <>
       {visibleLabels.map((label, index) => (
-        <Label key={label.text} color={label.color} text={label.text} isFirstInLine={index === 0} />
+        <Label key={label.text} color={label.color} text={label.text} title={label.title} isFirstInLine={index === 0} />
       ))}
     </>
   );

@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Je rol in s/{{address}} op dit apparaat negeren? Je rol en abonnementen blijven hetzelfde.",
   "ignored_roles": "Genegeerde rollen",
   "about_moderation_team": "Over het moderatieteam",
-  "more_moderators": "en nog {{count}}…"
+  "more_moderators": "en nog {{count}}…",
+  "pending_edit_info": "Wachten tot de community deze wijziging bevestigt.",
+  "failed_edit_info": "De community heeft deze wijziging niet bevestigd."
 }

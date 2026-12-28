@@ -664,5 +664,7 @@
   "ignore_role_confirm": "להתעלם מהתפקיד שלך ב־s/{{address}} במכשיר הזה? התפקיד והמינויים שלך לא ישתנו.",
   "ignored_roles": "תפקידים שהתעלמת מהם",
   "about_moderation_team": "על צוות הניהול",
-  "more_moderators": "ועוד {{count}}…"
+  "more_moderators": "ועוד {{count}}…",
+  "pending_edit_info": "בהמתנה לאישור העריכה על ידי הקהילה.",
+  "failed_edit_info": "הקהילה לא אישרה את העריכה הזו."
 }

@@ -145,12 +145,13 @@ const ModerationDialog = ({ cid, isCommentAuthorMod, openedAt, onClose }: Modera
 /** Edits the account's own comment in place: content, reason, and spoiler and NSFW flags. */
 export const ModernEditForm = ({ cid, onClose }: { cid: string; onClose: () => void }) => {
   const { t } = useTranslation();
-  const { options, update, save } = useCommentEdit(cid);
+  const { options, update, save, canSave } = useCommentEdit(cid);
   return (
     <form
       className={styles.editForm}
       onSubmit={(event) => {
         event.preventDefault();
+        if (!canSave) return;
         save();
         onClose();
       }}
@@ -158,10 +159,12 @@ export const ModernEditForm = ({ cid, onClose }: { cid: string; onClose: () => v
       <textarea
         className={styles.textarea}
         aria-label={t('edit')}
+        aria-invalid={!canSave}
         value={options.content ?? ''}
         autoFocus
         onChange={(event) => update({ content: event.target.value })}
       />
+      {!canSave && <div role='status'>{t('empty_comment_alert')}</div>}
       <div className={styles.editOptions}>
         <label className={styles.field}>
           <span className={modernStyles.sentenceCase}>{t('edit_reason')}</span>
@@ -180,7 +183,7 @@ export const ModernEditForm = ({ cid, onClose }: { cid: string; onClose: () => v
         <button type='button' className={modernStyles.secondaryButton} onClick={onClose}>
           <span className={modernStyles.sentenceCase}>{t('cancel')}</span>
         </button>
-        <button type='submit' className={modernStyles.primaryButton}>
+        <button type='submit' className={modernStyles.primaryButton} disabled={!canSave}>
           <span className={modernStyles.sentenceCase}>{t('save')}</span>
         </button>
       </div>

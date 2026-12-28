@@ -664,5 +664,7 @@
   "ignore_role_confirm": "Vil du ignorere rollen din i s/{{address}} på denne enheten? Rollen og abonnementene dine endres ikke.",
   "ignored_roles": "Ignorerte roller",
   "about_moderation_team": "Om moderatorteamet",
-  "more_moderators": "og {{count}} til…"
+  "more_moderators": "og {{count}} til…",
+  "pending_edit_info": "Venter på at fellesskapet bekrefter denne endringen.",
+  "failed_edit_info": "Fellesskapet har ikke bekreftet denne endringen."
 }
