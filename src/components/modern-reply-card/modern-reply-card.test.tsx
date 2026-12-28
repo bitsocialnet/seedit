@@ -51,7 +51,7 @@ vi.mock('../markdown', () => ({ default: ({ content }: { content: string }) => <
 const notification = { cid: 'notification', communityAddress: 'example.bso', postCid: 'post', content: 'Question', timestamp: 1 } as Comment;
 let container: HTMLDivElement;
 let root: Root;
-const render = () => act(async () => root.render(<ModernReplyCard reply={{ ...notification }} isNotification />));
+const render = (unread = false) => act(async () => root.render(<ModernReplyCard reply={{ ...notification }} label='post_reply' unread={unread} />));
 
 describe('ModernReplyCard inbox conversation', () => {
   beforeEach(() => {
@@ -66,17 +66,19 @@ describe('ModernReplyCard inbox conversation', () => {
   });
 
   it('shows a pending then published account reply under the notification that received it', async () => {
-    await render();
+    await render(true);
     expect(fixture.read).toHaveBeenCalledWith({ parentCid: 'notification' });
     await act(async () => container.querySelector('button')!.click());
     const close = container.querySelector<HTMLButtonElement>('[data-draft="notification"]')!;
     await act(async () => close.click());
+    await render(false);
     await setOwn([{ ...notification, cid: undefined, index: 1, parentCid: 'notification', content: 'Answer', state: 'pending' }]);
     expect(container.textContent).toContain('Answer');
     expect(container.textContent).toContain('pending');
     await setOwn([{ ...fixture.own[0], cid: 'published', state: 'succeeded' }]);
     expect(container.textContent?.match(/Answer/g)).toHaveLength(1);
     expect(container.textContent).not.toContain('pending');
+    expect(container.textContent?.match(/post_reply/g)).toHaveLength(1);
     expect(container.querySelectorAll('button')).toHaveLength(1);
   });
 

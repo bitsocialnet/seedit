@@ -26,9 +26,9 @@ interface ModernReplyCardProps {
   reply: Comment;
   /** A short label before the post title, such as the kind of inbox notification. */
   label?: ReactNode;
-  /** Marks a notification the account has not read yet. */
+  /** Inbox rows supply a read state, including false for read notifications.
+   * Replies on profiles, in search, and under the notification omit it. */
   unread?: boolean;
-  isNotification?: boolean;
 }
 
 const InboxConversation = ({ reply, post, roles, communityAddress }: { reply: Comment; post: Comment; roles?: Roles; communityAddress: string }) => {
@@ -62,7 +62,8 @@ const InboxConversation = ({ reply, post, roles, communityAddress }: { reply: Co
 };
 
 /** A reply shown outside its thread, in a profile or the inbox: the post it answers, then the reply. */
-const ModernReplyCard = ({ reply: loadedReply, label, unread, isNotification }: ModernReplyCardProps) => {
+const ModernReplyCard = ({ reply: loadedReply, label, unread }: ModernReplyCardProps) => {
+  const isNotification = unread !== undefined;
   const { t, i18n } = useTranslation();
   const { editedComment } = useEditedComment({ comment: loadedReply });
   const reply: Comment = editedComment || loadedReply;
