@@ -15,6 +15,9 @@ const useRepliesAndAccountReplies = (comment: Comment | undefined, { accountOnly
     comment: accountOnly ? undefined : comment,
     accountComments: { newerThan: 0 },
     onlyIfCached: true,
+    // Both layouts sort the whole cached branch locally. A page size tied to the current count would create
+    // a different feed on each arrival. Keep this stable so new nested replies still wait behind Load more.
+    repliesPerPage: Number.MAX_SAFE_INTEGER,
   });
   const published = useMemo(() => (accountOnly ? [] : refreshLoadedComments(replies, updatedReplies)), [accountOnly, replies, updatedReplies]);
   const merged = useMemo(() => mergeRepliesWithPendingAccountReplies(published, accountComments), [published, accountComments]);

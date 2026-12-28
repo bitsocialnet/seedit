@@ -6,6 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import useReplies from './use-replies';
+import useSortedReplies from './use-sorted-replies';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -22,14 +23,17 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useAccount: () => ({}),
   useAccountComments: ({ parentCid }: { parentCid: string }) => {
     testState.accountParent = parentCid;
     return { accountComments: testState.accountComments };
   },
-  useReplies: (options: { accountComments?: { newerThan?: number } }) => {
+  useReplies: (options: { accountComments?: { newerThan?: number }; repliesPerPage?: number }) => {
     testState.options = options;
+    const pageSize = options.repliesPerPage ?? 25;
+    const loaded = testState.loaded.length > pageSize ? testState.loaded.slice(0, pageSize) : testState.loaded;
     return {
-      replies: !testState.streamAccount.length || options.accountComments?.newerThan === 0 ? testState.loaded : [...testState.loaded, ...testState.streamAccount],
+      replies: !testState.streamAccount.length || options.accountComments?.newerThan === 0 ? loaded : [...loaded, ...testState.streamAccount],
       bufferedReplies: testState.buffered,
       updatedReplies: testState.updated,
       hasMore: false,
@@ -75,12 +79,27 @@ describe('useReplies', () => {
     expect(hookResult.replies.map((reply) => reply.cid)).toEqual(['pending-2', 'pending-1', 'published-1', 'published-2']);
   });
 
+  it('sorts the entire embedded page, including replies beyond the first 25 by best', async () => {
+    testState.loaded = Array.from({ length: 60 }, (_, i) => ({ cid: 'reply-' + i, timestamp: i + 2 }));
+    testState.loaded.push({ cid: 'oldest', timestamp: 1 });
+    const comment = { cid: 'parent', replies: { pages: { best: { comments: testState.loaded } } } };
+    const Sorted = ({ sort }: { sort: 'new' | 'old' }) => {
+      hookResult = useSortedReplies(comment, sort);
+      return null;
+    };
+    await act(() => root.render(createElement(Sorted, { sort: 'new' })));
+    expect(hookResult.replies).toHaveLength(61);
+    expect(hookResult.replies[0].cid).toBe('reply-59');
+    await act(() => root.render(createElement(Sorted, { sort: 'old' })));
+    expect(hookResult.replies[0].cid).toBe('oldest');
+  });
+
   it('only reads the account’s replies to an inbox parent without requesting a public thread', async () => {
     testState.accountComments = [{ cid: 'mine' }, { index: 2, state: 'pending' }];
     testState.buffered = [{ cid: 'another' }];
     await act(() => root.render(createElement(HookHarness, { comment: { cid: 'notification' }, accountOnly: true })));
     expect(testState.accountParent).toBe('notification');
-    expect(testState.options).toEqual({ comment: undefined, accountComments: { newerThan: 0 }, onlyIfCached: true });
+    expect(testState.options).toEqual({ comment: undefined, accountComments: { newerThan: 0 }, onlyIfCached: true, repliesPerPage: Number.MAX_SAFE_INTEGER });
     expect(hookResult.replies).toEqual([{ index: 2, state: 'pending' }, { cid: 'mine' }]);
     expect(hookResult.loadMore).toBeUndefined();
   });
@@ -130,7 +149,7 @@ describe('useReplies', () => {
     const inbox = { cid: 'from-inbox', parentCid: 'parent', updatedAt: 1 };
     testState.loaded = [];
     await act(() => root.render(createElement(HookHarness, { comment })));
-    expect(testState.options).toEqual({ comment, accountComments: { newerThan: 0 }, onlyIfCached: true });
+    expect(testState.options).toEqual({ comment, accountComments: { newerThan: 0 }, onlyIfCached: true, repliesPerPage: Number.MAX_SAFE_INTEGER });
     expect(hookResult.replies).toEqual([]);
     testState.loaded = [inbox];
     await act(() => root.render(createElement(HookHarness, { comment })));
