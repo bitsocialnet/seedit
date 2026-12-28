@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Deine Stimme wurde nicht gesendet: Deine Abstimmungsadresse <address>{{address}}</address> besitzt kein <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Deine Stimme wurde nicht gesendet: Deine Abstimmungsadresse <address>{{address}}</address> besitzt keinen Testpass. <faucetLink>Hol dir einen kostenlos</faucetLink>, um die Abstimmung auszuprobieren. Sobald die Abstimmung das Testnetz verlässt, braucht sie <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Für eine nicht gelistete Community stimmen",
-  "directory_vote_winner_pending": "s/{{directoryCode}} öffnet weiterhin {{address}}, bis die Verzeichnisliste mit diesem Ergebnis aktualisiert ist.",
   "directory_voted": "Deine Stimme zählt, solange du dieses Verzeichnis oder die Community besuchst, für die du gestimmt hast, und verfällt, wenn du damit aufhörst.",
   "directory_votes_loading": "Stimmen werden geladen…",
   "directory_votes_testnet": "Die Abstimmung läuft vorerst im Testnetz: Stimmen werden gezählt und angezeigt, ändern aber weder die Reihenfolge noch den Gewinner. Ein kostenloser Testpass ersetzt <goldLink>Seedit Gold</goldLink>.",

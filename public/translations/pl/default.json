@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Twój głos nie został wysłany: Twój adres do głosowania <address>{{address}}</address> nie ma <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Twój głos nie został wysłany: Twój adres do głosowania <address>{{address}}</address> nie ma przepustki testowej. <faucetLink>Odbierz darmową</faucetLink>, aby wypróbować głosowanie. Gdy głosowanie opuści sieć testową, będzie wymagać <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Zagłosuj na społeczność spoza listy",
-  "directory_vote_winner_pending": "s/{{directoryCode}} nadal otwiera {{address}}, dopóki lista katalogu nie zostanie zaktualizowana o ten wynik.",
   "directory_voted": "Twój głos liczy się, dopóki odwiedzasz ten katalog lub społeczność, na którą głosujesz, i wygasa, gdy przestaniesz.",
   "directory_votes_loading": "Ładowanie głosów…",
   "directory_votes_testnet": "Głosowanie odbywa się na razie w sieci testowej: głosy są liczone i pokazywane, ale nie zmieniają rankingu ani zwycięzcy. Zamiast <goldLink>Seedit Gold</goldLink> wystarczy darmowa przepustka testowa.",

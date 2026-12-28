@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Suara Anda tidak terkirim: alamat suara Anda <address>{{address}}</address> tidak memiliki <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Suara Anda tidak terkirim: alamat suara Anda <address>{{address}}</address> tidak memiliki pas uji coba. <faucetLink>Dapatkan gratis</faucetLink> untuk mencoba memberikan suara. Setelah pemungutan suara keluar dari testnet, <goldLink>Seedit Gold</goldLink> akan diperlukan.",
   "directory_vote_unlisted": "Pilih komunitas yang tidak ada di daftar",
-  "directory_vote_winner_pending": "s/{{directoryCode}} masih membuka {{address}} sampai daftar direktori diperbarui dengan hasil ini.",
   "directory_voted": "Suara Anda dihitung selama Anda terus mengunjungi direktori ini atau komunitas yang Anda pilih, dan kedaluwarsa jika Anda berhenti.",
   "directory_votes_loading": "Memuat suara…",
   "directory_votes_testnet": "Pemungutan suara masih di testnet: suara dihitung dan ditampilkan, tetapi tidak mengubah peringkat atau pemenang. Pas uji coba gratis menggantikan <goldLink>Seedit Gold</goldLink>.",

@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Din stemme blev ikke sendt: din stemmeadresse <address>{{address}}</address> har ikke <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Din stemme blev ikke sendt: din stemmeadresse <address>{{address}}</address> har ikke et testpas. <faucetLink>Få et gratis</faucetLink> for at prøve afstemningen. Når afstemningen forlader testnettet, kræver den <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Stem på et fællesskab, der ikke er på listen",
-  "directory_vote_winner_pending": "s/{{directoryCode}} åbner stadig {{address}}, indtil kataloglisten er opdateret med dette resultat.",
   "directory_voted": "Din stemme tæller, så længe du besøger dette katalog eller det fællesskab, du stemte på, og udløber, hvis du holder op.",
   "directory_votes_loading": "Indlæser stemmer…",
   "directory_votes_testnet": "Afstemningen kører foreløbig på testnet: stemmer tælles og vises, men de ændrer hverken rækkefølgen eller vinderen. Et gratis testpas træder i stedet for <goldLink>Seedit Gold</goldLink>.",

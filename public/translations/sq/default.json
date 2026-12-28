@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Vota jote nuk u dërgua: adresa jote e votimit <address>{{address}}</address> nuk ka <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Vota jote nuk u dërgua: adresa jote e votimit <address>{{address}}</address> nuk ka leje testimi. <faucetLink>Merr një falas</faucetLink> për të provuar votimin. Kur votimi të dalë nga rrjeti i testimit, do të duhet <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Voto për një komunitet që nuk është në listë",
-  "directory_vote_winner_pending": "s/{{directoryCode}} ende hap {{address}} derisa lista e drejtorisë të përditësohet me këtë rezultat.",
   "directory_voted": "Vota jote numërohet për sa kohë viziton këtë drejtori ose komunitetin që votove, dhe skadon nëse ndalon.",
   "directory_votes_loading": "Po ngarkohen votat…",
   "directory_votes_testnet": "Votimi është për momentin në një rrjet testimi: votat numërohen dhe shfaqen, por nuk e ndryshojnë renditjen apo fituesin. Një leje testimi falas zëvendëson <goldLink>Seedit Gold</goldLink>.",

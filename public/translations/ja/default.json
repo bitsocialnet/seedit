@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "投票は送信されませんでした。投票用アドレス <address>{{address}}</address> は <goldLink>Seedit Gold</goldLink> を保有していません。",
   "directory_vote_needs_test_pass": "投票は送信されませんでした。投票用アドレス <address>{{address}}</address> はテストパスを保有していません。投票を試すには<faucetLink>無料で入手</faucetLink>してください。投票がテストネットを離れると <goldLink>Seedit Gold</goldLink> が必要になります。",
   "directory_vote_unlisted": "リストにないコミュニティに投票する",
-  "directory_vote_winner_pending": "ディレクトリのリストがこの結果で更新されるまで、s/{{directoryCode}} は引き続き {{address}} を開きます。",
   "directory_voted": "このディレクトリか投票したコミュニティを訪れている間、あなたの票は有効です。訪れなくなると失効します。",
   "directory_votes_loading": "投票を読み込み中…",
   "directory_votes_testnet": "投票は現在テストネットで行われています。票は集計・表示されますが、順位や勝者は変わりません。<goldLink>Seedit Gold</goldLink> の代わりに無料のテストパスを使います。",

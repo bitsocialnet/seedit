@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Oyunuz gönderilmedi: oy adresiniz <address>{{address}}</address> <goldLink>Seedit Gold</goldLink> sahibi değil.",
   "directory_vote_needs_test_pass": "Oyunuz gönderilmedi: oy adresiniz <address>{{address}}</address> bir test kartına sahip değil. Oylamayı denemek için <faucetLink>ücretsiz bir tane alın</faucetLink>. Oylama test ağından çıktığında <goldLink>Seedit Gold</goldLink> gerekecek.",
   "directory_vote_unlisted": "Listede olmayan bir topluluğa oy verin",
-  "directory_vote_winner_pending": "s/{{directoryCode}}, dizin listesi bu sonuçla güncellenene kadar {{address}} topluluğunu açmaya devam eder.",
   "directory_voted": "Bu dizini veya oy verdiğiniz topluluğu ziyaret ettiğiniz sürece oyunuz sayılır, bırakırsanız süresi dolar.",
   "directory_votes_loading": "Oylar yükleniyor…",
   "directory_votes_testnet": "Oylama şimdilik test ağında: oylar sayılıp gösterilir ama sıralamayı veya kazananı değiştirmez. <goldLink>Seedit Gold</goldLink> yerine ücretsiz bir test kartı kullanılır.",

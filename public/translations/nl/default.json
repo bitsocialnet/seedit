@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Je stem is niet verzonden: je stemadres <address>{{address}}</address> heeft geen <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Je stem is niet verzonden: je stemadres <address>{{address}}</address> heeft geen testpas. <faucetLink>Haal er gratis een</faucetLink> om het stemmen te proberen. Zodra het stemmen het testnet verlaat, is <goldLink>Seedit Gold</goldLink> nodig.",
   "directory_vote_unlisted": "Stem op een community die niet in de lijst staat",
-  "directory_vote_winner_pending": "s/{{directoryCode}} opent nog steeds {{address}} totdat de directorylijst met deze uitslag is bijgewerkt.",
   "directory_voted": "Je stem telt zolang je deze directory of de community waarop je stemde blijft bezoeken, en vervalt als je stopt.",
   "directory_votes_loading": "Stemmen laden…",
   "directory_votes_testnet": "Het stemmen loopt voorlopig op een testnet: stemmen worden geteld en getoond, maar veranderen de rangschikking of de winnaar niet. Een gratis testpas vervangt <goldLink>Seedit Gold</goldLink>.",

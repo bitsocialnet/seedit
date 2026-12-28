@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "آپ کا ووٹ نہیں بھیجا گیا: آپ کے ووٹنگ پتے <address>{{address}}</address> کے پاس <goldLink>Seedit Gold</goldLink> نہیں ہے۔",
   "directory_vote_needs_test_pass": "آپ کا ووٹ نہیں بھیجا گیا: آپ کے ووٹنگ پتے <address>{{address}}</address> کے پاس ٹیسٹ پاس نہیں ہے۔ ووٹنگ آزمانے کے لیے <faucetLink>ایک مفت حاصل کریں</faucetLink>۔ ووٹنگ کے ٹیسٹ نیٹ سے نکلنے پر <goldLink>Seedit Gold</goldLink> درکار ہوگا۔",
   "directory_vote_unlisted": "ایسی کمیونٹی کو ووٹ دیں جو فہرست میں نہیں",
-  "directory_vote_winner_pending": "ڈائریکٹری کی فہرست اس نتیجے سے اپ ڈیٹ ہونے تک s/{{directoryCode}} اب بھی {{address}} کھولتا ہے۔",
   "directory_voted": "آپ کا ووٹ اس وقت تک گنا جاتا ہے جب تک آپ یہ ڈائریکٹری یا اپنے ووٹ والی کمیونٹی دیکھتے رہیں، اور رکنے پر ختم ہو جاتا ہے۔",
   "directory_votes_loading": "ووٹ لوڈ ہو رہے ہیں…",
   "directory_votes_testnet": "ووٹنگ فی الحال ٹیسٹ نیٹ پر ہے: ووٹ گنے اور دکھائے جاتے ہیں، لیکن درجہ بندی یا فاتح نہیں بدلتے۔ <goldLink>Seedit Gold</goldLink> کی جگہ ایک مفت ٹیسٹ پاس کام آتا ہے۔",

@@ -10,8 +10,10 @@ import DirectoryVoteKeeper from '.';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void) => void }).act as (cb: () => void) => void;
 
-const hooks = vi.hoisted(() => ({ refresh: vi.fn(), visit: vi.fn() }));
+const hooks = vi.hoisted(() => ({ refresh: vi.fn(), visit: vi.fn(), account: undefined as unknown, watch: vi.fn(), stop: vi.fn() }));
 
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => hooks.account }));
+vi.mock('../../hooks/use-vote-tally', () => ({ watchVotedWinners: hooks.watch }));
 vi.mock('../../hooks/use-directory-vote-refresh', () => ({ default: hooks.refresh, useDirectoryVoteRefresh: hooks.refresh }));
 vi.mock('../../hooks/use-directory-vote-visits', () => ({ default: hooks.visit, useDirectoryVoteVisits: hooks.visit }));
 
@@ -28,4 +30,29 @@ it.each([
   expect(hooks.refresh).toHaveBeenCalled();
   expect(hooks.visit.mock.lastCall?.[0]).toBe(visited);
   act(() => root.unmount());
+});
+
+it('follows the votes that choose what each directory opens, only with a peer-to-peer node, until the app closes', async () => {
+  const actAsync = act as unknown as (cb: () => Promise<void>) => Promise<void>;
+  const helia = {};
+  hooks.watch.mockReturnValue(hooks.stop);
+  vi.stubGlobal('requestIdleCallback', (callback: () => void) => callback());
+  const root = createRoot(document.createElement('div'));
+  const render = () =>
+    actAsync(async () => {
+      root.render(createElement(MemoryRouter, null, createElement(DirectoryVoteKeeper)));
+      await vi.dynamicImportSettled();
+    });
+
+  hooks.account = {};
+  await render();
+  expect(hooks.watch).not.toHaveBeenCalled();
+
+  hooks.account = { pkc: { clients: { libp2pJsClients: { libp2pjs: { heliaNode: helia } } } } };
+  await render();
+  expect(hooks.watch).toHaveBeenCalledExactlyOnceWith({ helia, nameResolvers: undefined });
+
+  act(() => root.unmount());
+  expect(hooks.stop).toHaveBeenCalledOnce();
+  vi.unstubAllGlobals();
 });

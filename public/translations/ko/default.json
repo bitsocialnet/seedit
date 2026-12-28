@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "투표가 전송되지 않았습니다. 투표 주소 <address>{{address}}</address>에 <goldLink>Seedit Gold</goldLink>가 없습니다.",
   "directory_vote_needs_test_pass": "투표가 전송되지 않았습니다. 투표 주소 <address>{{address}}</address>에 테스트 패스가 없습니다. 투표를 해 보려면 <faucetLink>무료로 받으세요</faucetLink>. 투표가 테스트넷을 벗어나면 <goldLink>Seedit Gold</goldLink>가 필요합니다.",
   "directory_vote_unlisted": "목록에 없는 커뮤니티에 투표하기",
-  "directory_vote_winner_pending": "디렉터리 목록이 이 결과로 업데이트될 때까지 s/{{directoryCode}}는 계속 {{address}}을(를) 엽니다.",
   "directory_voted": "이 디렉터리나 투표한 커뮤니티를 계속 방문하는 동안 투표가 집계되며, 방문을 멈추면 만료됩니다.",
   "directory_votes_loading": "투표 불러오는 중…",
   "directory_votes_testnet": "투표는 현재 테스트넷에서 진행됩니다. 표는 집계되어 표시되지만 순위나 우승자를 바꾸지 않습니다. <goldLink>Seedit Gold</goldLink> 대신 무료 테스트 패스를 사용합니다.",

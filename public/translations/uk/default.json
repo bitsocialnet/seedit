@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Ваш голос не надіслано: на вашій адресі для голосування <address>{{address}}</address> немає <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Ваш голос не надіслано: на вашій адресі для голосування <address>{{address}}</address> немає тестової перепустки. <faucetLink>Отримайте її безкоштовно</faucetLink>, щоб спробувати голосування. Коли голосування залишить тестову мережу, знадобиться <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Проголосувати за спільноту не зі списку",
-  "directory_vote_winner_pending": "s/{{directoryCode}} і далі відкриває {{address}}, доки список каталогу не оновлять за цим результатом.",
   "directory_voted": "Ваш голос враховується, поки ви відвідуєте цей каталог або спільноту, за яку проголосували, і спливає, якщо ви припините.",
   "directory_votes_loading": "Завантаження голосів…",
   "directory_votes_testnet": "Голосування поки що відбувається в тестовій мережі: голоси рахуються й показуються, але не змінюють рейтинг чи переможця. Замість <goldLink>Seedit Gold</goldLink> підійде безкоштовна тестова перепустка.",

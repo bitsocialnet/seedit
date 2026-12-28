@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Votul tău nu a fost trimis: adresa ta de vot <address>{{address}}</address> nu deține <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Votul tău nu a fost trimis: adresa ta de vot <address>{{address}}</address> nu deține un permis de test. <faucetLink>Obține unul gratuit</faucetLink> ca să încerci votul. Când votul va părăsi rețeaua de test, va fi nevoie de <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Votează o comunitate care nu este în listă",
-  "directory_vote_winner_pending": "s/{{directoryCode}} deschide în continuare {{address}} până când lista directorului este actualizată cu acest rezultat.",
   "directory_voted": "Votul tău contează cât timp vizitezi acest director sau comunitatea pe care ai votat-o și expiră dacă te oprești.",
   "directory_votes_loading": "Se încarcă voturile…",
   "directory_votes_testnet": "Votul este deocamdată pe o rețea de test: voturile sunt numărate și afișate, dar nu schimbă clasamentul sau câștigătorul. Un permis de test gratuit ține locul <goldLink>Seedit Gold</goldLink>.",

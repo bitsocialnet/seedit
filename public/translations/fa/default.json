@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "رأی شما ارسال نشد: نشانی رأی‌دهی شما <address>{{address}}</address> دارای <goldLink>Seedit Gold</goldLink> نیست.",
   "directory_vote_needs_test_pass": "رأی شما ارسال نشد: نشانی رأی‌دهی شما <address>{{address}}</address> پاس آزمایشی ندارد. برای امتحان رأی‌گیری <faucetLink>یکی رایگان بگیرید</faucetLink>. وقتی رأی‌گیری از شبکهٔ آزمایشی خارج شود، به <goldLink>Seedit Gold</goldLink> نیاز خواهد داشت.",
   "directory_vote_unlisted": "به انجمنی که در فهرست نیست رأی دهید",
-  "directory_vote_winner_pending": "s/{{directoryCode}} تا زمانی که فهرست با این نتیجه به‌روزرسانی شود همچنان {{address}} را باز می‌کند.",
   "directory_voted": "رأی شما تا زمانی شمرده می‌شود که از این فهرست یا انجمنی که به آن رأی داده‌اید بازدید کنید، و اگر دست بردارید منقضی می‌شود.",
   "directory_votes_loading": "در حال بارگیری رأی‌ها…",
   "directory_votes_testnet": "رأی‌گیری فعلاً روی شبکهٔ آزمایشی است: رأی‌ها شمرده و نمایش داده می‌شوند، اما رتبه‌بندی یا برنده را تغییر نمی‌دهند. یک پاس آزمایشی رایگان جای <goldLink>Seedit Gold</goldLink> را می‌گیرد.",

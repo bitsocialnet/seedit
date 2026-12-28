@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Phiếu của bạn chưa được gửi: địa chỉ bỏ phiếu <address>{{address}}</address> của bạn không có <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Phiếu của bạn chưa được gửi: địa chỉ bỏ phiếu <address>{{address}}</address> của bạn không có thẻ thử nghiệm. <faucetLink>Nhận một thẻ miễn phí</faucetLink> để thử bỏ phiếu. Khi việc bỏ phiếu rời mạng thử nghiệm, sẽ cần <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Bỏ phiếu cho cộng đồng không có trong danh sách",
-  "directory_vote_winner_pending": "s/{{directoryCode}} vẫn mở {{address}} cho đến khi danh sách thư mục được cập nhật theo kết quả này.",
   "directory_voted": "Phiếu của bạn được tính khi bạn còn ghé thăm thư mục này hoặc cộng đồng bạn đã bầu, và hết hạn nếu bạn ngừng.",
   "directory_votes_loading": "Đang tải phiếu…",
   "directory_votes_testnet": "Việc bỏ phiếu hiện diễn ra trên mạng thử nghiệm: phiếu được đếm và hiển thị nhưng không thay đổi thứ hạng hay người thắng. Một thẻ thử nghiệm miễn phí thay cho <goldLink>Seedit Gold</goldLink>.",

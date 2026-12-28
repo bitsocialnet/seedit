@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Din röst skickades inte: din röstadress <address>{{address}}</address> har inte <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Din röst skickades inte: din röstadress <address>{{address}}</address> har inget testpass. <faucetLink>Skaffa ett gratis</faucetLink> för att prova att rösta. När omröstningen lämnar testnätet krävs <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Rösta på en gemenskap som inte finns i listan",
-  "directory_vote_winner_pending": "s/{{directoryCode}} öppnar fortfarande {{address}} tills kataloglistan har uppdaterats med det här resultatet.",
   "directory_voted": "Din röst räknas så länge du fortsätter besöka katalogen eller gemenskapen du röstade på, och upphör om du slutar.",
   "directory_votes_loading": "Läser in röster…",
   "directory_votes_testnet": "Omröstningen körs tills vidare på ett testnät: röster räknas och visas, men de ändrar varken rankningen eller vinnaren. Ett gratis testpass ersätter <goldLink>Seedit Gold</goldLink>.",

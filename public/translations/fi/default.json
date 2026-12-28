@@ -618,7 +618,6 @@
   "directory_vote_needs_gold": "Ääntäsi ei lähetetty: äänestysosoitteellasi <address>{{address}}</address> ei ole <goldLink>Seedit Gold</goldLink> -jäsenyyttä.",
   "directory_vote_needs_test_pass": "Ääntäsi ei lähetetty: äänestysosoitteellasi <address>{{address}}</address> ei ole testipassia. <faucetLink>Hanki sellainen ilmaiseksi</faucetLink> ja kokeile äänestämistä. Kun äänestys siirtyy pois testiverkosta, siihen tarvitaan <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Äänestä yhteisöä, joka ei ole luettelossa",
-  "directory_vote_winner_pending": "s/{{directoryCode}} avaa edelleen osoitteen {{address}}, kunnes hakemistoluettelo päivitetään tällä tuloksella.",
   "directory_voted": "Äänesi lasketaan niin kauan kuin käyt tässä hakemistossa tai äänestämässäsi yhteisössä, ja se vanhenee, jos lopetat.",
   "directory_votes_loading": "Ladataan ääniä…",
   "directory_votes_testnet": "Äänestys on toistaiseksi testiverkossa: äänet lasketaan ja näytetään, mutta ne eivät muuta järjestystä tai voittajaa. Ilmainen testipassi korvaa <goldLink>Seedit Gold</goldLink> -jäsenyyden.",

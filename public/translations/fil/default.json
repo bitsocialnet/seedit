@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Hindi naipadala ang boto mo: walang <goldLink>Seedit Gold</goldLink> ang address mo sa pagboto na <address>{{address}}</address>.",
   "directory_vote_needs_test_pass": "Hindi naipadala ang boto mo: walang test pass ang address mo sa pagboto na <address>{{address}}</address>. <faucetLink>Kumuha ng libre</faucetLink> para masubukan ang pagboto. Kapag umalis na sa testnet ang botohan, kakailanganin nito ang <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Bumoto para sa komunidad na wala sa listahan",
-  "directory_vote_winner_pending": "Binubuksan pa rin ng s/{{directoryCode}} ang {{address}} hanggang ma-update ang listahan ng direktoryo sa resultang ito.",
   "directory_voted": "Binibilang ang boto mo habang binibisita mo ang direktoryong ito o ang komunidad na binoto mo, at mag-e-expire kapag tumigil ka.",
   "directory_votes_loading": "Nilo-load ang mga boto…",
   "directory_votes_testnet": "Nasa testnet muna ang botohan: binibilang at ipinapakita ang mga boto, pero hindi nito binabago ang ranggo o ang panalo. Isang libreng test pass ang pamalit sa <goldLink>Seedit Gold</goldLink>.",

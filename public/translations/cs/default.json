@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Váš hlas nebyl odeslán: vaše hlasovací adresa <address>{{address}}</address> nemá <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Váš hlas nebyl odeslán: vaše hlasovací adresa <address>{{address}}</address> nemá testovací pass. Chcete-li hlasování vyzkoušet, <faucetLink>získejte ho zdarma</faucetLink>. Až hlasování opustí testovací síť, bude potřeba <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Hlasovat pro komunitu, která není v seznamu",
-  "directory_vote_winner_pending": "s/{{directoryCode}} stále otevírá {{address}}, dokud se seznam adresáře neaktualizuje podle tohoto výsledku.",
   "directory_voted": "Váš hlas se počítá, dokud navštěvujete tento adresář nebo komunitu, pro kterou jste hlasovali; když přestanete, vyprší.",
   "directory_votes_loading": "Načítání hlasů…",
   "directory_votes_testnet": "Hlasování zatím běží na testovací síti: hlasy se počítají a zobrazují, ale nemění pořadí ani vítěze. Místo <goldLink>Seedit Gold</goldLink> stačí bezplatný testovací pass.",

@@ -619,7 +619,6 @@
   "directory_vote_needs_gold": "Votre vote n'a pas été envoyé : votre adresse de vote <address>{{address}}</address> ne possède pas <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_needs_test_pass": "Votre vote n'a pas été envoyé : votre adresse de vote <address>{{address}}</address> ne possède pas de pass de test. <faucetLink>Obtenez-en un gratuitement</faucetLink> pour essayer le vote. Quand le vote quittera le réseau de test, il nécessitera <goldLink>Seedit Gold</goldLink>.",
   "directory_vote_unlisted": "Voter pour une communauté qui n'est pas dans la liste",
-  "directory_vote_winner_pending": "s/{{directoryCode}} ouvre toujours {{address}} jusqu'à ce que la liste du répertoire soit mise à jour avec ce résultat.",
   "directory_voted": "Votre vote compte tant que vous visitez ce répertoire ou la communauté pour laquelle vous avez voté, et expire si vous arrêtez.",
   "directory_votes_loading": "Chargement des votes…",
   "directory_votes_testnet": "Le vote est pour l'instant sur un réseau de test : les votes sont comptés et affichés, mais ils ne changent ni le classement ni le gagnant. Un pass de test gratuit remplace <goldLink>Seedit Gold</goldLink>.",
