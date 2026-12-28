@@ -1,3 +1,4 @@
 export { default } from './flair';
 export type { FlairData } from './flair';
-export { getPostFlairs, PostFlairs } from './post-flairs';
+export { getPostFlairs } from './get-post-flairs';
+export { PostFlairs } from './post-flairs';
