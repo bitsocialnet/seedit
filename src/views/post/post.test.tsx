@@ -198,6 +198,29 @@ describe('Post failed states', () => {
     vi.restoreAllMocks();
   });
 
+  it('distinguishes classic thread titles even when their first 40 characters match', async () => {
+    const prefix = 'Community meeting minutes and decisions from ';
+    testState.post = { ...loadedPost, title: prefix + 'March' };
+    await render();
+    expect(document.title).toBe(prefix + 'March : Example');
+    testState.post = { ...loadedPost, title: prefix + 'April' };
+    await render();
+    expect(document.title).toBe(prefix + 'April : Example');
+  });
+
+  it('keeps a short, readable excerpt for untitled posts without cutting a Unicode character in half', async () => {
+    const prefix = 'a'.repeat(39);
+    testState.post = { ...loadedPost, title: '  ', content: prefix + '🐈 extra content' };
+    await render();
+    expect(document.title).toBe(prefix + '🐈 : Example');
+  });
+
+  it.each(['removed', 'deleted'])('never uses the body of a %s post as a browser title', async (flag) => {
+    testState.post = { ...loadedPost, title: undefined, content: 'hidden body', [flag]: true };
+    await render();
+    expect(document.title).toBe('Example');
+  });
+
   it('does not call a post whose update failed to load a failed post', async () => {
     testState.post = { cid: 'post-cid', communityAddress: 'example.bso', timestamp: 1, title: 'Test post', state: 'failed' };
     await render();
@@ -332,11 +355,13 @@ describe('Post NSFW gate', () => {
     await setContentOptions({ hideNsfwCommunities: true, hasAcceptedWarning: true });
     await render();
     expect(hasOver18Warning()).toBe(true);
+    expect(document.title).toBe('Seedit');
 
     // NSFW communities shown from the settings page without ever pressing continue on a warning.
     await setContentOptions({ hideNsfwCommunities: false, hasAcceptedWarning: false });
     await render();
     expect(hasOver18Warning()).toBe(false);
+    expect(document.title).toBe('Test post : Example');
   });
 });
 

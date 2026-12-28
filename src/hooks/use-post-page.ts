@@ -5,6 +5,7 @@ import { getDisplayAddress } from '../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../lib/utils/comment-utils';
 import { getCanonicalCommunityPostRedirectPath, getCommunityPostPath, resolveCommunityRouteAddress } from '../lib/utils/community-route-utils';
 import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
+import type { UiMode } from '../lib/utils/ui-mode-utils';
 import { stripCommentPostOptionMarkers } from '../lib/utils/fivechan-post-options';
 import { getPendingPostKey, getPendingPostRedirect, getPostContextDepth, isPendingPostView, type RenderedPendingPost } from '../lib/utils/view-utils';
 import useContentOptionsStore from '../stores/use-content-options-store';
@@ -29,7 +30,7 @@ export interface PostPageState {
 }
 
 /** Loads the comment a post page routes to and keeps the route canonical; both interfaces render its result. */
-const usePostPage = (): PostPageState => {
+const usePostPage = (uiMode: UiMode): PostPageState => {
   const params = useParams();
   const location = useLocation();
   const locationSearch = location.search;
@@ -130,11 +131,24 @@ const usePostPage = (): PostPageState => {
     }
   }, [post?.error]);
 
-  const postTitle = post?.title?.slice(0, 40) || stripCommentPostOptionMarkers(post?.content, post, communityAddress)?.slice(0, 40);
-  const communityTitle = community?.title || getDisplayAddress(community?.shortAddress || '');
+  const isNsfwGated = Boolean(isNsfwCommunity && hideNsfwCommunities);
+  const title = post?.title?.trim();
+  // Only public titles get the longer classic limit. A body excerpt stays short and must never reveal hidden text.
+  const text = title || (!post?.removed && !post?.deleted && stripCommentPostOptionMarkers(post?.content, post, communityAddress)?.trim());
+  const limit = uiMode === 'old' && title && !isInPendingPostView ? 300 : 40;
+  // A Unicode code point can take two UTF-16 units. Bound the work even for a long post body.
+  const postTitle = text
+    ? Array.from(text.slice(0, limit * 2))
+        .slice(0, limit)
+        .join('')
+    : '';
+  const communityTitle = community?.title?.trim() || getDisplayAddress(community?.shortAddress);
+  const parts = [postTitle, communityTitle];
+  if (uiMode === 'modern') parts.push('Seedit');
+  const documentTitle = isNsfwGated ? 'Seedit' : parts.filter(Boolean).join(uiMode === 'old' ? ' : ' : ' - ') || 'Seedit';
   useEffect(() => {
-    document.title = `${postTitle || ''}${postTitle && communityTitle ? ' - ' : ''}${communityTitle || ''}${postTitle || communityTitle ? ' - Seedit' : 'Seedit'}`;
-  }, [postTitle, communityTitle]);
+    document.title = documentTitle;
+  }, [documentTitle]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -147,7 +161,7 @@ const usePostPage = (): PostPageState => {
     directoryCode,
     isInPendingPostView,
     replyContextDepth: post?.parentCid ? getPostContextDepth(location.pathname, params, locationSearch) : 0,
-    isNsfwGated: Boolean(isNsfwCommunity && hideNsfwCommunities),
+    isNsfwGated,
     // Derive whether to show error directly from current post state
     shouldShowError: Boolean(post?.error && ((post?.replyCount > 0 && post?.replies?.length === 0) || post?.state === 'failed')),
   };
