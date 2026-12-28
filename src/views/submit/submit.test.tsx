@@ -179,9 +179,10 @@ describe('SubmitPage', () => {
     await act(async () => {
       usePublishPostStore.getState().setPublishPostStore({ content: 'Draft text' });
     });
-    const formattingHelp = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === 'formatting_help');
-    expect(formattingHelp).toBeDefined();
+    const formattingHelp = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'formatting_help');
+    expect(formattingHelp?.getAttribute('aria-expanded')).toBe('false');
     await act(async () => formattingHelp?.click());
+    expect(formattingHelp?.getAttribute('aria-expanded')).toBe('true');
     const previewButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'preview');
     expect(previewButton).toBeDefined();
     await act(async () => previewButton?.click());

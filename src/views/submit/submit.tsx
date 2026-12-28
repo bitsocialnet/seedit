@@ -276,7 +276,9 @@ const ContentField = memo(function ContentField() {
               {showPreview ? t('edit') : t('preview')}
             </button>
           )}
-          <span
+          <button
+            type='button'
+            aria-expanded={showFormattingHelp}
             className={styles.formattingHelpButton}
             onClick={() => {
               if (showFormattingHelp && showPreview) {
@@ -286,7 +288,7 @@ const ContentField = memo(function ContentField() {
             }}
           >
             {showFormattingHelp ? t('hide_help') : t('formatting_help')}
-          </span>
+          </button>
         </div>
         {showFormattingHelp && <FormattingHelpTable />}
       </div>

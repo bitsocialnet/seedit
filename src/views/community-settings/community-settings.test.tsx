@@ -226,11 +226,8 @@ describe('CommunitySettings field rendering', () => {
     await render();
     const description = container.querySelector('textarea');
     expect(description?.value).toBe('Original description');
-    await act(async () => {
-      Array.from(container.querySelectorAll('span'))
-        .find((span) => span.textContent === 'formatting_help')
-        ?.click();
-    });
+    await act(async () => getButton('formatting_help').click());
+    expect(getButton('hide_help').getAttribute('aria-expanded')).toBe('true');
     await act(async () => getButton('preview').click());
     await act(async () => getButton('show_settings').click());
     testState.t.mockClear();
