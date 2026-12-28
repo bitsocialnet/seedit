@@ -6,7 +6,7 @@ import { getCommunityPath, getCommunityPostPath } from '../../lib/utils/communit
 import { getMediaHostingRuntime, getRuntimeProviders } from '../../lib/media-hosting';
 import useBugReportDraftStore from '../../stores/use-bug-report-draft-store';
 import { CloseIcon } from '../modern-icons';
-import { getDetails, inbox, makeReport } from './report';
+import { getDetails, inbox, makeReport, type ReportDetails } from './report';
 import { publishReport, spamOrigin, type Check, type ReportClient, type Receipt } from './publish';
 import { screenshotTypes, uploadScreenshots, validScreenshots } from './screenshots';
 import styles from './bug-report-modal.module.css';
@@ -127,7 +127,7 @@ const Attachments = ({ onError }: { onError: (error?: string) => void }) => {
 type Submission = {
   pkc: ReportClient;
   message: string;
-  details: ReturnType<typeof getDetails>;
+  details: ReportDetails;
   files: File[];
 };
 
@@ -210,7 +210,9 @@ const BugReportModal = ({ modern, onClose }: { modern: boolean; onClose: () => v
   const message = useBugReportDraftStore((state) => state.message);
   const setMessage = useBugReportDraftStore((state) => state.setMessage);
   const [state, setState] = useState<State>(() => ({ kind: 'edit', error: useBugReportDraftStore.getState().unconfirmed ? 'bug_unconfirmed' : undefined }));
-  const [details] = useState(() => getDetails(pathname, modern));
+  // Consent applies only to the exact values previewed in this dialog.
+  const [preview] = useState(() => Object.entries(getDetails(pathname, modern)));
+  const [included, setIncluded] = useState(() => new Set<string>());
   const dialogRef = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = dialogRef.current!;
@@ -227,6 +229,7 @@ const BugReportModal = ({ modern, onClose }: { modern: boolean; onClose: () => v
 
   const send = () => {
     if ((request.current && !request.current.signal.aborted) || !pkc || !message.trim()) return;
+    const details = Object.fromEntries(preview.filter(([name]) => included.has(name)));
     if (!makeReport(message, details)) {
       setState({ kind: 'edit', error: 'bug_invalid' });
       return;
@@ -280,29 +283,41 @@ const BugReportModal = ({ modern, onClose }: { modern: boolean; onClose: () => v
                 if (state.error) setState({ kind: 'edit' });
               }}
             />
-            <p>{t('bug_public')}</p>
+            <p>
+              <Link to={getCommunityPath(inbox)} onClick={close}>
+                Bitsocial Bug Reports
+              </Link>
+              <br />
+              {t('bug_public')}
+            </p>
             <Attachments onError={(error) => setState({ kind: 'edit', error })} />
             <details>
-              <summary>{t('bug_details')}</summary>
-              <dl dir='ltr'>
-                {Object.entries(details).map(([name, value]) => (
-                  <div key={name}>
-                    <dt>{name}</dt>
-                    <dd>{value}</dd>
-                  </div>
+              <summary>
+                {t('bug_details')} ({included.size}/{preview.length})
+              </summary>
+              <div className={styles.diagnostics} dir='ltr'>
+                {preview.map(([name, value]) => (
+                  <label key={name}>
+                    <input
+                      type='checkbox'
+                      checked={included.has(name)}
+                      onChange={(event) => {
+                        const checked = event.currentTarget.checked;
+                        setIncluded((current) => {
+                          const next = new Set(current);
+                          if (checked) next.add(name);
+                          else next.delete(name);
+                          return next;
+                        });
+                      }}
+                    />
+                    <span>{name}</span>
+                    <span>{value}</span>
+                  </label>
                 ))}
-              </dl>
+              </div>
             </details>
-            {state.error && (
-              <p role='alert'>
-                {t(state.error)}{' '}
-                {state.error === 'bug_unconfirmed' && (
-                  <Link to={getCommunityPath(inbox)} onClick={close}>
-                    Bitsocial Bug Reports
-                  </Link>
-                )}
-              </p>
-            )}
+            {state.error && <p role='alert'>{t(state.error)}</p>}
             <div className={styles.footer}>
               <span>
                 <Trans

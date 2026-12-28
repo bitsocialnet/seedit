@@ -7,9 +7,7 @@
 }
 
 .header h2,
-.body p,
-.body dl,
-.body dd {
+.body p {
   margin: 0;
 }
 
@@ -37,18 +35,22 @@
   font-weight: 600;
 }
 
-.body dl {
+.diagnostics {
   margin-top: var(--report-gap);
   font: 12px/1.6 monospace;
   text-align: left;
 }
 
-.body dl div {
+.diagnostics label {
   display: grid;
-  grid-template-columns: 11ch minmax(0, 1fr);
+  grid-template-columns: auto 10ch minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
 }
 
-.body dt {
+.diagnostics input + span {
   color: var(--m-text-secondary, var(--text-info));
 }
 
@@ -231,7 +233,7 @@
 }
 
 .modern .body textarea,
-.modern .body input:not([type='file']) {
+.modern .body input:not([type='file'], [type='checkbox']) {
   padding: 10px 12px;
   border: 1px solid var(--m-border-strong);
   border-radius: 12px;
