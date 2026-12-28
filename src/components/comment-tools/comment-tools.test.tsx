@@ -11,6 +11,8 @@ const testState = vi.hoisted(() => ({
   retry: vi.fn(),
   saveAgain: vi.fn(),
   saved: false,
+  moderator: false,
+  block: vi.fn(),
   saveComment: vi.fn(),
   unsaveComment: vi.fn(),
 }));
@@ -19,7 +21,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) =>
       ({
-        feature_not_available_yet: 'This feature is not available yet.',
         post_no_comments: 'comment',
       })[key] ?? key,
   }),
@@ -29,7 +30,8 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   createCrosspost: vi.fn(() => ({ cid: 'comment-cid', comment: {} })),
   useAccount: vi.fn(() => ({ author: { address: 'account-author' } })),
   useComment: vi.fn(),
-  useCommunity: vi.fn(() => ({ roles: {} })),
+  useBlock: () => ({ blocked: false, block: testState.block, unblock: vi.fn() }),
+  useCommunity: vi.fn(() => ({ roles: testState.moderator ? { 'account-author': { role: 'moderator' } } : {} })),
   useSaveComment: vi.fn(() => ({
     saved: testState.saved,
     saveComment: testState.saveComment,
@@ -48,7 +50,6 @@ vi.mock('../../hooks/use-failed-comment-actions', () => ({
     saveAgain: comment.state !== 'failed' ? testState.saveAgain : undefined,
   }),
 }));
-vi.mock('./hide-menu', () => ({ default: () => <li>hide</li> }));
 vi.mock('./edit-menu', () => ({ default: () => <li>edit</li> }));
 vi.mock('./mod-menu', () => ({ default: () => <li>mod</li> }));
 
@@ -71,6 +72,8 @@ describe('CommentTools', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     testState.saved = false;
+    testState.moderator = false;
+    testState.block.mockReset();
     testState.saveComment.mockReset();
     testState.unsaveComment.mockReset();
   });
@@ -82,11 +85,11 @@ describe('CommentTools', () => {
     vi.restoreAllMocks();
   });
 
-  it('orders save before hide and crosspost after report', async () => {
+  it('shows working actions without offering the unavailable report button', async () => {
     await renderTools();
 
     const actions = Array.from(container.querySelectorAll('li')).map((element) => element.textContent);
-    expect(actions).toEqual(['comment', 'share', 'save', 'hide', 'report', 'crosspost']);
+    expect(actions).toEqual(['comment', 'share', 'save', 'hide', 'crosspost']);
   });
 
   it('toggles between save and unsave actions', async () => {
@@ -218,13 +221,19 @@ describe('CommentTools', () => {
     expect(testState.retry).toHaveBeenCalledTimes(2);
   });
 
-  it('alerts that reporting is not available yet', async () => {
-    const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+  it('keeps blocking available under Hide without offering a report that cannot be sent', async () => {
     await renderTools();
+    const hide = Array.from(container.querySelectorAll('span')).find((element) => element.textContent === 'hide');
+    await act(async () => hide?.click());
+    expect(container.textContent).not.toContain('report');
+    const block = Array.from(container.querySelectorAll('div')).find((element) => element.textContent === 'hide post');
+    await act(async () => block?.click());
+    expect(testState.block).toHaveBeenCalledOnce();
+  });
 
-    const reportButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'report');
-    await act(async () => reportButton?.click());
-
-    expect(alert).toHaveBeenCalledWith('This feature is not available yet.');
+  it('keeps moderation controls available to moderators', async () => {
+    testState.moderator = true;
+    await renderTools();
+    expect(Array.from(container.querySelectorAll('li')).map((element) => element.textContent)).toContain('mod');
   });
 });

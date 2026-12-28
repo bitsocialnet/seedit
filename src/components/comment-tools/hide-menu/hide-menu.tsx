@@ -10,7 +10,6 @@ import styles from './hide-menu.module.css';
 type HideMenuProps = {
   author?: Author | undefined;
   cid?: string;
-  isAccountMod?: boolean;
   toggleIsMenuOpen?: () => void;
   communityAddress?: string;
 };
@@ -54,7 +53,7 @@ const BlockCommentButton = ({ cid }: HideMenuProps) => {
   );
 };
 
-const HideMenu = ({ author, cid, isAccountMod, communityAddress }: HideMenuProps) => {
+const HideMenu = ({ author, cid, communityAddress }: HideMenuProps) => {
   const { t } = useTranslation();
   const [isHideMenuOpen, setIsHideMenuOpen] = useState(false);
   const toggleIsMenuOpen = () => setIsHideMenuOpen(!isHideMenuOpen);
@@ -90,11 +89,6 @@ const HideMenu = ({ author, cid, isAccountMod, communityAddress }: HideMenuProps
               <BlockCommentButton cid={cid} toggleIsMenuOpen={toggleIsMenuOpen} />
               <BlockCommunityButton communityAddress={communityAddress} />
               <BlockAuthorButton author={author} />
-              {!isAccountMod && (
-                <button type='button' className={`${styles.menuItem} ${styles.reportButton}`} onClick={() => window.alert(t('feature_not_available_yet'))}>
-                  {t('report')}
-                </button>
-              )}
             </div>
           </div>
         </FloatingFocusManager>
