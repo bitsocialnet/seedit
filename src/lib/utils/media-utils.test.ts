@@ -29,10 +29,28 @@ describe('getLinkMediaInfo', () => {
   ])('classifies %s as %s', (link, type) => {
     expect(getLinkMediaInfo(link)?.type).toBe(type);
   });
+
+  it('keeps the most recently used URL in a bounded cache', () => {
+    const url = (n: number) => 'https://example.com/image-' + n + '.jpg';
+    const first = getLinkMediaInfo(url(0));
+    const second = getLinkMediaInfo(url(1));
+    for (let i = 2; i < 1000; i++) getLinkMediaInfo(url(i));
+    expect(getLinkMediaInfo(url(0))).toBe(first);
+    getLinkMediaInfo(url(1000));
+    expect(getLinkMediaInfo(url(0))).toBe(first);
+    expect(getLinkMediaInfo(url(1))).not.toBe(second);
+  });
 });
 
 describe('getCommentMediaInfo', () => {
   const link = 'https://example.com/asset';
+
+  it('keeps links with spaces accepted by the submit form', () => {
+    expect(getCommentMediaInfo({ link: ' https://example.com/my photo.jpg ' })).toMatchObject({
+      type: 'image',
+      url: 'https://example.com/my%20photo.jpg',
+    });
+  });
 
   it('uses the hint of each comment even when the link is shared', () => {
     expect(getCommentMediaInfo({ link, linkHtmlTagName: 'img' })).toMatchObject({ type: 'image', url: link });
