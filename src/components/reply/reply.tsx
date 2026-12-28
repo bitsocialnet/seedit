@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, useRef } from 'react';
+import { Fragment, useEffect, useState, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
@@ -389,6 +389,18 @@ const InboxParentInfo = ({ address, cid, flairs, markedAsRead, parentCid, postCi
   );
 };
 
+const countChildren = (pages: Comment['replies'], replies: Comment[]) => {
+  const pageChildren = flattenCommentsPages(pages);
+  if (!replies.length) return pageChildren.length;
+  const cids = new Set(pageChildren.map((child) => child.cid));
+  let pending = 0;
+  for (const child of replies) {
+    if (child.cid) cids.add(child.cid);
+    else pending++;
+  }
+  return cids.size + pending;
+};
+
 interface ReplyProps {
   cidOfReplyWithContext?: string;
   depth?: number;
@@ -483,8 +495,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const [upvoted, upvote] = useUpvote(reply);
   const [downvoted, downvote] = useDownvote(reply);
 
-  const unnestedReplies = useMemo(() => flattenCommentsPages(reply.replies), [reply.replies]);
-  const childrenCount = unnestedReplies.length;
+  const childrenCount = countChildren(reply.replies, replies);
   const childrenString = childrenCount === 1 ? t('child', { childrenCount }) : t('children', { childrenCount });
 
   const { blocked, unblock } = useBlock({ cid });

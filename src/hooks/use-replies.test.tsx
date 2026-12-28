@@ -12,6 +12,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   accountComments: [] as Comment[],
+  streamAccount: [] as Comment[],
   accountParent: undefined as string | undefined,
   loaded: [] as Comment[],
   buffered: [] as Comment[],
@@ -25,10 +26,10 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
     testState.accountParent = parentCid;
     return { accountComments: testState.accountComments };
   },
-  useReplies: (options: unknown) => {
+  useReplies: (options: { accountComments?: { newerThan?: number } }) => {
     testState.options = options;
     return {
-      replies: testState.loaded,
+      replies: !testState.streamAccount.length || options.accountComments?.newerThan === 0 ? testState.loaded : [...testState.loaded, ...testState.streamAccount],
       bufferedReplies: testState.buffered,
       updatedReplies: testState.updated,
       hasMore: false,
@@ -51,6 +52,7 @@ const pages = { best: { comments: [{ cid: 'published-1' }, { cid: 'published-2' 
 describe('useReplies', () => {
   beforeEach(() => {
     testState.accountComments = [];
+    testState.streamAccount = [];
     testState.loaded = pages.best.comments;
     testState.buffered = [];
     testState.updated = [];
@@ -78,9 +80,36 @@ describe('useReplies', () => {
     testState.buffered = [{ cid: 'another' }];
     await act(() => root.render(createElement(HookHarness, { comment: { cid: 'notification' }, accountOnly: true })));
     expect(testState.accountParent).toBe('notification');
-    expect(testState.options).toEqual({ comment: undefined });
+    expect(testState.options).toEqual({ comment: undefined, accountComments: { newerThan: 0 }, onlyIfCached: true });
     expect(hookResult.replies).toEqual([{ index: 2, state: 'pending' }, { cid: 'mine' }]);
     expect(hookResult.loadMore).toBeUndefined();
+  });
+
+  it('reads preloaded replies and buffered arrivals without starting background page requests', async () => {
+    const comment = { cid: 'parent', replies: { pages } };
+    testState.buffered = [{ cid: 'arrival' }];
+    await act(() => root.render(createElement(HookHarness, { comment })));
+    expect(testState.options).toMatchObject({ onlyIfCached: true });
+    expect(hookResult.replies).toEqual(pages.best.comments);
+    await hookResult.loadMore?.();
+    expect(testState.loadMore).toHaveBeenCalledOnce();
+    testState.loadMore.mockClear();
+  });
+
+  it('uses the account store as the only source of unpublished replies when a submission fails', async () => {
+    testState.streamAccount = [{ index: 4, state: 'publishing' }];
+    testState.accountComments = [
+      { index: 4, state: 'failed' },
+      { index: 5, state: 'publishing' },
+    ];
+    await act(() => root.render(createElement(HookHarness, { comment: { cid: 'parent' } })));
+    expect(hookResult.replies).toEqual([{ index: 5, state: 'publishing' }, { index: 4, state: 'failed' }, ...pages.best.comments]);
+    testState.accountComments = [
+      { index: 4, state: 'failed' },
+      { index: 5, cid: 'published-2', state: 'succeeded' },
+    ];
+    await act(() => root.render(createElement(HookHarness, { comment: { cid: 'parent' } })));
+    expect(hookResult.replies).toEqual([{ index: 4, state: 'failed' }, ...pages.best.comments]);
   });
 
   it('keeps the same replies array while the comment object changes but its reply pages do not', async () => {
@@ -101,7 +130,7 @@ describe('useReplies', () => {
     const inbox = { cid: 'from-inbox', parentCid: 'parent', updatedAt: 1 };
     testState.loaded = [];
     await act(() => root.render(createElement(HookHarness, { comment })));
-    expect(testState.options).toEqual({ comment });
+    expect(testState.options).toEqual({ comment, accountComments: { newerThan: 0 }, onlyIfCached: true });
     expect(hookResult.replies).toEqual([]);
     testState.loaded = [inbox];
     await act(() => root.render(createElement(HookHarness, { comment })));

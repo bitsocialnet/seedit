@@ -7,7 +7,12 @@ import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import ModernReplyCard from './modern-reply-card';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const fixture = vi.hoisted(() => ({ own: [] as Comment[], post: { cid: 'post', locked: false }, read: vi.fn(), listeners: new Set<() => void>() }));
+const fixture = vi.hoisted(() => ({
+  own: [] as Comment[],
+  post: { cid: 'post', locked: false, timestamp: 10 as number | undefined },
+  read: vi.fn(),
+  listeners: new Set<() => void>(),
+}));
 const setOwn = (own: Comment[]) =>
   act(async () => {
     fixture.own = own;
@@ -57,12 +62,34 @@ describe('ModernReplyCard inbox conversation', () => {
   beforeEach(() => {
     fixture.read.mockClear();
     fixture.own = [];
-    fixture.post.locked = false;
+    fixture.post = { ...fixture.post, locked: false, timestamp: 10 };
     container = document.createElement('div');
+    document.body.appendChild(container);
     root = createRoot(container);
   });
   afterEach(async () => {
     await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it('waits for the thread record before offering to reply', async () => {
+    fixture.post = { ...fixture.post, timestamp: undefined };
+    await render();
+    expect(container.querySelector('button')).toBeNull();
+    fixture.post = { ...fixture.post, timestamp: 10 };
+    await render();
+    expect(container.querySelector('button')).toBeTruthy();
+  });
+
+  it('restores focus to Reply after the inbox composer closes', async () => {
+    await render();
+    const reply = container.querySelector('button')!;
+    expect(document.activeElement).not.toBe(reply);
+    await act(async () => reply.click());
+    const cancel = container.querySelector<HTMLButtonElement>('[data-draft="notification"]')!;
+    cancel.focus();
+    await act(async () => cancel.click());
+    expect(document.activeElement).toBe(container.querySelector('button'));
   });
 
   it('shows a pending then published account reply under the notification that received it', async () => {
@@ -86,7 +113,7 @@ describe('ModernReplyCard inbox conversation', () => {
     await act(async () => root.render(<ModernReplyCard reply={notification} />));
     expect(fixture.read).not.toHaveBeenCalled();
     expect(container.querySelector('button')).toBeNull();
-    fixture.post.locked = true;
+    fixture.post = { ...fixture.post, locked: true };
     await render();
     expect(container.querySelector('button')).toBeNull();
   });

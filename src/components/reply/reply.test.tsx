@@ -24,8 +24,13 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useEditedComment: () => ({}),
   useCommunity: () => ({}),
 }));
-vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js', () => ({ flattenCommentsPages: () => [] }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js', () => ({ flattenCommentsPages: (page?: { comments?: unknown[] }) => page?.comments ?? [] }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { childrenCount?: number }) => (options?.childrenCount === undefined ? key : key + ' ' + options.childrenCount),
+    i18n: { language: 'en' },
+  }),
+}));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
   useLocation: () => ({ pathname: testState.pathname, search: '' }),
@@ -98,6 +103,15 @@ describe('Nested Reply identity', () => {
     act(() => root.unmount());
     container.remove();
     vi.restoreAllMocks();
+  });
+
+  it('counts account-only and pending answers once alongside page-backed children when collapsed', async () => {
+    const reply = { ...parent, replies: { comments: [child('first'), child('on-page')] } };
+    testState.repliesByCid.parent.push({ ...child('pending'), cid: undefined });
+    await act(async () => root.render(createElement(Reply, { reply: reply as any })));
+    const collapse = Array.from(container.querySelectorAll('span')).find((element) => element.textContent === '[–]')!;
+    await act(async () => collapse.click());
+    expect(container.textContent).toContain('children 4');
   });
 
   it('loads buffered children only on demand for the requested parent', async () => {

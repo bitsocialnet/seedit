@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { type Comment, useAccount, useAccountComments, useAuthorAddress, useComment, useCommunity, useEditedComment } from '@bitsocial/bitsocial-react-hooks';
@@ -34,11 +34,21 @@ interface ModernReplyCardProps {
 const InboxConversation = ({ reply, post, roles, communityAddress }: { reply: Comment; post: Comment; roles?: Roles; communityAddress: string }) => {
   const { t } = useTranslation();
   const [replying, setReplying] = useState(false);
-  const close = useCallback(() => setReplying(false), []);
+  const returnFocus = useRef(false);
+  const close = useCallback(() => {
+    returnFocus.current = true;
+    setReplying(false);
+  }, []);
+  const onReplyButton = useCallback((button: HTMLButtonElement | null) => {
+    if (button && returnFocus.current) {
+      returnFocus.current = false;
+      button.focus();
+    }
+  }, []);
   const { accountComments } = useAccountComments({ parentCid: reply.cid });
   const address = useAccount()?.author?.address;
   const moderator = isModeratorRole(roles?.[address]?.role);
-  const canReply = !reply.deleted && !reply.removed && post?.cid === reply.postCid && getThreadPermissions(post, moderator).canReply;
+  const canReply = !reply.deleted && !reply.removed && Boolean(post?.timestamp) && post?.cid === reply.postCid && getThreadPermissions(post, moderator).canReply;
 
   return (
     <>
@@ -46,7 +56,7 @@ const InboxConversation = ({ reply, post, roles, communityAddress }: { reply: Co
         (replying ? (
           <ModernReplyForm cid={reply.cid} communityAddress={communityAddress} postCid={reply.postCid} autoFocus onClose={close} submitLabel={t('reply_reply')} />
         ) : (
-          <button type='button' className={styles.actionButton} onClick={() => setReplying(true)}>
+          <button ref={onReplyButton} type='button' className={styles.actionButton} onClick={() => setReplying(true)}>
             <span className={modernStyles.sentenceCase}>{t('reply_reply')}</span>
           </button>
         ))}

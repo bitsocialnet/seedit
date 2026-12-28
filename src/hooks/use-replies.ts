@@ -8,7 +8,14 @@ const useRepliesAndAccountReplies = (comment: Comment | undefined, { accountOnly
   // An inbox row shows the account's own answers, without opening a thread subscription.
   // With streamPage unset the first reply to an empty branch appears automatically.
   // Later arrivals wait in the buffer until the reader asks for them.
-  const { replies, bufferedReplies, updatedReplies, hasMore, loadMore } = useReplies({ comment: accountOnly ? undefined : comment });
+  // The account hook above owns pending and failed publications. Ask the public stream not to insert them a second time.
+  // An unmounted reply has no way to cancel this store’s page prefetch. Read embedded pages, cached pages and live
+  // notifications here. The hook still provides loadMore for the replies it buffers.
+  const { replies, bufferedReplies, updatedReplies, hasMore, loadMore } = useReplies({
+    comment: accountOnly ? undefined : comment,
+    accountComments: { newerThan: 0 },
+    onlyIfCached: true,
+  });
   const published = useMemo(() => (accountOnly ? [] : refreshLoadedComments(replies, updatedReplies)), [accountOnly, replies, updatedReplies]);
   const merged = useMemo(() => mergeRepliesWithPendingAccountReplies(published, accountComments), [published, accountComments]);
 
