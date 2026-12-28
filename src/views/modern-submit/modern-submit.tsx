@@ -12,6 +12,7 @@ import { getLinkMediaInfo, type GalleryMediaInfo } from '../../lib/utils/media-u
 import { isValidURL } from '../../lib/utils/url-utils';
 import usePublishPostStore from '../../stores/use-publish-post-store';
 import { SubmitProfilePreference } from '../../components/profile-preferences';
+import PostFlairPicker from '../../components/post-flair-picker';
 import CrosspostPreview from '../../components/crosspost-preview';
 import Markdown from '../../components/markdown';
 import ModernCommunityAbout from '../../components/modern-community-about';
@@ -367,8 +368,20 @@ const OptionsField = () => {
 
 const ModernSubmit = () => {
   const { t } = useTranslation();
-  const { communityAddress, community, shortAddress, isOffline, offlineTitle, maxGalleryItems, galleryError, linkRequired, linkRequirementError, submitPost } =
-    useSubmitPost();
+  const {
+    communityAddress,
+    community,
+    shortAddress,
+    isOffline,
+    offlineTitle,
+    maxGalleryItems,
+    galleryError,
+    linkRequired,
+    linkRequirementError,
+    postFlairs,
+    needsPostFlair,
+    submitPost,
+  } = useSubmitPost();
   const title = usePublishPostStore((state) => state.title);
   const link = usePublishPostStore((state) => state.link);
   const hasGallery = usePublishPostStore((state) => Boolean(state.gallery));
@@ -377,7 +390,9 @@ const ModernSubmit = () => {
   const isUploadingMedia = usePublishPostStore((state) => state.mediaUpload !== undefined);
   // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
   const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
-  const canSubmit = Boolean(title?.trim() && communityAddress?.trim() && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError && !linkRequirementError);
+  const canSubmit = Boolean(
+    title?.trim() && communityAddress?.trim() && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError && !linkRequirementError && !needsPostFlair,
+  );
 
   const documentTitle = t('submit_to_string', { string: community?.title || shortAddress || 'Seedit', interpolation: { escapeValue: false } });
   useEffect(() => {
@@ -405,6 +420,7 @@ const ModernSubmit = () => {
           <GalleryField maxGalleryItems={maxGalleryItems} galleryError={galleryError} />
         )}
         <OptionsField />
+        {postFlairs && <PostFlairPicker options={postFlairs} />}
         <SubmitProfilePreference destination={communityAddress} />
         <p className={`${styles.hint} ${modernStyles.sentenceCase}`}>{t('submit_notice')}</p>
         <div className={styles.footer}>

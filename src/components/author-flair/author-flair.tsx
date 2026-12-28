@@ -2,13 +2,13 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setAccount, useAccount, type Community } from '@bitsocial/bitsocial-react-hooks';
 import { useRequireSignIn } from '../../hooks/use-sign-in';
-import { authorFlairKey, offeredAuthorFlairs, selectedAuthorFlair, type AuthorFlair } from '../../lib/utils/author-flair';
+import { authorFlairKey, offeredAuthorFlairs, selectedAuthorFlair, type PublicationFlair } from '../../lib/utils/publication-flairs';
 import { queueAccountWrite } from '../../stores/forge-account-write';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import Flair from '../flair';
 import styles from './author-flair.module.css';
 
-const saveAuthorFlair = (id: string, publicKey: string, flair?: AuthorFlair) =>
+const saveAuthorFlair = (id: string, publicKey: string, flair?: PublicationFlair) =>
   queueAccountWrite(async () => {
     const { default: accounts } = await import('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js');
     const { activeAccountId, accounts: current } = accounts.getState();
@@ -21,7 +21,19 @@ const saveAuthorFlair = (id: string, publicKey: string, flair?: AuthorFlair) =>
     await setAccount(next);
   });
 
-const Picker = ({ id, name, publicKey, choices, selected }: { id: string; name: string; publicKey: string; choices: AuthorFlair[]; selected?: AuthorFlair }) => {
+const Picker = ({
+  id,
+  name,
+  publicKey,
+  choices,
+  selected,
+}: {
+  id: string;
+  name: string;
+  publicKey: string;
+  choices: PublicationFlair[];
+  selected?: PublicationFlair;
+}) => {
   const { t } = useTranslation();
   const requireSignIn = useRequireSignIn();
   const details = useRef<HTMLDetailsElement>(null);

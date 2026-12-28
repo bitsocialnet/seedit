@@ -18,6 +18,7 @@ import { FormattingHelpTable } from '../../components/reply-form';
 import styles from './submit.module.css';
 import InfoTooltip from '../../components/info-tooltip';
 import { SubmitProfilePreference } from '../../components/profile-preferences';
+import PostFlairPicker from '../../components/post-flair-picker';
 import CrosspostPreview from '../../components/crosspost-preview';
 import PostMediaWarning from '../../components/post-media-warning';
 
@@ -491,6 +492,8 @@ const SubmitPage = () => {
     offlineTitle,
     maxGalleryItems,
     galleryError,
+    postFlairs,
+    needsPostFlair,
     linkRequired,
     linkRequirementError,
     invalidField,
@@ -555,11 +558,16 @@ const SubmitPage = () => {
           <CommunityAddressField invalid={invalidField === 'community'} />
           {rules?.length > 0 && <RulesInfo shortAddress={shortAddress || ''} rules={rules} />}
           <SubmitOptions />
+          {postFlairs && <PostFlairPicker options={postFlairs} />}
           <SubmitProfilePreference destination={communityAddress} />
           <div className={`${styles.box} ${styles.notice}`}>{t('submit_notice')}</div>
           <div>*{t('required')}</div>
           <div className={styles.submit}>
-            <button className={styles.submitButton} onClick={onSubmit} disabled={isUploadingMedia || Boolean(linkRequirementError) || Boolean(galleryError)}>
+            <button
+              className={styles.submitButton}
+              onClick={onSubmit}
+              disabled={isUploadingMedia || Boolean(linkRequirementError) || Boolean(galleryError) || needsPostFlair}
+            >
               {t('submit')}
             </button>
           </div>

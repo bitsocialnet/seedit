@@ -6,6 +6,7 @@ import { startPostingAnalytics } from '../lib/posting-analytics';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { getMaxPostGalleryItems } from '../lib/utils/media-utils';
 import { getPostLinkError, getPostLinkRequirements } from '../lib/utils/post-link-utils';
+import { getPostFlairOptions } from '../lib/utils/publication-flairs';
 import { isValidURL } from '../lib/utils/url-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
 import { getCommunityIdentifier } from './use-community-identifier';
@@ -21,7 +22,7 @@ import { useRequireSignIn } from './use-sign-in';
 const useSubmitPost = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { crosspost, content, gallery, link, nsfw, spoiler, title, communityAddress, publishCommentOptions, setPublishPostStore, resetPublishPostStore } =
+  const { crosspost, content, gallery, link, nsfw, spoiler, title, communityAddress, postFlairDraft, publishCommentOptions, setPublishPostStore, resetPublishPostStore } =
     usePublishPostStore();
   const { communityAddress: routeCommunityAddress } = useResolvedCommunityRoute();
   const requireSignIn = useRequireSignIn();
@@ -57,21 +58,23 @@ const useSubmitPost = () => {
     }
   };
 
-  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft, undefined, community);
+  const postFlairs = getPostFlairOptions(communityAddress, community, postFlairDraft);
+  const needsPostFlair = postFlairs?.required && !postFlairs.selected.length;
+  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft, undefined, community, postFlairs);
 
   const [showErrors, setShowErrors] = useState(false);
   const invalidField = !title?.trim() ? 'title' : link && !isValidURL(link) ? 'link' : !communityAddress?.trim() ? 'community' : undefined;
   const submitPost = () => {
     if (!requireSignIn()) return;
     const attempt = startPostingAnalytics({ kind: 'post' });
-    if (invalidField || linkRequirementError || galleryError) {
+    if (invalidField || linkRequirementError || galleryError || needsPostFlair) {
       attempt.finish('post_validation_failed');
       setShowErrors(true);
       return invalidField;
     }
 
     setShowErrors(false);
-    publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery } as Comment;
+    publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery, postFlairDraft } as Comment;
     publishComment(attempt);
   };
 
@@ -95,6 +98,8 @@ const useSubmitPost = () => {
     offlineTitle,
     maxGalleryItems,
     galleryError,
+    postFlairs,
+    needsPostFlair,
     linkRequired: requirements.requirePostLink,
     linkRequirementError,
     invalidField: showErrors ? invalidField : undefined,

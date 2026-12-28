@@ -9,7 +9,7 @@ import {
   useAccount,
   usePublishComment,
 } from '@bitsocial/bitsocial-react-hooks';
-import { withAuthorFlair } from '../lib/utils/author-flair';
+import { type PostFlairOptions, withPublicationFlairs } from '../lib/utils/publication-flairs';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import useChallengesStore from '../stores/use-challenges-store';
 
@@ -30,10 +30,11 @@ const usePublishCommentWithChallengeAbandon = (
   onAbandon?: () => void,
   cancelRetry?: (abandon: () => Promise<void>) => Promise<void>,
   community?: Community,
+  postFlairs?: PostFlairOptions,
 ) => {
   const account = useAccount();
   const accountId = account?.id;
-  const preparedOptions = withAuthorFlair(publishCommentOptions, account, community);
+  const preparedOptions = withPublicationFlairs(publishCommentOptions, account, community, postFlairs);
   const sameDraft = useCallback(
     (submission: Submission) => submission.accountId === accountId && submission.draft === publishCommentOptions,
     [accountId, publishCommentOptions],

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Comment, CommentGalleryItem, Crosspost, PublishCommentOptions } from '@bitsocial/bitsocial-react-hooks';
 import { alertChallengeVerificationFailed } from '../lib/utils/challenge-utils';
+import type { PostFlairDraft } from '../lib/utils/publication-flairs';
 
 type SubmitState = {
   communityAddress: string | undefined;
@@ -10,6 +11,7 @@ type SubmitState = {
   spoiler: boolean | undefined;
   nsfw: boolean | undefined;
   crosspost: Crosspost | undefined;
+  postFlairDraft?: PostFlairDraft;
   /** The post's media after its link. A post has no gallery rather than an empty one. */
   gallery: CommentGalleryItem[] | undefined;
   publishCommentOptions: PublishCommentOptions;
@@ -46,6 +48,8 @@ const usePublishPostStore = create<SubmitState>((set) => ({
       const { communityAddress, title, content, link, spoiler, nsfw, crosspost } = comment;
 
       if (typeof communityAddress === 'string') nextState.communityAddress = communityAddress || undefined;
+      if (nextState.communityAddress !== state.communityAddress) nextState.postFlairDraft = undefined;
+      if ('postFlairDraft' in comment) nextState.postFlairDraft = comment.postFlairDraft;
       if (title !== undefined) nextState.title = title;
       if (content !== undefined) nextState.content = content || undefined;
       if (link !== undefined) nextState.link = link || undefined;
@@ -76,6 +80,7 @@ const usePublishPostStore = create<SubmitState>((set) => ({
   resetPublishPostStore: () =>
     set({
       mediaWarning: undefined,
+      postFlairDraft: undefined,
       communityAddress: undefined,
       title: undefined,
       content: undefined,

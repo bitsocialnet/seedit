@@ -191,6 +191,71 @@ describe('SubmitPage', () => {
     expect(testState.lastOptions?.author).toBeUndefined();
   });
 
+  it('lets authors select several offered post labels independently of their author flair', async () => {
+    testState.account = { id: 'alice', subscriptions: [], 'seeditAuthorFlair:pub': { text: 'helper' } };
+    testState.communityRecord = {
+      address: 'example.bso',
+      publicKey: 'pub',
+      features: { authorFlairs: true, postFlairs: true, requirePostFlairs: true },
+      flairs: { author: [{ text: 'helper' }], post: [{ text: 'news', extra: 'private' }, { text: 'local' }, { text: 'expired', expiresAt: 1 }] },
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    const labels = () => container.querySelectorAll<HTMLInputElement>('[aria-label="post_flairs"] input');
+    expect(labels()).toHaveLength(2);
+    expect(submit.disabled).toBe(true);
+    await act(async () => labels()[0].click());
+    await act(async () => labels()[1].click());
+    expect(submit.disabled).toBe(false);
+    expect(testState.lastOptions?.author).toEqual({ flairs: [{ text: 'helper' }] });
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'news' }, { text: 'local' }]);
+    expect(testState.lastOptions?.validatePreparedComment({}, 'replacement')).toBe(false);
+    await act(async () => submit.click());
+    await act(async () => {
+      await testState.lastOptions?.onChallenge({ challenges: [] }, { title: 'News' });
+      usePublishPostStore.getState().resetPublishPostStore();
+    });
+    await act(async () => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'news' }, { text: 'local' }]);
+    await act(async () => labels()[0].click());
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'local' }]);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso' }));
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+    expect(labels()).toHaveLength(0);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso' }));
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+  });
+
+  it('drops withdrawn or replaced post flairs without carrying them to another key', async () => {
+    testState.communityRecord = { address: 'example.bso', publicKey: 'pub', features: { postFlairs: true }, flairs: { post: [{ text: 'news' }] } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    const pick = () => container.querySelector<HTMLInputElement>('[aria-label="post_flairs"] input')!;
+    expect(pick()).toBeTruthy();
+    await act(async () => pick().click());
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'news' }]);
+    testState.communityRecord = { ...testState.communityRecord, flairs: { post: [{ text: 'local' }] } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Update' }));
+    expect(pick().checked).toBe(false);
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+    testState.communityRecord = { ...testState.communityRecord, publicKey: 'replacement', flairs: { post: [{ text: 'news' }] } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Change' }));
+    expect(pick().checked).toBe(false);
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+  });
+
+  it('explains why a required list with only expired options prevents submitting', async () => {
+    testState.communityRecord = {
+      address: 'example.bso',
+      publicKey: 'pub',
+      features: { requirePostFlairs: true },
+      flairs: { post: [{ text: 'expired', expiresAt: 1 }] },
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    expect(container.textContent).toContain('post_flairs_unavailable');
+    expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')?.disabled).toBe(true);
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+  });
+
   it('isolates unrelated fields and the text preview from title changes while keeping publish options current', async () => {
     await act(async () => {
       usePublishPostStore.getState().setPublishPostStore({ content: 'Draft text' });
