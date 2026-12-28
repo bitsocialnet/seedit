@@ -202,7 +202,7 @@ interface CandidateRowsProps {
 
 const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => {
   const { t } = useTranslation();
-  const { list, error, winner, listedWinner, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
+  const { list, error, listedWinner, isListBehindVotes, visibleCandidates } = useDirectoryCandidates(directoryCode, query, {
     tally: voting.tally,
     orderByVotes: voting.isTestnet === false,
   });
@@ -220,8 +220,7 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
   return (
     <>
       <DirectoryVoteStatus voting={voting} directoryCode={directoryCode} className={`${styles.notice} ${styles.voteStatus}`} linkClassName={styles.textLink} />
-      {/* The route follows the published list, so a vote it does not carry yet must not read as where s/ leads. */}
-      {listedWinner && winner && winner.address !== listedWinner.address && (
+      {isListBehindVotes && listedWinner && (
         <p className={styles.notice}>
           {t('directory_vote_winner_pending', { directoryCode, address: getDisplayAddress(listedWinner.address), interpolation: { escapeValue: false } })}
         </p>
@@ -233,9 +232,9 @@ const CandidateRows = ({ directoryCode, query, voting }: CandidateRowsProps) => 
           {visibleCandidates.map((row) => {
             const { candidate, community, rankIndex, isWinner, nominated } = row;
             // Only the published winner is joined as the directory's choice, so any other row subscribes to its exact address.
-            const isListedWinner = candidate.address === listedWinner?.address;
+            const isListedWinner = candidate === listedWinner;
             return (
-              <li key={candidate.address} className={styles.candidate}>
+              <li key={`${candidate.address}:${candidate.publicKey}`} className={styles.candidate}>
                 <span className={styles.rank} aria-label={`Rank ${rankIndex + 1}`}>
                   {rankIndex + 1}
                 </span>

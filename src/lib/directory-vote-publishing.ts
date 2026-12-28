@@ -136,7 +136,11 @@ export const isDirectoryVoteExpired = (criteria: Criteria, blockNumber: number, 
  * Turn a typed community address into a vote target: `name.bso`, `s/name.bso`, a raw public key, or the
  * `s/name` shorthand Seedit shows and links for a .bso name. Undefined for an address that names no community.
  */
-export const resolveDirectoryCommunity = async (input: string, nameResolvers: readonly NameResolver[] | undefined): Promise<Community | undefined> => {
+export const resolveDirectoryCommunity = async (
+  input: string,
+  nameResolvers: readonly NameResolver[] | undefined,
+  abortSignal?: AbortSignal,
+): Promise<Community | undefined> => {
   const address = resolveCommunityRouteAddress(input.trim().replace(/^\/*(?:s\/)?|\/+$/g, ''));
   if (!address) return undefined;
 
@@ -148,7 +152,7 @@ export const resolveDirectoryCommunity = async (input: string, nameResolvers: re
   const resolver = nameResolvers?.find((candidate) => candidate.canResolve({ name }));
   if (!resolver) return undefined;
 
-  const record = await resolver.resolve({ name, log });
+  const record = await resolver.resolve({ name, abortSignal, log });
   if (!record?.publicKey) return undefined;
 
   return CommunitySchema.safeParse({ name, publicKey: record.publicKey }).data;

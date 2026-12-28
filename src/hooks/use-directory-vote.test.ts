@@ -15,7 +15,7 @@ const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise
 
 const testState = vi.hoisted(() => ({
   account: undefined as unknown,
-  resolveDirectoryCommunity: undefined as unknown as (address: string) => Promise<unknown>,
+  resolveDirectoryCommunity: undefined as unknown as (address: string, abortSignal?: AbortSignal) => Promise<unknown>,
   publishDirectoryVote: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
   voter: {} as unknown,
 }));
@@ -42,7 +42,7 @@ vi.mock('../lib/pubsub-voter', () => ({
 
 vi.mock('../lib/directory-vote-publishing', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/directory-vote-publishing')>()),
-  resolveDirectoryCommunity: (address: string) => testState.resolveDirectoryCommunity(address),
+  resolveDirectoryCommunity: (address: string, _nameResolvers: unknown, abortSignal?: AbortSignal) => testState.resolveDirectoryCommunity(address, abortSignal),
   publishDirectoryVote: (...args: unknown[]) => testState.publishDirectoryVote(...args),
 }));
 
@@ -283,6 +283,40 @@ describe('useDirectoryVote toggleVote against the stored vote', () => {
     });
     await switchTo(second);
     expect(state.pendingVote).toBeUndefined();
+    act(() => root.unmount());
+  });
+
+  it('still marks a vote as being sent when the page is left and opened again', async () => {
+    await start();
+    let finish: (result: unknown) => void = () => {};
+    testState.publishDirectoryVote.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    let vote: Promise<unknown> | undefined;
+    await act(async () => void (vote = state.toggleVote(other)));
+
+    await act(async () => root.render(null));
+    await render();
+    expect(state.pendingVote).toEqual({ source: 'row', key: other.publicKey });
+
+    await act(async () => {
+      finish({ status: 'published', topic: 'topic-a', blockNumber: 3600 });
+      await vote;
+    });
+    expect(state.pendingVote).toBeUndefined();
+    act(() => root.unmount());
+  });
+
+  it('frees the buttons when the page is left while the community still resolves', async () => {
+    await start();
+    testState.resolveDirectoryCommunity = (_address, abortSignal) =>
+      new Promise((_resolve, reject) => abortSignal?.addEventListener('abort', () => reject(new Error('aborted'))));
+    let vote: Promise<unknown> | undefined;
+    await act(async () => void (vote = state.voteForAddress('other.bso', { source: 'row', key: 'other.bso' })));
+    expect(state.pendingVote).toEqual({ source: 'row', key: 'other.bso' });
+
+    await act(async () => root.render(null));
+    await render();
+    expect(state.pendingVote).toBeUndefined();
+    expect(await vote).toEqual({ status: 'cancelled' });
     act(() => root.unmount());
   });
 
