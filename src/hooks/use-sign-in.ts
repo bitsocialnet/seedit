@@ -302,7 +302,8 @@ export const continueWithoutEmail = (displayName: string) =>
       await setAccount({
         ...current,
         author: { ...current.author, displayName },
-        forgeHosting: { ...hosting, deviceOnly: true },
+        // A restored key keeps its own marker: a service may know it.
+        forgeHosting: hosting.imported ? hosting : { ...hosting, deviceOnly: true },
       } as Parameters<typeof setAccount>[0]);
     });
   });
@@ -334,7 +335,7 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete', mfaCode?: st
   if (!account) return;
   const { signedIn, authKeys, imported } = readForgeHosting(account);
   if (!signedIn && !imported) return;
-  const candidates = Object.values(getAccounts());
+  const candidates = Object.values(getAccounts()).filter((candidate) => candidate.id !== account.id);
   // Someone who continued without email before logging in goes back to that identity; no other control reaches it.
   const ownIdentity = candidates.find((candidate) => readForgeHosting(candidate).deviceOnly);
   const unusedGuest = candidates.find((candidate) => {

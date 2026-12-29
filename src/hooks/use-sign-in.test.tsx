@@ -190,6 +190,16 @@ describe('continueWithoutEmail', () => {
     expect(testState.accounts['account-1'].forgeHosting).toMatchObject({ deviceOnly: true });
   });
 
+  it('leaves a restored key that log-out can still switch away from', async () => {
+    testState.accounts['account-1'].forgeHosting = { imported: true };
+    testState.accounts.guest = hiddenAccount('guest', { forgeHosting: { browsingGuest: true } });
+    await continueWithoutEmail('Me');
+    expect(testState.accounts['account-1'].forgeHosting).toMatchObject({ imported: true });
+    expect(testState.accounts['account-1'].forgeHosting.deviceOnly).toBeUndefined();
+    await logOut();
+    expect(testState.activeAccountId).toBe('guest');
+  });
+
   it('refuses a signed-in account', async () => {
     testState.accounts['account-1'].forgeHosting = signedInHosting;
     await expect(continueWithoutEmail('Me')).rejects.toThrow('already logged in');
