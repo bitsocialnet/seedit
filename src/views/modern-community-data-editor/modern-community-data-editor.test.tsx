@@ -125,6 +125,21 @@ describe('ModernCommunityDataEditor', () => {
     expect(container.textContent).toContain('community_thumbnail_local_only');
   });
 
+  it('blocks a proxy-only edit from the web while thumbnail requests are enabled', async () => {
+    testState.community.settings.fetchThumbnailUrls = true;
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const original = JSON.parse(editor().value);
+    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrlsProxyUrl: 'https://proxy.example' } }));
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+
+    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrls: false, fetchThumbnailUrlsProxyUrl: 'https://proxy.example' } }));
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.settings.fetchThumbnailUrls).toBe(false);
+  });
+
   it('keeps editing and saving the open community when its communityAddress is changed in the JSON', async () => {
     await act(async () => root.render(createElement(ModernCommunityDataEditor)));
     const edited = JSON.stringify({ ...JSON.parse(editor().value), title: 'Edited title', communityAddress: 'other.bso' });

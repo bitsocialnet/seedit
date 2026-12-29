@@ -296,8 +296,10 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     )
       return new SaveCancelledError();
     // Both the checkbox and JSON editor write the draft. Check consent and the active node at the point of saving.
+    // Omitting the flag from a proxy edit does not explicitly turn existing requests off.
+    const fetchesThumbnails = edit.settings?.fetchThumbnailUrls ?? settings?.fetchThumbnailUrls;
     const newRequests = settings?.fetchThumbnailUrls !== true || edit.settings?.fetchThumbnailUrlsProxyUrl !== settings.fetchThumbnailUrlsProxyUrl;
-    if (edit.settings?.fetchThumbnailUrls === true && (canFetchThumbnails || newRequests)) {
+    if (fetchesThumbnails === true && (canFetchThumbnails || newRequests)) {
       const current = canFetchThumbnails ? getActiveAccount() : undefined;
       if (
         !current ||
