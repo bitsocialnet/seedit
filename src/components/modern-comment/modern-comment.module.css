@@ -144,7 +144,7 @@
 .content {
   margin-top: 2px;
   color: var(--m-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }

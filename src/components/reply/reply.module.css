@@ -155,12 +155,12 @@
 .md {
   margin-top: 5px;
   margin-bottom: 5px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--text-markdown);
   max-width: 60em;
   word-wrap: break-word;
-  line-height: 20px;
+  line-height: 1.25rem;
   filter: var(--filter80);
 }
 
