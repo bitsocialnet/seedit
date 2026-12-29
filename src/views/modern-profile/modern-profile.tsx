@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAccount, useAccountVotes, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { DmEntry } from '../../components/dm-controls';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
@@ -230,7 +231,20 @@ const ModernProfile = () => {
     contributions: profile.contributions,
     accountAgeTimestamp: profile.oldestCommentTimestamp,
   };
-  const blockButton = isOtherAuthor && <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />;
+  const authorActions = isOtherAuthor && (
+    <>
+      {DmEntry && (
+        <DmEntry profile={profile}>
+          {(start) => (
+            <button type='button' className={modernStyles.secondaryButton} onClick={start}>
+              <span className={modernStyles.sentenceCase}>{t('dm_message')}</span>
+            </button>
+          )}
+        </DmEntry>
+      )}
+      <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />
+    </>
+  );
 
   const rail = (
     <>
@@ -239,7 +253,7 @@ const ModernProfile = () => {
         displayName={profile.displayName || userAddress}
         description={profile.description}
         bannerUrl={profile.bannerUrl}
-        actions={blockButton}
+        actions={authorActions}
         {...stats}
       />
       {ownProfileAddress && <ModernProfileSettings profileAddress={ownProfileAddress} avatarUrl={profile.avatarUrl} />}
@@ -261,7 +275,7 @@ const ModernProfile = () => {
         <div className={styles.headerActions}>
           <ModernProfileShareButton address={address} />
           {ownProfileAddress && <ProfileSettingsLink profileAddress={ownProfileAddress} />}
-          {blockButton}
+          {authorActions}
         </div>
       </ModernUserHeader>
       <ModernUserTabs tabs={tabs} label={profileTitle} linkState={location.state} />

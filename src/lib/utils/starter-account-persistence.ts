@@ -1,6 +1,7 @@
 import { deleteAccount } from '@bitsocial/bitsocial-react-hooks';
 import accountsDatabase from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-database.js';
 import accountsStore from '@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js';
+import { dmStorageKeys } from '../dm-storage-keys';
 import { persistRebasedStarterAccount, type StarterAccount } from './starter-account';
 import { retireCommunityPreferences, withRetirementLock } from './community-preferences';
 
@@ -48,6 +49,34 @@ export const persistStarterAccountUpdate = (accountId: string, computeAccount: (
   return write;
 };
 
+const retireAccount = async (accountId: string, accountName: string) => {
+  const author = getStoreAccountById(accountId)?.signer?.address;
+  const finishRetirement = retireCommunityPreferences(accountId);
+  let survives: boolean | undefined = true;
+  const remove = async (erase?: () => Promise<void>) => {
+    if (accountsStore.getState().accountNamesToAccountIds[accountName] !== accountId || getStoreAccountById(accountId)?.signer?.address !== author)
+      throw new Error('The account changed.');
+    try {
+      await deleteAccount(accountName);
+      survives = false;
+    } catch (error) {
+      // The hooks can fail after removing the account from durable storage.
+      survives = await accountExists(accountId);
+      throw error;
+    } finally {
+      // Unlike preferences, the device cannot be restored after erasure.
+      // Keep it when metadata is unavailable and the account is still loaded.
+      if (survives === false || (survives === undefined && !getStoreAccountById(accountId))) await erase?.();
+    }
+  };
+  try {
+    if (author) await (await import('../dm-erasure')).withDmErasure({ author, ...dmStorageKeys(accountId) }, remove);
+    else await remove();
+  } finally {
+    finishRetirement?.(survives);
+  }
+};
+
 /** Delete an account once its in-flight default-community writes have landed, so none of them can restore the deleted database row. */
 export const deleteAccountAfterStarterWrites = (accountName: string): Promise<void> => {
   const accountId = accountsStore.getState().accountNamesToAccountIds[accountName];
@@ -59,17 +88,7 @@ export const deleteAccountAfterStarterWrites = (accountName: string): Promise<vo
     try {
       const pendingWrites = [...pendingWriteAccountIds].filter(([, writeAccountId]) => writeAccountId === accountId).map(([write]) => write);
       await Promise.allSettled(pendingWrites);
-      await withRetirementLock(accountId, async () => {
-        const finishRetirement = retireCommunityPreferences(accountId);
-        try {
-          await deleteAccount(accountName);
-          finishRetirement?.(false);
-        } catch (error) {
-          // A late failure can follow removal of the account itself. Never restore its data in that case.
-          finishRetirement?.(await accountExists(accountId));
-          throw error;
-        }
-      });
+      await withRetirementLock(accountId, () => retireAccount(accountId, accountName));
     } finally {
       accountDeletions.delete(accountId);
     }

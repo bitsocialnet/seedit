@@ -39,6 +39,12 @@
   color: var(--text-primary);
 }
 
+.message {
+  margin-top: 5px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
 .createProfileError {
   grid-column: 1 / -1;
   color: var(--red);

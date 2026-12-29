@@ -208,6 +208,19 @@
   border-bottom: 1px solid var(--m-border);
 }
 
+.wrappedTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 540px), (pointer: coarse) {
+  .wrappedTabs .tab {
+    height: auto;
+    min-height: 44px;
+  }
+}
+
 .tabs {
   display: flex;
   gap: 4px;

@@ -1,0 +1,330 @@
+.classic,
+.modern {
+  --line: var(--m-border, var(--gray-border));
+  --muted: var(--m-text-secondary, var(--text-primary));
+  --accent: var(--m-accent, var(--link-primary));
+  --space: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--m-text, var(--text-default));
+}
+
+.classic {
+  padding: 8px 10px;
+  max-width: 650px;
+  font:
+    13px/1.45 verdana,
+    arial,
+    sans-serif;
+}
+
+.modern {
+  --space: 14px;
+  padding: 16px;
+  font: 400 14px/1.5 var(--m-font);
+}
+
+:is(.classic, .modern) :is(h2, h3, p, ul) {
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+:is(.classic, .modern) h2 {
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+:is(.classic, .modern) small,
+.notice {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.notice {
+  margin: 3px 0 var(--space);
+}
+
+:is(.classic, .modern) .danger {
+  color: var(--m-danger, var(--red-nsfw));
+}
+
+.classic button.danger {
+  background-color: var(--background-contrast);
+  border: 1px solid var(--gray-border);
+  padding: 3px 6px;
+}
+
+.modern button::first-letter {
+  text-transform: uppercase;
+}
+
+.address {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font:
+    0.92em/1.45 ui-monospace,
+    monospace;
+  user-select: text;
+}
+
+.actions,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.actions .address {
+  flex: 1 1 200px;
+}
+
+.modern button {
+  min-height: 36px;
+  border: 1px solid var(--m-border-strong);
+  border-radius: 999px;
+  color: var(--m-text);
+  background: var(--m-surface);
+  font-weight: 600;
+  padding: 6px 14px;
+  line-height: 1.35;
+}
+
+.modern button:hover:enabled {
+  background: var(--m-surface-hover);
+}
+
+.modern .primary {
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  border-color: transparent;
+}
+
+.modern .primary:hover:enabled {
+  background: var(--m-accent-hover);
+}
+
+.modern :is(input, select, textarea) {
+  background-color: var(--m-surface);
+  color: var(--m-text);
+  border: 1px solid var(--m-border-strong);
+  border-radius: 10px;
+  padding: 9px;
+}
+
+.classic .primary {
+  font-weight: bold;
+}
+
+:is(.classic, .modern) :is(input, select, textarea) {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+:is(.classic, .modern) textarea {
+  resize: vertical;
+  min-height: 60px;
+  line-height: 1.45;
+}
+
+:is(.classic, .modern) :is(button:enabled, summary) {
+  cursor: pointer;
+}
+
+:is(.classic, .modern) button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:is(.classic, .modern) :is(button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--m-focus, var(--link-primary));
+  outline-offset: 2px;
+}
+
+.setup,
+.composer,
+.empty,
+.thread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space);
+  padding-block: var(--space);
+}
+
+.setup {
+  max-width: 62ch;
+}
+
+.setup label,
+.composer label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  color: var(--muted);
+}
+
+.settings {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space);
+  margin-top: var(--space);
+}
+
+.settings > :not(summary) {
+  margin-top: var(--space);
+}
+
+.settings summary {
+  color: var(--m-link, var(--link-primary));
+  width: fit-content;
+}
+
+.scroller {
+  display: flex;
+  flex-direction: column-reverse;
+  max-height: 52vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.mine,
+.theirs {
+  width: fit-content;
+  max-width: 86%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  border-inline-start: 2px solid var(--line);
+  background-color: var(--m-surface-raised, var(--background-contrast));
+  padding: 6px 10px;
+}
+
+.mine {
+  margin-inline-start: auto;
+  border-color: var(--accent);
+}
+
+.mine > strong {
+  color: var(--accent);
+}
+
+.modern :is(.mine, .theirs) {
+  border: none;
+  border-radius: 15px 15px 15px 3px;
+  padding: 10px 14px;
+}
+
+.modern .mine {
+  border-radius: 15px 15px 3px;
+  background-color: color-mix(in srgb, var(--m-accent) 11%, var(--m-surface));
+}
+
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+.threads {
+  list-style: none;
+}
+
+.threads li {
+  border-top: 1px solid var(--line);
+}
+
+.threads button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: var(--space) 2px;
+  color: inherit;
+  font-weight: normal;
+}
+
+.threads button:hover {
+  background: var(--m-surface-hover, var(--background-contrast));
+}
+
+.threads strong {
+  color: var(--accent);
+}
+
+.preview {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+@media (max-width: 540px) {
+  .modern {
+    --space: 10px;
+    padding: 12px;
+  }
+}
+
+@media (max-width: 540px), (pointer: coarse) {
+  :is(.classic, .modern) :is(input, textarea, select) {
+    font-size: 16px;
+  }
+
+  :is(.classic, .modern) :is(input, select, button, summary) {
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+
+  .settings summary {
+    padding-block: 12px;
+  }
+
+  .classic :is(input, textarea, select) {
+    border: 1px solid var(--border-primary);
+    border-radius: 0;
+    padding: 6px;
+    background: var(--background);
+    color: var(--text-markdown);
+  }
+
+  /* WebKit can lock the native picker to 23px even with a min-height. */
+  .setup .host select {
+    appearance: none;
+    grid-area: 2 / 1;
+    padding-inline-end: 36px;
+  }
+
+  .host::after {
+    content: '';
+    pointer-events: none;
+    grid-area: 2 / 1;
+    place-self: center end;
+    margin-inline-end: 16px;
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .classic button:where(:not(.threads button)) {
+    appearance: none;
+    border: 1px solid var(--border-primary);
+    border-radius: 0;
+    padding: 6px 12px;
+    background: var(--background-contrast);
+    color: var(--text-default);
+    font-size: 14px;
+  }
+}

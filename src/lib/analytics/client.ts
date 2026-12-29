@@ -144,7 +144,8 @@ export const getAnalyticsPath = (pathname: string): string => {
     case 'settings':
       return rest.length === 0 || (rest.length === 1 && SETTINGS_SECTIONS.has(rest[0])) ? '/settings' : NOT_FOUND;
     case 'inbox':
-      if (rest.length === 0) return '/inbox';
+      // Private inbox views share the generic inbox bucket. No contact or request state is reported.
+      if (rest.length === 0 || (rest.length === 1 && (rest[0] === 'messages' || rest[0] === 'requests'))) return '/inbox';
       return rest.length === 1 && INBOX_TABS.has(rest[0]) ? `/inbox/${rest[0]}` : NOT_FOUND;
     case 'profile':
       // /profile and its tabs redirect to the account's own profile, so the redirect is one view.

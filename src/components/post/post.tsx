@@ -37,6 +37,7 @@ import ExpandButton from '../expand-button';
 import Expando from '../expando';
 import Flair, { type FlairData, getPostFlairs, PostFlairs } from '../flair';
 import CommentTools from '../comment-tools';
+import { DmEntry } from '../dm-controls';
 import Thumbnail from '../thumbnail';
 import CrosspostPreview from '../crosspost-preview';
 import styles from './post.module.css';
@@ -429,6 +430,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   {pinned && <span className={styles.announcement}> - {t('announcement')}</span>}
                 </div>
                 <CommentTools
+                  MessageAction={DmEntry}
                   author={author}
                   cid={cid}
                   comment={post}
