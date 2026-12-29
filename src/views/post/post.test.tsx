@@ -190,6 +190,26 @@ describe('Post reply identity', () => {
     expect(document.activeElement).toBe(action === 'scroll' ? editor : document.body);
   });
 
+  it.each(['click', 'focus', 'keydown'])('still windows a growing thread after a %s outside an editor', async (action) => {
+    await render();
+    const row = getReplyInput('first').parentElement!;
+    await act(async () => {
+      if (action === 'focus') {
+        row.tabIndex = -1;
+        row.focus();
+      } else if (action === 'click') {
+        row.click();
+      } else {
+        row.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
+      }
+    });
+    testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
+    await render();
+
+    expect(getReplyInput('first')).not.toBeNull();
+    expect(replyOrder().length).toBeLessThan(30);
+  });
+
   it('retains the active reply editor when a short thread grows beyond the windowing threshold', async () => {
     await render();
     const editor = getReplyInput('first');

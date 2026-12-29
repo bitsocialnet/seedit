@@ -1,4 +1,4 @@
-import { Children, Fragment, forwardRef, isValidElement, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, Fragment, forwardRef, isValidElement, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { Virtuoso, type ListProps } from 'react-virtuoso';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 
@@ -87,9 +87,11 @@ const ThreadReplies = ({ replies, children }: Props) => {
   // Don't swap the tree out from under an open composer when more replies arrive.
   const [retained, setRetained] = useState<'inline' | ReadonlySet<string>>();
   if (retained === 'inline' || (!retained && replies.length <= INLINE_LIMIT)) {
-    const stayInline = () => setRetained('inline');
+    const protectEditor = ({ target }: SyntheticEvent<HTMLDivElement>) => {
+      if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) setRetained('inline');
+    };
     return (
-      <div onFocusCapture={stayInline} onKeyDownCapture={stayInline} onClickCapture={stayInline}>
+      <div onFocusCapture={protectEditor} onInputCapture={protectEditor}>
         {replies.map((reply, index) => (
           <Fragment key={keyForReply(index, reply)}>{children(reply)}</Fragment>
         ))}
