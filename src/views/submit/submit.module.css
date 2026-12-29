@@ -101,13 +101,13 @@
 }
 
 .inputTitle {
-  height: 44px;
-  font-size: 18px;
+  height: 2.75rem;
+  font-size: 1.125rem;
 }
 
 .inputText {
-  height: 100px;
-  font-size: 14px;
+  height: 6.25rem;
+  font-size: 0.875rem;
 }
 
 .contentPreview {

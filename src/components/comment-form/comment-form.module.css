@@ -26,12 +26,12 @@
 
 .textarea {
   width: 100%;
-  height: 100px;
+  height: 6.25rem;
   background-color: var(--background);
   color: var(--text-markdown);
   font: normal small verdana,arial,helvetica,sans-serif;
   line-height: 1.42em;
-  font-size: 14px;
+  font-size: 0.875rem;
   word-wrap: break-word;
   box-sizing: border-box;
 }
