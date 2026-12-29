@@ -114,6 +114,26 @@ describe('Post reply identity', () => {
     expect(loadMore).toHaveBeenCalledOnce();
   });
 
+  it.each([2, 60])('keeps state with a pending attempt when deleting an earlier account comment among %i replies', async (count) => {
+    const earlier = { index: 0, timestamp: 1, accountId: 'alice', publishAttemptId: 'a', content: 'earlier' };
+    const later = { index: 1, timestamp: 2, accountId: 'alice', publishAttemptId: 'b', content: 'later' };
+    const published = Array.from({ length: count - 2 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = [earlier, later, ...published];
+    await render();
+    const removed = getReplyInput('earlier');
+    const original = getReplyInput('later');
+    await act(async () => original.focus());
+
+    testState.replies = [{ ...later, index: 0 }, ...published];
+    await render();
+    expect(getReplyInput('later')).toBe(original);
+    expect(removed.isConnected).toBe(false);
+
+    testState.replies = [{ ...later, index: 0, publishAttemptId: 'retry' }, ...published];
+    await render();
+    expect(getReplyInput('later')).not.toBe(original);
+  });
+
   it('preserves an interacted branch outside the visible window across sorts until the reply is removed', async () => {
     const replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
     testState.replies = replies;

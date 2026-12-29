@@ -3,8 +3,13 @@ import { Virtuoso, type ListProps } from 'react-virtuoso';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 
 const INLINE_LIMIT = 40;
-const keyForReply = (index: number, reply: Comment) =>
-  reply.cid ?? (reply.index !== undefined ? `pending-${reply.accountId ?? ''}-${reply.index}` : `pending-position-${index}`);
+// The account index shifts when an earlier attempt is abandoned. Publishing ends
+// the attempt, and only the CID-backed branch can open a reply or edit form.
+const keyForReply = (index: number, reply: Comment) => {
+  if (reply.cid) return reply.cid;
+  if (reply.publishAttemptId) return `attempt-${reply.accountId ?? ''}-${reply.publishAttemptId}`;
+  return reply.index !== undefined ? `pending-${reply.accountId ?? ''}-${reply.index}` : `pending-position-${index}`;
+};
 
 type Props = { replies: Comment[]; children: (reply: Comment) => ReactNode };
 type RetainedRows = ReadonlyMap<string, ReactNode>;
