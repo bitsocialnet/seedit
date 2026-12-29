@@ -97,6 +97,68 @@ describe('Post reply identity', () => {
     root = createRoot(container);
   });
 
+  it('renders only the first window of a large thread and leaves buffered replies behind Load more', async () => {
+    testState.replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index, parentCid: 'post-cid', postCid: 'post-cid' }));
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+
+    await render();
+
+    const visible = replyOrder();
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.length).toBeLessThan(240);
+    expect(visible).toEqual(testState.replies.slice(0, visible.length).map((reply) => reply.cid));
+    expect(loadMore).not.toHaveBeenCalled();
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
+  });
+
+  it('preserves an interacted branch outside the visible window across sorts until the reply is removed', async () => {
+    const replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = replies;
+    await render();
+    const editor = getReplyInput('reply-0');
+    await act(async () => {
+      editor.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(editor, 'Keep this draft');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    testState.replies = replies.map((reply) => ({ ...reply, timestamp: 5000 - reply.timestamp }));
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(editor.closest('[hidden]')).not.toBeNull();
+    expect(getReplyInput('reply-1')).toBeNull();
+    expect(getReplyInput('reply-239')).not.toBeNull();
+    expect(replyOrder().length).toBeLessThan(30);
+
+    testState.replies = replies;
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(editor.closest('[hidden]')).toBeNull();
+    expect(editor.value).toBe('Keep this draft');
+
+    testState.replies = replies.slice(1);
+    await render();
+    expect(editor.isConnected).toBe(false);
+  });
+
+  it('retains the active reply editor when a short thread grows beyond the windowing threshold', async () => {
+    await render();
+    const editor = getReplyInput('first');
+    await act(async () => {
+      editor.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(editor, 'Keep this draft');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
+    await render();
+    expect(getReplyInput('first')).toBe(editor);
+    expect(document.activeElement).toBe(editor);
+    expect(editor.value).toBe('Keep this draft');
+  });
+
   it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
     localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
     localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
