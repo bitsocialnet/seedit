@@ -1,4 +1,4 @@
-import { Children, Fragment, forwardRef, isValidElement, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { Children, forwardRef, isValidElement, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Virtuoso, type ListProps } from 'react-virtuoso';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 
@@ -84,26 +84,16 @@ const ReplyBranch = ({ offscreen, retain, children }: BranchProps) => {
 };
 
 const ThreadReplies = ({ replies, children }: Props) => {
-  // Don't swap the tree out from under an open composer when more replies arrive.
-  const [retained, setRetained] = useState<'inline' | ReadonlySet<string>>();
-  if (retained === 'inline' || (!retained && replies.length <= INLINE_LIMIT)) {
-    const protectEditor = ({ target }: SyntheticEvent<HTMLDivElement>) => {
-      if (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) setRetained('inline');
-    };
-    return (
-      <div onFocusCapture={protectEditor} onInputCapture={protectEditor}>
-        {replies.map((reply, index) => (
-          <Fragment key={keyForReply(index, reply)}>{children(reply)}</Fragment>
-        ))}
-      </div>
-    );
-  }
+  // Keep the same keyed list when a short thread grows, so collapsing a branch
+  // or editing a reply survives crossing the windowing threshold.
+  const [retained, setRetained] = useState<ReadonlySet<string>>(() => new Set());
+  const short = replies.length <= INLINE_LIMIT;
 
   const render = (index: number, reply: Comment, offscreen: boolean) => {
     const key = keyForReply(index, reply);
     const retain = () =>
       setRetained((active) => {
-        if (active === 'inline' || active?.has(key)) return active;
+        if (active.has(key)) return active;
         return new Set(active).add(key);
       });
     return (
@@ -115,7 +105,7 @@ const ThreadReplies = ({ replies, children }: Props) => {
 
   // Resolve saved identities when data changes, outside Virtuoso's scroll updates.
   const retainedRows = new Map<string, ReactNode>();
-  if (retained) {
+  if (retained.size) {
     replies.forEach((reply, index) => {
       const key = keyForReply(index, reply);
       if (retained.has(key)) retainedRows.set(key, render(index, reply, true));
@@ -130,7 +120,8 @@ const ThreadReplies = ({ replies, children }: Props) => {
       components={components}
       computeItemKey={keyForReply}
       defaultItemHeight={128}
-      initialItemCount={10}
+      initialItemCount={short ? replies.length : 10}
+      minOverscanItemCount={short ? INLINE_LIMIT : 0}
       increaseViewportBy={{ top: 500, bottom: 900 }}
       itemContent={(index, reply) => render(index, reply, false)}
     />

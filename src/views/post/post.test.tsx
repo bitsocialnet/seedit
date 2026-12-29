@@ -190,9 +190,10 @@ describe('Post reply identity', () => {
     expect(document.activeElement).toBe(action === 'scroll' ? editor : document.body);
   });
 
-  it.each(['click', 'focus', 'keydown'])('still windows a growing thread after a %s outside an editor', async (action) => {
+  it.each(['click', 'focus', 'keydown'])('preserves branch identity and windows a growing thread after a %s outside an editor', async (action) => {
     await render();
-    const row = getReplyInput('first').parentElement!;
+    const input = getReplyInput('first');
+    const row = input.parentElement!;
     await act(async () => {
       if (action === 'focus') {
         row.tabIndex = -1;
@@ -206,7 +207,7 @@ describe('Post reply identity', () => {
     testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
     await render();
 
-    expect(getReplyInput('first')).not.toBeNull();
+    expect(getReplyInput('first')).toBe(input);
     expect(replyOrder().length).toBeLessThan(30);
   });
 
@@ -223,6 +224,7 @@ describe('Post reply identity', () => {
     expect(getReplyInput('first')).toBe(editor);
     expect(document.activeElement).toBe(editor);
     expect(editor.value).toBe('Keep this draft');
+    expect(replyOrder().length).toBeLessThan(30);
   });
 
   it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
