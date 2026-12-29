@@ -125,20 +125,31 @@ describe('ModernCommunityDataEditor', () => {
     expect(container.textContent).toContain('community_thumbnail_local_only');
   });
 
-  it('blocks a proxy-only edit from the web while thumbnail requests are enabled', async () => {
-    testState.community.settings.fetchThumbnailUrls = true;
+  it('blocks changing or removing the proxy from the web while leaving thumbnail requests enabled', async () => {
+    testState.community.settings = { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://previous.example' };
     await act(async () => root.render(createElement(ModernCommunityDataEditor)));
     const original = JSON.parse(editor().value);
-    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrlsProxyUrl: 'https://proxy.example' } }));
+    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://proxy.example' } }));
     await act(async () => getButton('save').click());
     expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
     expect(container.textContent).toContain('community_thumbnail_local_only');
 
-    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrls: false, fetchThumbnailUrlsProxyUrl: 'https://proxy.example' } }));
+    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrls: true } }));
     await act(async () => getButton('save').click());
-    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
-    expect(testState.lastEditOptions?.settings.fetchThumbnailUrls).toBe(false);
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
   });
+
+  it.each([{}, { fetchThumbnailUrlsProxyUrl: 'https://proxy.example' }, { fetchThumbnailUrls: false }])(
+    'allows replacing settings to disable requests with %j',
+    async (settings) => {
+      testState.community.settings = { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://previous.example' };
+      await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+      await type(JSON.stringify({ ...JSON.parse(editor().value), settings }));
+      await act(async () => getButton('save').click());
+      expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+      expect(testState.lastEditOptions?.settings).toEqual(settings);
+    },
+  );
 
   it('keeps editing and saving the open community when its communityAddress is changed in the JSON', async () => {
     await act(async () => root.render(createElement(ModernCommunityDataEditor)));

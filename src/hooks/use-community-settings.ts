@@ -170,7 +170,8 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     hostedCommunity.state.status === 'off' &&
     settings &&
     isOwnerOrAdmin &&
-    runsOnDesktop(account, communityAddress, community?.publicKey),
+    (communityAddress === address || communityAddress === community?.publicKey) &&
+    runsOnDesktop(account, address, community?.publicKey),
   );
 
   const publishOptions = useCommunitySettingsStore((state) => state.publishCommunityEditOptions);
@@ -252,7 +253,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     actionErrorRef.current = actionError;
   };
   const currentAddress = useCommunitySettingsStore((state) => state.currentAddress);
-  const edit = withoutUnchangedAddress(draftOptions, currentAddress);
+  // The local editor matches the hosting node's address, even when the route and draft use its public key.
+  const draftEdit = withoutUnchangedAddress(draftOptions, currentAddress);
+  const edit = canFetchThumbnails && draftEdit.communityAddress === communityAddress ? { ...draftEdit, communityAddress: address } : draftEdit;
   // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
   // The draft can belong to another community by now, if one was opened during the save.
   const recordAcceptedAddress = () => {
@@ -296,12 +299,12 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     )
       return new SaveCancelledError();
     // Both the checkbox and JSON editor write the draft. Check consent and the active node at the point of saving.
-    // Omitting the flag from a proxy edit does not explicitly turn existing requests off.
-    const fetchesThumbnails = edit.settings?.fetchThumbnailUrls ?? settings?.fetchThumbnailUrls;
+    // The node replaces settings wholesale. A replacement without the flag disables requests.
     const newRequests = settings?.fetchThumbnailUrls !== true || edit.settings?.fetchThumbnailUrlsProxyUrl !== settings.fetchThumbnailUrlsProxyUrl;
-    if (fetchesThumbnails === true && (canFetchThumbnails || newRequests)) {
+    if (edit.settings?.fetchThumbnailUrls === true && (canFetchThumbnails || newRequests)) {
       const current = canFetchThumbnails ? getActiveAccount() : undefined;
       if (
+        draftEdit.communityAddress !== communityAddress ||
         !current ||
         current.id !== account?.id ||
         current.pkc !== account?.pkc ||
