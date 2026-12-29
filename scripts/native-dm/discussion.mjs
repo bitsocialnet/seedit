@@ -169,7 +169,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await button(p, 'Import account key').first().waitFor();
     return { p, release };
   };
-  const account = async (index, ui, switchBeforeSetup = false) => {
+  const account = async (index, ui, exerciseSetupRecovery = false) => {
     await step('Configuring real Seedit account ' + (index + 1) + ' (' + ui + ')');
     const installed = (offline || installing) && index === 0;
     const ctx = installed ? page.context() : await browser.newContext({ locale: 'en-US', serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
@@ -240,7 +240,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await shot(p, ui + '-setup-mobile');
     await p.setViewportSize({ width: 1280, height: 900 });
     let sibling;
-    if (switchBeforeSetup) {
+    if (exerciseSetupRecovery) {
       await step('Switching away and back before the first two-tab enrollment');
       await go(p, 'modern', '/settings');
       await button(p, 'Import account key').first().click();
@@ -299,9 +299,37 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     }
     await panel.getByLabel('Mailbox host').selectOption(hosts[index].origin);
     await panel.getByLabel('Invitation code').fill(hosts[index].registration);
+    if (exerciseSetupRecovery) {
+      await step('Interrupting the first local profile start after delegation');
+      await p.evaluate(() => {
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (bytes) {
+          if (typeof bytes === 'string' && bytes.includes('"startCommunity"')) {
+            const request = JSON.parse(bytes);
+            if (request.method === 'startCommunity') {
+              WebSocket.prototype.send = send;
+              const error = { code: -32603, message: 'Test node restarting' };
+              const data = JSON.stringify({ jsonrpc: '2.0', id: request.id, error });
+              setTimeout(() => this.dispatchEvent(new MessageEvent('message', { data })), 0);
+              return;
+            }
+          }
+          return send.call(this, bytes);
+        };
+      });
+    }
     await step('Enabling mailbox on host ' + (index + 1));
     await button(panel, 'Enable private messages').click();
+    let registrations;
+    if (exerciseSetupRecovery) {
+      await button(panel, 'Update profile').waitFor();
+      registrations = traffic.filter((op) => op === 'enroll').length;
+      await step('Reloading and retrying profile startup without enrolling twice');
+      await p.reload();
+      await button(panel, 'Update profile').click();
+    }
     await panel.getByText('No conversations yet', { exact: true }).waitFor({ timeout: 32000 });
+    if (registrations !== undefined) check(traffic.filter((op) => op === 'enroll').length === registrations, 'repeated enrollment after profile startup failed');
     if (sibling) {
       await sibling.bringToFront();
       last = sibling;

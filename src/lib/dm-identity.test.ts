@@ -256,6 +256,42 @@ describe('DM profile publication', () => {
     expect(pkc.destroy).not.toHaveBeenCalled();
   });
 
+  it('retries a failed first start of its own unpublished local profile without a second delegation', async () => {
+    const { adapter, pkc } = activate();
+    const grant = route();
+    const claim = { ...profile(grant), started: false };
+    claim.start.mockRejectedValueOnce(new Error('node restarting'));
+    pkc.createCommunity.mockResolvedValueOnce({ address: author }).mockResolvedValue(claim);
+    pkc.getCommunity.mockResolvedValue(publicRecord(author, grant));
+    await expect(adapter.publish(grant)).rejects.toThrow('profile-unavailable');
+    expect(claim.publishAnchorRecord).toHaveBeenCalledOnce();
+    claim.prepareAnchorPublish.mockResolvedValue({ hasPersistedAnchorRecord: true, currentAnchorRecordSequence: '0', nextSequence: '5' });
+    await adapter.publish(grant);
+    expect(claim.start).toHaveBeenCalledTimes(2);
+    expect(mocks.signAnchor).toHaveBeenCalledOnce();
+    expect(claim.edit).not.toHaveBeenCalled();
+    expect(pkc.getCommunity).toHaveBeenCalledAfter(claim.start);
+  });
+
+  it.each(['remote', 'published', 'other-route', 'unsigned', 'moved', 'switch'])('does not start a stopped profile on an unsafe retry (%s)', async (reason) => {
+    const { adapter, pkc } = activate(reason === 'remote' ? { pkcOptions: { pkcRpcClientsOptions: [node] } } : {});
+    const grant = route();
+    const claim = {
+      ...profile(reason === 'other-route' ? { ...grant, signature: 'another' } : grant),
+      started: false,
+      updatedAt: reason === 'published' ? 100 : undefined,
+    };
+    claim.prepareAnchorPublish.mockImplementation(async () => {
+      if (reason === 'switch') mocks.selected.mockResolvedValue('bob');
+      return { hasPersistedAnchorRecord: reason !== 'unsigned', currentAnchorRecordSequence: reason === 'moved' ? '5' : '0' };
+    });
+    pkc.createCommunity.mockResolvedValue(claim);
+    await expect(adapter.publish(grant)).rejects.toThrow(reason === 'switch' ? 'account-changed' : 'profile-required');
+    expect(claim.start).not.toHaveBeenCalled();
+    expect(claim.edit).not.toHaveBeenCalled();
+    expect(mocks.signAnchor).not.toHaveBeenCalled();
+  });
+
   it('never creates on an arbitrary RPC, rotates a published anchor, or signs a claim after an account switch', async () => {
     const remote = activate({ pkcOptions: { pkcRpcClientsOptions: [node] } });
     remote.pkc.createCommunity.mockResolvedValue({ address: author });

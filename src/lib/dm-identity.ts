@@ -189,8 +189,21 @@ const accessProfile = async (current: CurrentAccount, publication?: { route: DmR
       await created.start();
       return;
     }
-    if (!isAccountProfile(community, author) || !community.started) throw new IdentityError('profile-required');
+    if (!isAccountProfile(community, author)) throw new IdentityError('profile-required');
     const previous = community.suggested?.bitsocialChat as DmRoute | undefined;
+    if (!community.started) {
+      // The first local start can fail after the owner has already delegated.
+      // Resume only that unpublished claim, never a stopped or moved public profile.
+      if (!publication || !previous || !canCreateLocalProfile(owner) || community.updatedAt) throw new IdentityError('profile-required');
+      const { route } = publication;
+      if (!route.enabled || route.sequence !== 1 || previous.signature !== route.signature) throw new IdentityError('profile-required');
+      publication.verifyRoute(previous, author);
+      const anchor = await community.prepareAnchorPublish();
+      await selectedProfileOwner(current);
+      if (!anchor.hasPersistedAnchorRecord || anchor.currentAnchorRecordSequence !== '0') throw new IdentityError('profile-required');
+      await community.start();
+      return;
+    }
     if (!publication) {
       if (previous) throw new IdentityError('device-changed');
       return;
