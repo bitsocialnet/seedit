@@ -16,14 +16,23 @@ const EMPTY_WALLET: CryptoWallet = { chainTicker: '', address: '', timestamp: 0,
 
 const toWalletEntry = (wallet: CryptoWallet) => ({ address: wallet.address, timestamp: wallet.timestamp, signature: { signature: wallet.signature, type: 'eip191' } });
 
-const getAccountWallets = (account: Account): CryptoWallet[] =>
-  Object.keys(account?.author?.wallets || {}).map((chainTicker) => ({
-    chainTicker,
-    address: account.author.wallets[chainTicker].address,
-    timestamp: account.author.wallets[chainTicker].timestamp,
-    signature: account.author.wallets[chainTicker].signature.signature,
-    savedChainTicker: chainTicker,
-  }));
+const getAccountWallets = (account: Account): CryptoWallet[] => {
+  const saved = account?.author?.wallets ?? {};
+  return Object.keys(saved).flatMap((chainTicker) => {
+    const wallet = saved[chainTicker];
+    // The development signer leaves an empty ETH slot. Keep partial saved entries editable so a save cannot silently drop them.
+    if (wallet == null) return [];
+    return [
+      {
+        chainTicker,
+        address: typeof wallet.address === 'string' ? wallet.address : '',
+        timestamp: typeof wallet.timestamp === 'number' ? wallet.timestamp : 0,
+        signature: typeof wallet.signature?.signature === 'string' ? wallet.signature.signature : '',
+        savedChainTicker: chainTicker,
+      },
+    ];
+  });
+};
 
 const getMissingWalletField = (wallet: CryptoWallet): string | undefined => {
   if (!wallet.chainTicker) return 'chain ticker';

@@ -74,6 +74,28 @@ describe('WalletSettings', () => {
     vi.restoreAllMocks();
   });
 
+  it('ignores a missing built-in wallet without losing the other saved entries or writing to the account', async () => {
+    const wallets = { eth: undefined, base: savedBaseWallet };
+    testState.account.author.wallets = wallets;
+    await act(async () => root.render(createElement(WalletSettings)));
+
+    expect(getButtons('remove')).toHaveLength(1);
+    expect(getInputWithValue('basewallet')).toBeDefined();
+    expect(wallets).toStrictEqual({ eth: undefined, base: savedBaseWallet });
+    expect(testState.setAccount).not.toHaveBeenCalled();
+  });
+
+  it('keeps an incomplete saved wallet editable and blocks a save that would drop its missing proof', async () => {
+    testState.account.author.wallets.base = { address: 'basewallet', timestamp: 1700000001 };
+    await act(async () => root.render(createElement(WalletSettings)));
+
+    expect(getInputWithValue(WALLET_ADDRESS)).toBeDefined();
+    expect(getInputWithValue('basewallet')).toBeDefined();
+    await act(async () => getButton('save').click());
+    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('missing signature'));
+    expect(testState.setAccount).not.toHaveBeenCalled();
+  });
+
   it('does not report "saved" when the account write fails', async () => {
     testState.setAccount.mockRejectedValue(new Error('account write failed'));
     await act(async () => root.render(createElement(WalletSettings)));
