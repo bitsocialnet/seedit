@@ -280,18 +280,29 @@ export const resumeDm = async (owner: DmOwner) => {
   await start(session, true);
 };
 
-const changeAccount = (event?: 'logout') => {
+const changeAccount = (event?: 'logout' | { published: string }) => {
   const owner = event === 'logout' ? undefined : readDmIdentity();
   const prior = selectedOwner;
   selectedOwner = owner;
   // A reconnect or publication can run before a sibling's logout event.
   // Keep the previous generation check across same-account refreshes.
-  if (active && owner?.id === active.owner.id && owner.author === active.owner.author && !current(active, true)) return;
+  let peer: string | undefined;
+  if (active && owner?.id === active.owner.id && owner.author === active.owner.author) {
+    if (!current(active, true)) return;
+    if (typeof event === 'object') {
+      // Another tab can finish setup after a post or profile chose the
+      // recipient here. Only carry that target into the first installation.
+      // A late event for the loaded route must not reset an in-progress draft.
+      if (event.published === active.published) return;
+      const { data } = get();
+      if (!active.published && canResume(active) && (!data || data.route.signature === event.published)) peer = get().peer;
+    }
+  }
   if (prior && (prior.id !== owner?.id || prior.author !== owner.author)) invalidateDmSession(prior);
   if (owner && suspended === owner.id) return;
   suspended = undefined;
   active = undefined;
-  set({ ...initial(), owner, phase: owner ? 'loading' : 'no-account' }, true);
+  set({ ...initial(), owner, peer, phase: owner ? 'loading' : 'no-account' }, true);
   setDmOwner(owner, isDmBlocked);
   if (!owner) return;
   // A normal feed visit by an unenrolled account never loads the WASM or contacts a host.
@@ -333,7 +344,7 @@ const acrossTabs = ({ key, newValue }: StorageEvent) => {
   const marker = dmMarker(active.owner);
   if (key === dmGenerationKey(active.owner) || key === dmErasurePrefix + active.owner.author) current(active);
   else if (key === null || (key === retiredKey(active.owner.id) && newValue) || (key === marker && !newValue)) suspend(active);
-  else if (key === marker) changeAccount();
+  else if (key === marker && newValue) changeAccount({ published: newValue });
   else if (key.startsWith(marker + '/')) {
     const { data } = get();
     if (data) updateReads(active, data);

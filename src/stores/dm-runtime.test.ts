@@ -683,6 +683,43 @@ describe('private inbox lifecycle', () => {
     expect(fake.load).not.toHaveBeenCalled();
   });
 
+  it('keeps the selected author when another tab finishes first setup', async () => {
+    fake.hasVault.mockResolvedValue(false);
+    stop = watchDmRuntime();
+    leave = enterDmInbox('messages', 'profile');
+    await vi.waitFor(() => expect(get().phase).toBe('setup'));
+    await openDm(peer);
+    expect(get().peer).toBe(peer);
+    const key = dmGenerationKey(alice);
+    const first = 'setup/' + crypto.randomUUID();
+    localStorage.setItem(key, first);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: first }));
+    localStorage.setItem(dmMarker(alice), data.route.signature);
+    window.dispatchEvent(new StorageEvent('storage', { key: dmMarker(alice), newValue: data.route.signature }));
+    await vi.waitFor(() => expect(get().phase).toBe('active'));
+    expect(get().peer).toBe(peer);
+    expect(fake.lookup).toHaveBeenCalledWith(peer);
+    expect(box.enroll).not.toHaveBeenCalled();
+  });
+
+  it('preserves a draft on a delayed notification for the already loaded route, but clears it on a device change', async () => {
+    await mounted();
+    await openDm(peer);
+    setDmDraft(peer, 'still typing');
+    const key = dmMarker(alice);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: data.route.signature }));
+    await vi.waitFor(() => expect(get().phase).toBe('active'));
+    expect(get().peer).toBe(peer);
+    expect(get().drafts[peer]).toBe('still typing');
+    data.route = { ...data.route, signature: 'different-device', sequence: 3 };
+    localStorage.setItem(key, data.route.signature);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: data.route.signature }));
+    await vi.waitFor(() => expect(get().phase).toBe('active'));
+    expect(get().peer).toBeUndefined();
+    expect(get().drafts).toEqual({});
+    expect(box.queue).not.toHaveBeenCalled();
+  });
+
   it('still invalidates the signed-in account on switch after its local DM session was suspended', async () => {
     await mounted();
     const key = dmGenerationKey(alice);

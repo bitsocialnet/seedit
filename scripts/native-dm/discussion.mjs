@@ -169,7 +169,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await button(p, 'Import account key').first().waitFor();
     return { p, release };
   };
-  const account = async (index, ui, exerciseSetupRecovery = false) => {
+  const account = async (index, ui, { exerciseSetupRecovery = false, profilePeer } = {}) => {
     await step('Configuring real Seedit account ' + (index + 1) + ' (' + ui + ')');
     const installed = (offline || installing) && index === 0;
     const ctx = installed ? page.context() : await browser.newContext({ locale: 'en-US', serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
@@ -256,10 +256,18 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
       await panel.getByLabel('Invitation code').waitFor();
       await panel.getByText(author, { exact: true }).waitFor();
     }
-    if (lifecycle && index === 0) {
-      await step('Opening the private inbox in a second tab before first enrollment');
+    if (profilePeer || (lifecycle && index === 0)) {
       sibling = await newPage(ctx);
-      await go(sibling, 'modern', '/inbox/messages');
+      if (profilePeer) {
+        await step('Selecting a verified author in a second tab before enabling messages');
+        await go(sibling, 'old', '/u/' + profilePeer);
+        await button(sibling, /^message$/i)
+          .first()
+          .click();
+      } else {
+        await step('Opening the private inbox in a second tab before first enrollment');
+        await go(sibling, 'modern', '/inbox/messages');
+      }
       await inbox(sibling).getByLabel('Invitation code').waitFor();
       await p.bringToFront();
       last = p;
@@ -333,7 +341,11 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     if (sibling) {
       await sibling.bringToFront();
       last = sibling;
-      await inbox(sibling).getByText('No conversations yet', { exact: true }).waitFor();
+      if (profilePeer) {
+        await step('Checking the author selected before the other tab finished setup');
+        await inbox(sibling).getByLabel('Write a private message').waitFor();
+        await inbox(sibling).getByText(profilePeer, { exact: true }).waitFor();
+      } else await inbox(sibling).getByText('No conversations yet', { exact: true }).waitFor();
       await sibling.close();
       last = p;
     }
@@ -342,7 +354,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     return { ctx, p, author };
   };
   try {
-    const alice = await account(0, senderUi, scenario === 'classic');
+    const alice = await account(0, senderUi, { exerciseSetupRecovery: scenario === 'classic' });
     if (installing) {
       await step('Releasing the delayed worker after successful enrollment');
       check(!(await alice.p.evaluate(() => !!navigator.serviceWorker.controller)), 'already controlled');
@@ -406,7 +418,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
       check(errors.length === 0, errors.join(','));
       return { passed: true, scenario };
     }
-    const bob = await account(1, recipientUi);
+    const bob = await account(1, recipientUi, { profilePeer: scenario === 'discussion' ? alice.author : undefined });
     check(alice.author !== bob.author, 'accounts are not independent');
     await step('Publishing through the ordinary Seedit post form');
     await go(bob.p, 'modern', '/s/' + bob.author + '/submit');
