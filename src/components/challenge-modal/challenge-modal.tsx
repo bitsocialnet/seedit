@@ -81,6 +81,24 @@ interface ChallengeContentProps {
 
 const TRUSTED_IFRAME_HOSTNAMES = new Set(['mintpass.org', 'spamblocker.bitsocial.net']);
 
+const getChallengeDisplayUrl = (value?: string) => {
+  if (!value) return '';
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return '';
+  }
+
+  if (TRUSTED_IFRAME_HOSTNAMES.has(url.hostname)) return url.host;
+  try {
+    return decodeURIComponent(url.href);
+  } catch {
+    // A literal percent sign is valid input to URL but can fail decoding.
+    return url.href;
+  }
+};
+
 const getIframeSessionId = (challengeUrl: string) => {
   try {
     return new URL(challengeUrl).pathname.match(/\/iframe\/([^/?#]+)/)?.[1] ?? '';
@@ -143,6 +161,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
   const [iframeUrlState, setIframeUrl] = useState<string>('');
   const [iframeOrigin, setIframeOrigin] = useState<string>('');
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const loadedIframeRef = useRef<HTMLIFrameElement>(null);
   const handledIframeAutoCompleteRef = useRef(false);
   const onIframeAutoComplete = useEffectEvent((challengeAnswers: string[]) => {
     void sendChallengeAnswers(challenge[1], getAnswersByChallengeIndex(challengeEntries, withIframeAnswers(answers, currentChallengeIndex, challengeAnswers)));
@@ -188,25 +207,6 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
     }
   };
 
-  // Get URL for iframe challenge confirmation (hostname only for whitelisted sites, full URL otherwise)
-  const getChallengeUrl = () => {
-    try {
-      const iframeUrl = currentChallenge?.challenge;
-      if (!iframeUrl) return '';
-      const url = new URL(iframeUrl);
-
-      // Show only the hostname for trusted challenge providers.
-      if (TRUSTED_IFRAME_HOSTNAMES.has(url.hostname)) {
-        return url.hostname;
-      }
-
-      // For other sites, show full URL for transparency
-      return url.href;
-    } catch {
-      return '';
-    }
-  };
-
   const handleLoadIframe = () => {
     const iframeUrl = currentChallenge?.challenge;
     if (!iframeUrl) return;
@@ -229,8 +229,9 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
     try {
       const validatedUrl = new URL(replacedUrl);
 
-      if (validatedUrl.protocol !== 'https:') {
-        throw new Error('Only HTTPS iframe challenges are supported');
+      // The provider needs its own origin for challenge messages. With scripts enabled the frame must be cross-origin.
+      if (validatedUrl.protocol !== 'https:' || validatedUrl.origin === location.origin) {
+        throw new Error('Iframe challenges require a different HTTPS origin');
       }
 
       validatedUrl.pathname = validatedUrl.pathname.replace(/\/{2,}/g, '/');
@@ -248,9 +249,8 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
   };
 
   const sendThemeToIframe = useCallback(() => {
-    if (!iframeRef.current) {
-      return;
-    }
+    // Until load, the frame can still hold the app's initial blank document.
+    if (!iframeRef.current || iframeRef.current !== loadedIframeRef.current) return;
 
     try {
       iframeRef.current.contentWindow?.postMessage(
@@ -267,14 +267,11 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
   }, [iframeOrigin, theme]);
 
   const handleIframeLoad = () => {
+    loadedIframeRef.current = iframeRef.current;
     sendThemeToIframe();
   };
 
-  useEffect(() => {
-    if (iframeRef.current && iframeUrlState && iframeOrigin && !showIframeConfirmation) {
-      sendThemeToIframe();
-    }
-  }, [iframeOrigin, iframeUrlState, sendThemeToIframe, showIframeConfirmation]);
+  useEffect(sendThemeToIframe, [sendThemeToIframe]);
 
   useEffect(() => {
     const expectedSessionId = getIframeSessionId(iframeUrlState);
@@ -304,6 +301,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
 
   // Render iframe challenge
   if (isIframeChallenge) {
+    const displayUrl = getChallengeDisplayUrl(currentChallenge?.challenge);
     return (
       <>
         <ChallengeHeader
@@ -323,8 +321,8 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
               <div className={`${styles.challengeMedia} ${styles.iframeChallengeWarning}`}>
                 {t('iframe_challenge_open_confirmation', {
                   community: communityShortAddress,
-                  url: decodeURIComponent(getChallengeUrl()),
-                  defaultValue: `s/${communityShortAddress} challenge wants to open ${decodeURIComponent(getChallengeUrl())}`,
+                  url: displayUrl,
+                  defaultValue: `s/${communityShortAddress} challenge wants to open ${displayUrl}`,
                 })}
               </div>
             </div>

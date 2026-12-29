@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url": "https://seedit.test/"}
 
 import { EventEmitter } from 'node:events';
 import * as React from 'react';
@@ -229,6 +230,66 @@ describe('ChallengeModal', () => {
     expect(iframe.publication.publishChallengeAnswers).not.toHaveBeenCalled();
   });
 
+  it('refuses a challenge on the app origin and moves on without sending answers', async () => {
+    const abandon = vi.fn();
+    const publishChallengeAnswers = vi.fn();
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      useChallengesStore.getState().addChallenge(createIframeChallenge('https://SEEDIT.test:443/iframe/session-123', publishChallengeAnswers), abandon);
+      useChallengesStore.getState().addChallenge(createChallenge('second prompt'));
+      await renderModal();
+      await clickButton('open');
+
+      expect(container.querySelector('iframe')).toBeNull();
+      expect(alert).toHaveBeenCalledOnce();
+      expect(abandon).toHaveBeenCalledOnce();
+      expect(publishChallengeAnswers).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('second prompt');
+    } finally {
+      alert.mockRestore();
+      error.mockRestore();
+    }
+  });
+
+  it('keeps accepting an HTTPS provider on another origin, even on the same host', async () => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://seedit.test:444/iframe/session-123'));
+    await renderModal();
+    await clickButton('open');
+
+    const iframe = container.querySelector('iframe');
+    expect(new URL(iframe?.src ?? '').origin).toBe('https://seedit.test:444');
+  });
+
+  it('can confirm and cancel a URL containing a literal percent sign', async () => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://check.test/iframe/sample?progress=25%'));
+    await renderModal();
+
+    expect(container.textContent).toContain('https://check.test/iframe/sample?progress=25%');
+    await clickButton('cancel');
+    expect(useChallengesStore.getState().challenges).toHaveLength(0);
+  });
+
+  it('waits for the challenge document to load before sending the theme', async () => {
+    const frame = vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue(window);
+    const post = vi.spyOn(window, 'postMessage').mockImplementation(() => {});
+    try {
+      useChallengesStore.getState().addChallenge(createIframeChallenge('https://check.test/iframe/sample'));
+      await renderModal();
+      await clickButton('open');
+
+      expect(post).not.toHaveBeenCalled();
+      await act(async () => {
+        container.querySelector('iframe')?.dispatchEvent(new Event('load'));
+      });
+      expect(post).toHaveBeenCalledOnce();
+      expect(post).toHaveBeenCalledWith({ type: 'bitsocial-theme', theme: 'light', source: 'bitsocial-seedit' }, 'https://check.test');
+    } finally {
+      post.mockRestore();
+      frame.mockRestore();
+    }
+  });
+
   it('shows only the trusted Spamblocker hostname in the confirmation', async () => {
     useChallengesStore.getState().addChallenge(createIframeChallenge('https://spamblocker.bitsocial.net/api/v1/iframe/session-123?token=large-token'));
 
@@ -237,6 +298,14 @@ describe('ChallengeModal', () => {
     expect(container.textContent).toContain('wants to open spamblocker.bitsocial.net');
     expect(container.textContent).not.toContain('/api/v1/iframe/session-123');
     expect(container.textContent).not.toContain('large-token');
+  });
+
+  it('shows a custom port without revealing the details of a trusted provider URL', async () => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://spamblocker.bitsocial.net:444/iframe/session-123'));
+    await renderModal();
+
+    expect(container.textContent).toContain('wants to open spamblocker.bitsocial.net:444');
+    expect(container.textContent).not.toContain('session-123');
   });
 
   it('keeps the full confirmation URL for untrusted challenge providers', async () => {
