@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "La réponse peut être saisie en majuscules ou en minuscules.",
   "fetch_community_thumbnails": "Récupérer les miniatures des liens sur ce nœud",
   "community_thumbnail_warning": "Désactivé par défaut. Ouvrir les liens publiés par les utilisateurs peut révéler l’adresse IP du nœud aux sites visités et envoyer des requêtes aux services de votre réseau local.",
-  "community_thumbnail_local_only": "Seul le nœud de bureau qui héberge cette communauté peut activer la récupération des miniatures."
+  "community_thumbnail_local_only": "Seul le nœud de bureau qui héberge cette communauté peut activer la récupération des miniatures.",
+  "challenge_authors_label": "Noms et clés publiques des auteurs",
+  "challenge_authors_help": "Séparez les noms ou les clés publiques (12D3KooW…) par des virgules. Vous pouvez utiliser une clé publique sans portefeuille.",
+  "challenge_authors_both": "Dans ce groupe, le nom et la clé publique doivent tous deux correspondre. Si l’un des deux suffit, utilisez des groupes distincts."
 }

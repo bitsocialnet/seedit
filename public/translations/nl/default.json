@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Hoofdletters en kleine letters maken geen verschil in je antwoord.",
   "fetch_community_thumbnails": "Miniaturen van links ophalen op dit knooppunt",
   "community_thumbnail_warning": "Standaard uitgeschakeld. Door links van gebruikers te openen kan je knooppunt zijn IP-adres aan websites bekendmaken en verzoeken naar diensten op je lokale netwerk sturen.",
-  "community_thumbnail_local_only": "Alleen het desktopknooppunt dat deze community host, kan het ophalen van miniaturen inschakelen."
+  "community_thumbnail_local_only": "Alleen het desktopknooppunt dat deze community host, kan het ophalen van miniaturen inschakelen.",
+  "challenge_authors_label": "Namen en openbare sleutels van auteurs",
+  "challenge_authors_help": "Scheid namen of openbare sleutels (12D3KooW…) met komma’s. Je kunt een openbare sleutel zonder wallet gebruiken.",
+  "challenge_authors_both": "In deze groep moeten de naam en de openbare sleutel allebei overeenkomen. Gebruik aparte groepen als één overeenkomst volstaat."
 }

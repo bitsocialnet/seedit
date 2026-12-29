@@ -686,5 +686,8 @@
   "challenge_case_insensitive": "Kirjainkoolla ei ole väliä vastauksessa.",
   "fetch_community_thumbnails": "Hae linkkien esikatselukuvat tällä solmulla",
   "community_thumbnail_warning": "Oletuksena pois käytöstä. Käyttäjien lähettämien linkkien avaaminen voi paljastaa solmusi IP-osoitteen sivustoille ja lähettää pyyntöjä lähiverkkosi palveluihin.",
-  "community_thumbnail_local_only": "Vain tätä yhteisöä ylläpitävä työpöytäsovelluksen solmu voi ottaa esikatselukuvien haun käyttöön."
+  "community_thumbnail_local_only": "Vain tätä yhteisöä ylläpitävä työpöytäsovelluksen solmu voi ottaa esikatselukuvien haun käyttöön.",
+  "challenge_authors_label": "Kirjoittajien nimet ja julkiset avaimet",
+  "challenge_authors_help": "Erota nimet tai julkiset avaimet (12D3KooW…) pilkuilla. Julkista avainta voi käyttää ilman lompakkoa.",
+  "challenge_authors_both": "Tässä ryhmässä sekä nimen että julkisen avaimen on täsmättävä. Jos kumpi tahansa riittää, käytä erillisiä ryhmiä."
 }

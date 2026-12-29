@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Store og små bokstaver spiller ingen rolle i svaret.",
   "fetch_community_thumbnails": "Hent miniatyrbilder av lenker på denne noden",
   "community_thumbnail_warning": "Av som standard. Å åpne lenker som brukere har lagt ut, kan avsløre nodens IP-adresse for nettsteder og sende forespørsler til tjenester på lokalnettet ditt.",
-  "community_thumbnail_local_only": "Bare skrivebordsnoden som er vert for dette fellesskapet, kan slå på henting av miniatyrbilder."
+  "community_thumbnail_local_only": "Bare skrivebordsnoden som er vert for dette fellesskapet, kan slå på henting av miniatyrbilder.",
+  "challenge_authors_label": "Forfatternes navn og offentlige nøkler",
+  "challenge_authors_help": "Skill navn eller offentlige nøkler (12D3KooW…) med komma. Du kan bruke en offentlig nøkkel uten lommebok.",
+  "challenge_authors_both": "I denne gruppen må både navnet og den offentlige nøkkelen stemme. Bruk separate grupper hvis det holder at én av dem stemmer."
 }

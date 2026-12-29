@@ -506,7 +506,14 @@ describe('ModernCommunitySettings', () => {
       (label) => label.textContent === 'admin',
     );
     await act(async () => adminChip!.querySelector('input')!.click());
-    await type(container.querySelector<HTMLInputElement>('#community-challenge-0-group-0-addresses')!, 'alice.bso, 12D3KooWKey');
+    const field = container.querySelector<HTMLInputElement>('#community-challenge-0-group-0-addresses')!;
+    const hint = () => document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(field.labels?.[0]?.textContent).toBe('challenge_authors_label');
+    await type(field, '12D3KooWKey');
+    expect(hint()).toBe('challenge_authors_help');
+    expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ roles: ['admin'], publicKeys: ['12D3KooWKey'] }]);
+    await type(field, 'alice.bso, 12D3KooWKey');
+    expect(hint()).toBe('challenge_authors_both');
 
     expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ roles: ['admin'], names: ['alice.bso'], publicKeys: ['12D3KooWKey'] }]);
   });
@@ -523,7 +530,7 @@ describe('ModernCommunitySettings', () => {
           description: 'Question challenge',
           pendingApproval: true,
           caseInsensitive: true,
-          exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }],
+          exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }, { names: ['alice.bso', 'bob.bso'], publicKeys: ['12D3KooWKey'] }],
         },
       ],
     };
@@ -538,6 +545,7 @@ describe('ModernCommunitySettings', () => {
     expect(container.textContent).toContain('post_requires_media');
     expect(container.textContent).toContain('author passed challenge 2');
     expect(container.textContent).toContain("author's role is owner or admin");
+    expect(container.textContent).toContain('name matches (alice.bso or bob.bso) and public key matches (12D3KooWKey)');
     testState.account = { author: { address: 'owner.bso' } };
   });
 

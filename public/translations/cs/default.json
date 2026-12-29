@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "V odpovědi nezáleží na velikosti písmen.",
   "fetch_community_thumbnails": "Načítat náhledy odkazů na tomto uzlu",
   "community_thumbnail_warning": "Ve výchozím nastavení vypnuto. Otevírání odkazů od uživatelů může webům prozradit IP adresu vašeho uzlu a odesílat požadavky službám v místní síti.",
-  "community_thumbnail_local_only": "Načítání náhledů můžete zapnout jen na počítači, jehož uzel tuto komunitu hostuje."
+  "community_thumbnail_local_only": "Načítání náhledů můžete zapnout jen na počítači, jehož uzel tuto komunitu hostuje.",
+  "challenge_authors_label": "Jména a veřejné klíče autorů",
+  "challenge_authors_help": "Jména nebo veřejné klíče (12D3KooW…) oddělujte čárkami. K použití veřejného klíče nepotřebujete peněženku.",
+  "challenge_authors_both": "V této skupině se musí shodovat jméno i veřejný klíč. Pokud stačí shoda jednoho z nich, použijte dvě skupiny."
 }

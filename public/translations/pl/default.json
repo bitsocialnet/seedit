@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Wielkość liter w odpowiedzi nie ma znaczenia.",
   "fetch_community_thumbnails": "Pobieraj miniatury linków na tym węźle",
   "community_thumbnail_warning": "Domyślnie wyłączone. Otwieranie linków zamieszczonych przez użytkowników może ujawnić witrynom adres IP węzła i wysłać żądania do usług w sieci lokalnej.",
-  "community_thumbnail_local_only": "Pobieranie miniatur można włączyć tylko na węźle aplikacji komputerowej, który obsługuje tę społeczność."
+  "community_thumbnail_local_only": "Pobieranie miniatur można włączyć tylko na węźle aplikacji komputerowej, który obsługuje tę społeczność.",
+  "challenge_authors_label": "Nazwy i klucze publiczne autorów",
+  "challenge_authors_help": "Oddziel nazwy lub klucze publiczne (12D3KooW…) przecinkami. Klucza publicznego można używać bez portfela.",
+  "challenge_authors_both": "W tej grupie muszą się zgadzać zarówno nazwa, jak i klucz publiczny. Jeśli wystarczy spełnić jeden warunek, użyj osobnych grup."
 }

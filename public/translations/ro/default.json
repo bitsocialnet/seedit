@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "În răspuns nu se face diferență între litere mari și mici.",
   "fetch_community_thumbnails": "Descarcă miniaturile linkurilor pe acest nod",
   "community_thumbnail_warning": "Dezactivat implicit. Deschiderea linkurilor publicate de utilizatori poate dezvălui site-urilor adresa IP a nodului și poate trimite cereri către servicii din rețeaua locală.",
-  "community_thumbnail_local_only": "Doar nodul din aplicația desktop care găzduiește această comunitate poate activa descărcarea miniaturilor."
+  "community_thumbnail_local_only": "Doar nodul din aplicația desktop care găzduiește această comunitate poate activa descărcarea miniaturilor.",
+  "challenge_authors_label": "Numele și cheile publice ale autorilor",
+  "challenge_authors_help": "Separă numele sau cheile publice (12D3KooW…) prin virgule. Poți folosi o cheie publică fără portofel.",
+  "challenge_authors_both": "În acest grup trebuie să corespundă atât numele, cât și cheia publică. Dacă este suficientă una dintre condiții, folosește grupuri separate."
 }
