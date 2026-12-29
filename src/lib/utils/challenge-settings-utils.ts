@@ -52,6 +52,10 @@ export interface ChallengeExclude {
 export interface ChallengeSetting {
   name?: string;
   options?: Record<string, string>;
+  /** Applies across challenge plugins, separate from their string-valued options. */
+  pendingApproval?: boolean;
+  /** Reported by a published challenge. Only a plugin can offer an editable option for this. */
+  caseInsensitive?: boolean;
   exclude?: ChallengeExclude[];
   type?: string;
   description?: string;

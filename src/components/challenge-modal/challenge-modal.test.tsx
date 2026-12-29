@@ -35,7 +35,7 @@ vi.mock('../../hooks/use-theme', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-type ChallengeEntryFixture = { challenge: string; type: string };
+type ChallengeEntryFixture = { challenge: string; type: string; caseInsensitive?: boolean };
 
 // pkc-js 0.0.152 CHALLENGE messages key the pending challenges by challenge index, so keys can be sparse.
 const createChallengeMessage = (challenges: Record<string, ChallengeEntryFixture>, publishChallengeAnswers = vi.fn(), content = 'challenge post') =>
@@ -310,6 +310,26 @@ describe('ChallengeModal', () => {
 
     expect(publishChallengeAnswers).toHaveBeenCalledWith({ '0': '' });
     expect(useChallengesStore.getState().challenges).toHaveLength(0);
+  });
+
+  it('only explains case folding on the active challenge, preserving answers exactly as typed', async () => {
+    const publish = vi.fn();
+    useChallengesStore
+      .getState()
+      .addChallenge(
+        createChallengeMessage({ '2': { challenge: 'first', type: 'text/plain', caseInsensitive: true }, '8': { challenge: 'second', type: 'text/plain' } }, publish),
+      );
+    await renderModal();
+    const input = container.querySelector('input')!;
+    const description = input.getAttribute('aria-describedby');
+    expect(description && document.getElementById(description)?.textContent).toBe('challenge_case_insensitive');
+    await enterAnswer('AbC');
+    await clickButton('next');
+    expect(container.textContent).not.toContain('challenge_case_insensitive');
+    expect(container.querySelector('input')?.getAttribute('aria-describedby')).toBeNull();
+    await enterAnswer('DeF');
+    await clickButton('submit');
+    expect(publish).toHaveBeenCalledWith({ '2': 'AbC', '8': 'DeF' });
   });
 
   it('walks sparse challenge keys in numeric order and submits answers keyed by challenge index', async () => {

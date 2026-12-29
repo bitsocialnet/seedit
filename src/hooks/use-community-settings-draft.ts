@@ -101,6 +101,7 @@ export const useCommunityChallengesDraft = (publishedChallenges: ChallengeSettin
     setChallengeName: (index: number, name: string) => updateChallenge(index, (challenge) => ({ ...challenge, name, options: challengeOptions[name] || {} })),
     setChallengeOption: (index: number, option: string, value: string) =>
       updateChallenge(index, (challenge) => ({ ...challenge, options: { ...challenge.options, [option]: value } })),
+    setPendingApproval: (index: number, pendingApproval: boolean) => updateChallenge(index, (challenge) => ({ ...challenge, pendingApproval })),
     addExcludeGroup: (index: number) => updateExcludeGroups(index, (groups) => [...groups, {}]),
     removeExcludeGroup: (index: number, groupIndex: number) => updateExcludeGroups(index, (groups) => groups.filter((_, currentIndex) => currentIndex !== groupIndex)),
     /** Applies an edit from challenge-settings-utils to one exclude group. */

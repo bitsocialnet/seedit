@@ -12,7 +12,7 @@ import CommunitySettings from './community-settings';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  account: { author: { address: 'owner.bso' } },
+  account: { author: { address: 'owner.bso' } } as Record<string, any>,
   stateString: '',
   community: {} as Record<string, any>,
   pathname: '/s/example.bso/settings',
@@ -43,7 +43,11 @@ vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () 
 vi.mock('../../hooks/use-directory-list', () => ({ useDirectoryList: (code: string) => ({ list: code ? { rules: ['Only cats'] } : null }) }));
 
 // the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
+vi.mock('../../hooks/use-sign-in', () => ({
+  getActiveAccount: () => testState.account,
+  useRequireSignIn: () => () => true,
+  useSignIn: () => ({ available: false, signedIn: false }),
+}));
 vi.mock('../../hooks/use-forge-hosting', () => {
   const off = { status: 'off' };
   return {
@@ -119,6 +123,7 @@ describe('CommunitySettings field rendering', () => {
     testState.publishCommunityEdit.mockReset().mockResolvedValue(undefined);
     testState.pathname = '/s/example.bso/settings';
     testState.stateString = '';
+    testState.account = { author: { address: 'owner.bso' } };
     testState.lastEditOptions = undefined;
     testState.lastCreateOptions = undefined;
     testState.community = {
@@ -146,6 +151,7 @@ describe('CommunitySettings field rendering', () => {
     container.remove();
     useCommunitySettingsStore.getState().resetCommunitySettingsStore();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it.each([
@@ -254,6 +260,56 @@ describe('CommunitySettings field rendering', () => {
 
     await act(async () => getButton('save_options').click());
     expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+  });
+
+  it('asks before enabling node-side link requests and never needs consent to turn them off', async () => {
+    const rpc = 'ws://localhost:9138';
+    const pkcOptions = { pkcRpcClientsOptions: [rpc] };
+    vi.stubGlobal('electronApi', { isElectron: true });
+    vi.stubGlobal('defaultPkcOptions', pkcOptions);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    testState.account = {
+      ...testState.account,
+      id: 'alice',
+      pkcOptions,
+      pkc: { clients: { pkcRpcClients: { [rpc]: {} } }, communities: [{ publicKey: PUBLIC_KEY, address: 'example.bso' }] },
+    };
+    testState.community.publicKey = PUBLIC_KEY;
+    testState.community.settings.fetchThumbnailUrlsProxyUrl = 'https://proxy.example';
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const option = container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    expect(option?.checked).toBe(false);
+    expect(document.getElementById(option!.getAttribute('aria-describedby')!)?.textContent).toBe('community_thumbnail_warning');
+    await act(async () => option!.click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledWith('community_thumbnail_warning');
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.settings).toEqual({ ...testState.community.settings, fetchThumbnailUrls: true });
+    await act(async () => option!.click());
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(2);
+    expect(testState.lastEditOptions?.settings).toEqual({ ...testState.community.settings, fetchThumbnailUrls: false });
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('edits pending approval on the challenge itself without rewriting its plugin options or exemptions', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const approval = container.querySelector<HTMLInputElement>('#community-challenge-0-approval');
+    expect(approval?.checked).toBe(false);
+    await act(async () => approval!.click());
+    await changeInput(getInput('3'), '5');
+    expect(testState.lastEditOptions?.settings.challenges[0]).toEqual({
+      ...testState.community.settings.challenges[0],
+      options: { difficulty: '5' },
+      pendingApproval: true,
+    });
+    await act(async () => approval!.click());
+    expect(testState.lastEditOptions?.settings.challenges[0].pendingApproval).toBe(false);
   });
 
   it('updates each field from its store subscription and keeps challenge option and exclusion edits live', async () => {

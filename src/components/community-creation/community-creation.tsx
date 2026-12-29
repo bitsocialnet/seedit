@@ -16,7 +16,28 @@ import styles from './community-creation.module.css';
 
 type DirectoryChoice = ReturnType<typeof useCommunitySettings>['directoryChoice'];
 
-export const PostLinkRules = ({ features, isReadOnly }: { features?: Record<string, unknown>; isReadOnly: boolean }) => {
+const ThumbnailSetting = () => {
+  const { t } = useTranslation();
+  const settings = useCommunitySettingsStore((state) => state.settings);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  return (
+    <>
+      <label>
+        <input
+          type='checkbox'
+          name='fetchThumbnailUrls'
+          checked={settings?.fetchThumbnailUrls === true}
+          aria-describedby='community-thumbnail-warning'
+          onChange={(event) => setDraft({ settings: { ...settings, fetchThumbnailUrls: event.target.checked } })}
+        />
+        {t('fetch_community_thumbnails')}
+      </label>
+      <p id='community-thumbnail-warning'>{t('community_thumbnail_warning')}</p>
+    </>
+  );
+};
+
+export const PostLinkRules = ({ features, isReadOnly, canFetchThumbnails }: { features?: Record<string, unknown>; isReadOnly: boolean; canFetchThumbnails: boolean }) => {
   const { t } = useTranslation();
   const draft = useCommunitySettingsStore((state) => state.postLinkRequirements);
   const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
@@ -46,6 +67,7 @@ export const PostLinkRules = ({ features, isReadOnly }: { features?: Record<stri
         />
         {t('post_requires_media')}
       </label>
+      {canFetchThumbnails && <ThumbnailSetting />}
     </div>
   );
 };

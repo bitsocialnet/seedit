@@ -682,5 +682,10 @@
   "author_flair_help": "Mọi người đều thấy nhãn của bạn trên các bài viết và câu trả lời mới của bạn tại đây. Các bài viết và câu trả lời trước đó không thay đổi.",
   "author_flair_failed": "Không lưu được nhãn của bạn. Hãy thử lại.",
   "post_flairs": "Nhãn bài viết",
-  "post_flairs_unavailable": "Cộng đồng này yêu cầu nhãn bài viết nhưng hiện không có nhãn nào để chọn."
+  "post_flairs_unavailable": "Cộng đồng này yêu cầu nhãn bài viết nhưng hiện không có nhãn nào để chọn.",
+  "challenge_require_approval": "Yêu cầu người kiểm duyệt phê duyệt sau khi vượt qua thử thách này",
+  "challenge_case_insensitive": "Câu trả lời không phân biệt chữ hoa và chữ thường.",
+  "fetch_community_thumbnails": "Tải hình thu nhỏ của liên kết trên nút này",
+  "community_thumbnail_warning": "Mặc định tắt. Việc mở liên kết do người dùng đăng có thể làm lộ địa chỉ IP của nút cho các trang web và gửi yêu cầu đến các dịch vụ trên mạng nội bộ của bạn.",
+  "community_thumbnail_local_only": "Chỉ nút trên máy tính đang lưu trữ cộng đồng này mới có thể bật tính năng tải hình thu nhỏ."
 }

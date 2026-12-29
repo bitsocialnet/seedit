@@ -359,6 +359,7 @@ const CommunitySettings = () => {
     isOwnerOrAdmin: userIsOwnerOrAdmin,
     isReadOnly,
     isChallengesReadOnly,
+    canFetchThumbnails,
     challengeNames,
     challengesSettings: rpcChallenges,
     isSaving: showSaving,
@@ -380,7 +381,7 @@ const CommunitySettings = () => {
 
   const saveCommunity = async () => {
     const saveError = await save();
-    // the sign-up dialog is already open, or the owner declined the address change
+    // the sign-up dialog is already open, or the owner declined a change
     if (saveError instanceof SignInRequiredError || saveError instanceof SaveCancelledError) return;
     alert(saveError ? saveError.message || 'Error: ' + saveError : t('settings_saved', { communityAddress }));
   };
@@ -492,7 +493,7 @@ const CommunitySettings = () => {
           <div className={styles.box}>
             <div className={styles.boxTitle}>{t('post_link_rules')}</div>
             <div className={styles.creation}>
-              <PostLinkRules features={features} isReadOnly={isReadOnly} />
+              <PostLinkRules features={features} isReadOnly={isReadOnly} canFetchThumbnails={canFetchThumbnails} />
             </div>
           </div>
           <Moderators isReadOnly={isReadOnly} />

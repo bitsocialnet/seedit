@@ -58,6 +58,7 @@ vi.mock('../../hooks/use-directory-list', () => ({
 
 // the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
 vi.mock('../../hooks/use-sign-in', () => ({
+  getActiveAccount: () => testState.account,
   useRequireSignIn: () => () => true,
   useSignIn: () => ({ available: testState.createsOnDefaultHost, signedIn: testState.signedIn }),
 }));
@@ -91,10 +92,10 @@ vi.mock('react-router-dom', () => ({
   Link: ({ children, to, className }: { children: React.ReactNode; to: string; className?: string }) => createElement('a', { href: to, className }, children),
   useLocation: () => ({ pathname: testState.pathname, hash: '' }),
   useNavigate: () => testState.navigate,
-  useParams: () => (testState.pathname.startsWith('/s/') ? { communityAddress: 'example.bso' } : {}),
+  useParams: () => (testState.pathname.startsWith('/s/') ? { communityAddress: testState.pathname.split('/')[2] } : {}),
 }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({
-  default: () => ({ communityAddress: testState.pathname.startsWith('/s/') ? 'example.bso' : undefined }),
+  default: () => ({ communityAddress: testState.pathname.startsWith('/s/') ? testState.pathname.split('/')[2] : undefined }),
 }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false, offlineTitle: '' }) }));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
@@ -128,6 +129,25 @@ const type = async (element: HTMLInputElement, value: string) => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(element, value);
     element.dispatchEvent(new Event('input', { bubbles: true }));
   });
+};
+
+const configureDesktopOwner = (accepted: boolean) => {
+  const rpc = 'ws://localhost:9138';
+  const pkcOptions = { pkcRpcClientsOptions: [rpc] };
+  const entry = { publicKey: 'key', address: 'example.bso' };
+  vi.stubGlobal('defaultPkcOptions', pkcOptions);
+  vi.stubGlobal('electronApi', { isElectron: true });
+  const confirm = vi.fn(() => accepted);
+  vi.stubGlobal('confirm', confirm);
+  testState.account = {
+    ...testState.account,
+    id: 'alice',
+    pkcOptions,
+    pkc: { clients: { pkcRpcClients: { [rpc]: {} } }, communities: [entry] },
+  };
+  testState.community.publicKey = entry.publicKey;
+
+  return { entry, confirm };
 };
 
 describe('ModernCommunitySettings', () => {
@@ -329,6 +349,106 @@ describe('ModernCommunitySettings', () => {
     expect(testState.lastEditOptions?.settings).toEqual(testState.community.settings);
   });
 
+  it('only offers thumbnail requests on the desktop RPC that runs this community', async () => {
+    const rpc = 'ws://localhost:9138';
+    const pkcOptions = { pkcRpcClientsOptions: [rpc] };
+    const pkc = { clients: { pkcRpcClients: { [rpc]: {} } }, communities: [{ publicKey: 'key', address: 'example.bso' }] };
+    const owner = { ...testState.account, id: 'alice', pkcOptions, pkc };
+    testState.account = owner;
+    testState.community = { ...testState.community, publicKey: 'key', settings: { ...testState.community.settings, fetchThumbnailUrls: true } };
+    const option = () => container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    vi.stubGlobal('defaultPkcOptions', pkcOptions);
+    await render();
+    expect(option()).toBeNull();
+    vi.stubGlobal('electronApi', { isElectron: true });
+    for (const change of [
+      { pkcOptions: { pkcRpcClientsOptions: [rpc, 'wss://remote.example'] } },
+      { pkcOptions: { pkcRpcClientsOptions: ['ws://localhost:9138@remote.example'] } },
+      { pkc: { ...pkc, clients: { pkcRpcClients: { 'wss://remote.example': {} } } } },
+      { pkc: { ...pkc, communities: [{ address: 'elsewhere.bso', publicKey: 'key' }] } },
+      { pkc: { ...pkc, communities: [{ address: 'example.bso', publicKey: 'another' }] } },
+      { author: { address: 'reader.bso' } },
+    ]) {
+      testState.account = { ...owner, ...change };
+      await render();
+      expect(option()).toBeNull();
+    }
+    testState.account = owner;
+    await render();
+    expect(option()?.checked).toBe(true);
+    // Saving an unrelated field must not forward the existing enabled setting onto a different client.
+    testState.account = { ...owner, pkc: { ...pkc, clients: { pkcRpcClients: { 'wss://remote.example': {} } } } };
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    testState.account = owner;
+    await render();
+    await act(async () => option()!.click());
+    expect(testState.lastEditOptions?.settings.fetchThumbnailUrls).toBe(false);
+    testState.rpcState = 'disconnected';
+    await render();
+    expect(option()).toBeNull();
+  });
+
+  it('routes a named desktop community opened by public key through its local address only', async () => {
+    const { entry, confirm } = configureDesktopOwner(true);
+    const option = () => container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    for (const route of ['other', 'stale.bso']) {
+      testState.pathname = `/s/${route}/settings`;
+      await render();
+      expect(option()).toBeNull();
+    }
+
+    testState.pathname = '/s/key/settings';
+    await render();
+    expect(option()?.checked).toBe(false);
+    await act(async () => option()!.click());
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(confirm).toHaveBeenCalledWith('community_thumbnail_warning');
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(1);
+    expect(testState.lastEditOptions).toMatchObject({ communityAddress: 'example.bso', settings: { fetchThumbnailUrls: true } });
+    expect(testState.lastEditOptions).not.toHaveProperty('address');
+    expect(useCommunitySettingsStore.getState().communityAddress).toBe('key');
+
+    entry.publicKey = 'different';
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+  });
+
+  it('asks before dropping a proxy while fetching stays on, but not when fetching ends', async () => {
+    const { confirm } = configureDesktopOwner(false);
+    testState.community.settings = { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://proxy.example' };
+    await render();
+    await act(async () => useCommunitySettingsStore.getState().setCommunitySettingsStore({ settings: { fetchThumbnailUrls: true } }));
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(confirm).toHaveBeenCalledWith('community_thumbnail_warning');
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+
+    await act(async () => useCommunitySettingsStore.getState().setCommunitySettingsStore({ settings: {} }));
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.settings).toEqual({});
+  });
+
+  it('refuses to enable a thumbnail draft after a silent account change or a switch to Forge', async () => {
+    configureDesktopOwner(true);
+    await render();
+    const option = container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    expect(option?.checked).toBe(false);
+    await act(async () => option!.click());
+    testState.account = { ...testState.account, id: 'bob' };
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+    testState.hostedState = { status: 'connected', community: { ...testState.community }, challenges: testState.connectedRpc.pkcRpcSettings.challenges };
+    await render();
+    expect(container.querySelector('[name="fetchThumbnailUrls"]')).toBeNull();
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.hostEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+  });
+
   it('sets and clears the hosted author profile picture through the existing Forge save flow', async () => {
     testState.rpcState = 'disconnected';
     const suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png' };
@@ -365,6 +485,17 @@ describe('ModernCommunitySettings', () => {
     expect(help?.textContent).toContain('bso_community_address_finish');
   });
 
+  it('loads the approval switch per challenge and changes only the requested one', async () => {
+    const [first, second] = testState.community.settings.challenges;
+    testState.community.settings.challenges = [{ ...first, pendingApproval: true }, second];
+    await render();
+    const approval = container.querySelector<HTMLInputElement>('#community-challenge-0-approval');
+    expect(approval?.checked).toBe(true);
+    expect(container.querySelector<HTMLInputElement>('#community-challenge-1-approval')?.checked).toBe(false);
+    await act(async () => approval!.click());
+    expect(testState.lastEditOptions?.settings.challenges).toEqual([{ ...first, pendingApproval: false }, second]);
+  });
+
   it('writes exclude groups in the fields pkc-js reads', async () => {
     await render();
     const groupRoles = container.querySelector('[aria-labelledby="community-challenge-0-group-0-roles"]');
@@ -386,9 +517,20 @@ describe('ModernCommunitySettings', () => {
       ...testState.community,
       settings: undefined,
       features: { requirePostLinkIsMedia: true },
-      challenges: [{ type: 'text/plain', description: 'Question challenge', exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }] }],
+      challenges: [
+        {
+          type: 'text/plain',
+          description: 'Question challenge',
+          pendingApproval: true,
+          caseInsensitive: true,
+          exclude: [{ challenges: [1] }, { roles: ['owner', 'admin'] }],
+        },
+      ],
     };
     await render();
+    expect(container.querySelector('#community-challenge-0-approval')).toBeNull();
+    expect(container.textContent).toContain('pending_approval');
+    expect(container.textContent).toContain('challenge_case_insensitive');
 
     expect(container.textContent).toContain('owner_settings_notice');
     expect(container.querySelector('button[type="submit"]')).toBeNull();

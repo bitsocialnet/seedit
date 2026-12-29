@@ -690,5 +690,10 @@
   "author_flair_help": "Everyone can see your flair on new posts and replies here. Earlier posts and replies stay the same.",
   "author_flair_failed": "Couldn’t save your flair. Try again.",
   "post_flairs": "Post flairs",
-  "post_flairs_unavailable": "This community requires a post flair, but none are available right now."
+  "post_flairs_unavailable": "This community requires a post flair, but none are available right now.",
+  "challenge_require_approval": "Require moderator approval after passing this challenge",
+  "challenge_case_insensitive": "Capitalization doesn’t matter in your answer.",
+  "fetch_community_thumbnails": "Fetch link thumbnails on this node",
+  "community_thumbnail_warning": "Off by default. Opening links posted by users can reveal your node’s IP address to websites and send requests to services on your local network.",
+  "community_thumbnail_local_only": "Only the desktop node hosting this community can enable thumbnail fetching."
 }

@@ -682,5 +682,10 @@
   "author_flair_help": "Alle kan se dit mærke på dine nye opslag og svar her. Tidligere opslag og svar ændres ikke.",
   "author_flair_failed": "Mærket kunne ikke gemmes. Prøv igen.",
   "post_flairs": "Opslagsmærker",
-  "post_flairs_unavailable": "Dette fællesskab kræver et mærke til opslag, men der er ingen tilgængelige lige nu."
+  "post_flairs_unavailable": "Dette fællesskab kræver et mærke til opslag, men der er ingen tilgængelige lige nu.",
+  "challenge_require_approval": "Kræv moderatorgodkendelse efter denne udfordring",
+  "challenge_case_insensitive": "Store og små bogstaver er ligegyldige i svaret.",
+  "fetch_community_thumbnails": "Hent miniaturebilleder til links på denne node",
+  "community_thumbnail_warning": "Slået fra som standard. Åbning af brugernes links kan afsløre nodens IP-adresse for websteder og sende anmodninger til tjenester på dit lokale netværk.",
+  "community_thumbnail_local_only": "Du kan kun slå hentning af miniaturebilleder til på den computernode, der er vært for dette fællesskab."
 }

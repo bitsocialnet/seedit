@@ -27,7 +27,18 @@ import { useDirectoryList } from './use-directory-list';
 import { getCommunityIdentifier } from './use-community-identifier';
 import { useForgeCommunity, useForgeHosting } from './use-forge-hosting';
 import useResolvedCommunityRoute from './use-resolved-community-route';
-import { useRequireSignIn, useSignIn } from './use-sign-in';
+import { getActiveAccount, useRequireSignIn, useSignIn } from './use-sign-in';
+
+const isDesktopRpc = (urls: unknown) => Array.isArray(urls) && urls.length === 1 && urls[0] === 'ws://localhost:9138';
+
+/** Match both the desktop bridge and the actual local edit route. A custom RPC can belong to someone else. */
+const runsOnDesktop = (account: Record<string, any> | undefined, address?: string, publicKey?: string): boolean => {
+  if (!account?.id || !address || !publicKey || window.electronApi?.isElectron !== true) return false;
+  if (!isDesktopRpc(window.defaultPkcOptions?.pkcRpcClientsOptions) || !isDesktopRpc(account.pkcOptions?.pkcRpcClientsOptions)) return false;
+  if (!isDesktopRpc(Object.keys(account.pkc?.clients?.pkcRpcClients ?? {}))) return false;
+  const entries = account.pkc?.communities;
+  return Array.isArray(entries) && entries.some((entry) => entry?.address === address && entry.publicKey === publicKey);
+};
 
 /** A features edit replaces the entire object. Apply only changed fields to the latest record. */
 const withPostFeatures = (features: Record<string, unknown> | undefined, limit: number | undefined, links: PostLinkRequirements | undefined) => {
@@ -55,7 +66,7 @@ export class SignInRequiredError extends Error {
   }
 }
 
-/** What save resolves when the owner declines to change the community's address: nothing was published. */
+/** The owner declined a change that requires confirmation. Nothing was published. */
 export class SaveCancelledError extends Error {
   constructor() {
     super('save cancelled');
@@ -152,6 +163,16 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   const isReadOnly = (!settings && isEditing && !isOwnerOrAdmin) || (isCreating && createStatus !== 'ready');
   // Challenges live in the private settings, which only the community's own node can read or write.
   const isChallengesReadOnly = !isCreating && !(settings && (isConnectedToRpc || hosted));
+  const canFetchThumbnails = Boolean(
+    isEditing &&
+    hasLoaded &&
+    isConnectedToRpc &&
+    hostedCommunity.state.status === 'off' &&
+    settings &&
+    isOwnerOrAdmin &&
+    (communityAddress === address || communityAddress === community?.publicKey) &&
+    runsOnDesktop(account, address, community?.publicKey),
+  );
 
   const publishOptions = useCommunitySettingsStore((state) => state.publishCommunityEditOptions);
   const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
@@ -232,7 +253,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     actionErrorRef.current = actionError;
   };
   const currentAddress = useCommunitySettingsStore((state) => state.currentAddress);
-  const edit = withoutUnchangedAddress(draftOptions, currentAddress);
+  // The local editor matches the hosting node's address, even when the route and draft use its public key.
+  const draftEdit = withoutUnchangedAddress(draftOptions, currentAddress);
+  const edit = canFetchThumbnails && draftEdit.communityAddress === communityAddress ? { ...draftEdit, communityAddress: address } : draftEdit;
   // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
   // The draft can belong to another community by now, if one was opened during the save.
   const recordAcceptedAddress = () => {
@@ -264,7 +287,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
   }
 
   /**
-   * Publishes the draft as an edit of the community, after a confirmation if it replaces the community's name; resolves
+   * Publishes the draft after confirming a name replacement or new thumbnail requests. Resolves
    * the error it failed with, if any, SignInRequiredError or SaveCancelledError.
    */
   const save = async (): Promise<Error | undefined> => {
@@ -275,6 +298,25 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       !window.confirm(t('change_address_confirm', { oldAddress: currentAddress, newAddress, interpolation: { escapeValue: false } }))
     )
       return new SaveCancelledError();
+    // Both the checkbox and JSON editor write the draft. Check consent and the active node at the point of saving.
+    // The node replaces settings wholesale. A replacement without the flag disables requests.
+    const newRequests = settings?.fetchThumbnailUrls !== true || edit.settings?.fetchThumbnailUrlsProxyUrl !== settings.fetchThumbnailUrlsProxyUrl;
+    if (edit.settings?.fetchThumbnailUrls === true && (canFetchThumbnails || newRequests)) {
+      const current = canFetchThumbnails ? getActiveAccount() : undefined;
+      if (
+        draftEdit.communityAddress !== communityAddress ||
+        !current ||
+        current.id !== account?.id ||
+        current.pkc !== account?.pkc ||
+        !isUserOwnerOrAdmin(roles, current.author?.address) ||
+        !runsOnDesktop(current, edit.communityAddress, community?.publicKey)
+      ) {
+        const unavailable = new Error(t('community_thumbnail_local_only'));
+        setError(unavailable);
+        return unavailable;
+      }
+      if (newRequests && !window.confirm(t('community_thumbnail_warning'))) return new SaveCancelledError();
+    }
     setIsSaving(true);
     setError(undefined);
     actionErrorRef.current = undefined;
@@ -401,6 +443,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     isOwnerOrAdmin,
     isReadOnly,
     isChallengesReadOnly,
+    canFetchThumbnails,
     challengeNames,
     challengesSettings,
     isSaving,

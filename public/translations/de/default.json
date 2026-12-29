@@ -682,5 +682,10 @@
   "author_flair_help": "Alle können dein Flair bei deinen neuen Beiträgen und Antworten hier sehen. Frühere Beiträge und Antworten bleiben unverändert.",
   "author_flair_failed": "Dein Flair konnte nicht gespeichert werden. Versuche es erneut.",
   "post_flairs": "Beitragsflairs",
-  "post_flairs_unavailable": "Diese Community verlangt ein Beitragsflair, aber derzeit ist keines verfügbar."
+  "post_flairs_unavailable": "Diese Community verlangt ein Beitragsflair, aber derzeit ist keines verfügbar.",
+  "challenge_require_approval": "Nach bestandener Aufgabe die Freigabe durch die Moderation verlangen",
+  "challenge_case_insensitive": "Groß- und Kleinschreibung spielt bei der Antwort keine Rolle.",
+  "fetch_community_thumbnails": "Link-Vorschaubilder über diesen Knoten abrufen",
+  "community_thumbnail_warning": "Standardmäßig deaktiviert. Wenn dein Knoten Links aus Beiträgen öffnet, können Websites seine IP-Adresse erfahren und Anfragen an Dienste in deinem lokalen Netzwerk gelangen.",
+  "community_thumbnail_local_only": "Nur der Desktop-Knoten, auf dem diese Community läuft, kann den Abruf von Vorschaubildern aktivieren."
 }

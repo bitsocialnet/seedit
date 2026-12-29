@@ -682,5 +682,10 @@
   "author_flair_help": "Buradaki yeni gönderi ve yanıtlarında etiketini herkes görebilir. Önceki gönderi ve yanıtların değişmez.",
   "author_flair_failed": "Etiketin kaydedilemedi. Tekrar dene.",
   "post_flairs": "Gönderi etiketleri",
-  "post_flairs_unavailable": "Bu toplulukta gönderi etiketi zorunlu, ancak şu anda kullanılabilir etiket yok."
+  "post_flairs_unavailable": "Bu toplulukta gönderi etiketi zorunlu, ancak şu anda kullanılabilir etiket yok.",
+  "challenge_require_approval": "Bu doğrulamayı geçtikten sonra moderatör onayı iste",
+  "challenge_case_insensitive": "Yanıtta büyük ve küçük harf ayrımı yapılmaz.",
+  "fetch_community_thumbnails": "Bağlantı küçük resimlerini bu düğümde getir",
+  "community_thumbnail_warning": "Varsayılan olarak kapalıdır. Kullanıcıların paylaştığı bağlantıları açmak, düğümünüzün IP adresini sitelere gösterebilir ve yerel ağınızdaki hizmetlere istek gönderebilir.",
+  "community_thumbnail_local_only": "Küçük resimlerin alınmasını yalnızca bu topluluğu barındıran masaüstü düğümünde etkinleştirebilirsiniz."
 }
