@@ -10,6 +10,7 @@ import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils'
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
 import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting, PostLinkRules } from '../../components/community-creation';
+import { AppearanceFields } from '../../components/community-appearance';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import Markdown from '../../components/markdown';
 import { CloseIcon, ExternalLinkIcon, PlusIcon } from '../../components/modern-icons';
@@ -490,6 +491,11 @@ const ModernCommunitySettings = () => {
           {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
           <RulesEditor isReadOnly={isReadOnly} />
           <CreationOptions isCreating={isCreating}>
+            {!isAuthorProfile && !isReadOnly && (
+              <SettingsSection id='community-appearance' title={t('community_appearance')}>
+                <AppearanceFields inputClassName={settingsStyles.input} />
+              </SettingsSection>
+            )}
             <GalleryLimitField features={features} isReadOnly={isReadOnly} />
             <SettingsSection id='post-links' title={t('post_link_rules')}>
               <PostLinkRules features={features} isReadOnly={isReadOnly} canFetchThumbnails={canFetchThumbnails} />

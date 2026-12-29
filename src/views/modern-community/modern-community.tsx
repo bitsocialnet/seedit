@@ -14,6 +14,8 @@ import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route'
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityLoadError, isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getCommunityPath, getDirectoryCandidatesPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
+import { CommunityBanner } from '../../components/community-appearance';
+import { useCommunityAppearance } from '../../hooks/use-community-appearance';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ErrorDisplay from '../../components/error-display';
@@ -108,7 +110,9 @@ const ModernCommunity = () => {
   const unblockDirectory = () => void directoryBlock.unblock().then(reset, reportBlockError);
 
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
+  const nsfw = useIsNsfwCommunity(communityAddress);
+  const isHiddenNsfwCommunity = nsfw && hideNsfwCommunities;
+  const appearance = useCommunityAppearance(canLoadCommunity && !blocked ? community?.suggested : undefined, nsfw);
 
   // The navigation lists the communities visited last. One the user's setting hides as NSFW stays off the list, including
   // one only found to be NSFW once it loaded, after it was listed.
@@ -139,11 +143,15 @@ const ModernCommunity = () => {
   return (
     <>
       <div className={styles.top}>
-        <div className={styles.banner} aria-hidden='true' />
+        <div className={styles.banner} aria-hidden='true'>
+          <CommunityBanner appearance={appearance} />
+        </div>
         <header className={styles.header}>
           <ModernCommunityAvatar address={communityAddress || rawCommunityIdentifier} avatarUrl={community?.suggested?.avatarUrl} size='xlarge' />
           <div className={styles.identity}>
-            <h1 className={styles.title}>{title || `s/${displayAddress}`}</h1>
+            <h1 className={appearance?.title ? `${styles.title} ${styles.customTitle}` : styles.title} style={appearance?.title}>
+              {title || `s/${displayAddress}`}
+            </h1>
             <p className={styles.subtitle}>
               <span title={communityAddress}>s/{displayAddress}</span>
               {canLoadCommunity && (publishing || isOnlineStatusLoading) && <span role='status'>{t(publishing ? 'publishing_community' : 'loading')}…</span>}

@@ -1,0 +1,44 @@
+.fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fields p {
+  margin: 0;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  box-sizing: border-box;
+  padding: 3px;
+  border: 1px solid var(--border-text);
+  box-shadow: var(--box-shadow-input);
+}
+
+.controls .picker {
+  cursor: pointer;
+  box-sizing: border-box;
+  width: 42px;
+  min-width: 42px;
+  height: auto;
+  padding: 2px;
+}

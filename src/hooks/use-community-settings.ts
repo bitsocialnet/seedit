@@ -14,6 +14,7 @@ import {
 import { hasOwnNode } from '../lib/forge-hosting';
 import { getDisplayAddress } from '../lib/utils/address-utils';
 import { getChallengesOptions, getDefaultChallengeName } from '../lib/utils/challenge-settings-utils';
+import { isValidAppearanceEdit } from '../lib/utils/community-appearance';
 import { getCommunityLoadError } from '../lib/utils/community-load-utils';
 import { getCommunityPath } from '../lib/utils/community-route-utils';
 import { isDirectoryCode } from '../lib/utils/directory-codes';
@@ -286,12 +287,22 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (publishError || createError) setError(publishError || createError);
   }
 
+  const validateAppearance = () => {
+    // The JSON editor supports arbitrary protocol values. Restrict only edits made in the ordinary settings forms.
+    if (pathname.endsWith('/settings/editor') || suggested?.uiType === 'author' || isValidAppearanceEdit(publishOptions.suggested, suggested)) return;
+    const invalid = new Error(t('community_appearance_format'));
+    setError(invalid);
+    return invalid;
+  };
+
   /**
    * Publishes the draft after confirming a name replacement or new thumbnail requests. Resolves
    * the error it failed with, if any, SignInRequiredError or SaveCancelledError.
    */
   const save = async (): Promise<Error | undefined> => {
     if (!requireSignIn()) return new SignInRequiredError();
+    const invalid = validateAppearance();
+    if (invalid) return invalid;
     const newAddress = edit.address;
     if (
       replacesName(currentAddress, newAddress) &&
@@ -360,6 +371,8 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (!requireSignIn()) return new SignInRequiredError();
     const owner = account?.author?.address;
     if (!owner || isSaving || creationResult || (directoryCode && !directory.list)) return;
+    const invalid = validateAppearance();
+    if (invalid) return invalid;
     setSubmitted({ owner, directoryCode });
     setHostCreated(undefined);
     setIsSaving(true);

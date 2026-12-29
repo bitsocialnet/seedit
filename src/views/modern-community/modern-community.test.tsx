@@ -97,7 +97,7 @@ describe('ModernCommunity recent communities', () => {
     testState.recent.visitCommunity.mockClear();
     testState.recent.forgetCommunity.mockClear();
     testState.route = { communityAddress: 'music.bso', directoryCode: undefined, directoryList: null, isResolving: false, error: null };
-    useContentOptionsStore.setState({ hideNsfwCommunities: true });
+    useContentOptionsStore.setState({ hideNsfwCommunities: true, showCommunityAppearance: false, thumbnailDisplayOption: 'show' });
     container = document.createElement('div');
     root = createRoot(container);
   });
@@ -105,7 +105,43 @@ describe('ModernCommunity recent communities', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     testState.loading = false;
+    testState.directoryBlocked = false;
     testState.community = undefined;
+    useContentOptionsStore.setState({ showCommunityAppearance: false, thumbnailDisplayOption: 'show' });
+  });
+
+  it('shows community artwork only by choice and keeps the title readable', async () => {
+    const suggested = { primaryColor: '#dddddd', secondaryColor: '#ffffee', bannerUrl: 'https://art.test/banner', backgroundUrl: 'https://art.test/background' };
+    testState.community = { address: 'music.bso', title: 'Music', updatedAt: 2, suggested };
+    await act(async () => root.render(createElement(ModernCommunity)));
+    const artwork = () => [...container.querySelectorAll<HTMLImageElement>('img[src^="https://art.test"]')];
+    expect(artwork()).toHaveLength(0);
+    await act(async () => useContentOptionsStore.getState().setShowCommunityAppearance(true));
+    expect(artwork()).toHaveLength(2);
+    for (const image of artwork()) {
+      expect(image.crossOrigin).toBe('anonymous');
+      expect(image.getAttribute('referrerpolicy')).toBe('no-referrer');
+      expect(image.alt).toBe('');
+    }
+    const title = container.querySelector('h1')!;
+    expect(title.style.color).toBe('rgb(0, 0, 0)');
+    expect(title.style.backgroundColor).toBe('rgb(255, 255, 238)');
+    await act(async () => useContentOptionsStore.getState().setShowCommunityAppearance(false));
+    expect(artwork()).toHaveLength(0);
+    expect(title.style.color).toBe('');
+  });
+
+  it('skips artwork on blocked directories and where thumbnail preferences hide it', async () => {
+    testState.community = { address: 'music.bso', updatedAt: 2, suggested: { bannerUrl: 'https://art.test/banner' } };
+    useContentOptionsStore.setState({ showCommunityAppearance: true, thumbnailDisplayOption: 'hide' });
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('img[src="https://art.test/banner"]')).toBeNull();
+    testState.directoryBlocked = true;
+    await act(async () => useContentOptionsStore.getState().setThumbnailDisplayOption('show'));
+    expect(container.querySelector('img[src="https://art.test/banner"]')).toBeNull();
+    testState.directoryBlocked = false;
+    await act(async () => root.render(createElement(ModernCommunity)));
+    expect(container.querySelector('img[src="https://art.test/banner"]')).not.toBeNull();
   });
 
   it('distinguishes a first publication from refreshing a stale record, then clears the status', async () => {

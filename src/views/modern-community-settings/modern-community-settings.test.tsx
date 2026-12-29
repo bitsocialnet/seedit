@@ -192,6 +192,31 @@ describe('ModernCommunitySettings', () => {
     vi.unstubAllEnvs();
   });
 
+  it('changes and clears only the selected community appearance fields', async () => {
+    const suggested = { language: 'ja', avatarUrl: 'https://art.test/icon', other: { keep: true } };
+    testState.community.suggested = suggested;
+    await render();
+    const field = (name: string) => container.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+    expect(field('avatarUrl')?.value).toBe('https://art.test/icon');
+    await type(field('primaryColor'), '#8a151a');
+    await type(field('secondaryColor'), '#ffeeee');
+    await type(field('bannerUrl'), 'https://art.test/cover');
+    await type(field('backgroundUrl'), 'https://art.test/sky');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.suggested).toEqual({
+      ...suggested,
+      primaryColor: '#8a151a',
+      secondaryColor: '#ffeeee',
+      bannerUrl: 'https://art.test/cover',
+      backgroundUrl: 'https://art.test/sky',
+    });
+    await type(field('bannerUrl'), '');
+    await type(field('secondaryColor'), '');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.lastEditOptions?.suggested).toEqual({ ...suggested, primaryColor: '#8a151a', backgroundUrl: 'https://art.test/sky' });
+  });
+
   it('saves an edited title with the rest of the settings, and says so until the next edit', async () => {
     await render();
     const title = container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!;
@@ -331,12 +356,13 @@ describe('ModernCommunitySettings', () => {
     expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 6 });
   });
 
-  it('shows the avatar field only for author profiles, and preserves sibling metadata when setting or clearing it', async () => {
+  it('shows the profile picture editor only for authors, and preserves sibling metadata when setting or clearing it', async () => {
     await render();
     expect(container.querySelector('#profile-avatar-url')).toBeNull();
     useCommunitySettingsStore.getState().resetCommunitySettingsStore();
     testState.community.suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png', primaryColor: '#123456' };
     await render();
+    expect(container.querySelector('[name="primaryColor"]')).toBeNull();
     const input = container.querySelector<HTMLInputElement>('#profile-avatar-url')!;
     expect(input.value).toBe('https://example.com/old.png');
     await type(input, 'https://example.com/new.png');

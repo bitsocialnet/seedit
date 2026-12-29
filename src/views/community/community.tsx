@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import styles from './community.module.css';
 import layoutStyles from '../../components/feed-layout';
 import { useFeedStateString } from '../../hooks/use-state-string';
+import { ClassicCommunityBanner } from '../../components/community-appearance';
+import { useCommunityAppearance } from '../../hooks/use-community-appearance';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
@@ -196,7 +198,9 @@ const CommunityView = () => {
 
   // Show the warning when default-community metadata marks this community NSFW.
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress || '') && hideNsfwCommunities;
+  const nsfw = useIsNsfwCommunity(communityAddress);
+  const isHiddenNsfwCommunity = nsfw && hideNsfwCommunities;
+  const appearance = useCommunityAppearance(canLoadCommunity ? community?.suggested : undefined, nsfw);
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -244,6 +248,14 @@ const CommunityView = () => {
         </div>
       )}
       <div className={layoutStyles.feed}>
+        {appearance && (
+          <ClassicCommunityBanner
+            appearance={appearance}
+            address={communityAddress}
+            directoryCode={directoryCode}
+            title={title || getDisplayAddress(shortAddress || communityAddress)}
+          />
+        )}
         <DevelopmentFeedResetButton onReset={reset} />
         {hasNewPosts && <NewPostsButton onReset={reset} />}
         {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={timeFilterName || 'all'} sessionKey={sessionKey} />}
