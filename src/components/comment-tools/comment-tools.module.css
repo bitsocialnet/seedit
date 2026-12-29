@@ -45,6 +45,7 @@
 }
 
 .actionButton {
+  filter: none;
   padding: 0;
   border: 0;
   background: transparent;
@@ -85,10 +86,6 @@
 
 .firstButton {
   padding-left: 0 !important;
-}
-
-.hideReply {
-  display: none !important;
 }
 
 @media (min-width: 640px) {

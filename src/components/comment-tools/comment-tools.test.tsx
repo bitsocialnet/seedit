@@ -144,6 +144,68 @@ describe('CommentTools', () => {
     expect(container.textContent).not.toContain('mod');
   });
 
+  it.each([
+    { kind: 'post', isReply: false, isSingleReply: false },
+    { kind: 'thread reply', isReply: true, isSingleReply: false },
+    { kind: 'single reply', isReply: true, isSingleReply: true },
+  ])('delays $kind actions until they have a CID without dropping draft recovery', async ({ isReply, isSingleReply }) => {
+    testState.moderator = true;
+    const showReplyForm = vi.fn();
+    const renderPublication = (state: 'pending' | 'failed' | 'succeeded') =>
+      act(async () => {
+        const cid = state === 'succeeded' ? 'published' : undefined;
+        root.render(
+          <MemoryRouter>
+            <CommentTools
+              author={{ address: 'account-author' }}
+              cid={cid}
+              comment={{ cid, index: 0, state, publishingState: state }}
+              communityAddress='community.bso'
+              failed={state === 'failed'}
+              index={0}
+              isReply={isReply}
+              isSingleReply={isSingleReply}
+              postCid={isReply ? 'root' : undefined}
+              parentCid={isReply ? 'parent' : undefined}
+              showReplyForm={showReplyForm}
+            />
+          </MemoryRouter>,
+        );
+      });
+    const readLinks = () => Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'));
+    await renderPublication('pending');
+    expect(readLinks()).toEqual(isReply ? [] : ['/profile/0']);
+    expect(container.textContent).not.toMatch(/share|edit|delete|hide|reply_reply|permalink|save|mod|crosspost/);
+    if (!isReply) expect(container.textContent).toContain('pending');
+
+    await renderPublication('failed');
+    expect(readLinks()).toEqual([]);
+    expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['retry_publish', 'abandon_publish']);
+    expect(container.textContent).not.toMatch(/share|edit|delete|hide|reply_reply|permalink|save|mod|crosspost/);
+
+    await renderPublication('succeeded');
+    expect(readLinks()[0]).toBe('/s/community.bso/comments/published');
+    for (const action of ['edit', 'hide', 'mod', 'save']) expect(container.textContent).toContain(action);
+    if (isReply) {
+      const reply = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'reply_reply');
+      await act(async () => reply?.click());
+      expect(showReplyForm).toHaveBeenCalledOnce();
+    }
+    if (isSingleReply) expect(readLinks()).toContain('/s/community.bso/comments/root');
+  });
+
+  it('does not generate a pending post link from a missing account index', async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid={undefined} communityAddress='community.bso' />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).not.toMatch(/share|edit|delete|hide|save|mod|crosspost/);
+  });
+
   it('toggles between save and unsave actions', async () => {
     await renderTools();
 
@@ -176,7 +238,7 @@ describe('CommentTools', () => {
       act(async () => {
         root.render(
           <MemoryRouter>
-            <CommentTools cid={undefined as unknown as string} communityAddress='community.bso' {...props} />
+            <CommentTools cid={undefined} communityAddress='community.bso' {...props} />
           </MemoryRouter>,
         );
       });
@@ -201,7 +263,7 @@ describe('CommentTools', () => {
         <MemoryRouter>
           <CommentTools
             author={{ address: 'account-author' }}
-            cid={undefined as unknown as string}
+            cid={undefined}
             comment={{ index: 2, state: 'failed' }}
             communityAddress='community.bso'
             failed
@@ -231,7 +293,7 @@ describe('CommentTools', () => {
     await act(() =>
       root.render(
         <MemoryRouter>
-          <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} isReply />
+          <CommentTools cid={undefined} comment={comment} communityAddress='community.bso' index={2} isReply />
         </MemoryRouter>,
       ),
     );
@@ -251,7 +313,7 @@ describe('CommentTools', () => {
         const comment = { accountId, publishAttemptId, index: 2, state: failed ? 'failed' : 'pending', publishingState: failed ? 'failed' : 'cancellation-pending' };
         root.render(
           <MemoryRouter>
-            <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} failed={failed} isReply />
+            <CommentTools cid={undefined} comment={comment} communityAddress='community.bso' index={2} failed={failed} isReply />
           </MemoryRouter>,
         );
       });
