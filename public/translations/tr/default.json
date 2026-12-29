@@ -699,5 +699,7 @@
   "community_background_url": "Afiş arka planı URL’si",
   "community_appearance_format": "Renkler için #RRGGBB biçimini, görseller için HTTPS bağlantılarını kullanın. Bir alanı sıfırlamak için boş bırakın.",
   "show_community_appearance": "Topluluk renklerini ve afişlerini göster",
-  "community_appearance_privacy": "Simgeler, afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir."
+  "community_appearance_privacy": "Simgeler, afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir.",
+  "show_classic_community_appearance": "Topluluk renklerini, simgelerini ve afişlerini göster",
+  "community_banner_privacy": "Afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir."
 }

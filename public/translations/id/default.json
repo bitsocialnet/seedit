@@ -699,5 +699,7 @@
   "community_background_url": "URL latar spanduk",
   "community_appearance_format": "Gunakan #RRGGBB untuk warna dan tautan HTTPS untuk gambar. Kosongkan kolom untuk mengembalikan nilai awal.",
   "show_community_appearance": "Tampilkan warna dan spanduk komunitas",
-  "community_appearance_privacy": "Ikon, spanduk, dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda."
+  "community_appearance_privacy": "Ikon, spanduk, dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda.",
+  "show_classic_community_appearance": "Tampilkan warna, ikon, dan spanduk komunitas",
+  "community_banner_privacy": "Spanduk dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda."
 }

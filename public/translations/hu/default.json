@@ -699,5 +699,7 @@
   "community_background_url": "A borítókép hátterének URL-je",
   "community_appearance_format": "A színekhez a #RRGGBB formátumot, a képekhez HTTPS-hivatkozásokat használj. Az alapérték visszaállításához ürítsd ki a mezőt.",
   "show_community_appearance": "Közösségi színek és borítóképek megjelenítése",
-  "community_appearance_privacy": "Az ikonok, a borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet."
+  "community_appearance_privacy": "Az ikonok, a borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet.",
+  "show_classic_community_appearance": "Közösségi színek, ikonok és borítóképek megjelenítése",
+  "community_banner_privacy": "A borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet."
 }

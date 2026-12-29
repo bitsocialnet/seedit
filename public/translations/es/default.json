@@ -699,5 +699,7 @@
   "community_background_url": "URL del fondo del banner",
   "community_appearance_format": "Usa #RRGGBB para los colores y enlaces HTTPS para las imágenes. Borra el contenido de un campo para restablecerlo.",
   "show_community_appearance": "Mostrar colores y banners de las comunidades",
-  "community_appearance_privacy": "Los iconos, los banners y las imágenes de fondo se cargan desde sitios elegidos por la comunidad. Estos sitios pueden ver tu dirección IP."
+  "community_appearance_privacy": "Los iconos, los banners y las imágenes de fondo se cargan desde sitios elegidos por la comunidad. Estos sitios pueden ver tu dirección IP.",
+  "show_classic_community_appearance": "Mostrar colores, iconos y banners de las comunidades",
+  "community_banner_privacy": "Los banners y las imágenes de fondo se cargan desde sitios elegidos por la comunidad. Estos sitios pueden ver tu dirección IP."
 }

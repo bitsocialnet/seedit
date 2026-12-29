@@ -699,5 +699,7 @@
   "community_background_url": "URL till bannerns bakgrund",
   "community_appearance_format": "Använd #RRGGBB för färger och HTTPS-länkar till bilder. Töm ett fält för att återställa det.",
   "show_community_appearance": "Visa communityers färger och bannrar",
-  "community_appearance_privacy": "Ikoner, bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress."
+  "community_appearance_privacy": "Ikoner, bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress.",
+  "show_classic_community_appearance": "Visa communityers färger, ikoner och bannrar",
+  "community_banner_privacy": "Bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress."
 }

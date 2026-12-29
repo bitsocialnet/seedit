@@ -89,7 +89,7 @@ describe('Settings content-option subscriptions', () => {
   });
 
   it('starts with community artwork off and saves only an explicit choice', async () => {
-    const checkbox = getCheckbox('show_community_appearance');
+    const checkbox = getCheckbox('show_classic_community_appearance');
     expect(checkbox.checked).toBe(false);
     expect(document.getElementById(checkbox.getAttribute('aria-describedby')!)?.textContent).toBe('community_appearance_privacy');
     await act(async () => checkbox.click());

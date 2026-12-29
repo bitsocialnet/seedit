@@ -699,5 +699,7 @@
   "community_background_url": "URL ng background ng banner",
   "community_appearance_format": "Gamitin ang #RRGGBB para sa mga kulay at mga link na HTTPS para sa mga larawan. Burahin ang laman ng field para i-reset ito.",
   "show_community_appearance": "Ipakita ang mga kulay at banner ng mga komunidad",
-  "community_appearance_privacy": "Kinukuha ang mga icon, banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address."
+  "community_appearance_privacy": "Kinukuha ang mga icon, banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address.",
+  "show_classic_community_appearance": "Ipakita ang mga kulay, icon at banner ng mga komunidad",
+  "community_banner_privacy": "Kinukuha ang mga banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address."
 }

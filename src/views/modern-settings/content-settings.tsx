@@ -36,7 +36,7 @@ const ContentSettings = () => {
           <SettingsSwitch
             id='modern-settings-community-appearance'
             label={t('show_community_appearance')}
-            hint={t('community_appearance_privacy')}
+            hint={t('community_banner_privacy')}
             checked={showCommunityAppearance}
             onChange={setShowCommunityAppearance}
           />

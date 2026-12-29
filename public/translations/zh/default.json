@@ -699,5 +699,7 @@
   "community_background_url": "横幅背景图片网址",
   "community_appearance_format": "颜色请使用 #RRGGBB 格式，图片请使用 HTTPS 链接。清空字段即可恢复默认值。",
   "show_community_appearance": "显示社区颜色和横幅",
-  "community_appearance_privacy": "图标、横幅和背景图片会从社区选择的网站加载。这些网站可以看到你的 IP 地址。"
+  "community_appearance_privacy": "图标、横幅和背景图片会从社区选择的网站加载。这些网站可以看到你的 IP 地址。",
+  "show_classic_community_appearance": "显示社区颜色、图标和横幅",
+  "community_banner_privacy": "横幅和背景图片会从社区选择的网站加载。这些网站可以看到你的 IP 地址。"
 }

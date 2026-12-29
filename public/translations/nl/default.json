@@ -699,5 +699,7 @@
   "community_background_url": "URL van de bannerachtergrond",
   "community_appearance_format": "Gebruik #RRGGBB voor kleuren en HTTPS-links voor afbeeldingen. Maak een veld leeg om het terug te zetten.",
   "show_community_appearance": "Kleuren en banners van community’s tonen",
-  "community_appearance_privacy": "Pictogrammen, banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien."
+  "community_appearance_privacy": "Pictogrammen, banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien.",
+  "show_classic_community_appearance": "Kleuren, pictogrammen en banners van community’s tonen",
+  "community_banner_privacy": "Banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien."
 }

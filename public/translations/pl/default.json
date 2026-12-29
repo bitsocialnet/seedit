@@ -699,5 +699,7 @@
   "community_background_url": "Adres URL tła banera",
   "community_appearance_format": "Użyj formatu #RRGGBB dla kolorów i linków HTTPS do obrazów. Wyczyść pole, aby przywrócić wartość domyślną.",
   "show_community_appearance": "Pokazuj kolory i banery społeczności",
-  "community_appearance_privacy": "Ikony, banery i obrazy tła są pobierane z witryn wybranych przez społeczność. Witryny te mogą zobaczyć Twój adres IP."
+  "community_appearance_privacy": "Ikony, banery i obrazy tła są pobierane z witryn wybranych przez społeczność. Witryny te mogą zobaczyć Twój adres IP.",
+  "show_classic_community_appearance": "Pokazuj kolory, ikony i banery społeczności",
+  "community_banner_privacy": "Banery i obrazy tła są pobierane z witryn wybranych przez społeczność. Witryny te mogą zobaczyć Twój adres IP."
 }

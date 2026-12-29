@@ -150,7 +150,7 @@ const CommunitiesOptions = () => {
           aria-describedby='community-images-notice'
           onChange={(event) => setShowCommunityAppearance(event.target.checked)}
         />
-        {t('show_community_appearance')}
+        {t('show_classic_community_appearance')}
       </label>
       <div id='community-images-notice' className={styles.hint}>
         {t('community_appearance_privacy')}
