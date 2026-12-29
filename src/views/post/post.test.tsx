@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import '../../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -14,7 +15,7 @@ const testState = vi.hoisted(() => ({
   post: { cid: 'post-cid', communityAddress: 'example.bso', timestamp: 1, title: 'Test post', replyCount: 2 } as Record<string, any>,
   otherComments: {} as Record<string, Record<string, any>>,
   search: '',
-  account: { author: { address: 'reader.bso' } },
+  account: { id: 'alice', author: { address: 'reader.bso' } },
   ownCids: new Set<string>(),
   replies: [] as Record<string, any>[],
   loadMore: undefined as (() => Promise<void>) | undefined,
@@ -33,7 +34,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
   useCommunity: () => ({ title: 'Example' }),
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
   useLocation: () => ({ pathname: '/s/example.bso/comments/post-cid', search: testState.search }),
@@ -53,6 +54,7 @@ vi.mock('../../components/reply-form', () => ({ default: () => null }));
 vi.mock('../../components/sidebar', () => ({ default: () => null }));
 vi.mock('../../components/reply', async () => {
   const { createElement, useEffect, useState } = await import('react');
+  const { useIsNewComment } = await import('../../hooks/use-new-comment');
   return {
     default: function ReplyProbe({ reply }: { reply: Record<string, any> }) {
       const [draft, setDraft] = useState('');
@@ -63,6 +65,7 @@ vi.mock('../../components/reply', async () => {
       }, [id]);
       return createElement('input', {
         'data-reply-id': id,
+        'data-new': useIsNewComment(reply),
         value: draft,
         onChange: (event: React.ChangeEvent<HTMLInputElement>) => setDraft(event.target.value),
       });
@@ -92,6 +95,153 @@ describe('Post reply identity', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+  });
+
+  it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      await render();
+      const picker = container.querySelector<HTMLSelectElement>('[aria-label="highlight_comments_since"]');
+      expect(picker?.value).toBe('123');
+      expect(Array.from(picker!.options, (item) => item.value)).toEqual(['123', '100', '']);
+      await act(async () => {
+        picker!.value = '100';
+        picker!.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await render();
+      expect(picker?.value).toBe('100');
+      expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number), 123, 100]]);
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('keeps the previous cutoff on quick returns and advances it at the next minute', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(200_000);
+    try {
+      const cutoff = () => container.querySelector<HTMLSelectElement>('[aria-label="highlight_comments_since"]')?.value;
+      await render();
+      expect(cutoff()).toBe('123');
+      for (const second of [205, 215, 259]) {
+        await act(async () => root.render(null));
+        clock.mockReturnValue(second * 1000);
+        await render();
+        expect(cutoff()).toBe('123');
+        expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",200,123,100]]');
+      }
+      await act(async () => root.render(null));
+      clock.mockReturnValue(260_000);
+      await render();
+      expect(cutoff()).toBe('200');
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",260,200,123]]');
+    } finally {
+      clock.mockRestore();
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('marks another writer’s new reply without highlighting the active account’s own reply', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",1]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      testState.replies[0] = { cid: 'first', timestamp: 2, author: { address: 'reader.bso' } };
+      await render();
+      expect(getReplyInput('first').dataset.new).toBe('false');
+      expect(getReplyInput('second').dataset.new).toBe('true');
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('records a hidden tab only once after it becomes visible and responds to opt-out in another tab', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      await render();
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).toBeNull();
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",123,100]]');
+      visible.mockReturnValue('visible');
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).not.toBeNull();
+      const current = localStorage.getItem('seedit:comment-visits:alice');
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe(current);
+      await act(async () => {
+        localStorage.clear();
+        window.dispatchEvent(new StorageEvent('storage'));
+      });
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).toBeNull();
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it.each(['closed', 'hidden'])('skips a queued visit if the page is %s before the lock arrives', async (state) => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const original = Object.getOwnPropertyDescriptor(navigator, 'locks');
+    const pending: (() => void)[] = [];
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: (_key: string, work: () => void) =>
+          new Promise<void>((resolve) => {
+            pending.push(() => {
+              work();
+              resolve();
+            });
+          }),
+      },
+    });
+    try {
+      await render();
+      expect(pending).toHaveLength(1);
+      if (state === 'closed') await act(async () => root.render(null));
+      else visible.mockReturnValue('hidden');
+      await act(async () => pending.shift()!());
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+      if (state === 'hidden') {
+        visible.mockReturnValue('visible');
+        await act(async () => {
+          document.dispatchEvent(new Event('visibilitychange'));
+          pending.shift()!();
+        });
+        expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number)]]);
+      }
+    } finally {
+      if (original) Object.defineProperty(navigator, 'locks', original);
+      else Reflect.deleteProperty(navigator, 'locks');
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('does not record a partial thread or any visits while the setting is off', async () => {
+    await render();
+    expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    try {
+      testState.post = { ...loadedPost, parentCid: 'parent', postCid: 'thread' };
+      await render();
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+    } finally {
+      localStorage.clear();
+    }
   });
 
   it('keeps a failed reply available for retry without counting it as a comment', async () => {
@@ -196,6 +346,29 @@ describe('Post failed states', () => {
     testState.otherComments = {};
     testState.search = '';
     vi.restoreAllMocks();
+  });
+
+  it('distinguishes classic thread titles even when their first 40 characters match', async () => {
+    const prefix = 'Community meeting minutes and decisions from ';
+    testState.post = { ...loadedPost, title: prefix + 'March' };
+    await render();
+    expect(document.title).toBe(prefix + 'March : Example');
+    testState.post = { ...loadedPost, title: prefix + 'April' };
+    await render();
+    expect(document.title).toBe(prefix + 'April : Example');
+  });
+
+  it('keeps a short, readable excerpt for untitled posts without cutting a Unicode character in half', async () => {
+    const prefix = 'a'.repeat(39);
+    testState.post = { ...loadedPost, title: '  ', content: prefix + '🐈 extra content' };
+    await render();
+    expect(document.title).toBe(prefix + '🐈 : Example');
+  });
+
+  it.each(['removed', 'deleted'])('never uses the body of a %s post as a browser title', async (flag) => {
+    testState.post = { ...loadedPost, title: undefined, content: 'hidden body', [flag]: true };
+    await render();
+    expect(document.title).toBe('Example');
   });
 
   it('does not call a post whose update failed to load a failed post', async () => {
@@ -332,11 +505,13 @@ describe('Post NSFW gate', () => {
     await setContentOptions({ hideNsfwCommunities: true, hasAcceptedWarning: true });
     await render();
     expect(hasOver18Warning()).toBe(true);
+    expect(document.title).toBe('Seedit');
 
     // NSFW communities shown from the settings page without ever pressing continue on a warning.
     await setContentOptions({ hideNsfwCommunities: false, hasAcceptedWarning: false });
     await render();
     expect(hasOver18Warning()).toBe(false);
+    expect(document.title).toBe('Test post : Example');
   });
 });
 

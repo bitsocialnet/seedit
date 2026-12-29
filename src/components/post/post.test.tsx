@@ -206,7 +206,7 @@ describe('Post content and media', () => {
     const toggle = () => act(async () => testState.expandButtonProps!.toggleExpanded());
     await render({ ...post, content: 'Edited body' });
     await toggle();
-    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: 'Edited body' });
+    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: 'Edited body', previewImageLinks: true });
     expect(testState.expandoProps?.spoiler).toBeTruthy();
 
     await toggle();

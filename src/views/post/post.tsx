@@ -9,6 +9,7 @@ import { getCommunityPostPath } from '../../lib/utils/community-route-utils';
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import LoadMoreReplies from '../../components/load-more-replies';
+import CommentHighlights from '../../components/comment-highlights';
 import useStateString from '../../hooks/use-state-string';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -177,15 +178,17 @@ const Post = ({ post }: { post: Comment }) => {
               </div>
             </div>
           )}
-          <div className={styles.replies}>
-            {replies.length === 0 && replyCount !== undefined && !isSingleComment && <div className={styles.noReplies}>{t('nothing_found')}</div>}
-            {isSingleComment ? (
-              <Reply key={`singleComment-${cid}`} reply={post} depth={0} isSingleComment={true} />
-            ) : (
-              replies.map((reply, index) => <Reply key={reply.cid ?? `pending-reply-${index}`} reply={reply} depth={depth} />)
-            )}
-            {!isSingleComment && loadMore && <LoadMoreReplies loadMore={loadMore} />}
-          </div>
+          <CommentHighlights cid={!isSingleComment && replyCount !== undefined && !unconfirmed && !post.pendingApproval && state !== 'failed' ? cid : undefined}>
+            <div className={styles.replies}>
+              {replies.length === 0 && replyCount !== undefined && !isSingleComment && <div className={styles.noReplies}>{t('nothing_found')}</div>}
+              {isSingleComment ? (
+                <Reply key={`singleComment-${cid}`} reply={post} depth={0} isSingleComment={true} />
+              ) : (
+                replies.map((reply, index) => <Reply key={reply.cid ?? `pending-reply-${index}`} reply={reply} depth={depth} />)
+              )}
+              {!isSingleComment && loadMore && <LoadMoreReplies loadMore={loadMore} />}
+            </div>
+          </CommentHighlights>
         </div>
       )}
       {cid && progress}
@@ -238,7 +241,7 @@ const PostWithContext = ({ post, depth }: { post: Comment; depth: number }) => {
 
 const PostPage = () => {
   const { t } = useTranslation();
-  const { post, community, directoryCode, isInPendingPostView, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage();
+  const { post, community, directoryCode, isInPendingPostView, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage('old');
 
   return isNsfwGated ? (
     <Over18Warning />

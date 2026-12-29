@@ -8,6 +8,7 @@ import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useReplies from '../../hooks/use-replies';
 import LoadMoreReplies from '../load-more-replies';
+import { useIsNewComment } from '../../hooks/use-new-comment';
 import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { includeContextChild } from '../../lib/utils/cid-utils';
@@ -126,6 +127,7 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
   }, []);
 
   const isHighlighted = Boolean(cid && cid === highlightCid);
+  const isNew = useIsNewComment(reply);
   const commentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!isHighlighted) return;
@@ -151,7 +153,7 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
   const authorAddress = `u/${getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}`;
 
   return (
-    <div ref={commentRef} className={`${styles.comment} ${isHighlighted ? styles.highlighted : ''}`}>
+    <div ref={commentRef} className={`${styles.comment} ${isHighlighted || isNew ? styles.highlighted : ''}`}>
       <div className={styles.header}>
         <button type='button' className={styles.collapseButton} aria-expanded={!collapsed} aria-label={collapsed ? t('show') : t('hide')} onClick={toggleCollapsed}>
           {collapsed ? <PlusIcon size={14} /> : <MinusIcon size={14} />}
@@ -179,6 +181,7 @@ const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVo
         )}
         {isSubmitter && !isRemovedOrDeleted && <span className={`${styles.badge} ${styles.submitter} ${modernStyles.sentenceCase}`}>{t('submitter')}</span>}
         {authorRole && !isRemovedOrDeleted && <span className={`${styles.badge} ${styles.role} ${modernStyles.sentenceCase}`}>{t(authorRole)}</span>}
+        {isNew && <span className={`${styles.badge} ${styles.newBadge} ${modernStyles.sentenceCase}`}>{t('new')}</span>}
         <span className={styles.dot} aria-hidden='true'>
           ·
         </span>

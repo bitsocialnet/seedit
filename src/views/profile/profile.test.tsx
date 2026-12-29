@@ -105,6 +105,16 @@ describe('Profile', () => {
     container.remove();
   });
 
+  it('identifies the active profile tab and preserves the displayed author identity', async () => {
+    await render('/u/alice.bso');
+    expect(document.title).toBe('overview : Alice (u/alice.bso)');
+    await render('/u/alice.bso/comments');
+    expect(document.title).toBe('comments : Alice (u/alice.bso)');
+    testState.profile = { ...ownProfile(), displayName: undefined };
+    await render('/u/alice.bso/saved');
+    expect(document.title).toBe('saved : u/alice.bso');
+  });
+
   it('offers backup settings only on the local account profile', async () => {
     testState.profile.localAccountId = 'local-account';
     await render('/u/alice.bso');

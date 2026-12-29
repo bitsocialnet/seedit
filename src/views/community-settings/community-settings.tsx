@@ -98,7 +98,9 @@ const Description = memo(function Description({ isReadOnly = false }: { isReadOn
                   {showPreview ? t('edit') : t('preview')}
                 </button>
               )}
-              <span
+              <button
+                type='button'
+                aria-expanded={showFormattingHelp}
                 className={styles.formattingHelpButton}
                 onClick={() => {
                   const nextShowHelp = !showFormattingHelp;
@@ -109,7 +111,7 @@ const Description = memo(function Description({ isReadOnly = false }: { isReadOn
                 }}
               >
                 {showFormattingHelp ? t('hide_help') : t('formatting_help')}
-              </span>
+              </button>
             </div>
             {showFormattingHelp && (
               <div className={styles.formattingHelpTable}>

@@ -61,6 +61,27 @@ describe('ReplyForm posting analytics', () => {
     vi.unstubAllGlobals();
   });
 
+  it('links to the Seedit Markdown guide above the examples and shows a closing spoiler tag', async () => {
+    await act(async () => root.render(createElement(ReplyForm, { cid: 'parent-cid', communityAddress: 'example.bso', postCid: 'post-cid' })));
+    const toggle = container.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!;
+    expect(toggle?.textContent).toBe('formatting_help');
+    expect(toggle.type).toBe('button');
+    await act(async () => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const table = container.querySelector('table')!;
+    const link = container.querySelector('a')!;
+    expect(link?.getAttribute('href')).toBe('https://github.com/bitsocialnet/seedit/blob/master/docs/markdown.md');
+    expect(link.textContent).toContain('Markdown');
+    expect(link.textContent).toContain('formatting_help');
+    expect(link.target).toBe('_blank');
+    expect(link.relList.contains('noreferrer')).toBe(true);
+    expect(link.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(table.textContent).toContain('<spoiler>Bitsocial</spoiler>');
+    await act(async () => toggle.click());
+    expect(container.querySelector('table')).toBeNull();
+    expect(testState.publishReply).not.toHaveBeenCalled();
+  });
+
   it.each([
     [{}, 'empty_comment_alert'],
     [{ content: 'Reply body', link: 'not a url' }, 'invalid_url_alert'],

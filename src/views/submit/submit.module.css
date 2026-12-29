@@ -393,6 +393,11 @@
 }
 
 .formattingHelpButton {
+  filter: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: 11px;
   cursor: pointer;
   margin-left: 10px;

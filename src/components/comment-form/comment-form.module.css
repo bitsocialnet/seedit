@@ -45,6 +45,15 @@
   text-transform: lowercase;
 }
 
+button.optionsButton {
+  filter: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+}
+
 .optionsButton {
   font-size: smaller;
   float: right;

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NewCommentsSince } from '../../hooks/use-new-comment';
 import Reply from './reply';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -103,6 +104,24 @@ describe('Nested Reply identity', () => {
     act(() => root.unmount());
     container.remove();
     vi.restoreAllMocks();
+  });
+
+  it('marks just the nested replies published after the selected visit', async () => {
+    testState.repliesByCid.first = [{ ...child('grandchild'), timestamp: 4 }];
+    testState.repliesByCid.parent = [
+      { ...child('first'), timestamp: 3 },
+      { ...child('second'), timestamp: 6, pendingApproval: true },
+    ];
+    const show = (since?: number) =>
+      act(async () =>
+        root.render(createElement(NewCommentsSince.Provider, { value: since === undefined ? undefined : { since } }, createElement(Reply, { reply: parent as any }))),
+      );
+    await show(3);
+    expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(1);
+    await show(1);
+    expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(2);
+    await show();
+    expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(0);
   });
 
   it('keeps following the selected reply beyond the usual nesting cutoff', async () => {

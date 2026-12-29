@@ -1,6 +1,8 @@
-const preferences = ['subscription-order', 'ignored-roles'] as const;
+const preferences = ['subscription-order', 'ignored-roles', 'highlight-comments'] as const;
 export type CommunityPreference = (typeof preferences)[number];
-export const preferenceKey = (name: CommunityPreference, id: string) => 'seedit:' + name + ':' + id;
+const storedPreferences = [...preferences, 'comment-visits'] as const;
+type StoredPreference = (typeof storedPreferences)[number];
+export const preferenceKey = (name: StoredPreference, id: string) => 'seedit:' + name + ':' + id;
 export const retiredKey = (id: string) => 'seedit:retired:' + id;
 
 // A storage failure must not mask a deletion error or stop deletion when only the marker is blocked.
@@ -44,15 +46,19 @@ export const resumeAfterFailedDeletion = async (id: string, accountExists: (id: 
   }
 };
 
-export const readPreference = (name: CommunityPreference, id: string): string[] => {
+export const readStoredPreference = (name: StoredPreference, id: string): unknown[] => {
   try {
     if (localStorage.getItem(retiredKey(id))) return [];
     const saved = JSON.parse(localStorage.getItem(preferenceKey(name, id)) ?? '[]');
-    return Array.isArray(saved) ? [...new Set(saved.filter((address): address is string => typeof address === 'string' && address.length > 0))] : [];
+    return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
   }
 };
+
+export const readPreference = (name: CommunityPreference, id: string) => [
+  ...new Set(readStoredPreference(name, id).filter((value): value is string => typeof value === 'string' && value.length > 0)),
+];
 
 const clearPreference = (key: string) => {
   try {
@@ -63,11 +69,11 @@ const clearPreference = (key: string) => {
 };
 
 /** Recheck after the write in case another tab retired this account between the two storage operations. */
-export const writePreference = (name: CommunityPreference, id: string, addresses: string[]) => {
+export const writePreference = (name: StoredPreference, id: string, values: readonly unknown[]) => {
   const key = preferenceKey(name, id);
   try {
     if (localStorage.getItem(retiredKey(id))) return false;
-    if (addresses.length) localStorage.setItem(key, JSON.stringify(addresses));
+    if (values.length) localStorage.setItem(key, JSON.stringify(values));
     else clearPreference(key);
     if (localStorage.getItem(retiredKey(id))) {
       clearPreference(key);
@@ -82,7 +88,7 @@ export const writePreference = (name: CommunityPreference, id: string, addresses
 
 /** Retire before deleting the account, while its local ID is still available for cleanup or retry. */
 export const retireCommunityPreferences = (id: string) => {
-  const keys = preferences.map((name) => preferenceKey(name, id));
+  const keys = storedPreferences.map((name) => preferenceKey(name, id));
   let previous: (string | null)[];
   try {
     previous = keys.map((key) => localStorage.getItem(key));

@@ -29,6 +29,7 @@ import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
 import useReplies from '../../hooks/use-replies';
 import LoadMoreReplies from '../load-more-replies';
+import { useIsNewComment } from '../../hooks/use-new-comment';
 import useStateString from '../../hooks/use-state-string';
 import useUpvote from '../../hooks/use-upvote';
 import CommentEditForm from '../comment-edit-form';
@@ -448,6 +449,7 @@ const Reply = ({
     timestamp,
     upvoteCount,
   } = reply || {};
+  const isNew = useIsNewComment(reply);
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
 
@@ -573,7 +575,7 @@ const Reply = ({
           </div>
         )}
         <div className={`${isNotification && !markedAsRead ? styles.unreadNotification : ''}`}>
-          <div className={`${styles.entry} ${collapsed && styles.collapsedEntry}`}>
+          <div className={`${styles.entry} ${collapsed && styles.collapsedEntry} ${isNew ? styles.newEntry : ''}`}>
             {!isInboxNotification && (
               <p className={styles.tagline}>
                 <span className={styles.expand} onClick={handleCollapseButton}>
@@ -594,7 +596,7 @@ const Reply = ({
                   postCid={postCid}
                   trip={trip}
                 />
-                <span className={styles.score}>{scoreString}</span>{' '}
+                <span className={styles.score}>{scoreString}</span> {isNew && <strong className={styles.newBadge}>{t('new')}</strong>}
                 <span className={styles.time}>
                   <CommentTime timestamp={timestamp} language={language}>
                     {getFormattedTimeAgo(timestamp)}
