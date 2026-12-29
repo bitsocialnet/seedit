@@ -40,6 +40,8 @@ export type ForgeHosting = {
   imported?: true;
   /** Its owner continued without email: the key exists only on this device, and no service knows it. */
   deviceOnly?: true;
+  /** This device used it before its owner logged in to another account. Log-out goes back to it, but it still has to sign up to post. */
+  earlierIdentity?: true;
   bindings?: AccountBinding[];
   pending?: AccountBinding;
 };
@@ -82,6 +84,7 @@ export const readForgeHosting = (account: object | undefined): ForgeHosting => {
     ...(stored?.pending ? { pending: stored.pending } : {}),
     ...(stored?.imported ? { imported: true } : {}),
     ...(stored?.deviceOnly ? { deviceOnly: true } : {}),
+    ...(stored?.earlierIdentity ? { earlierIdentity: true } : {}),
     ...(stored?.signedIn?.service ? { signedIn: stored.signedIn } : {}),
   };
 };

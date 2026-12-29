@@ -24,6 +24,7 @@ if (!HTMLDialogElement.prototype.close) {
 
 const useDeviceReady = create<boolean>(() => true);
 const testState = vi.hoisted(() => ({
+  displayName: undefined as string | undefined,
   signUp: vi.fn(),
   continueWithoutEmail: vi.fn(),
   logIn: vi.fn(),
@@ -33,7 +34,8 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => (useDeviceReady() ? { signer: { privateKey: 'test-key' }, pkc: { createSigner: vi.fn() } } : undefined),
+  useAccount: () =>
+    useDeviceReady() ? { author: { displayName: testState.displayName }, signer: { privateKey: 'test-key' }, pkc: { createSigner: vi.fn() } } : undefined,
 }));
 vi.mock('../../hooks/use-sign-in', () => ({ ...testState, defaultAccountHost: () => 'accounts.example', KeyConflict: class extends Error {} }));
 vi.mock('react-i18next', async () => {
@@ -72,6 +74,7 @@ const getLabelText = (input: HTMLInputElement) => query<HTMLLabelElement>(`label
 describe('SignInModal', () => {
   beforeEach(() => {
     useDeviceReady.setState(true);
+    testState.displayName = undefined;
     testState.signUp.mockReset().mockResolvedValue({});
     testState.continueWithoutEmail.mockReset().mockResolvedValue(undefined);
     testState.changeCredentials.mockReset().mockResolvedValue({});
@@ -144,6 +147,16 @@ describe('SignInModal', () => {
 
     expect(testState.signUp).toHaveBeenCalledWith({ email: 'me@example.com', password: 'correct horse', displayName: 'Tom' });
     expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
+  it('keeps the name an existing identity already has', async () => {
+    testState.displayName = 'Before accounts';
+    await render('signup');
+    expect(getInput('displayName').value).toBe('Before accounts');
+    await type('email', 'me@example.com');
+    await type('password', 'correct horse battery');
+    await submit();
+    expect(testState.signUp).toHaveBeenCalledWith(expect.objectContaining({ displayName: 'Before accounts' }));
   });
 
   it('continues without email once there is a display name', async () => {

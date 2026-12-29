@@ -121,7 +121,7 @@ const saveAccountAccess = async (account: StoredAccount, { session, restored, di
   queueAccountWrite(async () => {
     assertActive(account);
     const current = getAccounts()[account.id];
-    const { browsingGuest: _guest, deviceOnly: _deviceOnly, ...previous } = readForgeHosting(current);
+    const { browsingGuest: _guest, deviceOnly: _deviceOnly, earlierIdentity: _earlierIdentity, ...previous } = readForgeHosting(current);
     // BSIP-26 restores only the signer. Keep any saved wallet and record possible prior use of the seed.
     const next = restored ? { ...current, signerSeedExposed: true } : current;
     if (!session) {
@@ -241,6 +241,12 @@ export class KeyConflict extends Error {
   }
 }
 
+/** Used on this device without a service, a restored key or a choice about email: an identity from before accounts. */
+const isUnclaimed = (account: StoredAccount) => {
+  const { signedIn, bindings, imported, deviceOnly, browsingGuest } = readForgeHosting(account);
+  return !signedIn && !bindings?.length && !imported && !deviceOnly && !browsingGuest;
+};
+
 const activateKey = async (active: StoredAccount, privateKey: string, session?: Session, acceptedKeyChange?: KeyConflict) => {
   const signer = await active.pkc.createSigner({ privateKey, type: 'ed25519' });
   const existing = session && boundAccount(session.service.host, session.email);
@@ -278,6 +284,7 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
   assertActive(active);
   const previous = readForgeHosting(account);
   if (previous.signedIn) throw new Error('already logged in');
+  if (active.id !== account.id && isUnclaimed(active)) await updateForgeHosting(active.id, (hosting) => ({ ...hosting, earlierIdentity: true }));
   try {
     await setActiveAccount(account.name);
     await saveAccountAccess(account, { session, restored: true });
@@ -336,8 +343,11 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete', mfaCode?: st
   const { signedIn, authKeys, imported } = readForgeHosting(account);
   if (!signedIn && !imported) return;
   const candidates = Object.values(getAccounts()).filter((candidate) => candidate.id !== account.id);
-  // Someone who continued without email before logging in goes back to that identity; no other control reaches it.
-  const ownIdentity = candidates.find((candidate) => readForgeHosting(candidate).deviceOnly);
+  // Someone who used an identity here before logging in goes back to it; no other control reaches it.
+  const ownIdentity = candidates.find((candidate) => {
+    const { deviceOnly, earlierIdentity } = readForgeHosting(candidate);
+    return deviceOnly || earlierIdentity;
+  });
   const unusedGuest = candidates.find((candidate) => {
     const { browsingGuest, signedIn, profile, communities, authKeys, bindings, pending, imported } = readForgeHosting(candidate);
     return browsingGuest && !signedIn && !profile && !bindings?.length && !pending && !imported && !Object.keys(communities).length && !Object.keys(authKeys).length;

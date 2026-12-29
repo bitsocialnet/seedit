@@ -243,7 +243,7 @@ describe('logIn', () => {
       profile: { forgeRpcUrl: HOST, address: '12D3KooWOther' },
     });
     // the device's earlier account is untouched
-    expect(testState.accounts['account-1'].forgeHosting).toBeUndefined();
+    expect(testState.accounts['account-1'].forgeHosting).toEqual({ authKeys: {}, communities: {}, earlierIdentity: true });
     expect(testState.connectToForge).toHaveBeenCalledWith(HOST, 'fk_app');
     expect(testState.openForgeCommunity).toHaveBeenCalledWith(pkc, '12D3KooWOther');
     await vi.waitFor(() => expect(destroy).toHaveBeenCalledOnce());
@@ -342,6 +342,37 @@ describe('logOut', () => {
     await logOut();
     expect(testState.activeAccountId).toBe('account-3');
     expect(Object.keys(testState.accounts)).toHaveLength(3);
+  });
+
+  it('goes back to the identity this device used before, which still has to sign up before posting', async () => {
+    testState.accounts['account-1'].author.displayName = 'Before accounts';
+    testState.logInOnForge.mockResolvedValue({ authKey: 'fk_app', privateKey: 'restored-key' });
+    testState.accounts['account-1'].pkc = { createSigner: async () => ({ address: '12D3KooWrestored', privateKey: 'restored-key' }) };
+    await logIn({ email: 'me@example.com', password: 'correct horse' });
+    expect(testState.activeAccountId).toBe('account-2');
+
+    await logOut();
+
+    expect(testState.activeAccountId).toBe('account-1');
+    expect(testState.accounts['account-1'].author.displayName).toBe('Before accounts');
+    expect(testState.accounts['account-1'].forgeHosting.deviceOnly).toBeUndefined();
+    expect(Object.keys(testState.accounts)).toHaveLength(2);
+  });
+
+  it('does not go back to an earlier identity once it has signed up and logged out itself', async () => {
+    testState.accounts['account-1'].pkc = { createSigner: async () => ({ address: '12D3KooWrestored', privateKey: 'restored-key' }) };
+    await importAccountKey('A'.repeat(43));
+    await logOut();
+    expect(testState.activeAccountId).toBe('account-1');
+    testState.signUpOnForge.mockResolvedValue({ authKey: 'fk_app' });
+    await signUp({ email: 'me@example.com', password: 'correct horse', displayName: 'Me' });
+    await logOut();
+    const guest = testState.activeAccountId;
+    expect(guest).not.toBe('account-1');
+    testState.accounts[guest as string].pkc = testState.accounts['account-1'].pkc;
+    await importAccountKey('A'.repeat(43));
+    await logOut();
+    expect(testState.activeAccountId).toBe(guest);
   });
 
   it('logs out even when the host cannot be reached, creating a fresh hidden account if there is no other', async () => {
