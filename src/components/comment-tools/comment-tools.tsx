@@ -128,20 +128,7 @@ const FailedPublishTools = ({ comment, failed }: { comment?: Comment; failed?: b
     <FailedPublishActions key={comment.publishAttemptId} comment={comment} />
   ) : null;
 
-const PostTools = ({
-  author,
-  cid,
-  comment,
-  failed,
-  hasLabel,
-  index,
-  isAuthor,
-  isAccountMod,
-  isCommentAuthorMod,
-  communityAddress,
-  replyCount = 0,
-  showCommentEditForm,
-}: CommentToolsProps) => {
+const PostDiscussion = ({ cid, communityAddress, failed, hasLabel, index, replyCount = 0 }: CommentToolsProps) => {
   const { t } = useTranslation();
   const validReplyCount = isNaN(replyCount) ? 0 : replyCount;
   const commentCount = validReplyCount === 0 ? t('post_no_comments') : `${validReplyCount} ${validReplyCount === 1 ? t('post_comment') : t('post_comments')}`;
@@ -166,11 +153,29 @@ const PostTools = ({
     </Link>
   );
 
+  return <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{commentCountButton}</li>;
+};
+
+const PostTools = ({
+  author,
+  cid,
+  comment,
+  failed,
+  hasLabel,
+  index,
+  isAuthor,
+  isAccountMod,
+  isCommentAuthorMod,
+  communityAddress,
+  replyCount,
+  showCommentEditForm,
+}: CommentToolsProps) => {
+  const { t } = useTranslation();
   const startCrosspost = useStartCrosspost(comment);
 
   return (
     <>
-      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{commentCountButton}</li>
+      <PostDiscussion cid={cid} communityAddress={communityAddress} failed={failed} hasLabel={hasLabel} index={index} replyCount={replyCount} />
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
@@ -349,8 +354,21 @@ const CommentTools = ({
   const isCommentAuthorMod = commentAuthorRole === 'admin' || commentAuthorRole === 'owner' || commentAuthorRole === 'moderator';
   const isInInboxView = isInboxView(useLocation().pathname);
 
+  // A post can disappear while its discussion is still readable. Keep the link without offering actions on the missing post.
+  const hideActions = deleted || (removed && !isAccountMod);
+  if (!isReply && hideActions) {
+    return (
+      <ul className={styles.buttons}>
+        <li>
+          <Label color='red' text={deleted ? 'deleted' : 'removed'} isFirstInLine />
+        </li>
+        {cid && communityAddress && <PostDiscussion cid={cid} communityAddress={communityAddress} replyCount={replyCount} hasLabel />}
+      </ul>
+    );
+  }
+
   return (
-    (!(deleted || removed) || (!deleted && isAccountMod)) && (
+    !hideActions && (
       <ul className={`${styles.buttons} ${isReply && !isInInboxView ? styles.buttonsReply : ''} ${hasLabel ? styles.buttonsLabel : ''}`}>
         {isReply ? (
           isSingleReply ? (
