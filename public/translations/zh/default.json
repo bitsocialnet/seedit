@@ -736,7 +736,7 @@
   "dm_send": "私下发送",
   "dm_compose": "写一条私信",
   "dm_queued": "已在本设备上排队等待发送",
-  "dm_retryable": "尚未确认送达。只要应用保持打开，我们就会重试。",
+  "dm_retryable": "尚未确认送达。请让 Seedit 保持在屏幕上，以便自动重试。",
   "dm_terminal": "送达失败",
   "dm_sent": "已存入收件箱",
   "dm_expired": "已超过送达时限",

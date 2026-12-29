@@ -735,7 +735,7 @@
   "dm_send": "Lähetä yksityisesti",
   "dm_compose": "Kirjoita yksityisviesti",
   "dm_queued": "Jonossa tällä laitteella",
-  "dm_retryable": "Toimitusta ei ole vahvistettu. Yritämme uudelleen niin kauan kuin sovellus on auki.",
+  "dm_retryable": "Toimitusta ei ole vahvistettu. Pidä Seedit näkyvissä, jotta lähetystä yritetään automaattisesti uudelleen.",
   "dm_terminal": "Toimitus epäonnistui",
   "dm_sent": "Tallennettu postilaatikkoon",
   "dm_expired": "Toimitusaika umpeutui",

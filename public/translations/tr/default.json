@@ -736,7 +736,7 @@
   "dm_send": "Özel olarak gönder",
   "dm_compose": "Özel bir mesaj yazın",
   "dm_queued": "Bu cihazda sıraya alındı",
-  "dm_retryable": "Teslimat henüz doğrulanmadı. Uygulama açık kaldığı sürece yeniden deneyeceğiz.",
+  "dm_retryable": "Teslimat henüz doğrulanmadı. Otomatik olarak yeniden denemek için Seedit’i ekranda tutun.",
   "dm_terminal": "Teslim edilemedi",
   "dm_sent": "Posta kutusuna kaydedildi",
   "dm_expired": "Teslimat süresi doldu",

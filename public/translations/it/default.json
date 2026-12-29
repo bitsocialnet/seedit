@@ -736,7 +736,7 @@
   "dm_send": "Invia in privato",
   "dm_compose": "Scrivi un messaggio privato",
   "dm_queued": "In coda su questo dispositivo",
-  "dm_retryable": "Consegna non confermata. Riproveremo finché l’app resta aperta.",
+  "dm_retryable": "Consegna non confermata. Tieni Seedit in primo piano per riprovare automaticamente.",
   "dm_terminal": "Consegna non riuscita",
   "dm_sent": "Salvato nella casella",
   "dm_expired": "Tempo di consegna scaduto",

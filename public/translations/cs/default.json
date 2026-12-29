@@ -736,7 +736,7 @@
   "dm_send": "Poslat soukromě",
   "dm_compose": "Napište soukromou zprávu",
   "dm_queued": "Ve frontě na tomto zařízení",
-  "dm_retryable": "Doručení zatím není potvrzené. Dokud je aplikace otevřená, budeme to zkoušet znovu.",
+  "dm_retryable": "Doručení zatím není potvrzené. Nechte Seedit na obrazovce, aby se odeslání automaticky opakovalo.",
   "dm_terminal": "Doručení se nezdařilo",
   "dm_sent": "Uloženo ve schránce",
   "dm_expired": "Lhůta pro doručení vypršela",

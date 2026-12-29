@@ -736,7 +736,7 @@
   "dm_send": "Trimite în privat",
   "dm_compose": "Scrie un mesaj privat",
   "dm_queued": "În așteptare pe acest dispozitiv",
-  "dm_retryable": "Livrarea nu a fost confirmată. Vom încerca din nou cât timp aplicația este deschisă.",
+  "dm_retryable": "Livrarea nu a fost confirmată. Păstrează Seedit pe ecran pentru ca trimiterea să fie reîncercată automat.",
   "dm_terminal": "Livrarea a eșuat",
   "dm_sent": "Salvat în căsuța poștală",
   "dm_expired": "Termenul de livrare a expirat",

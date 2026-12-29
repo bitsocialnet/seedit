@@ -736,7 +736,7 @@
   "dm_send": "Gửi riêng",
   "dm_compose": "Viết tin nhắn riêng tư",
   "dm_queued": "Đang chờ gửi trên thiết bị này",
-  "dm_retryable": "Chưa có xác nhận chuyển tin. Chúng tôi sẽ thử lại khi ứng dụng vẫn đang mở.",
+  "dm_retryable": "Chưa có xác nhận chuyển tin. Hãy giữ Seedit hiển thị trên màn hình để hệ thống tự động thử lại.",
   "dm_terminal": "Không chuyển được tin nhắn",
   "dm_sent": "Đã lưu vào hộp thư",
   "dm_expired": "Đã hết thời hạn chuyển tin",

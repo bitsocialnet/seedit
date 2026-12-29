@@ -736,7 +736,7 @@
   "dm_send": "Privat senden",
   "dm_compose": "Privatnachricht schreiben",
   "dm_queued": "Auf diesem Gerät in der Warteschlange",
-  "dm_retryable": "Zustellung nicht bestätigt. Solange die App geöffnet ist, versuchen wir es erneut.",
+  "dm_retryable": "Zustellung nicht bestätigt. Lass Seedit auf dem Bildschirm sichtbar, damit wir es automatisch erneut versuchen können.",
   "dm_terminal": "Zustellung fehlgeschlagen",
   "dm_sent": "Im Postfach gespeichert",
   "dm_expired": "Zustellfrist abgelaufen",

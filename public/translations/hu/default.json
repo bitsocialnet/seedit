@@ -736,7 +736,7 @@
   "dm_send": "Küldés privátban",
   "dm_compose": "Írj privát üzenetet",
   "dm_queued": "Küldésre vár ezen az eszközön",
-  "dm_retryable": "A kézbesítésről még nincs visszaigazolás. Amíg az alkalmazás nyitva van, újra próbálkozunk.",
+  "dm_retryable": "A kézbesítésről még nincs visszaigazolás. Hagyd a Seeditet a képernyőn, hogy automatikusan újrapróbálkozhassunk.",
   "dm_terminal": "Sikertelen kézbesítés",
   "dm_sent": "Az üzenet a postafiókba került",
   "dm_expired": "A kézbesítési határidő lejárt",

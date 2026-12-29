@@ -736,7 +736,7 @@
   "dm_send": "Wyślij prywatnie",
   "dm_compose": "Napisz wiadomość prywatną",
   "dm_queued": "W kolejce na tym urządzeniu",
-  "dm_retryable": "Nie potwierdzono dostarczenia. Będziemy ponawiać próbę, dopóki aplikacja jest otwarta.",
+  "dm_retryable": "Nie potwierdzono dostarczenia. Pozostaw Seedit na ekranie, aby automatycznie ponawiać próby wysłania.",
   "dm_terminal": "Nie udało się dostarczyć wiadomości",
   "dm_sent": "Zapisano w skrzynce",
   "dm_expired": "Upłynął termin dostarczenia",

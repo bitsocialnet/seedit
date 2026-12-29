@@ -744,7 +744,7 @@
   "dm_send": "Send privately",
   "dm_compose": "Write a private message",
   "dm_queued": "Queued on this device",
-  "dm_retryable": "Delivery unconfirmed. We’ll retry while the app is open.",
+  "dm_retryable": "Delivery unconfirmed. Keep Seedit on screen for automatic retries.",
   "dm_terminal": "Delivery failed",
   "dm_sent": "Stored by mailbox",
   "dm_expired": "Delivery expired",

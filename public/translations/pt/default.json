@@ -736,7 +736,7 @@
   "dm_send": "Enviar em privado",
   "dm_compose": "Escreva uma mensagem privada",
   "dm_queued": "Na fila deste dispositivo",
-  "dm_retryable": "Entrega não confirmada. Tentaremos novamente enquanto o aplicativo estiver aberto.",
+  "dm_retryable": "Entrega não confirmada. Mantenha o Seedit na tela para tentar novamente de forma automática.",
   "dm_terminal": "Falha na entrega",
   "dm_sent": "Salva na caixa de mensagens",
   "dm_expired": "Prazo de entrega expirado",

@@ -736,7 +736,7 @@
   "dm_send": "Envoyer en privé",
   "dm_compose": "Écrivez un message privé",
   "dm_queued": "En attente d’envoi sur cet appareil",
-  "dm_retryable": "Remise non confirmée. Nous réessaierons tant que l’application restera ouverte.",
+  "dm_retryable": "Remise non confirmée. Gardez Seedit à l’écran pour que l’envoi soit automatiquement retenté.",
   "dm_terminal": "Échec de la remise",
   "dm_sent": "Enregistré dans la boîte aux lettres",
   "dm_expired": "Délai de remise dépassé",

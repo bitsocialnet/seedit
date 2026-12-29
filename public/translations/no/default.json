@@ -736,7 +736,7 @@
   "dm_send": "Send privat",
   "dm_compose": "Skriv en privat melding",
   "dm_queued": "Lagt i kø på denne enheten",
-  "dm_retryable": "Levering er ikke bekreftet. Vi prøver på nytt så lenge appen er åpen.",
+  "dm_retryable": "Levering er ikke bekreftet. La Seedit være synlig på skjermen, så prøver vi automatisk på nytt.",
   "dm_terminal": "Levering mislyktes",
   "dm_sent": "Lagret i postkassen",
   "dm_expired": "Leveringsfristen er utløpt",

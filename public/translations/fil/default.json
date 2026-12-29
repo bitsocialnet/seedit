@@ -736,7 +736,7 @@
   "dm_send": "Ipadala nang pribado",
   "dm_compose": "Sumulat ng pribadong mensahe",
   "dm_queued": "Nakapila sa device na ito",
-  "dm_retryable": "Hindi pa kumpirmado ang paghahatid. Susubukan naming muli habang bukas ang app.",
+  "dm_retryable": "Hindi pa kumpirmado ang paghahatid. Panatilihing nakikita ang Seedit sa screen para awtomatikong subukang muli.",
   "dm_terminal": "Hindi naihatid",
   "dm_sent": "Nai-save sa mailbox",
   "dm_expired": "Lumipas na ang takdang oras ng paghahatid",

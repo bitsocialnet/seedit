@@ -736,7 +736,7 @@
   "dm_send": "Kirim secara pribadi",
   "dm_compose": "Tulis pesan pribadi",
   "dm_queued": "Dalam antrean di perangkat ini",
-  "dm_retryable": "Pengiriman belum dikonfirmasi. Kami akan mencoba lagi selama aplikasi terbuka.",
+  "dm_retryable": "Pengiriman belum dikonfirmasi. Biarkan Seedit tetap terlihat di layar agar pengiriman dicoba lagi secara otomatis.",
   "dm_terminal": "Pengiriman gagal",
   "dm_sent": "Disimpan di kotak pesan",
   "dm_expired": "Batas waktu pengiriman habis",

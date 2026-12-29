@@ -736,7 +736,7 @@
   "dm_send": "Dërgo privatisht",
   "dm_compose": "Shkruaj një mesazh privat",
   "dm_queued": "Në radhë në këtë pajisje",
-  "dm_retryable": "Dorëzimi nuk është konfirmuar. Do të provojmë sërish për sa kohë që aplikacioni është i hapur.",
+  "dm_retryable": "Dorëzimi nuk është konfirmuar. Mbaje Seedit në ekran që dërgimi të riprovohet automatikisht.",
   "dm_terminal": "Dorëzimi dështoi",
   "dm_sent": "U ruajt në kutinë e mesazheve",
   "dm_expired": "Afati i dorëzimit ka skaduar",

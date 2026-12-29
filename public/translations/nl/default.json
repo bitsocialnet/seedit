@@ -736,7 +736,7 @@
   "dm_send": "Privé versturen",
   "dm_compose": "Schrijf een privébericht",
   "dm_queued": "In de wachtrij op dit apparaat",
-  "dm_retryable": "Bezorging nog niet bevestigd. We proberen het opnieuw zolang de app open is.",
+  "dm_retryable": "Bezorging nog niet bevestigd. Houd Seedit in beeld zodat we het automatisch opnieuw kunnen proberen.",
   "dm_terminal": "Bezorging mislukt",
   "dm_sent": "Opgeslagen in het postvak",
   "dm_expired": "Bezorgtermijn verstreken",
