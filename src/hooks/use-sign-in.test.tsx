@@ -166,9 +166,28 @@ describe('continueWithoutEmail', () => {
     const account = testState.accounts['account-1'];
     expect(account.author.displayName).toBe('Me');
     expect(account.signer.privateKey).toBe('account-1-key');
-    expect(account.forgeHosting).toMatchObject({ imported: true });
+    expect(account.forgeHosting).toMatchObject({ deviceOnly: true });
+    // Not a restored key: signing up later has to create its profile.
+    expect(account.forgeHosting.imported).toBeUndefined();
     expect(account.forgeHosting.browsingGuest).toBeUndefined();
     expect(testState.discoverAccountService).not.toHaveBeenCalled();
+  });
+
+  it('creates the profile when its owner signs up later', async () => {
+    await continueWithoutEmail('Me');
+    testState.signUpOnForge.mockResolvedValue({ authKey: 'fk_app' });
+    await signUp({ email: 'me@example.com', password: 'correct horse battery', displayName: 'Me' });
+    expect(testState.createProfileOnForge).toHaveBeenCalledWith(HOST, 'account-1', 'Me');
+    expect(testState.accounts['account-1'].forgeHosting.deviceOnly).toBeUndefined();
+  });
+
+  it('is the identity to go back to after logging out of another account', async () => {
+    await continueWithoutEmail('Me');
+    testState.accounts.other = hiddenAccount('other', { forgeHosting: signedInHosting });
+    testState.activeAccountId = 'other';
+    await logOut();
+    expect(testState.activeAccountId).toBe('account-1');
+    expect(testState.accounts['account-1'].forgeHosting).toMatchObject({ deviceOnly: true });
   });
 
   it('refuses a signed-in account', async () => {

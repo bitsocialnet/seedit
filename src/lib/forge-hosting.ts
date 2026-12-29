@@ -38,6 +38,8 @@ export type ForgeHosting = {
   signedIn?: ForgeSignedIn;
   browsingGuest?: true;
   imported?: true;
+  /** Its owner continued without email: the key exists only on this device, and no service knows it. */
+  deviceOnly?: true;
   bindings?: AccountBinding[];
   pending?: AccountBinding;
 };
@@ -79,6 +81,7 @@ export const readForgeHosting = (account: object | undefined): ForgeHosting => {
     ...(stored?.bindings ? { bindings: stored.bindings } : {}),
     ...(stored?.pending ? { pending: stored.pending } : {}),
     ...(stored?.imported ? { imported: true } : {}),
+    ...(stored?.deviceOnly ? { deviceOnly: true } : {}),
     ...(stored?.signedIn?.service ? { signedIn: stored.signedIn } : {}),
   };
 };

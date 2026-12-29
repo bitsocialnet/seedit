@@ -121,7 +121,7 @@ const saveAccountAccess = async (account: StoredAccount, { session, restored, di
   queueAccountWrite(async () => {
     assertActive(account);
     const current = getAccounts()[account.id];
-    const { browsingGuest: _guest, ...previous } = readForgeHosting(current);
+    const { browsingGuest: _guest, deviceOnly: _deviceOnly, ...previous } = readForgeHosting(current);
     // BSIP-26 restores only the signer. Keep any saved wallet and record possible prior use of the seed.
     const next = restored ? { ...current, signerSeedExposed: true } : current;
     if (!session) {
@@ -302,7 +302,7 @@ export const continueWithoutEmail = (displayName: string) =>
       await setAccount({
         ...current,
         author: { ...current.author, displayName },
-        forgeHosting: { ...hosting, imported: true },
+        forgeHosting: { ...hosting, deviceOnly: true },
       } as Parameters<typeof setAccount>[0]);
     });
   });
@@ -334,10 +334,14 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete', mfaCode?: st
   if (!account) return;
   const { signedIn, authKeys, imported } = readForgeHosting(account);
   if (!signedIn && !imported) return;
-  const previousGuest = Object.values(getAccounts()).find((candidate) => {
+  const candidates = Object.values(getAccounts());
+  // Someone who continued without email before logging in goes back to that identity; no other control reaches it.
+  const ownIdentity = candidates.find((candidate) => readForgeHosting(candidate).deviceOnly);
+  const unusedGuest = candidates.find((candidate) => {
     const { browsingGuest, signedIn, profile, communities, authKeys, bindings, pending, imported } = readForgeHosting(candidate);
     return browsingGuest && !signedIn && !profile && !bindings?.length && !pending && !imported && !Object.keys(communities).length && !Object.keys(authKeys).length;
   });
+  const previousGuest = ownIdentity ?? unusedGuest;
   const guest = previousGuest ?? (await createHiddenAccount());
   if (!previousGuest) await updateForgeHosting(guest.id, (hosting) => ({ ...hosting, browsingGuest: true }));
   assertActive(account);
