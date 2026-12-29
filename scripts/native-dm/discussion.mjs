@@ -665,7 +665,32 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await screen(bob.p, recipientUi + '-request-mobile');
     await button(bobInbox, 'Accept').click();
     await composer(bob.p).fill(reply);
+    if (scenario === 'discussion') {
+      await step('Cancelling navigation during a refresh as the reply commits');
+      await bob.p.evaluate((author) => {
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function (value, key) {
+          if (this.transaction.db.name === 'bitsocial-chat-m1-v1' && key === author) {
+            IDBObjectStore.prototype.put = put;
+            this.transaction.addEventListener('complete', () => {
+              window.dispatchEvent(new Event('online'));
+              window.addEventListener('beforeunload', (event) => event.preventDefault(), { once: true });
+              window.cancelledDuringCommit = !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+            });
+          }
+          return put.call(this, value, key);
+        };
+      }, bob.author);
+    }
     await button(bobInbox, 'Send privately').click();
+    if (scenario === 'discussion') {
+      await bob.p.waitForFunction(() => window.cancelledDuringCommit);
+      await bobInbox.locator('textarea:not([readonly])').waitFor();
+      const retained = await composer(bob.p).inputValue();
+      await refresh(bob.p);
+      await bobInbox.getByText(reply, { exact: true }).waitFor();
+      check(!retained, 'a committed reply remained in the draft after cancelled navigation');
+    }
     await sent(bob.p).first().waitFor();
     await shot(bob.p, recipientUi + '-replied');
     check((await api('counts', { markers }))[0] === 1, 'offline reply missing');

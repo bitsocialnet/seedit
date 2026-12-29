@@ -537,6 +537,42 @@ describe('private inbox lifecycle', () => {
     expect(box.flush).toHaveBeenLastCalledWith({ force: true });
   });
 
+  it('keeps the local commit authorized when a cancelled navigation interrupts the network check', async () => {
+    let activeAfterCommit = '';
+    sdk.mailboxClient.mockImplementation(({ currentAuthor }) => ({
+      ...box,
+      queue: async (to, text) => {
+        const id = await box.queue(to, text);
+        window.dispatchEvent(new Event('beforeunload'));
+        // M1 rechecks the owner after committing the local transaction.
+        activeAfterCommit = currentAuthor();
+        if (!activeAfterCommit) throw new Error('account-changed');
+        return id;
+      },
+    }));
+    await mounted();
+    await openDm(peer);
+    setDmDraft(peer, 'committed');
+    let release!: () => void;
+    box.status.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () => resolve(data);
+        }),
+    );
+    const checking = syncDms();
+    await sendDm();
+    const interruptedAuthor = sdk.mailboxClient.mock.calls[0][0].currentAuthor();
+    release();
+    await checking;
+    expect(interruptedAuthor).toBe('');
+    expect(activeAfterCommit).toBe(alice.author);
+    expect(get().drafts[peer]).toBe('');
+    expect(get().error).toBeUndefined();
+    await sendDm();
+    expect(box.queue).toHaveBeenCalledOnce();
+  });
+
   it('ends authorization before late mailbox work can leave a discarded document', async () => {
     await mounted();
     await openDm(peer);

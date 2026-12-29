@@ -218,13 +218,21 @@ const connectDevice = async (session: Session) => {
   const sdk = await loadDmSdk();
   if (!current(session)) return;
   const { sign, lookup } = session.identity;
-  session.client ??= sdk.mailboxClient({
-    currentAuthor: () => (!session.sync?.interrupted && current(session) ? session.owner.author : ''),
+  const options = {
+    currentAuthor: () => (current(session) ? session.owner.author : ''),
     isSelected: () => stillSelected(session),
     sign,
     lookup,
     allowedOrigins: DM_MAILBOX_ORIGINS,
-  });
+  };
+  // Both handles use the same M1 lock and account checks. A cancelled
+  // navigation interrupts network dispatch, but must not make a local write
+  // look unsaved when M1 rechecks its author after the transaction commits.
+  let local: DmClient | undefined;
+  session.client ??= {
+    ...sdk.mailboxClient({ ...options, currentAuthor: () => (session.sync?.interrupted ? '' : options.currentAuthor()) }),
+    queue: (peer, text) => (local ??= sdk.mailboxClient(options)).queue(peer, text),
+  };
   return session.client;
 };
 
