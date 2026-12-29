@@ -792,8 +792,29 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
           };
         });
       check(await erase.evaluate(devicePresent, carol.author), 'missing device before explicit deletion');
+      if (scenario === 'rollback') {
+        await step('Aborting both device erasure transactions during account removal on the ordinary release');
+        await erase.evaluate((author) => {
+          window.dmEraseAborts = 0;
+          const remove = IDBObjectStore.prototype.delete;
+          IDBObjectStore.prototype.delete = function (key) {
+            const request = remove.call(this, key);
+            if (this.transaction.db.name === 'bitsocial-chat-m1-v1' && key === 'pending/' + author) {
+              this.transaction.abort();
+              window.dmEraseAborts++;
+            }
+            return request;
+          };
+        }, carol.author);
+      }
       await button(erase, /^delete this account$/i).click();
       await inbox(carol.p).getByText(ignored, { exact: true }).waitFor({ state: 'detached' });
+      if (scenario === 'rollback') {
+        await erase.waitForFunction((author) => window.dmEraseAborts === 2 && !!localStorage.getItem('seedit.dm.erase/' + author), carol.author);
+        check(await erase.evaluate(devicePresent, carol.author), 'expected an interrupted device erasure');
+        await step('Reloading the ordinary release to complete erasure without an account mapping');
+        await erase.reload();
+      }
       await erase.waitForFunction(() => !Object.keys(localStorage).some((key) => key.startsWith('seedit.dm.')));
       check(!(await erase.evaluate(devicePresent, carol.author)), 'explicit deletion retained the device and keys');
       await erase.close();

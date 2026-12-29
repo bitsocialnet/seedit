@@ -1,4 +1,4 @@
-import type { dmStorageKeys } from './dm-storage-keys';
+import { dmErasurePrefix, dmStorageKeys } from './dm-storage-keys';
 
 // Keep this optional chunk independent of the app entry graph. Only the
 // public author and local storage key names cross the lazy import.
@@ -10,7 +10,7 @@ const openExistingVault = async (owner: Installation) => {
   const name = 'bitsocial-chat-m1-v1';
   if (!globalThis.indexedDB) {
     // Enrollment can already have saved keys before the first publication.
-    if (localStorage.getItem(owner.generation) || localStorage.getItem(owner.marker)) {
+    if (localStorage.getItem(owner.generation) || localStorage.getItem(owner.marker) || localStorage.getItem(dmErasurePrefix + owner.author)) {
       throw new Error('Private message storage is unavailable. Try again before deleting the account.');
     }
     return;
@@ -66,19 +66,56 @@ const erase = async (owner: Installation, db?: IDBDatabase) => {
   } catch {
     failed = true;
   }
-  if (failed) throw new Error('Some private messages or keys could not be erased from this browser.');
+  if (failed) throw new Error('Some private messages or keys could not be erased from this browser. Reload Seedit to retry cleanup.');
 };
 
-export const withDmErasure = (owner: Installation, removeAccount: (erase: () => Promise<void>) => Promise<void>) => {
-  const run = async () => {
-    // Preflight under the same lock as M1 writes, while account removal
-    // can still be retried if the browser blocks storage access.
+const withDeviceLock = (author: string, run: () => Promise<void>) => navigator.locks?.request('bitsocial-chat/m1/' + author, run) ?? run();
+
+export const withDmErasure = (author: string, id: string, removeAccount: () => Promise<void>, accountSurvives: () => boolean | undefined) =>
+  withDeviceLock(author, async () => {
+    const owner = { author, ...dmStorageKeys(id) };
+    const key = dmErasurePrefix + author;
+    const previous = localStorage.getItem(key);
+    if (previous && previous !== id) throw new Error('Private message cleanup is pending. Reload Seedit to retry.');
     const db = await openExistingVault(owner);
     try {
-      await removeAccount(() => erase(owner, db));
+      // Record only the public author and local account ID, before removing
+      // the last account mapping. Fail before deletion if this cannot be saved.
+      if (db || localStorage.getItem(owner.marker) || localStorage.getItem(owner.generation)) localStorage.setItem(key, id);
+      try {
+        await removeAccount();
+      } finally {
+        const survives = accountSurvives();
+        if (survives === false) await erase(owner, db);
+        if (survives !== undefined) localStorage.removeItem(key);
+      }
     } finally {
       db?.close();
     }
-  };
-  return navigator.locks?.request('bitsocial-chat/m1/' + owner.author, run) ?? run();
+  });
+
+export const resumeErasures = async (pending: string[], accountExists: (id: string) => Promise<boolean | undefined>) => {
+  // Independent owners can recover even if one database operation fails.
+  await Promise.allSettled(
+    pending.map(async (key) => {
+      const author = key.slice(dmErasurePrefix.length);
+      const id = localStorage.getItem(key);
+      if (!id || !/^12D3KooW[1-9A-HJ-NP-Za-km-z]{44}$/.test(author)) return;
+      await withDeviceLock(author, async () => {
+        if (localStorage.getItem(key) !== id) return;
+        const survives = await accountExists(id);
+        if (survives === undefined || localStorage.getItem(key) !== id) return;
+        if (!survives) {
+          const owner = { author, ...dmStorageKeys(id) };
+          const db = await openExistingVault(owner);
+          try {
+            await erase(owner, db);
+          } finally {
+            db?.close();
+          }
+        }
+        localStorage.removeItem(key);
+      });
+    }),
+  );
 };

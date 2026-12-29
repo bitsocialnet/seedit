@@ -1,5 +1,6 @@
 import './lib/provider-client';
 import { watchDmLogout } from './lib/dm-session';
+import { resumeDmErasures } from './lib/utils/starter-account-persistence';
 import { recordReportError } from './lib/bug-report';
 import { ComponentType, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { preloadModule } from 'react-dom';
@@ -149,9 +150,10 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
   useCanonicalCommunityRoute();
   useEffect(() => {
     let stop = watchDmLogout();
+    const cleanup = resumeDmErasures();
     if (!loadDmRuntime) return stop;
     let disposed = false;
-    void loadDmRuntime().then(
+    void cleanup.then(loadDmRuntime).then(
       ({ watchDmRuntime }) => {
         if (disposed) return;
         const detach = watchDmRuntime();

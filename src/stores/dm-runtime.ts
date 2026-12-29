@@ -2,7 +2,7 @@ import useDmStore, { initialDmState as initial } from './use-dm-store';
 import { DM_MAILBOX_ORIGINS, NATIVE_DMS_ENABLED } from '../constants/native-dms';
 import { createDmIdentity, isDmBlocked, isSelectedDmAccount, readDmIdentity, watchDmIdentity } from '../lib/dm-identity';
 import { canBlockDm, visibleDmData, dmError, dmLimit, dmReadState, dmSize, dmThreads, type DmOwner, type DmTab } from '../lib/dm-inbox';
-import { dmGenerationKey, dmMarker } from '../lib/dm-storage-keys';
+import { dmErasurePrefix, dmGenerationKey, dmMarker } from '../lib/dm-storage-keys';
 import { isDmPeerHidden, setDmOwner, takeDmRecipient } from '../lib/dm-navigation';
 import { hasDmVault, loadDmSdk } from '../lib/dm-sdk';
 import { invalidateDmSession } from '../lib/dm-session';
@@ -43,6 +43,10 @@ const canResume = ({ generation }: Session) => generation?.startsWith('setup/') 
 const current = (session: Session, reconnecting = false) => {
   if (active !== session || session.identity.currentAuthor() !== session.owner.author) return false;
   try {
+    if (localStorage.getItem(dmErasurePrefix + session.owner.author)) {
+      suspend(session, 'unsupported');
+      return false;
+    }
     const generation = localStorage.getItem(dmGenerationKey(session.owner));
     // Even an unenrolled account can have a bare UUID after a switch.
     // Follow a sibling's first setup only before this tab has its own device or session.
@@ -319,7 +323,7 @@ const reconnect = () => {
 const acrossTabs = ({ key, newValue }: StorageEvent) => {
   if (!active) return;
   const marker = dmMarker(active.owner);
-  if (key === dmGenerationKey(active.owner)) current(active);
+  if (key === dmGenerationKey(active.owner) || key === dmErasurePrefix + active.owner.author) current(active);
   else if (key === null || (key === retiredKey(active.owner.id) && newValue) || (key === marker && !newValue)) suspend(active);
   else if (key === marker) changeAccount();
   else if (key.startsWith(marker + '/')) {

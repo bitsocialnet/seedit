@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deliveryLabel, dmLimit, dmSize, type DmOwner } from '../lib/dm-inbox';
-import { dmGenerationKey, dmMarker } from '../lib/dm-storage-keys';
+import { dmErasurePrefix, dmGenerationKey, dmMarker } from '../lib/dm-storage-keys';
 import { beginDirectMessage, isDmPeerHidden } from '../lib/dm-navigation';
 import { retiredKey } from '../lib/utils/community-preferences';
 import type { DmClient, DmDecision, DmSdk, DmSnapshot } from '../lib/dm-types';
@@ -664,6 +664,17 @@ describe('private inbox lifecycle', () => {
     expect(get().phase).toBe('no-account');
     expect(get().data).toBeUndefined();
     expect(sdk.mailboxClient).toHaveBeenCalledOnce();
+  });
+
+  it('quarantines the author until cleanup finishes even when reimported under a new account ID', async () => {
+    localStorage.setItem(dmErasurePrefix + alice.author, 'removed-account');
+    stop = watchDmRuntime();
+    leave = enterDmInbox('messages', 'reimport');
+    await syncDms();
+    expect(get().phase).toBe('unsupported');
+    expect(get().data).toBeUndefined();
+    expect(fake.load).not.toHaveBeenCalled();
+    expect(box.pull).not.toHaveBeenCalled();
   });
 
   it('refuses to open a vault if a sibling switched accounts before the client finished loading', async () => {
