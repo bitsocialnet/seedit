@@ -12,6 +12,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect Electron Changes
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    outputs:
+      electron: ${{ steps.filter.outputs.electron }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+
+      # Pushes always package every platform; PRs package macOS and Windows only when Electron, packaging,
+      # or production build inputs change. Linux packaging still runs on every PR.
+      - name: Check packaging inputs
+        id: filter
+        if: github.event_name == 'pull_request'
+        run: |
+          # The PR merge commit's first parent is the base branch tip.
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD)
+          printf '%s\n' "$changed"
+          if printf '%s\n' "$changed" | grep -qE '^(electron/|forge\.config\.js$|vite\.config\.js$|package\.json$|yarn\.lock$|\.yarnrc\.yml$|\.nvmrc$|public/(icon|electron-tray-icon)|scripts/(static-shell/|vite-[^/]+\.mjs$|find-forge-executable\.js$)|\.github/workflows/test\.yml$)'; then
+            echo "electron=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "electron=false" >> "$GITHUB_OUTPUT"
+          fi
+
   test-linux-build:
     name: Linux Build + Static Checks
     runs-on: ubuntu-22.04
@@ -251,6 +278,8 @@ jobs:
   test-mac-intel:
     name: Test Mac (Intel)
     runs-on: macos-15-intel
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.electron == 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -324,6 +353,8 @@ jobs:
   test-mac-arm:
     name: Test Mac (Apple Silicon)
     runs-on: macos-latest
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.electron == 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -397,6 +428,8 @@ jobs:
   test-windows:
     name: Test Windows
     runs-on: windows-2022
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.electron == 'true'
     steps:
       - uses: actions/checkout@v4
         with:
