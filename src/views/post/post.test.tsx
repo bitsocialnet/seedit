@@ -97,6 +97,136 @@ describe('Post reply identity', () => {
     root = createRoot(container);
   });
 
+  it('renders only the first window of a large thread and leaves buffered replies behind Load more', async () => {
+    testState.replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index, parentCid: 'post-cid', postCid: 'post-cid' }));
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+
+    await render();
+
+    const visible = replyOrder();
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.length).toBeLessThan(240);
+    expect(visible).toEqual(testState.replies.slice(0, visible.length).map((reply) => reply.cid));
+    expect(loadMore).not.toHaveBeenCalled();
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
+  });
+
+  it.each([2, 60])('keeps state with a pending attempt when deleting an earlier account comment among %i replies', async (count) => {
+    const earlier = { index: 0, timestamp: 1, accountId: 'alice', publishAttemptId: 'a', content: 'earlier' };
+    const later = { index: 1, timestamp: 2, accountId: 'alice', publishAttemptId: 'b', content: 'later' };
+    const published = Array.from({ length: count - 2 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = [earlier, later, ...published];
+    await render();
+    const removed = getReplyInput('earlier');
+    const original = getReplyInput('later');
+    await act(async () => original.focus());
+
+    testState.replies = [{ ...later, index: 0 }, ...published];
+    await render();
+    expect(getReplyInput('later')).toBe(original);
+    expect(removed.isConnected).toBe(false);
+
+    testState.replies = [{ ...later, index: 0, publishAttemptId: 'retry' }, ...published];
+    await render();
+    expect(getReplyInput('later')).not.toBe(original);
+  });
+
+  it('preserves an interacted branch outside the visible window across sorts until the reply is removed', async () => {
+    const replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = replies;
+    await render();
+    const editor = getReplyInput('reply-0');
+    await act(async () => {
+      editor.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(editor, 'Keep this draft');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    testState.replies = replies.map((reply) => ({ ...reply, timestamp: 5000 - reply.timestamp }));
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(editor.closest('[hidden]')).not.toBeNull();
+    expect(getReplyInput('reply-1')).toBeNull();
+    expect(getReplyInput('reply-239')).not.toBeNull();
+    expect(replyOrder().length).toBeLessThan(30);
+
+    testState.replies = replies;
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(editor.closest('[hidden]')).toBeNull();
+    expect(editor.value).toBe('Keep this draft');
+
+    testState.replies = replies.slice(1);
+    await render();
+    expect(editor.isConnected).toBe(false);
+  });
+
+  it.each(['scroll', 'new focus', 'pointer', 'keyboard', 'blur'])('restores a windowed editor only when focus was lost to scrolling (%s)', async (action) => {
+    const replies = Array.from({ length: 60 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = replies;
+    await render();
+    const editor = getReplyInput('reply-0');
+    await act(async () => editor.focus());
+    if (action === 'blur') editor.blur();
+    testState.replies = replies.map((reply) => ({ ...reply, timestamp: 5000 - reply.timestamp }));
+    await render();
+    expect(editor.closest('[hidden]')).not.toBeNull();
+    // jsdom does not blur an input when the hidden attribute is set.
+    editor.blur();
+    if (action === 'new focus') {
+      const other = getReplyInput('reply-59');
+      await act(async () => other.focus());
+      other.blur();
+    }
+    if (action === 'pointer') document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    if (action === 'keyboard') document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Tab' }));
+
+    testState.replies = replies;
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(document.activeElement).toBe(action === 'scroll' ? editor : document.body);
+  });
+
+  it.each(['click', 'focus', 'keydown'])('preserves branch identity and windows a growing thread after a %s outside an editor', async (action) => {
+    await render();
+    const input = getReplyInput('first');
+    const row = input.parentElement!;
+    await act(async () => {
+      if (action === 'focus') {
+        row.tabIndex = -1;
+        row.focus();
+      } else if (action === 'click') {
+        row.click();
+      } else {
+        row.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
+      }
+    });
+    testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
+    await render();
+
+    expect(getReplyInput('first')).toBe(input);
+    expect(replyOrder().length).toBeLessThan(30);
+  });
+
+  it('retains the active reply editor when a short thread grows beyond the windowing threshold', async () => {
+    await render();
+    const editor = getReplyInput('first');
+    await act(async () => {
+      editor.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(editor, 'Keep this draft');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
+    await render();
+    expect(getReplyInput('first')).toBe(editor);
+    expect(document.activeElement).toBe(editor);
+    expect(editor.value).toBe('Keep this draft');
+    expect(replyOrder().length).toBeLessThan(30);
+  });
+
   it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
     localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
     localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');

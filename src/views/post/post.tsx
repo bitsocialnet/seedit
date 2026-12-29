@@ -10,6 +10,7 @@ import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import LoadMoreReplies from '../../components/load-more-replies';
 import CommentHighlights from '../../components/comment-highlights';
+import ThreadReplies from '../../components/thread-replies';
 import useStateString from '../../hooks/use-state-string';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -184,7 +185,9 @@ const Post = ({ post }: { post: Comment }) => {
               {isSingleComment ? (
                 <Reply key={`singleComment-${cid}`} reply={post} depth={0} isSingleComment={true} />
               ) : (
-                replies.map((reply, index) => <Reply key={reply.cid ?? `pending-reply-${index}`} reply={reply} depth={depth} />)
+                <ThreadReplies key={cid} replies={replies}>
+                  {(reply) => <Reply reply={reply} depth={depth} />}
+                </ThreadReplies>
               )}
               {!isSingleComment && loadMore && <LoadMoreReplies loadMore={loadMore} />}
             </div>

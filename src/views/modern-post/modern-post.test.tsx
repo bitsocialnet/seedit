@@ -83,6 +83,23 @@ describe('ModernPost', () => {
     root = createRoot(container);
   });
 
+  it('renders only the first window of a large thread and leaves buffered replies behind Load more', async () => {
+    testState.replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index, parentCid: 'post-cid', postCid: 'post-cid' }));
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+
+    await render();
+
+    const visible = comments().map(({ cid }) => cid);
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.length).toBeLessThan(240);
+    expect(visible).toEqual(testState.replies.slice(0, visible.length).map((reply) => reply.cid));
+    expect(loadMore).not.toHaveBeenCalled();
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
+  });
+
   it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
     localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
     localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
