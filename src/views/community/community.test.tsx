@@ -96,6 +96,7 @@ vi.mock('../../hooks/use-progressive-feed', () => ({
   },
 }));
 
+vi.mock('../../hooks/use-directory-block', () => ({ default: () => ({ blocked: false }) }));
 vi.mock('../../components/post', () => ({ default: () => null }));
 vi.mock('../../components/error-display', () => ({ default: ({ error }: { error?: Error | null }) => (error ? <span>error: {error.message}</span> : null) }));
 vi.mock('../../components/empty-feed-message', () => ({ default: () => <span>empty feed</span> }));
@@ -169,7 +170,7 @@ describe('Community feed updates', () => {
     testState.blocked = false;
     testState.loadMore = vi.fn();
     testState.sidebarLabel = 'original subscription';
-    useContentOptionsStore.setState({ hideNsfwCommunities: false, blurNsfwThumbnails: true });
+    useContentOptionsStore.setState({ hideNsfwCommunities: false, blurNsfwThumbnails: true, showCommunityAppearance: false });
     usePinnedPostsStore.setState({ pinnedPostsCount: 0 });
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -179,6 +180,26 @@ describe('Community feed updates', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it('honors the appearance setting, block status and NSFW media preference in the classic feed', async () => {
+    testState.community.suggested = { bannerUrl: 'https://art.test/banner', primaryColor: '#5d221a' };
+    const artwork = () => container.querySelector('img[src="https://art.test/banner"]');
+    await renderCommunity();
+    expect(artwork()).toBeNull();
+    await act(async () => useContentOptionsStore.getState().setShowCommunityAppearance(true));
+    expect(artwork()).not.toBeNull();
+    testState.resolvedAddress = 'blocked.bso';
+    testState.blocked = true;
+    await renderCommunity();
+    expect(artwork()).toBeNull();
+    testState.resolvedAddress = 'sensitive.bso';
+    testState.blocked = false;
+    testState.isNsfw = true;
+    await renderCommunity();
+    expect(artwork()).toBeNull();
+    await act(async () => useContentOptionsStore.getState().setBlurNsfwThumbnails(false));
+    expect(artwork()).not.toBeNull();
   });
 
   it('only follows community loading status while it can be displayed', async () => {

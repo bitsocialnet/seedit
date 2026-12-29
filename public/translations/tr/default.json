@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "Küçük resimlerin alınmasını yalnızca bu topluluğu barındıran masaüstü düğümünde etkinleştirebilirsiniz.",
   "challenge_authors_label": "Yazar adları ve açık anahtarları",
   "challenge_authors_help": "Adları veya açık anahtarları (12D3KooW…) virgülle ayırın. Cüzdan olmadan da açık anahtar kullanabilirsiniz.",
-  "challenge_authors_both": "Bu grupta hem ad hem de açık anahtar eşleşmelidir. İkisinden birinin eşleşmesi yeterliyse ayrı gruplar kullanın."
+  "challenge_authors_both": "Bu grupta hem ad hem de açık anahtar eşleşmelidir. İkisinden birinin eşleşmesi yeterliyse ayrı gruplar kullanın.",
+  "community_appearance": "Topluluk görünümü",
+  "community_icon_url": "Topluluk simgesi URL’si",
+  "community_title_color": "Başlık rengi",
+  "community_title_background": "Başlık arka plan rengi",
+  "community_banner_url": "Afiş URL’si",
+  "community_background_url": "Afiş arka planı URL’si",
+  "community_appearance_format": "Renkler için #RRGGBB biçimini, görseller için HTTPS bağlantılarını kullanın. Bir alanı sıfırlamak için boş bırakın.",
+  "show_community_appearance": "Topluluk renklerini ve afişlerini göster",
+  "community_appearance_privacy": "Simgeler, afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir.",
+  "show_classic_community_appearance": "Topluluk renklerini, simgelerini ve afişlerini göster",
+  "community_banner_privacy": "Afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir."
 }

@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "শুধু যে ডেস্কটপ নোডে এই কমিউনিটি চলে সেখানেই থাম্বনেইল আনা চালু করা যায়।",
   "challenge_authors_label": "লেখকদের নাম ও পাবলিক কী",
   "challenge_authors_help": "নাম বা পাবলিক কী (12D3KooW…) কমা দিয়ে আলাদা করুন। পাবলিক কী ব্যবহার করতে ওয়ালেট লাগে না।",
-  "challenge_authors_both": "এই গ্রুপে নাম ও পাবলিক কী দুটোই মিলতে হবে। যেকোনো একটি মিললেই গ্রহণ করতে চাইলে আলাদা গ্রুপ ব্যবহার করুন।"
+  "challenge_authors_both": "এই গ্রুপে নাম ও পাবলিক কী দুটোই মিলতে হবে। যেকোনো একটি মিললেই গ্রহণ করতে চাইলে আলাদা গ্রুপ ব্যবহার করুন।",
+  "community_appearance": "কমিউনিটির চেহারা",
+  "community_icon_url": "কমিউনিটির আইকনের URL",
+  "community_title_color": "শিরোনামের রং",
+  "community_title_background": "শিরোনামের পটভূমির রং",
+  "community_banner_url": "ব্যানারের URL",
+  "community_background_url": "ব্যানারের পটভূমির URL",
+  "community_appearance_format": "রঙের জন্য #RRGGBB এবং ছবির জন্য HTTPS লিঙ্ক ব্যবহার করুন। কোনো ঘর আগের অবস্থায় ফেরাতে সেটি খালি করুন।",
+  "show_community_appearance": "কমিউনিটির রং ও ব্যানার দেখান",
+  "community_appearance_privacy": "আইকন, ব্যানার ও পটভূমির ছবি কমিউনিটির বেছে নেওয়া সাইট থেকে লোড হয়। এই সাইটগুলো আপনার IP ঠিকানা দেখতে পারে।",
+  "show_classic_community_appearance": "কমিউনিটির রং, আইকন ও ব্যানার দেখান",
+  "community_banner_privacy": "ব্যানার ও পটভূমির ছবি কমিউনিটির বেছে নেওয়া সাইট থেকে লোড হয়। এই সাইটগুলো আপনার IP ঠিকানা দেখতে পারে।"
 }

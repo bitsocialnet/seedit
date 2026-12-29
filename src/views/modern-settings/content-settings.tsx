@@ -7,6 +7,8 @@ import { SettingsSection, SettingsSwitch, settingsStyles } from '../../component
 /** Content preferences shared with the classic interface. */
 const ContentSettings = () => {
   const { t } = useTranslation();
+  const showCommunityAppearance = useContentOptionsStore((state) => state.showCommunityAppearance);
+  const setShowCommunityAppearance = useContentOptionsStore((state) => state.setShowCommunityAppearance);
   const blurNsfwThumbnails = useContentOptionsStore((state) => state.blurNsfwThumbnails);
   const setBlurNsfwThumbnails = useContentOptionsStore((state) => state.setBlurNsfwThumbnails);
   const { hideNsfwCommunities, changeVisibility } = useNsfwCommunityVisibility();
@@ -26,6 +28,17 @@ const ContentSettings = () => {
             label={t('hide_communities_tagged_as_nsfw')}
             checked={hideNsfwCommunities}
             onChange={changeVisibility}
+          />
+        </div>
+      </SettingsSection>
+      <SettingsSection title={t('community_appearance')}>
+        <div className={settingsStyles.rows}>
+          <SettingsSwitch
+            id='modern-settings-community-appearance'
+            label={t('show_community_appearance')}
+            hint={t('community_banner_privacy')}
+            checked={showCommunityAppearance}
+            onChange={setShowCommunityAppearance}
           />
         </div>
       </SettingsSection>

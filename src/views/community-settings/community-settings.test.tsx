@@ -211,12 +211,32 @@ describe('CommunitySettings field rendering', () => {
     expect(loadingStatus()).toBe('Waiting retry');
   });
 
+  it('rejects invalid community art edits without discarding existing suggested fields', async () => {
+    testState.community.suggested = { language: 'it', secondaryColor: 'old-value' };
+    await render();
+    const color = container.querySelector<HTMLInputElement>('[name="primaryColor"]')!;
+    const background = container.querySelector<HTMLInputElement>('[name="backgroundUrl"]')!;
+    expect(color).not.toBeNull();
+    await changeInput(color, 'invalid');
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await changeInput(color, '#98371d');
+    await changeInput(background, 'http://art.test/sky');
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await changeInput(background, 'https://art.test/sky');
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.suggested).toEqual({ ...testState.community.suggested, primaryColor: '#98371d', backgroundUrl: 'https://art.test/sky' });
+  });
+
   it('lets the owner set and clear an author profile picture while leaving ordinary community settings unchanged', async () => {
     await render();
     expect(container.querySelector('#profile-avatar-url')).toBeNull();
     useCommunitySettingsStore.getState().resetCommunitySettingsStore();
     testState.community.suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png' };
     await render();
+    expect(container.querySelector('[name="primaryColor"]')).toBeNull();
     const input = container.querySelector<HTMLInputElement>('#profile-avatar-url')!;
     expect(input.value).toBe('https://example.com/old.png');
     await changeInput(input, 'https://example.com/new.png');

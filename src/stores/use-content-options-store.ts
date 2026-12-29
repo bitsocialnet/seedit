@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 interface ContentOptionsState {
+  showCommunityAppearance: boolean;
+  setShowCommunityAppearance: (show: boolean) => void;
   blurNsfwThumbnails: boolean;
   hideNsfwCommunities: boolean;
   setBlurNsfwThumbnails: (blur: boolean) => void;
@@ -30,6 +32,8 @@ interface ContentOptionsStore extends ContentOptionsState {
 const useContentOptionsStore = create<ContentOptionsStore>()(
   persist(
     (set) => ({
+      showCommunityAppearance: false,
+      setShowCommunityAppearance: (show) => set({ showCommunityAppearance: show }),
       blurNsfwThumbnails: true,
       hideNsfwCommunities: true,
       hideDefaultCommunities: false,

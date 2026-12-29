@@ -1,0 +1,53 @@
+.art {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.background {
+  object-fit: cover;
+}
+
+.banner {
+  object-fit: contain;
+}
+
+.classic {
+  margin-bottom: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.imageRow {
+  height: 64px;
+  background: var(--background-primary);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: bold;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  flex: none;
+}

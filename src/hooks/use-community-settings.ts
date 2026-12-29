@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import isEqual from 'lodash/isEqual';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   deleteCommunity,
@@ -14,6 +15,7 @@ import {
 import { hasOwnNode } from '../lib/forge-hosting';
 import { getDisplayAddress } from '../lib/utils/address-utils';
 import { getChallengesOptions, getDefaultChallengeName } from '../lib/utils/challenge-settings-utils';
+import { isValidAppearanceEdit } from '../lib/utils/community-appearance';
 import { getCommunityLoadError } from '../lib/utils/community-load-utils';
 import { getCommunityPath } from '../lib/utils/community-route-utils';
 import { isDirectoryCode } from '../lib/utils/directory-codes';
@@ -38,6 +40,22 @@ const runsOnDesktop = (account: Record<string, any> | undefined, address?: strin
   if (!isDesktopRpc(Object.keys(account.pkc?.clients?.pkcRpcClients ?? {}))) return false;
   const entries = account.pkc?.communities;
   return Array.isArray(entries) && entries.some((entry) => entry?.address === address && entry.publicKey === publicKey);
+};
+
+// The node replaces suggested as a unit. Follow changes on the node except for fields the owner edited or cleared.
+const refreshSuggested = (
+  previous: Record<string, unknown> = {},
+  draft: Record<string, unknown> = {},
+  latest: Record<string, unknown> = {},
+  edited?: ReadonlyMap<string, symbol>,
+) => {
+  const keys = new Set([...Object.keys(draft), ...Object.keys(latest)]);
+  return Object.fromEntries(
+    [...keys].flatMap((key) => {
+      const source = edited?.has(key) || !isEqual(draft[key], previous[key]) ? draft : latest;
+      return Object.hasOwn(source, key) ? [[key, source[key]]] : [];
+    }),
+  );
 };
 
 /** A features edit replaces the entire object. Apply only changed fields to the latest record. */
@@ -138,7 +156,8 @@ const useSettingsHost = ({ isCreating, isEditing, communityAddress }: { isCreati
 const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => void } = {}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const pathname = useLocation().pathname.replace(/\/+$/, '');
+  const isJsonEditor = pathname.toLowerCase().endsWith('/settings/editor');
   const params = useParams();
   const isCreating = isCreateCommunityView(pathname);
   const isEditing = isCommunitySettingsView(pathname, params);
@@ -212,6 +231,13 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (isCreating || !hasLoaded) return;
     const draft = useCommunitySettingsStore.getState();
     if (draft.communityAddress === communityAddress) {
+      // The JSON editor shows and submits the whole document. Never rewrite its text as the owner types.
+      if (!isJsonEditor && !isEqual(draft.recordSuggested, suggested)) {
+        const updated = refreshSuggested(draft.recordSuggested, draft.suggested, suggested, draft.editedAppearance);
+        // setDraft skips undefined values, but removing all suggestions must also clear the comparison record.
+        useCommunitySettingsStore.setState({ recordSuggested: suggested });
+        if (!isEqual(updated, draft.suggested)) setDraft({ suggested: updated });
+      }
       if (draft.recordAddress === address) return;
       if (draft.address === draft.currentAddress && draft.address !== address) setDraft({ address });
       useCommunitySettingsStore.setState({ currentAddress: address, recordAddress: address });
@@ -223,6 +249,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       description: description ?? '',
       address,
       suggested: suggested ?? {},
+      recordSuggested: suggested,
       rules: rules ?? [],
       roles: roles ?? {},
       settings: settings ?? {},
@@ -231,7 +258,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       currentAddress: address,
       recordAddress: address,
     });
-  }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
+  }, [isCreating, hasLoaded, communityAddress, isJsonEditor, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
 
   // the hooks catch save and create errors and report them only through onError and a later render, so the actions
   // read the outcome of the call they awaited from this ref
@@ -253,17 +280,27 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     actionErrorRef.current = actionError;
   };
   const currentAddress = useCommunitySettingsStore((state) => state.currentAddress);
+  const editedAppearance = useCommunitySettingsStore((state) => state.editedAppearance);
   // The local editor matches the hosting node's address, even when the route and draft use its public key.
   const draftEdit = withoutUnchangedAddress(draftOptions, currentAddress);
   const edit = canFetchThumbnails && draftEdit.communityAddress === communityAddress ? { ...draftEdit, communityAddress: address } : draftEdit;
   // Not through setDraft: that rebuilds the publish options, which the page compares to tell whether the draft is saved.
   // The draft can belong to another community by now, if one was opened during the save.
-  const recordAcceptedAddress = () => {
-    if (edit.address && useCommunitySettingsStore.getState().communityAddress === communityAddress) useCommunitySettingsStore.setState({ currentAddress: edit.address });
+  const recordAcceptedEdit = () => {
+    const draft = useCommunitySettingsStore.getState();
+    if (draft.communityAddress !== communityAddress) return;
+    if (edit.address) useCommunitySettingsStore.setState({ currentAddress: edit.address });
+    // A verification may arrive after further edits. Only the exact field revisions accepted by this save can follow the node again.
+    if (!editedAppearance || !draft.editedAppearance) return;
+    const pending = new Map(draft.editedAppearance);
+    for (const [field, revision] of editedAppearance) {
+      if (pending.get(field) === revision) pending.delete(field);
+    }
+    if (pending.size !== draft.editedAppearance.size) useCommunitySettingsStore.setState({ editedAppearance: pending.size ? pending : undefined });
   };
   // Publishing resolves once the edit is sent; the community accepts or rejects it later, in a challenge verification.
   const onChallengeVerification = async ({ challengeSuccess }: { challengeSuccess?: boolean }) => {
-    if (challengeSuccess) recordAcceptedAddress();
+    if (challengeSuccess) recordAcceptedEdit();
   };
   const { error: publishError, publishCommunityEdit } = usePublishCommunityEdit({ ...edit, onError, onChallengeVerification });
   const { error: createError, createdCommunity, createCommunity } = useCreateCommunity({ ...draftOptions, onError });
@@ -286,12 +323,22 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (publishError || createError) setError(publishError || createError);
   }
 
+  const validateAppearance = () => {
+    // The JSON editor supports arbitrary protocol values. Restrict only edits made in the ordinary settings forms.
+    if (isJsonEditor || suggested?.uiType === 'author' || isValidAppearanceEdit(publishOptions.suggested, suggested)) return;
+    const invalid = new Error(t('community_appearance_format'));
+    setError(invalid);
+    return invalid;
+  };
+
   /**
    * Publishes the draft after confirming a name replacement or new thumbnail requests. Resolves
    * the error it failed with, if any, SignInRequiredError or SaveCancelledError.
    */
   const save = async (): Promise<Error | undefined> => {
     if (!requireSignIn()) return new SignInRequiredError();
+    const invalid = validateAppearance();
+    if (invalid) return invalid;
     const newAddress = edit.address;
     if (
       replacesName(currentAddress, newAddress) &&
@@ -325,7 +372,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       const edited = await hostedCommunity.edit(hostEdit);
       // A host that does not support address changes ignores them without an error.
       if (newAddress && edited.address !== newAddress) throw new Error(t('address_change_ignored'));
-      recordAcceptedAddress();
+      recordAcceptedEdit();
     };
     const publish = hosted ? publishToHost : publishCommunityEdit;
     try {
@@ -360,6 +407,8 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (!requireSignIn()) return new SignInRequiredError();
     const owner = account?.author?.address;
     if (!owner || isSaving || creationResult || (directoryCode && !directory.list)) return;
+    const invalid = validateAppearance();
+    if (invalid) return invalid;
     setSubmitted({ owner, directoryCode });
     setHostCreated(undefined);
     setIsSaving(true);

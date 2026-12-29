@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "Somente o nó do aplicativo para computador que hospeda esta comunidade pode ativar a obtenção de miniaturas.",
   "challenge_authors_label": "Nomes e chaves públicas dos autores",
   "challenge_authors_help": "Separe os nomes ou as chaves públicas (12D3KooW…) com vírgulas. Você pode usar uma chave pública sem carteira.",
-  "challenge_authors_both": "Neste grupo, tanto o nome quanto a chave pública precisam corresponder. Se bastar que um dos dois corresponda, use grupos separados."
+  "challenge_authors_both": "Neste grupo, tanto o nome quanto a chave pública precisam corresponder. Se bastar que um dos dois corresponda, use grupos separados.",
+  "community_appearance": "Aparência da comunidade",
+  "community_icon_url": "URL do ícone da comunidade",
+  "community_title_color": "Cor do título",
+  "community_title_background": "Cor de fundo do título",
+  "community_banner_url": "URL do banner",
+  "community_background_url": "URL do fundo do banner",
+  "community_appearance_format": "Use #RRGGBB para as cores e links HTTPS para as imagens. Limpe um campo para restaurar o valor padrão.",
+  "show_community_appearance": "Mostrar cores e banners das comunidades",
+  "community_appearance_privacy": "Os ícones, os banners e as imagens de fundo são carregados de sites escolhidos pela comunidade. Esses sites podem ver seu endereço IP.",
+  "show_classic_community_appearance": "Mostrar cores, ícones e banners das comunidades",
+  "community_banner_privacy": "Os banners e as imagens de fundo são carregados de sites escolhidos pela comunidade. Esses sites podem ver seu endereço IP."
 }

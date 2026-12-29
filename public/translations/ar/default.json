@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "يمكن فقط لعقدة سطح المكتب التي تستضيف هذا المجتمع تفعيل جلب الصور المصغّرة.",
   "challenge_authors_label": "أسماء الكتّاب ومفاتيحهم العامة",
   "challenge_authors_help": "افصل الأسماء أو المفاتيح العامة (12D3KooW…) بفواصل. لا تحتاج إلى محفظة لاستخدام مفتاح عام.",
-  "challenge_authors_both": "تتطلب هذه المجموعة تطابق الاسم والمفتاح العام معًا. لقبول أيّ منهما، ضعهما في مجموعتين منفصلتين."
+  "challenge_authors_both": "تتطلب هذه المجموعة تطابق الاسم والمفتاح العام معًا. لقبول أيّ منهما، ضعهما في مجموعتين منفصلتين.",
+  "community_appearance": "مظهر المجتمع",
+  "community_icon_url": "رابط أيقونة المجتمع",
+  "community_title_color": "لون العنوان",
+  "community_title_background": "لون خلفية العنوان",
+  "community_banner_url": "رابط صورة الغلاف",
+  "community_background_url": "رابط خلفية الغلاف",
+  "community_appearance_format": "استخدم ‎#RRGGBB للألوان وروابط HTTPS للصور. أفرغ الحقل لإعادة ضبطه.",
+  "show_community_appearance": "عرض ألوان المجتمعات وصور أغلفتها",
+  "community_appearance_privacy": "تُحمّل الأيقونات وصور الغلاف والخلفية من مواقع يختارها المجتمع. يمكن لهذه المواقع رؤية عنوان IP الخاص بك.",
+  "show_classic_community_appearance": "عرض ألوان المجتمعات وأيقوناتها وصور أغلفتها",
+  "community_banner_privacy": "تُحمّل صور الغلاف والخلفية من مواقع يختارها المجتمع. يمكن لهذه المواقع رؤية عنوان IP الخاص بك."
 }

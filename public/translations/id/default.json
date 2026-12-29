@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "Hanya simpul desktop yang menghosting komunitas ini yang dapat mengaktifkan pengambilan gambar mini.",
   "challenge_authors_label": "Nama dan kunci publik penulis",
   "challenge_authors_help": "Pisahkan nama atau kunci publik (12D3KooW…) dengan koma. Anda dapat menggunakan kunci publik tanpa dompet.",
-  "challenge_authors_both": "Di grup ini, nama dan kunci publik harus sama-sama cocok. Jika cukup salah satunya yang cocok, gunakan grup terpisah."
+  "challenge_authors_both": "Di grup ini, nama dan kunci publik harus sama-sama cocok. Jika cukup salah satunya yang cocok, gunakan grup terpisah.",
+  "community_appearance": "Tampilan komunitas",
+  "community_icon_url": "URL ikon komunitas",
+  "community_title_color": "Warna judul",
+  "community_title_background": "Warna latar judul",
+  "community_banner_url": "URL spanduk",
+  "community_background_url": "URL latar spanduk",
+  "community_appearance_format": "Gunakan #RRGGBB untuk warna dan tautan HTTPS untuk gambar. Kosongkan kolom untuk mengembalikan nilai awal.",
+  "show_community_appearance": "Tampilkan warna dan spanduk komunitas",
+  "community_appearance_privacy": "Ikon, spanduk, dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda.",
+  "show_classic_community_appearance": "Tampilkan warna, ikon, dan spanduk komunitas",
+  "community_banner_privacy": "Spanduk dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda."
 }

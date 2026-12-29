@@ -127,6 +127,8 @@ const MediaOptions = () => {
 const CommunitiesOptions = () => {
   const { t } = useTranslation();
   const { hideNsfwCommunities, changeVisibility } = useNsfwCommunityVisibility();
+  const showCommunityAppearance = useContentOptionsStore((state) => state.showCommunityAppearance);
+  const setShowCommunityAppearance = useContentOptionsStore((state) => state.setShowCommunityAppearance);
   const hideDefaultCommunities = useContentOptionsStore((state) => state.hideDefaultCommunities);
   const setHideDefaultCommunities = useContentOptionsStore((state) => state.setHideDefaultCommunities);
 
@@ -138,6 +140,20 @@ const CommunitiesOptions = () => {
           <input type='checkbox' checked={hideNsfwCommunities} onChange={(e) => changeVisibility(e.target.checked)} />
           {t('hide_communities_tagged_as_nsfw')}
         </label>
+      </div>
+      <br />
+      <div className={styles.contentOptionTitle}>{t('community_appearance')}</div>
+      <label>
+        <input
+          type='checkbox'
+          checked={showCommunityAppearance}
+          aria-describedby='community-images-notice'
+          onChange={(event) => setShowCommunityAppearance(event.target.checked)}
+        />
+        {t('show_classic_community_appearance')}
+      </label>
+      <div id='community-images-notice' className={styles.hint}>
+        {t('community_appearance_privacy')}
       </div>
       <br />
       <div className={styles.contentOptionTitle}>topbar</div>

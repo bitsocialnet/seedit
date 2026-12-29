@@ -689,5 +689,16 @@
   "community_thumbnail_local_only": "Vain tätä yhteisöä ylläpitävä työpöytäsovelluksen solmu voi ottaa esikatselukuvien haun käyttöön.",
   "challenge_authors_label": "Kirjoittajien nimet ja julkiset avaimet",
   "challenge_authors_help": "Erota nimet tai julkiset avaimet (12D3KooW…) pilkuilla. Julkista avainta voi käyttää ilman lompakkoa.",
-  "challenge_authors_both": "Tässä ryhmässä sekä nimen että julkisen avaimen on täsmättävä. Jos kumpi tahansa riittää, käytä erillisiä ryhmiä."
+  "challenge_authors_both": "Tässä ryhmässä sekä nimen että julkisen avaimen on täsmättävä. Jos kumpi tahansa riittää, käytä erillisiä ryhmiä.",
+  "community_appearance": "Yhteisön ulkoasu",
+  "community_icon_url": "Yhteisön kuvakkeen URL-osoite",
+  "community_title_color": "Otsikon väri",
+  "community_title_background": "Otsikon taustaväri",
+  "community_banner_url": "Bannerin URL-osoite",
+  "community_background_url": "Bannerin taustan URL-osoite",
+  "community_appearance_format": "Käytä väreissä muotoa #RRGGBB ja kuvissa HTTPS-linkkejä. Tyhjennä kenttä palauttaaksesi oletusarvon.",
+  "show_community_appearance": "Näytä yhteisöjen värit ja bannerit",
+  "community_appearance_privacy": "Kuvakkeet, bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi.",
+  "show_classic_community_appearance": "Näytä yhteisöjen värit, kuvakkeet ja bannerit",
+  "community_banner_privacy": "Bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi."
 }

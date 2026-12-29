@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "Doar nodul din aplicația desktop care găzduiește această comunitate poate activa descărcarea miniaturilor.",
   "challenge_authors_label": "Numele și cheile publice ale autorilor",
   "challenge_authors_help": "Separă numele sau cheile publice (12D3KooW…) prin virgule. Poți folosi o cheie publică fără portofel.",
-  "challenge_authors_both": "În acest grup trebuie să corespundă atât numele, cât și cheia publică. Dacă este suficientă una dintre condiții, folosește grupuri separate."
+  "challenge_authors_both": "În acest grup trebuie să corespundă atât numele, cât și cheia publică. Dacă este suficientă una dintre condiții, folosește grupuri separate.",
+  "community_appearance": "Aspectul comunității",
+  "community_icon_url": "URL-ul pictogramei comunității",
+  "community_title_color": "Culoarea titlului",
+  "community_title_background": "Culoarea de fundal a titlului",
+  "community_banner_url": "URL-ul bannerului",
+  "community_background_url": "URL-ul fundalului bannerului",
+  "community_appearance_format": "Folosește #RRGGBB pentru culori și linkuri HTTPS pentru imagini. Golește un câmp pentru a-l reseta.",
+  "show_community_appearance": "Afișează culorile și bannerele comunităților",
+  "community_appearance_privacy": "Pictogramele, bannerele și imaginile de fundal se încarcă de pe site-uri alese de comunitate. Aceste site-uri îți pot vedea adresa IP.",
+  "show_classic_community_appearance": "Afișează culorile, pictogramele și bannerele comunităților",
+  "community_banner_privacy": "Bannerele și imaginile de fundal se încarcă de pe site-uri alese de comunitate. Aceste site-uri îți pot vedea adresa IP."
 }

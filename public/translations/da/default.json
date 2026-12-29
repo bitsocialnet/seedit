@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "Du kan kun slå hentning af miniaturebilleder til på den computernode, der er vært for dette fællesskab.",
   "challenge_authors_label": "Forfatternes navne og offentlige nøgler",
   "challenge_authors_help": "Adskil navne eller offentlige nøgler (12D3KooW…) med kommaer. En offentlig nøgle kræver ingen wallet.",
-  "challenge_authors_both": "I denne gruppe skal både navn og offentlig nøgle matche. Brug separate grupper, hvis det er nok, at én af dem matcher."
+  "challenge_authors_both": "I denne gruppe skal både navn og offentlig nøgle matche. Brug separate grupper, hvis det er nok, at én af dem matcher.",
+  "community_appearance": "Fællesskabets udseende",
+  "community_icon_url": "URL til fællesskabets ikon",
+  "community_title_color": "Titelfarve",
+  "community_title_background": "Titlens baggrundsfarve",
+  "community_banner_url": "Bannerets URL",
+  "community_background_url": "URL til bannerets baggrund",
+  "community_appearance_format": "Brug #RRGGBB til farver og HTTPS-links til billeder. Ryd et felt for at nulstille det.",
+  "show_community_appearance": "Vis fællesskabers farver og bannere",
+  "community_appearance_privacy": "Ikoner, bannere og baggrundsbilleder hentes fra websteder, som fællesskabet vælger. Disse websteder kan se din IP-adresse.",
+  "show_classic_community_appearance": "Vis fællesskabers farver, ikoner og bannere",
+  "community_banner_privacy": "Bannere og baggrundsbilleder hentes fra websteder, som fællesskabet vælger. Disse websteder kan se din IP-adresse."
 }

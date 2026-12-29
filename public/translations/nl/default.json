@@ -690,5 +690,16 @@
   "community_thumbnail_local_only": "Alleen het desktopknooppunt dat deze community host, kan het ophalen van miniaturen inschakelen.",
   "challenge_authors_label": "Namen en openbare sleutels van auteurs",
   "challenge_authors_help": "Scheid namen of openbare sleutels (12D3KooW…) met komma’s. Je kunt een openbare sleutel zonder wallet gebruiken.",
-  "challenge_authors_both": "In deze groep moeten de naam en de openbare sleutel allebei overeenkomen. Gebruik aparte groepen als één overeenkomst volstaat."
+  "challenge_authors_both": "In deze groep moeten de naam en de openbare sleutel allebei overeenkomen. Gebruik aparte groepen als één overeenkomst volstaat.",
+  "community_appearance": "Uiterlijk van de community",
+  "community_icon_url": "URL van het communitypictogram",
+  "community_title_color": "Titelkleur",
+  "community_title_background": "Achtergrondkleur van de titel",
+  "community_banner_url": "Banner-URL",
+  "community_background_url": "URL van de bannerachtergrond",
+  "community_appearance_format": "Gebruik #RRGGBB voor kleuren en HTTPS-links voor afbeeldingen. Maak een veld leeg om het terug te zetten.",
+  "show_community_appearance": "Kleuren en banners van community’s tonen",
+  "community_appearance_privacy": "Pictogrammen, banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien.",
+  "show_classic_community_appearance": "Kleuren, pictogrammen en banners van community’s tonen",
+  "community_banner_privacy": "Banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien."
 }
