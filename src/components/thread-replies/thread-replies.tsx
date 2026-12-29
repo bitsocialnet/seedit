@@ -1,4 +1,4 @@
-import { Children, Fragment, forwardRef, isValidElement, useState, type ReactNode } from 'react';
+import { Children, Fragment, forwardRef, isValidElement, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Virtuoso, type ListProps } from 'react-virtuoso';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 
@@ -39,6 +39,50 @@ const ReplyList = forwardRef<HTMLDivElement, ListProps & { context: RetainedRows
 
 const components = { List: ReplyList };
 
+type BranchProps = { offscreen: boolean; retain: () => void; children: ReactNode };
+
+const ReplyBranch = ({ offscreen, retain, children }: BranchProps) => {
+  const editor = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
+
+  // Hiding a retained row blurs its editor. Restore only if scrolling was the
+  // last interaction. Never move the viewport or take focus from another field.
+  useLayoutEffect(() => {
+    const field = editor.current;
+    if (!field) return;
+    if (!offscreen) {
+      if (document.activeElement === document.body && field.isConnected) field.focus({ preventScroll: true });
+      return;
+    }
+
+    const controller = new AbortController();
+    const cancel = () => {
+      editor.current = null;
+      controller.abort();
+    };
+    for (const event of ['focusin', 'pointerdown', 'keydown']) {
+      document.addEventListener(event, cancel, { capture: true, signal: controller.signal });
+    }
+    return () => controller.abort();
+  }, [offscreen]);
+
+  return (
+    <div
+      style={{ display: 'flow-root' }}
+      onFocusCapture={({ target }) => {
+        editor.current = target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement ? target : null;
+        retain();
+      }}
+      onBlurCapture={({ currentTarget }) => {
+        if (!currentTarget.parentElement?.hidden) editor.current = null;
+      }}
+      onKeyDownCapture={retain}
+      onClickCapture={retain}
+    >
+      {children}
+    </div>
+  );
+};
+
 const ThreadReplies = ({ replies, children }: Props) => {
   // Don't swap the tree out from under an open composer when more replies arrive.
   const [retained, setRetained] = useState<'inline' | ReadonlySet<string>>();
@@ -53,7 +97,7 @@ const ThreadReplies = ({ replies, children }: Props) => {
     );
   }
 
-  const render = (index: number, reply: Comment) => {
+  const render = (index: number, reply: Comment, offscreen: boolean) => {
     const key = keyForReply(index, reply);
     const retain = () =>
       setRetained((active) => {
@@ -61,9 +105,9 @@ const ThreadReplies = ({ replies, children }: Props) => {
         return new Set(active).add(key);
       });
     return (
-      <div style={{ display: 'flow-root' }} onFocusCapture={retain} onKeyDownCapture={retain} onClickCapture={retain}>
+      <ReplyBranch retain={retain} offscreen={offscreen}>
         {children(reply)}
-      </div>
+      </ReplyBranch>
     );
   };
 
@@ -72,7 +116,7 @@ const ThreadReplies = ({ replies, children }: Props) => {
   if (retained) {
     replies.forEach((reply, index) => {
       const key = keyForReply(index, reply);
-      if (retained.has(key)) retainedRows.set(key, render(index, reply));
+      if (retained.has(key)) retainedRows.set(key, render(index, reply, true));
     });
   }
 
@@ -86,7 +130,7 @@ const ThreadReplies = ({ replies, children }: Props) => {
       defaultItemHeight={128}
       initialItemCount={10}
       increaseViewportBy={{ top: 500, bottom: 900 }}
-      itemContent={render}
+      itemContent={(index, reply) => render(index, reply, false)}
     />
   );
 };

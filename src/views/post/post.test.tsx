@@ -164,6 +164,32 @@ describe('Post reply identity', () => {
     expect(editor.isConnected).toBe(false);
   });
 
+  it.each(['scroll', 'new focus', 'pointer', 'keyboard', 'blur'])('restores a windowed editor only when focus was lost to scrolling (%s)', async (action) => {
+    const replies = Array.from({ length: 60 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = replies;
+    await render();
+    const editor = getReplyInput('reply-0');
+    await act(async () => editor.focus());
+    if (action === 'blur') editor.blur();
+    testState.replies = replies.map((reply) => ({ ...reply, timestamp: 5000 - reply.timestamp }));
+    await render();
+    expect(editor.closest('[hidden]')).not.toBeNull();
+    // jsdom does not blur an input when the hidden attribute is set.
+    editor.blur();
+    if (action === 'new focus') {
+      const other = getReplyInput('reply-59');
+      await act(async () => other.focus());
+      other.blur();
+    }
+    if (action === 'pointer') document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    if (action === 'keyboard') document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Tab' }));
+
+    testState.replies = replies;
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(document.activeElement).toBe(action === 'scroll' ? editor : document.body);
+  });
+
   it('retains the active reply editor when a short thread grows beyond the windowing threshold', async () => {
     await render();
     const editor = getReplyInput('first');
