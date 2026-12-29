@@ -79,8 +79,12 @@
   border-color: var(--m-danger);
 }
 
+/* Override the shell's inherited form font only for the writing fields. */
+.form textarea.input {
+  font-size: 0.875rem;
+}
+
 .titleInput {
-  font-size: 16px;
   font-weight: 600;
   resize: none;
   field-sizing: content;

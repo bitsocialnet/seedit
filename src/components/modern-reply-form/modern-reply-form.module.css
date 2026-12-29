@@ -41,6 +41,10 @@
   font-size: 13px;
 }
 
+.form .textarea {
+  font-size: 0.875rem;
+}
+
 .textarea {
   min-height: 72px;
   padding: 10px 14px;
