@@ -423,13 +423,63 @@ describe('SubmitPage', () => {
     if (changed) await act(async () => usePublishPostStore.getState().setPublishPostStore({ postFlairDraft: newFlairs }));
     testState.pendingIndex = 0;
     await act(async () => root.render(createElement(SubmitPage)));
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/0');
     if (changed) {
       expect(usePublishPostStore.getState().postFlairDraft).toBe(newFlairs);
-      expect(testState.navigate).not.toHaveBeenCalled();
     } else {
       expect(usePublishPostStore.getState().title).toBeUndefined();
-      expect(testState.navigate).toHaveBeenCalledWith('/profile/0');
     }
+  });
+
+  it('prevents a second submit while saving, then opens the pending post and keeps the later title', async () => {
+    const saving = Promise.withResolvers<void>();
+    testState.publishComment.mockReturnValueOnce(saving.promise);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Submitted' }));
+    const button = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'submit')!;
+    await act(async () => button.click());
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Corrected' }));
+    await act(async () => button.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+    expect(button.disabled).toBe(true);
+    testState.pendingIndex = 4;
+    await act(async () => {
+      saving.resolve();
+      root.render(createElement(SubmitPage));
+    });
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/4');
+    expect(usePublishPostStore.getState().title).toBe('Corrected');
+  });
+
+  it('allows a retry after the first save fails before assigning an index', async () => {
+    vi.stubGlobal('alert', vi.fn());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    testState.publishComment.mockImplementationOnce(async () => testState.lastOptions?.onError(new Error('Save failed'), undefined, { final: true }));
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Retry' }));
+    const button = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'submit')!;
+    await act(async () => button.click());
+    expect(alert).toHaveBeenCalledWith('Save failed');
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(usePublishPostStore.getState().title).toBe('Retry');
+    expect(button.disabled).toBe(false);
+    await act(async () => button.click());
+    expect(testState.publishComment).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for a new upload to finish before opening the pending post', async () => {
+    const store = usePublishPostStore.getState();
+    await act(async () => store.setPublishPostStore({ title: 'Submitted' }));
+    const button = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'submit')!;
+    await act(async () => button.click());
+    await act(async () => store.setMediaUpload('link'));
+    testState.pendingIndex = 6;
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(testState.navigate).not.toHaveBeenCalled();
+    await act(async () => {
+      store.setPublishPostStore({ link: 'https://example.org/new.jpg' });
+      store.setMediaUpload(undefined);
+    });
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/6');
+    expect(usePublishPostStore.getState().link).toBe('https://example.org/new.jpg');
   });
 
   it.each(['a new post and its flairs', 'an upload'])('keeps %s started while an older challenge was being cancelled', async (kind) => {

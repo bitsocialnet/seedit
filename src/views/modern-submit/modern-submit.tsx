@@ -380,6 +380,7 @@ const ModernSubmit = () => {
     linkRequirementError,
     postFlairs,
     needsPostFlair,
+    isSubmitting,
     submitPost,
   } = useSubmitPost();
   const title = usePublishPostStore((state) => state.title);
@@ -391,7 +392,14 @@ const ModernSubmit = () => {
   // The gallery field owns the files it takes until they finish, even if the link is cleared or galleries end meanwhile.
   const isUploadingGallery = usePublishPostStore((state) => state.mediaUpload === 'gallery');
   const canSubmit = Boolean(
-    title?.trim() && communityAddress?.trim() && !(link && !isValidURL(link)) && !isUploadingMedia && !galleryError && !linkRequirementError && !needsPostFlair,
+    title?.trim() &&
+    communityAddress?.trim() &&
+    !(link && !isValidURL(link)) &&
+    !isSubmitting &&
+    !isUploadingMedia &&
+    !galleryError &&
+    !linkRequirementError &&
+    !needsPostFlair,
   );
 
   const documentTitle = t('submit_to_string', { string: community?.title || shortAddress || 'Seedit', interpolation: { escapeValue: false } });

@@ -494,6 +494,7 @@ const SubmitPage = () => {
     galleryError,
     postFlairs,
     needsPostFlair,
+    isSubmitting,
     linkRequired,
     linkRequirementError,
     invalidField,
@@ -566,7 +567,7 @@ const SubmitPage = () => {
             <button
               className={styles.submitButton}
               onClick={onSubmit}
-              disabled={isUploadingMedia || Boolean(linkRequirementError) || Boolean(galleryError) || needsPostFlair}
+              disabled={isSubmitting || isUploadingMedia || Boolean(linkRequirementError) || Boolean(galleryError) || needsPostFlair}
             >
               {t('submit')}
             </button>

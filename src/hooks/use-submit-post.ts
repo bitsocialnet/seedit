@@ -22,8 +22,21 @@ import { useRequireSignIn } from './use-sign-in';
 const useSubmitPost = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { crosspost, content, gallery, link, nsfw, spoiler, title, communityAddress, postFlairDraft, publishCommentOptions, setPublishPostStore, resetPublishPostStore } =
-    usePublishPostStore();
+  const {
+    crosspost,
+    content,
+    gallery,
+    link,
+    nsfw,
+    spoiler,
+    title,
+    communityAddress,
+    postFlairDraft,
+    mediaUpload,
+    publishCommentOptions,
+    setPublishPostStore,
+    resetPublishPostStore,
+  } = usePublishPostStore();
   const { communityAddress: routeCommunityAddress } = useResolvedCommunityRoute();
   const requireSignIn = useRequireSignIn();
 
@@ -64,9 +77,11 @@ const useSubmitPost = () => {
   const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft, undefined, community, postFlairs);
 
   const [showErrors, setShowErrors] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const isSubmitting = isSaving || typeof index === 'number';
   const invalidField = !title?.trim() ? 'title' : link && !isValidURL(link) ? 'link' : !communityAddress?.trim() ? 'community' : undefined;
   const submitPost = () => {
-    if (!requireSignIn()) return;
+    if (isSubmitting || !requireSignIn()) return;
     const attempt = startPostingAnalytics({ kind: 'post' });
     if (invalidField || linkRequirementError || galleryError || needsPostFlair) {
       attempt.finish('post_validation_failed');
@@ -79,17 +94,18 @@ const useSubmitPost = () => {
       draft: { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery, postFlairDraft } as Comment,
       options: publishCommentOptions,
     };
-    publishComment(attempt);
+    // Saving can take several seconds. Editing the form during that time must not start another save.
+    setIsSaving(true);
+    void publishComment(attempt).finally(() => setIsSaving(false));
   };
 
-  // The pending index can arrive after the author starts another draft or upload.
+  // Show the pending post even if the form has since changed. Keep those edits and wait for any
+  // upload the author started in the meantime, since leaving the form would cancel that upload.
   useEffect(() => {
-    if (typeof index !== 'number') return;
-    const current = usePublishPostStore.getState();
-    if (current.mediaUpload || current.publishCommentOptions !== publishedDraftRef.current?.options) return;
-    resetPublishPostStore();
+    if (typeof index !== 'number' || mediaUpload || !publishedDraftRef.current) return;
+    if (usePublishPostStore.getState().publishCommentOptions === publishedDraftRef.current.options) resetPublishPostStore();
     navigate(`/profile/${index}`);
-  }, [index, resetPublishPostStore, navigate]);
+  }, [index, mediaUpload, resetPublishPostStore, navigate]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -105,6 +121,7 @@ const useSubmitPost = () => {
     galleryError,
     postFlairs,
     needsPostFlair,
+    isSubmitting,
     linkRequired: requirements.requirePostLink,
     linkRequirementError,
     invalidField: showErrors ? invalidField : undefined,

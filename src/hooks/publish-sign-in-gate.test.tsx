@@ -173,7 +173,7 @@ describe('publishing needs a signed-in account', () => {
 
     testState.signedIn = true;
     await renderHook(() => useSubmitPost());
-    latest.submitPost();
+    await act(async () => latest.submitPost());
     expect(testState.publishComment).toHaveBeenCalledOnce();
   });
 
