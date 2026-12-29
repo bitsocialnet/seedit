@@ -701,5 +701,7 @@
   "show_community_appearance": "Topluluk renklerini ve afişlerini göster",
   "community_appearance_privacy": "Simgeler, afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir.",
   "show_classic_community_appearance": "Topluluk renklerini, simgelerini ve afişlerini göster",
-  "community_banner_privacy": "Afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir."
+  "community_banner_privacy": "Afişler ve arka plan görselleri topluluğun seçtiği sitelerden yüklenir. Bu siteler IP adresinizi görebilir.",
+  "continue_without_email": "E-posta olmadan devam et",
+  "continue_without_email_hint": "Hesabın bu cihazda kalır ve diğer uygulamalarla veya cihazlarla eşitlenmez."
 }

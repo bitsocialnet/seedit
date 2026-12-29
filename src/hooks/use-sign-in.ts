@@ -121,7 +121,7 @@ const saveAccountAccess = async (account: StoredAccount, { session, restored, di
   queueAccountWrite(async () => {
     assertActive(account);
     const current = getAccounts()[account.id];
-    const { browsingGuest: _guest, ...previous } = readForgeHosting(current);
+    const { browsingGuest: _guest, deviceOnly: _deviceOnly, earlierIdentity: _earlierIdentity, ...previous } = readForgeHosting(current);
     // BSIP-26 restores only the signer. Keep any saved wallet and record possible prior use of the seed.
     const next = restored ? { ...current, signerSeedExposed: true } : current;
     if (!session) {
@@ -241,6 +241,12 @@ export class KeyConflict extends Error {
   }
 }
 
+/** Used on this device without a service, a restored key or a choice about email: an identity from before accounts. */
+const isUnclaimed = (account: StoredAccount) => {
+  const { signedIn, bindings, imported, deviceOnly, browsingGuest } = readForgeHosting(account);
+  return !signedIn && !bindings?.length && !imported && !deviceOnly && !browsingGuest;
+};
+
 const activateKey = async (active: StoredAccount, privateKey: string, session?: Session, acceptedKeyChange?: KeyConflict) => {
   const signer = await active.pkc.createSigner({ privateKey, type: 'ed25519' });
   const existing = session && boundAccount(session.service.host, session.email);
@@ -278,6 +284,7 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
   assertActive(active);
   const previous = readForgeHosting(account);
   if (previous.signedIn) throw new Error('already logged in');
+  if (active.id !== account.id && isUnclaimed(active)) await updateForgeHosting(active.id, (hosting) => ({ ...hosting, earlierIdentity: true }));
   try {
     await setActiveAccount(account.name);
     await saveAccountAccess(account, { session, restored: true });
@@ -288,6 +295,25 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
   const node = session?.service.node;
   if (session && node && !onOwnNode(account)) void restoreHostedAccount(node, account.id, session.authKey, signer.address).catch(() => {});
 };
+
+/** Posts with the key already on this device, without an account service. It does not sync, so sign-up comes first. */
+export const continueWithoutEmail = (displayName: string) =>
+  changeSession(async () => {
+    const account = getActiveAccount();
+    if (!account?.signer) throw new Error('Missing account');
+    if (isSignedInAccount(account)) throw new Error('already logged in');
+    await queueAccountWrite(async () => {
+      assertActive(account);
+      const current = getAccounts()[account.id];
+      const { browsingGuest: _guest, ...hosting } = readForgeHosting(current);
+      await setAccount({
+        ...current,
+        author: { ...current.author, displayName },
+        // A restored key keeps its own marker: a service may know it.
+        forgeHosting: hosting.imported ? hosting : { ...hosting, deviceOnly: true },
+      } as Parameters<typeof setAccount>[0]);
+    });
+  });
 
 export const importAccountKey = (key: string) =>
   changeSession(async () => {
@@ -316,10 +342,17 @@ const leaveAccount = async (action: 'logout' | 'forget' | 'delete', mfaCode?: st
   if (!account) return;
   const { signedIn, authKeys, imported } = readForgeHosting(account);
   if (!signedIn && !imported) return;
-  const previousGuest = Object.values(getAccounts()).find((candidate) => {
+  const candidates = Object.values(getAccounts()).filter((candidate) => candidate.id !== account.id);
+  // Someone who used an identity here before logging in goes back to it; no other control reaches it.
+  const ownIdentity = candidates.find((candidate) => {
+    const { deviceOnly, earlierIdentity } = readForgeHosting(candidate);
+    return deviceOnly || earlierIdentity;
+  });
+  const unusedGuest = candidates.find((candidate) => {
     const { browsingGuest, signedIn, profile, communities, authKeys, bindings, pending, imported } = readForgeHosting(candidate);
     return browsingGuest && !signedIn && !profile && !bindings?.length && !pending && !imported && !Object.keys(communities).length && !Object.keys(authKeys).length;
   });
+  const previousGuest = ownIdentity ?? unusedGuest;
   const guest = previousGuest ?? (await createHiddenAccount());
   if (!previousGuest) await updateForgeHosting(guest.id, (hosting) => ({ ...hosting, browsingGuest: true }));
   assertActive(account);

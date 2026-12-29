@@ -701,5 +701,7 @@
   "show_community_appearance": "Shfaq ngjyrat dhe banderolat e komuniteteve",
   "community_appearance_privacy": "Ikonat, banderolat dhe imazhet e sfondit ngarkohen nga faqe që zgjedh komuniteti. Këto faqe mund të shohin adresën tënde IP.",
   "show_classic_community_appearance": "Shfaq ngjyrat, ikonat dhe banderolat e komuniteteve",
-  "community_banner_privacy": "Banderolat dhe imazhet e sfondit ngarkohen nga faqe që zgjedh komuniteti. Këto faqe mund të shohin adresën tënde IP."
+  "community_banner_privacy": "Banderolat dhe imazhet e sfondit ngarkohen nga faqe që zgjedh komuniteti. Këto faqe mund të shohin adresën tënde IP.",
+  "continue_without_email": "Vazhdo pa email",
+  "continue_without_email_hint": "Llogaria jote mbetet në këtë pajisje dhe nuk sinkronizohet me aplikacione ose pajisje të tjera."
 }

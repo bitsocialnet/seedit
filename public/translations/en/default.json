@@ -709,5 +709,7 @@
   "show_community_appearance": "Show community colors and banners",
   "community_appearance_privacy": "Icons, banners and background images load from sites chosen by the community. These sites can see your IP address.",
   "show_classic_community_appearance": "Show community colors, icons and banners",
-  "community_banner_privacy": "Banner and background images load from sites chosen by the community. These sites can see your IP address."
+  "community_banner_privacy": "Banner and background images load from sites chosen by the community. These sites can see your IP address.",
+  "continue_without_email": "Continue without email",
+  "continue_without_email_hint": "Your account stays on this device and does not sync to other apps or devices."
 }

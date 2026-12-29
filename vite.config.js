@@ -14,6 +14,8 @@ const isProfilingBuild = process.env.REACT_PERF_PROFILE === '1';
 
 export default defineConfig({
   test: {
+    // Tests name a host where they need one.
+    env: { VITE_FORGE_RPC_URL: 'off' },
     // These fixtures use node:test and run in the dedicated Jev helper workflow.
     exclude: [...configDefaults.exclude, 'scripts/jev/tests/**'],
   },

@@ -701,5 +701,7 @@
   "show_community_appearance": "Ipakita ang mga kulay at banner ng mga komunidad",
   "community_appearance_privacy": "Kinukuha ang mga icon, banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address.",
   "show_classic_community_appearance": "Ipakita ang mga kulay, icon at banner ng mga komunidad",
-  "community_banner_privacy": "Kinukuha ang mga banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address."
+  "community_banner_privacy": "Kinukuha ang mga banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address.",
+  "continue_without_email": "Magpatuloy nang walang email",
+  "continue_without_email_hint": "Mananatili ang account mo sa device na ito at hindi ito masi-sync sa ibang app o device."
 }

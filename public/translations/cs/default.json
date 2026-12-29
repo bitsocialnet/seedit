@@ -701,5 +701,7 @@
   "show_community_appearance": "Zobrazovat barvy a bannery komunit",
   "community_appearance_privacy": "Ikony, bannery a obrázky na pozadí se načítají z webů vybraných komunitou. Tyto weby vidí vaši IP adresu.",
   "show_classic_community_appearance": "Zobrazovat barvy, ikony a bannery komunit",
-  "community_banner_privacy": "Obrázky bannerů a pozadí se načítají z webů vybraných komunitou. Tyto weby vidí vaši IP adresu."
+  "community_banner_privacy": "Obrázky bannerů a pozadí se načítají z webů vybraných komunitou. Tyto weby vidí vaši IP adresu.",
+  "continue_without_email": "Pokračovat bez e-mailu",
+  "continue_without_email_hint": "Váš účet zůstane v tomto zařízení a nebude se synchronizovat s jinými aplikacemi ani zařízeními."
 }

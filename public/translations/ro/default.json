@@ -701,5 +701,7 @@
   "show_community_appearance": "Afișează culorile și bannerele comunităților",
   "community_appearance_privacy": "Pictogramele, bannerele și imaginile de fundal se încarcă de pe site-uri alese de comunitate. Aceste site-uri îți pot vedea adresa IP.",
   "show_classic_community_appearance": "Afișează culorile, pictogramele și bannerele comunităților",
-  "community_banner_privacy": "Bannerele și imaginile de fundal se încarcă de pe site-uri alese de comunitate. Aceste site-uri îți pot vedea adresa IP."
+  "community_banner_privacy": "Bannerele și imaginile de fundal se încarcă de pe site-uri alese de comunitate. Aceste site-uri îți pot vedea adresa IP.",
+  "continue_without_email": "Continuă fără e-mail",
+  "continue_without_email_hint": "Contul tău rămâne pe acest dispozitiv și nu se sincronizează cu alte aplicații sau dispozitive."
 }

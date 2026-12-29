@@ -701,5 +701,7 @@
   "show_community_appearance": "Vis fællesskabers farver og bannere",
   "community_appearance_privacy": "Ikoner, bannere og baggrundsbilleder hentes fra websteder, som fællesskabet vælger. Disse websteder kan se din IP-adresse.",
   "show_classic_community_appearance": "Vis fællesskabers farver, ikoner og bannere",
-  "community_banner_privacy": "Bannere og baggrundsbilleder hentes fra websteder, som fællesskabet vælger. Disse websteder kan se din IP-adresse."
+  "community_banner_privacy": "Bannere og baggrundsbilleder hentes fra websteder, som fællesskabet vælger. Disse websteder kan se din IP-adresse.",
+  "continue_without_email": "Fortsæt uden e-mail",
+  "continue_without_email_hint": "Din konto bliver på denne enhed og synkroniseres ikke med andre apps eller enheder."
 }

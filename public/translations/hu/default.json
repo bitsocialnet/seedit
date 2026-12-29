@@ -701,5 +701,7 @@
   "show_community_appearance": "Közösségi színek és borítóképek megjelenítése",
   "community_appearance_privacy": "Az ikonok, a borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet.",
   "show_classic_community_appearance": "Közösségi színek, ikonok és borítóképek megjelenítése",
-  "community_banner_privacy": "A borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet."
+  "community_banner_privacy": "A borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet.",
+  "continue_without_email": "Folytatás e-mail nélkül",
+  "continue_without_email_hint": "A fiókod ezen az eszközön marad, és nem szinkronizálódik más alkalmazásokkal vagy eszközökkel."
 }
