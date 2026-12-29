@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "A bélyegképek letöltését csak a közösséget üzemeltető asztali csomóponton lehet bekapcsolni.",
   "challenge_authors_label": "Szerzők nevei és nyilvános kulcsai",
   "challenge_authors_help": "A neveket vagy a nyilvános kulcsokat (12D3KooW…) vesszővel válaszd el. Nyilvános kulcsot tárca nélkül is használhatsz.",
-  "challenge_authors_both": "Ebben a csoportban a névnek és a nyilvános kulcsnak is egyeznie kell. Ha elég az egyik egyezése, használj külön csoportokat."
+  "challenge_authors_both": "Ebben a csoportban a névnek és a nyilvános kulcsnak is egyeznie kell. Ha elég az egyik egyezése, használj külön csoportokat.",
+  "community_appearance": "A közösség megjelenése",
+  "community_icon_url": "A közösségi ikon URL-je",
+  "community_title_color": "A cím színe",
+  "community_title_background": "A cím háttérszíne",
+  "community_banner_url": "A borítókép URL-je",
+  "community_background_url": "A borítókép hátterének URL-je",
+  "community_appearance_format": "A színekhez a #RRGGBB formátumot, a képekhez HTTPS-hivatkozásokat használj. Az alapérték visszaállításához ürítsd ki a mezőt.",
+  "show_community_appearance": "Közösségi színek és borítóképek megjelenítése",
+  "community_appearance_privacy": "A borítóképek és a háttérképek a közösség által kiválasztott webhelyekről töltődnek be. Ezek a webhelyek láthatják az IP-címedet."
 }

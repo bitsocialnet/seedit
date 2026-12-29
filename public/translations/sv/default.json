@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Bara den datornod som är värd för den här gemenskapen kan aktivera hämtning av miniatyrbilder.",
   "challenge_authors_label": "Författarnas namn och publika nycklar",
   "challenge_authors_help": "Skilj namn eller publika nycklar (12D3KooW…) åt med kommatecken. Du kan använda en publik nyckel utan plånbok.",
-  "challenge_authors_both": "I den här gruppen måste både namn och publik nyckel stämma. Använd separata grupper om det räcker att ett av dem stämmer."
+  "challenge_authors_both": "I den här gruppen måste både namn och publik nyckel stämma. Använd separata grupper om det räcker att ett av dem stämmer.",
+  "community_appearance": "Communityns utseende",
+  "community_icon_url": "URL till communityns ikon",
+  "community_title_color": "Rubrikfärg",
+  "community_title_background": "Rubrikens bakgrundsfärg",
+  "community_banner_url": "Bannerns URL",
+  "community_background_url": "URL till bannerns bakgrund",
+  "community_appearance_format": "Använd #RRGGBB för färger och HTTPS-länkar till bilder. Töm ett fält för att återställa det.",
+  "show_community_appearance": "Visa communityers färger och bannrar",
+  "community_appearance_privacy": "Bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress."
 }

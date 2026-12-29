@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Solo el nodo de escritorio que aloja esta comunidad puede activar la descarga de miniaturas.",
   "challenge_authors_label": "Nombres y claves públicas de los autores",
   "challenge_authors_help": "Separa los nombres o las claves públicas (12D3KooW…) con comas. Puedes usar una clave pública sin tener una billetera.",
-  "challenge_authors_both": "En este grupo deben coincidir tanto el nombre como la clave pública. Si basta con que coincida uno de los dos, usa grupos separados."
+  "challenge_authors_both": "En este grupo deben coincidir tanto el nombre como la clave pública. Si basta con que coincida uno de los dos, usa grupos separados.",
+  "community_appearance": "Apariencia de la comunidad",
+  "community_icon_url": "URL del icono de la comunidad",
+  "community_title_color": "Color del título",
+  "community_title_background": "Color de fondo del título",
+  "community_banner_url": "URL del banner",
+  "community_background_url": "URL del fondo del banner",
+  "community_appearance_format": "Usa #RRGGBB para los colores y enlaces HTTPS para las imágenes. Borra el contenido de un campo para restablecerlo.",
+  "show_community_appearance": "Mostrar colores y banners de las comunidades",
+  "community_appearance_privacy": "Los banners y las imágenes de fondo se cargan desde sitios elegidos por la comunidad. Estos sitios pueden ver tu dirección IP."
 }

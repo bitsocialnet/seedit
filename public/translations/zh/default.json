@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "只有托管此社区的桌面节点才能启用缩略图获取功能。",
   "challenge_authors_label": "作者名称和公钥",
   "challenge_authors_help": "用英文逗号分隔名称或公钥（12D3KooW…）。使用公钥无需钱包。",
-  "challenge_authors_both": "此组要求名称和公钥都匹配。若只需匹配其中一项，请将名称和公钥分别放入不同的组。"
+  "challenge_authors_both": "此组要求名称和公钥都匹配。若只需匹配其中一项，请将名称和公钥分别放入不同的组。",
+  "community_appearance": "社区外观",
+  "community_icon_url": "社区图标网址",
+  "community_title_color": "标题颜色",
+  "community_title_background": "标题背景色",
+  "community_banner_url": "横幅图片网址",
+  "community_background_url": "横幅背景图片网址",
+  "community_appearance_format": "颜色请使用 #RRGGBB 格式，图片请使用 HTTPS 链接。清空字段即可恢复默认值。",
+  "show_community_appearance": "显示社区颜色和横幅",
+  "community_appearance_privacy": "横幅和背景图片会从社区选择的网站加载。这些网站可以看到你的 IP 地址。"
 }

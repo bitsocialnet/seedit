@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "サムネイルの取得を有効にできるのは、このコミュニティをホストしているデスクトップノードだけです。",
   "challenge_authors_label": "投稿者の名前と公開鍵",
   "challenge_authors_help": "名前または公開鍵（12D3KooW…）をカンマで区切って入力してください。公開鍵はウォレットなしで使えます。",
-  "challenge_authors_both": "このグループでは名前と公開鍵の両方が一致する必要があります。どちらか一方の一致で許可するには、グループを分けてください。"
+  "challenge_authors_both": "このグループでは名前と公開鍵の両方が一致する必要があります。どちらか一方の一致で許可するには、グループを分けてください。",
+  "community_appearance": "コミュニティの外観",
+  "community_icon_url": "コミュニティアイコンのURL",
+  "community_title_color": "タイトルの色",
+  "community_title_background": "タイトルの背景色",
+  "community_banner_url": "バナーのURL",
+  "community_background_url": "バナー背景のURL",
+  "community_appearance_format": "色は #RRGGBB 形式、画像は HTTPS リンクで指定してください。入力欄を空にすると初期値に戻ります。",
+  "show_community_appearance": "コミュニティの色とバナーを表示",
+  "community_appearance_privacy": "バナーや背景画像はコミュニティが選んだサイトから読み込まれます。これらのサイトにはあなたの IP アドレスが伝わります。"
 }

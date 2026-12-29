@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Pobieranie miniatur można włączyć tylko na węźle aplikacji komputerowej, który obsługuje tę społeczność.",
   "challenge_authors_label": "Nazwy i klucze publiczne autorów",
   "challenge_authors_help": "Oddziel nazwy lub klucze publiczne (12D3KooW…) przecinkami. Klucza publicznego można używać bez portfela.",
-  "challenge_authors_both": "W tej grupie muszą się zgadzać zarówno nazwa, jak i klucz publiczny. Jeśli wystarczy spełnić jeden warunek, użyj osobnych grup."
+  "challenge_authors_both": "W tej grupie muszą się zgadzać zarówno nazwa, jak i klucz publiczny. Jeśli wystarczy spełnić jeden warunek, użyj osobnych grup.",
+  "community_appearance": "Wygląd społeczności",
+  "community_icon_url": "Adres URL ikony społeczności",
+  "community_title_color": "Kolor tytułu",
+  "community_title_background": "Kolor tła tytułu",
+  "community_banner_url": "Adres URL banera",
+  "community_background_url": "Adres URL tła banera",
+  "community_appearance_format": "Użyj formatu #RRGGBB dla kolorów i linków HTTPS do obrazów. Wyczyść pole, aby przywrócić wartość domyślną.",
+  "show_community_appearance": "Pokazuj kolory i banery społeczności",
+  "community_appearance_privacy": "Banery i obrazy tła są pobierane z witryn wybranych przez społeczność. Witryny te mogą zobaczyć Twój adres IP."
 }

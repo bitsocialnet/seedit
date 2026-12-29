@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Chỉ nút trên máy tính đang lưu trữ cộng đồng này mới có thể bật tính năng tải hình thu nhỏ.",
   "challenge_authors_label": "Tên và khóa công khai của tác giả",
   "challenge_authors_help": "Phân tách các tên hoặc khóa công khai (12D3KooW…) bằng dấu phẩy. Bạn có thể dùng khóa công khai mà không cần ví.",
-  "challenge_authors_both": "Trong nhóm này, cả tên và khóa công khai đều phải khớp. Nếu chỉ cần một trong hai khớp, hãy dùng các nhóm riêng."
+  "challenge_authors_both": "Trong nhóm này, cả tên và khóa công khai đều phải khớp. Nếu chỉ cần một trong hai khớp, hãy dùng các nhóm riêng.",
+  "community_appearance": "Giao diện cộng đồng",
+  "community_icon_url": "URL biểu tượng cộng đồng",
+  "community_title_color": "Màu tiêu đề",
+  "community_title_background": "Màu nền tiêu đề",
+  "community_banner_url": "URL ảnh bìa",
+  "community_background_url": "URL nền ảnh bìa",
+  "community_appearance_format": "Dùng #RRGGBB cho màu và liên kết HTTPS cho hình ảnh. Xóa nội dung một trường để khôi phục giá trị mặc định.",
+  "show_community_appearance": "Hiển thị màu sắc và ảnh bìa của cộng đồng",
+  "community_appearance_privacy": "Ảnh bìa và ảnh nền được tải từ các trang web do cộng đồng chọn. Các trang web này có thể thấy địa chỉ IP của bạn."
 }

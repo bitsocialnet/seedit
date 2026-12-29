@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Bare skrivebordsnoden som er vert for dette fellesskapet, kan slå på henting av miniatyrbilder.",
   "challenge_authors_label": "Forfatternes navn og offentlige nøkler",
   "challenge_authors_help": "Skill navn eller offentlige nøkler (12D3KooW…) med komma. Du kan bruke en offentlig nøkkel uten lommebok.",
-  "challenge_authors_both": "I denne gruppen må både navnet og den offentlige nøkkelen stemme. Bruk separate grupper hvis det holder at én av dem stemmer."
+  "challenge_authors_both": "I denne gruppen må både navnet og den offentlige nøkkelen stemme. Bruk separate grupper hvis det holder at én av dem stemmer.",
+  "community_appearance": "Fellesskapets utseende",
+  "community_icon_url": "URL til fellesskapets ikon",
+  "community_title_color": "Tittelfarge",
+  "community_title_background": "Bakgrunnsfarge for tittelen",
+  "community_banner_url": "URL til banneret",
+  "community_background_url": "URL til bannerbakgrunnen",
+  "community_appearance_format": "Bruk #RRGGBB for farger og HTTPS-lenker til bilder. Tøm et felt for å tilbakestille det.",
+  "show_community_appearance": "Vis fellesskapenes farger og bannere",
+  "community_appearance_privacy": "Bannere og bakgrunnsbilder lastes fra nettsteder som fellesskapet velger. Disse nettstedene kan se IP-adressen din."
 }

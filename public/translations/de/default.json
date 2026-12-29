@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Nur der Desktop-Knoten, auf dem diese Community läuft, kann den Abruf von Vorschaubildern aktivieren.",
   "challenge_authors_label": "Namen und öffentliche Schlüssel der Autoren",
   "challenge_authors_help": "Namen oder öffentliche Schlüssel (12D3KooW…) durch Kommas trennen. Für einen öffentlichen Schlüssel brauchst du keine Wallet.",
-  "challenge_authors_both": "In dieser Gruppe müssen Name und öffentlicher Schlüssel übereinstimmen. Wenn eine Übereinstimmung genügt, verwende getrennte Gruppen."
+  "challenge_authors_both": "In dieser Gruppe müssen Name und öffentlicher Schlüssel übereinstimmen. Wenn eine Übereinstimmung genügt, verwende getrennte Gruppen.",
+  "community_appearance": "Aussehen der Community",
+  "community_icon_url": "URL des Community-Symbols",
+  "community_title_color": "Titelfarbe",
+  "community_title_background": "Hintergrundfarbe des Titels",
+  "community_banner_url": "Banner-URL",
+  "community_background_url": "URL des Bannerhintergrunds",
+  "community_appearance_format": "Verwende #RRGGBB für Farben und HTTPS-Links für Bilder. Leere ein Feld, um es zurückzusetzen.",
+  "show_community_appearance": "Farben und Banner von Communitys anzeigen",
+  "community_appearance_privacy": "Banner und Hintergrundbilder werden von Websites geladen, die die Community auswählt. Diese Websites können deine IP-Adresse sehen."
 }

@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Vetëm nyja e aplikacionit për kompjuter që strehon këtë komunitet mund të aktivizojë marrjen e miniaturave.",
   "challenge_authors_label": "Emrat dhe çelësat publikë të autorëve",
   "challenge_authors_help": "Ndaji emrat ose çelësat publikë (12D3KooW…) me presje. Mund të përdorësh një çelës publik pa portofol.",
-  "challenge_authors_both": "Në këtë grup duhet të përputhen edhe emri, edhe çelësi publik. Nëse mjafton njëri prej tyre, përdor grupe të veçanta."
+  "challenge_authors_both": "Në këtë grup duhet të përputhen edhe emri, edhe çelësi publik. Nëse mjafton njëri prej tyre, përdor grupe të veçanta.",
+  "community_appearance": "Pamja e komunitetit",
+  "community_icon_url": "URL-ja e ikonës së komunitetit",
+  "community_title_color": "Ngjyra e titullit",
+  "community_title_background": "Ngjyra e sfondit të titullit",
+  "community_banner_url": "URL-ja e banderolës",
+  "community_background_url": "URL-ja e sfondit të banderolës",
+  "community_appearance_format": "Përdor #RRGGBB për ngjyrat dhe lidhje HTTPS për imazhet. Zbraz fushën për të rikthyer vlerën fillestare.",
+  "show_community_appearance": "Shfaq ngjyrat dhe banderolat e komuniteteve",
+  "community_appearance_privacy": "Banderolat dhe imazhet e sfondit ngarkohen nga faqe që zgjedh komuniteti. Këto faqe mund të shohin adresën tënde IP."
 }

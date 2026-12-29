@@ -698,5 +698,14 @@
   "community_thumbnail_local_only": "Only the desktop node hosting this community can enable thumbnail fetching.",
   "challenge_authors_label": "Author names and public keys",
   "challenge_authors_help": "Separate names or public keys (12D3KooW…) with commas. You can use a public key without a wallet.",
-  "challenge_authors_both": "This group requires a matching name and a matching public key. To accept either, use separate groups."
+  "challenge_authors_both": "This group requires a matching name and a matching public key. To accept either, use separate groups.",
+  "community_appearance": "Community appearance",
+  "community_icon_url": "Community icon URL",
+  "community_title_color": "Title color",
+  "community_title_background": "Title background color",
+  "community_banner_url": "Banner URL",
+  "community_background_url": "Banner background URL",
+  "community_appearance_format": "Use #RRGGBB for colors and HTTPS links for images. Clear a field to reset it.",
+  "show_community_appearance": "Show community colors and banners",
+  "community_appearance_privacy": "Banner and background images load from sites chosen by the community. These sites can see your IP address."
 }

@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Seul le nœud de bureau qui héberge cette communauté peut activer la récupération des miniatures.",
   "challenge_authors_label": "Noms et clés publiques des auteurs",
   "challenge_authors_help": "Séparez les noms ou les clés publiques (12D3KooW…) par des virgules. Vous pouvez utiliser une clé publique sans portefeuille.",
-  "challenge_authors_both": "Dans ce groupe, le nom et la clé publique doivent tous deux correspondre. Si l’un des deux suffit, utilisez des groupes distincts."
+  "challenge_authors_both": "Dans ce groupe, le nom et la clé publique doivent tous deux correspondre. Si l’un des deux suffit, utilisez des groupes distincts.",
+  "community_appearance": "Apparence de la communauté",
+  "community_icon_url": "URL de l’icône de la communauté",
+  "community_title_color": "Couleur du titre",
+  "community_title_background": "Couleur de fond du titre",
+  "community_banner_url": "URL de la bannière",
+  "community_background_url": "URL du fond de la bannière",
+  "community_appearance_format": "Utilisez #RRGGBB pour les couleurs et des liens HTTPS pour les images. Videz un champ pour le réinitialiser.",
+  "show_community_appearance": "Afficher les couleurs et bannières des communautés",
+  "community_appearance_privacy": "Les bannières et les images de fond proviennent de sites choisis par la communauté. Ces sites peuvent voir votre adresse IP."
 }

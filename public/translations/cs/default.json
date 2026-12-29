@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Načítání náhledů můžete zapnout jen na počítači, jehož uzel tuto komunitu hostuje.",
   "challenge_authors_label": "Jména a veřejné klíče autorů",
   "challenge_authors_help": "Jména nebo veřejné klíče (12D3KooW…) oddělujte čárkami. K použití veřejného klíče nepotřebujete peněženku.",
-  "challenge_authors_both": "V této skupině se musí shodovat jméno i veřejný klíč. Pokud stačí shoda jednoho z nich, použijte dvě skupiny."
+  "challenge_authors_both": "V této skupině se musí shodovat jméno i veřejný klíč. Pokud stačí shoda jednoho z nich, použijte dvě skupiny.",
+  "community_appearance": "Vzhled komunity",
+  "community_icon_url": "URL ikony komunity",
+  "community_title_color": "Barva nadpisu",
+  "community_title_background": "Barva pozadí nadpisu",
+  "community_banner_url": "URL banneru",
+  "community_background_url": "URL pozadí banneru",
+  "community_appearance_format": "Barvy zadávejte ve formátu #RRGGBB a odkazy na obrázky přes HTTPS. Vymazáním pole obnovíte výchozí hodnotu.",
+  "show_community_appearance": "Zobrazovat barvy a bannery komunit",
+  "community_appearance_privacy": "Obrázky bannerů a pozadí se načítají z webů vybraných komunitou. Tyto weby vidí vaši IP adresu."
 }

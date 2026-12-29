@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "Tanging ang desktop node na nagho-host sa komunidad na ito ang puwedeng mag-on ng pagkuha ng mga thumbnail.",
   "challenge_authors_label": "Mga pangalan at pampublikong susi ng mga may-akda",
   "challenge_authors_help": "Paghiwalayin ng kuwit ang mga pangalan o pampublikong susi (12D3KooW…). Puwedeng gumamit ng pampublikong susi kahit walang wallet.",
-  "challenge_authors_both": "Sa grupong ito, dapat tumugma ang pangalan at pampublikong susi. Kung sapat na ang isa sa dalawa, gumamit ng magkahiwalay na grupo."
+  "challenge_authors_both": "Sa grupong ito, dapat tumugma ang pangalan at pampublikong susi. Kung sapat na ang isa sa dalawa, gumamit ng magkahiwalay na grupo.",
+  "community_appearance": "Hitsura ng komunidad",
+  "community_icon_url": "URL ng icon ng komunidad",
+  "community_title_color": "Kulay ng pamagat",
+  "community_title_background": "Kulay ng background ng pamagat",
+  "community_banner_url": "URL ng banner",
+  "community_background_url": "URL ng background ng banner",
+  "community_appearance_format": "Gamitin ang #RRGGBB para sa mga kulay at mga link na HTTPS para sa mga larawan. Burahin ang laman ng field para i-reset ito.",
+  "show_community_appearance": "Ipakita ang mga kulay at banner ng mga komunidad",
+  "community_appearance_privacy": "Kinukuha ang mga banner at larawan sa background mula sa mga site na pinili ng komunidad. Makikita ng mga site na ito ang iyong IP address."
 }

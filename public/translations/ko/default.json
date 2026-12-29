@@ -690,5 +690,14 @@
   "community_thumbnail_local_only": "이 커뮤니티를 호스팅하는 데스크톱 노드에서만 미리보기 이미지 가져오기를 켤 수 있습니다.",
   "challenge_authors_label": "작성자 이름 및 공개 키",
   "challenge_authors_help": "이름이나 공개 키(12D3KooW…)를 쉼표로 구분하세요. 지갑 없이도 공개 키를 사용할 수 있습니다.",
-  "challenge_authors_both": "이 그룹에서는 이름과 공개 키가 모두 일치해야 합니다. 둘 중 하나만 일치해도 허용하려면 그룹을 분리하세요."
+  "challenge_authors_both": "이 그룹에서는 이름과 공개 키가 모두 일치해야 합니다. 둘 중 하나만 일치해도 허용하려면 그룹을 분리하세요.",
+  "community_appearance": "커뮤니티 꾸미기",
+  "community_icon_url": "커뮤니티 아이콘 URL",
+  "community_title_color": "제목 색상",
+  "community_title_background": "제목 배경색",
+  "community_banner_url": "배너 URL",
+  "community_background_url": "배너 배경 URL",
+  "community_appearance_format": "색상은 #RRGGBB 형식으로, 이미지는 HTTPS 링크로 입력하세요. 항목을 비우면 기본값으로 돌아갑니다.",
+  "show_community_appearance": "커뮤니티 색상과 배너 표시",
+  "community_appearance_privacy": "배너와 배경 이미지는 커뮤니티가 선택한 사이트에서 불러옵니다. 해당 사이트에서 회원님의 IP 주소를 볼 수 있습니다."
 }
