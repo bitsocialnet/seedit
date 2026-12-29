@@ -23,8 +23,8 @@ vi.mock('./use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => false }));
 vi.mock('./use-resolved-community-route', () => ({ default: () => ({}) }));
 
 const displayedIds: string[] = [];
-const Post = () => {
-  const post = usePostPage().post;
+const Post = ({ layout }: { layout: 'old' | 'modern' }) => {
+  const post = usePostPage(layout).post;
   useLayoutEffect(() => {
     displayedIds.push(post?.publishAttemptId);
   });
@@ -44,13 +44,13 @@ describe('pending post navigation', () => {
   let root: Root;
   let container: HTMLDivElement;
   const reset = vi.fn();
-  const render = async (index = 0) => {
+  const render = async (index = 0, layout: 'old' | 'modern' = 'modern') => {
     await act(async () =>
       root.render(
         <MemoryRouter initialEntries={['/previous', `/profile/${index}`]}>
           <RouteProbe />
           <Routes>
-            <Route path='/profile/:accountCommentIndex' element={<Post />} />
+            <Route path='/profile/:accountCommentIndex' element={<Post layout={layout} />} />
             <Route path='*' element={null} />
           </Routes>
         </MemoryRouter>,
@@ -72,6 +72,17 @@ describe('pending post navigation', () => {
     useFailedCommentRetryStore.setState({ retrying: [] });
     useFeedResetStore.setState({ reset: null });
     vi.restoreAllMocks();
+  });
+
+  it('keeps the existing modern title for a pending post', async () => {
+    await render();
+    expect(document.title).toBe('pending - Seedit');
+  });
+
+  it('does not lengthen the preview of an unpublished post in classic history', async () => {
+    rows = [{ ...pending, title: 'a'.repeat(40) + 'private draft' }];
+    await render(0, 'old');
+    expect(document.title).toBe('a'.repeat(40));
   });
 
   it.each([101, 100])('goes back without following a published replacement at timestamp %i', async (timestamp) => {

@@ -166,7 +166,7 @@ const CommentThread = ({ comment, contextDepth, isModerator }: ThreadProps & { c
 
 const ModernPost = () => {
   const { t } = useTranslation();
-  const { post, community, communityAddress, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage();
+  const { post, community, communityAddress, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage('modern');
   const stateString = useStateString(post);
   const accountAddress = useAccount()?.author?.address;
   const isModerator = isModeratorRole(community?.roles?.[accountAddress]?.role);

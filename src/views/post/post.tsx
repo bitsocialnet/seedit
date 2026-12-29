@@ -238,7 +238,7 @@ const PostWithContext = ({ post, depth }: { post: Comment; depth: number }) => {
 
 const PostPage = () => {
   const { t } = useTranslation();
-  const { post, community, directoryCode, isInPendingPostView, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage();
+  const { post, community, directoryCode, isInPendingPostView, replyContextDepth, isNsfwGated, shouldShowError } = usePostPage('old');
 
   return isNsfwGated ? (
     <Over18Warning />

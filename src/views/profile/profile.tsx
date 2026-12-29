@@ -418,9 +418,11 @@ const Profile = () => {
 
   const displayAddress = getDisplayAddress(shortAddress || getShortDisplayAddress(address));
   const profileTitle = displayName ? `${displayName} (u/${displayAddress})` : `u/${displayAddress}`;
+  const visibleTab = !isOwnProfile && PRIVATE_PROFILE_TABS.has(tab) ? 'overview' : tab;
+  const documentTitle = displayAddress ? `${t(visibleTab)} : ${profileTitle}` : 'Seedit';
   useEffect(() => {
-    document.title = profileTitle + ' - Seedit';
-  }, [profileTitle]);
+    document.title = documentTitle;
+  }, [documentTitle]);
 
   const outletContext = useMemo<ProfileOutletContext>(
     () => ({ address, isOwnProfile, profileStatus, ownProfileAddress, profileResolution: profile.profileResolution }),
