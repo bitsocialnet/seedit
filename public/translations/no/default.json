@@ -676,5 +676,11 @@
   "media_hosting_ordered": "I rekkefølge",
   "media_hosting_move_up": "Flytt opp",
   "media_hosting_move_down": "Flytt ned",
-  "media_hosting_retry_notice": "Hvis en opplasting mislykkes, kan Seedit sende filen til den neste leverandøren du har valgt."
+  "media_hosting_retry_notice": "Hvis en opplasting mislykkes, kan Seedit sende filen til den neste leverandøren du har valgt.",
+  "author_flair": "Forfattermerke",
+  "no_author_flair": "Intet merke",
+  "author_flair_help": "Alle kan se merket ditt på nye innlegg og svar her. Tidligere innlegg og svar forblir uendret.",
+  "author_flair_failed": "Kunne ikke lagre merket ditt. Prøv igjen.",
+  "post_flairs": "Innleggsmerker",
+  "post_flairs_unavailable": "Dette fellesskapet krever et merke på innlegg, men ingen er tilgjengelige nå."
 }

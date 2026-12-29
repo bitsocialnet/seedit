@@ -12,15 +12,18 @@ import Sidebar from './sidebar';
 const testState = vi.hoisted(() => ({
   blocked: false,
   accountReady: true,
+  activeId: 'alice',
   loading: false,
   community: {} as Partial<Community>,
+  saveAccount: vi.fn(),
   block: vi.fn(),
   unblock: vi.fn(),
   reset: vi.fn(),
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => (testState.accountReady ? { author: { address: 'author.bso' } } : undefined),
+  useAccount: () => (testState.accountReady ? { id: 'alice', author: { address: 'author.bso' } } : undefined),
+  setAccount: testState.saveAccount,
   useBlock: ({ address }: { address?: string }) => ({
     blocked: testState.blocked,
     block: () => testState.block(address),
@@ -36,7 +39,11 @@ vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false, isOnlineStatusLoading: testState.loading }) }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [] }) }));
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: true }) }));
+vi.mock('../../hooks/use-sign-in', () => ({
+  getActiveAccount: () => ({ id: testState.activeId, subscriptions: ['recent.bso'], author: { address: 'author.bso' } }),
+  useRequireSignIn: () => () => true,
+  useSignIn: () => ({ available: true }),
+}));
 vi.mock('../community-reachability-alert', () => ({ default: () => null }));
 vi.mock('../faq', () => ({ default: () => null }));
 vi.mock('../loading-ellipsis', () => ({ default: ({ string }: { string: string }) => <span>{string}</span> }));
@@ -84,11 +91,13 @@ describe('Sidebar block confirmation', () => {
     container.remove();
     testState.blocked = false;
     testState.accountReady = true;
+    testState.activeId = 'alice';
     testState.loading = false;
     testState.community = {};
     testState.block.mockReset();
     testState.unblock.mockReset();
     testState.reset.mockReset();
+    testState.saveAccount.mockReset();
   });
 
   it.each([
@@ -103,6 +112,40 @@ describe('Sidebar block confirmation', () => {
     const link = container.querySelector('a[href$="/about/moderators"]');
     expect(link?.getAttribute('href')).toBe('/s/second.bso/about/moderators');
     expect(link?.textContent).toBe(label);
+  });
+
+  it('offers active community flairs only after opt-in and saves a single choice outside the global author', async () => {
+    expect(container.querySelector('input[type=radio]')).toBeNull();
+    testState.community = {
+      publicKey: 'community-key',
+      features: { authorFlairs: true },
+      flairs: { author: [{ text: 'expired', expiresAt: 1 }, { text: 'helper' }, { text: 'helper' }, null] },
+    };
+    await clickText('go to second');
+    const choices = container.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    expect(choices).toHaveLength(2);
+    expect(choices[0].checked).toBe(true);
+    expect(container.textContent).toContain('helper');
+    expect(container.textContent).not.toContain('expired');
+    await act(async () => choices[1].click());
+    expect(testState.saveAccount).not.toHaveBeenCalled();
+    await act(async () => container.querySelector<HTMLButtonElement>('details button')?.click());
+    expect(testState.saveAccount).toHaveBeenCalledWith({
+      id: 'alice',
+      subscriptions: ['recent.bso'],
+      author: { address: 'author.bso' },
+      'seeditAuthorFlair:community-key': { text: 'helper' },
+    });
+  });
+
+  it('does not apply the open picker to an account that has since signed in', async () => {
+    testState.community = { publicKey: 'key', features: { authorFlairs: true }, flairs: { author: [{ text: 'helper' }] } };
+    await clickText('go to second');
+    await act(async () => container.querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click());
+    testState.activeId = 'bob';
+    await act(async () => container.querySelector<HTMLButtonElement>('details button')?.click());
+    expect(testState.saveAccount).not.toHaveBeenCalled();
+    expect(container.querySelector('details [role=alert]')?.textContent).toBe('author_flair_failed');
   });
 
   it('can show a cached moderation team while the active account is loading', async () => {

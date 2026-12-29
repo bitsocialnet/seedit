@@ -19,7 +19,7 @@ import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
 import { getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
 import CommentTime from '../comment-time';
-import { getPostFlairs, PostFlairs } from '../flair';
+import { AuthorFlairs, getPostFlairs, PostFlairs } from '../flair';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
@@ -75,6 +75,12 @@ export const PostMeta = ({ post, editState, showCommunity, showEdited, inFeed }:
       {inFeed && !post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
       <span>
         {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}
+        {!post.removed && !post.deleted && author?.flairs && (
+          <>
+            {' '}
+            <AuthorFlairs flairs={author.flairs} />
+          </>
+        )}
       </span>
     </Link>
   );

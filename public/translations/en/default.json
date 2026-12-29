@@ -684,5 +684,11 @@
   "media_hosting_ordered": "In order",
   "media_hosting_move_up": "Move up",
   "media_hosting_move_down": "Move down",
-  "media_hosting_retry_notice": "If an upload fails, Seedit may send the file to the next provider you selected."
+  "media_hosting_retry_notice": "If an upload fails, Seedit may send the file to the next provider you selected.",
+  "author_flair": "Author flair",
+  "no_author_flair": "No flair",
+  "author_flair_help": "Everyone can see your flair on new posts and replies here. Earlier posts and replies stay the same.",
+  "author_flair_failed": "Couldn’t save your flair. Try again.",
+  "post_flairs": "Post flairs",
+  "post_flairs_unavailable": "This community requires a post flair, but none are available right now."
 }

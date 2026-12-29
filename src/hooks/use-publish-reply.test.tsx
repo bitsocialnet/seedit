@@ -20,12 +20,14 @@ const testState = vi.hoisted(() => ({
   publishComment: vi.fn(),
   signedIn: true,
   accountId: 'alice',
+  choice: undefined as { text: string } | undefined,
+  community: {} as Record<string, unknown>,
 }));
 
 vi.mock('../lib/analytics', () => ({ trackPostingEvent: (...args: unknown[]) => testState.analyticsMock(...args) }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ id: testState.accountId }),
+  useAccount: () => ({ id: testState.accountId, 'seeditAuthorFlair:pub': testState.choice }),
   usePublishComment: (options: Record<string, any>) => {
     testState.lastOptions = options;
     return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: testState.publishComment };
@@ -45,7 +47,7 @@ let latestValue: ReturnType<typeof usePublishReply>;
 let root: Root;
 
 const HookHarness = () => {
-  latestValue = usePublishReply({ cid: 'parent-cid', communityAddress: 'example.bso', postCid: 'post-cid' });
+  latestValue = usePublishReply({ cid: 'parent-cid', communityAddress: 'example.bso', postCid: 'post-cid', community: testState.community });
   return null;
 };
 
@@ -55,6 +57,8 @@ describe('usePublishReply', () => {
     testState.lastOptions = undefined;
     testState.signedIn = true;
     testState.accountId = 'alice';
+    testState.choice = undefined;
+    testState.community = {};
     useSignInModalStore.getState().close();
     useChallengesStore.setState({ challenges: [] });
     usePublishReplyStore.getState().resetReplyStore('parent-cid');
@@ -71,6 +75,17 @@ describe('usePublishReply', () => {
     usePublishReplyStore.getState().resetReplyStore('parent-cid');
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it('uses the offered author flair on replies but drops a withdrawn option without mutating the draft', async () => {
+    testState.choice = { text: 'helper' };
+    testState.community = { address: 'example.bso', publicKey: 'pub', features: { authorFlairs: true }, flairs: { author: [{ text: 'helper' }] } };
+    await act(async () => latestValue.setPublishReplyOptions.content('Reply'));
+    expect(testState.lastOptions?.author).toEqual({ flairs: [{ text: 'helper' }] });
+    expect(latestValue.publishReplyOptions.author).toBeUndefined();
+    testState.community = { ...testState.community, flairs: { author: [{ text: 'artist' }] } };
+    await act(async () => latestValue.setPublishReplyOptions.content('New reply'));
+    expect(testState.lastOptions?.author).toBeUndefined();
   });
 
   it('routes challenge cancellation to the current usePublishComment abandonPublish', async () => {

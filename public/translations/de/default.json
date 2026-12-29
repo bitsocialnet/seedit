@@ -676,5 +676,11 @@
   "media_hosting_ordered": "Der Reihe nach",
   "media_hosting_move_up": "Nach oben verschieben",
   "media_hosting_move_down": "Nach unten verschieben",
-  "media_hosting_retry_notice": "Wenn ein Upload fehlschlägt, kann Seedit die Datei an den nächsten von dir ausgewählten Anbieter senden."
+  "media_hosting_retry_notice": "Wenn ein Upload fehlschlägt, kann Seedit die Datei an den nächsten von dir ausgewählten Anbieter senden.",
+  "author_flair": "Autorenflair",
+  "no_author_flair": "Kein Flair",
+  "author_flair_help": "Alle können dein Flair bei deinen neuen Beiträgen und Antworten hier sehen. Frühere Beiträge und Antworten bleiben unverändert.",
+  "author_flair_failed": "Dein Flair konnte nicht gespeichert werden. Versuche es erneut.",
+  "post_flairs": "Beitragsflairs",
+  "post_flairs_unavailable": "Diese Community verlangt ein Beitragsflair, aber derzeit ist keines verfügbar."
 }

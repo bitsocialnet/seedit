@@ -11,7 +11,11 @@ import useUiModeStore from '../../stores/use-ui-mode-store';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const state = vi.hoisted(() => ({ community: {} as Record<string, unknown>, useCommunity: vi.fn() }));
-vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useCommunity: state.useCommunity }));
+vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
+  useCommunity: state.useCommunity,
+  useAccount: () => ({ id: 'alice', author: { address: 'alice.bso' } }),
+}));
+vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { count?: number }) => (values?.count ? key + '-' + values.count : key) }) }));
 vi.mock('../../hooks/use-scroll-to-top', () => ({ default: () => {} }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => ({ communityAddress: 'example.bso' }) }));
@@ -50,6 +54,16 @@ describe('community moderation team', () => {
     await render(<ModernCommunityAbout community={state.community} communityAddress='example.bso' />);
     expect(profiles()).toHaveLength(10);
     expect(container.querySelector('a[href="/s/example.bso/about/moderators"]')?.textContent).toBe('more_moderators-3');
+    expect(container.querySelector('details')).toBeNull();
+  });
+
+  it('keeps the team link available alongside the member’s author flair picker', async () => {
+    const community = { ...state.community, publicKey: 'key', features: { authorFlairs: true }, flairs: { author: [{ text: 'Reporter' }] } };
+    await render(<ModernCommunityAbout community={community} communityAddress='example.bso' />);
+    expect(container.querySelector('details summary')?.textContent).toContain('u/alice.bso');
+    expect(container.querySelector('details fieldset')?.textContent).toContain('Reporter');
+    expect(profiles()).toHaveLength(10);
+    expect(container.querySelector('a[href="/s/example.bso/about/moderators"]')).not.toBeNull();
   });
 
   it.each([false, true])('links every current team member and the community (modern %s)', async (modern) => {

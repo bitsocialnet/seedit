@@ -24,7 +24,13 @@ interface ModernReplyFormProps {
 const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, submitLabel, textareaRef }: ModernReplyFormProps) => {
   const { t } = useTranslation();
   // The draft lives in the shared reply store, so it survives closing the form and switching interfaces.
-  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({ cid, communityAddress, postCid });
+  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
+  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({
+    cid,
+    communityAddress,
+    postCid,
+    community,
+  });
   const content = publishReplyOptions?.content || '';
   // A link can come from a draft started in the old interface, which has a link field.
   const link = publishReplyOptions?.link || '';
@@ -32,7 +38,6 @@ const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, s
   const invalidLink = Boolean(link && !isValidURL(link));
   const canSubmit = Boolean(content.trim() || link) && !invalidLink;
 
-  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const { isOffline, offlineTitle } = useIsCommunityOffline(community);
   const [isFocused, setIsFocused] = useState(false);
 

@@ -676,5 +676,11 @@
   "media_hosting_ordered": "按顺序",
   "media_hosting_move_up": "上移",
   "media_hosting_move_down": "下移",
-  "media_hosting_retry_notice": "如果上传失败，Seedit 可能会将文件发送给你选择的下一个服务商。"
+  "media_hosting_retry_notice": "如果上传失败，Seedit 可能会将文件发送给你选择的下一个服务商。",
+  "author_flair": "作者标识",
+  "no_author_flair": "无标识",
+  "author_flair_help": "所有人都可以在你在这里发布的新帖子和回复上看到你的标识。以前的帖子和回复不会改变。",
+  "author_flair_failed": "无法保存标识。请重试。",
+  "post_flairs": "帖子标签",
+  "post_flairs_unavailable": "此社区要求添加帖子标签，但目前没有可选标签。"
 }

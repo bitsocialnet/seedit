@@ -676,5 +676,11 @@
   "media_hosting_ordered": "לפי הסדר",
   "media_hosting_move_up": "העברה למעלה",
   "media_hosting_move_down": "העברה למטה",
-  "media_hosting_retry_notice": "אם ההעלאה נכשלת, ייתכן ש־Seedit ישלח את הקובץ לספק הבא שבחרת."
+  "media_hosting_retry_notice": "אם ההעלאה נכשלת, ייתכן ש־Seedit ישלח את הקובץ לספק הבא שבחרת.",
+  "author_flair": "תג כותב",
+  "no_author_flair": "ללא תג",
+  "author_flair_help": "כולם רואים את התג שלך בפוסטים ובתגובות החדשים שלך כאן. פוסטים ותגובות קודמים לא משתנים.",
+  "author_flair_failed": "לא ניתן לשמור את התג. אפשר לנסות שוב.",
+  "post_flairs": "תגי פוסט",
+  "post_flairs_unavailable": "בקהילה הזו נדרש תג לפוסט, אבל כרגע אין תגים זמינים."
 }

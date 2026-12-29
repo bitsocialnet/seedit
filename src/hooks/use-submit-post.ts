@@ -6,6 +6,7 @@ import { startPostingAnalytics } from '../lib/posting-analytics';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { getMaxPostGalleryItems } from '../lib/utils/media-utils';
 import { getPostLinkError, getPostLinkRequirements } from '../lib/utils/post-link-utils';
+import { getPostFlairOptions } from '../lib/utils/publication-flairs';
 import { isValidURL } from '../lib/utils/url-utils';
 import usePublishPostStore from '../stores/use-publish-post-store';
 import { getCommunityIdentifier } from './use-community-identifier';
@@ -21,8 +22,21 @@ import { useRequireSignIn } from './use-sign-in';
 const useSubmitPost = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { crosspost, content, gallery, link, nsfw, spoiler, title, communityAddress, publishCommentOptions, setPublishPostStore, resetPublishPostStore } =
-    usePublishPostStore();
+  const {
+    crosspost,
+    content,
+    gallery,
+    link,
+    nsfw,
+    spoiler,
+    title,
+    communityAddress,
+    postFlairDraft,
+    mediaUpload,
+    publishCommentOptions,
+    setPublishPostStore,
+    resetPublishPostStore,
+  } = usePublishPostStore();
   const { communityAddress: routeCommunityAddress } = useResolvedCommunityRoute();
   const requireSignIn = useRequireSignIn();
 
@@ -48,40 +62,50 @@ const useSubmitPost = () => {
 
   // the store is cleared when the pending post is created, so the published draft is kept aside to
   // put back in the form when the user abandons the challenge instead of publishing
-  const publishedDraftRef = useRef<Comment | undefined>(undefined);
+  const publishedDraftRef = useRef<{ draft: Comment; options: typeof publishCommentOptions } | undefined>(undefined);
   const restorePublishedDraft = () => {
-    const publishedDraft = publishedDraftRef.current;
+    const publishedDraft = publishedDraftRef.current?.draft;
     publishedDraftRef.current = undefined;
-    if (publishedDraft) {
-      setPublishPostStore(publishedDraft);
-    }
+    // The modal closes before cancellation finishes. Only restore into the empty store
+    // left by resetPublishPostStore, never over a later draft, flair choice or media upload.
+    const current = usePublishPostStore.getState();
+    if (publishedDraft && !current.mediaUpload && !Object.keys(current.publishCommentOptions).length) setPublishPostStore(publishedDraft);
   };
 
-  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft);
+  const postFlairs = getPostFlairOptions(communityAddress, community, postFlairDraft);
+  const needsPostFlair = postFlairs?.required && !postFlairs.selected.length;
+  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishCommentOptions, restorePublishedDraft, undefined, community, postFlairs);
 
   const [showErrors, setShowErrors] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const isSubmitting = isSaving || typeof index === 'number';
   const invalidField = !title?.trim() ? 'title' : link && !isValidURL(link) ? 'link' : !communityAddress?.trim() ? 'community' : undefined;
   const submitPost = () => {
-    if (!requireSignIn()) return;
+    if (isSubmitting || !requireSignIn()) return;
     const attempt = startPostingAnalytics({ kind: 'post' });
-    if (invalidField || linkRequirementError || galleryError) {
+    if (invalidField || linkRequirementError || galleryError || needsPostFlair) {
       attempt.finish('post_validation_failed');
       setShowErrors(true);
       return invalidField;
     }
 
     setShowErrors(false);
-    publishedDraftRef.current = { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery } as Comment;
-    publishComment(attempt);
+    publishedDraftRef.current = {
+      draft: { communityAddress, title, content, link, spoiler, nsfw, crosspost, gallery, postFlairDraft } as Comment,
+      options: publishCommentOptions,
+    };
+    // Saving can take several seconds. Editing the form during that time must not start another save.
+    setIsSaving(true);
+    void publishComment(attempt).finally(() => setIsSaving(false));
   };
 
-  // redirect to pending page when pending comment is created
+  // Show the pending post even if the form has since changed. Keep those edits and wait for any
+  // upload the author started in the meantime, since leaving the form would cancel that upload.
   useEffect(() => {
-    if (typeof index === 'number') {
-      resetPublishPostStore();
-      navigate(`/profile/${index}`);
-    }
-  }, [index, resetPublishPostStore, navigate]);
+    if (typeof index !== 'number' || mediaUpload || !publishedDraftRef.current) return;
+    if (usePublishPostStore.getState().publishCommentOptions === publishedDraftRef.current.options) resetPublishPostStore();
+    navigate(`/profile/${index}`);
+  }, [index, mediaUpload, resetPublishPostStore, navigate]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -95,6 +119,9 @@ const useSubmitPost = () => {
     offlineTitle,
     maxGalleryItems,
     galleryError,
+    postFlairs,
+    needsPostFlair,
+    isSubmitting,
     linkRequired: requirements.requirePostLink,
     linkRequirementError,
     invalidField: showErrors ? invalidField : undefined,

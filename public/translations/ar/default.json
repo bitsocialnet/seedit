@@ -676,5 +676,11 @@
   "media_hosting_ordered": "بالترتيب",
   "media_hosting_move_up": "نقل لأعلى",
   "media_hosting_move_down": "نقل لأسفل",
-  "media_hosting_retry_notice": "إذا فشل الرفع، قد يرسل Seedit الملف إلى المزوّد التالي الذي اخترته."
+  "media_hosting_retry_notice": "إذا فشل الرفع، قد يرسل Seedit الملف إلى المزوّد التالي الذي اخترته.",
+  "author_flair": "شارة الكاتب",
+  "no_author_flair": "بلا شارة",
+  "author_flair_help": "تظهر شارتك للجميع على منشوراتك وردودك الجديدة هنا. لا تتغير منشوراتك وردودك السابقة.",
+  "author_flair_failed": "تعذّر حفظ شارتك. حاول مجددًا.",
+  "post_flairs": "شارات المنشور",
+  "post_flairs_unavailable": "هذا المجتمع يتطلب شارة للمنشور، ولا توجد شارات متاحة حاليًا."
 }

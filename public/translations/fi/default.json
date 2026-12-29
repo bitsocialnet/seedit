@@ -675,5 +675,11 @@
   "media_hosting_ordered": "Järjestyksessä",
   "media_hosting_move_up": "Siirrä ylös",
   "media_hosting_move_down": "Siirrä alas",
-  "media_hosting_retry_notice": "Jos lähetys epäonnistuu, Seedit voi lähettää tiedoston seuraavalle valitsemallesi palveluntarjoajalle."
+  "media_hosting_retry_notice": "Jos lähetys epäonnistuu, Seedit voi lähettää tiedoston seuraavalle valitsemallesi palveluntarjoajalle.",
+  "author_flair": "Kirjoittajan tunniste",
+  "no_author_flair": "Ei tunnistetta",
+  "author_flair_help": "Kaikki näkevät tunnisteesi uusissa julkaisuissasi ja vastauksissasi täällä. Aiemmat julkaisut ja vastaukset eivät muutu.",
+  "author_flair_failed": "Tunnistetta ei voitu tallentaa. Yritä uudelleen.",
+  "post_flairs": "Julkaisun tunnisteet",
+  "post_flairs_unavailable": "Tämä yhteisö edellyttää julkaisulta tunnistetta, mutta yhtään ei ole nyt saatavilla."
 }

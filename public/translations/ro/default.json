@@ -676,5 +676,11 @@
   "media_hosting_ordered": "În ordine",
   "media_hosting_move_up": "Mută în sus",
   "media_hosting_move_down": "Mută în jos",
-  "media_hosting_retry_notice": "Dacă încărcarea eșuează, Seedit poate trimite fișierul următorului furnizor pe care l-ai selectat."
+  "media_hosting_retry_notice": "Dacă încărcarea eșuează, Seedit poate trimite fișierul următorului furnizor pe care l-ai selectat.",
+  "author_flair": "Eticheta autorului",
+  "no_author_flair": "Fără etichetă",
+  "author_flair_help": "Toată lumea îți poate vedea eticheta la noile postări și răspunsuri de aici. Cele anterioare rămân neschimbate.",
+  "author_flair_failed": "Eticheta nu a putut fi salvată. Încearcă din nou.",
+  "post_flairs": "Etichete de postare",
+  "post_flairs_unavailable": "Această comunitate cere o etichetă pentru postare, dar momentan nu este disponibilă niciuna."
 }

@@ -1,0 +1,27 @@
+.picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0.4em 0;
+  border: 0;
+  color: inherit;
+  font-size: 0.875rem;
+}
+
+.picker legend {
+  font-weight: 600;
+  padding: 0;
+}
+
+.picker label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-inline-end: 0.5em;
+  padding-block: 0.3em;
+  cursor: pointer;
+}
+
+.picker input {
+  flex: none;
+  margin: 0;
+}

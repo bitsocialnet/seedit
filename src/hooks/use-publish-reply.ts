@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react';
-import { type Comment, useAccount } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, type Community, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import usePublishReplyStore from '../stores/use-publish-reply-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
@@ -33,7 +33,17 @@ const replyFields = (parentCid: string, communityAddress: string, postCid?: stri
   };
 };
 
-const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; communityAddress: string; postCid: string | undefined }) => {
+const usePublishReply = ({
+  cid,
+  communityAddress,
+  postCid,
+  community,
+}: {
+  cid: string;
+  communityAddress: string;
+  postCid: string | undefined;
+  community?: Community;
+}) => {
   const accountId = useAccount()?.id;
   const publishReplyOptions = usePublishReplyStore((state) => state.publishReplyOptions[cid]);
   const setPublishReplyOptions = useMemo(() => replyFields(cid, communityAddress, postCid), [cid, communityAddress, postCid]);
@@ -53,7 +63,7 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
     if (publishReplyOptions[cid] === publishedDraftRef.current) resetReplyStore(cid);
   }, [cid]);
 
-  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishReplyOptions, restorePublishedDraft);
+  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishReplyOptions, restorePublishedDraft, undefined, community);
   const requireSignIn = useRequireSignIn();
   const publishReply = (attempt?: PostingAnalyticsAttempt) => {
     // the draft stays in the form while the user signs up

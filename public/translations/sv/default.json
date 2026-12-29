@@ -676,5 +676,11 @@
   "media_hosting_ordered": "I ordning",
   "media_hosting_move_up": "Flytta upp",
   "media_hosting_move_down": "Flytta ned",
-  "media_hosting_retry_notice": "Om en uppladdning misslyckas kan Seedit skicka filen till nästa leverantör du har valt."
+  "media_hosting_retry_notice": "Om en uppladdning misslyckas kan Seedit skicka filen till nästa leverantör du har valt.",
+  "author_flair": "Författarmärke",
+  "no_author_flair": "Inget märke",
+  "author_flair_help": "Alla kan se ditt märke på dina nya inlägg och svar här. Tidigare inlägg och svar ändras inte.",
+  "author_flair_failed": "Det gick inte att spara märket. Försök igen.",
+  "post_flairs": "Inläggsmärken",
+  "post_flairs_unavailable": "Det här forumet kräver ett märke på inlägg, men just nu finns inga att välja."
 }

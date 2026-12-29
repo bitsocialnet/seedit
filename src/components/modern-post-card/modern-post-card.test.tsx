@@ -266,6 +266,17 @@ describe('PostHeader', () => {
     expect(hideInMenu()).toBe('true');
   });
 
+  it('keeps author flairs beside an author, separate from the post title and hidden in a mixed feed', async () => {
+    const flaired = { ...post, author: { ...post.author, flairs: [{ text: 'artist' }, { text: 'expired', expiresAt: 1 }] } };
+    await render({ post: flaired });
+    expect(container.textContent).toContain('artist');
+    expect(container.textContent).not.toContain('expired');
+    await render({ post: flaired, inFeed: true, showCommunity: false });
+    expect(container.textContent).toContain('artist');
+    await render({ post: flaired, inFeed: true });
+    expect(container.textContent).not.toContain('artist');
+  });
+
   it('shows a post page the community over the author, without a domain, join or x', async () => {
     await render({ onHide: undefined });
     // the community's avatar and name both lead to it

@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Challenge, ChallengeVerification, Comment, PublishCommentOptions, PublishErrorInfo, useAccount, usePublishComment } from '@bitsocial/bitsocial-react-hooks';
+import {
+  Challenge,
+  ChallengeVerification,
+  Comment,
+  type Community,
+  PublishCommentOptions,
+  PublishErrorInfo,
+  useAccount,
+  usePublishComment,
+} from '@bitsocial/bitsocial-react-hooks';
+import { type PostFlairOptions, withPublicationFlairs } from '../lib/utils/publication-flairs';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import useChallengesStore from '../stores/use-challenges-store';
 
@@ -19,8 +29,12 @@ const usePublishCommentWithChallengeAbandon = (
   publishCommentOptions: PublishCommentOptions,
   onAbandon?: () => void,
   cancelRetry?: (abandon: () => Promise<void>) => Promise<void>,
+  community?: Community,
+  postFlairs?: PostFlairOptions,
 ) => {
-  const accountId = useAccount()?.id;
+  const account = useAccount();
+  const accountId = account?.id;
+  const preparedOptions = withPublicationFlairs(publishCommentOptions, account, community, postFlairs);
   const sameDraft = useCallback(
     (submission: Submission) => submission.accountId === accountId && submission.draft === publishCommentOptions,
     [accountId, publishCommentOptions],
@@ -31,7 +45,7 @@ const usePublishCommentWithChallengeAbandon = (
 
   const publishOptionsWithAbandon = useMemo(() => {
     const options: PublishCommentOptions = {
-      ...publishCommentOptions,
+      ...preparedOptions,
       onChallenge: async (challenge: Challenge, publication?: Comment, abandonPublication?: () => Promise<void>) => {
         publicationAttempts.get(options)?.challenge();
         addChallenge([challenge, publication], async () => {
@@ -70,7 +84,7 @@ const usePublishCommentWithChallengeAbandon = (
       },
     };
     return options;
-  }, [addChallenge, cancelRetry, onAbandon, publishCommentOptions, sameDraft]);
+  }, [preparedOptions, addChallenge, cancelRetry, onAbandon, publishCommentOptions, sameDraft]);
 
   const publishResult = usePublishComment(publishOptionsWithAbandon);
   useEffect(() => {
