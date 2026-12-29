@@ -1,0 +1,45 @@
+name: Re-run Unstarted Jobs
+
+# GitHub cancels a hosted job when no runner picks it up, most often on macOS arm64, and that fails the whole
+# Test Builds run without running a single step. Re-run those jobs instead of leaving the run red.
+on:
+  workflow_run:
+    workflows: [Test Builds]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    name: Re-run jobs that never reached a runner
+    # Up to three re-runs: one master run needed four attempts before a runner picked the job up.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Re-run when the only problem is a job no runner picked up
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100")
+
+          # A dropped job is cancelled with no runner assigned and no steps.
+          dropped='.conclusion == "cancelled" and (.steps | length) == 0 and (.runner_id // 0) == 0'
+          unstarted=$(jq -r "[.jobs[] | select($dropped) | .name] | join(\", \")" <<<"$jobs")
+          other=$(jq -r "[.jobs[] | select(.conclusion != \"success\" and .conclusion != \"skipped\" and .conclusion != \"neutral\") | select(($dropped) | not) | .name] | join(\", \")" <<<"$jobs")
+
+          if [ -z "$unstarted" ]; then
+            echo "Every unsuccessful job reached a runner, so this is a real failure: $other"
+            exit 0
+          fi
+          if [ -n "$other" ]; then
+            echo "Dropped before reaching a runner: $unstarted"
+            echo "Not re-running, because these jobs failed on their own: $other"
+            exit 0
+          fi
+
+          echo "Dropped before reaching a runner on attempt $RUN_ATTEMPT: $unstarted"
+          gh run rerun "$RUN_ID" --repo "$GITHUB_REPOSITORY" --failed
