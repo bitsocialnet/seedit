@@ -19,7 +19,7 @@ import useStartCrosspost from '../../hooks/use-start-crosspost';
 
 interface CommentToolsProps {
   author?: Author;
-  cid: string;
+  cid?: string;
   comment?: Comment;
   deleted?: boolean;
   failed?: boolean;
@@ -145,15 +145,15 @@ const PostDiscussion = ({ cid, communityAddress, failed, hasLabel, index, replyC
   };
 
   const prefetchPost = usePrefetchIntent({ commentCid: cid, communityAddress });
-  const commentCountButton = failed ? (
-    <span>{commentCount}</span>
-  ) : (
-    <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={() => cid && handlePostClick?.()} {...prefetchPost}>
-      {commentCount}
-    </Link>
-  );
+  if (failed || (!cid && (index === undefined || !Number.isSafeInteger(index) || index < 0))) return null;
 
-  return <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{commentCountButton}</li>;
+  return (
+    <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>
+      <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={handlePostClick} {...prefetchPost}>
+        {commentCount}
+      </Link>
+    </li>
+  );
 };
 
 const PostTools = ({
@@ -172,10 +172,12 @@ const PostTools = ({
 }: CommentToolsProps) => {
   const { t } = useTranslation();
   const startCrosspost = useStartCrosspost(comment);
+  const discussion = <PostDiscussion cid={cid} communityAddress={communityAddress} failed={failed} hasLabel={hasLabel} index={index} replyCount={replyCount} />;
+  if (!cid) return discussion;
 
   return (
     <>
-      <PostDiscussion cid={cid} communityAddress={communityAddress} failed={failed} hasLabel={hasLabel} index={index} replyCount={replyCount} />
+      {discussion}
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
@@ -192,39 +194,27 @@ const PostTools = ({
   );
 };
 
-const ReplyTools = ({
-  author,
-  cid,
-  failed,
-  hasLabel,
-  index,
-  isAuthor,
-  isAccountMod,
-  isCommentAuthorMod,
-  showReplyForm,
-  communityAddress,
-  showCommentEditForm,
-}: CommentToolsProps) => {
+const ReplyTools = ({ author, cid, hasLabel, isAuthor, isAccountMod, isCommentAuthorMod, showReplyForm, communityAddress, showCommentEditForm }: CommentToolsProps) => {
   const { t } = useTranslation();
 
-  const permalink = failed ? (
-    <span>permalink</span>
-  ) : (
-    <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={(e) => !cid && e.preventDefault()}>
-      permalink
-    </Link>
-  );
+  if (!cid) return null;
 
   return (
     <>
-      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{permalink}</li>
+      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>
+        <Link to={getCommunityPostPath(communityAddress, cid)}>permalink</Link>
+      </li>
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
       <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
-      <li className={!cid ? styles.hideReply : styles.button}>
-        <span onClick={() => cid && showReplyForm?.()}>{t('reply_reply')}</span>
-      </li>
+      {showReplyForm && (
+        <li className={styles.button}>
+          <button type='button' className={styles.actionButton} onClick={showReplyForm}>
+            {t('reply_reply')}
+          </button>
+        </li>
+      )}
       {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
     </>
   );
@@ -234,7 +224,6 @@ const SingleReplyTools = ({
   author,
   cid,
   hasLabel,
-  index,
   isAuthor,
   isAccountMod,
   isCommentAuthorMod,
@@ -247,45 +236,34 @@ const SingleReplyTools = ({
   const { t } = useTranslation();
   const comment = useComment({ commentCid: postCid, onlyIfCached: true });
 
-  const hasContext = parentCid !== postCid;
-
-  const permalinkButton = cid ? (
-    <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={(e) => !cid && e.preventDefault()}>
-      permalink
-    </Link>
-  ) : (
-    <span>permalink</span>
-  );
-
-  const contextButton = cid ? (
-    <Link to={cid ? (hasContext ? `${getCommunityPostPath(communityAddress, cid)}/?context=3` : getCommunityPostPath(communityAddress, cid)) : `/profile/${index}`}>
-      {t('context')}
-    </Link>
-  ) : (
-    <span>{t('context')}</span>
-  );
-
-  const fullCommentsButton = cid ? (
-    <Link to={cid ? getCommunityPostPath(communityAddress, postCid!) : `/profile/${index}`}>
-      {t('full_comments')} {comment?.replyCount ? `(${comment?.replyCount})` : ''}
-    </Link>
-  ) : (
-    <span>
-      {t('full_comments')} {comment?.replyCount ? `(${comment?.replyCount})` : ''}
-    </span>
-  );
+  if (!cid) return null;
+  const permalink = getCommunityPostPath(communityAddress, cid);
 
   return (
     <>
-      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{permalinkButton}</li>
+      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>
+        <Link to={permalink}>permalink</Link>
+      </li>
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
-      <li className={styles.button}>{contextButton}</li>
-      <li className={styles.button}>{fullCommentsButton}</li>
-      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
-      <li className={!cid ? styles.hideReply : styles.button}>
-        <span onClick={() => cid && showReplyForm?.()}>{t('reply_reply')}</span>
+      <li className={styles.button}>
+        <Link to={parentCid !== postCid ? `${permalink}/?context=3` : permalink}>{t('context')}</Link>
       </li>
+      {postCid && (
+        <li className={styles.button}>
+          <Link to={getCommunityPostPath(communityAddress, postCid)}>
+            {t('full_comments')} {comment?.replyCount ? `(${comment.replyCount})` : ''}
+          </Link>
+        </li>
+      )}
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
+      {showReplyForm && (
+        <li className={styles.button}>
+          <button type='button' className={styles.actionButton} onClick={showReplyForm}>
+            {t('reply_reply')}
+          </button>
+        </li>
+      )}
       {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
     </>
   );
@@ -375,10 +353,8 @@ const CommentTools = ({
             <SingleReplyTools
               author={author}
               cid={cid}
-              failed={failed}
               hasLabel={hasLabel}
               hasThumbnail={hasThumbnail}
-              index={index}
               isAuthor={isAuthor}
               isAccountMod={isAccountMod}
               isCommentAuthorMod={isCommentAuthorMod}
@@ -392,10 +368,8 @@ const CommentTools = ({
             <ReplyTools
               author={author}
               cid={cid}
-              failed={failed}
               hasLabel={hasLabel}
               hasThumbnail={hasThumbnail}
-              index={index}
               isAuthor={isAuthor}
               isAccountMod={isAccountMod}
               isCommentAuthorMod={isCommentAuthorMod}
