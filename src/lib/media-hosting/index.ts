@@ -8,7 +8,7 @@ export {
   getProvidersFileKinds,
   getRuntimeProviders,
 } from './providers';
-export { getEnabledProviders, getProviderOrder, resolveUploadSettings } from './provider-order';
+export { getEnabledProviders, getProviderOrder, resolveUploadSettings, type UploadSettings } from './provider-order';
 export { ensureProviderAvailability, getProviderAvailabilitySnapshot, subscribeProviderAvailability } from './provider-availability';
 export type { ProviderAvailabilitySnapshot } from './provider-availability';
 export { orchestrateUpload } from './upload-orchestrator';

@@ -671,5 +671,9 @@
   "highlight_new_comments": "Korosta edellisen käyntini jälkeen tulleet kommentit",
   "highlight_new_comments_tip": "Tälle laitteelle tallennetaan 100 viimeisimmän ketjun enintään 3 viimeistä käyntiaikaa. Tiedot poistetaan, kun otat asetuksen pois käytöstä.",
   "highlight_comments_since": "Korosta kommentit alkaen",
-  "no_highlighting": "Ei korostusta"
+  "no_highlighting": "Ei korostusta",
+  "media_hosting_ordered": "Järjestyksessä",
+  "media_hosting_move_up": "Siirrä ylös",
+  "media_hosting_move_down": "Siirrä alas",
+  "media_hosting_retry_notice": "Jos lähetys epäonnistuu, Seedit voi lähettää tiedoston seuraavalle valitsemallesi palveluntarjoajalle."
 }

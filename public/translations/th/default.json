@@ -672,5 +672,9 @@
   "highlight_new_comments": "เน้นความคิดเห็นใหม่ตั้งแต่ครั้งล่าสุดที่ฉันเข้าชม",
   "highlight_new_comments_tip": "บันทึกเวลาเข้าชมสูงสุด 3 ครั้งต่อกระทู้สำหรับ 100 กระทู้ล่าสุดไว้ในอุปกรณ์นี้ เมื่อปิดตัวเลือกนี้ ระบบจะลบข้อมูลดังกล่าว",
   "highlight_comments_since": "เน้นความคิดเห็นตั้งแต่",
-  "no_highlighting": "ไม่เน้น"
+  "no_highlighting": "ไม่เน้น",
+  "media_hosting_ordered": "ตามลำดับ",
+  "media_hosting_move_up": "เลื่อนขึ้น",
+  "media_hosting_move_down": "เลื่อนลง",
+  "media_hosting_retry_notice": "หากอัปโหลดไม่สำเร็จ Seedit อาจส่งไฟล์ไปยังผู้ให้บริการรายถัดไปที่คุณเลือกไว้"
 }

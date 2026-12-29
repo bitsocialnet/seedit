@@ -672,5 +672,9 @@
   "highlight_new_comments": "నా గత సందర్శన తర్వాత వచ్చిన కొత్త వ్యాఖ్యలను హైలైట్ చేయండి",
   "highlight_new_comments_tip": "ఈ పరికరంలో ఇటీవలి 100 చర్చల్లో ప్రతిదానికీ చివరి 3 సందర్శనల సమయాలు సేవ్ అవుతాయి. దీన్ని ఆఫ్ చేస్తే అవి తొలగిపోతాయి.",
   "highlight_comments_since": "ఈ సమయం తర్వాతి వ్యాఖ్యలను హైలైట్ చేయండి",
-  "no_highlighting": "హైలైట్ చేయవద్దు"
+  "no_highlighting": "హైలైట్ చేయవద్దు",
+  "media_hosting_ordered": "వరుస క్రమంలో",
+  "media_hosting_move_up": "పైకి జరపండి",
+  "media_hosting_move_down": "కిందికి జరపండి",
+  "media_hosting_retry_notice": "అప్‌లోడ్ విఫలమైతే, మీరు ఎంచుకున్న జాబితాలోని తదుపరి సేవా ప్రదాతకు Seedit ఫైల్‌ను పంపవచ్చు."
 }

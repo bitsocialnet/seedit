@@ -672,5 +672,9 @@
   "highlight_new_comments": "Nieuwe reacties sinds mijn laatste bezoek markeren",
   "highlight_new_comments_tip": "Op dit apparaat worden per discussie de tijden van maximaal 3 bezoeken bewaard voor de laatste 100 discussies. Als je dit uitschakelt, worden ze gewist.",
   "highlight_comments_since": "Reacties markeren sinds",
-  "no_highlighting": "Niet markeren"
+  "no_highlighting": "Niet markeren",
+  "media_hosting_ordered": "Op volgorde",
+  "media_hosting_move_up": "Omhoog verplaatsen",
+  "media_hosting_move_down": "Omlaag verplaatsen",
+  "media_hosting_retry_notice": "Als het uploaden mislukt, kan Seedit het bestand naar de volgende door jou gekozen aanbieder sturen."
 }

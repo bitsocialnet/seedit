@@ -672,5 +672,9 @@
   "highlight_new_comments": "I-highlight ang mga bagong komento mula noong huli kong pagbisita",
   "highlight_new_comments_tip": "Sine-save sa device na ito ang oras ng hanggang 3 pagbisita sa bawat isa sa huling 100 talakayan. Mabubura ang mga ito kapag pinatay ang opsyong ito.",
   "highlight_comments_since": "I-highlight ang mga komento mula",
-  "no_highlighting": "Walang highlight"
+  "no_highlighting": "Walang highlight",
+  "media_hosting_ordered": "Ayon sa pagkakasunod-sunod",
+  "media_hosting_move_up": "Ilipat pataas",
+  "media_hosting_move_down": "Ilipat pababa",
+  "media_hosting_retry_notice": "Kung hindi matuloy ang pag-upload, maaaring ipadala ng Seedit ang file sa susunod na provider na pinili mo."
 }

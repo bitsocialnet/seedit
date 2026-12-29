@@ -672,5 +672,9 @@
   "highlight_new_comments": "Wyróżniaj nowe komentarze od mojej ostatniej wizyty",
   "highlight_new_comments_tip": "Na tym urządzeniu zapisywane są godziny maksymalnie 3 wizyt w każdym z ostatnich 100 wątków. Wyłączenie tej opcji usuwa te dane.",
   "highlight_comments_since": "Wyróżnij komentarze od",
-  "no_highlighting": "Bez wyróżniania"
+  "no_highlighting": "Bez wyróżniania",
+  "media_hosting_ordered": "Po kolei",
+  "media_hosting_move_up": "Przenieś w górę",
+  "media_hosting_move_down": "Przenieś w dół",
+  "media_hosting_retry_notice": "Jeśli przesyłanie się nie powiedzie, Seedit może wysłać plik do kolejnego wybranego dostawcy."
 }

@@ -672,5 +672,9 @@
   "highlight_new_comments": "میرے پچھلے دورے کے بعد کے نئے تبصرے نمایاں کریں",
   "highlight_new_comments_tip": "اس آلے پر آخری 100 مباحثوں میں سے ہر ایک کے آخری 3 دوروں کے اوقات محفوظ ہوتے ہیں۔ یہ اختیار بند کرنے سے یہ اوقات مٹ جاتے ہیں۔",
   "highlight_comments_since": "اس وقت کے بعد کے تبصرے نمایاں کریں",
-  "no_highlighting": "نمایاں نہ کریں"
+  "no_highlighting": "نمایاں نہ کریں",
+  "media_hosting_ordered": "ترتیب سے",
+  "media_hosting_move_up": "اوپر لے جائیں",
+  "media_hosting_move_down": "نیچے لے جائیں",
+  "media_hosting_retry_notice": "اگر اپ لوڈ ناکام ہو جائے تو Seedit فائل کو آپ کے منتخب کردہ اگلے سروس فراہم کنندہ کو بھیج سکتا ہے۔"
 }

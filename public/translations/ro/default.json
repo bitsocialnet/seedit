@@ -672,5 +672,9 @@
   "highlight_new_comments": "Evidențiază comentariile noi de la ultima mea vizită",
   "highlight_new_comments_tip": "Pe acest dispozitiv se păstrează orele ultimelor 3 vizite pentru fiecare dintre ultimele 100 de discuții. Dezactivarea opțiunii le șterge.",
   "highlight_comments_since": "Evidențiază comentariile începând de la",
-  "no_highlighting": "Fără evidențiere"
+  "no_highlighting": "Fără evidențiere",
+  "media_hosting_ordered": "În ordine",
+  "media_hosting_move_up": "Mută în sus",
+  "media_hosting_move_down": "Mută în jos",
+  "media_hosting_retry_notice": "Dacă încărcarea eșuează, Seedit poate trimite fișierul următorului furnizor pe care l-ai selectat."
 }

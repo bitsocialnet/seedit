@@ -10,6 +10,7 @@ import useCryptoAddressSetting from '../../hooks/use-crypto-address-setting';
 import useCryptoWallets from '../../hooks/use-crypto-wallets';
 import useDisplayNameSetting from '../../hooks/use-display-name-setting';
 import useLocalNotificationsSetting from '../../hooks/use-local-notifications-setting';
+import MediaProviderOrder from '../../components/media-provider-order';
 import useMediaHostingOptions from '../../hooks/use-media-hosting-options';
 import { useSignIn } from '../../hooks/use-sign-in';
 import useTheme from '../../hooks/use-theme';
@@ -356,17 +357,24 @@ const NotificationsSection = () => {
 
 const MediaHostingSection = () => {
   const { t } = useTranslation();
-  const { runtime, providers, mode, preferredProvider, isUnavailable, isSelectable, selectRandom, selectNone, selectProvider } = useMediaHostingOptions();
+  const options = useMediaHostingOptions();
+  const { runtime, providers, mode, preferredProvider, isUnavailable, isSelectable, selectRandom, selectOrdered, selectNone, selectProvider } = options;
   return (
     <SettingsSection id='mediaHosting' title={t('media_hosting_providers')} description={runtime === 'web' ? t('media_hosting_more_providers_in_apps') : undefined}>
       <div className={styles.optionList} role='radiogroup' aria-label={t('media_hosting_providers')}>
         {/* A web page on a hostname Forge Images' bot check does not accept (a fork, or an unlisted mirror). */}
         {providers.length === 0 && <p className={settingsStyles.rowHint}>{t('media_hosting_unavailable_on_site')}</p>}
         {providers.length > 1 && (
-          <label className={styles.option}>
-            <input type='radio' name='modern-media-hosting' checked={mode === 'random'} onChange={selectRandom} />
-            <span className={styles.optionText}>{t('media_hosting_random')}</span>
-          </label>
+          <>
+            <label className={styles.option}>
+              <input type='radio' name='modern-media-hosting' checked={mode === 'random'} onChange={selectRandom} />
+              <span className={styles.optionText}>{t('media_hosting_random')}</span>
+            </label>
+            <label className={styles.option}>
+              <input type='radio' name='modern-media-hosting' checked={mode === 'ordered'} onChange={selectOrdered} />
+              <span className={styles.optionText}>{t('media_hosting_ordered')}</span>
+            </label>
+          </>
         )}
         {providers.map((provider) => (
           <label key={provider.id} className={styles.option}>
@@ -394,6 +402,7 @@ const MediaHostingSection = () => {
           </span>
         </label>
       </div>
+      <MediaProviderOrder options={options} />
     </SettingsSection>
   );
 };

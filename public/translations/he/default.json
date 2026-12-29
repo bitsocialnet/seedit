@@ -672,5 +672,9 @@
   "highlight_new_comments": "הדגשת תגובות חדשות מאז הביקור האחרון שלי",
   "highlight_new_comments_tip": "במכשיר זה נשמרים זמני 3 הביקורים האחרונים בכל אחד מ־100 הדיונים האחרונים. כיבוי האפשרות ימחק אותם.",
   "highlight_comments_since": "הדגשת תגובות מאז",
-  "no_highlighting": "ללא הדגשה"
+  "no_highlighting": "ללא הדגשה",
+  "media_hosting_ordered": "לפי הסדר",
+  "media_hosting_move_up": "העברה למעלה",
+  "media_hosting_move_down": "העברה למטה",
+  "media_hosting_retry_notice": "אם ההעלאה נכשלת, ייתכן ש־Seedit ישלח את הקובץ לספק הבא שבחרת."
 }

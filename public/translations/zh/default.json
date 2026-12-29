@@ -672,5 +672,9 @@
   "highlight_new_comments": "突出显示上次访问以来的新评论",
   "highlight_new_comments_tip": "此设备会保存最近 100 个讨论各自最多 3 次的访问时间。关闭此选项会清除这些记录。",
   "highlight_comments_since": "突出显示此时间之后的评论",
-  "no_highlighting": "不突出显示"
+  "no_highlighting": "不突出显示",
+  "media_hosting_ordered": "按顺序",
+  "media_hosting_move_up": "上移",
+  "media_hosting_move_down": "下移",
+  "media_hosting_retry_notice": "如果上传失败，Seedit 可能会将文件发送给你选择的下一个服务商。"
 }

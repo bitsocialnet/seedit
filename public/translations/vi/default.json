@@ -672,5 +672,9 @@
   "highlight_new_comments": "Làm nổi bật bình luận mới kể từ lần truy cập trước của tôi",
   "highlight_new_comments_tip": "Thiết bị này lưu thời điểm của tối đa 3 lần truy cập vào mỗi chủ đề trong 100 chủ đề gần nhất. Tắt tùy chọn này sẽ xóa các thời điểm đó.",
   "highlight_comments_since": "Làm nổi bật bình luận từ",
-  "no_highlighting": "Không làm nổi bật"
+  "no_highlighting": "Không làm nổi bật",
+  "media_hosting_ordered": "Theo thứ tự",
+  "media_hosting_move_up": "Di chuyển lên",
+  "media_hosting_move_down": "Di chuyển xuống",
+  "media_hosting_retry_notice": "Nếu tải lên không thành công, Seedit có thể gửi tệp cho nhà cung cấp tiếp theo mà bạn đã chọn."
 }

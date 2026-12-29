@@ -672,5 +672,9 @@
   "highlight_new_comments": "Surligner les nouveaux commentaires depuis ma dernière visite",
   "highlight_new_comments_tip": "Cet appareil conserve les heures de vos 3 dernières visites pour chacun des 100 derniers fils. Désactiver cette option les efface.",
   "highlight_comments_since": "Surligner les commentaires depuis",
-  "no_highlighting": "Aucun surlignage"
+  "no_highlighting": "Aucun surlignage",
+  "media_hosting_ordered": "Dans l’ordre",
+  "media_hosting_move_up": "Monter",
+  "media_hosting_move_down": "Descendre",
+  "media_hosting_retry_notice": "En cas d’échec de l’envoi, Seedit peut transmettre le fichier au prestataire suivant de votre sélection."
 }

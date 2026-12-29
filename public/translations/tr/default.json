@@ -672,5 +672,9 @@
   "highlight_new_comments": "Son ziyaretimden bu yana eklenen yorumları vurgula",
   "highlight_new_comments_tip": "Son 100 konunun her biri için en fazla 3 ziyaret zamanı bu cihazda saklanır. Bu ayarı kapatırsanız kayıtlar silinir.",
   "highlight_comments_since": "Şu zamandan sonraki yorumları vurgula",
-  "no_highlighting": "Vurgulama yok"
+  "no_highlighting": "Vurgulama yok",
+  "media_hosting_ordered": "Sırayla",
+  "media_hosting_move_up": "Yukarı taşı",
+  "media_hosting_move_down": "Aşağı taşı",
+  "media_hosting_retry_notice": "Yükleme başarısız olursa Seedit dosyayı seçtiğiniz bir sonraki sağlayıcıya gönderebilir."
 }

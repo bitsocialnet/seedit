@@ -672,5 +672,9 @@
   "highlight_new_comments": "A legutóbbi látogatásom óta érkezett új hozzászólások kiemelése",
   "highlight_new_comments_tip": "Ez az eszköz az utolsó 100 beszélgetés mindegyikéhez legfeljebb 3 látogatás idejét menti. Kikapcsoláskor ezek törlődnek.",
   "highlight_comments_since": "Hozzászólások kiemelése ettől az időponttól",
-  "no_highlighting": "Nincs kiemelés"
+  "no_highlighting": "Nincs kiemelés",
+  "media_hosting_ordered": "Sorrendben",
+  "media_hosting_move_up": "Mozgatás felfelé",
+  "media_hosting_move_down": "Mozgatás lefelé",
+  "media_hosting_retry_notice": "Ha a feltöltés sikertelen, a Seedit elküldheti a fájlt a következő kiválasztott szolgáltatónak."
 }

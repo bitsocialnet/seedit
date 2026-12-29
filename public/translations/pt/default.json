@@ -672,5 +672,9 @@
   "highlight_new_comments": "Destacar novos comentários desde a minha última visita",
   "highlight_new_comments_tip": "Salva neste dispositivo os horários de até 3 visitas a cada uma das últimas 100 discussões. Ao desativar esta opção, esses dados são apagados.",
   "highlight_comments_since": "Destacar comentários desde",
-  "no_highlighting": "Sem destaque"
+  "no_highlighting": "Sem destaque",
+  "media_hosting_ordered": "Em ordem",
+  "media_hosting_move_up": "Mover para cima",
+  "media_hosting_move_down": "Mover para baixo",
+  "media_hosting_retry_notice": "Se o envio falhar, o Seedit poderá enviar o arquivo ao próximo provedor que você selecionou."
 }

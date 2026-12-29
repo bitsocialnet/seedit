@@ -672,5 +672,9 @@
   "highlight_new_comments": "मेरी पिछली विज़िट के बाद की नई टिप्पणियाँ हाइलाइट करें",
   "highlight_new_comments_tip": "इस डिवाइस पर पिछले 100 थ्रेड में से हरेक की आखिरी 3 विज़िट का समय सेव होता है। इसे बंद करने पर ये समय मिट जाते हैं।",
   "highlight_comments_since": "इस समय के बाद की टिप्पणियाँ हाइलाइट करें",
-  "no_highlighting": "हाइलाइट न करें"
+  "no_highlighting": "हाइलाइट न करें",
+  "media_hosting_ordered": "क्रम से",
+  "media_hosting_move_up": "ऊपर ले जाएँ",
+  "media_hosting_move_down": "नीचे ले जाएँ",
+  "media_hosting_retry_notice": "अगर अपलोड विफल होता है, तो Seedit फ़ाइल को आपके चुने हुए अगले सेवा प्रदाता को भेज सकता है।"
 }

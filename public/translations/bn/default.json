@@ -672,5 +672,9 @@
   "highlight_new_comments": "গতবারের পরের নতুন মন্তব্যগুলো হাইলাইট করুন",
   "highlight_new_comments_tip": "এই ডিভাইসে সর্বশেষ ১০০টি আলোচনার প্রতিটির শেষ ৩টি ভিজিটের সময় রাখা হয়। বন্ধ করলে সেগুলো মুছে যাবে।",
   "highlight_comments_since": "যে সময় থেকে মন্তব্য হাইলাইট করবেন",
-  "no_highlighting": "হাইলাইট করবেন না"
+  "no_highlighting": "হাইলাইট করবেন না",
+  "media_hosting_ordered": "ক্রম অনুযায়ী",
+  "media_hosting_move_up": "উপরে সরান",
+  "media_hosting_move_down": "নিচে সরান",
+  "media_hosting_retry_notice": "আপলোড ব্যর্থ হলে Seedit আপনার নির্বাচিত তালিকার পরবর্তী সেবাদাতার কাছে ফাইলটি পাঠাতে পারে।"
 }

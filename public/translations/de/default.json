@@ -672,5 +672,9 @@
   "highlight_new_comments": "Neue Kommentare seit dem letzten Besuch hervorheben",
   "highlight_new_comments_tip": "Für die letzten 100 Diskussionen werden jeweils bis zu 3 Besuchszeiten auf diesem Gerät gespeichert. Beim Ausschalten werden sie gelöscht.",
   "highlight_comments_since": "Kommentare hervorheben seit",
-  "no_highlighting": "Keine Hervorhebung"
+  "no_highlighting": "Keine Hervorhebung",
+  "media_hosting_ordered": "Der Reihe nach",
+  "media_hosting_move_up": "Nach oben verschieben",
+  "media_hosting_move_down": "Nach unten verschieben",
+  "media_hosting_retry_notice": "Wenn ein Upload fehlschlägt, kann Seedit die Datei an den nächsten von dir ausgewählten Anbieter senden."
 }

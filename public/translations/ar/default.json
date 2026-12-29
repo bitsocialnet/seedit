@@ -672,5 +672,9 @@
   "highlight_new_comments": "تمييز التعليقات الجديدة منذ آخر زيارة",
   "highlight_new_comments_tip": "يُحفظ على هذا الجهاز توقيت آخر 3 زيارات لكل من آخر 100 نقاش. يؤدي إيقاف هذا الخيار إلى مسحها.",
   "highlight_comments_since": "تمييز التعليقات منذ",
-  "no_highlighting": "بدون تمييز"
+  "no_highlighting": "بدون تمييز",
+  "media_hosting_ordered": "بالترتيب",
+  "media_hosting_move_up": "نقل لأعلى",
+  "media_hosting_move_down": "نقل لأسفل",
+  "media_hosting_retry_notice": "إذا فشل الرفع، قد يرسل Seedit الملف إلى المزوّد التالي الذي اخترته."
 }

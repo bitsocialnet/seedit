@@ -672,5 +672,9 @@
   "highlight_new_comments": "Resaltar los comentarios nuevos desde mi última visita",
   "highlight_new_comments_tip": "Se guardan en este dispositivo las horas de hasta 3 visitas a cada uno de los últimos 100 hilos. Se borran al desactivar esta opción.",
   "highlight_comments_since": "Resaltar comentarios desde",
-  "no_highlighting": "Sin resaltar"
+  "no_highlighting": "Sin resaltar",
+  "media_hosting_ordered": "En orden",
+  "media_hosting_move_up": "Subir",
+  "media_hosting_move_down": "Bajar",
+  "media_hosting_retry_notice": "Si falla la subida, Seedit puede enviar el archivo al siguiente proveedor que hayas seleccionado."
 }

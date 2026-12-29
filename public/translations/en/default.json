@@ -680,5 +680,9 @@
   "highlight_new_comments": "Highlight new comments since my last visit",
   "highlight_new_comments_tip": "Saves up to 3 visit times for each of the last 100 threads on this device. Turning this off clears them.",
   "highlight_comments_since": "Highlight comments since",
-  "no_highlighting": "No highlighting"
+  "no_highlighting": "No highlighting",
+  "media_hosting_ordered": "In order",
+  "media_hosting_move_up": "Move up",
+  "media_hosting_move_down": "Move down",
+  "media_hosting_retry_notice": "If an upload fails, Seedit may send the file to the next provider you selected."
 }
