@@ -10,7 +10,7 @@ import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils'
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
 import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting, PostLinkRules } from '../../components/community-creation';
-import { AppearanceFields } from '../../components/community-appearance';
+import { AppearanceFields } from '../../components/appearance-fields';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import Markdown from '../../components/markdown';
 import { CloseIcon, ExternalLinkIcon, PlusIcon } from '../../components/modern-icons';

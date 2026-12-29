@@ -7,7 +7,7 @@ import { useCommunityGalleryLimitDraft, useCommunityModeratorsDraft, useCommunit
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import useStateString from '../../hooks/use-state-string';
 import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting, PostLinkRules } from '../../components/community-creation';
-import { AppearanceFields } from '../../components/community-appearance';
+import { AppearanceFields } from '../../components/appearance-fields';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import ErrorDisplay from '../../components/error-display';
 import LoadingEllipsis from '../../components/loading-ellipsis';
