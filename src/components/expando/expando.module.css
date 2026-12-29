@@ -26,8 +26,8 @@
   font-weight: 400;
   color: var(--text-markdown);
   max-width: 60em;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   overflow-wrap: break-word;
 }
 
