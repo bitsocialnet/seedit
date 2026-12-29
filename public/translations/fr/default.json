@@ -701,5 +701,7 @@
   "show_community_appearance": "Afficher les couleurs et bannières des communautés",
   "community_appearance_privacy": "Les icônes, les bannières et les images de fond proviennent de sites choisis par la communauté. Ces sites peuvent voir votre adresse IP.",
   "show_classic_community_appearance": "Afficher les couleurs, les icônes et les bannières des communautés",
-  "community_banner_privacy": "Les bannières et les images de fond proviennent de sites choisis par la communauté. Ces sites peuvent voir votre adresse IP."
+  "community_banner_privacy": "Les bannières et les images de fond proviennent de sites choisis par la communauté. Ces sites peuvent voir votre adresse IP.",
+  "continue_without_email": "Continuer sans e-mail",
+  "continue_without_email_hint": "Votre compte reste sur cet appareil et n’est pas synchronisé avec d’autres applications ou appareils."
 }

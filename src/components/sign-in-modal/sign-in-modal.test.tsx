@@ -23,7 +23,14 @@ if (!HTMLDialogElement.prototype.close) {
 }
 
 const useDeviceReady = create<boolean>(() => true);
-const testState = vi.hoisted(() => ({ signUp: vi.fn(), logIn: vi.fn(), importAccountKey: vi.fn(), changeCredentials: vi.fn(), downloadAccountKey: vi.fn() }));
+const testState = vi.hoisted(() => ({
+  signUp: vi.fn(),
+  continueWithoutEmail: vi.fn(),
+  logIn: vi.fn(),
+  importAccountKey: vi.fn(),
+  changeCredentials: vi.fn(),
+  downloadAccountKey: vi.fn(),
+}));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => (useDeviceReady() ? { signer: { privateKey: 'test-key' }, pkc: { createSigner: vi.fn() } } : undefined),
@@ -66,6 +73,7 @@ describe('SignInModal', () => {
   beforeEach(() => {
     useDeviceReady.setState(true);
     testState.signUp.mockReset().mockResolvedValue({});
+    testState.continueWithoutEmail.mockReset().mockResolvedValue(undefined);
     testState.changeCredentials.mockReset().mockResolvedValue({});
     testState.logIn.mockReset().mockResolvedValue(undefined);
     useSignInModalStore.getState().close();
@@ -135,6 +143,20 @@ describe('SignInModal', () => {
     await submit();
 
     expect(testState.signUp).toHaveBeenCalledWith({ email: 'me@example.com', password: 'correct horse', displayName: 'Tom' });
+    expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
+  it('continues without email once there is a display name', async () => {
+    await render('signup');
+    const skip = [...container.querySelectorAll('button')].find((button) => button.textContent === 'continue_without_email');
+    await act(async () => skip?.click());
+    expect(testState.continueWithoutEmail).not.toHaveBeenCalled();
+    expect(query('[role="alert"]')?.textContent).toBe('display_name_required');
+
+    await type('displayName', ' Tom ');
+    await act(async () => skip?.click());
+    expect(testState.continueWithoutEmail).toHaveBeenCalledWith('Tom');
+    expect(testState.signUp).not.toHaveBeenCalled();
     expect(useSignInModalStore.getState().mode).toBeUndefined();
   });
 

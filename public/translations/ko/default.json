@@ -701,5 +701,7 @@
   "show_community_appearance": "커뮤니티 색상과 배너 표시",
   "community_appearance_privacy": "아이콘, 배너, 배경 이미지는 커뮤니티가 선택한 사이트에서 불러옵니다. 해당 사이트에서 회원님의 IP 주소를 볼 수 있습니다.",
   "show_classic_community_appearance": "커뮤니티 색상, 아이콘 및 배너 표시",
-  "community_banner_privacy": "배너와 배경 이미지는 커뮤니티가 선택한 사이트에서 불러옵니다. 해당 사이트에서 회원님의 IP 주소를 볼 수 있습니다."
+  "community_banner_privacy": "배너와 배경 이미지는 커뮤니티가 선택한 사이트에서 불러옵니다. 해당 사이트에서 회원님의 IP 주소를 볼 수 있습니다.",
+  "continue_without_email": "이메일 없이 계속하기",
+  "continue_without_email_hint": "계정은 이 기기에만 저장되며 다른 앱이나 기기와 동기화되지 않습니다."
 }

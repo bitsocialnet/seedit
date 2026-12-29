@@ -1,6 +1,6 @@
 import { getPkcAddressFromPublicKey } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-address.js';
 import type PKC from '@pkcprotocol/pkc-js';
-import type { AccountService } from './bsip26';
+import { DEFAULT_ACCOUNT_SERVICE, type AccountService } from '@bitsocial/account-client';
 
 /**
  * Community hosting on the default host (Forge RPC), for creating a community when the account runs no node of its
@@ -10,7 +10,7 @@ import type { AccountService } from './bsip26';
  * it keeps the community's anchor key: Seedit generates the key, saves it in the account, and signs the anchor record
  * itself, so the host never holds it.
  *
- * Off unless VITE_FORGE_RPC_URL names the host's RPC websocket, e.g. ws://127.0.0.1:9876.
+ * Forge RPC is the default. VITE_FORGE_RPC_URL names another host's RPC websocket, e.g. ws://127.0.0.1:9876, or "off".
  */
 
 export type ForgePkc = Awaited<ReturnType<typeof PKC>>;
@@ -58,12 +58,12 @@ const normalizeForgeRpcUrl = (value: string) => {
   return url.origin;
 };
 
-/** Invalid or absent configuration keeps the optional hosting control off. */
+/** The default host, or undefined when it is switched off or misconfigured. */
 export const getForgeRpcUrl = (): string | undefined => {
   const configured = import.meta.env.VITE_FORGE_RPC_URL?.trim();
-  if (!configured) return undefined;
+  if (configured === 'off') return undefined;
   try {
-    return normalizeForgeRpcUrl(configured);
+    return normalizeForgeRpcUrl(configured || DEFAULT_ACCOUNT_SERVICE);
   } catch {
     return undefined;
   }

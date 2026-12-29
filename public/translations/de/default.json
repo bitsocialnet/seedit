@@ -701,5 +701,7 @@
   "show_community_appearance": "Farben und Banner von Communitys anzeigen",
   "community_appearance_privacy": "Symbole, Banner und Hintergrundbilder werden von Websites geladen, die die Community auswählt. Diese Websites können deine IP-Adresse sehen.",
   "show_classic_community_appearance": "Farben, Symbole und Banner von Communitys anzeigen",
-  "community_banner_privacy": "Banner und Hintergrundbilder werden von Websites geladen, die die Community auswählt. Diese Websites können deine IP-Adresse sehen."
+  "community_banner_privacy": "Banner und Hintergrundbilder werden von Websites geladen, die die Community auswählt. Diese Websites können deine IP-Adresse sehen.",
+  "continue_without_email": "Ohne E-Mail fortfahren",
+  "continue_without_email_hint": "Dein Konto bleibt auf diesem Gerät und wird nicht mit anderen Apps oder Geräten synchronisiert."
 }

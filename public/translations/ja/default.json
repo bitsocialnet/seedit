@@ -701,5 +701,7 @@
   "show_community_appearance": "コミュニティの色とバナーを表示",
   "community_appearance_privacy": "アイコン、バナー、背景画像はコミュニティが選んだサイトから読み込まれます。これらのサイトにはあなたの IP アドレスが伝わります。",
   "show_classic_community_appearance": "コミュニティの色、アイコン、バナーを表示",
-  "community_banner_privacy": "バナーや背景画像はコミュニティが選んだサイトから読み込まれます。これらのサイトにはあなたの IP アドレスが伝わります。"
+  "community_banner_privacy": "バナーや背景画像はコミュニティが選んだサイトから読み込まれます。これらのサイトにはあなたの IP アドレスが伝わります。",
+  "continue_without_email": "メールアドレスなしで続ける",
+  "continue_without_email_hint": "アカウントはこのデバイスにのみ保存され、他のアプリやデバイスとは同期されません。"
 }

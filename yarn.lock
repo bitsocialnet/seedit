@@ -1395,6 +1395,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@bitsocial/account-client@npm:0.1.0":
+  version: 0.1.0
+  resolution: "@bitsocial/account-client@npm:0.1.0"
+  dependencies:
+    hash-wasm: "npm:4.13.0"
+  checksum: 10c0/482013df4239af18e8ee0890d390cb5d7dbee85f4b1d9e702e9c36ebf7b68cff6a0a9e58dc18f23dd44deb094344e643f181ffdddfd3b372b83a05235b406b30
+  languageName: node
+  linkType: hard
+
 "@bitsocial/bitsocial-react-hooks@npm:0.11.1":
   version: 0.11.1
   resolution: "@bitsocial/bitsocial-react-hooks@npm:0.11.1"
@@ -18942,6 +18951,7 @@ __metadata:
   resolution: "seedit@workspace:."
   dependencies:
     "@babel/core": "npm:7.29.7"
+    "@bitsocial/account-client": "npm:0.1.0"
     "@bitsocial/bitsocial-react-hooks": "npm:0.11.1"
     "@bitsocial/bso-resolver": "npm:0.3.2"
     "@bitsocial/pubsub-voting": "npm:0.8.4"
@@ -18998,7 +19008,6 @@ __metadata:
     esbuild: "npm:0.28.2"
     fs-extra: "npm:11.3.0"
     gifuct-js: "npm:2.1.2"
-    hash-wasm: "npm:4.13.0"
     http-proxy: "npm:1.18.1"
     husky: "npm:4.3.8"
     i18next: "npm:26.5.7"

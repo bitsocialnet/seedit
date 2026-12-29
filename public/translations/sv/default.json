@@ -701,5 +701,7 @@
   "show_community_appearance": "Visa communityers färger och bannrar",
   "community_appearance_privacy": "Ikoner, bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress.",
   "show_classic_community_appearance": "Visa communityers färger, ikoner och bannrar",
-  "community_banner_privacy": "Bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress."
+  "community_banner_privacy": "Bannrar och bakgrundsbilder hämtas från webbplatser som communityn väljer. Dessa webbplatser kan se din IP-adress.",
+  "continue_without_email": "Fortsätt utan e-post",
+  "continue_without_email_hint": "Ditt konto stannar på den här enheten och synkroniseras inte med andra appar eller enheter."
 }

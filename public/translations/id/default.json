@@ -701,5 +701,7 @@
   "show_community_appearance": "Tampilkan warna dan spanduk komunitas",
   "community_appearance_privacy": "Ikon, spanduk, dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda.",
   "show_classic_community_appearance": "Tampilkan warna, ikon, dan spanduk komunitas",
-  "community_banner_privacy": "Spanduk dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda."
+  "community_banner_privacy": "Spanduk dan gambar latar dimuat dari situs yang dipilih komunitas. Situs tersebut dapat melihat alamat IP Anda.",
+  "continue_without_email": "Lanjutkan tanpa email",
+  "continue_without_email_hint": "Akun Anda tetap di perangkat ini dan tidak disinkronkan ke aplikasi atau perangkat lain."
 }

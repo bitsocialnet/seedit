@@ -1,8 +1,18 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { Trans, useTranslation } from 'react-i18next';
-import { changeCredentials, defaultAccountHost, downloadAccountKey, importAccountKey, KeyConflict, logIn, signUp, type SignUpResult } from '../../hooks/use-sign-in';
-import { getForgeAccountErrorCode } from '../../lib/bsip26';
+import {
+  changeCredentials,
+  continueWithoutEmail,
+  defaultAccountHost,
+  downloadAccountKey,
+  importAccountKey,
+  KeyConflict,
+  logIn,
+  signUp,
+  type SignUpResult,
+} from '../../hooks/use-sign-in';
+import { getForgeAccountErrorCode } from '@bitsocial/account-client';
 import useSignInModalStore, { type SignInModalMode } from '../../stores/use-sign-in-modal-store';
 import { CloseIcon } from '../modern-icons';
 import styles from './sign-in-modal.module.css';
@@ -134,6 +144,24 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     close();
   };
   const download = () => void downloadAccountKey(conflict?.previousAccountId ?? device?.id).catch(() => setError(t('failed')));
+
+  const skipEmail = async () => {
+    const name = displayName.trim();
+    if (!name) {
+      setError(t('display_name_required'));
+      dialogRef.current?.querySelector<HTMLInputElement>('[name=displayName]')?.focus();
+      return;
+    }
+    setError(undefined);
+    setIsBusy(true);
+    try {
+      await continueWithoutEmail(name);
+      close();
+    } catch {
+      setError(t('failed'));
+      setIsBusy(false);
+    }
+  };
 
   const renderForm = () => {
     return (
@@ -332,6 +360,14 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
               }}
             />
           </p>
+        )}
+        {isSignUp && !pending && (
+          <div className={styles.switchMode}>
+            <button type='button' disabled={!ready || isBusy} className={styles.linkButton} onClick={() => void skipEmail()}>
+              {t('continue_without_email')}
+            </button>
+            <p className={styles.hint}>{t('continue_without_email_hint')}</p>
+          </div>
         )}
         {isLogin && (
           <p className={styles.switchMode}>

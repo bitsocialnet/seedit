@@ -701,5 +701,7 @@
   "show_community_appearance": "Kleuren en banners van community’s tonen",
   "community_appearance_privacy": "Pictogrammen, banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien.",
   "show_classic_community_appearance": "Kleuren, pictogrammen en banners van community’s tonen",
-  "community_banner_privacy": "Banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien."
+  "community_banner_privacy": "Banners en achtergrondafbeeldingen worden geladen van websites die de community kiest. Die websites kunnen je IP-adres zien.",
+  "continue_without_email": "Doorgaan zonder e-mail",
+  "continue_without_email_hint": "Je account blijft op dit apparaat en wordt niet gesynchroniseerd met andere apps of apparaten."
 }

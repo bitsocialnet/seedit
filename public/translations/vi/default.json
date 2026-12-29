@@ -701,5 +701,7 @@
   "show_community_appearance": "Hiển thị màu sắc và ảnh bìa của cộng đồng",
   "community_appearance_privacy": "Biểu tượng, ảnh bìa và ảnh nền được tải từ các trang web do cộng đồng chọn. Các trang web này có thể thấy địa chỉ IP của bạn.",
   "show_classic_community_appearance": "Hiển thị màu sắc, biểu tượng và ảnh bìa của cộng đồng",
-  "community_banner_privacy": "Ảnh bìa và ảnh nền được tải từ các trang web do cộng đồng chọn. Các trang web này có thể thấy địa chỉ IP của bạn."
+  "community_banner_privacy": "Ảnh bìa và ảnh nền được tải từ các trang web do cộng đồng chọn. Các trang web này có thể thấy địa chỉ IP của bạn.",
+  "continue_without_email": "Tiếp tục không cần email",
+  "continue_without_email_hint": "Tài khoản của bạn chỉ nằm trên thiết bị này và không đồng bộ với ứng dụng hay thiết bị khác."
 }

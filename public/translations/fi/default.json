@@ -700,5 +700,7 @@
   "show_community_appearance": "Näytä yhteisöjen värit ja bannerit",
   "community_appearance_privacy": "Kuvakkeet, bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi.",
   "show_classic_community_appearance": "Näytä yhteisöjen värit, kuvakkeet ja bannerit",
-  "community_banner_privacy": "Bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi."
+  "community_banner_privacy": "Bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi.",
+  "continue_without_email": "Jatka ilman sähköpostia",
+  "continue_without_email_hint": "Tilisi pysyy tällä laitteella, eikä se synkronoidu muihin sovelluksiin tai laitteisiin."
 }

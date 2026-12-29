@@ -289,6 +289,24 @@ const activateKey = async (active: StoredAccount, privateKey: string, session?: 
   if (session && node && !onOwnNode(account)) void restoreHostedAccount(node, account.id, session.authKey, signer.address).catch(() => {});
 };
 
+/** Posts with the key already on this device, without an account service. It does not sync, so sign-up comes first. */
+export const continueWithoutEmail = (displayName: string) =>
+  changeSession(async () => {
+    const account = getActiveAccount();
+    if (!account?.signer) throw new Error('Missing account');
+    if (isSignedInAccount(account)) throw new Error('already logged in');
+    await queueAccountWrite(async () => {
+      assertActive(account);
+      const current = getAccounts()[account.id];
+      const { browsingGuest: _guest, ...hosting } = readForgeHosting(current);
+      await setAccount({
+        ...current,
+        author: { ...current.author, displayName },
+        forgeHosting: { ...hosting, imported: true },
+      } as Parameters<typeof setAccount>[0]);
+    });
+  });
+
 export const importAccountKey = (key: string) =>
   changeSession(async () => {
     const active = getActiveAccount();

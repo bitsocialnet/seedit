@@ -80,6 +80,7 @@ import { getGoldHolderAddress, isLegacyWalletAccount } from '../lib/gold-holder'
 import useSignInModalStore from '../stores/use-sign-in-modal-store';
 import {
   changeCredentials,
+  continueWithoutEmail,
   downloadAccountKey,
   forgetLocalAccount,
   importAccountKey,
@@ -155,6 +156,25 @@ describe('signUp', () => {
     testState.accounts['account-1'].forgeHosting = signedInHosting;
     await expect(signUp({ email: 'me@example.com', password: 'correct horse', displayName: 'Me' })).rejects.toThrow('already logged in');
     expect(testState.signUpOnForge).not.toHaveBeenCalled();
+  });
+});
+
+describe('continueWithoutEmail', () => {
+  it("names this device's account and lets it post without contacting a service", async () => {
+    testState.accounts['account-1'].forgeHosting = { browsingGuest: true };
+    await continueWithoutEmail('Me');
+    const account = testState.accounts['account-1'];
+    expect(account.author.displayName).toBe('Me');
+    expect(account.signer.privateKey).toBe('account-1-key');
+    expect(account.forgeHosting).toMatchObject({ imported: true });
+    expect(account.forgeHosting.browsingGuest).toBeUndefined();
+    expect(testState.discoverAccountService).not.toHaveBeenCalled();
+  });
+
+  it('refuses a signed-in account', async () => {
+    testState.accounts['account-1'].forgeHosting = signedInHosting;
+    await expect(continueWithoutEmail('Me')).rejects.toThrow('already logged in');
+    expect(testState.accounts['account-1'].forgeHosting).toBe(signedInHosting);
   });
 });
 

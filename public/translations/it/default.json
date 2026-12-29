@@ -701,5 +701,7 @@
   "show_community_appearance": "Mostra i colori e i banner delle comunità",
   "community_appearance_privacy": "Le icone, i banner e le immagini di sfondo vengono caricati da siti scelti dalla comunità. Questi siti possono vedere il tuo indirizzo IP.",
   "show_classic_community_appearance": "Mostra i colori, le icone e i banner delle comunità",
-  "community_banner_privacy": "I banner e le immagini di sfondo vengono caricati da siti scelti dalla comunità. Questi siti possono vedere il tuo indirizzo IP."
+  "community_banner_privacy": "I banner e le immagini di sfondo vengono caricati da siti scelti dalla comunità. Questi siti possono vedere il tuo indirizzo IP.",
+  "continue_without_email": "Continua senza email",
+  "continue_without_email_hint": "Il tuo account resta su questo dispositivo e non si sincronizza con altre app o altri dispositivi."
 }
