@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "回答では大文字と小文字を区別しません。",
   "fetch_community_thumbnails": "このノードでリンク先のサムネイルを取得する",
   "community_thumbnail_warning": "初期設定ではオフです。ユーザーが投稿したリンクを開くと、サイトにノードの IP アドレスが伝わったり、ローカルネットワーク上のサービスにリクエストが送信されたりする可能性があります。",
-  "community_thumbnail_local_only": "サムネイルの取得を有効にできるのは、このコミュニティをホストしているデスクトップノードだけです。"
+  "community_thumbnail_local_only": "サムネイルの取得を有効にできるのは、このコミュニティをホストしているデスクトップノードだけです。",
+  "challenge_authors_label": "投稿者の名前と公開鍵",
+  "challenge_authors_help": "名前または公開鍵（12D3KooW…）をカンマで区切って入力してください。公開鍵はウォレットなしで使えます。",
+  "challenge_authors_both": "このグループでは名前と公開鍵の両方が一致する必要があります。どちらか一方の一致で許可するには、グループを分けてください。"
 }

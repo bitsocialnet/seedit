@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Groß- und Kleinschreibung spielt bei der Antwort keine Rolle.",
   "fetch_community_thumbnails": "Link-Vorschaubilder über diesen Knoten abrufen",
   "community_thumbnail_warning": "Standardmäßig deaktiviert. Wenn dein Knoten Links aus Beiträgen öffnet, können Websites seine IP-Adresse erfahren und Anfragen an Dienste in deinem lokalen Netzwerk gelangen.",
-  "community_thumbnail_local_only": "Nur der Desktop-Knoten, auf dem diese Community läuft, kann den Abruf von Vorschaubildern aktivieren."
+  "community_thumbnail_local_only": "Nur der Desktop-Knoten, auf dem diese Community läuft, kann den Abruf von Vorschaubildern aktivieren.",
+  "challenge_authors_label": "Namen und öffentliche Schlüssel der Autoren",
+  "challenge_authors_help": "Namen oder öffentliche Schlüssel (12D3KooW…) durch Kommas trennen. Für einen öffentlichen Schlüssel brauchst du keine Wallet.",
+  "challenge_authors_both": "In dieser Gruppe müssen Name und öffentlicher Schlüssel übereinstimmen. Wenn eine Übereinstimmung genügt, verwende getrennte Gruppen."
 }

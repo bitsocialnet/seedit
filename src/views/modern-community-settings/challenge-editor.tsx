@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ChallengeApproval from '../../components/challenge-approval';
-import { useChallengeAddressDraft, useCommunityChallengesDraft } from '../../hooks/use-community-settings-draft';
+import ChallengeAuthors from '../../components/challenge-authors';
+import { useCommunityChallengesDraft } from '../../hooks/use-community-settings-draft';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import {
   EXCLUDE_PUBLICATION_TYPES,
   EXCLUDE_ROLES,
-  getExcludeAddresses,
   setExcludeAddresses,
   setExcludeNumber,
   setExcludeRateLimitChallengeSuccess,
@@ -61,25 +61,6 @@ const RATE_LIMIT_MODES = [
   { value: false, label: 'Only actions that fail the challenge' },
 ] as const;
 
-const AddressesInput = ({ id, exclude, onChange }: { id: string; exclude: ChallengeExclude; onChange: (text: string) => void }) => {
-  const { value, setTyped } = useChallengeAddressDraft(exclude);
-  return (
-    <input
-      id={id}
-      className={settingsStyles.input}
-      value={value}
-      placeholder='alice.bso, 12D3KooW…'
-      autoCapitalize='off'
-      autoCorrect='off'
-      spellCheck={false}
-      onChange={(event) => {
-        setTyped(event.target.value);
-        onChange(event.target.value);
-      }}
-    />
-  );
-};
-
 /** One group of authors the challenge skips; an author must match everything the group sets. */
 const ExcludeGroup = ({
   id,
@@ -104,10 +85,14 @@ const ExcludeGroup = ({
     <button type='button' className={styles.iconButton} aria-label={`Remove group ${index + 1}`} onClick={onRemove}>
       <CloseIcon size={16} />
     </button>
-    <label className={settingsStyles.field} htmlFor={`${id}-addresses`}>
-      Author is one of
-      <AddressesInput id={`${id}-addresses`} exclude={exclude} onChange={(text) => onChange((current) => setExcludeAddresses(current, text))} />
-    </label>
+    <ChallengeAuthors
+      id={`${id}-addresses`}
+      exclude={exclude}
+      fieldClassName={settingsStyles.field}
+      hintClassName={styles.hint}
+      inputClassName={settingsStyles.input}
+      onChange={(text) => onChange((current) => setExcludeAddresses(current, text))}
+    />
     <div className={settingsStyles.field}>
       <span id={`${id}-roles`}>Author is a</span>
       <div className={styles.chips} role='group' aria-labelledby={`${id}-roles`}>
@@ -197,8 +182,10 @@ const ExcludeGroup = ({
 /** What an exclude group sets, in words, for communities whose settings only their own node can change. */
 const describeExclude = (exclude: ChallengeExclude) => {
   const parts: string[] = [];
-  const addresses = getExcludeAddresses(exclude);
-  if (addresses.length > 0) parts.push(`author is ${addresses.map(getDisplayAddress).join(', ')}`);
+  const names = exclude.names?.map(getDisplayAddress).join(' or ');
+  const keys = exclude.publicKeys?.map(getDisplayAddress).join(' or ');
+  if (names && keys) parts.push(`name matches (${names}) and public key matches (${keys})`);
+  else if (names || keys) parts.push(`author is ${names || keys}`);
   if (exclude.roles?.length) parts.push(`author's role is ${exclude.roles.join(' or ')}`);
   const types = EXCLUDE_PUBLICATION_TYPES.filter((type) => exclude.publicationType?.[type]);
   if (types.length > 0) parts.push(`publishing a ${types.map((type) => PUBLICATION_TYPE_LABELS[type]).join(' or ')}`);

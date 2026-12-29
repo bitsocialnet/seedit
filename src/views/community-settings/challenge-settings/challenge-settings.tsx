@@ -2,6 +2,7 @@ import { memo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import ChallengeApproval from '../../../components/challenge-approval';
+import ChallengeAuthors from '../../../components/challenge-authors';
 import { isCreateCommunityView } from '../../../lib/utils/view-utils';
 import {
   EXCLUDE_PUBLICATION_TYPES,
@@ -16,7 +17,7 @@ import {
   type ChallengeSetting,
   type ExcludeNumberField,
 } from '../../../lib/utils/challenge-settings-utils';
-import { useChallengeAddressDraft, useCommunityChallengesDraft } from '../../../hooks/use-community-settings-draft';
+import { useCommunityChallengesDraft } from '../../../hooks/use-community-settings-draft';
 import styles from '../community-settings.module.css';
 
 type ChallengesDraft = ReturnType<typeof useCommunityChallengesDraft>;
@@ -37,27 +38,6 @@ type OptionInput = {
   description: string;
   placeholder?: string;
   required?: boolean;
-};
-
-const ExcludeAddressesFromChallengeInput = ({ exclude, onChange, isReadOnly }: { exclude: ChallengeExclude; onChange: (value: string) => void; isReadOnly: boolean }) => {
-  const { value, setTyped } = useChallengeAddressDraft(exclude);
-
-  return isReadOnly ? (
-    <span>{value}</span>
-  ) : (
-    <input
-      type='text'
-      placeholder='address1.bso, address2.bso, address3.bso'
-      value={value}
-      autoCapitalize='off'
-      autoCorrect='off'
-      spellCheck={false}
-      onChange={(e) => {
-        setTyped(e.target.value);
-        onChange(e.target.value);
-      }}
-    />
-  );
 };
 
 const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, draft, showSettings }: ChallengeSettingsProps) => {
@@ -136,15 +116,13 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
             {showExcludeSettings[excludeIndex] && (
               <>
                 {isReadOnly && getExcludeAddresses(exclude).length === 0 ? null : (
-                  <div className={styles.challengeOption}>
-                    User's address
-                    <div className={styles.challengeOptionDescription}>Is one of the following:</div>
-                    <ExcludeAddressesFromChallengeInput
-                      exclude={exclude}
-                      onChange={(value) => updateGroup(excludeIndex, (current) => setExcludeAddresses(current, value))}
-                      isReadOnly={isReadOnly}
-                    />
-                  </div>
+                  <ChallengeAuthors
+                    id={`community-challenge-${index}-group-${excludeIndex}-addresses`}
+                    exclude={exclude}
+                    fieldClassName={styles.challengeOption}
+                    hintClassName={styles.challengeOptionDescription}
+                    onChange={isReadOnly ? undefined : (value) => updateGroup(excludeIndex, (current) => setExcludeAddresses(current, value))}
+                  />
                 )}
                 {isReadOnly && !(exclude?.postScore || exclude?.replyScore) ? null : (
                   <div className={styles.challengeOption}>

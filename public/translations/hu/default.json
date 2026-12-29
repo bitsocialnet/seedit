@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "A válaszban nem számít a kis- és nagybetűk közötti különbség.",
   "fetch_community_thumbnails": "Hivatkozások bélyegképeinek letöltése ezen a csomóponton",
   "community_thumbnail_warning": "Alapértelmezés szerint kikapcsolva. A felhasználók által közzétett hivatkozások megnyitása felfedheti a csomópont IP-címét a webhelyek előtt, és kéréseket küldhet a helyi hálózat szolgáltatásainak.",
-  "community_thumbnail_local_only": "A bélyegképek letöltését csak a közösséget üzemeltető asztali csomóponton lehet bekapcsolni."
+  "community_thumbnail_local_only": "A bélyegképek letöltését csak a közösséget üzemeltető asztali csomóponton lehet bekapcsolni.",
+  "challenge_authors_label": "Szerzők nevei és nyilvános kulcsai",
+  "challenge_authors_help": "A neveket vagy a nyilvános kulcsokat (12D3KooW…) vesszővel válaszd el. Nyilvános kulcsot tárca nélkül is használhatsz.",
+  "challenge_authors_both": "Ebben a csoportban a névnek és a nyilvános kulcsnak is egyeznie kell. Ha elég az egyik egyezése, használj külön csoportokat."
 }

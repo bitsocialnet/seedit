@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Store og små bogstaver er ligegyldige i svaret.",
   "fetch_community_thumbnails": "Hent miniaturebilleder til links på denne node",
   "community_thumbnail_warning": "Slået fra som standard. Åbning af brugernes links kan afsløre nodens IP-adresse for websteder og sende anmodninger til tjenester på dit lokale netværk.",
-  "community_thumbnail_local_only": "Du kan kun slå hentning af miniaturebilleder til på den computernode, der er vært for dette fællesskab."
+  "community_thumbnail_local_only": "Du kan kun slå hentning af miniaturebilleder til på den computernode, der er vært for dette fællesskab.",
+  "challenge_authors_label": "Forfatternes navne og offentlige nøgler",
+  "challenge_authors_help": "Adskil navne eller offentlige nøgler (12D3KooW…) med kommaer. En offentlig nøgle kræver ingen wallet.",
+  "challenge_authors_both": "I denne gruppe skal både navn og offentlig nøgle matche. Brug separate grupper, hvis det er nok, at én af dem matcher."
 }

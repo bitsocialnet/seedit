@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "La respuesta no distingue entre mayúsculas y minúsculas.",
   "fetch_community_thumbnails": "Obtener miniaturas de enlaces en este nodo",
   "community_thumbnail_warning": "Desactivado de forma predeterminada. Abrir enlaces publicados por usuarios puede revelar la dirección IP del nodo a los sitios web y enviar solicitudes a servicios de tu red local.",
-  "community_thumbnail_local_only": "Solo el nodo de escritorio que aloja esta comunidad puede activar la descarga de miniaturas."
+  "community_thumbnail_local_only": "Solo el nodo de escritorio que aloja esta comunidad puede activar la descarga de miniaturas.",
+  "challenge_authors_label": "Nombres y claves públicas de los autores",
+  "challenge_authors_help": "Separa los nombres o las claves públicas (12D3KooW…) con comas. Puedes usar una clave pública sin tener una billetera.",
+  "challenge_authors_both": "En este grupo deben coincidir tanto el nombre como la clave pública. Si basta con que coincida uno de los dos, usa grupos separados."
 }

@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Huruf besar dan kecil dianggap sama dalam jawaban.",
   "fetch_community_thumbnails": "Ambil gambar mini tautan melalui simpul ini",
   "community_thumbnail_warning": "Nonaktif secara bawaan. Membuka tautan kiriman pengguna dapat mengungkap alamat IP simpul Anda ke situs web dan mengirim permintaan ke layanan di jaringan lokal Anda.",
-  "community_thumbnail_local_only": "Hanya simpul desktop yang menghosting komunitas ini yang dapat mengaktifkan pengambilan gambar mini."
+  "community_thumbnail_local_only": "Hanya simpul desktop yang menghosting komunitas ini yang dapat mengaktifkan pengambilan gambar mini.",
+  "challenge_authors_label": "Nama dan kunci publik penulis",
+  "challenge_authors_help": "Pisahkan nama atau kunci publik (12D3KooW…) dengan koma. Anda dapat menggunakan kunci publik tanpa dompet.",
+  "challenge_authors_both": "Di grup ini, nama dan kunci publik harus sama-sama cocok. Jika cukup salah satunya yang cocok, gunakan grup terpisah."
 }

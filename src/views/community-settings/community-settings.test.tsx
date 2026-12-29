@@ -359,16 +359,22 @@ describe('CommunitySettings field rendering', () => {
   it('keeps names, public keys and group controls attached to the right challenge exclusions', async () => {
     await render();
     await act(async () => getButton('show_settings').click());
-    const addresses = () => Array.from(container.querySelectorAll<HTMLInputElement>('input[placeholder^="address1"]'));
+    const addresses = () => Array.from(container.querySelectorAll<HTMLInputElement>('input[id$="-addresses"]'));
     for (const button of Array.from(container.querySelectorAll('button')).filter((item) => item.textContent === 'Show Group Settings')) {
       await act(async () => button.click());
     }
     expect(addresses()).toHaveLength(2);
+    const hint = (field: HTMLInputElement) => document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(addresses()[0].labels?.[0]?.textContent).toBe('challenge_authors_label');
+    expect(hint(addresses()[0])).toBe('challenge_authors_help');
     await changeInput(addresses()[0], 'alice.bso, ');
     expect(addresses()[0].value).toBe('alice.bso, ');
     await changeInput(addresses()[1], 'bob.bso, 12D3KooWKey');
+    expect(hint(addresses()[0])).toBe('challenge_authors_help');
+    expect(hint(addresses()[1])).toBe('challenge_authors_both');
     await act(async () => (container.querySelector('[title="delete group"]') as HTMLElement).click());
     expect(addresses()[0].value).toBe('bob.bso, 12D3KooWKey');
+    expect(hint(addresses()[0])).toBe('challenge_authors_both');
     expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ publicationType: { reply: true }, names: ['bob.bso'], publicKeys: ['12D3KooWKey'] }]);
     await changeInput(addresses()[0], '');
     expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ publicationType: { reply: true } }]);

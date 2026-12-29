@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Stora och små bokstäver spelar ingen roll i svaret.",
   "fetch_community_thumbnails": "Hämta miniatyrbilder för länkar på den här noden",
   "community_thumbnail_warning": "Av som standard. Om noden öppnar länkar som användare har lagt upp kan webbplatser se nodens IP-adress och förfrågningar skickas till tjänster i ditt lokala nätverk.",
-  "community_thumbnail_local_only": "Bara den datornod som är värd för den här gemenskapen kan aktivera hämtning av miniatyrbilder."
+  "community_thumbnail_local_only": "Bara den datornod som är värd för den här gemenskapen kan aktivera hämtning av miniatyrbilder.",
+  "challenge_authors_label": "Författarnas namn och publika nycklar",
+  "challenge_authors_help": "Skilj namn eller publika nycklar (12D3KooW…) åt med kommatecken. Du kan använda en publik nyckel utan plånbok.",
+  "challenge_authors_both": "I den här gruppen måste både namn och publik nyckel stämma. Använd separata grupper om det räcker att ett av dem stämmer."
 }

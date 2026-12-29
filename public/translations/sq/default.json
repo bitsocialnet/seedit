@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Në përgjigje nuk ka dallim mes shkronjave të mëdha dhe të vogla.",
   "fetch_community_thumbnails": "Merr miniaturat e lidhjeve në këtë nyjë",
   "community_thumbnail_warning": "Çaktivizuar si parazgjedhje. Hapja e lidhjeve të postuara nga përdoruesit mund t’u zbulojë faqeve adresën IP të nyjës sate dhe t’u dërgojë kërkesa shërbimeve në rrjetin lokal.",
-  "community_thumbnail_local_only": "Vetëm nyja e aplikacionit për kompjuter që strehon këtë komunitet mund të aktivizojë marrjen e miniaturave."
+  "community_thumbnail_local_only": "Vetëm nyja e aplikacionit për kompjuter që strehon këtë komunitet mund të aktivizojë marrjen e miniaturave.",
+  "challenge_authors_label": "Emrat dhe çelësat publikë të autorëve",
+  "challenge_authors_help": "Ndaji emrat ose çelësat publikë (12D3KooW…) me presje. Mund të përdorësh një çelës publik pa portofol.",
+  "challenge_authors_both": "Në këtë grup duhet të përputhen edhe emri, edhe çelësi publik. Nëse mjafton njëri prej tyre, përdor grupe të veçanta."
 }

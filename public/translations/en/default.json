@@ -695,5 +695,8 @@
   "challenge_case_insensitive": "Capitalization doesn’t matter in your answer.",
   "fetch_community_thumbnails": "Fetch link thumbnails on this node",
   "community_thumbnail_warning": "Off by default. Opening links posted by users can reveal your node’s IP address to websites and send requests to services on your local network.",
-  "community_thumbnail_local_only": "Only the desktop node hosting this community can enable thumbnail fetching."
+  "community_thumbnail_local_only": "Only the desktop node hosting this community can enable thumbnail fetching.",
+  "challenge_authors_label": "Author names and public keys",
+  "challenge_authors_help": "Separate names or public keys (12D3KooW…) with commas. You can use a public key without a wallet.",
+  "challenge_authors_both": "This group requires a matching name and a matching public key. To accept either, use separate groups."
 }

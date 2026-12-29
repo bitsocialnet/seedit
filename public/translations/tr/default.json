@@ -687,5 +687,8 @@
   "challenge_case_insensitive": "Yanıtta büyük ve küçük harf ayrımı yapılmaz.",
   "fetch_community_thumbnails": "Bağlantı küçük resimlerini bu düğümde getir",
   "community_thumbnail_warning": "Varsayılan olarak kapalıdır. Kullanıcıların paylaştığı bağlantıları açmak, düğümünüzün IP adresini sitelere gösterebilir ve yerel ağınızdaki hizmetlere istek gönderebilir.",
-  "community_thumbnail_local_only": "Küçük resimlerin alınmasını yalnızca bu topluluğu barındıran masaüstü düğümünde etkinleştirebilirsiniz."
+  "community_thumbnail_local_only": "Küçük resimlerin alınmasını yalnızca bu topluluğu barındıran masaüstü düğümünde etkinleştirebilirsiniz.",
+  "challenge_authors_label": "Yazar adları ve açık anahtarları",
+  "challenge_authors_help": "Adları veya açık anahtarları (12D3KooW…) virgülle ayırın. Cüzdan olmadan da açık anahtar kullanabilirsiniz.",
+  "challenge_authors_both": "Bu grupta hem ad hem de açık anahtar eşleşmelidir. İkisinden birinin eşleşmesi yeterliyse ayrı gruplar kullanın."
 }
