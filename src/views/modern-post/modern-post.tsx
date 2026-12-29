@@ -5,6 +5,7 @@ import { type Comment, useAccount, useComment, useIsAccountComment } from '@bits
 import usePostPage from '../../hooks/use-post-page';
 import useSortedReplies from '../../hooks/use-sorted-replies';
 import LoadMoreReplies from '../../components/load-more-replies';
+import CommentHighlights from '../../components/comment-highlights';
 import useStateString from '../../hooks/use-state-string';
 import useReplyContext from '../../hooks/use-reply-context';
 import { getCommentCommunityAddress, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
@@ -105,21 +106,23 @@ const PostThread = ({ post, isModerator }: ThreadProps & { post: Comment }) => {
         </div>
         {isLoadingReplies && <ThreadStatus text={loadingText} />}
         {Boolean(replyCount) && replies.length === 0 && <p className={styles.status}>{t('nothing_found')}</p>}
-        <div className={styles.commentList}>
-          {replies.map((reply) => (
-            // A reply that is still publishing has no cid yet, only its account comment index.
-            <ModernComment
-              key={reply.cid ?? `pending-reply-${reply.index}`}
-              reply={reply}
-              depth={0}
-              canReply={canReply}
-              canVote={canVote}
-              parentNumber={number}
-              submitterAddress={author?.address}
-            />
-          ))}
-          {loadMore && <LoadMoreReplies loadMore={loadMore} />}
-        </div>
+        <CommentHighlights modern cid={replyCount !== undefined && !unconfirmed && !post.pendingApproval && !isFailed ? cid : undefined}>
+          <div className={styles.commentList}>
+            {replies.map((reply) => (
+              // A reply that is still publishing has no cid yet, only its account comment index.
+              <ModernComment
+                key={reply.cid ?? `pending-reply-${reply.index}`}
+                reply={reply}
+                depth={0}
+                canReply={canReply}
+                canVote={canVote}
+                parentNumber={number}
+                submitterAddress={author?.address}
+              />
+            ))}
+            {loadMore && <LoadMoreReplies loadMore={loadMore} />}
+          </div>
+        </CommentHighlights>
       </section>
     </>
   );

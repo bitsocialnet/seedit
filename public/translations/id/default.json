@@ -666,5 +666,11 @@
   "about_moderation_team": "Tentang tim moderator",
   "more_moderators": "dan {{count}} lainnya…",
   "pending_edit_info": "Menunggu komunitas mengonfirmasi suntingan ini.",
-  "failed_edit_info": "Komunitas tidak mengonfirmasi suntingan ini."
+  "failed_edit_info": "Komunitas tidak mengonfirmasi suntingan ini.",
+  "leave_nsfw_communities": "Keluar juga dari komunitas NSFW ini?",
+  "join_nsfw_communities": "Bergabung dengan komunitas NSFW ini?",
+  "highlight_new_comments": "Sorot komentar baru sejak kunjungan terakhir saya",
+  "highlight_new_comments_tip": "Waktu hingga 3 kunjungan terakhir ke masing-masing dari 100 diskusi terakhir disimpan di perangkat ini. Menonaktifkan opsi ini akan menghapusnya.",
+  "highlight_comments_since": "Sorot komentar sejak",
+  "no_highlighting": "Tanpa sorotan"
 }

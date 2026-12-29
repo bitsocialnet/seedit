@@ -666,5 +666,11 @@
   "about_moderation_team": "عن فريق الإشراف",
   "more_moderators": "و{{count}} آخرين…",
   "pending_edit_info": "بانتظار تأكيد التعديل من المجتمع.",
-  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل."
+  "failed_edit_info": "لم يؤكد المجتمع هذا التعديل.",
+  "leave_nsfw_communities": "هل تريد أيضًا مغادرة مجتمعات البالغين هذه؟",
+  "join_nsfw_communities": "هل تريد الانضمام إلى مجتمعات البالغين هذه؟",
+  "highlight_new_comments": "تمييز التعليقات الجديدة منذ آخر زيارة",
+  "highlight_new_comments_tip": "يُحفظ على هذا الجهاز توقيت آخر 3 زيارات لكل من آخر 100 نقاش. يؤدي إيقاف هذا الخيار إلى مسحها.",
+  "highlight_comments_since": "تمييز التعليقات منذ",
+  "no_highlighting": "بدون تمييز"
 }

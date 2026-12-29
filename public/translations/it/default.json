@@ -666,5 +666,11 @@
   "about_moderation_team": "Informazioni sul team di moderazione",
   "more_moderators": "e altri {{count}}…",
   "pending_edit_info": "In attesa che la comunità confermi questa modifica.",
-  "failed_edit_info": "La comunità non ha confermato questa modifica."
+  "failed_edit_info": "La comunità non ha confermato questa modifica.",
+  "leave_nsfw_communities": "Vuoi anche lasciare queste comunità NSFW?",
+  "join_nsfw_communities": "Vuoi unirti a queste comunità NSFW?",
+  "highlight_new_comments": "Evidenzia i nuovi commenti dalla mia ultima visita",
+  "highlight_new_comments_tip": "Su questo dispositivo vengono salvati gli orari delle ultime 3 visite per ciascuna delle ultime 100 discussioni. Se disattivi l’opzione, gli orari vengono eliminati.",
+  "highlight_comments_since": "Evidenzia i commenti da",
+  "no_highlighting": "Nessuna evidenziazione"
 }

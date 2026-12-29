@@ -666,5 +666,11 @@
   "about_moderation_team": "Over het moderatieteam",
   "more_moderators": "en nog {{count}}…",
   "pending_edit_info": "Wachten tot de community deze wijziging bevestigt.",
-  "failed_edit_info": "De community heeft deze wijziging niet bevestigd."
+  "failed_edit_info": "De community heeft deze wijziging niet bevestigd.",
+  "leave_nsfw_communities": "Wil je deze NSFW-community’s ook verlaten?",
+  "join_nsfw_communities": "Wil je lid worden van deze NSFW-community’s?",
+  "highlight_new_comments": "Nieuwe reacties sinds mijn laatste bezoek markeren",
+  "highlight_new_comments_tip": "Op dit apparaat worden per discussie de tijden van maximaal 3 bezoeken bewaard voor de laatste 100 discussies. Als je dit uitschakelt, worden ze gewist.",
+  "highlight_comments_since": "Reacties markeren sinds",
+  "no_highlighting": "Niet markeren"
 }

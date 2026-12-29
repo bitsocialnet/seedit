@@ -666,5 +666,11 @@
   "about_moderation_team": "O moderátorech",
   "more_moderators": "a další ({{count}})…",
   "pending_edit_info": "Čeká se na potvrzení úpravy komunitou.",
-  "failed_edit_info": "Komunita tuto úpravu nepotvrdila."
+  "failed_edit_info": "Komunita tuto úpravu nepotvrdila.",
+  "leave_nsfw_communities": "Chcete také opustit tyto NSFW komunity?",
+  "join_nsfw_communities": "Chcete se přidat k těmto NSFW komunitám?",
+  "highlight_new_comments": "Zvýraznit nové komentáře od poslední návštěvy",
+  "highlight_new_comments_tip": "U posledních 100 diskusí se v tomto zařízení ukládají časy až 3 posledních návštěv. Vypnutím se smažou.",
+  "highlight_comments_since": "Zvýraznit komentáře od",
+  "no_highlighting": "Bez zvýraznění"
 }

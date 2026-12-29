@@ -666,5 +666,11 @@
   "about_moderation_team": "O zespole moderatorów",
   "more_moderators": "i jeszcze {{count}}…",
   "pending_edit_info": "Oczekiwanie na potwierdzenie tej zmiany przez społeczność.",
-  "failed_edit_info": "Społeczność nie potwierdziła tej zmiany."
+  "failed_edit_info": "Społeczność nie potwierdziła tej zmiany.",
+  "leave_nsfw_communities": "Czy opuścić też te społeczności NSFW?",
+  "join_nsfw_communities": "Czy dołączyć do tych społeczności NSFW?",
+  "highlight_new_comments": "Wyróżniaj nowe komentarze od mojej ostatniej wizyty",
+  "highlight_new_comments_tip": "Na tym urządzeniu zapisywane są godziny maksymalnie 3 wizyt w każdym z ostatnich 100 wątków. Wyłączenie tej opcji usuwa te dane.",
+  "highlight_comments_since": "Wyróżnij komentarze od",
+  "no_highlighting": "Bez wyróżniania"
 }
