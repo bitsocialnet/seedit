@@ -40,7 +40,7 @@ const ThreadReplies = ({ replies, children }: Props) => {
   if (retained === 'inline' || (!retained && replies.length <= INLINE_LIMIT)) {
     const stayInline = () => setRetained('inline');
     return (
-      <div onFocusCapture={stayInline} onClickCapture={stayInline}>
+      <div onFocusCapture={stayInline} onKeyDownCapture={stayInline} onClickCapture={stayInline}>
         {replies.map((reply, index) => (
           <Fragment key={keyForReply(index, reply)}>{children(reply)}</Fragment>
         ))}
@@ -56,7 +56,7 @@ const ThreadReplies = ({ replies, children }: Props) => {
         return new Set(active).add(key);
       });
     return (
-      <div style={{ display: 'flow-root' }} onFocusCapture={retain} onClickCapture={retain}>
+      <div style={{ display: 'flow-root' }} onFocusCapture={retain} onKeyDownCapture={retain} onClickCapture={retain}>
         {children(reply)}
       </div>
     );
