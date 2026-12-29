@@ -24,6 +24,13 @@ if (!['discussion', 'offline', 'classic', 'disabled', 'install', 'rollback', 'le
 if (scenario === 'install' && engine !== 'chrome') throw new Error('The delayed installation regression uses Chromium');
 if (!['chrome', 'firefox', 'webkit'].includes(engine)) throw new Error('Expected chrome, firefox or webkit');
 const serve = async (options) => (await import(join(chat, 'mailbox/server.mjs'))).serve(options);
+const stop = new AbortController();
+for (const [signal, code] of Object.entries({ SIGHUP: 129, SIGINT: 130, SIGTERM: 143 })) {
+  process.on(signal, () => {
+    process.exitCode = code;
+    stop.abort();
+  });
+}
 const scratch = await mkdtemp(join(tmpdir(), 'seedit-m2-'));
 const appOrigin = 'http://127.0.0.1:18562';
 const root = join(cwd, scenario === 'disabled' ? 'build' : '.cache/build-m2');
@@ -204,13 +211,14 @@ const server = createServer(async (req, res) => {
   }
 });
 
-const pw = async (command, args) => {
-  const { stdout } = await execute(command, args, { cwd, maxBuffer: 8 * 1024 * 1024, timeout: 240_000 }).catch((error) => {
+const pw = async (command, args, signal) => {
+  const { stdout } = await execute(command, args, { cwd, maxBuffer: 8 * 1024 * 1024, timeout: 240_000, signal }).catch((error) => {
     throw new Error('Failed to run ' + command + ' (' + error.code + ') ' + String(error.stderr).slice(0, 300));
   });
   return stdout;
 };
 
+let opening = false;
 let opened = false;
 try {
   console.log('Verifying ' + scenario + ' in ' + root + ' with ' + engine + ' on ' + appOrigin);
@@ -241,13 +249,18 @@ try {
   // Firefox discards control across navigations in a private window. The
   // macOS Playwright WebKit build cannot read Cache Storage in a disk profile.
   const profile = scenario === 'offline' && engine === 'firefox' ? ['--profile=' + join(scratch, 'seedit-browser')] : [];
+  // Let the wrapper finish acquiring its slot before closing the exact
+  // session. Only interrupt the run itself, never the cleanup command.
+  stop.signal.throwIfAborted();
+  opening = true;
   await pw('./scripts/pw-session.sh', ['open', '--wait=150', session, 'about:blank', '--browser=' + engine, ...profile]);
   opened = true;
   const options = { appOrigin, control, evidence, scenario };
   // The installed CLI accepts run-code as a positional function argument.
   const flow = scenario === 'disabled' ? runDisabled : scenario === 'interrupted' ? runInterrupted : runDiscussion;
   const source = 'async page => (' + flow.toString() + ')(page, ' + JSON.stringify(options) + ')';
-  const output = await pw('playwright-cli', ['-s=' + session, 'run-code', source]);
+  stop.signal.throwIfAborted();
+  const output = await pw('playwright-cli', ['-s=' + session, 'run-code', source], stop.signal);
   const result = output.split('### Ran Playwright code')[0].trim();
   if (!result.includes('"passed":true')) throw new Error(result.replaceAll(control, '[fixture]').slice(0, 1800));
   if (scenario === 'disabled') {
@@ -255,16 +268,21 @@ try {
     console.log('Missing optional illustrations handled:', missingIllustrations);
   }
   console.log(result);
+} catch (error) {
+  if (!stop.signal.aborted) throw error;
 } finally {
   installing?.resolve();
   delayedShell?.resume.resolve();
   try {
-    if (opened) await pw('./scripts/pw-session.sh', ['close', session]);
+    if (opened || (opening && stop.signal.aborted)) await pw('./scripts/pw-session.sh', ['close', session]);
   } finally {
     server.close();
     server.closeAllConnections();
-    for (const service of services) await service?.close();
-    await fixture?.close();
-    await rm(scratch, { recursive: true, force: true });
+    try {
+      const closed = await Promise.allSettled([...services.map((service) => service?.close()), fixture?.close()]);
+      if (closed.some((result) => result.status === 'rejected')) throw new Error('Verification shutdown failed. Check this run’s local services.');
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
   }
 }
