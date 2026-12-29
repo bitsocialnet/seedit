@@ -16,11 +16,10 @@ import {
   readForgeHosting,
   signWithAccountKey,
 } from './forge-hosting';
-import { getPublishedProfileRecord } from './utils/author-profile-utils';
+import { getPublishedProfileRecord, isAuthorKey } from './utils/author-profile-utils';
 
 type Identity = { id: string; author: string };
 type CurrentAccount = () => Account;
-const authorKey = /^12D3KooW[1-9A-HJ-NP-Za-km-z]{44}$/;
 class IdentityError extends Error {
   constructor(readonly code: string) {
     super(code);
@@ -31,7 +30,7 @@ const activeAccount = ({ activeAccountId, accounts } = accountsStore.getState())
   if (!NATIVE_DMS_ENABLED || !activeAccountId) return;
   const account = accounts[activeAccountId];
   const signer = account?.signer;
-  if (account?.id !== activeAccountId || !account.pkc || signer?.type !== 'ed25519' || !signer.privateKey || !authorKey.test(signer.address)) return;
+  if (account?.id !== activeAccountId || !account.pkc || signer?.type !== 'ed25519' || !signer.privateKey || !isAuthorKey(signer.address)) return;
   const { browsingGuest, signedIn, authKeys, profile, bindings, imported } = readForgeHosting(account);
   if (browsingGuest || (signedIn && !authKeys[signedIn.service.node ?? signedIn.service.api])) return;
   if (!signedIn && !imported && (profile || bindings?.length)) return;
@@ -130,7 +129,7 @@ const grantMessage = (bytes: Uint8Array, author: string) => {
 
 const readProfile = async (current: CurrentAccount, peer: string) => {
   const account = current();
-  if (!authorKey.test(peer)) throw new IdentityError('invalid-author');
+  if (!isAuthorKey(peer)) throw new IdentityError('invalid-author');
   if (account.blockedAddresses?.[peer]) throw new IdentityError('blocked');
   const community: Community = await account.pkc.getCommunity({ publicKey: peer, abortSignal: AbortSignal.timeout(8500) });
   if (current().blockedAddresses?.[peer]) throw new IdentityError('blocked');

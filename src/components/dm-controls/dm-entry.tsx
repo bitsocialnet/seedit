@@ -2,9 +2,8 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Comment } from '@bitsocial/bitsocial-react-hooks';
 import type useAuthorProfile from '../../hooks/use-author-profile';
-import { isAuthorKey } from '../../hooks/use-author-profile-address';
 import { beginDirectMessage, isDmPeerHidden, watchDmOwner } from '../../lib/dm-navigation';
-import { getProfileSigner, isHiddenProfileEntry } from '../../lib/utils/author-profile-utils';
+import { getProfileSigner, isAuthorKey, isHiddenProfileEntry } from '../../lib/utils/author-profile-utils';
 
 type Profile = Pick<ReturnType<typeof useAuthorProfile>, 'address' | 'profileResolution' | 'profileStatus' | 'isOtherAuthor' | 'blocked'>;
 type DmEntryProps = ({ post: Comment } | { profile: Profile }) & { children: (start: () => void) => ReactNode };

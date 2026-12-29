@@ -19,6 +19,7 @@ import {
   getProfileOrigins,
   getPublishedProfileRecord,
   getVerifiedOrigins,
+  isAuthorKey,
   isHiddenProfileEntry,
   isMissingProfileCached,
 } from '../lib/utils/author-profile-utils';
@@ -27,7 +28,7 @@ import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
 import { estimateAuthorKarma } from '../lib/utils/user-utils';
 import { isModeratorRole } from '../lib/utils/post-utils';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
-import { isAuthorKey, useAuthorProfileAddress } from './use-author-profile-address';
+import { useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
 import { useSignIn } from './use-sign-in';
 import useVisibleAccountCommunities from './use-visible-account-communities';
