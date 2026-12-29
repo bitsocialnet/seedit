@@ -12,6 +12,7 @@ import Sidebar from './sidebar';
 const testState = vi.hoisted(() => ({
   blocked: false,
   accountReady: true,
+  activeId: 'alice',
   loading: false,
   community: {} as Partial<Community>,
   saveAccount: vi.fn(),
@@ -33,15 +34,16 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 }));
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
-vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js', () => ({
-  default: { getState: () => ({ activeAccountId: 'alice', accounts: { alice: { id: 'alice', subscriptions: ['recent.bso'], author: { address: 'author.bso' } } } }) },
-}));
 vi.mock('../../hooks/use-community-subtitles', () => ({ default: () => [] }));
 vi.mock('../../hooks/use-is-mobile', () => ({ default: () => false }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: false, isOnlineStatusLoading: testState.loading }) }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () => ({ codes: [] }) }));
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: true }) }));
+vi.mock('../../hooks/use-sign-in', () => ({
+  getActiveAccount: () => ({ id: testState.activeId, subscriptions: ['recent.bso'], author: { address: 'author.bso' } }),
+  useRequireSignIn: () => () => true,
+  useSignIn: () => ({ available: true }),
+}));
 vi.mock('../community-reachability-alert', () => ({ default: () => null }));
 vi.mock('../faq', () => ({ default: () => null }));
 vi.mock('../loading-ellipsis', () => ({ default: ({ string }: { string: string }) => <span>{string}</span> }));
@@ -89,6 +91,7 @@ describe('Sidebar block confirmation', () => {
     container.remove();
     testState.blocked = false;
     testState.accountReady = true;
+    testState.activeId = 'alice';
     testState.loading = false;
     testState.community = {};
     testState.block.mockReset();
@@ -133,6 +136,16 @@ describe('Sidebar block confirmation', () => {
       author: { address: 'author.bso' },
       'seeditAuthorFlair:community-key': { text: 'helper' },
     });
+  });
+
+  it('does not apply the open picker to an account that has since signed in', async () => {
+    testState.community = { publicKey: 'key', features: { authorFlairs: true }, flairs: { author: [{ text: 'helper' }] } };
+    await clickText('go to second');
+    await act(async () => container.querySelectorAll<HTMLInputElement>('input[type=radio]')[1].click());
+    testState.activeId = 'bob';
+    await act(async () => container.querySelector<HTMLButtonElement>('details button')?.click());
+    expect(testState.saveAccount).not.toHaveBeenCalled();
+    expect(container.querySelector('details [role=alert]')?.textContent).toBe('author_flair_failed');
   });
 
   it('can show a cached moderation team while the active account is loading', async () => {

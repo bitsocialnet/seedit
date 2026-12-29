@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setAccount, useAccount, type Community } from '@bitsocial/bitsocial-react-hooks';
-import { useRequireSignIn } from '../../hooks/use-sign-in';
+import { getActiveAccount, useRequireSignIn } from '../../hooks/use-sign-in';
 import { authorFlairKey, offeredAuthorFlairs, selectedAuthorFlair, type PublicationFlair } from '../../lib/utils/publication-flairs';
 import { queueAccountWrite } from '../../stores/forge-account-write';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
@@ -10,11 +10,10 @@ import styles from './author-flair.module.css';
 
 const saveAuthorFlair = (id: string, publicKey: string, flair?: PublicationFlair) =>
   queueAccountWrite(async () => {
-    const { default: accounts } = await import('@bitsocial/bitsocial-react-hooks/dist/stores/accounts/accounts-store.js');
-    const { activeAccountId, accounts: current } = accounts.getState();
-    if (activeAccountId !== id || !current[id]) throw new Error('Account changed');
+    const current = getActiveAccount();
+    if (current?.id !== id) throw new Error('Account changed');
     if (flair?.expiresAt !== undefined && flair.expiresAt <= Date.now() / 1000) throw new Error('Flair unavailable');
-    const next = { ...current[id] };
+    const next = { ...current };
     const key = authorFlairKey(publicKey);
     if (flair) next[key] = flair;
     else delete next[key];

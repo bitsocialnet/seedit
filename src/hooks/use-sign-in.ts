@@ -26,7 +26,7 @@ import { createProfileOnForge, updateForgeHosting, useCreatesOnDefaultHost } fro
 type StoredAccount = Record<string, any>;
 
 const getAccounts = (): Record<string, StoredAccount> => accountsStore.getState().accounts ?? {};
-const getActiveAccount = (): StoredAccount | undefined => {
+export const getActiveAccount = (): StoredAccount | undefined => {
   const { activeAccountId } = accountsStore.getState();
   return activeAccountId ? getAccounts()[activeAccountId] : undefined;
 };
