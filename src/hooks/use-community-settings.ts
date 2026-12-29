@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import isEqual from 'lodash/isEqual';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   deleteCommunity,
@@ -39,6 +40,17 @@ const runsOnDesktop = (account: Record<string, any> | undefined, address?: strin
   if (!isDesktopRpc(Object.keys(account.pkc?.clients?.pkcRpcClients ?? {}))) return false;
   const entries = account.pkc?.communities;
   return Array.isArray(entries) && entries.some((entry) => entry?.address === address && entry.publicKey === publicKey);
+};
+
+// The node replaces suggested as a unit. Follow changes on the node except for fields the owner edited or cleared.
+const refreshSuggested = (previous: Record<string, unknown> = {}, draft: Record<string, unknown> = {}, latest: Record<string, unknown> = {}) => {
+  const keys = new Set([...Object.keys(draft), ...Object.keys(latest)]);
+  return Object.fromEntries(
+    [...keys].flatMap((key) => {
+      const source = isEqual(draft[key], previous[key]) ? latest : draft;
+      return Object.hasOwn(source, key) ? [[key, source[key]]] : [];
+    }),
+  );
 };
 
 /** A features edit replaces the entire object. Apply only changed fields to the latest record. */
@@ -213,6 +225,12 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
     if (isCreating || !hasLoaded) return;
     const draft = useCommunitySettingsStore.getState();
     if (draft.communityAddress === communityAddress) {
+      // The JSON editor shows and submits the whole document. Never rewrite its text as the owner types.
+      if (!pathname.endsWith('/settings/editor') && !isEqual(draft.recordSuggested, suggested)) {
+        const updated = refreshSuggested(draft.recordSuggested, draft.suggested, suggested);
+        if (isEqual(updated, draft.suggested)) useCommunitySettingsStore.setState({ recordSuggested: suggested });
+        else setDraft({ recordSuggested: suggested, suggested: updated });
+      }
       if (draft.recordAddress === address) return;
       if (draft.address === draft.currentAddress && draft.address !== address) setDraft({ address });
       useCommunitySettingsStore.setState({ currentAddress: address, recordAddress: address });
@@ -224,6 +242,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       description: description ?? '',
       address,
       suggested: suggested ?? {},
+      recordSuggested: suggested,
       rules: rules ?? [],
       roles: roles ?? {},
       settings: settings ?? {},
@@ -232,7 +251,7 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       currentAddress: address,
       recordAddress: address,
     });
-  }, [isCreating, hasLoaded, communityAddress, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
+  }, [isCreating, hasLoaded, communityAddress, pathname, title, description, address, suggested, rules, roles, settings, challenges, resetDraft, setDraft]);
 
   // the hooks catch save and create errors and report them only through onError and a later render, so the actions
   // read the outcome of the call they awaited from this ref

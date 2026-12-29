@@ -36,6 +36,8 @@
 
 .controls .picker {
   cursor: pointer;
+  filter: none;
+  border: 1px solid var(--m-border-strong, var(--border-text));
   box-sizing: border-box;
   width: 42px;
   min-width: 42px;

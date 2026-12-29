@@ -192,6 +192,35 @@ describe('ModernCommunitySettings', () => {
     vi.unstubAllEnvs();
   });
 
+  it('keeps new suggestions from the node while the owner edits a color and removes a banner', async () => {
+    const initial = { language: 'ja', bannerUrl: 'https://art.test/cover', primaryColor: '#006622', stale: 'remove' };
+    testState.community.suggested = initial;
+    await render();
+    const field = (name: string) => container.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+    await type(field('primaryColor'), '#8a151a');
+    await type(field('bannerUrl'), '');
+
+    testState.community.suggested = {
+      language: 'it',
+      primaryColor: initial.primaryColor,
+      bannerUrl: initial.bannerUrl,
+      backgroundUrl: 'https://art.test/sky',
+      other: { keep: true },
+    };
+    await render();
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    const saved = { primaryColor: '#8a151a', language: 'it', backgroundUrl: 'https://art.test/sky', other: { keep: true } };
+    expect(testState.lastEditOptions?.suggested).toEqual(saved);
+    expect(field('backgroundUrl').value).toBe('https://art.test/sky');
+    expect(field('bannerUrl').value).toBe('');
+
+    // Once the saved record arrives, the owner can still restore the original color.
+    testState.community.suggested = saved;
+    await render();
+    await type(field('primaryColor'), initial.primaryColor);
+    expect(testState.lastEditOptions?.suggested).toEqual({ ...saved, primaryColor: initial.primaryColor });
+  });
+
   it('changes and clears only the selected community appearance fields', async () => {
     const suggested = { language: 'ja', avatarUrl: 'https://art.test/icon', other: { keep: true } };
     testState.community.suggested = suggested;
@@ -715,6 +744,29 @@ describe('ModernCommunitySettings', () => {
       expect(container.textContent).toContain('community_key_on_other_device');
       expect(container.querySelector('input[type="file"][accept=".json"]')).not.toBeNull();
       expect(container.textContent).not.toContain('community_backup');
+    });
+
+    it('validates a new community’s artwork in advanced options before sending it to the host', async () => {
+      testState.pathname = '/communities/create';
+      testState.rpcState = 'disconnected';
+      testState.community = {};
+      testState.createsOnDefaultHost = true;
+      testState.defaultHostState = { status: 'connected', challenges: hostChallenges };
+      testState.hostCreate.mockResolvedValue({ address: 'new.bso', start: vi.fn().mockResolvedValue(undefined) });
+      await render();
+      await type(container.querySelector<HTMLInputElement>('input[aria-labelledby="title-title"]')!, 'New community');
+      const banner = container.querySelector<HTMLInputElement>('#community-bannerUrl')!;
+      await act(async () => banner.closest('details')!.querySelector('summary')!.click());
+      await type(banner, 'http://art.test/cover');
+      await act(async () => container.querySelector('form')!.requestSubmit());
+      expect(testState.hostCreate).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('community_appearance_format');
+
+      await type(banner, 'https://art.test/cover');
+      await type(container.querySelector<HTMLInputElement>('#community-primaryColor')!, '#1555aa');
+      await act(async () => container.querySelector('form')!.requestSubmit());
+      expect(testState.hostCreate).toHaveBeenCalledOnce();
+      expect(testState.hostCreate.mock.calls[0][0].suggested).toEqual({ primaryColor: '#1555aa', bannerUrl: 'https://art.test/cover' });
     });
 
     it('creates a community there when the account runs no node, guarded by Spam Blocker, then opens it', async () => {
