@@ -699,5 +699,5 @@
   "community_background_url": "URL dello sfondo del banner",
   "community_appearance_format": "Usa #RRGGBB per i colori e link HTTPS per le immagini. Svuota un campo per ripristinarlo.",
   "show_community_appearance": "Mostra i colori e i banner delle comunità",
-  "community_appearance_privacy": "I banner e le immagini di sfondo vengono caricati da siti scelti dalla comunità. Questi siti possono vedere il tuo indirizzo IP."
+  "community_appearance_privacy": "Le icone, i banner e le immagini di sfondo vengono caricati da siti scelti dalla comunità. Questi siti possono vedere il tuo indirizzo IP."
 }

@@ -699,5 +699,5 @@
   "community_background_url": "URL pozadí banneru",
   "community_appearance_format": "Barvy zadávejte ve formátu #RRGGBB a odkazy na obrázky přes HTTPS. Vymazáním pole obnovíte výchozí hodnotu.",
   "show_community_appearance": "Zobrazovat barvy a bannery komunit",
-  "community_appearance_privacy": "Obrázky bannerů a pozadí se načítají z webů vybraných komunitou. Tyto weby vidí vaši IP adresu."
+  "community_appearance_privacy": "Ikony, bannery a obrázky na pozadí se načítají z webů vybraných komunitou. Tyto weby vidí vaši IP adresu."
 }

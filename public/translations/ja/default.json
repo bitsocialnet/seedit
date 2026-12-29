@@ -699,5 +699,5 @@
   "community_background_url": "バナー背景のURL",
   "community_appearance_format": "色は #RRGGBB 形式、画像は HTTPS リンクで指定してください。入力欄を空にすると初期値に戻ります。",
   "show_community_appearance": "コミュニティの色とバナーを表示",
-  "community_appearance_privacy": "バナーや背景画像はコミュニティが選んだサイトから読み込まれます。これらのサイトにはあなたの IP アドレスが伝わります。"
+  "community_appearance_privacy": "アイコン、バナー、背景画像はコミュニティが選んだサイトから読み込まれます。これらのサイトにはあなたの IP アドレスが伝わります。"
 }

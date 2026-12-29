@@ -699,5 +699,5 @@
   "community_background_url": "URL til bannerbakgrunnen",
   "community_appearance_format": "Bruk #RRGGBB for farger og HTTPS-lenker til bilder. Tøm et felt for å tilbakestille det.",
   "show_community_appearance": "Vis fellesskapenes farger og bannere",
-  "community_appearance_privacy": "Bannere og bakgrunnsbilder lastes fra nettsteder som fellesskapet velger. Disse nettstedene kan se IP-adressen din."
+  "community_appearance_privacy": "Ikoner, bannere og bakgrunnsbilder lastes fra nettsteder som fellesskapet velger. Disse nettstedene kan se IP-adressen din."
 }

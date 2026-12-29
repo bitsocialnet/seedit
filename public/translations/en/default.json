@@ -707,5 +707,5 @@
   "community_background_url": "Banner background URL",
   "community_appearance_format": "Use #RRGGBB for colors and HTTPS links for images. Clear a field to reset it.",
   "show_community_appearance": "Show community colors and banners",
-  "community_appearance_privacy": "Banner and background images load from sites chosen by the community. These sites can see your IP address."
+  "community_appearance_privacy": "Icons, banners and background images load from sites chosen by the community. These sites can see your IP address."
 }

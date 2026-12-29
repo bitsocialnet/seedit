@@ -698,5 +698,5 @@
   "community_background_url": "Bannerin taustan URL-osoite",
   "community_appearance_format": "Käytä väreissä muotoa #RRGGBB ja kuvissa HTTPS-linkkejä. Tyhjennä kenttä palauttaaksesi oletusarvon.",
   "show_community_appearance": "Näytä yhteisöjen värit ja bannerit",
-  "community_appearance_privacy": "Bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi."
+  "community_appearance_privacy": "Kuvakkeet, bannerit ja taustakuvat ladataan yhteisön valitsemilta sivustoilta. Ne voivat nähdä IP-osoitteesi."
 }

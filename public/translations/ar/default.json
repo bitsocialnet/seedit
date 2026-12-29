@@ -699,5 +699,5 @@
   "community_background_url": "رابط خلفية الغلاف",
   "community_appearance_format": "استخدم ‎#RRGGBB للألوان وروابط HTTPS للصور. أفرغ الحقل لإعادة ضبطه.",
   "show_community_appearance": "عرض ألوان المجتمعات وصور أغلفتها",
-  "community_appearance_privacy": "تُحمّل صور الغلاف والخلفية من مواقع يختارها المجتمع. يمكن لهذه المواقع رؤية عنوان IP الخاص بك."
+  "community_appearance_privacy": "تُحمّل الأيقونات وصور الغلاف والخلفية من مواقع يختارها المجتمع. يمكن لهذه المواقع رؤية عنوان IP الخاص بك."
 }

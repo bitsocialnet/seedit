@@ -699,5 +699,5 @@
   "community_background_url": "URL nền ảnh bìa",
   "community_appearance_format": "Dùng #RRGGBB cho màu và liên kết HTTPS cho hình ảnh. Xóa nội dung một trường để khôi phục giá trị mặc định.",
   "show_community_appearance": "Hiển thị màu sắc và ảnh bìa của cộng đồng",
-  "community_appearance_privacy": "Ảnh bìa và ảnh nền được tải từ các trang web do cộng đồng chọn. Các trang web này có thể thấy địa chỉ IP của bạn."
+  "community_appearance_privacy": "Biểu tượng, ảnh bìa và ảnh nền được tải từ các trang web do cộng đồng chọn. Các trang web này có thể thấy địa chỉ IP của bạn."
 }

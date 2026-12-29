@@ -699,5 +699,5 @@
   "community_background_url": "URL-ja e sfondit të banderolës",
   "community_appearance_format": "Përdor #RRGGBB për ngjyrat dhe lidhje HTTPS për imazhet. Zbraz fushën për të rikthyer vlerën fillestare.",
   "show_community_appearance": "Shfaq ngjyrat dhe banderolat e komuniteteve",
-  "community_appearance_privacy": "Banderolat dhe imazhet e sfondit ngarkohen nga faqe që zgjedh komuniteti. Këto faqe mund të shohin adresën tënde IP."
+  "community_appearance_privacy": "Ikonat, banderolat dhe imazhet e sfondit ngarkohen nga faqe që zgjedh komuniteti. Këto faqe mund të shohin adresën tënde IP."
 }
