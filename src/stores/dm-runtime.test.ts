@@ -65,7 +65,7 @@ const client = () =>
     revoke: vi.fn(async () => data.route),
     replace: vi.fn(async () => data.route),
     status: vi.fn(async () => data),
-    queue: vi.fn(async () => 'new-message'),
+    queue: vi.fn<DmClient['queue']>(async () => 'new-message'),
     flush: vi.fn(async () => data.outbox),
     pull: vi.fn(async () => ({ ...data, rejected: [] as string[] })),
     decide: vi.fn(async (_author: string, _decision: DmDecision) => data),
@@ -569,6 +569,7 @@ describe('private inbox lifecycle', () => {
     expect(activeAfterCommit).toBe(alice.author);
     expect(get().drafts[peer]).toBe('');
     expect(get().error).toBeUndefined();
+    expect(box.queue).toHaveBeenCalledWith(peer, 'committed');
     await sendDm();
     expect(box.queue).toHaveBeenCalledOnce();
   });
