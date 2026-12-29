@@ -493,7 +493,7 @@ const ModernCommunitySettings = () => {
           <CreationOptions isCreating={isCreating}>
             {!isAuthorProfile && !isReadOnly && (
               <SettingsSection id='community-appearance' title={t('community_appearance')}>
-                <AppearanceFields inputClassName={settingsStyles.input} />
+                <AppearanceFields inputClassName={settingsStyles.input} buttonClassName={modernStyles.secondaryButton} />
               </SettingsSection>
             )}
             <GalleryLimitField features={features} isReadOnly={isReadOnly} />

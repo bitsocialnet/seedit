@@ -11,7 +11,7 @@ const fields = [
   ['backgroundUrl', 'community_background_url'],
 ] as const;
 
-export const AppearanceFields = ({ inputClassName }: { inputClassName?: string }) => {
+export const AppearanceFields = ({ inputClassName, buttonClassName }: { inputClassName?: string; buttonClassName?: string }) => {
   const { t } = useTranslation();
   const suggested = useCommunitySettingsStore((state) => state.suggested);
   const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
@@ -29,6 +29,8 @@ export const AppearanceFields = ({ inputClassName }: { inputClassName?: string }
       <p id='appearance-format'>{t('community_appearance_format')}</p>
       {fields.map(([field, label]) => {
         const color = field === 'primaryColor' || field === 'secondaryColor';
+        // A native picker never shows an empty value and won't emit a change when its initial color is chosen.
+        const initialColor = field === 'primaryColor' ? '#000000' : '#ffffff';
         const value = typeof suggested?.[field] === 'string' ? suggested[field] : '';
         const id = `community-${field}`;
         return (
@@ -50,15 +52,23 @@ export const AppearanceFields = ({ inputClassName }: { inputClassName?: string }
                 value={value}
                 onChange={(event) => update(field, event.target.value)}
               />
-              {color && (
-                <input
-                  aria-label={t(label)}
-                  className={styles.picker}
-                  type='color'
-                  value={isAppearanceColor(value) ? value : field === 'primaryColor' ? '#000000' : '#ffffff'}
-                  onChange={(event) => update(field, event.target.value)}
-                />
-              )}
+              {color &&
+                (isAppearanceColor(value) ? (
+                  <input aria-label={t(label)} className={styles.picker} type='color' value={value} onChange={(event) => update(field, event.target.value)} />
+                ) : (
+                  <button
+                    type='button'
+                    className={buttonClassName ? `${styles.useColor} ${buttonClassName}` : styles.useColor}
+                    dir='ltr'
+                    aria-label={`${t('add')} ${t(label)} ${initialColor}`}
+                    onClick={() => {
+                      update(field, initialColor);
+                      document.getElementById(id)?.focus();
+                    }}
+                  >
+                    + {initialColor}
+                  </button>
+                ))}
             </div>
           </div>
         );

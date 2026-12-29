@@ -228,8 +228,9 @@ const useCommunitySettings = ({ onCreated }: { onCreated?: (address: string) => 
       // The JSON editor shows and submits the whole document. Never rewrite its text as the owner types.
       if (!pathname.endsWith('/settings/editor') && !isEqual(draft.recordSuggested, suggested)) {
         const updated = refreshSuggested(draft.recordSuggested, draft.suggested, suggested);
-        if (isEqual(updated, draft.suggested)) useCommunitySettingsStore.setState({ recordSuggested: suggested });
-        else setDraft({ recordSuggested: suggested, suggested: updated });
+        // setDraft skips undefined values, but removing all suggestions must also clear the comparison record.
+        useCommunitySettingsStore.setState({ recordSuggested: suggested });
+        if (!isEqual(updated, draft.suggested)) setDraft({ suggested: updated });
       }
       if (draft.recordAddress === address) return;
       if (draft.address === draft.currentAddress && draft.address !== address) setDraft({ address });

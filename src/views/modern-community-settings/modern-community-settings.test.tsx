@@ -192,6 +192,46 @@ describe('ModernCommunitySettings', () => {
     vi.unstubAllEnvs();
   });
 
+  it('keeps re-entered settings after another owner removes all suggestions', async () => {
+    testState.community.suggested = { primaryColor: '#006622', bannerUrl: 'https://art.test/cover' };
+    await render();
+    const field = container.querySelector<HTMLInputElement>('#community-primaryColor')!;
+    await type(field, '#400000');
+    testState.community.suggested = undefined;
+    await render();
+    expect(testState.lastEditOptions?.suggested).toEqual({ primaryColor: '#400000' });
+    await type(field, '#006622');
+    testState.community.title = 'Newer record';
+    await render();
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.lastEditOptions?.suggested).toEqual({ primaryColor: '#006622' });
+    expect(field.value).toBe('#006622');
+  });
+
+  it('offers black and white as explicit choices for unset colors and keeps the selected color editable', async () => {
+    await render();
+    const primary = container.querySelector<HTMLInputElement>('#community-primaryColor')!;
+    const secondary = container.querySelector<HTMLInputElement>('#community-secondaryColor')!;
+    expect(container.querySelector('input[type="color"]')).toBeNull();
+    for (const [field, hex] of [
+      [primary, '#000000'],
+      [secondary, '#ffffff'],
+    ] as const) {
+      expect(field.value).toBe('');
+      const select = field.parentElement!.querySelector('button')!;
+      expect(select.textContent).toContain(hex);
+      await act(async () => select.click());
+      expect(document.activeElement).toBe(field);
+      expect(field.value).toBe(hex);
+      expect(field.parentElement!.querySelector<HTMLInputElement>('input[type="color"]')?.value).toBe(hex);
+    }
+
+    expect(testState.lastEditOptions?.suggested).toEqual({ primaryColor: '#000000', secondaryColor: '#ffffff' });
+    await type(primary, '');
+    expect(primary.parentElement!.querySelector('button')?.textContent).toContain('#000000');
+    expect(testState.lastEditOptions?.suggested).toEqual({ secondaryColor: '#ffffff' });
+  });
+
   it('keeps new suggestions from the node while the owner edits a color and removes a banner', async () => {
     const initial = { language: 'ja', bannerUrl: 'https://art.test/cover', primaryColor: '#006622', stale: 'remove' };
     testState.community.suggested = initial;

@@ -34,11 +34,24 @@
   box-shadow: var(--box-shadow-input);
 }
 
-.controls .picker {
+.controls .useColor {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+  padding: 2px 6px;
+}
+
+.controls .picker,
+.controls .useColor {
   cursor: pointer;
   filter: none;
   border: 1px solid var(--m-border-strong, var(--border-text));
   box-sizing: border-box;
+}
+
+.controls .picker {
   width: 42px;
   min-width: 42px;
   height: auto;
