@@ -139,6 +139,19 @@ describe('MediaHostingSettings', () => {
     expect(useMediaHostingStore.getState().providerOrder).toEqual(['imgbb', 'imgur']);
   });
 
+  it('starts priority with just the current host even after customizing a different list', () => {
+    vi.mocked(getMediaHostingRuntime).mockReturnValue('electron');
+    render();
+    act(() => radio('random')!.click());
+    act(() => container.querySelector<HTMLInputElement>('input[type="checkbox"][value="catbox"]')!.click());
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['forge', 'imgur', 'imgbb']);
+
+    act(() => radio('catbox')!.click());
+    act(() => radio('ordered')!.click());
+    expect(useMediaHostingStore.getState().providerOrder).toEqual(['catbox']);
+    expect(Array.from(container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'), (input) => input.value)).toEqual(['catbox']);
+  });
+
   it('starts a new ordered list with the current provider and allows adding another', () => {
     vi.mocked(getMediaHostingRuntime).mockReturnValue('electron');
     render();

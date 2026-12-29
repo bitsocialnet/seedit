@@ -30,7 +30,7 @@ const useMediaHostingOptions = () => {
     selectedProviders,
     selectRandom: () => setUploadMode('random'),
     // Entering priority mode from a single host does not opt in to sharing a file with any other host.
-    selectOrdered: () => setProviderOrder(providerOrder ?? selectedProviders, 'ordered'),
+    selectOrdered: () => setProviderOrder(mode === 'none' ? (providerOrder ?? []) : selectedProviders, 'ordered'),
     toggleProvider: (id: ProviderId) => {
       const updated = selectedProviders.includes(id) ? selectedProviders.filter((item) => item !== id) : [...selectedProviders, id];
       setProviderOrder(updated, mode === 'random' ? 'random' : 'ordered');
