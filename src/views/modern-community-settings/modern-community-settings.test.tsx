@@ -192,6 +192,78 @@ describe('ModernCommunitySettings', () => {
     vi.unstubAllEnvs();
   });
 
+  it('lets accepted fields follow the node even if the owner edited another field before verification', async () => {
+    testState.community.suggested = { bannerUrl: 'https://art.test/a' };
+    await render();
+    const banner = container.querySelector<HTMLInputElement>('#community-bannerUrl')!;
+    const primary = container.querySelector<HTMLInputElement>('#community-primaryColor')!;
+    await type(banner, '');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    const verifyEarlier = testState.lastEditOptions?.onChallengeVerification;
+    await type(primary, '#345678');
+    await act(async () => verifyEarlier({ challengeSuccess: true }));
+    testState.community.suggested = {};
+    await render();
+    testState.community.suggested = { bannerUrl: 'https://art.test/new', language: 'ja' };
+    await render();
+    expect(banner.value).toBe('https://art.test/new');
+    expect(primary.value).toBe('#345678');
+    expect(testState.lastEditOptions?.suggested).toEqual({ bannerUrl: 'https://art.test/new', language: 'ja', primaryColor: '#345678' });
+  });
+
+  it('keeps unsaved clears and selections through matching records until an edit is accepted', async () => {
+    testState.community.suggested = { bannerUrl: 'https://art.test/a', primaryColor: '#006622' };
+    await render();
+    const banner = container.querySelector<HTMLInputElement>('#community-bannerUrl')!;
+    const primary = container.querySelector<HTMLInputElement>('#community-primaryColor')!;
+    await type(banner, '');
+    await type(primary, '#000000');
+
+    // Another edit matches both fields temporarily and then restores a different banner and color.
+    testState.community.suggested = { primaryColor: '#000000' };
+    await render();
+    testState.community.suggested = { bannerUrl: 'https://art.test/b', primaryColor: '#123456', language: 'ja' };
+    await render();
+    expect(banner.value).toBe('');
+    expect(primary.value).toBe('#000000');
+    expect(testState.lastEditOptions?.suggested).toEqual({ primaryColor: '#000000', language: 'ja' });
+
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    await act(async () => testState.lastEditOptions?.onChallengeVerification({ challengeSuccess: false }));
+    testState.community.suggested = { primaryColor: '#000000', language: 'it' };
+    await render();
+    testState.community.suggested = { bannerUrl: 'https://art.test/c', language: 'it' };
+    await render();
+    expect(banner.value).toBe('');
+    expect(primary.value).toBe('#000000');
+
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    await act(async () => testState.lastEditOptions?.onChallengeVerification({ challengeSuccess: true }));
+    testState.community.suggested = { primaryColor: '#000000', language: 'it' };
+    await render();
+    testState.community.suggested = { bannerUrl: 'https://art.test/d', primaryColor: '#654321' };
+    await render();
+    expect(banner.value).toBe('https://art.test/d');
+    expect(primary.value).toBe('#654321');
+  });
+
+  it('does not release a newer clear when a delayed verification accepts the earlier draft', async () => {
+    testState.community.suggested = { bannerUrl: 'https://art.test/a' };
+    await render();
+    const banner = container.querySelector<HTMLInputElement>('#community-bannerUrl')!;
+    await type(banner, 'https://art.test/b');
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    const verifyEarlier = testState.lastEditOptions?.onChallengeVerification;
+    await type(banner, '');
+    await act(async () => verifyEarlier({ challengeSuccess: true }));
+    testState.community.suggested = {};
+    await render();
+    testState.community.suggested = { bannerUrl: 'https://art.test/b' };
+    await render();
+    expect(banner.value).toBe('');
+    expect(testState.lastEditOptions?.suggested).toEqual({});
+  });
+
   it('keeps re-entered settings after another owner removes all suggestions', async () => {
     testState.community.suggested = { primaryColor: '#006622', bannerUrl: 'https://art.test/cover' };
     await render();

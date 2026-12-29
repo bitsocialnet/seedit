@@ -13,6 +13,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   account: { author: { address: 'owner.bso' } },
   community: {} as Record<string, any>,
+  pathname: '/s/example.bso/settings/editor',
   rpc: { state: 'connected', pkcRpcSettings: { challenges: {} } },
   lastEditOptions: undefined as Record<string, any> | undefined,
   publishCommunityEdit: vi.fn().mockResolvedValue(undefined),
@@ -40,7 +41,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to, className }: { children: React.ReactNode; to: string; className?: string }) => createElement('a', { href: to, className }, children),
-  useLocation: () => ({ pathname: '/s/example.bso/settings/editor', hash: '' }),
+  useLocation: () => ({ pathname: testState.pathname, hash: '' }),
   useNavigate: () => vi.fn(),
   useParams: () => ({ communityAddress: 'example.bso' }),
 }));
@@ -71,6 +72,7 @@ const type = async (value: string) => {
 describe('ModernCommunityDataEditor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.pathname = '/s/example.bso/settings/editor';
     testState.community = {
       address: 'example.bso',
       createdAt: 1,
@@ -87,6 +89,19 @@ describe('ModernCommunityDataEditor', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it.each(['/s/example.bso/settings/editor', '/s/example.bso/settings/editor/'])('preserves the full JSON draft at %s', async (pathname) => {
+    testState.pathname = pathname;
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const edited = JSON.stringify({ ...JSON.parse(editor().value), suggested: { primaryColor: 'red' } });
+    await type(edited);
+    testState.community.suggested = { primaryColor: '#445566', language: 'es' };
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    expect(editor().value).toBe(edited);
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.suggested).toEqual({ primaryColor: 'red', avatarUrl: 'https://example.com/avatar.png' });
   });
 
   it('edits the shared draft as typed, undoes back to it, and saves without dropping the hidden avatar', async () => {

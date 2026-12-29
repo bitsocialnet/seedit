@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { AppearanceField } from '../lib/utils/community-appearance';
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import {
   getChallengesOptions,
@@ -25,17 +26,24 @@ export const useChallengeAddressDraft = (exclude: ChallengeExclude) => {
   return { value: matches ? typed : stored.map(getDisplayAddress).join(', '), setTyped };
 };
 
-/** The profile picture in the shared settings draft; pkc-js replaces suggested as one object. */
-export const useProfileAvatarDraft = () => {
+/** The node replaces suggested as a unit. Remember the owner's choices even when an incoming record temporarily matches them. */
+export const useAppearanceDraft = () => {
   const suggested = useCommunitySettingsStore((state) => state.suggested);
-  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  const update = (field: AppearanceField, value: string) => {
+    const draft = useCommunitySettingsStore.getState();
+    const next = { ...draft.suggested };
+    if (value.trim()) next[field] = value.trim();
+    else delete next[field];
+    draft.setCommunitySettingsStore({ suggested: next, editedAppearance: new Map(draft.editedAppearance).set(field, Symbol()) });
+  };
+  return { suggested, update };
+};
+
+export const useProfileAvatarDraft = () => {
+  const { suggested, update } = useAppearanceDraft();
   return {
     avatarUrl: typeof suggested?.avatarUrl === 'string' ? suggested.avatarUrl : '',
-    setAvatarUrl: (value: string) => {
-      const { avatarUrl: _previous, ...rest } = suggested ?? {};
-      const avatarUrl = value.trim();
-      setDraft({ suggested: avatarUrl ? { ...rest, avatarUrl } : rest });
-    },
+    setAvatarUrl: (value: string) => update('avatarUrl', value),
   };
 };
 

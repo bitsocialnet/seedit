@@ -11,6 +11,8 @@ export type CommunitySettingsState = {
   suggested: any | undefined;
   /** The community record that the form's current suggestions were edited against. */
   recordSuggested: Record<string, unknown> | undefined;
+  /** One local revision per field the owner explicitly set or cleared. Never sent to the node. */
+  editedAppearance: ReadonlyMap<string, symbol> | undefined;
   rules: string[] | undefined;
   roles: Roles | undefined;
   settings: any | undefined;
@@ -38,6 +40,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
   address: undefined,
   suggested: undefined,
   recordSuggested: undefined,
+  editedAppearance: undefined,
   rules: undefined,
   roles: undefined,
   settings: undefined,
@@ -78,6 +81,7 @@ const useCommunitySettingsStore = create<CommunitySettingsState>((set) => ({
         address: undefined,
         suggested: undefined,
         recordSuggested: undefined,
+        editedAppearance: undefined,
         rules: undefined,
         roles: undefined,
         settings: undefined,

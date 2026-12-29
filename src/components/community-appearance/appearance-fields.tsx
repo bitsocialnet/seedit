@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { isAppearanceColor, type AppearanceField } from '../../lib/utils/community-appearance';
-import useCommunitySettingsStore from '../../stores/use-community-settings-store';
+import { isAppearanceColor } from '../../lib/utils/community-appearance';
+import { useAppearanceDraft } from '../../hooks/use-community-settings-draft';
 import styles from './appearance-fields.module.css';
 
 const fields = [
@@ -13,16 +13,7 @@ const fields = [
 
 export const AppearanceFields = ({ inputClassName, buttonClassName }: { inputClassName?: string; buttonClassName?: string }) => {
   const { t } = useTranslation();
-  const suggested = useCommunitySettingsStore((state) => state.suggested);
-  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
-
-  const update = (field: AppearanceField, value: string) => {
-    // The node replaces suggested as a unit, including values this client doesn't edit.
-    const next = { ...useCommunitySettingsStore.getState().suggested };
-    if (value.trim()) next[field] = value.trim();
-    else delete next[field];
-    setDraft({ suggested: next });
-  };
+  const { suggested, update } = useAppearanceDraft();
 
   return (
     <div className={styles.fields}>
