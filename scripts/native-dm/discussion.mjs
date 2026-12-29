@@ -738,12 +738,28 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await screen(alice.p, senderUi + '-reply-mobile');
 
     await step('Checking both public profiles and classic post entry');
+    const shortTargets = [];
     for (const ui of ['modern', 'old']) {
+      if (scenario === 'discussion') await alice.p.setViewportSize({ width: 375, height: 812 });
       await go(alice.p, ui, '/u/' + bob.author);
+      if (scenario === 'discussion') {
+        const action = message(alice.p);
+        await action.scrollIntoViewIfNeeded();
+        const size = await action.boundingBox();
+        await step('Profile message target in ' + ui + ' at phone width is ' + Math.round(size.width) + ' by ' + Math.round(size.height));
+        if (size.width < 44 || size.height < 44) shortTargets.push(ui);
+        await shot(alice.p, ui + '-profile-light');
+        await alice.p.emulateMedia({ colorScheme: 'dark' });
+        await alice.p.locator('body.dark').waitFor();
+        await shot(alice.p, ui + '-profile-dark');
+        await alice.p.emulateMedia({ colorScheme: 'light' });
+      }
       await message(alice.p).click();
       await composer(alice.p).waitFor();
       await inbox(alice.p).getByText(reply, { exact: true }).waitFor();
     }
+    check(!shortTargets.length, 'small profile message target in ' + shortTargets.join(', '));
+    await alice.p.setViewportSize({ width: 1280, height: 900 });
     await go(alice.p, 'old', path);
     await message(alice.p).click();
     await inbox(alice.p).getByText(after, { exact: true }).waitFor();

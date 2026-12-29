@@ -236,7 +236,7 @@ const ModernProfile = () => {
       {DmEntry && (
         <DmEntry profile={profile}>
           {(start) => (
-            <button type='button' className={modernStyles.secondaryButton} onClick={start}>
+            <button type='button' className={`${modernStyles.secondaryButton} ${styles.message}`} onClick={start}>
               <span className={modernStyles.sentenceCase}>{t('dm_message')}</span>
             </button>
           )}
