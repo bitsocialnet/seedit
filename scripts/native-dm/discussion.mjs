@@ -169,7 +169,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await button(p, 'Import account key').first().waitFor();
     return { p, release };
   };
-  const account = async (index, ui) => {
+  const account = async (index, ui, switchBeforeSetup = false) => {
     await step('Configuring real Seedit account ' + (index + 1) + ' (' + ui + ')');
     const installed = (offline || installing) && index === 0;
     const ctx = installed ? page.context() : await browser.newContext({ locale: 'en-US', serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
@@ -240,6 +240,22 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await shot(p, ui + '-setup-mobile');
     await p.setViewportSize({ width: 1280, height: 900 });
     let sibling;
+    if (switchBeforeSetup) {
+      await step('Switching away and back before the first two-tab enrollment');
+      await go(p, 'modern', '/settings');
+      await button(p, 'Import account key').first().click();
+      await importFreshKey(p);
+      await p.locator('dialog[open] input[name=email]').waitFor();
+      await p.keyboard.press('Escape');
+      await p.locator('dialog[open]').waitFor({ state: 'detached' });
+      await button(p, /^log out$/i)
+        .first()
+        .click();
+      await button(p, 'Import account key').first().waitFor();
+      await go(p, ui, '/inbox/messages');
+      await panel.getByLabel('Invitation code').waitFor();
+      await panel.getByText(author, { exact: true }).waitFor();
+    }
     if (lifecycle && index === 0) {
       await step('Opening the private inbox in a second tab before first enrollment');
       sibling = await newPage(ctx);
@@ -298,7 +314,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     return { ctx, p, author };
   };
   try {
-    const alice = await account(0, senderUi);
+    const alice = await account(0, senderUi, scenario === 'classic');
     if (installing) {
       await step('Releasing the delayed worker after successful enrollment');
       check(!(await alice.p.evaluate(() => !!navigator.serviceWorker.controller)), 'already controlled');

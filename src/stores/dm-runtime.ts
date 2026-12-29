@@ -39,13 +39,14 @@ const suspend = (session: Session, phase: 'no-account' | 'unsupported' = 'no-acc
   setDmOwner();
   set({ ...initial(), phase }, true);
 };
+const canResume = ({ generation }: Session) => generation?.startsWith('setup/') || generation?.startsWith('open/');
 const current = (session: Session, reconnecting = false) => {
   if (active !== session || session.identity.currentAuthor() !== session.owner.author) return false;
   try {
     const generation = localStorage.getItem(dmGenerationKey(session.owner));
-    // A sibling's first opt-in reserves a key before it publishes. Only a
-    // fresh, uninstalled session can adopt it. Logout always writes a new UUID.
-    if (!session.generation && !session.published && !get().data && generation?.startsWith('setup/')) session.generation = generation;
+    // Even an unenrolled account can have a bare UUID after a switch.
+    // Follow a sibling's first setup only before this tab has its own device or session.
+    if (!canResume(session) && !session.published && !get().data && generation?.startsWith('setup/')) session.generation = generation;
     const marker = session.published && localStorage.getItem(dmMarker(session.owner));
     const published = !session.published || (marker && (reconnecting || marker === session.published));
     if (published && !localStorage.getItem(retiredKey(session.owner.id)) && generation === session.generation) return true;
@@ -190,8 +191,6 @@ export const openDm = async (peer?: string) => {
     set({ discovery: missing ? 'dm_missing' : code === 'profile-unavailable' ? 'dm_unavailable' : 'dm_invalid' });
   }
 };
-
-const canResume = ({ generation }: Session) => generation?.startsWith('setup/') || generation?.startsWith('open/');
 
 // A pre-experiment tab cannot invalidate a session on account changes.
 // Check the shared selection again after waiting for a lock and on return.

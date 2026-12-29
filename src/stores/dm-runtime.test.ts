@@ -606,17 +606,44 @@ describe('private inbox lifecycle', () => {
     expect(box.queue).not.toHaveBeenCalled();
   });
 
-  it('observes first activation in another tab and invalidates that tab when this one logs out', async () => {
+  it.each([false, true])('observes first activation in another tab and invalidates it on logout (previous switch: %s)', async (switched) => {
     stop = watchDmRuntime();
     const key = dmGenerationKey(alice);
+    if (switched) {
+      switchTo(bob);
+      switchTo(alice);
+      expect(localStorage.getItem(key)).toBeTruthy();
+    }
+    fake.hasVault.mockResolvedValue(false);
+    leave = enterDmInbox('messages', 'setup');
+    await vi.waitFor(() => expect(get().phase).toBe('setup'));
     const first = 'setup/' + crypto.randomUUID();
     localStorage.setItem(key, first);
     window.dispatchEvent(new StorageEvent('storage', { key, newValue: first }));
+    expect(get().phase).toBe('setup');
+    expect(fake.load).not.toHaveBeenCalled();
     localStorage.setItem(dmMarker(alice), data.route.signature);
     window.dispatchEvent(new StorageEvent('storage', { key: dmMarker(alice), newValue: data.route.signature }));
     await vi.waitFor(() => expect(get().phase).toBe('active'));
+    expect(box.enroll).not.toHaveBeenCalled();
     switchTo();
     expect(localStorage.getItem(key)).not.toBe(first);
+  });
+
+  it('does not adopt a sibling setup while a previously published inbox is paused', async () => {
+    const key = dmGenerationKey(alice);
+    localStorage.setItem(key, crypto.randomUUID());
+    localStorage.setItem(dmMarker(alice), data.route.signature);
+    stop = watchDmRuntime();
+    leave = enterDmInbox('messages', 'paused');
+    await vi.waitFor(() => expect(get().phase).toBe('paused'));
+    const next = 'setup/' + crypto.randomUUID();
+    localStorage.setItem(key, next);
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: next }));
+    window.dispatchEvent(new StorageEvent('storage', { key: dmMarker(alice), newValue: 'another-device' }));
+    expect(get().phase).toBe('no-account');
+    expect(get().data).toBeUndefined();
+    expect(fake.load).not.toHaveBeenCalled();
   });
 
   it('still invalidates the signed-in account on switch after its local DM session was suspended', async () => {
