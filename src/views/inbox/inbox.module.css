@@ -25,6 +25,18 @@
   margin-right: 15px;
 }
 
+.inboxTabs[data-has-private] a {
+  display: inline-block;
+}
+
+@media (max-width: 540px), (pointer: coarse) {
+  .inboxTabs[data-has-private] a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .inboxTabs a span {
   display: inline;
   white-space: nowrap;

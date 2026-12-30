@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { StateSnapshot, Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import { useAccount, useAccountVotes, useComment, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { DmEntry } from '../../components/dm-controls';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
@@ -437,10 +438,20 @@ const Profile = () => {
     return <Navigate to={getProfilePath(address)} replace state={location.state} />;
   }
 
+  const messageButton = DmEntry && profile.isOtherAuthor && (
+    <DmEntry profile={profile}>
+      {(start) => (
+        <button className={styles.message} type='button' onClick={start}>
+          {t('dm_message')}
+        </button>
+      )}
+    </DmEntry>
+  );
+
   return (
     <div className={styles.content}>
       <div className={isMobile ? styles.sidebarMobile : styles.sidebarDesktop}>
-        <AuthorSidebar profile={profile} links={ownProfileAddress && <OwnProfileLinks profileAddress={ownProfileAddress} />} />
+        <AuthorSidebar profile={profile} links={ownProfileAddress ? <OwnProfileLinks profileAddress={ownProfileAddress} /> : messageButton} />
         {profile.localAccountId && <LocalAccountNotice key={profile.localAccountId} accountId={profile.localAccountId} profile />}
         {profile.canCreateProfile && <CreateProfileInfobar />}
         {profile.canCreateLocalProfile && <LocalProfileAction rotate={profile.profileStatus === 'found'} />}

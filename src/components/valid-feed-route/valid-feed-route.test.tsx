@@ -68,4 +68,15 @@ describe('ValidFeedRoute', () => {
     expect(container.querySelector('h1')?.textContent).toBe('page_not_found');
     expect(container.querySelector('output')?.textContent).toBe(path);
   });
+
+  it('keeps a removed private route readable offline when the optional illustration fails', async () => {
+    await renderAt('/inbox/messages');
+    const illustration = container.querySelector('img')!;
+    await act(async () => {
+      illustration.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('h1')?.textContent).toBe('page_not_found');
+    expect(container.querySelector('output')?.textContent).toBe('/inbox/messages');
+  });
 });

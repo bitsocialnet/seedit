@@ -49,6 +49,7 @@ export interface ModernUserTab {
 }
 
 interface ModernUserTabsProps {
+  wrap?: boolean;
   tabs: ModernUserTab[];
   label: string;
   /** Router state every tab's link carries, such as the comment an author's history starts from. */
@@ -57,10 +58,10 @@ interface ModernUserTabsProps {
 }
 
 /** The profile's lists; label names the profile for assistive technology. */
-export const ModernUserTabs = ({ tabs, label, linkState, children }: ModernUserTabsProps) => {
+export const ModernUserTabs = ({ tabs, label, linkState, children, wrap }: ModernUserTabsProps) => {
   return (
     <div className={styles.tabBar}>
-      <nav className={styles.tabs} aria-label={label}>
+      <nav className={wrap ? styles.wrappedTabs : styles.tabs} aria-label={label}>
         {tabs.map(({ path, label, isActive }) => (
           <Link key={path} to={path} state={linkState} className={`${styles.tab} ${isActive ? styles.tabActive : ''}`} aria-current={isActive ? 'page' : undefined}>
             <span className={modernStyles.sentenceCase}>{label}</span>

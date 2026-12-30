@@ -1,0 +1,30 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--m-text, var(--text-default));
+}
+
+.notice button {
+  max-width: 100%;
+  height: auto;
+  padding: 6px 12px;
+  white-space: normal;
+}
+
+@media (max-width: 540px), (pointer: coarse) {
+  .notice button {
+    min-height: 44px;
+  }
+
+  .retry {
+    appearance: none;
+    color: var(--text-default);
+    background: var(--background-contrast);
+    border: 1px solid var(--border-primary);
+    border-radius: 0;
+    font-size: 14px;
+  }
+}

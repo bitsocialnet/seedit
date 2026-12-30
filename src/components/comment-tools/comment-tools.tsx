@@ -2,6 +2,7 @@ import { useCallback, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Author, Comment, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
+import type { DmEntry } from '../dm-controls';
 import { isPendingPublication, isUnconfirmedPublication, onDraftAction } from '../../lib/utils/comment-utils';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
@@ -18,6 +19,8 @@ import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import useStartCrosspost from '../../hooks/use-start-crosspost';
 
 interface CommentToolsProps {
+  // Only a post offers private contact. Rendering replies must not load the messaging controls.
+  MessageAction?: typeof DmEntry;
   author?: Author;
   cid?: string;
   comment?: Comment;
@@ -157,6 +160,7 @@ const PostDiscussion = ({ cid, communityAddress, failed, hasLabel, index, replyC
 };
 
 const PostTools = ({
+  MessageAction,
   author,
   cid,
   comment,
@@ -180,6 +184,17 @@ const PostTools = ({
       {discussion}
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
+      {import.meta.env.VITE_EXPERIMENTAL_NATIVE_DMS === 'true' && MessageAction && !isAuthor && !failed && comment && (
+        <MessageAction post={comment}>
+          {(start) => (
+            <li className={styles.button}>
+              <button type='button' className={styles.actionButton} onClick={start}>
+                {t('dm_message')}
+              </button>
+            </li>
+          )}
+        </MessageAction>
+      )}
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
       <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
       {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
@@ -301,6 +316,7 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
 };
 
 const CommentTools = ({
+  MessageAction,
   author,
   cid,
   comment,
@@ -395,6 +411,7 @@ const CommentTools = ({
               communityAddress={communityAddress}
             />
             <PostTools
+              MessageAction={MessageAction}
               author={author}
               cid={cid}
               comment={comment}

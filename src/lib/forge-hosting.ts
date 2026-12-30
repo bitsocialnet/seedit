@@ -233,6 +233,7 @@ export const hostCommunityOnForge = async (
   createOptions: Record<string, unknown>,
   anchorSigner: { address: string; privateKey: string },
   history: 'fresh' | 'check' | 'rotate' = 'fresh',
+  assertDelegation?: (community: ForgeCommunity, sequence: string | number) => Promise<void>,
 ) => {
   const { createAnchorIpnsRecord } = await import('@pkcprotocol/pkc-js');
   // The host refuses node-side thumbnail fetches: on a shared node, any poster's link could make them reach internal addresses.
@@ -250,7 +251,11 @@ export const hostCommunityOnForge = async (
     // A moved profile already has a record on the network. Never fall back to sequence zero on a failed rotation.
     const sequence =
       history === 'rotate' ? (await community.prepareAnchorPublish()).nextSequence : history === 'check' ? (await prepareProfileCreation(community)).nextSequence : 0;
-    await community.publishAnchorRecord(await createAnchorIpnsRecord({ anchorSigner, minterIpnsName: minterAddress, sequence }));
+    // A caller may require a still-active account and a new profile, never a move.
+    if (assertDelegation) await assertDelegation(community, sequence);
+    const record = await createAnchorIpnsRecord({ anchorSigner, minterIpnsName: minterAddress, sequence });
+    if (assertDelegation) await assertDelegation(community, sequence);
+    await community.publishAnchorRecord(record);
   } catch (error) {
     // Until its anchor record is published the community is only a claim, and it still counts toward the account's limit.
     try {

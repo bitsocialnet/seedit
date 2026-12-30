@@ -6,9 +6,60 @@ import { precacheAndRoute, cleanupOutdatedCaches } from 'workbox-precaching';
 
 declare const self: ServiceWorkerGlobalScope;
 
-// Precache all assets specified in the manifest
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+const assets = self.__WB_MANIFEST;
+if (import.meta.env.VITE_EXPERIMENTAL_NATIVE_DMS === 'true') {
+  // Keep the 1.5 MB client out of the installation download. Only cache
+  // fingerprinted, same-build application files, never a mailbox exchange.
+  const optional = new Set<string>();
+  const shell = assets.filter((entry) => {
+    const asset = typeof entry === 'string' ? entry : entry.url;
+    if (!/^assets\/(native-dm-sdk|mail-client|bitsocial_chat_m0_bg)-[\w-]+\.(js|wasm)$/.test(asset)) return true;
+    optional.add(new URL(asset, self.location.href).href);
+    return false;
+  });
+  const cacheName = 'seedit-native-dm-client';
+  const assetRequest = (url: string) => new Request(url, { mode: 'same-origin', redirect: 'error' });
+  const upgradeClient = async (prune: boolean) => {
+    if (!(await caches.has(cacheName))) return;
+    const cache = await caches.open(cacheName);
+    const existing = await cache.keys();
+    if (!existing.length) return;
+    const missing = Array.from(optional).filter((url) => !existing.some((key) => key.url === url));
+    if (missing.length) await cache.addAll(missing.map(assetRequest));
+    if (prune) await Promise.all(existing.filter((request) => !optional.has(request.url)).map((request) => cache.delete(request)));
+  };
+  // An installed client must work offline after an update, even without a
+  // Seedit page open. A failed install leaves the old worker in control.
+  self.addEventListener('install', (event) => event.waitUntil(upgradeClient(false)));
+  const loadAsset = async (request: Request) => {
+    const cache = await caches.open(cacheName).catch(() => undefined);
+    const saved = await cache?.match(request).catch(() => undefined);
+    if (saved) return saved;
+    const response = await fetch(request);
+    if (response.ok && !response.redirected) await cache?.put(request, response.clone()).catch(() => undefined);
+    return response;
+  };
+  self.addEventListener('fetch', (event) => {
+    const request = event.request;
+    if (request.method !== 'GET' || !optional.has(request.url)) return;
+    event.respondWith(loadAsset(request));
+  });
+  self.addEventListener('message', (event) => {
+    // The page can request this build's fixed list only. No user-supplied URLs.
+    if (event.data?.type === 'CACHE_NATIVE_DM_CLIENT') {
+      event.waitUntil(Promise.allSettled(Array.from(optional, (url) => loadAsset(assetRequest(url)))));
+    }
+  });
+  self.addEventListener('activate', (event) => {
+    // The old worker may have cached the first enrollment while this worker
+    // was downloading the shell. Preserve those files if a late fetch fails.
+    event.waitUntil(upgradeClient(true).catch(() => undefined));
+  });
+  precacheAndRoute(shell);
+} else {
+  precacheAndRoute(assets);
+}
 
 // Standard SW lifecycle methods
 self.skipWaiting();

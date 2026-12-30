@@ -1,9 +1,6 @@
 import { useMemo } from 'react';
 import { useResolvedAuthorAddress } from '@bitsocial/bitsocial-react-hooks';
-
-const KEY_ADDRESS = /^12D3KooW[1-9A-HJ-NP-Za-km-z]{44}$/;
-
-export const isAuthorKey = (address?: string): address is string => Boolean(address && KEY_ADDRESS.test(address));
+import { isAuthorKey } from '../lib/utils/author-profile-utils';
 
 /** BSIP-14 profiles are loaded by author key, never as a community bearing the author's name. */
 export const useAuthorProfileAddress = (address: string | undefined) => {

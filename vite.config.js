@@ -3,6 +3,7 @@ import { configDefaults } from 'vitest/config';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import { resolve } from 'path';
+import { existsSync, readFileSync } from 'node:fs';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_PRELOAD_ATTRIBUTE, dynamicEntryPreloadPlugin } from './scripts/vite-app-preload.mjs';
@@ -20,6 +21,17 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'scripts/jev/tests/**'],
   },
   plugins: [
+    {
+      name: 'check-experimental-native-dms',
+      configResolved({ env, root }) {
+        if (env.VITE_EXPERIMENTAL_NATIVE_DMS !== 'true') return;
+        const revision = readFileSync(resolve(root, 'scripts/native-dm/revision'), 'utf8').trim();
+        const prepared = resolve(root, '.cache/native-dm/revision');
+        if (!existsSync(prepared) || readFileSync(prepared, 'utf8').trim() !== revision || !existsSync(resolve(root, '.cache/native-dm/native-dm-sdk.mjs'))) {
+          throw new Error('Run ./scripts/prepare-native-dms.sh before enabling experimental native DMs.');
+        }
+      },
+    },
     react(),
     // @vitejs/plugin-react 6 dropped its `babel` option; the React Compiler runs through @rolldown/plugin-babel.
     babel({ presets: [reactCompilerPreset()] }),
@@ -47,7 +59,16 @@ export default defineConfig({
         enabled: true,
         type: 'module',
       },
-      includeAssets: ['favicon.ico', 'robots.txt', 'apple-touch-icon.png'],
+      // The inbox headers and the classic footer reference public files
+      // directly. Keep them available on cold offline visits and rollbacks.
+      includeAssets: [
+        'favicon.ico',
+        'robots.txt',
+        'apple-touch-icon.png',
+        'assets/sprout/sprout.png',
+        'assets/sprout/seedit-text-{light,dark}.svg',
+        'assets/logo/bitsocial.svg',
+      ],
       // index.html links public/manifest.json, and a browser only reads the first
       // manifest link, so generating a second one here would be dead weight.
       manifest: false,
