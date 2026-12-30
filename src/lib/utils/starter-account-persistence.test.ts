@@ -278,6 +278,64 @@ describe('deleteAccountAfterStarterWrites', () => {
       expect(transaction).not.toHaveBeenCalled();
     });
 
+    it('releases the retirement marker left by a closed tab only if the account survived', async () => {
+      const { slots } = vault();
+      const retired = 'seedit:retired:' + account.id;
+      localStorage.setItem(retired, 'interrupted');
+      localStorage.setItem(cleanup, account.id);
+      await resumeDmErasures();
+      expect(localStorage.getItem(cleanup)).toBeNull();
+      expect(localStorage.getItem(retired)).toBeNull();
+      expect(slots.has(author)).toBe(true);
+    });
+
+    it('never waits for the retirement lock while holding a device lock needed by a live deletion', async () => {
+      const { slots } = vault();
+      const retired = 'seedit:retired:' + account.id;
+      localStorage.setItem(retired, 'live');
+      localStorage.setItem(cleanup, account.id);
+      const request = vi.fn(async (key: string, run: () => Promise<void>, check: (lock: null) => Promise<boolean>) => {
+        if (key === lock) return run();
+        return check(null);
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      await resumeDmErasures();
+      expect(request).toHaveBeenCalledWith(retired, { ifAvailable: true }, expect.any(Function));
+      expect(localStorage.getItem(retired)).toBe('live');
+      expect(localStorage.getItem(cleanup)).toBe(account.id);
+      expect(slots.has(author)).toBe(true);
+    });
+
+    it('bounds startup without releasing another author’s pending erasure or cancelling the queued cleanup', async () => {
+      const { slots } = vault();
+      const writer = createDeferred();
+      fake.database.clear();
+      localStorage.setItem(cleanup, account.id);
+      const request = vi.fn(async (_key: string, run: () => Promise<void>) => {
+        await writer.promise;
+        await run();
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      vi.useFakeTimers();
+      try {
+        const ready = vi.fn();
+        const startup = resumeDmErasures().then(ready);
+        await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
+        expect(ready).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(3500);
+        expect(ready).toHaveBeenCalledOnce();
+        expect(slots.has(author)).toBe(true);
+        expect(localStorage.getItem(cleanup)).toBe(account.id);
+        writer.resolve();
+        await startup;
+        await vi.waitFor(() => expect(localStorage.getItem(cleanup)).toBeNull());
+        expect([...slots]).toEqual([other, 'pending/' + other]);
+      } finally {
+        writer.resolve();
+        vi.useRealTimers();
+      }
+    });
+
     it('rechecks the pending target after waiting for the author lock', async () => {
       const { slots } = vault();
       fake.database.clear();

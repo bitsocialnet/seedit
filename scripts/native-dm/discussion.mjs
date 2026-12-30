@@ -143,6 +143,39 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
         }),
       name,
     );
+  const selection = (p, author) =>
+    p.evaluate(async (expected) => {
+      const get = (name, key) =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open('bitsocialReactHooks-' + name);
+          request.onerror = () => reject(new Error('account storage unavailable'));
+          request.onsuccess = () => {
+            const db = request.result;
+            const row = db.transaction('keyvaluepairs').objectStore('keyvaluepairs').get(key);
+            row.onsuccess = () => resolve(row.result);
+            row.onerror = () => reject(new Error('account lookup failed'));
+            db.close();
+          };
+        });
+      const record = await get('accounts', await get('accountsMetadata', 'activeAccountId'));
+      return {
+        matched: record?.signer?.address === expected,
+        imported: !!record?.forgeHosting?.imported,
+        guest: !!record?.forgeHosting?.browsingGuest,
+        returning: !!(record?.forgeHosting?.earlierIdentity || record?.forgeHosting?.deviceOnly),
+      };
+    }, author);
+  // The settings form can switch before both the selected ID and its
+  // imported status have been saved. A full navigation can abort the write.
+  const waitForSelection = async (p, author, matches) => {
+    const deadline = Date.now() + 5000;
+    let selected = await selection(p, author);
+    while (!matches(selected) && Date.now() < deadline) {
+      await p.waitForTimeout(100);
+      selected = await selection(p, author);
+    }
+    check(matches(selected), 'saved account selection did not settle ' + JSON.stringify(selected));
+  };
   const importFreshKey = async (settings) => {
     // Fresh test key, never exported from an existing device or added to a build.
     const ephemeral = await settings.evaluate(() => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))));
@@ -252,6 +285,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
         .first()
         .click();
       await button(p, 'Import account key').first().waitFor();
+      await waitForSelection(p, author, (s) => s.matched && !s.imported && s.returning);
       await go(p, ui, '/inbox/messages');
       await panel.getByLabel('Invitation code').waitFor();
       await panel.getByText(author, { exact: true }).waitFor();
@@ -845,7 +879,61 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
           };
         });
       check(await erase.evaluate(devicePresent, carol.author), 'missing device before explicit deletion');
+      if (scenario === 'classic') {
+        await step('Reopening the selected inbox while a different author’s cleanup is waiting for its lock');
+        await holdLock(erase, 'bitsocial-chat/m1/' + alice.author);
+        const key = 'seedit.dm.erase/' + alice.author;
+        await erase.evaluate((key) => localStorage.setItem(key, 'removed-other-author'), key);
+        await carol.p.reload();
+        await openThread(carol.p, bob.author);
+        await inbox(carol.p).getByText(ignored, { exact: true }).waitFor();
+        check(await erase.evaluate((key) => !!localStorage.getItem(key), key), 'pending cleanup disappeared before lock release');
+        await erase.evaluate(() => window.releaseDmTestLock());
+        await erase.waitForFunction((key) => !localStorage.getItem(key), key);
+        await step('Closing a deleting tab before it can acquire the current device lock');
+        const closing = await newPage(carol.ctx);
+        await go(closing, 'modern', '/settings');
+        await holdLock(erase, 'bitsocial-chat/m1/' + carol.author);
+        await button(closing, /^delete this account$/i).click();
+        await erase.waitForFunction(() => Object.keys(localStorage).some((key) => key.startsWith('seedit:retired:')));
+        await inbox(carol.p).getByText(ignored, { exact: true }).waitFor({ state: 'detached' });
+        check(!(await erase.evaluate((author) => localStorage.getItem('seedit.dm.erase/' + author), carol.author)), 'cleanup already began');
+        await closing.close();
+        await erase.evaluate(() => window.releaseDmTestLock());
+        last = carol.p;
+        await carol.p.reload();
+        await openThread(carol.p, bob.author);
+        await inbox(carol.p).getByText(ignored, { exact: true }).waitFor();
+        last = erase;
+      }
       if (scenario === 'rollback') {
+        await step('Failing account removal in the ordinary release while the private tab is suspended');
+        await erase.evaluate((author) => {
+          // Reject the first account lock after Seedit has requested deletion,
+          // before the hooks can remove the account from durable storage.
+          // Keep the patched LockManager alive. WebKit can otherwise discard
+          // this wrapper between installing the test hook and clicking Delete.
+          const locks = navigator.locks;
+          window.dmDeletionLocks = locks;
+          const request = locks.request.bind(locks);
+          locks.request = (name, ...args) => {
+            const id = localStorage.getItem('seedit.dm.erase/' + author);
+            if (!id || name !== 'bitsocialReactHooks-accountComments-' + id) return request(name, ...args);
+            delete locks.request;
+            delete window.dmDeletionLocks;
+            return new Promise((_, reject) => {
+              window.failAccountRemoval = () => reject(new DOMException('Test deletion interrupted', 'AbortError'));
+            });
+          };
+        }, carol.author);
+        await button(erase, /^delete this account$/i).click();
+        await erase.waitForFunction(() => !!window.failAccountRemoval);
+        await inbox(carol.p).getByText(ignored, { exact: true }).waitFor({ state: 'detached' });
+        await erase.evaluate(() => window.failAccountRemoval());
+        await erase.waitForFunction(() => !Object.keys(localStorage).some((key) => key.startsWith('seedit.dm.erase/') || key.startsWith('seedit:retired:')));
+        await step('Opening the surviving account’s saved request without reloading the private tab');
+        await openThread(carol.p, bob.author);
+        await inbox(carol.p).getByText(ignored, { exact: true }).waitFor();
         await step('Aborting both device erasure transactions during account removal on the ordinary release');
         await erase.evaluate((author) => {
           window.dmEraseAborts = 0;
@@ -934,28 +1022,6 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     else await restored.goto(appOrigin + '/#/inbox/messages');
     await inbox(restored).getByLabel('Invitation code').waitFor();
     check(!(await inbox(restored).getByText(reply, { exact: true }).count()), 'previous contact on new account');
-    const selection = (p, author) =>
-      p.evaluate(async (expected) => {
-        const get = (name, key) =>
-          new Promise((resolve, reject) => {
-            const request = indexedDB.open('bitsocialReactHooks-' + name);
-            request.onerror = () => reject(new Error('account storage unavailable'));
-            request.onsuccess = () => {
-              const db = request.result;
-              const row = db.transaction('keyvaluepairs').objectStore('keyvaluepairs').get(key);
-              row.onsuccess = () => resolve(row.result);
-              row.onerror = () => reject(new Error('account lookup failed'));
-              db.close();
-            };
-          });
-        const record = await get('accounts', await get('accountsMetadata', 'activeAccountId'));
-        return {
-          matched: record?.signer?.address === expected,
-          imported: !!record?.forgeHosting?.imported,
-          guest: !!record?.forgeHosting?.browsingGuest,
-          returning: !!(record?.forgeHosting?.earlierIdentity || record?.forgeHosting?.deviceOnly),
-        };
-      }, author);
     if (rollback) {
       const author = await inbox(restored).locator('bdi').first().textContent();
       check(author?.startsWith('12D3KooW') && author !== alice.author, 'reloaded the wrong account');
@@ -1000,6 +1066,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
     await button(settings, /^import account key$/i)
       .first()
       .waitFor();
+    await waitForSelection(settings, alice.author, (s) => !s.imported && ((s.returning && s.matched) || s.guest));
     last = restored;
     if (rollback) {
       await step('Refusing to enroll a previously unmarked identity after logout in the stock tab');
@@ -1116,15 +1183,7 @@ export async function runDiscussion(page, { appOrigin, control, evidence, scenar
       await probe.p.waitForFunction(async (key) => (await navigator.locks.query()).pending.some((lock) => lock.name === key), key);
       await importFreshKey(sibling);
       await sibling.locator('dialog[open] input[name=email]').waitFor();
-      // The form can change before the selected account and its imported
-      // status are both visible in the other tab's database.
-      const deadline = Date.now() + 5000;
-      let changed = await selection(probe.p, probe.author);
-      while ((!changed.imported || changed.matched) && Date.now() < deadline) {
-        await sibling.waitForTimeout(100);
-        changed = await selection(probe.p, probe.author);
-      }
-      check(changed.imported && !changed.matched, 'old tab did not switch accounts ' + JSON.stringify(changed));
+      await waitForSelection(probe.p, probe.author, (s) => s.imported && !s.matched);
       last = probe.p;
       await probe.p.evaluate(() => window.releaseDmTestLock());
       await panel.getByText(/Use a hosted profile/).waitFor();

@@ -16,12 +16,14 @@ const fake = vi.hoisted(() => ({
   load: vi.fn(),
   hasVault: vi.fn(),
   selected: vi.fn(),
+  accountExists: vi.fn(),
   checkProfile: vi.fn(),
   lookup: vi.fn(),
   publish: vi.fn(),
 }));
 vi.mock('../constants/native-dms', () => ({ NATIVE_DMS_ENABLED: true, DM_MAILBOX_ORIGINS: ['https://mail.example'] }));
 vi.mock('../lib/dm-sdk', () => ({ loadDmSdk: fake.load, hasDmVault: fake.hasVault }));
+vi.mock('../lib/utils/starter-account-persistence', () => ({ accountAvailableForRecovery: fake.accountExists }));
 vi.mock('../lib/dm-identity', () => ({
   readDmIdentity: () => fake.owner,
   isSelectedDmAccount: fake.selected,
@@ -720,6 +722,24 @@ describe('private inbox lifecycle', () => {
     expect(box.queue).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])('uses the latest publication when a refresh beats its storage event (delayed earlier event: %s)', async (delayed) => {
+    await mounted();
+    await openDm(peer);
+    setDmDraft(peer, 'older device');
+    const key = dmMarker(alice);
+    const previous = data.route.signature;
+    data.route = { ...data.route, signature: 'latest', sequence: 3 };
+    localStorage.setItem(key, data.route.signature);
+    if (delayed) window.dispatchEvent(new StorageEvent('storage', { key, newValue: previous }));
+    await syncDms();
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: data.route.signature }));
+    await vi.waitFor(() => expect(get().data?.route.signature).toBe('latest'));
+    expect(get().phase).toBe('active');
+    expect(get().peer).toBeUndefined();
+    expect(get().drafts).toEqual({});
+    expect(box.queue).not.toHaveBeenCalled();
+  });
+
   it('still invalidates the signed-in account on switch after its local DM session was suspended', async () => {
     await mounted();
     const key = dmGenerationKey(alice);
@@ -738,6 +758,108 @@ describe('private inbox lifecycle', () => {
     expect(get().phase).toBe('no-account');
     expect(get().data).toBeUndefined();
     expect(sdk.mailboxClient).toHaveBeenCalledOnce();
+  });
+
+  it.each(['both', 'retirement', 'cleanup', 'missed event'] as const)('rechecks the surviving account after another tab fails to delete it (%s)', async (mode) => {
+    await mounted();
+    await openDm(peer);
+    setDmDraft(peer, 'unsent');
+    const old = sdk.mailboxClient.mock.calls[0][0];
+    const retired = retiredKey(alice.id);
+    const cleanup = dmErasurePrefix + alice.author;
+    if (mode !== 'cleanup') localStorage.setItem(retired, 'attempt');
+    if (mode !== 'retirement') localStorage.setItem(cleanup, alice.id);
+    if (mode === 'missed event') expect(old.currentAuthor()).toBe('');
+    else window.dispatchEvent(new StorageEvent('storage', { key: mode === 'cleanup' ? cleanup : retired, newValue: 'attempt' }));
+    expect(get().data).toBeUndefined();
+    expect(get().drafts).toEqual({});
+    fake.selected.mockClear();
+    if (mode !== 'retirement') {
+      localStorage.removeItem(cleanup);
+      if (mode !== 'missed event') window.dispatchEvent(new StorageEvent('storage', { key: cleanup }));
+    }
+    if (mode !== 'cleanup') {
+      expect(fake.selected).not.toHaveBeenCalled();
+      localStorage.removeItem(retired);
+      if (mode !== 'missed event') window.dispatchEvent(new StorageEvent('storage', { key: retired }));
+      else window.dispatchEvent(new Event('pageshow'));
+    }
+    await vi.waitFor(() => expect(get().phase).toBe('active'));
+    expect(fake.selected).toHaveBeenCalledWith(alice.id);
+    expect(old.currentAuthor()).toBe('');
+    expect(get().drafts).toEqual({});
+    expect(get().peer).toBeUndefined();
+    expect(box.enroll).not.toHaveBeenCalled();
+  });
+
+  it.each(['logout', 'different device', 'deleted', 'different selection'] as const)('does not resume a stale account after a deletion attempt (%s)', async (change) => {
+    await mounted();
+    const key = retiredKey(alice.id);
+    localStorage.setItem(key, 'attempt');
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: 'attempt' }));
+    expect(get().data).toBeUndefined();
+    if (change === 'logout') localStorage.setItem(dmGenerationKey(alice), 'new-session');
+    if (change === 'different device') localStorage.setItem(dmMarker(alice), 'replacement');
+    if (change === 'different selection') fake.selected.mockResolvedValue(false);
+    if (change === 'deleted') localStorage.setItem(key, '1');
+    else localStorage.removeItem(key);
+    window.dispatchEvent(new StorageEvent('storage', { key }));
+    window.dispatchEvent(new Event('pageshow'));
+    await syncDms();
+    expect(get().data).toBeUndefined();
+    expect(get().drafts).toEqual({});
+    expect(sdk.mailboxClient).toHaveBeenCalledOnce();
+  });
+
+  it('recovers after the other tab closes before acquiring the device lock, only once the retiring tab has released its lock', async () => {
+    let held = true;
+    const request = vi.fn(async (_key: string, _options: LockOptions, run: (lock: object | null) => Promise<boolean>) => run(held ? null : {}));
+    vi.stubGlobal('navigator', { locks: { request }, onLine: true });
+    try {
+      await mounted();
+      fake.accountExists.mockResolvedValue(true);
+      const retired = retiredKey(alice.id);
+      localStorage.setItem(retired, 'early-deletion');
+      window.dispatchEvent(new StorageEvent('storage', { key: retired, newValue: 'early-deletion' }));
+      expect(get().data).toBeUndefined();
+      await syncDms();
+      expect(fake.accountExists).not.toHaveBeenCalled();
+      expect(localStorage.getItem(retired)).toBe('early-deletion');
+      held = false;
+      window.dispatchEvent(new Event('pageshow'));
+      await vi.waitFor(() => expect(get().phase).toBe('active'));
+      expect(request).toHaveBeenCalledWith(retired, { ifAvailable: true }, expect.any(Function));
+      expect(fake.accountExists).toHaveBeenCalledWith(alice.id);
+      expect(localStorage.getItem(retired)).toBeNull();
+      expect(box.enroll).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps a slow startup cleanup isolated until it finishes in this tab without a storage event', async () => {
+    vi.useFakeTimers();
+    try {
+      const key = dmErasurePrefix + alice.author;
+      localStorage.setItem(dmGenerationKey(alice), 'setup/installed');
+      localStorage.setItem(dmMarker(alice), data.route.signature);
+      localStorage.setItem(key, alice.id);
+      stop = watchDmRuntime();
+      leave = enterDmInbox('messages', 'cleanup');
+      await vi.advanceTimersByTimeAsync(15000);
+      expect(get().phase).toBe('unsupported');
+      expect(fake.load).not.toHaveBeenCalled();
+      expect(box.status).not.toHaveBeenCalled();
+      localStorage.removeItem(key);
+      await vi.advanceTimersByTimeAsync(15000);
+      expect(get().phase).toBe('active');
+      expect(fake.selected).toHaveBeenCalledWith(alice.id);
+      expect(box.enroll).not.toHaveBeenCalled();
+    } finally {
+      stop?.();
+      stop = undefined;
+      vi.useRealTimers();
+    }
   });
 
   it('quarantines the author until cleanup finishes even when reimported under a new account ID', async () => {

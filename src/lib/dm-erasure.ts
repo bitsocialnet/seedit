@@ -1,4 +1,5 @@
 import { dmErasurePrefix, dmStorageKeys } from './dm-storage-keys';
+import { resumeAfterFailedDeletion, retiredKey } from './utils/community-preferences';
 
 // Keep this optional chunk independent of the app entry graph. Only the
 // public author and local storage key names cross the lazy import.
@@ -105,7 +106,12 @@ export const resumeErasures = async (pending: string[], accountExists: (id: stri
         if (localStorage.getItem(key) !== id) return;
         const survives = await accountExists(id);
         if (survives === undefined || localStorage.getItem(key) !== id) return;
-        if (!survives) {
+        if (survives) {
+          // A closed tab may have left both markers. The retirement helper
+          // uses ifAvailable and rechecks membership without waiting on a
+          // live deletion that holds the retirement lock and needs this one.
+          if (localStorage.getItem(retiredKey(id)) && !(await resumeAfterFailedDeletion(id, accountExists))) return;
+        } else {
           const owner = { author, ...dmStorageKeys(id) };
           const db = await openExistingVault(owner);
           try {
@@ -114,7 +120,7 @@ export const resumeErasures = async (pending: string[], accountExists: (id: stri
             db?.close();
           }
         }
-        localStorage.removeItem(key);
+        if (localStorage.getItem(key) === id) localStorage.removeItem(key);
       });
     }),
   );

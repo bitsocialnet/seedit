@@ -49,6 +49,16 @@ describe('account changes in a build with messaging turned off', () => {
     expect(localStorage.getItem(marker)).toBe('older-installation');
   });
 
+  it('does not leave a resumable session if a switch overlaps an unsuccessful deletion', () => {
+    localStorage.setItem(generation, 'setup/installed');
+    localStorage.setItem(marker, 'installed');
+    localStorage.setItem(retiredKey(alice.id), 'pending');
+    accountsStore.setState({ activeAccountId: 'bob' });
+    localStorage.removeItem(retiredKey(alice.id));
+    expect(localStorage.getItem(generation)).toBeNull();
+    expect(localStorage.getItem(marker)).toBe('installed');
+  });
+
   it('removes the old generation on a failed logout write and never recreates one for a retired account', () => {
     localStorage.setItem(generation, 'existing');
     localStorage.setItem(marker, 'installed');

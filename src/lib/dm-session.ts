@@ -6,7 +6,9 @@ import { retiredKey } from './utils/community-preferences';
 export const invalidateDmSession = (owner: Pick<DmOwner, 'id'>, existingOnly = false) => {
   const { marker, generation } = dmStorageKeys(owner.id);
   try {
-    if (localStorage.getItem(retiredKey(owner.id))) return;
+    // Logout must still win if a simultaneous deletion later rolls back.
+    // Never recreate keys for an account being removed.
+    if (localStorage.getItem(retiredKey(owner.id))) return localStorage.removeItem(generation);
     if (existingOnly && !localStorage.getItem(generation) && !localStorage.getItem(marker)) return;
     localStorage.setItem(generation, crypto.randomUUID());
   } catch {

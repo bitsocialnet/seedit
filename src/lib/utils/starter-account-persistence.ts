@@ -41,7 +41,15 @@ const loadDmErasure = () => import('../dm-erasure');
 export const resumeDmErasures = async () => {
   try {
     const pending = Object.keys(localStorage).filter((key) => key.startsWith(dmErasurePrefix));
-    if (pending.length) await (await loadDmErasure()).resumeErasures(pending, accountAvailableForRecovery);
+    if (!pending.length) return;
+    // A different tab can hold one author's device lock indefinitely. Bound
+    // startup, not cleanup. The runtime still refuses every marked author.
+    const cleanup = loadDmErasure().then(({ resumeErasures }) => resumeErasures(pending, accountAvailableForRecovery));
+    let timer: ReturnType<typeof setTimeout>;
+    const deadline = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, 3000);
+    });
+    await Promise.race([cleanup, deadline]).finally(() => clearTimeout(timer));
   } catch {
     // Keep the durable target if storage or the cleanup chunk is unavailable.
   }

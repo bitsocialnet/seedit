@@ -7,7 +7,8 @@ import { isDmPeerHidden, setDmOwner, takeDmRecipient } from '../lib/dm-navigatio
 import { hasDmVault, loadDmSdk } from '../lib/dm-sdk';
 import { invalidateDmSession } from '../lib/dm-session';
 import type { DmClient, DmDecision, DmSnapshot } from '../lib/dm-types';
-import { retiredKey } from '../lib/utils/community-preferences';
+import { resumeAfterFailedDeletion, retiredKey } from '../lib/utils/community-preferences';
+import { accountAvailableForRecovery } from '../lib/utils/starter-account-persistence';
 
 const { getState: get, setState: set } = useDmStore;
 const requestKeyCount = 8;
@@ -31,29 +32,41 @@ let tab: DmTab | undefined;
 let entry: string | undefined;
 // The account store lives in one tab. A switch in a sibling must also
 // invalidate an in-flight M1 operation before the next storage event arrives.
-let suspended: string | undefined;
-const suspend = (session: Session, phase: 'no-account' | 'unsupported' = 'no-account') => {
+let suspended: { owner: DmOwner; deletion?: Pick<Session, 'generation' | 'published'> } | undefined;
+const suspend = (session: Session, phase: 'no-account' | 'unsupported' = 'no-account', deleting = false) => {
   if (active !== session) return;
-  suspended = session.owner.id;
+  const { owner, generation, published } = session;
+  suspended = { owner, deletion: deleting ? { generation, published } : undefined };
   active = undefined;
   setDmOwner();
   set({ ...initial(), phase }, true);
 };
 const canResume = ({ generation }: Session) => generation?.startsWith('setup/') || generation?.startsWith('open/');
-const current = (session: Session, reconnecting = false) => {
+const current = (session: Session, reconnecting = false): boolean => {
   if (active !== session || session.identity.currentAuthor() !== session.owner.author) return false;
   try {
-    if (localStorage.getItem(dmErasurePrefix + session.owner.author)) {
-      suspend(session, 'unsupported');
+    const retired = localStorage.getItem(retiredKey(session.owner.id));
+    const erasing = localStorage.getItem(dmErasurePrefix + session.owner.author);
+    if (retired || erasing) {
+      const reversible = retired !== '1' && (!erasing || erasing === session.owner.id);
+      suspend(session, retired ? 'no-account' : 'unsupported', reversible);
+      if (reversible && !erasing) recheckDeletion();
       return false;
     }
     const generation = localStorage.getItem(dmGenerationKey(session.owner));
     // Even an unenrolled account can have a bare UUID after a switch.
     // Follow a sibling's first setup only before this tab has its own device or session.
     if (!canResume(session) && !session.published && !get().data && generation?.startsWith('setup/')) session.generation = generation;
-    const marker = session.published && localStorage.getItem(dmMarker(session.owner));
-    const published = !session.published || (marker && (reconnecting || marker === session.published));
-    if (published && !localStorage.getItem(retiredKey(session.owner.id)) && generation === session.generation) return true;
+    const marker = localStorage.getItem(dmMarker(session.owner));
+    if (generation === session.generation) {
+      if (marker === session.published || (reconnecting && marker)) return true;
+      // A refresh can see a new installation before its storage event.
+      // Retire this client and reload the current marker, never the queued value.
+      if (marker) {
+        changeAccount({ published: marker });
+        return false;
+      }
+    }
   } catch {
     // A session that lost access to its generation must not continue.
   }
@@ -292,14 +305,12 @@ const changeAccount = (event?: 'logout' | { published: string }) => {
     if (typeof event === 'object') {
       // Another tab can finish setup after a post or profile chose the
       // recipient here. Only carry that target into the first installation.
-      // A late event for the loaded route must not reset an in-progress draft.
-      if (event.published === active.published) return;
       const { data } = get();
       if (!active.published && canResume(active) && (!data || data.route.signature === event.published)) peer = get().peer;
     }
   }
   if (prior && (prior.id !== owner?.id || prior.author !== owner.author)) invalidateDmSession(prior);
-  if (owner && suspended === owner.id) return;
+  if (owner && suspended?.owner.id === owner.id) return;
   suspended = undefined;
   active = undefined;
   set({ ...initial(), owner, peer, phase: owner ? 'loading' : 'no-account' }, true);
@@ -320,6 +331,37 @@ const changeAccount = (event?: 'logout' | { published: string }) => {
   }
 };
 
+// A failed local deletion releases both markers. Only reopen the original
+// installation and let start() recheck the shared account before any read.
+const recheckDeletion = (key?: string | null): void => {
+  if (!selectedOwner || !suspended?.deletion) return;
+  const { owner, deletion } = suspended;
+  const retired = retiredKey(owner.id);
+  const erasing = dmErasurePrefix + owner.author;
+  if (key !== undefined && key !== retired && key !== erasing) return;
+  const selected = readDmIdentity();
+  if (selected?.id !== owner.id || selected.author !== owner.author) return;
+  try {
+    if (localStorage.getItem(erasing)) return;
+    if (localStorage.getItem(dmGenerationKey(owner)) !== deletion.generation || localStorage.getItem(dmMarker(owner)) !== deletion.published) return;
+    const retirement = localStorage.getItem(retired);
+    if (retirement) {
+      // The deleting tab may have closed while waiting for the device
+      // lock, before writing the cleanup target. Never interrupt a live tab.
+      if (retirement !== '1' && navigator.locks) {
+        void resumeAfterFailedDeletion(owner.id, accountAvailableForRecovery).then((restored) => {
+          if (restored && suspended?.deletion === deletion) recheckDeletion();
+        });
+      }
+      return;
+    }
+  } catch {
+    return;
+  }
+  suspended = undefined;
+  changeAccount();
+};
+
 const refreshBlocks = () => {
   const { data } = get();
   if (active && data) show(active, data);
@@ -328,7 +370,9 @@ const refreshBlocks = () => {
 
 const visibility = () => {
   const session = active;
-  if (document.hidden || !session || (!tab && !session.client) || !current(session)) return;
+  if (document.hidden) return;
+  if (!session) return recheckDeletion();
+  if ((!tab && !session.client) || !current(session)) return;
   void stillSelected(session).then((selected) => {
     if (!selected || document.hidden || !current(session)) return;
     const { data } = get();
@@ -340,11 +384,11 @@ const reconnect = () => {
   void syncDms(true);
 };
 const acrossTabs = ({ key, newValue }: StorageEvent) => {
-  if (!active) return;
+  if (!active) return recheckDeletion(key);
   const marker = dmMarker(active.owner);
-  if (key === dmGenerationKey(active.owner) || key === dmErasurePrefix + active.owner.author) current(active);
-  else if (key === null || (key === retiredKey(active.owner.id) && newValue) || (key === marker && !newValue)) suspend(active);
-  else if (key === marker && newValue) changeAccount({ published: newValue });
+  if (key === null || (key === marker && !newValue)) suspend(active);
+  else if (key === marker || key === retiredKey(active.owner.id) || key === dmGenerationKey(active.owner) || key === dmErasurePrefix + active.owner.author)
+    current(active);
   else if (key.startsWith(marker + '/')) {
     const { data } = get();
     if (data) updateReads(active, data);
@@ -367,7 +411,10 @@ export const watchDmRuntime = () => {
   window.addEventListener('storage', acrossTabs);
   document.addEventListener('visibilitychange', visibility);
   const tick = window.setInterval(() => {
-    if (!document.hidden && !active?.sync) void syncDms();
+    if (document.hidden) return;
+    // A cleanup completed in this tab does not generate a storage event here.
+    if (!active) recheckDeletion();
+    else if (!active.sync) void syncDms();
   }, 15000);
   const detach = () => {
     stop();
@@ -387,7 +434,8 @@ export const watchDmRuntime = () => {
 
 export const enterDmInbox = (next: DmTab, key: string) => {
   tab = next;
-  if (active) {
+  if (!active) recheckDeletion();
+  else {
     const peer = takeDmRecipient(active.owner);
     if (peer || (entry !== key && get().peer)) void openDm(peer);
     entry = key;
