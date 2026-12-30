@@ -6,12 +6,12 @@ import styles from './not-found.module.css';
 const totalNotFoundImages = 4;
 
 const NotFoundImage = () => {
-  const [imagePath] = useState(() => {
+  const [imagePath, setImagePath] = useState(() => {
     const randomBannerIndex = Math.floor(Math.random() * totalNotFoundImages) + 1;
     return `assets/not-found/not-found-${randomBannerIndex}.png`;
   });
 
-  return <img src={imagePath} alt='' />;
+  return imagePath ? <img src={imagePath} alt='' onError={() => setImagePath('')} /> : null;
 };
 
 const NotFound = () => {

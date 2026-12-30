@@ -29,6 +29,7 @@ const useInbox = () => {
   }, [notifications, tab]);
 
   return {
+    pathname,
     account,
     tab,
     notifications,

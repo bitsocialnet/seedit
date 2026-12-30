@@ -39,6 +39,20 @@
   color: var(--text-primary);
 }
 
+.message {
+  margin-top: 5px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .message {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+}
+
 .createProfileError {
   grid-column: 1 / -1;
   color: var(--red);

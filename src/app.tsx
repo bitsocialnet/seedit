@@ -1,4 +1,7 @@
 import './lib/provider-client';
+import { watchDmLogout } from './lib/dm-session';
+import { resumeDmErasures } from './lib/utils/starter-account-persistence';
+import { recordReportError } from './lib/bug-report';
 import { ComponentType, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { preloadModule } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +49,9 @@ initializeNotificationSystem();
 
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
+// Keep the build flag at the import so a normal release drops this chunk.
+// React Compiler can still optimize App when the import lives outside it.
+const loadDmRuntime = import.meta.env.VITE_EXPERIMENTAL_NATIVE_DMS === 'true' ? () => import('./stores/dm-runtime') : undefined;
 // Renders nothing and only follows directory votes, so it loads after the first render and a failed
 // download must not take the app down.
 const DirectoryVoteKeeper = lazy(() =>
@@ -142,6 +148,29 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
   useAutoSubscribe();
   useBrowserPureP2PAccountUpgrade();
   useCanonicalCommunityRoute();
+  useEffect(() => {
+    let stop = watchDmLogout();
+    const cleanup = resumeDmErasures();
+    if (!loadDmRuntime) return stop;
+    let disposed = false;
+    void cleanup.then(loadDmRuntime).then(
+      ({ watchDmRuntime }) => {
+        if (disposed) return;
+        const detach = watchDmRuntime();
+        if (detach) {
+          stop();
+          stop = detach;
+        }
+      },
+      // Keep the logout guard if an optional chunk is unavailable. The
+      // private tab offers a reload without taking down the public inbox.
+      (error: unknown) => recordReportError('app', error),
+    );
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, []);
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
   const { pathname } = useLocation();
@@ -286,6 +315,8 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               <Route path='/inbox/unread' element={<ModernInbox />} />
               <Route path='/inbox/commentreplies' element={<ModernInbox />} />
               <Route path='/inbox/postreplies' element={<ModernInbox />} />
+              {loadDmRuntime && <Route path='/inbox/messages' element={<ModernInbox />} />}
+              {loadDmRuntime && <Route path='/inbox/requests' element={<ModernInbox />} />}
               <Route path='/communities' element={<ModernCommunities />} />
               <Route path='/communities/subscriber' element={<ModernCommunities />} />
               <Route path='/communities/moderator' element={<ModernCommunities />} />
@@ -427,6 +458,8 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
                 <Route path='/inbox/unread' element={<Inbox />} />
                 <Route path='/inbox/commentreplies' element={<Inbox />} />
                 <Route path='/inbox/postreplies' element={<Inbox />} />
+                {loadDmRuntime && <Route path='/inbox/messages' element={<Inbox />} />}
+                {loadDmRuntime && <Route path='/inbox/requests' element={<Inbox />} />}
               </>
             )}
 

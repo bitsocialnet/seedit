@@ -76,6 +76,14 @@ const ROUTES: Record<string, Array<[input: string, sent: string]>> = {
   '/profile/about': [['/profile/about', '/profile/about']],
   '/u/:authorAddress/comments/:commentCid/about': [['/u/private-author.bso/comments/bafyprivatecid/about', '/u/author/about']],
   '/inbox': [['/inbox', '/inbox']],
+  '/inbox/messages': [
+    ['/inbox/messages', '/inbox'],
+    ['/inbox/messages?draft=private', '/inbox'],
+  ],
+  '/inbox/requests': [
+    ['/inbox/requests', '/inbox'],
+    ['/inbox/requests#private', '/inbox'],
+  ],
   '/inbox/unread': [['/inbox/unread', '/inbox/unread']],
   '/inbox/commentreplies': [['/inbox/commentreplies', '/inbox/commentreplies']],
   '/inbox/postreplies': [['/inbox/postreplies', '/inbox/postreplies']],

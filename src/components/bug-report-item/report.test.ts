@@ -32,6 +32,15 @@ describe('public report', () => {
     expect(getDetails('/s/example/submit', false).Page).toBe('Submit');
   });
 
+  it('keeps private inbox routes and mailbox diagnostics out of public reports', () => {
+    recordReportError('promise', new Error('recipient-identifier: private draft'));
+    for (const route of ['/inbox/messages', '/inbox/requests']) {
+      const details = getDetails(route, true);
+      expect(details.Page).toBe('Inbox');
+      expect(makeReport('Unexpected failure', details)?.content).not.toMatch(/messages|requests|recipient-identifier|private draft/);
+    }
+  });
+
   it('rejects credentials and control characters before attachment upload', () => {
     for (const text of [
       '  ',

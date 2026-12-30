@@ -1,6 +1,9 @@
 import type { Comment, Community } from '@bitsocial/bitsocial-react-hooks';
 import { getPkcAddressFromPublicKey } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-address.js';
 
+const KEY_ADDRESS = /^12D3KooW[1-9A-HJ-NP-Za-km-z]{44}$/;
+export const isAuthorKey = (address?: string): address is string => Boolean(address && KEY_ADDRESS.test(address));
+
 /** The record retained by pkc-js after verification, before account edits overlay the hook result. */
 export const getPublishedProfileRecord = (community: Community | undefined) => community?.raw?.communityIpfs;
 

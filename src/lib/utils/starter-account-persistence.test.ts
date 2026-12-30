@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
 import '../test-utils/jsdom-storage';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarterAccount } from './starter-account';
-import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate } from './starter-account-persistence';
+import { deleteAccountAfterStarterWrites, persistStarterAccountUpdate, resumeDmErasures } from './starter-account-persistence';
 import { writePreference, preferenceKey } from './community-preferences';
 import { savePreference, communityPreferences } from '../../stores/community-preferences';
 
@@ -50,7 +50,7 @@ describe('deleteAccountAfterStarterWrites', () => {
     fake.state.accountNamesToAccountIds = { [account.name]: account.id };
     fake.database.clear();
     fake.database.set(account.id, account);
-    fake.readMetadata.mockImplementation(async () => [...fake.database.keys()]);
+    fake.readMetadata.mockReset().mockImplementation(async () => [...fake.database.keys()]);
     fake.addAccount.mockImplementation(async (nextAccount: StarterAccount) => {
       fake.database.set(nextAccount.id, nextAccount);
     });
@@ -63,6 +63,291 @@ describe('deleteAccountAfterStarterWrites', () => {
       const accounts = { ...fake.state.accounts };
       delete accounts[accountId];
       fake.state.accounts = accounts;
+    });
+  });
+
+  describe('private messages on explicit local erasure', () => {
+    const author = '12D3KooW' + 'A'.repeat(44);
+    const other = '12D3KooW' + 'B'.repeat(44);
+    const marker = 'seedit.dm.v1/' + account.id;
+    const session = 'seedit.dm.session/' + account.id;
+    const cleanup = 'seedit.dm.erase/' + author;
+    const lock = 'bitsocial-chat/m1/' + author;
+    const vault = (aborts = 0) => {
+      const slots = new Set([author, 'pending/' + author, other, 'pending/' + other]);
+      const transaction = vi.fn(() => {
+        const deleted: string[] = [];
+        const tx = {
+          objectStore: () => ({ delete: (key: string) => deleted.push(key) }),
+          oncomplete: () => {},
+          onabort: () => {},
+          error: new DOMException('Write aborted', 'AbortError'),
+        };
+        queueMicrotask(() => {
+          if (aborts-- > 0) return tx.onabort();
+          for (const key of deleted) slots.delete(key);
+          tx.oncomplete();
+        });
+        return tx;
+      });
+      const close = vi.fn();
+      const open = vi.fn(() => {
+        const request = { result: { transaction, close }, onsuccess: () => {} };
+        queueMicrotask(() => request.onsuccess());
+        return request;
+      });
+      vi.stubGlobal('indexedDB', { databases: async () => [{ name: 'bitsocial-chat-m1-v1' }], open });
+      return { slots, transaction, close };
+    };
+
+    beforeEach(() => {
+      fake.state.accounts[account.id] = { ...account, signer: { address: author } };
+      deleteCanFinish.resolve();
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('waits for the M1 writer and erases just this author’s active and pending keys, route, read receipts and session', async () => {
+      const { slots, transaction, close } = vault();
+      slots.delete('pending/' + author);
+      const writer = createDeferred();
+      const request = vi.fn(async (key: string, run: () => Promise<void>) => {
+        if (key === lock) await writer.promise;
+        await run();
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      for (const key of [marker, marker + '/one', marker + '/two', session, marker + '2/one', session + '2']) localStorage.setItem(key, 'saved');
+      const deletion = deleteAccountAfterStarterWrites(account.name);
+      await vi.waitFor(() => expect(request).toHaveBeenCalledWith(lock, expect.any(Function)));
+      expect(transaction).not.toHaveBeenCalled();
+      slots.add('pending/' + author);
+      writer.resolve();
+      await deletion;
+      expect(transaction).toHaveBeenCalledExactlyOnceWith('devices', 'readwrite', { durability: 'strict' });
+      expect(close).toHaveBeenCalledOnce();
+      expect([...slots]).toEqual([other, 'pending/' + other]);
+      for (const key of [marker, marker + '/one', marker + '/two', session]) expect(localStorage.getItem(key)).toBeNull();
+      for (const key of [marker + '2/one', session + '2']) expect(localStorage.getItem(key)).toBe('saved');
+    });
+
+    it('does not open a database when no device was installed', async () => {
+      const open = vi.fn();
+      vi.stubGlobal('indexedDB', { databases: async () => [{ name: 'an-unrelated-store' }], open });
+      await deleteAccountAfterStarterWrites(account.name);
+      expect(open).not.toHaveBeenCalled();
+      expect(fake.database.has(account.id)).toBe(false);
+    });
+
+    it('aborts creation of an absent vault when the browser cannot list databases', async () => {
+      const request = { transaction: { abort: vi.fn() }, onupgradeneeded: vi.fn(), onerror: vi.fn() };
+      vi.stubGlobal('indexedDB', {
+        open: () => {
+          queueMicrotask(() => {
+            request.onupgradeneeded();
+            request.onerror(new Event('error', { cancelable: true }));
+          });
+          return request;
+        },
+      });
+      await deleteAccountAfterStarterWrites(account.name);
+      expect(request.transaction.abort).toHaveBeenCalledOnce();
+      expect(fake.database.has(account.id)).toBe(false);
+    });
+
+    it('preserves local history when a failed deletion leaves the account in memory and its metadata unreadable', async () => {
+      const { slots } = vault();
+      localStorage.setItem(marker, 'route');
+      fake.deleteAccount.mockRejectedValueOnce(new Error('deletion interrupted'));
+      fake.readMetadata.mockRejectedValueOnce(new Error('unavailable'));
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('deletion interrupted');
+      expect(slots.has(author)).toBe(true);
+      expect(localStorage.getItem(marker)).toBe('route');
+    });
+
+    it('keeps the surviving device on an early failure but erases it on a failure after account removal', async () => {
+      const { slots } = vault();
+      localStorage.setItem(marker, 'route');
+      fake.deleteAccount.mockRejectedValueOnce(new Error('before'));
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('before');
+      expect(slots.has(author)).toBe(true);
+      expect(localStorage.getItem(marker)).toBe('route');
+      fake.deleteAccount.mockImplementationOnce(async () => {
+        fake.database.delete(account.id);
+        throw new Error('after');
+      });
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('after');
+      expect(slots.has(author)).toBe(false);
+      expect(localStorage.getItem(marker)).toBeNull();
+    });
+
+    it('allows a retry when storage cannot be opened, without deleting the owning account first', async () => {
+      vi.stubGlobal('indexedDB', {
+        open: () => {
+          throw new Error('access denied');
+        },
+      });
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('access denied');
+      expect(fake.database.has(account.id)).toBe(true);
+      const { slots } = vault(1);
+      await deleteAccountAfterStarterWrites(account.name);
+      expect(slots.has(author)).toBe(false);
+    });
+
+    it('does not claim to erase an installed device if IndexedDB has become unavailable', async () => {
+      localStorage.setItem(marker, 'route');
+      vi.stubGlobal('indexedDB', undefined);
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow(/storage/i);
+      expect(fake.database.has(account.id)).toBe(true);
+      expect(localStorage.getItem(marker)).toBe('route');
+    });
+
+    it('keeps the account recoverable if IndexedDB disappears between enrollment and publication', async () => {
+      localStorage.setItem(session, 'setup/pending');
+      vi.stubGlobal('indexedDB', undefined);
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow(/storage/i);
+      expect(fake.database.has(account.id)).toBe(true);
+      expect(localStorage.getItem(session)).toBe('setup/pending');
+    });
+
+    it('removes read markers but still reports a persistent device cleanup failure', async () => {
+      const { close } = vault(Infinity);
+      localStorage.setItem(marker + '/read', '1');
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow(/private messages/i);
+      expect(close).toHaveBeenCalledOnce();
+      expect(localStorage.getItem(marker + '/read')).toBeNull();
+      await resumeDmErasures();
+      expect(localStorage.getItem(cleanup)).toBe(account.id);
+      vi.stubGlobal('indexedDB', undefined);
+      await resumeDmErasures();
+      expect(localStorage.getItem(cleanup)).toBe(account.id);
+    });
+
+    it('can finish erasure after two aborted transactions and loss of the account and name mapping', async () => {
+      const { slots } = vault(2);
+      localStorage.setItem(marker, 'route');
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow(/private messages/i);
+      fake.state.accountNamesToAccountIds = {};
+      expect(fake.database.has(account.id)).toBe(false);
+      expect(slots.has(author)).toBe(true);
+      expect(localStorage.getItem(cleanup)).toBe(account.id);
+      await resumeDmErasures();
+      expect([...slots]).toEqual([other, 'pending/' + other]);
+      expect(localStorage.getItem(cleanup)).toBeNull();
+      expect(fake.deleteAccount).toHaveBeenCalledOnce();
+    });
+
+    it('records the public cleanup target before account removal and drops it when deletion fails early', async () => {
+      const { slots } = vault();
+      let intent: string | null = null;
+      fake.deleteAccount.mockImplementationOnce(async () => {
+        intent = localStorage.getItem(cleanup);
+        throw new Error('early');
+      });
+      await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow('early');
+      expect(intent).toBe(account.id);
+      expect(localStorage.getItem(cleanup)).toBeNull();
+      expect(slots.has(author)).toBe(true);
+    });
+
+    it('leaves deletion retryable if it cannot record the target before removing a device owner', async () => {
+      const { slots } = vault();
+      const write = Storage.prototype.setItem;
+      const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+        if (key === cleanup) throw new DOMException('storage full', 'QuotaExceededError');
+        write.call(this, key, value);
+      });
+      try {
+        await expect(deleteAccountAfterStarterWrites(account.name)).rejects.toThrow();
+        expect(fake.deleteAccount).not.toHaveBeenCalled();
+        expect(slots.has(author)).toBe(true);
+      } finally {
+        blocked.mockRestore();
+      }
+    });
+
+    it('never retries a stale erasure against a surviving account or assumes deletion while metadata is unreadable', async () => {
+      const { slots, transaction } = vault();
+      localStorage.setItem(cleanup, account.id);
+      fake.readMetadata.mockRejectedValueOnce(new Error('unavailable'));
+      await resumeDmErasures();
+      expect(localStorage.getItem(cleanup)).toBe(account.id);
+      await resumeDmErasures();
+      expect(localStorage.getItem(cleanup)).toBeNull();
+      expect(slots.has(author)).toBe(true);
+      expect(transaction).not.toHaveBeenCalled();
+    });
+
+    it('releases the retirement marker left by a closed tab only if the account survived', async () => {
+      const { slots } = vault();
+      const retired = 'seedit:retired:' + account.id;
+      localStorage.setItem(retired, 'interrupted');
+      localStorage.setItem(cleanup, account.id);
+      await resumeDmErasures();
+      expect(localStorage.getItem(cleanup)).toBeNull();
+      expect(localStorage.getItem(retired)).toBeNull();
+      expect(slots.has(author)).toBe(true);
+    });
+
+    it('never waits for the retirement lock while holding a device lock needed by a live deletion', async () => {
+      const { slots } = vault();
+      const retired = 'seedit:retired:' + account.id;
+      localStorage.setItem(retired, 'live');
+      localStorage.setItem(cleanup, account.id);
+      const request = vi.fn(async (key: string, run: () => Promise<void>, check: (lock: null) => Promise<boolean>) => {
+        if (key === lock) return run();
+        return check(null);
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      await resumeDmErasures();
+      expect(request).toHaveBeenCalledWith(retired, { ifAvailable: true }, expect.any(Function));
+      expect(localStorage.getItem(retired)).toBe('live');
+      expect(localStorage.getItem(cleanup)).toBe(account.id);
+      expect(slots.has(author)).toBe(true);
+    });
+
+    it('bounds startup without releasing another author’s pending erasure or cancelling the queued cleanup', async () => {
+      const { slots } = vault();
+      const writer = createDeferred();
+      fake.database.clear();
+      localStorage.setItem(cleanup, account.id);
+      const request = vi.fn(async (_key: string, run: () => Promise<void>) => {
+        await writer.promise;
+        await run();
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      vi.useFakeTimers();
+      try {
+        const ready = vi.fn();
+        const startup = resumeDmErasures().then(ready);
+        await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
+        expect(ready).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(3500);
+        expect(ready).toHaveBeenCalledOnce();
+        expect(slots.has(author)).toBe(true);
+        expect(localStorage.getItem(cleanup)).toBe(account.id);
+        writer.resolve();
+        await startup;
+        await vi.waitFor(() => expect(localStorage.getItem(cleanup)).toBeNull());
+        expect([...slots]).toEqual([other, 'pending/' + other]);
+      } finally {
+        writer.resolve();
+        vi.useRealTimers();
+      }
+    });
+
+    it('rechecks the pending target after waiting for the author lock', async () => {
+      const { slots } = vault();
+      fake.database.clear();
+      localStorage.setItem(cleanup, account.id);
+      const request = vi.fn(async (key: string, run: () => Promise<void>) => {
+        if (key === lock) localStorage.removeItem(cleanup);
+        await run();
+      });
+      vi.stubGlobal('navigator', { locks: { request } });
+      await resumeDmErasures();
+      expect(request).toHaveBeenCalledWith(lock, expect.any(Function));
+      expect(slots.has(author)).toBe(true);
     });
   });
 

@@ -69,6 +69,13 @@
   gap: 8px;
 }
 
+@media (max-width: 640px), (pointer: coarse) {
+  .message,
+  .headerActions:has(.message) button {
+    min-height: 44px;
+  }
+}
+
 /* Create post and the sort, above the list, as on Reddit. */
 .toolbar {
   display: flex;
