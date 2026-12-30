@@ -752,5 +752,9 @@
   "dm_rejected": "Não foi possível verificar algumas mensagens.",
   "dm_crossed": "Sua solicitação não foi enviada. Confira as solicitações recebidas.",
   "dm_outgoing_note": "A confirmação de recebimento da caixa de mensagens não significa que a outra pessoa leu sua mensagem.",
-  "dm_resume": "Abrir a caixa de entrada e retomar a entrega de mensagens"
+  "dm_resume": "Abrir a caixa de entrada e retomar a entrega de mensagens",
+  "signup_connection_restricted": "Não é possível criar novas contas por VPN, proxy, relay privado ou conexão de datacenter. Desative e tente novamente; depois disso você pode entrar de qualquer conexão.",
+  "signup_connection_check_unavailable": "A verificação da conexão não está disponível no momento. Tente novamente em alguns minutos.",
+  "signup_address_limit": "Esta conexão atingiu o limite de novas contas por 30 dias. Entre em uma conta que você já tem ou tente novamente depois de {{date}}.",
+  "signup_address_limit_later": "Esta conexão atingiu o limite de novas contas por 30 dias. Entre em uma conta que você já tem ou tente novamente mais tarde."
 }

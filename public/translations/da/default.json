@@ -752,5 +752,9 @@
   "dm_rejected": "Nogle beskeder kunne ikke bekræftes.",
   "dm_crossed": "Din anmodning blev ikke sendt. Tjek dine indgående anmodninger.",
   "dm_outgoing_note": "En kvittering fra postkassen betyder ikke, at din besked er blevet læst.",
-  "dm_resume": "Åbn indbakken, og genoptag levering af beskeder"
+  "dm_resume": "Åbn indbakken, og genoptag levering af beskeder",
+  "signup_connection_restricted": "Nye konti kan ikke oprettes via VPN, proxy, privat relay eller en datacenterforbindelse. Slå det fra, og prøv igen; derefter kan du logge ind fra enhver forbindelse.",
+  "signup_connection_check_unavailable": "Forbindelsestjekket er ikke tilgængeligt lige nu. Prøv igen om et par minutter.",
+  "signup_address_limit": "Denne forbindelse har nået sin grænse for nye konti i 30 dage. Log ind på en konto, du allerede har, eller prøv igen efter {{date}}.",
+  "signup_address_limit_later": "Denne forbindelse har nået sin grænse for nye konti i 30 dage. Log ind på en konto, du allerede har, eller prøv igen senere."
 }

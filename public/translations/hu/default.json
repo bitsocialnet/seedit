@@ -752,5 +752,9 @@
   "dm_rejected": "Néhány üzenetet nem sikerült ellenőrizni.",
   "dm_crossed": "A kérelmedet nem sikerült elküldeni. Nézd meg a beérkezett kérelmeket.",
   "dm_outgoing_note": "A postafiók visszaigazolása nem jelenti azt, hogy elolvasták az üzenetedet.",
-  "dm_resume": "Beérkező üzenetek megnyitása és a kézbesítés folytatása"
+  "dm_resume": "Beérkező üzenetek megnyitása és a kézbesítés folytatása",
+  "signup_connection_restricted": "Új fiók nem hozható létre VPN-en, proxyn, privát átjátszón vagy adatközponti kapcsolaton keresztül. Kapcsold ki, és próbáld újra; utána bármilyen kapcsolatról bejelentkezhetsz.",
+  "signup_connection_check_unavailable": "A kapcsolat ellenőrzése most nem érhető el. Próbáld újra néhány perc múlva.",
+  "signup_address_limit": "Ez a kapcsolat 30 napra elérte az új fiókok korlátját. Jelentkezz be egy meglévő fiókodba, vagy próbáld újra {{date}} után.",
+  "signup_address_limit_later": "Ez a kapcsolat 30 napra elérte az új fiókok korlátját. Jelentkezz be egy meglévő fiókodba, vagy próbáld újra később."
 }

@@ -752,5 +752,9 @@
   "dm_rejected": "Beberapa pesan tidak dapat diverifikasi.",
   "dm_crossed": "Permintaan Anda tidak terkirim. Periksa permintaan yang masuk.",
   "dm_outgoing_note": "Tanda terima dari kotak pesan bukan berarti pesan Anda sudah dibaca.",
-  "dm_resume": "Buka kotak masuk dan lanjutkan pengiriman pesan"
+  "dm_resume": "Buka kotak masuk dan lanjutkan pengiriman pesan",
+  "signup_connection_restricted": "Akun baru tidak dapat dibuat melalui VPN, proxy, private relay, atau koneksi pusat data. Matikan lalu coba lagi; setelah itu Anda dapat masuk dari koneksi mana pun.",
+  "signup_connection_check_unavailable": "Pemeriksaan koneksi sedang tidak tersedia. Coba lagi dalam beberapa menit.",
+  "signup_address_limit": "Koneksi ini telah mencapai batas akun baru untuk 30 hari. Masuk ke akun yang sudah Anda miliki, atau coba lagi setelah {{date}}.",
+  "signup_address_limit_later": "Koneksi ini telah mencapai batas akun baru untuk 30 hari. Masuk ke akun yang sudah Anda miliki, atau coba lagi nanti."
 }

@@ -22,8 +22,16 @@ export const PASSWORD_MIN_LENGTH = 8;
 
 export type SignInModalVariant = 'modern' | 'old';
 
+// The day an `address_limit` refusal says the connection has room again. account-client keeps `retryAt`, in Unix seconds,
+// from 0.1.1 on. It is a UTC midnight, so the local calendar day after the word "after" is never too early.
+const getRetryDay = (cause: unknown, language: string) => {
+  const retryAt = cause && typeof cause === 'object' && 'retryAt' in cause ? cause.retryAt : undefined;
+  const date = typeof retryAt === 'number' ? new Date(retryAt * 1000) : undefined;
+  return date && !isNaN(date.getTime()) ? date.toLocaleDateString(language, { dateStyle: 'long' }) : undefined;
+};
+
 const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignInModalVariant }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const open = useSignInModalStore((state) => state.open);
   const close = useSignInModalStore((state) => state.close);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -93,7 +101,12 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     else if (code === 'invalid_password' && [...password].length < PASSWORD_MIN_LENGTH) setError(t('password_min_length', { count: PASSWORD_MIN_LENGTH }));
     else if (code === 'invalid_service') setError(t('invalid_url_alert'));
     else if (code === 'antispam_failed') setError(t('forge_check_failed'));
-    else setError(`${t('failed')} · ${code.replaceAll('_', ' ')}`);
+    else if (code === 'connection_restricted') setError(t('signup_connection_restricted'));
+    else if (code === 'connection_check_unavailable') setError(t('signup_connection_check_unavailable'));
+    else if (code === 'address_limit') {
+      const date = getRetryDay(cause, i18n.language);
+      setError(date ? t('signup_address_limit', { date, interpolation: { escapeValue: false } }) : t('signup_address_limit_later'));
+    } else setError(`${t('failed')} · ${code.replaceAll('_', ' ')}`);
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>, resend = false) => {

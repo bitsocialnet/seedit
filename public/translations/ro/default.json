@@ -752,5 +752,9 @@
   "dm_rejected": "Unele mesaje nu au putut fi verificate.",
   "dm_crossed": "Cererea ta nu a fost trimisă. Verifică cererile primite.",
   "dm_outgoing_note": "O confirmare de primire de la căsuța poștală nu înseamnă că mesajul tău a fost citit.",
-  "dm_resume": "Deschide căsuța de mesaje și reia livrarea"
+  "dm_resume": "Deschide căsuța de mesaje și reia livrarea",
+  "signup_connection_restricted": "Conturile noi nu pot fi create printr-un VPN, proxy, releu privat sau o conexiune de centru de date. Dezactivează-l și încearcă din nou; după aceea te poți autentifica de pe orice conexiune.",
+  "signup_connection_check_unavailable": "Verificarea conexiunii nu este disponibilă acum. Încearcă din nou peste câteva minute.",
+  "signup_address_limit": "Această conexiune a atins limita de conturi noi pentru 30 de zile. Autentifică-te într-un cont pe care îl ai deja sau încearcă din nou după {{date}}.",
+  "signup_address_limit_later": "Această conexiune a atins limita de conturi noi pentru 30 de zile. Autentifică-te într-un cont pe care îl ai deja sau încearcă din nou mai târziu."
 }

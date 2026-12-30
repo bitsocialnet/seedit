@@ -752,5 +752,9 @@
   "dm_rejected": "Některé zprávy se nepodařilo ověřit.",
   "dm_crossed": "Vaše žádost se neodeslala. Zkontrolujte příchozí žádosti.",
   "dm_outgoing_note": "Potvrzení o přijetí zprávy do schránky neznamená, že si ji příjemce přečetl.",
-  "dm_resume": "Otevřít schránku a obnovit doručování"
+  "dm_resume": "Otevřít schránku a obnovit doručování",
+  "signup_connection_restricted": "Nové účty nelze vytvářet přes VPN, proxy, soukromé přenosové služby ani připojení z datacentra. Vypněte je a zkuste to znovu; potom se můžete přihlásit z jakéhokoli připojení.",
+  "signup_connection_check_unavailable": "Kontrola připojení teď není dostupná. Zkuste to znovu za pár minut.",
+  "signup_address_limit": "Toto připojení dosáhlo limitu nových účtů na 30 dní. Přihlaste se k účtu, který už máte, nebo to zkuste znovu po {{date}}.",
+  "signup_address_limit_later": "Toto připojení dosáhlo limitu nových účtů na 30 dní. Přihlaste se k účtu, který už máte, nebo to zkuste znovu později."
 }

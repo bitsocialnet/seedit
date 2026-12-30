@@ -752,5 +752,9 @@
   "dm_rejected": "Vissa meddelanden kunde inte verifieras.",
   "dm_crossed": "Din förfrågan skickades inte. Kontrollera inkommande förfrågningar.",
   "dm_outgoing_note": "En mottagningsbekräftelse från brevlådan betyder inte att ditt meddelande har lästs.",
-  "dm_resume": "Öppna inkorgen och återuppta meddelandeleveransen"
+  "dm_resume": "Öppna inkorgen och återuppta meddelandeleveransen",
+  "signup_connection_restricted": "Nya konton kan inte skapas via VPN, proxy, privat relay eller en datacenteranslutning. Stäng av den och försök igen; därefter kan du logga in från vilken anslutning som helst.",
+  "signup_connection_check_unavailable": "Anslutningskontrollen är inte tillgänglig just nu. Försök igen om några minuter.",
+  "signup_address_limit": "Den här anslutningen har nått sin gräns för nya konton i 30 dagar. Logga in på ett konto du redan har, eller försök igen efter {{date}}.",
+  "signup_address_limit_later": "Den här anslutningen har nått sin gräns för nya konton i 30 dagar. Logga in på ett konto du redan har, eller försök igen senare."
 }

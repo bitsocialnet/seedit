@@ -752,5 +752,9 @@
   "dm_rejected": "Certains messages n’ont pas pu être vérifiés.",
   "dm_crossed": "Votre demande n’a pas été envoyée. Consultez les demandes que vous avez reçues.",
   "dm_outgoing_note": "Un accusé de réception de la boîte aux lettres ne signifie pas que votre message a été lu.",
-  "dm_resume": "Ouvrir la boîte de réception et reprendre la distribution des messages"
+  "dm_resume": "Ouvrir la boîte de réception et reprendre la distribution des messages",
+  "signup_connection_restricted": "Les nouveaux comptes ne peuvent pas être créés via un VPN, un proxy, un relais privé ou une connexion de centre de données. Désactivez-le et réessayez ; vous pourrez ensuite vous connecter depuis n’importe quelle connexion.",
+  "signup_connection_check_unavailable": "La vérification de la connexion n’est pas disponible pour le moment. Réessayez dans quelques minutes.",
+  "signup_address_limit": "Cette connexion a atteint sa limite de nouveaux comptes pour 30 jours. Connectez-vous à un compte que vous avez déjà, ou réessayez après le {{date}}.",
+  "signup_address_limit_later": "Cette connexion a atteint sa limite de nouveaux comptes pour 30 jours. Connectez-vous à un compte que vous avez déjà, ou réessayez plus tard."
 }

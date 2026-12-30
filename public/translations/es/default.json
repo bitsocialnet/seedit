@@ -752,5 +752,9 @@
   "dm_rejected": "No se pudieron verificar algunos mensajes.",
   "dm_crossed": "No se envió tu solicitud. Revisa las solicitudes que has recibido.",
   "dm_outgoing_note": "La confirmación de recepción del buzón no significa que se haya leído tu mensaje.",
-  "dm_resume": "Abrir la bandeja de entrada y reanudar la entrega de mensajes"
+  "dm_resume": "Abrir la bandeja de entrada y reanudar la entrega de mensajes",
+  "signup_connection_restricted": "No se pueden crear cuentas nuevas a través de una VPN, un proxy, un relay privado o una conexión de centro de datos. Desactívalo e inténtalo de nuevo; después podrás iniciar sesión desde cualquier conexión.",
+  "signup_connection_check_unavailable": "La comprobación de la conexión no está disponible ahora mismo. Inténtalo de nuevo en unos minutos.",
+  "signup_address_limit": "Esta conexión ha alcanzado su límite de cuentas nuevas durante 30 días. Inicia sesión en una cuenta que ya tengas o inténtalo de nuevo después del {{date}}.",
+  "signup_address_limit_later": "Esta conexión ha alcanzado su límite de cuentas nuevas durante 30 días. Inicia sesión en una cuenta que ya tengas o inténtalo de nuevo más tarde."
 }
