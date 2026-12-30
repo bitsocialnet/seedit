@@ -6460,9 +6460,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.11":
-  version: 7.1.0-pkc.11
-  resolution: "@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.11"
+"@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.12":
+  version: 7.1.0-pkc.12
+  resolution: "@pkcprotocol/kubo-rpc-client@npm:7.1.0-pkc.12"
   dependencies:
     "@ipld/dag-cbor": "npm:^10.0.1"
     "@ipld/dag-json": "npm:^11.0.0"
@@ -6475,7 +6475,6 @@ __metadata:
     "@multiformats/multiaddr-to-uri": "npm:^12.0.0"
     any-signal: "npm:4.2.0"
     blob-to-it: "npm:^3.0.0"
-    browser-readablestream-to-it: "npm:^2.0.5"
     dag-jose: "npm:^5.0.0"
     err-code: "npm:^3.0.1"
     ipfs-unixfs: "npm:^13.0.0"
@@ -6494,13 +6493,13 @@ __metadata:
     uint8arrays: "npm:^6.1.1"
     undici: "npm:8.14.1"
     wherearewe: "npm:^2.0.1"
-  checksum: 10c0/b7506bb7c9a4791bcbdb7848e4f003e3fe2e749a95e2c1a5f362b371a5cf95e6818a41e49f8363d1204170c5aa025a49f7b648b56cd61405a77d0fe7ca0bc712
+  checksum: 10c0/392a3b9b5c25f942a5e7bd7b42dd504d8dee81940b8a26147daad81634d91779d97b455e4fd73b937dbe909a1f023915be8c562c06c018ca23fa4f8b56330038
   languageName: node
   linkType: hard
 
-"@pkcprotocol/pkc-js@npm:0.0.198":
-  version: 0.0.198
-  resolution: "@pkcprotocol/pkc-js@npm:0.0.198"
+"@pkcprotocol/pkc-js@npm:0.0.200":
+  version: 0.0.200
+  resolution: "@pkcprotocol/pkc-js@npm:0.0.200"
   dependencies:
     "@enhances/with-resolvers": "npm:0.0.5"
     "@helia/bitswap": "npm:4.0.20"
@@ -6522,7 +6521,7 @@ __metadata:
     "@multiformats/murmur3": "npm:2.2.5"
     "@noble/curves": "npm:2.4.0"
     "@noble/hashes": "npm:2.4.0"
-    "@pkcprotocol/kubo-rpc-client": "npm:7.1.0-pkc.11"
+    "@pkcprotocol/kubo-rpc-client": "npm:7.1.0-pkc.12"
     "@pkcprotocol/pkc-logger": "npm:0.3.1"
     "@types/better-sqlite3": "npm:7.6.13"
     assert: "npm:2.1.0"
@@ -6554,7 +6553,7 @@ __metadata:
     p-limit: "npm:7.3.0"
     p-retry: "npm:8.0.0"
     p-timeout: "npm:7.0.1"
-    probe-image-size: "npm:7.4.0"
+    probe-image-size: "npm:7.5.0"
     quick-lru: "npm:5.1.1"
     remeda: "npm:2.39.0"
     retry: "npm:0.13.1"
@@ -6568,7 +6567,7 @@ __metadata:
     uuid: "npm:14.0.3"
     ws: "npm:8.23.1"
     zod: "npm:4.6.7"
-  checksum: 10c0/fe29866d37e577723f6efe1369fa3ceda8d1d145be984908f08223efb85fa736165243253f891eaf4ceafa48b0e1ba7bb162bbf2e517a93b5a191ebc460b6493
+  checksum: 10c0/efdeef95d680b8762b0f667bdec9ddef2a1c517880f67a4589899ca053f09bc17584f7f5f6f51614388f2e0f731b62faea56650b78404e012ef3221be46651fd
   languageName: node
   linkType: hard
 
@@ -8700,7 +8699,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"browser-readablestream-to-it@npm:^2.0.0, browser-readablestream-to-it@npm:^2.0.5":
+"browser-readablestream-to-it@npm:^2.0.0":
   version: 2.0.10
   resolution: "browser-readablestream-to-it@npm:2.0.10"
   checksum: 10c0/71764f3df3915d887b5db57fa98eafe3d08843800f5ba7e8a5983ccad79002f9bdc45d8f3c8221bc53b3832cd5606394e6de9a9cbeaed31ee577432de219166a
@@ -18972,7 +18971,7 @@ __metadata:
     "@floating-ui/react": "npm:0.26.1"
     "@noble/curves": "npm:2.0.1"
     "@noble/hashes": "npm:2.0.1"
-    "@pkcprotocol/pkc-js": "npm:0.0.198"
+    "@pkcprotocol/pkc-js": "npm:0.0.200"
     "@pkcprotocol/pkc-logger": "npm:0.3.1"
     "@playwright/cli": "npm:0.1.19"
     "@reforged/maker-appimage": "npm:6.0.0"
