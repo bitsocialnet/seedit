@@ -753,7 +753,7 @@
   "dm_crossed": "Yêu cầu của bạn chưa được gửi. Hãy kiểm tra các yêu cầu bạn đã nhận được.",
   "dm_outgoing_note": "Việc hộp thư xác nhận đã nhận tin không có nghĩa là người nhận đã đọc tin nhắn của bạn.",
   "dm_resume": "Mở hộp thư đến và tiếp tục chuyển tin nhắn",
-  "signup_connection_restricted": "Không thể tạo tài khoản mới qua VPN, proxy, private relay hoặc kết nối từ trung tâm dữ liệu. Hãy tắt nó rồi thử lại; sau đó bạn có thể đăng nhập từ bất kỳ kết nối nào.",
+  "signup_connection_restricted": "Không thể tạo tài khoản mới qua VPN, proxy, iCloud Private Relay hoặc kết nối từ trung tâm dữ liệu. Hãy tắt nó rồi thử lại; sau đó bạn có thể đăng nhập từ bất kỳ kết nối nào.",
   "signup_connection_check_unavailable": "Hiện chưa thể kiểm tra kết nối. Hãy thử lại sau vài phút.",
   "signup_address_limit": "Kết nối này đã đạt giới hạn tài khoản mới trong 30 ngày. Hãy đăng nhập vào tài khoản bạn đã có, hoặc thử lại sau ngày {{date}}.",
   "signup_address_limit_later": "Kết nối này đã đạt giới hạn tài khoản mới trong 30 ngày. Hãy đăng nhập vào tài khoản bạn đã có, hoặc thử lại sau."

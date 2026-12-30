@@ -753,7 +753,7 @@
   "dm_crossed": "Je verzoek is niet verzonden. Controleer je inkomende verzoeken.",
   "dm_outgoing_note": "Een ontvangstbevestiging van het postvak betekent niet dat je bericht is gelezen.",
   "dm_resume": "Inbox openen en bezorging hervatten",
-  "signup_connection_restricted": "Nieuwe accounts kunnen niet worden aangemaakt via een VPN, proxy, private relay of datacenterverbinding. Zet die uit en probeer het opnieuw; daarna kun je vanaf elke verbinding inloggen.",
+  "signup_connection_restricted": "Nieuwe accounts kunnen niet worden aangemaakt via een VPN, proxy, iCloud Private Relay of datacenterverbinding. Zet die uit en probeer het opnieuw; daarna kun je vanaf elke verbinding inloggen.",
   "signup_connection_check_unavailable": "De verbindingscontrole is nu niet beschikbaar. Probeer het over een paar minuten opnieuw.",
   "signup_address_limit": "Deze verbinding heeft de limiet voor nieuwe accounts voor 30 dagen bereikt. Log in op een account dat je al hebt, of probeer het opnieuw na {{date}}.",
   "signup_address_limit_later": "Deze verbinding heeft de limiet voor nieuwe accounts voor 30 dagen bereikt. Log in op een account dat je al hebt, of probeer het later opnieuw."
