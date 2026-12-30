@@ -43,7 +43,7 @@ vi.mock('react-i18next', async () => {
   return {
     Trans: ({ components, i18nKey }: { components?: Record<number, React.ReactElement>; i18nKey: string }) =>
       components?.[1] ? ReactModule.cloneElement(components[1], {}, i18nKey) : i18nKey,
-    useTranslation: () => ({ t: (key: string) => key }),
+    useTranslation: () => ({ t: (key: string, options?: { date?: string }) => (options?.date ? `${key}:${options.date}` : key), i18n: { language: 'en' } }),
   };
 });
 
@@ -208,6 +208,26 @@ describe('SignInModal', () => {
     expect(query('[role="alert"]')?.textContent).toBe('email_taken');
     expect(query('[role="status"]')?.textContent).toBe('');
     expect(getInput('password').readOnly).toBe(false);
+    expect(useSignInModalStore.getState().mode).toBe('signup');
+  });
+
+  it("says why Forge refused a newcomer's connection, with the day it has room again", async () => {
+    const retryAt = Date.UTC(2027, 0, 15, 12) / 1000;
+    const day = new Date(retryAt * 1000).toLocaleDateString('en', { dateStyle: 'long' });
+    await render('signup');
+    await type('email', 'me@example.com');
+    await type('displayName', 'Tom');
+    await type('password', 'correct horse');
+    for (const [refusal, text] of [
+      [{ code: 'connection_restricted' }, 'signup_connection_restricted'],
+      [{ code: 'connection_check_unavailable' }, 'signup_connection_check_unavailable'],
+      [{ code: 'address_limit', retryAt }, `signup_address_limit:${day}`],
+      [{ code: 'address_limit' }, 'signup_address_limit_later'],
+    ] as const) {
+      testState.signUp.mockRejectedValueOnce(Object.assign(new Error('untrusted text'), refusal));
+      await submit();
+      expect(query('[role="alert"]')?.textContent).toBe(text);
+    }
     expect(useSignInModalStore.getState().mode).toBe('signup');
   });
 

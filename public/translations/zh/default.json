@@ -752,5 +752,9 @@
   "dm_rejected": "部分消息无法验证。",
   "dm_crossed": "你的请求未发送。请查看收到的请求。",
   "dm_outgoing_note": "收到收件箱的回执并不代表对方已读你的消息。",
-  "dm_resume": "打开收件箱并恢复消息收发"
+  "dm_resume": "打开收件箱并恢复消息收发",
+  "signup_connection_restricted": "无法通过 VPN、代理、私人中继或数据中心连接创建新账号。请关闭后重试；之后你可以从任何连接登录。",
+  "signup_connection_check_unavailable": "目前无法检查连接。请几分钟后重试。",
+  "signup_address_limit": "此连接已达到 30 天内新账号的数量上限。请登录你已有的账号，或在 {{date}} 之后重试。",
+  "signup_address_limit_later": "此连接已达到 30 天内新账号的数量上限。请登录你已有的账号，或稍后重试。"
 }

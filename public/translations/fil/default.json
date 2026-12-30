@@ -752,5 +752,9 @@
   "dm_rejected": "Hindi ma-verify ang ilang mensahe.",
   "dm_crossed": "Hindi naipadala ang kahilingan mo. Tingnan ang mga natanggap mong kahilingan.",
   "dm_outgoing_note": "Ang pagkumpirma ng mailbox na natanggap nito ang mensahe mo ay hindi nangangahulugang nabasa na ito.",
-  "dm_resume": "Buksan ang inbox at ipagpatuloy ang paghahatid ng mga mensahe"
+  "dm_resume": "Buksan ang inbox at ipagpatuloy ang paghahatid ng mga mensahe",
+  "signup_connection_restricted": "Hindi makakagawa ng bagong account gamit ang VPN, proxy, private relay o koneksyon ng datacenter. I-off ito at subukan ulit; pagkatapos nito, makakapag-sign in ka mula sa anumang koneksyon.",
+  "signup_connection_check_unavailable": "Hindi available ngayon ang pagsusuri ng koneksyon. Subukan ulit pagkalipas ng ilang minuto.",
+  "signup_address_limit": "Naabot na ng koneksyong ito ang limitasyon nito sa mga bagong account sa loob ng 30 araw. Mag-sign in sa account na mayroon ka na, o subukan ulit pagkatapos ng {{date}}.",
+  "signup_address_limit_later": "Naabot na ng koneksyong ito ang limitasyon nito sa mga bagong account sa loob ng 30 araw. Mag-sign in sa account na mayroon ka na, o subukan ulit mamaya."
 }

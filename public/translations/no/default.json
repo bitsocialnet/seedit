@@ -752,5 +752,9 @@
   "dm_rejected": "Noen meldinger kunne ikke verifiseres.",
   "dm_crossed": "Forespørselen din ble ikke sendt. Sjekk innkommende forespørsler.",
   "dm_outgoing_note": "En kvittering fra postkassen betyr ikke at meldingen din er lest.",
-  "dm_resume": "Åpne innboksen og gjenoppta levering av meldinger"
+  "dm_resume": "Åpne innboksen og gjenoppta levering av meldinger",
+  "signup_connection_restricted": "Nye kontoer kan ikke opprettes via VPN, proxy, privat relay eller en datasentertilkobling. Slå det av og prøv igjen; etterpå kan du logge inn fra hvilken som helst tilkobling.",
+  "signup_connection_check_unavailable": "Tilkoblingssjekken er ikke tilgjengelig akkurat nå. Prøv igjen om noen minutter.",
+  "signup_address_limit": "Denne tilkoblingen har nådd grensen for nye kontoer i 30 dager. Logg inn på en konto du allerede har, eller prøv igjen etter {{date}}.",
+  "signup_address_limit_later": "Denne tilkoblingen har nådd grensen for nye kontoer i 30 dager. Logg inn på en konto du allerede har, eller prøv igjen senere."
 }

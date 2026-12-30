@@ -751,5 +751,9 @@
   "dm_rejected": "Joitakin viestejä ei voitu todentaa.",
   "dm_crossed": "Pyyntöäsi ei lähetetty. Tarkista saapuneet pyynnöt.",
   "dm_outgoing_note": "Postilaatikon vastaanottokuittaus ei tarkoita, että viestisi olisi luettu.",
-  "dm_resume": "Avaa saapuneet viestit ja jatka viestien toimitusta"
+  "dm_resume": "Avaa saapuneet viestit ja jatka viestien toimitusta",
+  "signup_connection_restricted": "Uusia tilejä ei voi luoda VPN:n, välityspalvelimen, yksityisen välityksen tai datakeskusyhteyden kautta. Poista se käytöstä ja yritä uudelleen; sen jälkeen voit kirjautua mistä tahansa yhteydestä.",
+  "signup_connection_check_unavailable": "Yhteyden tarkistus ei ole juuri nyt käytettävissä. Yritä uudelleen muutaman minuutin kuluttua.",
+  "signup_address_limit": "Tämä yhteys on saavuttanut uusien tilien rajan 30 päiväksi. Kirjaudu tiliin, joka sinulla jo on, tai yritä uudelleen {{date}} jälkeen.",
+  "signup_address_limit_later": "Tämä yhteys on saavuttanut uusien tilien rajan 30 päiväksi. Kirjaudu tiliin, joka sinulla jo on, tai yritä myöhemmin uudelleen."
 }

@@ -752,5 +752,9 @@
   "dm_rejected": "Einige Nachrichten konnten nicht verifiziert werden.",
   "dm_crossed": "Ihre Anfrage wurde nicht gesendet. Prüfen Sie Ihre eingehenden Anfragen.",
   "dm_outgoing_note": "Eine Empfangsbestätigung des Postfachs bedeutet nicht, dass Ihre Nachricht gelesen wurde.",
-  "dm_resume": "Posteingang öffnen und Zustellung fortsetzen"
+  "dm_resume": "Posteingang öffnen und Zustellung fortsetzen",
+  "signup_connection_restricted": "Neue Konten können nicht über ein VPN, einen Proxy, ein privates Relay oder eine Rechenzentrumsverbindung erstellt werden. Schalte es aus und versuche es erneut; danach kannst du dich über jede Verbindung anmelden.",
+  "signup_connection_check_unavailable": "Die Verbindungsprüfung ist gerade nicht verfügbar. Versuche es in ein paar Minuten erneut.",
+  "signup_address_limit": "Diese Verbindung hat ihr Limit an neuen Konten für 30 Tage erreicht. Melde dich bei einem vorhandenen Konto an oder versuche es nach dem {{date}} erneut.",
+  "signup_address_limit_later": "Diese Verbindung hat ihr Limit an neuen Konten für 30 Tage erreicht. Melde dich bei einem vorhandenen Konto an oder versuche es später erneut."
 }

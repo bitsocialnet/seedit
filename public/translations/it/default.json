@@ -752,5 +752,9 @@
   "dm_rejected": "Non è stato possibile verificare alcuni messaggi.",
   "dm_crossed": "La tua richiesta non è stata inviata. Controlla le richieste in arrivo.",
   "dm_outgoing_note": "La ricevuta della casella non significa che il destinatario abbia letto il tuo messaggio.",
-  "dm_resume": "Apri la casella e riprendi la consegna dei messaggi"
+  "dm_resume": "Apri la casella e riprendi la consegna dei messaggi",
+  "signup_connection_restricted": "Non è possibile creare nuovi account tramite VPN, proxy, relay privato o una connessione da datacenter. Disattivalo e riprova; dopo potrai accedere da qualsiasi connessione.",
+  "signup_connection_check_unavailable": "Il controllo della connessione non è disponibile in questo momento. Riprova tra qualche minuto.",
+  "signup_address_limit": "Questa connessione ha raggiunto il limite di nuovi account per 30 giorni. Accedi a un account che hai già, oppure riprova dopo il {{date}}.",
+  "signup_address_limit_later": "Questa connessione ha raggiunto il limite di nuovi account per 30 giorni. Accedi a un account che hai già, oppure riprova più tardi."
 }

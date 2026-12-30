@@ -752,5 +752,9 @@
   "dm_rejected": "Disa mesazhe nuk u verifikuan dot.",
   "dm_crossed": "Kërkesa jote nuk u dërgua. Kontrollo kërkesat që ke marrë.",
   "dm_outgoing_note": "Konfirmimi i marrjes nga kutia e mesazheve nuk do të thotë që mesazhi yt është lexuar.",
-  "dm_resume": "Hap kutinë hyrëse dhe rifillo dërgimin e mesazheve"
+  "dm_resume": "Hap kutinë hyrëse dhe rifillo dërgimin e mesazheve",
+  "signup_connection_restricted": "Llogaritë e reja nuk mund të krijohen përmes VPN-së, proxy-t, relesë private ose një lidhjeje qendre të dhënash. Fike dhe provo përsëri; pas kësaj mund të hysh nga çdo lidhje.",
+  "signup_connection_check_unavailable": "Kontrolli i lidhjes nuk është i disponueshëm tani. Provo përsëri pas disa minutash.",
+  "signup_address_limit": "Kjo lidhje ka arritur kufirin e llogarive të reja për 30 ditë. Hyr në një llogari që e ke tashmë, ose provo përsëri pas {{date}}.",
+  "signup_address_limit_later": "Kjo lidhje ka arritur kufirin e llogarive të reja për 30 ditë. Hyr në një llogari që e ke tashmë, ose provo përsëri më vonë."
 }

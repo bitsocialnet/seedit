@@ -752,5 +752,9 @@
   "dm_rejected": "Bazı mesajlar doğrulanamadı.",
   "dm_crossed": "İsteğiniz gönderilmedi. Gelen isteklerinizi kontrol edin.",
   "dm_outgoing_note": "Posta kutusundan gelen alındı onayı mesajınızın okunduğu anlamına gelmez.",
-  "dm_resume": "Gelen kutusunu aç ve ileti teslimini sürdür"
+  "dm_resume": "Gelen kutusunu aç ve ileti teslimini sürdür",
+  "signup_connection_restricted": "VPN, proxy, özel aktarma veya veri merkezi bağlantısı üzerinden yeni hesap oluşturulamaz. Kapatıp yeniden deneyin; sonrasında herhangi bir bağlantıdan giriş yapabilirsiniz.",
+  "signup_connection_check_unavailable": "Bağlantı denetimi şu anda kullanılamıyor. Birkaç dakika sonra yeniden deneyin.",
+  "signup_address_limit": "Bu bağlantı 30 gün için yeni hesap sınırına ulaştı. Zaten sahip olduğunuz bir hesaba giriş yapın veya {{date}} tarihinden sonra yeniden deneyin.",
+  "signup_address_limit_later": "Bu bağlantı 30 gün için yeni hesap sınırına ulaştı. Zaten sahip olduğunuz bir hesaba giriş yapın veya daha sonra yeniden deneyin."
 }

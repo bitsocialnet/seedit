@@ -760,5 +760,9 @@
   "dm_rejected": "Some messages could not be verified.",
   "dm_crossed": "Your request was not sent. Check your incoming requests.",
   "dm_outgoing_note": "A mailbox receipt does not mean your message was read.",
-  "dm_resume": "Open inbox and resume delivery"
+  "dm_resume": "Open inbox and resume delivery",
+  "signup_connection_restricted": "New accounts cannot be created over a VPN, proxy, private relay or datacenter connection. Turn it off and try again; after that you can sign in from any connection.",
+  "signup_connection_check_unavailable": "The connection check is not available right now. Try again in a few minutes.",
+  "signup_address_limit": "This connection has reached its limit of new accounts for 30 days. Sign in to an account you have, or try again after {{date}}.",
+  "signup_address_limit_later": "This connection has reached its limit of new accounts for 30 days. Sign in to an account you have, or try again later."
 }

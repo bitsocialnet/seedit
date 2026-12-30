@@ -752,5 +752,9 @@
   "dm_rejected": "Nie udało się zweryfikować niektórych wiadomości.",
   "dm_crossed": "Twoja prośba nie została wysłana. Sprawdź otrzymane prośby.",
   "dm_outgoing_note": "Potwierdzenie odbioru przez skrzynkę nie oznacza, że wiadomość została przeczytana.",
-  "dm_resume": "Otwórz skrzynkę odbiorczą i wznów dostarczanie wiadomości"
+  "dm_resume": "Otwórz skrzynkę odbiorczą i wznów dostarczanie wiadomości",
+  "signup_connection_restricted": "Nowych kont nie można tworzyć przez VPN, proxy, prywatny przekaźnik ani połączenie z centrum danych. Wyłącz je i spróbuj ponownie; potem zalogujesz się z dowolnego połączenia.",
+  "signup_connection_check_unavailable": "Sprawdzanie połączenia jest teraz niedostępne. Spróbuj ponownie za kilka minut.",
+  "signup_address_limit": "To połączenie osiągnęło limit nowych kont na 30 dni. Zaloguj się na konto, które już masz, albo spróbuj ponownie po {{date}}.",
+  "signup_address_limit_later": "To połączenie osiągnęło limit nowych kont na 30 dni. Zaloguj się na konto, które już masz, albo spróbuj ponownie później."
 }
