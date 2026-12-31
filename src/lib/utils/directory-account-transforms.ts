@@ -2,6 +2,7 @@ import type { StarterAccount } from './starter-account';
 import {
   dismissAutomaticDirectoryChange,
   joinDirectorySubscription,
+  leaveDirectorySubscription,
   keepBothDirectorySubscriptions,
   keepCurrentDirectorySubscription,
   observeDirectoryWinnerChanges,
@@ -14,7 +15,7 @@ import {
   type DirectorySubscriptionsState,
 } from './directory-subscriptions';
 import type { SeeditDirectoryCode } from './directory-codes';
-import { acknowledgeStarterDirectoryChange } from './starter-subscriptions';
+import { acknowledgeStarterDirectoryChange, leaveStarterSubscription } from './starter-subscriptions';
 
 export type ManualDirectoryWinnerAction = 'keep' | 'keepBoth' | 'switch';
 
@@ -24,6 +25,13 @@ const applyDirectoryState = (account: StarterAccount, result: DirectorySubscript
   seeditDirectoryPreferences: result.preferences,
   ...(starterProvenance ? { seeditStarterSubscriptions: starterProvenance } : {}),
 });
+
+/** A manual leave relinquishes both default-list and directory tracking of the exact address. */
+export const leaveCommunityAccount = (account: StarterAccount, address: string): StarterAccount => {
+  const starter = leaveStarterSubscription({ subscriptions: account.subscriptions ?? [], provenance: account.seeditStarterSubscriptions, address });
+  const result = leaveDirectorySubscription({ subscriptions: starter.subscriptions, preferences: account.seeditDirectoryPreferences, address });
+  return applyDirectoryState(account, result, starter.provenance);
+};
 
 const acceptedWinner = (result: DirectorySubscriptionsState, winner: AuthoritativeDirectoryWinnerSnapshot): boolean => {
   const slot = result.preferences.slots[winner.directoryCode];

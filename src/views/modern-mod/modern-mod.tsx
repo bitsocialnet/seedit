@@ -10,7 +10,7 @@ import styles from './modern-mod.module.css';
 /** Posts from every community the account moderates, in one feed. */
 const ModernMod = () => {
   const { t } = useTranslation();
-  const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath, communityAddresses } = useModFeed();
+  const { feed, hasMore, loadMore, reset, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath, communityAddresses } = useModFeed();
 
   const documentTitle = `seedit: ${t('communities_you_moderate')}`;
   useEffect(() => {
@@ -38,6 +38,7 @@ const ModernMod = () => {
           hasMore={hasMore}
           loadMore={loadMore}
           reset={reset}
+          hasNewPosts={hasNewPosts}
           sessionKey={sessionKey}
           sortType={sortType}
           timeFilterName={timeFilterName}

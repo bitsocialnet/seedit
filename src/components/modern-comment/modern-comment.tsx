@@ -7,18 +7,23 @@ import useCommentTripcode from '../../hooks/use-comment-tripcode';
 import usePostObscuring from '../../hooks/use-post-obscuring';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useReplies from '../../hooks/use-replies';
+import LoadMoreReplies from '../load-more-replies';
+import { useIsNewComment } from '../../hooks/use-new-comment';
 import useStateString from '../../hooks/use-state-string';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
+import { includeContextChild } from '../../lib/utils/cid-utils';
 import { getCommentCommunityAddress, isAuthorBannedForComment, isPendingPublication, isUnconfirmedPublication } from '../../lib/utils/comment-utils';
 import { getCommunityPostPath, getCommunityPostUrl } from '../../lib/utils/community-route-utils';
 import { getProfileLinkState, getProfilePath } from '../../lib/utils/view-utils';
 import { getCommentPostOptions } from '../../lib/utils/fivechan-post-options';
-import { formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import { countThreadReplies, formatScore, getReplyScore, isModeratorRole } from '../../lib/utils/post-utils';
+import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import Markdown from '../markdown';
 import { ModernFailedPublishNotice, ModernShareButton, ModernVoteButtons } from '../modern-actions';
 import ModernAuthorAvatar from '../modern-author-avatar';
+import { AuthorFlairs } from '../flair';
 import ModernCommentMenu, { ModernApprovalBar, ModernEditForm } from '../modern-comment-menu';
 import { CommentIcon, MinusIcon, PinIcon, PlusIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -30,6 +35,7 @@ import styles from './modern-comment.module.css';
 const MAX_DEPTH = 8;
 
 interface ModernCommentProps {
+  contextPath?: ReadonlyMap<string, Comment>;
   reply: Comment;
   depth: number;
   /** Whether the thread accepts replies from this account; see getThreadPermissions. */
@@ -44,7 +50,7 @@ interface ModernCommentProps {
   submitterAddress?: string;
 }
 
-const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlightCid, parentNumber, submitterAddress }: ModernCommentProps) => {
+const ModernComment = ({ reply: loadedReply, contextPath, depth, canReply, canVote, highlightCid, parentNumber, submitterAddress }: ModernCommentProps) => {
   const { t, i18n } = useTranslation();
   // A pending mod or author edit replaces what the thread has.
   const { state: editState, editedComment } = useEditedComment({ comment: loadedReply });
@@ -84,8 +90,12 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const displayName = stripTripcodeProof(author?.displayName)?.trim();
   const trip = useCommentTripcode(reply);
   const stateString = useStateString(reply);
-  const replies = useReplies(reply);
-  const childrenCount: number = reply.replyCount || replies.length;
+  const contextChild = contextPath?.get(cid);
+  const { replies: loadedReplies, loadMore } = useReplies(reply);
+  const replies = includeContextChild(loadedReplies, contextChild);
+  const atDepthLimit = depth + 1 >= MAX_DEPTH;
+  const visibleReplies = atDepthLimit ? replies.filter((child) => contextChild && child.cid === contextChild.cid) : replies;
+  const childrenCount = Math.max(reply.replyCount ?? 0, countThreadReplies(replies));
 
   const mediaInfo = useCommentMediaInfo(reply);
   // Media in an NSFW community starts covered, but only a comment marked NSFW gets the badge, as in the old interface.
@@ -118,6 +128,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   }, []);
 
   const isHighlighted = Boolean(cid && cid === highlightCid);
+  const isNew = useIsNewComment(reply);
   const commentRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!isHighlighted) return;
@@ -143,7 +154,7 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
   const authorAddress = `u/${getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}`;
 
   return (
-    <div ref={commentRef} className={`${styles.comment} ${isHighlighted ? styles.highlighted : ''}`}>
+    <div ref={commentRef} className={`${styles.comment} ${isHighlighted || isNew ? styles.highlighted : ''}`}>
       <div className={styles.header}>
         <button type='button' className={styles.collapseButton} aria-expanded={!collapsed} aria-label={collapsed ? t('show') : t('hide')} onClick={toggleCollapsed}>
           {collapsed ? <PlusIcon size={14} /> : <MinusIcon size={14} />}
@@ -169,14 +180,16 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             </Link>
           )
         )}
+        {!collapsed && !isRemovedOrDeleted && verifiedAuthorAddress && author?.flairs && <AuthorFlairs flairs={author.flairs} />}
         {isSubmitter && !isRemovedOrDeleted && <span className={`${styles.badge} ${styles.submitter} ${modernStyles.sentenceCase}`}>{t('submitter')}</span>}
         {authorRole && !isRemovedOrDeleted && <span className={`${styles.badge} ${styles.role} ${modernStyles.sentenceCase}`}>{t(authorRole)}</span>}
+        {isNew && <span className={`${styles.badge} ${styles.newBadge} ${modernStyles.sentenceCase}`}>{t('new')}</span>}
         <span className={styles.dot} aria-hidden='true'>
           ·
         </span>
-        <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
+        <CommentTime timestamp={timestamp} language={i18n.language}>
           {getFormattedTimeAgo(timestamp)}
-        </time>
+        </CommentTime>
         {edit?.timestamp && <span className={styles.edited}>{t('edited_timestamp', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
         {pinned && (
           <span className={styles.pinned}>
@@ -186,8 +199,16 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
         {state === 'failed' && !isUnconfirmedPublication(reply) && <span className={styles.failed}>{t('failed')}</span>}
         {!cid && isPendingPublication(reply) && <span className={styles.badge}>{t('pending')}</span>}
         {pendingApproval === true && <span className={styles.badge}>{t('pending_approval')}</span>}
-        {editState === 'failed' && <span className={styles.failed}>{t('failed_edit')}</span>}
-        {editState === 'pending' && <span className={styles.badge}>{t('pending_edit')}</span>}
+        {editState === 'failed' && (
+          <span className={styles.failed} title={t('failed_edit_info')}>
+            {t('failed_edit')}
+          </span>
+        )}
+        {editState === 'pending' && (
+          <span className={styles.badge} title={t('pending_edit_info')}>
+            {t('pending_edit')}
+          </span>
+        )}
         {nsfw && <span className={`${styles.badge} ${styles.nsfw}`}>{t('nsfw')}</span>}
         {spoiler && <span className={styles.badge}>{t('spoiler')}</span>}
         {flair?.text && !collapsed && (
@@ -274,31 +295,30 @@ const ModernComment = ({ reply: loadedReply, depth, canReply, canVote, highlight
             </div>
           )}
 
-          {replies.length > 0 &&
-            (depth + 1 < MAX_DEPTH ? (
-              <div className={styles.children}>
-                {replies.map((child) => (
-                  <ModernComment
-                    // A reply that is still publishing has no cid yet, only its account comment index.
-                    key={child.cid ?? `pending-reply-${child.index}`}
-                    reply={child}
-                    depth={depth + 1}
-                    canReply={canReply}
-                    canVote={canVote}
-                    highlightCid={highlightCid}
-                    parentNumber={number}
-                    submitterAddress={submitterAddress}
-                  />
-                ))}
-              </div>
-            ) : (
-              cid &&
-              communityAddress && (
-                <Link to={getCommunityPostPath(communityAddress, cid)} className={styles.continueThread}>
-                  {t('continue_thread')} →
-                </Link>
-              )
-            ))}
+          {visibleReplies.length > 0 && (
+            <div className={atDepthLimit ? styles.deepContext : styles.children}>
+              {visibleReplies.map((child) => (
+                <ModernComment
+                  // A reply that is still publishing has no cid yet, only its account comment index.
+                  key={child.cid ?? `pending-reply-${child.index}`}
+                  reply={child}
+                  depth={depth + 1}
+                  canReply={canReply}
+                  canVote={canVote}
+                  highlightCid={highlightCid}
+                  contextPath={contextChild && child.cid === contextChild.cid ? contextPath : undefined}
+                  parentNumber={number}
+                  submitterAddress={submitterAddress}
+                />
+              ))}
+              {!atDepthLimit && loadMore && <LoadMoreReplies loadMore={loadMore} />}
+            </div>
+          )}
+          {replies.length > visibleReplies.length && cid && communityAddress && (
+            <Link to={getCommunityPostPath(communityAddress, cid)} className={styles.continueThread}>
+              {t('continue_thread')} →
+            </Link>
+          )}
         </div>
       )}
     </div>

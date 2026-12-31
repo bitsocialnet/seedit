@@ -12,6 +12,7 @@ import { postFormData } from '../../lib/media-hosting/upload-request';
 import useBugReportDraftStore from '../../stores/use-bug-report-draft-store';
 import BugReportItem, { BugReportProvider } from './bug-report-item';
 import { publishReport, type Receipt } from './publish';
+import { getDetails, inbox } from './report';
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => ({ pkc: {} }) }));
 vi.mock('../../lib/media-hosting/turnstile', () => ({ getTurnstileToken: async () => 'test-token' }));
@@ -110,13 +111,64 @@ it.each(['old', 'modern'])('shows one field, the right diagnostics and a GitHub 
   act(() => render(layout));
   const dialog = await open();
   expect(dialog.open).toBe(true);
-  expect(dialog.querySelectorAll('textarea,input:not([type=file])')).toHaveLength(1);
+  expect(dialog.querySelectorAll('textarea,input:not([type=file],[type=checkbox])')).toHaveLength(1);
   expect(dialog.querySelector('details')?.open).toBe(false);
   expect(dialog.querySelector('details')?.textContent).toContain(layout === 'modern' ? 'Modern' : 'Classic');
   expect(dialog.querySelector('a[href="https://github.com/bitsocialnet/seedit/issues/new"]')?.textContent).toBe('GitHub');
   expect(dialog.querySelector<HTMLButtonElement>('button[type=submit]')?.disabled).toBe(true);
   act(() => dialog.click());
   expect(dialog.open).toBe(true);
+});
+
+it.each(['old', 'modern'])('identifies the public destination and shares no diagnostics by default in %s', async (layout) => {
+  vi.mocked(publishReport).mockResolvedValueOnce({ status: 'pending' });
+  act(() => render(layout));
+  const dialog = await open();
+  expect(dialog.querySelector('a[href="/s/' + inbox + '"]')?.textContent).toBe('Bitsocial Bug Reports');
+  expect(dialog.textContent).toContain(translation.bug_public);
+  describeBug(dialog, 'Missing button');
+  await send(dialog);
+  expect(vi.mocked(publishReport).mock.calls[0][1].content).toBe('## What happened\nMissing button');
+});
+
+it('sends only the selected, previewed fields and lets a retry remove them', async () => {
+  vi.mocked(publishReport).mockRejectedValueOnce(new Error('declined')).mockResolvedValueOnce({ status: 'pending' });
+  const dialog = await open();
+  const snapshot = getDetails('/', false);
+  const controls = () => Array.from(dialog.querySelectorAll<HTMLInputElement>('details input[type=checkbox]'));
+  expect(controls()).toHaveLength(Object.keys(snapshot).length);
+  for (const [index, [name, value]] of Object.entries(snapshot).entries()) {
+    const checkbox = controls()[index];
+    expect(checkbox.labels?.[0].textContent).toContain(name);
+    expect(checkbox.labels?.[0].textContent).toContain(value);
+    expect(checkbox.checked).toBe(false);
+    act(() => checkbox.click());
+  }
+  const omit = (name: string) =>
+    controls()
+      .find((input) => input.labels?.[0].textContent?.includes(name))!
+      .click();
+  act(() => omit('Error log'));
+  describeBug(dialog, 'Missing button');
+  await send(dialog);
+  const content = vi.mocked(publishReport).mock.calls[0][1].content;
+  expect(content).not.toContain('Error log');
+  expect(content).toContain('Version: ' + snapshot.Version);
+  expect(content).toContain('OS: ' + snapshot.OS);
+  expect(controls().filter((input) => input.checked)).toHaveLength(Object.keys(snapshot).length - 1);
+  act(() => omit('OS'));
+  await send(dialog);
+  expect(vi.mocked(publishReport).mock.calls[1][1].content).not.toMatch(/OS:|Error log/);
+});
+
+it('keeps unsent text without carrying consent to a new snapshot', async () => {
+  let dialog = await open();
+  describeBug(dialog, 'Missing button');
+  act(() => dialog.querySelector<HTMLInputElement>('details input[type=checkbox]')!.click());
+  act(() => closeIcon(dialog));
+  dialog = await open();
+  expect(dialog.querySelector('textarea')?.value).toBe('Missing button');
+  expect(dialog.querySelector('details input:checked')).toBeNull();
 });
 
 it('retains the draft when a layout change unmounts the original trigger', async () => {

@@ -144,9 +144,9 @@ describe('parseGoldDeployment', () => {
     }
   });
 
-  // Seedit-specific: the gold page shows its on-sale copy for any configured id, so the id this build ships must be usable.
-  it('ships a default deployment that is either unset or usable without an RPC override', () => {
-    if (DEFAULT_GOLD_DEPLOYMENT_ID !== undefined) expect(parseGoldDeployment(DEFAULT_GOLD_DEPLOYMENT_ID)).toBeDefined();
+  // Seedit-specific: the gold page always says gold is on sale, so the id this build ships must be usable.
+  it('ships a default deployment that is usable without an RPC override', () => {
+    expect(parseGoldDeployment(DEFAULT_GOLD_DEPLOYMENT_ID)).toBeDefined();
   });
 });
 

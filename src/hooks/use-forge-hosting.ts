@@ -56,8 +56,8 @@ const connectWithAccountKey = async (forgeRpcUrl: string, accountId: string) => 
 
 // An account service may offer no hosting, or advertise a node unrelated to its API.
 const nodeForAccount = (account: object | undefined) => {
-  const { signedIn, imported } = readForgeHosting(account);
-  if (imported) return undefined;
+  const { signedIn, imported, deviceOnly } = readForgeHosting(account);
+  if (imported || deviceOnly) return undefined;
   return signedIn ? signedIn.service.node : getForgeRpcUrl();
 };
 

@@ -26,8 +26,8 @@
   font-weight: 400;
   color: var(--text-markdown);
   max-width: 60em;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   overflow-wrap: break-word;
 }
 
@@ -48,12 +48,12 @@
   margin-bottom: 5px;
   box-sizing: border-box;
   display: inline-block;
-  max-width: 700px;
+  max-width: min(100%, 700px);
+  overflow-wrap: anywhere;
   overflow: hidden;
 }
 
 .mediaPreview img {
-  /* TODO: max width should be dynamically calculated based on file dimensions from API */
   width: 100%;
   max-width: 600px;
   background-color: var(--background-thumbnail);
@@ -61,7 +61,6 @@
 }
 
 .mediaPreview video {
-  /* TODO: max width should be dynamically calculated based on file dimensions from API */
   width: 100%;
   max-width: 700px;
   max-height: 50vh;
@@ -129,7 +128,7 @@
   font-size: 13px;
   z-index: 1;
   top: 50%;
-  left: 50%;  
+  left: 50%;
   transform: translate(-50%, -50%);
   cursor: pointer;
   border: 1px solid #ffffff;

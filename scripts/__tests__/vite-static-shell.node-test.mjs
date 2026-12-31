@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import path from 'node:path';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { APP_PRELOAD_ATTRIBUTE as ATTRIBUTE } from '../vite-app-preload.mjs';
@@ -127,4 +129,23 @@ test('renders every variant from the same account-free state', () => {
   // React numbers useId values with one counter for every root in the process, so each render gets new ones.
   const [first, ...rest] = Object.values(JSON.parse(output).variants).map((markup) => markup.replace(/_r_[0-9a-z]+_/g, '_r_'));
   rest.forEach((markup, index) => assert.ok(markup === first, `render ${index + 2} differs from the first render`));
+});
+
+test('writes the full shell JSON before exiting when its reader is slow', async () => {
+  const copies = Object.fromEntries(Array.from({ length: 24 }, (_, index) => [`copy-${index}`, STATIC_SHELL_VARIANTS['mobile-dark']]));
+  const child = spawn(process.execPath, [path.join(packageRoot, 'scripts/static-shell/render.mjs'), JSON.stringify(copies)], {
+    cwd: packageRoot,
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const finished = once(child, 'close');
+  let output = '';
+  child.stdout.setEncoding('utf8');
+  for await (const chunk of child.stdout) {
+    // Let the pipe fill so the renderer has to finish an asynchronous write.
+    if (!output) await delay(250);
+    output += chunk;
+  }
+  const [code] = await finished;
+  assert.equal(code, 0);
+  assert.deepEqual(Object.keys(JSON.parse(output).variants), Object.keys(copies));
 });

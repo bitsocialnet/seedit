@@ -30,10 +30,12 @@ const FeedFooter = ({ requestKey, feedLength, hasFeedLoaded, hasMore, communityA
   const location = useLocation();
   const isInModView = isModView(location.pathname);
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
-  const feedCommunityIdentifiers = useCommunityIdentifiers(communityAddresses);
+  const showProgress = shouldShowFeedLoading({ feedLength, hasMore, infiniteFeedEnabled });
+  // Only an empty feed needs per-community load failures and cached records.
+  const feedCommunityIdentifiers = useCommunityIdentifiers(feedLength === 0 ? communityAddresses : undefined);
   const { communities, communityLoadStatuses } = useCommunities({ communities: feedCommunityIdentifiers });
   const blockedAddresses = useAccount()?.blockedAddresses;
-  const feedStateString = useFeedStateString(communityAddresses);
+  const feedStateString = useFeedStateString(showProgress ? communityAddresses : undefined);
   // an empty feed whose communities failed to load says so, and why, instead of loading forever
   const feedLoadFailure = feedLength === 0 ? getFeedLoadFailure(feedCommunityIdentifiers, communityLoadStatuses, blockedAddresses) : undefined;
   const loadingStateString = feedStateString || (!hasFeedLoaded || feedLength === 0 ? t('loading_feed') : t('looking_for_more_posts'));
@@ -84,7 +86,7 @@ const FeedFooter = ({ requestKey, feedLength, hasFeedLoaded, hasMore, communityA
                 {t('connect_community_notice')}
               </div>
             )
-          ) : shouldShowFeedLoading({ feedLength, hasMore, infiniteFeedEnabled }) ? (
+          ) : showProgress ? (
             <>
               {feedLoadFailure?.errors.map((error) => (
                 <div className={styles.error} key={error.message}>

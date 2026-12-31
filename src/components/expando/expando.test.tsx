@@ -127,4 +127,26 @@ describe('Expando gallery', () => {
     await render({ galleryMediaInfos, removed: true, content: '[removed]' });
     expect(mediaSources()).toEqual([]);
   });
+
+  it('falls back to the link for a missing primary image, then shows a different photo', async () => {
+    await render({ link, commentMediaInfo: { url: link, type: 'image' } });
+    await act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('a')?.textContent).toBe(link);
+    const next = link + '?v=2';
+    await render({ link: next, commentMediaInfo: { url: next, type: 'image' } });
+    expect(container.querySelector('img')?.src).toBe(next);
+  });
+
+  it('limits tall media by its reported proportions and leaves unknown dimensions to CSS', async () => {
+    await render({ link, commentMediaInfo: { url: link, type: 'image', width: 300, height: 900 } });
+    const image = container.querySelector('img')!;
+    expect(image.style.maxWidth).toContain('300px');
+    expect(image.style.maxWidth).toContain('vh');
+    expect(image.style.aspectRatio).toContain('300 / 900');
+    await render({ link, commentMediaInfo: { url: link, type: 'image' } });
+    expect(image.style.maxWidth).toBe('');
+  });
 });

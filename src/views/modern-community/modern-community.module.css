@@ -30,6 +30,7 @@
 /* The avatar overlaps the banner's lower part, leaving room under the banner for the name and address beside it;
    they and the buttons line up with its bottom. */
 .header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -51,6 +52,14 @@
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
+}
+
+.customTitle {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 0.25em;
+  border-radius: 4px;
 }
 
 .subtitle {

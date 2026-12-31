@@ -45,6 +45,7 @@
 }
 
 .actionButton {
+  filter: none;
   padding: 0;
   border: 0;
   background: transparent;
@@ -87,18 +88,8 @@
   padding-left: 0 !important;
 }
 
-.hideReply {
-  display: none !important;
-}
-
 @media (min-width: 640px) {
-  .reportButton, .crosspostButton, .embedButton {
+  .crosspostButton {
     display: block;
-  }
-}
-
-@media (max-width: 640px) {
-  .reportButton, .embedButton {
-    display: none !important;
   }
 }

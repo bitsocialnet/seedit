@@ -11,7 +11,7 @@ export type InboxTab = 'all' | 'unread' | 'commentreplies' | 'postreplies';
 const useInbox = () => {
   const { pathname } = useLocation();
   const account = useAccount();
-  const { error, notifications, markAsRead } = useNotifications();
+  const { error, notifications, markAsRead, markAsUnread, deleteNotification, deleteAllNotifications } = useNotifications();
   const tab: InboxTab = isInboxCommentRepliesView(pathname)
     ? 'commentreplies'
     : isInboxPostRepliesView(pathname)
@@ -29,14 +29,18 @@ const useInbox = () => {
   }, [notifications, tab]);
 
   return {
+    pathname,
     account,
     tab,
     notifications,
     comments,
     unreadNotificationCount: account?.unreadNotificationCount as number | undefined,
     markAsRead,
+    markAsUnread,
+    deleteNotification,
+    deleteAllNotifications,
     error,
-    shouldShowError: Boolean(error?.message && comments.length === 0),
+    shouldShowError: Boolean(error?.message),
   };
 };
 

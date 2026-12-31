@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getCommentGalleryMediaInfos, getCoverMediaInfo, getGalleryItemFromUrl, getLinkMediaInfo, getMaxPostGalleryItems, MAX_GALLERY_ITEMS } from './media-utils';
+import {
+  getCommentGalleryMediaInfos,
+  getCommentMediaInfo,
+  getCoverMediaInfo,
+  getGalleryItemFromUrl,
+  getLinkMediaInfo,
+  getMaxPostGalleryItems,
+  MAX_GALLERY_ITEMS,
+} from './media-utils';
 
 // The thumbnail cache opens browser storage at import time.
 vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js', () => ({
@@ -20,6 +28,63 @@ describe('getLinkMediaInfo', () => {
     ['https://example.com/archive.tar.gz', 'webpage'],
   ])('classifies %s as %s', (link, type) => {
     expect(getLinkMediaInfo(link)?.type).toBe(type);
+  });
+
+  it('keeps the most recently used URL in a bounded cache', () => {
+    const url = (n: number) => 'https://example.com/image-' + n + '.jpg';
+    const first = getLinkMediaInfo(url(0));
+    const second = getLinkMediaInfo(url(1));
+    for (let i = 2; i < 1000; i++) getLinkMediaInfo(url(i));
+    expect(getLinkMediaInfo(url(0))).toBe(first);
+    getLinkMediaInfo(url(1000));
+    expect(getLinkMediaInfo(url(0))).toBe(first);
+    expect(getLinkMediaInfo(url(1))).not.toBe(second);
+  });
+});
+
+describe('getCommentMediaInfo', () => {
+  const link = 'https://example.com/asset';
+
+  it('keeps links with spaces accepted by the submit form', () => {
+    expect(getCommentMediaInfo({ link: ' https://example.com/my photo.jpg ' })).toMatchObject({
+      type: 'image',
+      url: 'https://example.com/my%20photo.jpg',
+    });
+  });
+
+  it('uses the hint of each comment even when the link is shared', () => {
+    expect(getCommentMediaInfo({ link, linkHtmlTagName: 'img' })).toMatchObject({ type: 'image', url: link });
+    expect(getCommentMediaInfo({ link, linkHtmlTagName: 'video' })?.type).toBe('video');
+    expect(getCommentMediaInfo({ link, linkHtmlTagName: 'audio' })?.type).toBe('audio');
+    expect(getCommentMediaInfo({ link })?.type).toBe('webpage');
+    expect(getCommentMediaInfo({ link: link + '.gif', linkHtmlTagName: 'img' })?.type).toBe('gif');
+    expect(getCommentMediaInfo({ link: link + '.flac' })?.type).toBe('audio');
+    expect(getCommentMediaInfo({ link: link + '.tiff' })?.type).toBe('image');
+    expect(getCommentMediaInfo({ link: link + '.svg', linkHtmlTagName: 'img' })?.type).toBe('webpage');
+  });
+
+  it('keeps provider embeds, previews and thumbnail restrictions', () => {
+    const youtube = 'https://youtu.be/123456789ab';
+    expect(getCommentMediaInfo({ link: youtube, linkHtmlTagName: 'video' })).toMatchObject({
+      type: 'iframe',
+      patternThumbnailUrl: 'https://img.youtube.com/vi/123456789ab/0.jpg',
+    });
+    expect(getCommentMediaInfo({ link: 'https://example.com/_next/image?url=/asset' })?.type).toBe('image');
+    expect(getCommentMediaInfo({ link, thumbnailUrl: link + '.jpg' })?.thumbnail).toBe(link + '.jpg');
+    expect(getCommentMediaInfo({ link: 'https://x.com/1', thumbnailUrl: link + '.jpg' })?.thumbnail).toBeUndefined();
+    expect(getCommentMediaInfo({ link, thumbnailUrl: 'not a URL' })?.thumbnail).toBeUndefined();
+    expect(getCommentMediaInfo({ link, thumbnailUrl: link + '.svg' })?.thumbnail).toBeUndefined();
+  });
+
+  it.each(['not a URL', 'https://name:password@example.com/private.jpg', 'https://example.com/%XY', 'data:image/png;base64,abc'])(
+    'rejects malformed or unsupported media %s even with a tag hint',
+    (url) => expect(getCommentMediaInfo({ link: url, linkHtmlTagName: 'img' })).toBeUndefined(),
+  );
+
+  it('keeps only finite positive media dimensions for expanded previews', () => {
+    expect(getCommentMediaInfo({ link, linkHtmlTagName: 'img', linkWidth: 240, linkHeight: 640 })).toMatchObject({ width: 240, height: 640 });
+    expect(getCommentMediaInfo({ link, linkWidth: -1, linkHeight: Infinity })?.width).toBeUndefined();
+    expect(getCommentMediaInfo({ link, linkWidth: 40, linkHeight: '40' })?.height).toBeUndefined();
   });
 });
 

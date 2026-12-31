@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom';
 import { type Account, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { AccountAccess } from '../../components/sign-in-modal';
 import useAccountBackup from '../../hooks/use-account-backup';
+import LocalAccountNotice from '../../components/local-account-notice';
 import useCheckForUpdates, { type UpdateCheckResult } from '../../hooks/use-check-for-updates';
 import useCryptoAddressSetting from '../../hooks/use-crypto-address-setting';
 import useCryptoWallets from '../../hooks/use-crypto-wallets';
 import useDisplayNameSetting from '../../hooks/use-display-name-setting';
 import useLocalNotificationsSetting from '../../hooks/use-local-notifications-setting';
+import MediaProviderOrder from '../../components/media-provider-order';
 import useMediaHostingOptions from '../../hooks/use-media-hosting-options';
 import { useSignIn } from '../../hooks/use-sign-in';
 import useTheme from '../../hooks/use-theme';
@@ -222,70 +224,78 @@ const WalletsForm = ({ account }: { account: Account }) => {
               {t('wallet_sign_again')}
             </p>
           )}
-          <label className={settingsStyles.field}>
-            {t('chain_ticker')}
-            <input
-              className={settingsStyles.input}
-              autoCapitalize='off'
-              spellCheck={false}
-              placeholder='eth'
-              value={wallet.chainTicker}
-              onChange={(event) => setWalletProperty(index, 'chainTicker', event.target.value)}
-            />
-          </label>
-          <label className={settingsStyles.field}>
-            {t('wallet_address')}
-            <input
-              className={settingsStyles.input}
-              autoCapitalize='off'
-              spellCheck={false}
-              placeholder='0x...'
-              value={wallet.address}
-              onChange={(event) => setWalletProperty(index, 'address', event.target.value)}
-            />
-          </label>
-          <p className={settingsStyles.status}>
-            <Trans
-              i18nKey='copy_message_etherscan'
-              values={{ copy: hasCopied ? t('copied') : t('copy') }}
-              components={{
-                1: <button key='copy' type='button' className={`${settingsStyles.textButton} ${settingsStyles.link}`} onClick={() => copyMessageToSign(index)} />,
-                2: <a key='etherscan' className={settingsStyles.link} href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
-              }}
-            />
-          </p>
-          <label className={settingsStyles.field}>
-            Timestamp
-            <input
-              className={settingsStyles.input}
-              autoComplete='off'
-              value={wallet.timestamp || ''}
-              onChange={(event) => setWalletProperty(index, 'timestamp', Number(event.target.value))}
-            />
-          </label>
-          <label className={settingsStyles.field}>
-            <span className={modernStyles.sentenceCase}>{t('paste_signature')}</span>
-            <input
-              className={settingsStyles.input}
-              autoCapitalize='off'
-              spellCheck={false}
-              placeholder='0x...'
-              value={wallet.signature}
-              onChange={(event) => setWalletProperty(index, 'signature', event.target.value)}
-            />
-          </label>
-          <div className={settingsStyles.controls}>
-            <button
-              type='button'
-              className={`${modernStyles.primaryButton} ${settingsStyles.button}`}
-              disabled={isWriting}
-              onClick={async () => {
-                if (await save()) alert(t('saved'));
-              }}
-            >
-              <span className={modernStyles.sentenceCase}>{t('save')}</span>
-            </button>
-          </div>
+          <ol className={styles.walletSteps}>
+            <li>
+              <label className={settingsStyles.field}>
+                {t('chain_ticker')}
+                <input
+                  className={settingsStyles.input}
+                  autoCapitalize='off'
+                  spellCheck={false}
+                  placeholder='eth'
+                  value={wallet.chainTicker}
+                  onChange={(event) => setWalletProperty(index, 'chainTicker', event.target.value)}
+                />
+              </label>
+              <label className={settingsStyles.field}>
+                {t('wallet_address')}
+                <input
+                  className={settingsStyles.input}
+                  autoCapitalize='off'
+                  spellCheck={false}
+                  placeholder='0x...'
+                  value={wallet.address}
+                  onChange={(event) => setWalletProperty(index, 'address', event.target.value)}
+                />
+              </label>
+            </li>
+            <li>
+              <p className={settingsStyles.status}>
+                <Trans
+                  i18nKey='copy_message_etherscan'
+                  values={{ copy: hasCopied ? t('copied') : t('copy') }}
+                  components={{
+                    1: <button key='copy' type='button' className={`${settingsStyles.textButton} ${settingsStyles.link}`} onClick={() => copyMessageToSign(index)} />,
+                    2: <a key='etherscan' className={settingsStyles.link} href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
+                  }}
+                />
+              </p>
+              <label className={settingsStyles.field}>
+                Timestamp
+                <input
+                  className={settingsStyles.input}
+                  autoComplete='off'
+                  value={wallet.timestamp || ''}
+                  onChange={(event) => setWalletProperty(index, 'timestamp', Number(event.target.value))}
+                />
+              </label>
+            </li>
+            <li>
+              <label className={settingsStyles.field}>
+                <span className={modernStyles.sentenceCase}>{t('paste_signature')}</span>
+                <input
+                  className={settingsStyles.input}
+                  autoCapitalize='off'
+                  spellCheck={false}
+                  placeholder='0x...'
+                  value={wallet.signature}
+                  onChange={(event) => setWalletProperty(index, 'signature', event.target.value)}
+                />
+              </label>
+              <div className={settingsStyles.controls}>
+                <button
+                  type='button'
+                  className={`${modernStyles.primaryButton} ${settingsStyles.button}`}
+                  disabled={isWriting}
+                  onClick={async () => {
+                    if (await save()) alert(t('saved'));
+                  }}
+                >
+                  <span className={modernStyles.sentenceCase}>{t('save')}</span>
+                </button>
+              </div>
+            </li>
+          </ol>
         </div>
       ))}
       <div className={settingsStyles.controls}>
@@ -347,17 +357,24 @@ const NotificationsSection = () => {
 
 const MediaHostingSection = () => {
   const { t } = useTranslation();
-  const { runtime, providers, mode, preferredProvider, isUnavailable, isSelectable, selectRandom, selectNone, selectProvider } = useMediaHostingOptions();
+  const options = useMediaHostingOptions();
+  const { runtime, providers, mode, preferredProvider, isUnavailable, isSelectable, selectRandom, selectOrdered, selectNone, selectProvider } = options;
   return (
     <SettingsSection id='mediaHosting' title={t('media_hosting_providers')} description={runtime === 'web' ? t('media_hosting_more_providers_in_apps') : undefined}>
       <div className={styles.optionList} role='radiogroup' aria-label={t('media_hosting_providers')}>
         {/* A web page on a hostname Forge Images' bot check does not accept (a fork, or an unlisted mirror). */}
         {providers.length === 0 && <p className={settingsStyles.rowHint}>{t('media_hosting_unavailable_on_site')}</p>}
         {providers.length > 1 && (
-          <label className={styles.option}>
-            <input type='radio' name='modern-media-hosting' checked={mode === 'random'} onChange={selectRandom} />
-            <span className={styles.optionText}>{t('media_hosting_random')}</span>
-          </label>
+          <>
+            <label className={styles.option}>
+              <input type='radio' name='modern-media-hosting' checked={mode === 'random'} onChange={selectRandom} />
+              <span className={styles.optionText}>{t('media_hosting_random')}</span>
+            </label>
+            <label className={styles.option}>
+              <input type='radio' name='modern-media-hosting' checked={mode === 'ordered'} onChange={selectOrdered} />
+              <span className={styles.optionText}>{t('media_hosting_ordered')}</span>
+            </label>
+          </>
         )}
         {providers.map((provider) => (
           <label key={provider.id} className={styles.option}>
@@ -385,6 +402,7 @@ const MediaHostingSection = () => {
           </span>
         </label>
       </div>
+      <MediaProviderOrder options={options} />
     </SettingsSection>
   );
 };
@@ -470,6 +488,7 @@ const AccountSection = () => {
   return (
     // A password cannot be reset, so a signed-in account is told why the backup matters.
     <SettingsSection id='exportAccount' title={t('account')} description={signedIn ? t('account_backup_notice') : undefined}>
+      {!signedIn && account?.id && <LocalAccountNotice key={account.id} accountId={account.id} modern />}
       <div className={settingsStyles.rows}>
         <SettingsRow label={signedIn ? t('logged_in_as') : t('account')} hint={signedIn ? email : `u/${getDisplayAddress(account?.author?.shortAddress || '')}`}>
           <Link to='/settings/account-data' className={settingsStyles.link}>

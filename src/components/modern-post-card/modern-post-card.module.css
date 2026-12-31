@@ -174,7 +174,7 @@
 .title {
   margin: 6px 0 0;
   color: var(--m-text);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -202,6 +202,8 @@
 }
 
 .tags {
+  --post-flair-radius: 4px;
+  --post-flair-popup-radius: 8px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -223,11 +225,12 @@
 
 .flair {
   display: inline-block;
+  height: auto;
   max-width: 100%;
-  overflow: hidden;
+  border-radius: 10px;
   line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
   box-sizing: border-box;
 }
 
@@ -241,7 +244,7 @@
   margin: 6px 0 0;
   overflow: hidden;
   color: var(--m-text-secondary);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -563,7 +566,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--m-text);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;

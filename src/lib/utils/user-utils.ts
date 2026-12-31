@@ -1,4 +1,4 @@
-import { Role, Community, Comment } from '@bitsocial/bitsocial-react-hooks';
+import { Role, Comment } from '@bitsocial/bitsocial-react-hooks';
 
 export type Roles = { [address: string]: Role };
 
@@ -24,22 +24,6 @@ export const findCommunityCreator = (roles: Roles | undefined): string => {
   }
 
   return 'anonymous';
-};
-
-export const findAuthorCommunities = (authorAddress: string | undefined, communities: (Community | undefined)[]): string[] => {
-  let authorCommunities: string[] = [];
-
-  if (!authorAddress || !communities) {
-    return [];
-  }
-
-  communities.forEach((community) => {
-    if (community && community.roles?.[authorAddress]) {
-      authorCommunities.push(community.address);
-    }
-  });
-
-  return authorCommunities;
 };
 
 interface Score {

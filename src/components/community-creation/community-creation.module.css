@@ -4,6 +4,20 @@
   overflow-wrap: anywhere;
 }
 
+.linkRules {
+  display: grid;
+  gap: 8px;
+  line-height: 1.5;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.linkRules label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
 .info p {
   margin: 5px 0;
 }

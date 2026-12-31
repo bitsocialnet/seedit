@@ -4,6 +4,20 @@ import { getEnabledProviders, getRandomOrder, getProviderOrder, resolveUploadSet
 import { filterProvidersForFile, getMediaFileKind, getProvidersAccept, getProvidersFileKinds } from './providers';
 
 describe('provider-order', () => {
+  it('keeps only selected providers in priority order, without duplicates or unavailable choices', () => {
+    const settings = { mode: 'ordered', preferredProvider: 'forge', runtime: 'electron', providerOrder: ['imgbb', 'catbox', 'imgbb', 'imgur'] } as const;
+    expect(getProviderOrder(settings)).toEqual(['imgbb', 'catbox', 'imgur']);
+    expect(getProviderOrder({ ...settings, availability: { catbox: 'unavailable' } })).toEqual(['imgbb', 'imgur']);
+    expect(getProviderOrder({ ...settings, mode: 'random' }).sort()).toEqual(['catbox', 'imgbb', 'imgur']);
+  });
+
+  it.each(['random', 'ordered'] as const)('does not silently enable a host missing from a saved %s list', (mode) => {
+    const settings = { mode, preferredProvider: 'forge', runtime: 'web' } as const;
+    expect(getProviderOrder({ ...settings, providerOrder: ['catbox'] })).toEqual([]);
+    expect(getProviderOrder({ ...settings, providerOrder: ['catbox', 'forge'] })).toEqual(['forge']);
+    expect(getProviderOrder({ ...settings, runtime: 'android', providerOrder: [] })).toEqual([]);
+  });
+
   describe('getRandomOrder', () => {
     it('returns shuffled copy (Fisher-Yates) with default rng', () => {
       const providers = ['catbox', 'imgur', 'imgbb'] as const;

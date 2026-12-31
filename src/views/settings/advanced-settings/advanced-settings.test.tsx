@@ -12,14 +12,15 @@ import AdvancedSettings from './advanced-settings';
 
 const testState = vi.hoisted(() => ({
   account: undefined as Record<string, any> | undefined,
+  rpcState: 'disconnected',
   setAccount: vi.fn(),
 }));
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { status?: string }) => (values?.status ? key + ' ' + values.status : key) }) }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   setAccount: (account: unknown) => testState.setAccount(account),
   useAccount: () => testState.account,
-  usePkcRpcSettings: () => ({ state: 'disconnected' }),
+  usePkcRpcSettings: () => ({ state: testState.rpcState }),
 }));
 
 const createStorage = () => {
@@ -67,6 +68,7 @@ describe('AdvancedSettings full node RPC in the browser', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.setAccount.mockResolvedValue(undefined);
+    testState.rpcState = 'disconnected';
     vi.stubGlobal('localStorage', createStorage());
     vi.spyOn(window, 'alert').mockImplementation(() => undefined);
     Object.defineProperty(window, 'location', { configurable: true, value: { ...originalLocation, reload: vi.fn() } });
@@ -82,6 +84,28 @@ describe('AdvancedSettings full node RPC in the browser', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     testState.account = undefined;
+  });
+
+  it('reports the saved connection, without probing or echoing an unsaved URL', async () => {
+    testState.account = { id: 'a', pkcOptions: { pkcRpcClientsOptions: [RPC_URL] } };
+    const status = () => container.querySelector('#fullNodeRpc [role=status]');
+    for (const [state, label] of [
+      ['initializing', 'loading'],
+      ['connecting', 'loading'],
+      ['connected', 'online'],
+      ['disconnected', 'offline'],
+    ]) {
+      testState.rpcState = state;
+      await render();
+      expect(status()?.textContent).toBe('rpc_saved_status ' + label);
+      expect(getRpcInput().getAttribute('aria-describedby')).toBe(status()?.id);
+      getRpcInput().value = 'ws://other.test/secret';
+      expect(status()?.textContent).not.toContain('secret');
+    }
+    testState.account = { id: 'b', pkcOptions: {} };
+    await render();
+    expect(status()?.textContent).toBe('rpc_not_configured');
+    expect(testState.setAccount).not.toHaveBeenCalled();
   });
 
   it('keeps a full node RPC URL typed while pure p2p is checked', async () => {

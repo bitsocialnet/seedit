@@ -30,8 +30,11 @@ const testState = vi.hoisted(() => ({
   optimisticSuggested: undefined as Record<string, any> | undefined,
   resolvedAddress: undefined as string | undefined,
   resolutionState: 'initializing',
+  signedIn: true,
+  signInAvailable: true,
   resolutionError: undefined as Error | undefined,
   communityOptions: undefined as unknown,
+  cached: {} as Record<string, Record<string, unknown>>,
   accountComments: [] as CommentFixture[],
   profilePosts: [] as CommentFixture[],
   origins: [] as Record<string, any>[],
@@ -39,27 +42,38 @@ const testState = vi.hoisted(() => ({
   originRequests: [] as string[],
   missing: false,
   karma: { postScore: 0, replyScore: 0 },
+  karmaByCommunity: undefined as Record<string, { postScore: number; replyScore: number }> | undefined,
+  commentCid: undefined as string | undefined,
+  authorOptions: undefined as unknown,
+  roles: [] as { communityAddress: string; communityPublicKey: string; role: string }[],
 }));
 
 vi.mock('react-router-dom', () => ({
   useParams: () => ({ authorAddress: testState.authorAddress }),
-  useLocation: () => ({ state: null }),
+  useLocation: () => ({ state: { commentCid: testState.commentCid } }),
+}));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js', () => ({
+  default: (select: (state: { communities: typeof testState.cached }) => unknown) => select({ communities: testState.cached }),
 }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({
+    id: 'local-id',
     author: { address: testState.accountAddress, displayName: 'Alice' },
     signer: { address: testState.signerAddress },
     karma: testState.karma,
+    karmaByCommunity: testState.karmaByCommunity,
     subscriptions: [],
   }),
   useAccountComments: ({ pageSize }: { pageSize?: number } = {}) => ({
     accountComments: pageSize ? testState.accountComments.slice(0, pageSize) : testState.accountComments,
   }),
   useAccountCommunities: () => ({ accountCommunities: { [testState.signerAddress ?? 'owned-board']: {}, 'other-board': {} } }),
-  useAuthor: () => undefined,
+  useAuthor: (options: unknown) => {
+    testState.authorOptions = options;
+    return { knownCommunityRoles: options ? testState.roles : [] };
+  },
   useAuthorComments: () => ({ authorComments: [] }),
   useBlock: () => ({ blocked: false, block: () => {}, unblock: () => {} }),
-  useCommunities: () => ({ communities: [] }),
   useFeed: () => ({ feed: testState.feed }),
   useComments: ({ commentCids }: { commentCids: string[] }) => {
     testState.originRequests = commentCids;
@@ -85,8 +99,9 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
       : {};
   },
 }));
-vi.mock('./use-sign-in', () => ({ useSignIn: () => ({ available: true, signedIn: true, profileAddress: testState.ownProfileAddress }) }));
-vi.mock('./use-default-subscriptions', () => ({ useDefaultSubscriptionAddresses: () => [] }));
+vi.mock('./use-sign-in', () => ({
+  useSignIn: () => ({ available: testState.signInAvailable, signedIn: testState.signedIn, profileAddress: testState.ownProfileAddress }),
+}));
 
 let result: ReturnType<typeof useAuthorProfile>;
 const ProfileProbe = () => {
@@ -105,12 +120,15 @@ describe('useAuthorProfile', () => {
     root = createRoot(container);
     localStorage.clear();
     testState.missing = false;
+    testState.cached = {};
     testState.origins = [];
     testState.feed = [];
     testState.authorAddress = PROFILE;
     testState.accountAddress = 'account-key';
     testState.signerAddress = undefined;
     testState.ownProfileAddress = PROFILE;
+    testState.signedIn = true;
+    testState.signInAvailable = true;
     testState.published = {
       updatedAt: 1,
       createdAt: 50,
@@ -128,6 +146,9 @@ describe('useAuthorProfile', () => {
       { cid: 'reply-elsewhere', parentCid: 'someone', timestamp: 250, upvoteCount: 1 },
     ];
     testState.karma = { postScore: 3, replyScore: 1 };
+    testState.karmaByCommunity = undefined;
+    testState.commentCid = undefined;
+    testState.roles = [];
     testState.profilePosts = [
       { cid: 'from-other-device', timestamp: 300, upvoteCount: 5, downvoteCount: 1 },
       { cid: 'from-this-device', timestamp: 200, upvoteCount: 3 },
@@ -139,12 +160,93 @@ describe('useAuthorProfile', () => {
     container.remove();
   });
 
+  it('offers the local key reminder to local accounts only and never on another profile', async () => {
+    await render();
+    expect(result.localAccountId).toBeUndefined();
+    testState.signedIn = false;
+    await render();
+    expect(result.localAccountId).toBeUndefined();
+    testState.signInAvailable = false;
+    await render();
+    expect(result.localAccountId).toBe('local-id');
+    testState.ownProfileAddress = undefined;
+    await render();
+    expect(result.localAccountId).toBeUndefined();
+  });
+
   it('counts posts from other devices once without adding votes on the profile itself', async () => {
     await render();
     expect(result.isOwnProfile).toBe(true);
     expect(result.contributions).toBe(3);
     expect(result.postKarma).toBe(0);
     expect(result.commentKarma).toBe(0);
+  });
+
+  it('uses verified cached roles for a named author and forgets revoked roles even while the route stays open', async () => {
+    testState.authorAddress = 'author.bso';
+    testState.ownProfileAddress = undefined;
+    testState.resolutionState = 'succeeded';
+    testState.resolvedAddress = PROFILE;
+    testState.commentCid = 'known-comment';
+    testState.roles = [
+      { communityAddress: 'unsubscribed.bso', communityPublicKey: 'key', role: 'moderator' },
+      { communityAddress: 'profile-alias.bso', communityPublicKey: PROFILE, role: 'owner' },
+    ];
+    await render();
+    expect(testState.authorOptions).toEqual({ authorAddress: 'author.bso', commentCid: 'known-comment' });
+    expect(result.moderatedCommunities).toEqual(['unsubscribed.bso']);
+    testState.roles = [];
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
+    testState.commentCid = undefined;
+    await render();
+    expect(testState.authorOptions).toBeUndefined();
+  });
+
+  it('shows cached roles when a bookmark has no comment and removes stale aliases on revocation', async () => {
+    testState.ownProfileAddress = undefined;
+    testState.commentCid = undefined;
+    const board = { publicKey: 'board-key', name: 'board.bso', nameResolved: true, roles: { [PROFILE]: { role: 'moderator' } }, updatedAt: 1 };
+    testState.cached = { board, self: { ...board, publicKey: PROFILE, name: 'profile.bso' } };
+    await render();
+    expect(testState.authorOptions).toBeUndefined();
+    expect(result.moderatedCommunities).toEqual(['board.bso']);
+    testState.cached = { ...testState.cached, newer: { ...board, roles: {}, updatedAt: 2 } };
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
+  });
+
+  it('never claims a named role from a bookmark before resolution or over an empty verified result', async () => {
+    testState.authorAddress = 'author.bso';
+    testState.ownProfileAddress = undefined;
+    testState.commentCid = undefined;
+    testState.cached = { board: { publicKey: 'board-key', name: 'stale.bso', nameResolved: false, roles: { 'author.bso': { role: 'admin' } } } };
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
+    testState.resolutionState = 'succeeded';
+    testState.resolvedAddress = PROFILE;
+    await render();
+    expect(result.moderatedCommunities).toEqual(['board-key']);
+    testState.commentCid = 'known-comment';
+    testState.roles = [];
+    await render();
+    expect(result.moderatedCommunities).toEqual([]);
+  });
+
+  it('shows local community scores only on the active account without changing the profile totals', async () => {
+    testState.karmaByCommunity = { 'one.bso': { postScore: -2, replyScore: 4 } };
+    await render();
+    expect(result.karmaByCommunity).toEqual(testState.karmaByCommunity);
+    expect(result.postKarma).toBe(0);
+    expect(result.commentKarma).toBe(0);
+    expect(result.moderatedCommunities).toEqual(['owned-board', 'other-board']);
+    testState.ownProfileAddress = 'second-key';
+    testState.karmaByCommunity = { 'two.bso': { postScore: 1, replyScore: 0 } };
+    await render();
+    expect(result.karmaByCommunity).toBeUndefined();
+    testState.authorAddress = 'second-key';
+    await render();
+    expect(result.karmaByCommunity).toEqual({ 'two.bso': { postScore: 1, replyScore: 0 } });
   });
 
   it("counts only this device's history while the profile has no posts from elsewhere", async () => {

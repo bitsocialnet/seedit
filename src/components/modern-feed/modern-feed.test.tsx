@@ -29,9 +29,6 @@ vi.mock('react-virtuoso', () => ({
   // the footer is what this test reads
   Virtuoso: ({ components, context }: { components: { Footer: ComponentType<{ context: unknown }> }; context: unknown }) => createElement(components.Footer, { context }),
 }));
-vi.mock('../../hooks/use-community-identifier', () => ({
-  useCommunityIdentifiers: (addresses: string[]) => addresses.map((address) => ({ name: address })),
-}));
 vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: () => '' }));
 vi.mock('../modern-post-card', () => ({ default: () => null }));
 vi.mock('../development-feed-reset-button', () => ({ default: () => null }));
@@ -46,7 +43,7 @@ let root: Root;
 
 const footerText = () => container.querySelector('[role="status"]')?.textContent;
 
-const render = () =>
+const render = (hasNewPosts = false, reset = vi.fn()) =>
   act(async () =>
     root.render(
       createElement(ModernFeed, {
@@ -55,7 +52,8 @@ const render = () =>
         feed: [],
         hasMore: true,
         loadMore: vi.fn(),
-        reset: vi.fn(),
+        reset,
+        hasNewPosts,
         sessionKey: null,
         sortType: 'hot',
         timeFilterName: undefined,
@@ -74,6 +72,22 @@ describe('ModernFeed footer', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+    vi.unstubAllGlobals();
+  });
+
+  it('offers a reset for newer posts without automatically replacing the visible feed', async () => {
+    vi.stubGlobal('scrollTo', vi.fn());
+    const reset = vi.fn();
+    const prompt = () => Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('show_new_posts'));
+    await render(false, reset);
+    expect(prompt()).toBeUndefined();
+    await render(true, reset);
+    expect(reset).not.toHaveBeenCalled();
+    expect(prompt()).toBeDefined();
+    await act(async () => prompt()!.click());
+    expect(reset).toHaveBeenCalledOnce();
+    await render(false, reset);
+    expect(prompt()).toBeUndefined();
   });
 
   it('says an empty feed failed, and why, once every community failed to load', async () => {

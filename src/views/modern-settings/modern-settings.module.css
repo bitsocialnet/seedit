@@ -130,6 +130,27 @@
   font-weight: 700;
 }
 
+.walletSteps {
+  display: grid;
+  gap: 12px;
+  padding-inline-start: 1.5em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.walletSteps li {
+  min-width: 0;
+}
+
+.walletSteps li::marker {
+  color: var(--m-text);
+  font-weight: 700;
+}
+
+.walletSteps li > * + * {
+  margin-top: 8px;
+}
+
 .exportOptions {
   display: flex;
   flex-wrap: wrap;

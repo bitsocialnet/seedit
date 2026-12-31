@@ -2,6 +2,7 @@ import { useCallback, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Author, Comment, useAccount, useComment, useCommunity, useSaveComment } from '@bitsocial/bitsocial-react-hooks';
+import type { DmEntry } from '../dm-controls';
 import { isPendingPublication, isUnconfirmedPublication, onDraftAction } from '../../lib/utils/comment-utils';
 import useFailedCommentActions from '../../hooks/use-failed-comment-actions';
 import useScheduledReset from '../../hooks/use-scheduled-reset';
@@ -18,8 +19,10 @@ import usePrefetchIntent from '../../hooks/use-prefetch-intent';
 import useStartCrosspost from '../../hooks/use-start-crosspost';
 
 interface CommentToolsProps {
+  // Only a post offers private contact. Rendering replies must not load the messaging controls.
+  MessageAction?: typeof DmEntry;
   author?: Author;
-  cid: string;
+  cid?: string;
   comment?: Comment;
   deleted?: boolean;
   failed?: boolean;
@@ -43,29 +46,6 @@ interface CommentToolsProps {
   showCommentEditForm?: () => void;
   showReplyForm?: () => void;
 }
-
-interface ModOrReportButtonProps {
-  cid: string;
-  isAuthor: boolean | undefined;
-  isAccountMod: boolean | undefined;
-  isCommentAuthorMod?: boolean;
-}
-
-const ModOrReportButton = ({ cid, isAuthor, isAccountMod, isCommentAuthorMod }: ModOrReportButtonProps) => {
-  const { t } = useTranslation();
-
-  return isAccountMod ? (
-    <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />
-  ) : (
-    !isAuthor && (
-      <li className={`${styles.button} ${styles.reportButton}`}>
-        <button type='button' className={styles.actionButton} onClick={() => window.alert(t('feature_not_available_yet'))}>
-          {t('report')}
-        </button>
-      </li>
-    )
-  );
-};
 
 const SaveButton = ({ cid }: { cid?: string }) => {
   const { t } = useTranslation();
@@ -151,20 +131,7 @@ const FailedPublishTools = ({ comment, failed }: { comment?: Comment; failed?: b
     <FailedPublishActions key={comment.publishAttemptId} comment={comment} />
   ) : null;
 
-const PostTools = ({
-  author,
-  cid,
-  comment,
-  failed,
-  hasLabel,
-  index,
-  isAuthor,
-  isAccountMod,
-  isCommentAuthorMod,
-  communityAddress,
-  replyCount = 0,
-  showCommentEditForm,
-}: CommentToolsProps) => {
+const PostDiscussion = ({ cid, communityAddress, failed, hasLabel, index, replyCount = 0 }: CommentToolsProps) => {
   const { t } = useTranslation();
   const validReplyCount = isNaN(replyCount) ? 0 : replyCount;
   const commentCount = validReplyCount === 0 ? t('post_no_comments') : `${validReplyCount} ${validReplyCount === 1 ? t('post_comment') : t('post_comments')}`;
@@ -181,24 +148,56 @@ const PostTools = ({
   };
 
   const prefetchPost = usePrefetchIntent({ commentCid: cid, communityAddress });
-  const commentCountButton = failed ? (
-    <span>{commentCount}</span>
-  ) : (
-    <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={() => cid && handlePostClick?.()} {...prefetchPost}>
-      {commentCount}
-    </Link>
-  );
+  if (failed || (!cid && (index === undefined || !Number.isSafeInteger(index) || index < 0))) return null;
 
+  return (
+    <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>
+      <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={handlePostClick} {...prefetchPost}>
+        {commentCount}
+      </Link>
+    </li>
+  );
+};
+
+const PostTools = ({
+  MessageAction,
+  author,
+  cid,
+  comment,
+  failed,
+  hasLabel,
+  index,
+  isAuthor,
+  isAccountMod,
+  isCommentAuthorMod,
+  communityAddress,
+  replyCount,
+  showCommentEditForm,
+}: CommentToolsProps) => {
+  const { t } = useTranslation();
   const startCrosspost = useStartCrosspost(comment);
+  const discussion = <PostDiscussion cid={cid} communityAddress={communityAddress} failed={failed} hasLabel={hasLabel} index={index} replyCount={replyCount} />;
+  if (!cid) return discussion;
 
   return (
     <>
-      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{commentCountButton}</li>
+      {discussion}
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
+      {import.meta.env.VITE_EXPERIMENTAL_NATIVE_DMS === 'true' && MessageAction && !isAuthor && !failed && comment && (
+        <MessageAction post={comment}>
+          {(start) => (
+            <li className={styles.button}>
+              <button type='button' className={styles.actionButton} onClick={start}>
+                {t('dm_message')}
+              </button>
+            </li>
+          )}
+        </MessageAction>
+      )}
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
-      <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
-      <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
+      {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
       {startCrosspost && !failed && (
         <li className={`${styles.button} ${styles.crosspostButton}`}>
           <button type='button' className={styles.actionButton} onClick={startCrosspost}>
@@ -210,40 +209,28 @@ const PostTools = ({
   );
 };
 
-const ReplyTools = ({
-  author,
-  cid,
-  failed,
-  hasLabel,
-  index,
-  isAuthor,
-  isAccountMod,
-  isCommentAuthorMod,
-  showReplyForm,
-  communityAddress,
-  showCommentEditForm,
-}: CommentToolsProps) => {
+const ReplyTools = ({ author, cid, hasLabel, isAuthor, isAccountMod, isCommentAuthorMod, showReplyForm, communityAddress, showCommentEditForm }: CommentToolsProps) => {
   const { t } = useTranslation();
 
-  const permalink = failed ? (
-    <span>permalink</span>
-  ) : (
-    <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={(e) => !cid && e.preventDefault()}>
-      permalink
-    </Link>
-  );
+  if (!cid) return null;
 
   return (
     <>
-      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{permalink}</li>
+      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>
+        <Link to={getCommunityPostPath(communityAddress, cid)}>permalink</Link>
+      </li>
       <ShareButton cid={cid} communityAddress={communityAddress} />
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
-      <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
-      <li className={!cid ? styles.hideReply : styles.button}>
-        <span onClick={() => cid && showReplyForm?.()}>{t('reply_reply')}</span>
-      </li>
-      <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
+      {showReplyForm && (
+        <li className={styles.button}>
+          <button type='button' className={styles.actionButton} onClick={showReplyForm}>
+            {t('reply_reply')}
+          </button>
+        </li>
+      )}
+      {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
     </>
   );
 };
@@ -252,7 +239,6 @@ const SingleReplyTools = ({
   author,
   cid,
   hasLabel,
-  index,
   isAuthor,
   isAccountMod,
   isCommentAuthorMod,
@@ -265,46 +251,35 @@ const SingleReplyTools = ({
   const { t } = useTranslation();
   const comment = useComment({ commentCid: postCid, onlyIfCached: true });
 
-  const hasContext = parentCid !== postCid;
-
-  const permalinkButton = cid ? (
-    <Link to={cid ? getCommunityPostPath(communityAddress, cid) : `/profile/${index}`} onClick={(e) => !cid && e.preventDefault()}>
-      permalink
-    </Link>
-  ) : (
-    <span>permalink</span>
-  );
-
-  const contextButton = cid ? (
-    <Link to={cid ? (hasContext ? `${getCommunityPostPath(communityAddress, cid)}/?context=3` : getCommunityPostPath(communityAddress, cid)) : `/profile/${index}`}>
-      {t('context')}
-    </Link>
-  ) : (
-    <span>{t('context')}</span>
-  );
-
-  const fullCommentsButton = cid ? (
-    <Link to={cid ? getCommunityPostPath(communityAddress, postCid!) : `/profile/${index}`}>
-      {t('full_comments')} {comment?.replyCount ? `(${comment?.replyCount})` : ''}
-    </Link>
-  ) : (
-    <span>
-      {t('full_comments')} {comment?.replyCount ? `(${comment?.replyCount})` : ''}
-    </span>
-  );
+  if (!cid) return null;
+  const permalink = getCommunityPostPath(communityAddress, cid);
 
   return (
     <>
-      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>{permalinkButton}</li>
+      <li className={`${styles.button} ${!hasLabel ? styles.firstButton : ''}`}>
+        <Link to={permalink}>permalink</Link>
+      </li>
       <SaveButton cid={cid} />
       {isAuthor && <EditMenu commentCid={cid} showCommentEditForm={showCommentEditForm} />}
-      <li className={styles.button}>{contextButton}</li>
-      <li className={styles.button}>{fullCommentsButton}</li>
-      <HideMenu author={author} cid={cid} isAccountMod={isAccountMod} communityAddress={communityAddress} />
-      <li className={!cid ? styles.hideReply : styles.button}>
-        <span onClick={() => cid && showReplyForm?.()}>{t('reply_reply')}</span>
+      <li className={styles.button}>
+        <Link to={parentCid !== postCid ? `${permalink}/?context=3` : permalink}>{t('context')}</Link>
       </li>
-      <ModOrReportButton cid={cid} isAuthor={isAuthor} isAccountMod={isAccountMod} isCommentAuthorMod={isCommentAuthorMod} />
+      {postCid && (
+        <li className={styles.button}>
+          <Link to={getCommunityPostPath(communityAddress, postCid)}>
+            {t('full_comments')} {comment?.replyCount ? `(${comment.replyCount})` : ''}
+          </Link>
+        </li>
+      )}
+      <HideMenu author={author} cid={cid} communityAddress={communityAddress} />
+      {showReplyForm && (
+        <li className={styles.button}>
+          <button type='button' className={styles.actionButton} onClick={showReplyForm}>
+            {t('reply_reply')}
+          </button>
+        </li>
+      )}
+      {isAccountMod && <ModMenu cid={cid} isCommentAuthorMod={isCommentAuthorMod} />}
     </>
   );
 };
@@ -325,8 +300,8 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
     { show: failed && !isUnconfirmedPublication(comment), color: 'red', text: t('failed') },
     { show: deleted, color: 'red', text: t('deleted') },
     { show: removed, color: 'red', text: t('removed') },
-    { show: failedEdit, color: 'red', text: t('failed_edit') },
-    { show: pendingEdit, color: 'yellow', text: t('pending_edit') },
+    { show: failedEdit, color: 'red', text: t('failed_edit'), title: failedEdit ? t('failed_edit_info') : undefined },
+    { show: pendingEdit, color: 'yellow', text: t('pending_edit'), title: pendingEdit ? t('pending_edit_info') : undefined },
   ];
 
   const visibleLabels = labels.filter((label) => label.show);
@@ -334,13 +309,14 @@ const CommentToolsLabel = ({ cid, comment, deleted, failed, editState, index, is
   return (
     <>
       {visibleLabels.map((label, index) => (
-        <Label key={label.text} color={label.color} text={label.text} isFirstInLine={index === 0} />
+        <Label key={label.text} color={label.color} text={label.text} title={label.title} isFirstInLine={index === 0} />
       ))}
     </>
   );
 };
 
 const CommentTools = ({
+  MessageAction,
   author,
   cid,
   comment,
@@ -372,18 +348,29 @@ const CommentTools = ({
   const isCommentAuthorMod = commentAuthorRole === 'admin' || commentAuthorRole === 'owner' || commentAuthorRole === 'moderator';
   const isInInboxView = isInboxView(useLocation().pathname);
 
+  // A post can disappear while its discussion is still readable. Keep the link without offering actions on the missing post.
+  const hideActions = deleted || (removed && !isAccountMod);
+  if (!isReply && hideActions) {
+    return (
+      <ul className={styles.buttons}>
+        <li>
+          <Label color='red' text={deleted ? 'deleted' : 'removed'} isFirstInLine />
+        </li>
+        {cid && communityAddress && <PostDiscussion cid={cid} communityAddress={communityAddress} replyCount={replyCount} hasLabel />}
+      </ul>
+    );
+  }
+
   return (
-    (!(deleted || removed) || (!deleted && isAccountMod)) && (
+    !hideActions && (
       <ul className={`${styles.buttons} ${isReply && !isInInboxView ? styles.buttonsReply : ''} ${hasLabel ? styles.buttonsLabel : ''}`}>
         {isReply ? (
           isSingleReply ? (
             <SingleReplyTools
               author={author}
               cid={cid}
-              failed={failed}
               hasLabel={hasLabel}
               hasThumbnail={hasThumbnail}
-              index={index}
               isAuthor={isAuthor}
               isAccountMod={isAccountMod}
               isCommentAuthorMod={isCommentAuthorMod}
@@ -397,10 +384,8 @@ const CommentTools = ({
             <ReplyTools
               author={author}
               cid={cid}
-              failed={failed}
               hasLabel={hasLabel}
               hasThumbnail={hasThumbnail}
-              index={index}
               isAuthor={isAuthor}
               isAccountMod={isAccountMod}
               isCommentAuthorMod={isCommentAuthorMod}
@@ -426,6 +411,7 @@ const CommentTools = ({
               communityAddress={communityAddress}
             />
             <PostTools
+              MessageAction={MessageAction}
               author={author}
               cid={cid}
               comment={comment}

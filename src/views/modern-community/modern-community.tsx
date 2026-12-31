@@ -12,8 +12,10 @@ import useIsCommunityOffline from '../../hooks/use-is-community-offline';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
 import useResolvedCommunityRoute from '../../hooks/use-resolved-community-route';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
+import { getCommunityLoadError, isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getCommunityPath, getDirectoryCandidatesPath, isResolvableCommunityAddress } from '../../lib/utils/community-route-utils';
+import { CommunityBanner } from '../../components/community-appearance';
+import { useCommunityAppearance } from '../../hooks/use-community-appearance';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import useRecentCommunitiesStore from '../../stores/use-recent-communities-store';
 import ErrorDisplay from '../../components/error-display';
@@ -85,10 +87,11 @@ const ModernCommunity = () => {
   const canLoadCommunity = isResolvableCommunityAddress(communityAddress);
   const community = useCommunity(canLoadCommunity ? { community: getCommunityIdentifier(communityAddress) } : undefined);
   const { shortAddress, title } = community || {};
-  const { isOffline, offlineTitle } = useIsCommunityOffline(community || {});
+  const { isOffline, isOnlineStatusLoading, offlineTitle } = useIsCommunityOffline(community || {});
+  const publishing = isCommunityPublishing(community);
 
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]);
-  const { feed, hasMore, loadMore, reset, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const combinedFeed = useCommunityFeedWithAccountPosts(communityAddress, feed, reset);
   const { blocked: communityBlocked, block, unblock } = useBlock({ address: communityAddress });
   const unblockCommunity = () => {
@@ -107,7 +110,9 @@ const ModernCommunity = () => {
   const unblockDirectory = () => void directoryBlock.unblock().then(reset, reportBlockError);
 
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress) && hideNsfwCommunities;
+  const nsfw = useIsNsfwCommunity(communityAddress);
+  const isHiddenNsfwCommunity = nsfw && hideNsfwCommunities;
+  const appearance = useCommunityAppearance(canLoadCommunity && !blocked ? community?.suggested : undefined, nsfw);
 
   // The navigation lists the communities visited last. One the user's setting hides as NSFW stays off the list, including
   // one only found to be NSFW once it loaded, after it was listed.
@@ -138,14 +143,19 @@ const ModernCommunity = () => {
   return (
     <>
       <div className={styles.top}>
-        <div className={styles.banner} aria-hidden='true' />
+        <div className={styles.banner} aria-hidden='true'>
+          <CommunityBanner appearance={appearance} />
+        </div>
         <header className={styles.header}>
           <ModernCommunityAvatar address={communityAddress || rawCommunityIdentifier} avatarUrl={community?.suggested?.avatarUrl} size='xlarge' />
           <div className={styles.identity}>
-            <h1 className={styles.title}>{title || `s/${displayAddress}`}</h1>
+            <h1 className={appearance?.title ? `${styles.title} ${styles.customTitle}` : styles.title} style={appearance?.title}>
+              {title || `s/${displayAddress}`}
+            </h1>
             <p className={styles.subtitle}>
               <span title={communityAddress}>s/{displayAddress}</span>
-              {isOffline && (
+              {canLoadCommunity && (publishing || isOnlineStatusLoading) && <span role='status'>{t(publishing ? 'publishing_community' : 'loading')}…</span>}
+              {!publishing && isOffline && (
                 <span className={styles.offline} title={offlineTitle || undefined}>
                   {t('offline')}
                 </span>
@@ -211,6 +221,7 @@ const ModernCommunity = () => {
             hasMore={hasMore || isResolving}
             loadMore={loadMore}
             reset={reset}
+            hasNewPosts={hasNewPosts}
             sessionKey={sessionKey}
             showCommunity={false}
             sortType={sortType}

@@ -24,13 +24,20 @@ interface ModernReplyFormProps {
 const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, submitLabel, textareaRef }: ModernReplyFormProps) => {
   const { t } = useTranslation();
   // The draft lives in the shared reply store, so it survives closing the form and switching interfaces.
-  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({ cid, communityAddress, postCid });
+  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
+  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({
+    cid,
+    communityAddress,
+    postCid,
+    community,
+  });
   const content = publishReplyOptions?.content || '';
   // A link can come from a draft started in the old interface, which has a link field.
   const link = publishReplyOptions?.link || '';
-  const canSubmit = Boolean(content.trim() || link);
+  const [editingLinkFor, setEditingLinkFor] = useState<string>();
+  const invalidLink = Boolean(link && !isValidURL(link));
+  const canSubmit = Boolean(content.trim() || link) && !invalidLink;
 
-  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const { isOffline, offlineTitle } = useIsCommunityOffline(community);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -54,11 +61,6 @@ const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, s
       attempt.finish('post_validation_failed');
       return;
     }
-    if (link && !isValidURL(link)) {
-      attempt.finish('post_validation_failed');
-      alert(t('invalid_url_alert'));
-      return;
-    }
     publishReply(attempt);
   };
 
@@ -75,6 +77,34 @@ const ModernReplyForm = ({ cid, communityAddress, postCid, autoFocus, onClose, s
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
       />
+      {(link || editingLinkFor === cid) && (
+        <div
+          className={styles.draftLink}
+          onFocus={() => setEditingLinkFor(cid)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setEditingLinkFor(undefined);
+          }}
+        >
+          <input aria-label={t('media_url')} value={link} aria-invalid={invalidLink} onChange={(event) => setPublishReplyOptions.link(event.target.value)} />
+          <button
+            type='button'
+            className={modernStyles.secondaryButton}
+            aria-label={t('remove')}
+            onClick={() => {
+              setPublishReplyOptions.link('');
+              setEditingLinkFor(undefined);
+              textarea.current?.focus();
+            }}
+          >
+            {t('remove')}
+          </button>
+        </div>
+      )}
+      {invalidLink && (
+        <p className={styles.warning} role='alert'>
+          {t('invalid_url_alert')}
+        </p>
+      )}
       <div className={styles.footer}>
         {onClose && (
           <button type='button' className={`${modernStyles.secondaryButton} ${styles.button}`} onClick={onClose}>

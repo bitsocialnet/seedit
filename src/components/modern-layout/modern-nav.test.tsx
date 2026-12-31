@@ -10,12 +10,15 @@ import ModernNav from './modern-nav';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
-const testState = vi.hoisted(() => ({ pathname: '/' }));
+const testState = vi.hoisted(() => ({ pathname: '/', subscriptions: [] as string[] }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => ({ subscriptions: [] }),
+  useAccount: () => ({ id: 'nav', subscriptions: testState.subscriptions }),
   useAccountCommunities: () => ({ accountCommunities: {} }),
   useCommunity: () => undefined,
+}));
+vi.mock('../../hooks/use-community-display-name', () => ({
+  useCommunityLink: (address: string) => ({ name: address, path: '/s/' + address }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
@@ -31,6 +34,7 @@ const collapseButton = () => container.querySelector<HTMLButtonElement>('button[
 describe('ModernNav collapse', () => {
   beforeEach(() => {
     localStorage.clear();
+    testState.subscriptions = [];
     useModernNavStore.setState({ isCollapsed: false });
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -40,6 +44,20 @@ describe('ModernNav collapse', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it('places new subscriptions first and lets the reader move one down by keyboard', async () => {
+    testState.subscriptions = ['first.bso', 'second.bso'];
+    await act(async () => root.render(createElement(ModernNav, { isOpen: false, onClose: vi.fn() })));
+    const links = () => Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href$=".bso"]'));
+    expect(links().map((link) => link.href.split('/').pop())).toEqual(['second.bso', 'first.bso']);
+    links()[0].focus();
+    await act(() => {
+      links()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, shiftKey: true, bubbles: true }));
+    });
+    expect(links().map((link) => link.href.split('/').pop())).toEqual(['first.bso', 'second.bso']);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    expect(document.activeElement).toBe(links()[1]);
   });
 
   it('collapses and expands the navigation, and remembers the choice', async () => {

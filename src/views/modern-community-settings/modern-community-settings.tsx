@@ -9,7 +9,8 @@ import useStateString from '../../hooks/use-state-string';
 import { BSO_NAMES_URL, getDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import useCommunitySettingsStore from '../../stores/use-community-settings-store';
-import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting } from '../../components/community-creation';
+import { CommunityDirectory, CommunitySignIn, CreatedCommunityLinks, CreationOptions, ForgeCommunityHosting, PostLinkRules } from '../../components/community-creation';
+import { AppearanceFields } from '../../components/appearance-fields';
 import CommunityReachabilityAlert from '../../components/community-reachability-alert';
 import Markdown from '../../components/markdown';
 import { CloseIcon, ExternalLinkIcon, PlusIcon } from '../../components/modern-icons';
@@ -362,6 +363,7 @@ const ModernCommunitySettings = () => {
     isOwnerOrAdmin,
     isReadOnly,
     isChallengesReadOnly,
+    canFetchThumbnails,
     challengeNames,
     challengesSettings,
     isSaving,
@@ -451,8 +453,10 @@ const ModernCommunitySettings = () => {
     );
   }
 
+  const busy = isSaving || isDeleting;
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
     if (isCreating) {
       await create();
     } else if (!(await save())) {
@@ -473,45 +477,55 @@ const ModernCommunitySettings = () => {
       {!isCreating && hostErrorMessage && <p className={settingsStyles.notice}>{hostErrorMessage}</p>}
       {!isCreating && <CommunityReachabilityAlert className={settingsStyles.notice} isHostedHere={isHostedHere} />}
       <form className={settingsStyles.sections} onSubmit={handleSubmit}>
-        {isCreating && (
-          <SettingsSection title={<label htmlFor='community-directory'>{t('directories')}</label>}>
-            <CommunityDirectory choice={directoryChoice} selectClassName={settingsStyles.select} />
-            {createsOnDefaultHost && <ForgeCommunityHosting />}
-          </SettingsSection>
-        )}
-        {!isCreating && communityAddress && <ForgeCommunityHosting address={forgeAddress} buttonClassName={modernStyles.secondaryButton} />}
-        <TitleField isReadOnly={isReadOnly} />
-        {isAuthorProfile && <ProfileAvatarField isReadOnly={isReadOnly} />}
-        <DescriptionField isReadOnly={isReadOnly} />
-        {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
-        <RulesEditor isReadOnly={isReadOnly} />
-        <CreationOptions isCreating={isCreating}>
-          <GalleryLimitField features={features} isReadOnly={isReadOnly} />
-          <ModeratorsEditor isReadOnly={isReadOnly} />
-          <ChallengeEditor
-            publishedChallenges={community?.challenges}
-            challengeNames={challengeNames}
-            challengesSettings={challengesSettings}
-            isReadOnly={isChallengesReadOnly}
-            isCreating={isCreating}
-          />
-        </CreationOptions>
-        {!isCreating && !isReadOnly && communityAddress && (
-          <SettingsSection id='json' title={t('json_settings')} description={t('json_settings_info')}>
-            <Link
-              to={`${getCommunityPath(communityAddress)}/settings/editor`}
-              className={`${modernStyles.secondaryButton} ${settingsStyles.button} ${styles.fitContent}`}
-            >
-              <span className={modernStyles.sentenceCase}>{t('edit')}</span>
-            </Link>
-          </SettingsSection>
-        )}
+        <fieldset className={styles.fields} disabled={busy} inert={busy}>
+          {isCreating && (
+            <SettingsSection title={<label htmlFor='community-directory'>{t('directories')}</label>}>
+              <CommunityDirectory choice={directoryChoice} selectClassName={settingsStyles.select} />
+              {createsOnDefaultHost && <ForgeCommunityHosting />}
+            </SettingsSection>
+          )}
+          {!isCreating && communityAddress && <ForgeCommunityHosting address={forgeAddress} buttonClassName={modernStyles.secondaryButton} />}
+          <TitleField isReadOnly={isReadOnly} />
+          {isAuthorProfile && <ProfileAvatarField isReadOnly={isReadOnly} />}
+          <DescriptionField isReadOnly={isReadOnly} />
+          {!isCreating && <AddressField isReadOnly={isReadOnly} publicKey={community?.publicKey} />}
+          <RulesEditor isReadOnly={isReadOnly} />
+          <CreationOptions isCreating={isCreating}>
+            {!isAuthorProfile && !isReadOnly && (
+              <SettingsSection id='community-appearance' title={t('community_appearance')}>
+                <AppearanceFields inputClassName={settingsStyles.input} buttonClassName={modernStyles.secondaryButton} />
+              </SettingsSection>
+            )}
+            <GalleryLimitField features={features} isReadOnly={isReadOnly} />
+            <SettingsSection id='post-links' title={t('post_link_rules')}>
+              <PostLinkRules features={features} isReadOnly={isReadOnly} canFetchThumbnails={canFetchThumbnails} />
+            </SettingsSection>
+            <ModeratorsEditor isReadOnly={isReadOnly} />
+            <ChallengeEditor
+              publishedChallenges={community?.challenges}
+              challengeNames={challengeNames}
+              challengesSettings={challengesSettings}
+              isReadOnly={isChallengesReadOnly}
+              isCreating={isCreating}
+            />
+          </CreationOptions>
+          {!isCreating && !isReadOnly && communityAddress && (
+            <SettingsSection id='json' title={t('json_settings')} description={t('json_settings_info')}>
+              <Link
+                to={`${getCommunityPath(communityAddress)}/settings/editor`}
+                className={`${modernStyles.secondaryButton} ${settingsStyles.button} ${styles.fitContent}`}
+              >
+                <span className={modernStyles.sentenceCase}>{t('edit')}</span>
+              </Link>
+            </SettingsSection>
+          )}
+        </fieldset>
         {!isCreating && !isReadOnly && (
           <SettingsSection id='delete' title={t('delete_community')} description={t('delete_community_description')}>
             <button
               type='button'
               className={`${modernStyles.secondaryButton} ${settingsStyles.button} ${settingsStyles.danger} ${styles.fitContent}`}
-              disabled={isDeleting || isSaving}
+              disabled={busy}
               onClick={() => void handleDelete()}
             >
               <span className={modernStyles.sentenceCase}>{isDeleting ? `${t('deleting')}…` : t('delete_community')}</span>
@@ -529,7 +543,7 @@ const ModernCommunitySettings = () => {
                 <span className={settingsStyles.statusSuccess}>{t('settings_saved', { communityAddress: displayAddress })}</span>
               ) : null}
             </p>
-            <button type='submit' className={modernStyles.primaryButton} disabled={isSaving || isDeleting || waitingForDirectory}>
+            <button type='submit' className={modernStyles.primaryButton} disabled={busy || waitingForDirectory}>
               <span className={modernStyles.sentenceCase}>{isCreating ? t('create_community') : t('save_options')}</span>
             </button>
           </div>

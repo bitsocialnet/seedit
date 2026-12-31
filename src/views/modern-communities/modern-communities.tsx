@@ -6,6 +6,7 @@ import { useFilteredDefaultSubscriptions } from '../../hooks/use-default-subscri
 import useCommunityList, { type CommunityListView } from '../../hooks/use-community-list';
 import { DIRECTORY_INDEX_PATH } from '../../lib/utils/community-route-utils';
 import ErrorDisplay from '../../components/error-display';
+import { IgnoreRole, IgnoredRoles } from '../../components/ignored-roles';
 import ModernCommunityRow from '../../components/modern-community-row';
 import { PlusIcon } from '../../components/modern-icons';
 import { ModernColumns, ModernRailSection, modernStyles } from '../../components/modern-layout';
@@ -62,7 +63,7 @@ const ModernCommunities = () => {
   const { pathname, search } = useLocation();
   const view = getView(pathname);
   const tag = new URLSearchParams(search).get('tag');
-  const { items, subscriptionCount, moderatedCount, error } = useCommunityList(view, tag);
+  const { items, subscriptionCount, moderatedCount, ignoreRole, error } = useCommunityList(view, tag);
 
   useEffect(() => {
     document.title = `${t('communities').charAt(0).toUpperCase()}${t('communities').slice(1)} - Seedit`;
@@ -105,6 +106,7 @@ const ModernCommunities = () => {
         </div>
       </header>
       <ModernUserTabs tabs={tabs} label={t('communities')} />
+      {(view === 'moderator' || view === 'admin') && <IgnoredRoles />}
       {tag && (
         <p className={styles.notice}>
           {tag === 'nsfw' ? t('filtering_by_nsfw') : t('filtering_by_tag', { tag })}{' '}
@@ -122,7 +124,15 @@ const ModernCommunities = () => {
         <p className={styles.empty}>{emptyText}</p>
       ) : (
         items.map(({ community, nsfw, tags, role }) => (
-          <ModernCommunityRow key={community.address} address={community.address} community={community} nsfw={nsfw} tags={tags} role={role} />
+          <ModernCommunityRow
+            key={community.address}
+            address={community.address}
+            community={community}
+            nsfw={nsfw}
+            tags={tags}
+            role={role}
+            roleAction={(view === 'moderator' || view === 'admin') && role === view && <IgnoreRole address={community.address} onIgnore={ignoreRole} />}
+          />
         ))
       )}
       {(view === 'all' || view === 'subscriber') && !tag && <SuggestedCommunities />}

@@ -13,6 +13,7 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 const testState = vi.hoisted(() => ({
   account: { author: { address: 'owner.bso' } },
   community: {} as Record<string, any>,
+  pathname: '/s/example.bso/settings/editor',
   rpc: { state: 'connected', pkcRpcSettings: { challenges: {} } },
   lastEditOptions: undefined as Record<string, any> | undefined,
   publishCommunityEdit: vi.fn().mockResolvedValue(undefined),
@@ -40,7 +41,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to, className }: { children: React.ReactNode; to: string; className?: string }) => createElement('a', { href: to, className }, children),
-  useLocation: () => ({ pathname: '/s/example.bso/settings/editor', hash: '' }),
+  useLocation: () => ({ pathname: testState.pathname, hash: '' }),
   useNavigate: () => vi.fn(),
   useParams: () => ({ communityAddress: 'example.bso' }),
 }));
@@ -71,6 +72,7 @@ const type = async (value: string) => {
 describe('ModernCommunityDataEditor', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.pathname = '/s/example.bso/settings/editor';
     testState.community = {
       address: 'example.bso',
       createdAt: 1,
@@ -87,6 +89,19 @@ describe('ModernCommunityDataEditor', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it.each(['/s/example.bso/settings/editor', '/s/example.bso/settings/editor/'])('preserves the full JSON draft at %s', async (pathname) => {
+    testState.pathname = pathname;
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const edited = JSON.stringify({ ...JSON.parse(editor().value), suggested: { primaryColor: 'red' } });
+    await type(edited);
+    testState.community.suggested = { primaryColor: '#445566', language: 'es' };
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    expect(editor().value).toBe(edited);
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.suggested).toEqual({ primaryColor: 'red', avatarUrl: 'https://example.com/avatar.png' });
   });
 
   it('edits the shared draft as typed, undoes back to it, and saves without dropping the hidden avatar', async () => {
@@ -115,6 +130,41 @@ describe('ModernCommunityDataEditor', () => {
     });
     expect(container.querySelector('[role="status"]')?.textContent).toBe('settings_saved');
   });
+
+  it('cannot switch on thumbnail requests from a browser by editing the JSON', async () => {
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const original = JSON.parse(editor().value);
+    await type(JSON.stringify({ ...original, settings: { ...original.settings, fetchThumbnailUrls: true } }));
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+  });
+
+  it('blocks changing or removing the proxy from the web while leaving thumbnail requests enabled', async () => {
+    testState.community.settings = { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://previous.example' };
+    await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+    const original = JSON.parse(editor().value);
+    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://proxy.example' } }));
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('community_thumbnail_local_only');
+
+    await type(JSON.stringify({ ...original, settings: { fetchThumbnailUrls: true } }));
+    await act(async () => getButton('save').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+  });
+
+  it.each([{}, { fetchThumbnailUrlsProxyUrl: 'https://proxy.example' }, { fetchThumbnailUrls: false }])(
+    'allows replacing settings to disable requests with %j',
+    async (settings) => {
+      testState.community.settings = { fetchThumbnailUrls: true, fetchThumbnailUrlsProxyUrl: 'https://previous.example' };
+      await act(async () => root.render(createElement(ModernCommunityDataEditor)));
+      await type(JSON.stringify({ ...JSON.parse(editor().value), settings }));
+      await act(async () => getButton('save').click());
+      expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+      expect(testState.lastEditOptions?.settings).toEqual(settings);
+    },
+  );
 
   it('keeps editing and saving the open community when its communityAddress is changed in the JSON', async () => {
     await act(async () => root.render(createElement(ModernCommunityDataEditor)));

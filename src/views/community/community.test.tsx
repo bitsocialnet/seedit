@@ -35,6 +35,7 @@ const testState = vi.hoisted(() => ({
   accountComments: [] as Comment[],
   feed: [{ cid: 'first-post' }] as Comment[],
   hasMore: true,
+  feedStatus: vi.fn(() => ''),
   isOffline: false,
   isNsfw: false,
   blocked: false,
@@ -71,7 +72,7 @@ vi.mock('react-virtuoso', () => ({
 }));
 
 vi.mock('../../hooks/use-feed-pagination', () => ({ FEED_POSTS_PER_PAGE: 25, useInfiniteFeedEnabled: () => false }));
-vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: () => '' }));
+vi.mock('../../hooks/use-state-string', () => ({ useFeedStateString: testState.feedStatus }));
 vi.mock('../../hooks/use-is-community-offline', () => ({ default: () => ({ isOffline: testState.isOffline }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.isNsfw }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({
@@ -95,6 +96,7 @@ vi.mock('../../hooks/use-progressive-feed', () => ({
   },
 }));
 
+vi.mock('../../hooks/use-directory-block', () => ({ default: () => ({ blocked: false }) }));
 vi.mock('../../components/post', () => ({ default: () => null }));
 vi.mock('../../components/error-display', () => ({ default: ({ error }: { error?: Error | null }) => (error ? <span>error: {error.message}</span> : null) }));
 vi.mock('../../components/empty-feed-message', () => ({ default: () => <span>empty feed</span> }));
@@ -168,7 +170,7 @@ describe('Community feed updates', () => {
     testState.blocked = false;
     testState.loadMore = vi.fn();
     testState.sidebarLabel = 'original subscription';
-    useContentOptionsStore.setState({ hideNsfwCommunities: false, blurNsfwThumbnails: true });
+    useContentOptionsStore.setState({ hideNsfwCommunities: false, blurNsfwThumbnails: true, showCommunityAppearance: false });
     usePinnedPostsStore.setState({ pinnedPostsCount: 0 });
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -178,6 +180,38 @@ describe('Community feed updates', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it('honors the appearance setting, block status and NSFW media preference in the classic feed', async () => {
+    testState.community.suggested = { bannerUrl: 'https://art.test/banner', primaryColor: '#5d221a' };
+    const artwork = () => container.querySelector('img[src="https://art.test/banner"]');
+    await renderCommunity();
+    expect(artwork()).toBeNull();
+    await act(async () => useContentOptionsStore.getState().setShowCommunityAppearance(true));
+    expect(artwork()).not.toBeNull();
+    testState.resolvedAddress = 'blocked.bso';
+    testState.blocked = true;
+    await renderCommunity();
+    expect(artwork()).toBeNull();
+    testState.resolvedAddress = 'sensitive.bso';
+    testState.blocked = false;
+    testState.isNsfw = true;
+    await renderCommunity();
+    expect(artwork()).toBeNull();
+    await act(async () => useContentOptionsStore.getState().setBlurNsfwThumbnails(false));
+    expect(artwork()).not.toBeNull();
+  });
+
+  it('only follows community loading status while it can be displayed', async () => {
+    await renderCommunity();
+    expect(testState.feedStatus).toHaveBeenLastCalledWith(undefined);
+    testState.isOffline = true;
+    await renderCommunity();
+    expect(testState.feedStatus).toHaveBeenLastCalledWith(['first.bso']);
+    testState.feed = [];
+    testState.blocked = true;
+    await renderCommunity();
+    expect(testState.feedStatus).toHaveBeenLastCalledWith(undefined);
   });
 
   it("opens an author community as the author's profile", async () => {
@@ -205,6 +239,17 @@ describe('Community feed updates', () => {
     await renderCommunity();
 
     expect(container.textContent).toContain('error: Directory list request failed with 404');
+  });
+
+  it('shows first publication in the feed even without the desktop sidebar', async () => {
+    testState.community = { createdAt: 1 };
+    testState.feed = [];
+    await renderCommunity();
+    expect(container.textContent).toContain('publishing_community');
+
+    testState.community = { createdAt: 1, updatedAt: 2 };
+    await renderCommunity();
+    expect(container.textContent).not.toContain('publishing_community');
   });
 
   it('shows a community whose first load failed as failed instead of loading', async () => {

@@ -204,9 +204,17 @@ describe('Domain feed updates', () => {
 
     testState.communityAddresses = ['updated.bso'];
     await renderDomain();
+    expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [] });
+    const populatedFeed = testState.feed;
+    // An empty feed needs the new addresses to decide between loading and a failed lookup.
+    testState.feed = [];
+    await renderDomain();
     expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [{ name: 'updated.bso' }] });
     expect(testState.readFeed).toHaveBeenLastCalledWith(expect.objectContaining({ feedOptions: expect.objectContaining({ communities: [{ name: 'updated.bso' }] }) }));
 
+    testState.feed = populatedFeed;
+    await renderDomain();
+    expect(container.querySelector('button')?.textContent).toBe('load_more');
     testState.hasMore = false;
     await renderDomain();
     expect(container.querySelector('button')).toBeNull();

@@ -30,7 +30,6 @@ export const renderStaticShell = async ({ theme, width, height }: StaticShellVar
       ns: ['default'],
       defaultNS: 'default',
       resources: { en: { default: en } },
-      showSupportNotice: false,
     });
   }
   window.STATIC_SHELL_RENDER = true;

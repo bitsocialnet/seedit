@@ -17,7 +17,9 @@ import { stripCommentPostOptionMarkers } from '../../lib/utils/fivechan-post-opt
 import { type CommentMediaInfo, getCommentGalleryMediaInfos } from '../../lib/utils/media-utils';
 import { getPlainTextPreview } from '../../lib/utils/plain-text-preview';
 import { formatScore, getPostPagePath, getPostScore, getPostTitleText } from '../../lib/utils/post-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo, getShortTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
+import { AuthorFlairs, getPostFlairs, PostFlairs } from '../flair';
 import { stripTripcodeProof } from '../../lib/utils/tripcode-utils';
 import { getHostname } from '../../lib/utils/url-utils';
 import CrosspostPreview from '../crosspost-preview';
@@ -32,6 +34,7 @@ import styles from './modern-post-card.module.css';
 
 interface PostMetaProps {
   post: Comment;
+  editState?: string;
   showCommunity: boolean;
   /** Post pages show when the author last edited the post. */
   showEdited?: boolean;
@@ -41,7 +44,7 @@ interface PostMetaProps {
   inFeed?: boolean;
 }
 
-export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaProps) => {
+export const PostMeta = ({ post, editState, showCommunity, showEdited, inFeed }: PostMetaProps) => {
   const { t, i18n } = useTranslation();
   const { author, cid, edit, pendingApproval, pinned, state, timestamp } = post;
   const communityAddress = getCommentCommunityAddress(post);
@@ -72,13 +75,19 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
       {inFeed && !post.removed && !post.deleted && <ModernAuthorAvatar comment={post} />}
       <span>
         {displayName ? `${displayName} ` : ''}u/{getDisplayAddress(shortAuthorAddress || author?.shortAddress || '')}
+        {!post.removed && !post.deleted && author?.flairs && (
+          <>
+            {' '}
+            <AuthorFlairs flairs={author.flairs} />
+          </>
+        )}
       </span>
     </Link>
   );
   const time = (
-    <time dateTime={timestamp ? new Date(timestamp * 1000).toISOString() : undefined} title={formatLocalizedUTCTimestamp(timestamp, i18n.language)}>
+    <CommentTime timestamp={timestamp} language={i18n.language}>
       {getShortTimeAgo(timestamp, i18n.language, inFeed ? 'short' : 'narrow')}
-    </time>
+    </CommentTime>
   );
   const dot = (
     <span className={styles.dot} aria-hidden='true' data-skeleton-skip>
@@ -88,6 +97,16 @@ export const PostMeta = ({ post, showCommunity, showEdited, inFeed }: PostMetaPr
   const details = (
     <>
       {showEdited && edit?.timestamp && <span className={styles.edited}>{t('last_edited', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
+      {editState === 'failed' && (
+        <span className={`${styles.raised} ${styles.failed}`} title={t('failed_edit_info')}>
+          {t('failed_edit')}
+        </span>
+      )}
+      {editState === 'pending' && (
+        <span className={`${styles.raised} ${styles.badge}`} title={t('pending_edit_info')}>
+          {t('pending_edit')}
+        </span>
+      )}
       {pinned && (
         <span className={styles.pinned}>
           <PinIcon size={14} /> {t('announcement')}
@@ -189,19 +208,16 @@ interface PostTagsProps {
   nsfw: boolean;
 }
 
-export const PostTags = ({ post: { flair, spoiler }, nsfw }: PostTagsProps) => {
+export const PostTags = ({ post, nsfw }: PostTagsProps) => {
   const { t } = useTranslation();
-  if (!flair?.text && !nsfw && !spoiler) return null;
+  const flairs = getPostFlairs(post);
+  if (!flairs.length && !nsfw && !post.spoiler) return null;
 
   return (
     <div className={styles.tags}>
       {nsfw && <span className={`${styles.badge} ${styles.nsfwBadge}`}>{t('nsfw')}</span>}
-      {spoiler && <span className={styles.badge}>{t('spoiler')}</span>}
-      {flair?.text && (
-        <span className={styles.flair} style={{ backgroundColor: flair.backgroundColor, color: flair.textColor }}>
-          {flair.text}
-        </span>
-      )}
+      {post.spoiler && <span className={styles.badge}>{t('spoiler')}</span>}
+      <PostFlairs flairs={flairs} className={styles.flair} />
     </div>
   );
 };
@@ -213,6 +229,12 @@ const getYoutubeEmbedSrcFromLink = (link: string): string => {
   } catch {
     return '';
   }
+};
+
+const LinkThumbnail = ({ src }: { src?: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return <ExternalLinkIcon size={18} />;
+  return <img className={styles.linkThumbnail} src={src} alt='' loading='lazy' onError={() => setFailed(true)} />;
 };
 
 interface PostMediaProps {
@@ -272,7 +294,7 @@ export const PostMedia = ({ mediaInfo, link, linkWidth, linkHeight, obscuredLabe
           <span className={styles.linkHost}>{hostname}</span>
           <span className={styles.linkUrl}>{link}</span>
         </span>
-        {thumbnail && !obscuredLabel ? <img className={styles.linkThumbnail} src={thumbnail} alt='' loading='lazy' /> : <ExternalLinkIcon size={18} />}
+        <LinkThumbnail key={thumbnail} src={obscuredLabel ? undefined : thumbnail} />
       </a>
     );
   } else {
@@ -420,7 +442,7 @@ interface ModernPostCardProps {
 const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCardProps) => {
   const { t } = useTranslation();
   // A pending mod or author edit replaces what the feed has.
-  const { editedComment } = useEditedComment({ comment: feedPost });
+  const { editedComment, state: editState } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
   const { cid, content, crosspost, deleted, gallery, link, linkHeight, linkWidth, removed, title } = post;
 
@@ -438,7 +460,7 @@ const ModernPostCard = ({ post: feedPost, showCommunity = true }: ModernPostCard
 
   return (
     <article className={styles.card}>
-      <PostHeader post={post} showCommunity={showCommunity} inFeed onHide={block} />
+      <PostHeader post={post} editState={editState} showCommunity={showCommunity} inFeed onHide={block} />
 
       <h3 className={styles.title}>
         <Link to={getPostPagePath(post)} className={styles.titleLink} {...prefetchPost}>

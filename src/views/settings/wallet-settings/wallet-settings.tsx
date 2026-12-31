@@ -44,53 +44,57 @@ const CryptoWalletsForm = ({ account }: { account: Account }) => {
         <button disabled={isWriting} onClick={() => void handleRemove(index)}>
           {t('remove')}
         </button>
-        <div className={`${showWallet[index] ? styles.show : styles.hide}`}>
-          <div className={styles.walletField}>
-            <div className={styles.walletFieldTitle}>{t('chain_ticker')}</div>
-            <input
-              autoCorrect='off'
-              autoCapitalize='off'
-              spellCheck='false'
-              onChange={(e) => setWalletsArrayProperty(index, 'chainTicker', e.target.value)}
-              value={wallet.chainTicker}
-              placeholder='eth'
-            />
-          </div>
-          <div className={styles.walletField}>
-            <div className={styles.walletFieldTitle}>{t('wallet_address')}</div>
-            <input
-              autoCorrect='off'
-              autoCapitalize='off'
-              spellCheck='false'
-              onChange={(e) => setWalletsArrayProperty(index, 'address', e.target.value)}
-              value={wallet.address}
-              placeholder='0x...'
-            />
-          </div>
-          <div className={`${styles.walletField} ${styles.copyMessage}`}>
-            <Trans
-              i18nKey='copy_message_etherscan'
-              values={{ copy: hasCopied ? t('copied') : t('copy') }}
-              components={{
-                1: <button key={`copyMessageEtherscanButton-${index}`} onClick={() => copyMessageToSign(index)} />,
-                // eslint-disable-next-line
-                2: <a key={`etherscanLink-${index}`} href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
-              }}
-            />
-          </div>
-          <div className={styles.walletField}>
-            <div className={styles.walletFieldTitle}>{t('timestamp')}</div>
-            <input
-              type='text'
-              placeholder='Timestamp'
-              autoCorrect='off'
-              autoComplete='off'
-              spellCheck='false'
-              value={wallet.timestamp || ''}
-              onChange={(e) => setWalletsArrayProperty(index, 'timestamp', Number(e.target.value))}
-            />
-          </div>
-          <div className={styles.walletField}>
+        <ol className={`${styles.steps} ${showWallet[index] ? styles.show : styles.hide}`}>
+          <li>
+            <div className={styles.walletField}>
+              <div className={styles.walletFieldTitle}>{t('chain_ticker')}</div>
+              <input
+                autoCorrect='off'
+                autoCapitalize='off'
+                spellCheck='false'
+                onChange={(e) => setWalletsArrayProperty(index, 'chainTicker', e.target.value)}
+                value={wallet.chainTicker}
+                placeholder='eth'
+              />
+            </div>
+            <div className={styles.walletField}>
+              <div className={styles.walletFieldTitle}>{t('wallet_address')}</div>
+              <input
+                autoCorrect='off'
+                autoCapitalize='off'
+                spellCheck='false'
+                onChange={(e) => setWalletsArrayProperty(index, 'address', e.target.value)}
+                value={wallet.address}
+                placeholder='0x...'
+              />
+            </div>
+          </li>
+          <li>
+            <div className={`${styles.walletField} ${styles.copyMessage}`}>
+              <Trans
+                i18nKey='copy_message_etherscan'
+                values={{ copy: hasCopied ? t('copied') : t('copy') }}
+                components={{
+                  1: <button key={`copyMessageEtherscanButton-${index}`} onClick={() => copyMessageToSign(index)} />,
+                  // eslint-disable-next-line
+                  2: <a key={`etherscanLink-${index}`} href='https://etherscan.io/verifiedSignatures' target='_blank' rel='noopener noreferrer' />,
+                }}
+              />
+            </div>
+            <div className={styles.walletField}>
+              <div className={styles.walletFieldTitle}>{t('timestamp')}</div>
+              <input
+                type='text'
+                placeholder='Timestamp'
+                autoCorrect='off'
+                autoComplete='off'
+                spellCheck='false'
+                value={wallet.timestamp || ''}
+                onChange={(e) => setWalletsArrayProperty(index, 'timestamp', Number(e.target.value))}
+              />
+            </div>
+          </li>
+          <li className={styles.walletField}>
             <div className={styles.walletFieldTitle}>{t('paste_signature')}</div>
             <input
               autoCorrect='off'
@@ -103,8 +107,8 @@ const CryptoWalletsForm = ({ account }: { account: Account }) => {
             <button className={styles.save} disabled={isWriting} onClick={() => void handleSave()}>
               {t('save')}
             </button>
-          </div>
-        </div>
+          </li>
+        </ol>
       </div>
     </Fragment>
   ));

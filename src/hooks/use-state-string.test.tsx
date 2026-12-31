@@ -7,13 +7,14 @@ import useStateString, { useFeedStateString } from './use-state-string';
 
 const testState = vi.hoisted(() => ({
   clientsStates: {} as Record<string, string[]>,
+  communityStates: vi.fn(() => ({ states: {} })),
   community: { address: 'news.bso', state: 'succeeded' } as Record<string, unknown>,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useClientsStates: () => ({ states: testState.clientsStates }),
   useCommunity: () => testState.community,
-  useCommunitiesStates: () => ({ states: {} }),
+  useCommunitiesStates: testState.communityStates,
 }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -99,5 +100,6 @@ describe('useStateString', () => {
       vi.advanceTimersByTime(1000);
     });
     expect(result).toBe('Fetching community from gateway.example, fetching page hot from rpc.example');
+    expect(testState.communityStates).toHaveBeenLastCalledWith({ communities: [] });
   });
 });

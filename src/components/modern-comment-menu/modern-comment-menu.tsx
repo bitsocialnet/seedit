@@ -11,6 +11,7 @@ import useDirectoryBlock from '../../hooks/use-directory-block';
 import { getDisplayAddress, getShortDisplayAddress } from '../../lib/utils/address-utils';
 import { getCommentCommunityAddress } from '../../lib/utils/comment-utils';
 import { isModeratorRole } from '../../lib/utils/post-utils';
+import { DmEntry } from '../dm-controls';
 import { MoreIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
 import styles from './modern-comment-menu.module.css';
@@ -145,12 +146,13 @@ const ModerationDialog = ({ cid, isCommentAuthorMod, openedAt, onClose }: Modera
 /** Edits the account's own comment in place: content, reason, and spoiler and NSFW flags. */
 export const ModernEditForm = ({ cid, onClose }: { cid: string; onClose: () => void }) => {
   const { t } = useTranslation();
-  const { options, update, save } = useCommentEdit(cid);
+  const { options, update, save, canSave } = useCommentEdit(cid);
   return (
     <form
       className={styles.editForm}
       onSubmit={(event) => {
         event.preventDefault();
+        if (!canSave) return;
         save();
         onClose();
       }}
@@ -158,10 +160,12 @@ export const ModernEditForm = ({ cid, onClose }: { cid: string; onClose: () => v
       <textarea
         className={styles.textarea}
         aria-label={t('edit')}
+        aria-invalid={!canSave}
         value={options.content ?? ''}
         autoFocus
         onChange={(event) => update({ content: event.target.value })}
       />
+      {!canSave && <div role='status'>{t('empty_comment_alert')}</div>}
       <div className={styles.editOptions}>
         <label className={styles.field}>
           <span className={modernStyles.sentenceCase}>{t('edit_reason')}</span>
@@ -180,7 +184,7 @@ export const ModernEditForm = ({ cid, onClose }: { cid: string; onClose: () => v
         <button type='button' className={modernStyles.secondaryButton} onClick={onClose}>
           <span className={modernStyles.sentenceCase}>{t('cancel')}</span>
         </button>
-        <button type='submit' className={modernStyles.primaryButton}>
+        <button type='submit' className={modernStyles.primaryButton} disabled={!canSave}>
           <span className={modernStyles.sentenceCase}>{t('save')}</span>
         </button>
       </div>
@@ -269,6 +273,15 @@ const ModernCommentMenu = ({ comment, onEdit, className, iconSize = 18, hasHideB
             <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={startCrosspost}>
               <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('crosspost')}</span>
             </MenuItem>
+          )}
+          {DmEntry && !isAuthor && !blockedAuthor.blocked && !comment.parentCid && (
+            <DmEntry post={comment}>
+              {(start) => (
+                <MenuItem className={modernStyles.menuItem} render={<button type='button' />} onSelect={start}>
+                  <span className={`${modernStyles.menuItemText} ${modernStyles.sentenceCase}`}>{t('dm_message')}</span>
+                </MenuItem>
+              )}
+            </DmEntry>
           )}
           {!isAuthor && author?.address && (
             <MenuItem

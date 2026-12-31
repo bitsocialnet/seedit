@@ -20,11 +20,10 @@ import {
   stripMediaMetadata,
   type AttachedMedia,
   type ForgeUploadAuthorizer,
-  type MediaHostingRuntime,
   type ProviderAttempt,
   type ProviderId,
   type UploadAttemptStage,
-  type UploadMode,
+  type UploadSettings,
   type UploadPhase,
 } from '../lib/media-hosting';
 import useMediaHostingStore from '../stores/use-media-hosting-store';
@@ -198,29 +197,24 @@ async function uploadOnAndroid(
   throw Object.assign(new Error('All providers failed'), { attempts });
 }
 
-interface UploadSettings {
-  mode: UploadMode;
-  preferredProvider: ProviderId;
-  runtime: MediaHostingRuntime;
-}
-
 const cannotHostError = (providers: ProviderId[]) => new Error(`${providers.map(getProviderLabel).join(', ')} cannot host this type of file`);
 
 /** The providers to try for this file, in order. */
-async function getAvailableProviderOrder(media: AttachedMedia, { mode, preferredProvider, runtime }: UploadSettings): Promise<ProviderId[]> {
-  if (mode === 'none') {
+async function getAvailableProviderOrder(media: AttachedMedia, settings: UploadSettings): Promise<ProviderId[]> {
+  const enabled = getEnabledProviders(settings);
+  if (!enabled.length) {
     throw new Error('Uploads are turned off in the media hosting settings');
   }
-  const supportedOrder = filterProvidersForFile(getProviderOrder({ mode, preferredProvider, runtime }), media.mimeType, media.name);
+  const supportedOrder = filterProvidersForFile(getProviderOrder(settings), media.mimeType, media.name);
   if (supportedOrder.length === 0) {
-    throw cannotHostError(getEnabledProviders({ mode, preferredProvider, runtime }));
+    throw cannotHostError(enabled);
   }
 
   // With one provider there is nothing to fall back to, and a probe that failed on a slow network
   // would block uploads until its result expires, so just try it.
   if (supportedOrder.length === 1) return supportedOrder;
-  const availability = await ensureProviderAvailability(runtime);
-  const order = filterProvidersForFile(getProviderOrder({ mode, preferredProvider, runtime, availability }), media.mimeType, media.name);
+  const availability = await ensureProviderAvailability(settings.runtime, supportedOrder);
+  const order = supportedOrder.filter((id) => availability[id] !== 'unavailable');
   // Probes are a hint for skipping unreachable providers; when none passed, try them all anyway.
   return order.length > 0 ? order : supportedOrder;
 }
@@ -255,10 +249,12 @@ export function useMediaUpload() {
   const { t } = useTranslation();
   const uploadMode = useMediaHostingStore((s) => s.uploadMode);
   const preferredProvider = useMediaHostingStore((s) => s.preferredProvider);
+  const providerOrder = useMediaHostingStore((s) => s.providerOrder);
   /** Null while no upload runs. */
   const [uploadPhase, setUploadPhase] = useState<UploadPhase | null>(null);
   const runtime = getMediaHostingRuntime();
-  const enabledProviders = getEnabledProviders({ mode: uploadMode, preferredProvider, runtime });
+  const settings = { mode: uploadMode, preferredProvider, providerOrder, runtime };
+  const enabledProviders = getEnabledProviders(settings);
   const fileKinds = getProvidersFileKinds(enabledProviders);
   const accept = getProvidersAccept(enabledProviders);
   // An upload can outlive its form (the post was published, the user left, or typed a link instead),
@@ -282,10 +278,9 @@ export function useMediaUpload() {
     const attempt = attempts?.[0];
     const errorMessage = attempt?.error !== undefined ? describeAttemptError(attempt, t) : error instanceof Error ? error.message : String(error);
     // Suggest switching only when another provider can host this file (only Catbox takes audio and PDF).
-    const enabled = getEnabledProviders({ mode: uploadMode, preferredProvider, runtime });
     const otherProviders = getRuntimeProviders(runtime)
       .map((provider) => provider.id)
-      .filter((provider) => !enabled.includes(provider));
+      .filter((provider) => !enabledProviders.includes(provider));
     if (uploadMode === 'preferred' && filterProvidersForFile(otherProviders, media.mimeType, media.name).length > 0) {
       window.alert(formatPreferredModeError(errorMessage, t));
     } else {
@@ -316,7 +311,6 @@ export function useMediaUpload() {
    */
   const uploadMedia = async (media: AttachedMedia, onFailed?: () => void, authorizeForgeUpload?: ForgeUploadAuthorizer): Promise<string | null> => {
     setUploadPhase('uploading');
-    const settings = { mode: uploadMode, preferredProvider, runtime };
     const uploaded = await uploadThroughProviders(media, settings, setUploadPhase, authorizeForgeUpload).catch((error: unknown) => {
       if (mountedRef.current) {
         onFailed?.();

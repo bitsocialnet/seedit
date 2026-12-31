@@ -24,7 +24,7 @@ interface ModernPostDetailProps {
 const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDetailProps) => {
   const { t } = useTranslation();
   // A pending mod or author edit replaces what the network has.
-  const { editedComment } = useEditedComment({ comment: loadedPost });
+  const { editedComment, state: editState } = useEditedComment({ comment: loadedPost });
   const post: Comment = editedComment || loadedPost;
   const { content, deleted, edit, gallery, link, linkHeight, linkWidth, number, quotedCids, reason, removed, title } = post;
   const communityAddress = getCommentCommunityAddress(post);
@@ -40,7 +40,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
 
   return (
     <article className={styles.post}>
-      <PostHeader post={post} showCommunity showEdited onEdit={() => setIsEditing(true)} />
+      <PostHeader post={post} editState={editState} showCommunity showEdited onEdit={() => setIsEditing(true)} />
       {/* An untitled post reads from its text, so its heading is only for assistive technology. */}
       <h1 className={title ? styles.title : modernStyles.visuallyHidden}>{getPostTitleText(title, contentText)}</h1>
       <PostTags post={post} nsfw={nsfw} />
@@ -57,6 +57,7 @@ const ModernPostDetail = ({ post: loadedPost, onComment, canVote }: ModernPostDe
               <div className={obscuredLabel ? styles.obscuredText : undefined} inert={obscuredLabel ? true : undefined}>
                 <Markdown
                   content={content}
+                  previewImageLinks
                   enableFivechanQuotes={typeof number === 'number'}
                   postOptions={getCommentPostOptions(post, communityAddress)}
                   quotedCids={quotedCids}

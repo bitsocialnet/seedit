@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useAccount, useSubscribe, type Account } from '@bitsocial/bitsocial-react-hooks';
+import { useAccount, useSubscribe } from '@bitsocial/bitsocial-react-hooks';
 import { persistStarterAccountUpdate } from '../lib/utils/starter-account-persistence';
-import { leaveStarterSubscription, type SeeditStarterSubscriptions } from '../lib/utils/starter-subscriptions';
-import { leaveDirectorySubscription, type SeeditDirectoryPreferences } from '../lib/utils/directory-subscriptions';
-import { joinDirectoryWinnerAccount } from '../lib/utils/directory-account-transforms';
+import { joinDirectoryWinnerAccount, leaveCommunityAccount } from '../lib/utils/directory-account-transforms';
 import type { SeeditDirectoryCode } from '../lib/utils/directory-codes';
 
 interface UseCommunitySubscriptionOptions {
@@ -19,9 +17,7 @@ interface UseCommunitySubscriptionOptions {
  */
 const useCommunitySubscription = ({ address, directoryCode, directoryRevision, onUnsubscribe }: UseCommunitySubscriptionOptions) => {
   const { subscribe, subscribed, unsubscribe } = useSubscribe({ communityAddress: address });
-  const account = useAccount() as
-    | (Account & { seeditDirectoryPreferences?: SeeditDirectoryPreferences; seeditStarterSubscriptions?: SeeditStarterSubscriptions })
-    | undefined;
+  const account = useAccount();
   const { t } = useTranslation();
 
   const toggleSubscription = async () => {
@@ -41,24 +37,7 @@ const useCommunitySubscription = ({ address, directoryCode, directoryRevision, o
         }
       } else if (subscribed === true) {
         if (address && account) {
-          await persistStarterAccountUpdate(account.id, (currentAccount) => {
-            const starterResult = leaveStarterSubscription({
-              subscriptions: currentAccount.subscriptions ?? [],
-              provenance: currentAccount.seeditStarterSubscriptions,
-              address,
-            });
-            const directoryResult = leaveDirectorySubscription({
-              subscriptions: starterResult.subscriptions,
-              preferences: currentAccount.seeditDirectoryPreferences,
-              address,
-            });
-            return {
-              ...currentAccount,
-              subscriptions: directoryResult.subscriptions,
-              seeditDirectoryPreferences: directoryResult.preferences,
-              ...(starterResult.provenance ? { seeditStarterSubscriptions: starterResult.provenance } : {}),
-            };
-          });
+          await persistStarterAccountUpdate(account.id, (currentAccount) => leaveCommunityAccount(currentAccount, address));
         } else {
           await unsubscribe();
         }

@@ -12,46 +12,45 @@ export function getRandomOrder(providers: readonly ProviderId[], rng: () => numb
   return result;
 }
 
-/**
- * Maps stored settings to what the runtime can honor: with no provider (a web host Forge Images
- * does not accept) uploads are off, Random needs at least two providers, and a preferred provider
- * the runtime cannot use falls back to the first one it can.
- */
-export function resolveUploadSettings(options: { mode: UploadMode; preferredProvider: ProviderId; runtime: MediaHostingRuntime }): {
-  mode: UploadMode;
-  preferredProvider: ProviderId;
-} {
-  const providers = getRuntimeProviders(options.runtime).map((provider) => provider.id);
-  return {
-    mode: providers.length === 0 ? 'none' : options.mode === 'random' && providers.length < 2 ? 'preferred' : options.mode,
-    preferredProvider: providers.includes(options.preferredProvider) ? options.preferredProvider : (providers[0] ?? options.preferredProvider),
-  };
-}
-
-/** Providers the stored settings enable on this runtime, minus any known to be unreachable, in display order. */
-export function getEnabledProviders(options: {
+export interface UploadSettings {
   mode: UploadMode;
   preferredProvider: ProviderId;
   runtime: MediaHostingRuntime;
-  availability?: ProviderAvailabilitySnapshot;
-}): ProviderId[] {
-  const { runtime, availability } = options;
-  const { mode, preferredProvider } = resolveUploadSettings(options);
-  const supported = getRuntimeProviders(runtime)
-    .map((provider) => provider.id)
-    .filter((provider) => availability?.[provider] !== 'unavailable');
+  // Existing Random settings have no saved list. An empty list is an explicit choice.
+  providerOrder?: readonly ProviderId[];
+}
 
-  if (mode === 'preferred') {
-    return supported.includes(preferredProvider) ? [preferredProvider] : [];
+function selectedProviders({ mode, providerOrder }: UploadSettings, supported: ProviderId[]): ProviderId[] {
+  if (mode === 'random' && providerOrder === undefined) return supported;
+  if (!Array.isArray(providerOrder)) return [];
+  return [...new Set<ProviderId>(providerOrder)].filter((id) => supported.includes(id));
+}
+
+/** A saved list must never switch to a different upload destination on a less capable runtime. */
+export function resolveUploadSettings(options: UploadSettings): Pick<UploadSettings, 'mode' | 'preferredProvider'> {
+  const providers = getRuntimeProviders(options.runtime).map((provider) => provider.id);
+  const preferredProvider = providers.includes(options.preferredProvider) ? options.preferredProvider : (providers[0] ?? options.preferredProvider);
+  if (!providers.length) return { mode: 'none', preferredProvider };
+  if (providers.length === 1 && (options.mode === 'random' || options.mode === 'ordered')) {
+    return { mode: selectedProviders(options, providers).length ? 'preferred' : 'none', preferredProvider };
   }
-  if (mode === 'random') {
-    return supported;
-  }
+  return { mode: options.mode, preferredProvider };
+}
+
+/** Keep selection order for display and file support checks. Only an upload shuffles the list. */
+export function getEnabledProviders(options: UploadSettings & { availability?: ProviderAvailabilitySnapshot }): ProviderId[] {
+  const { mode, preferredProvider } = resolveUploadSettings(options);
+  const supported = getRuntimeProviders(options.runtime)
+    .map((provider) => provider.id)
+    .filter((id) => options.availability?.[id] !== 'unavailable');
+
+  if (mode === 'preferred') return supported.includes(preferredProvider) ? [preferredProvider] : [];
+  if (mode === 'ordered' || mode === 'random') return selectedProviders(options, supported);
   return [];
 }
 
-/** Get ordered provider list for an upload attempt */
+/** Get ordered provider list for an upload attempt. */
 export function getProviderOrder(options: Parameters<typeof getEnabledProviders>[0]): ProviderId[] {
   const providers = getEnabledProviders(options);
-  return resolveUploadSettings(options).mode === 'random' ? getRandomOrder(providers) : providers;
+  return options.mode === 'random' ? getRandomOrder(providers) : providers;
 }

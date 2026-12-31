@@ -59,6 +59,10 @@ const useCommentEdit = (commentCid: string) => {
   // publish something else.
   const parsedEditContent = typeof options.content === 'string' && options.content !== savedDraft?.content ? parseEditContent(options.content, options.reason) : {};
   const editOptions: PublishCommentEditOptions = { ...options, ...parsedEditContent };
+  // A trailing "edit:" line can supply a reason on a link-only post. Omit the body in that case.
+  const hasText = Boolean(editOptions.content?.trim());
+  const canSave = hasText || !content?.trim();
+  if (!hasText) editOptions.content = undefined;
   const editDraft = { content: editOptions.content, reason: editOptions.reason, spoiler: editOptions.spoiler, nsfw: editOptions.nsfw };
   const { publishCommentEdit } = usePublishCommentEdit({
     ...editOptions,
@@ -71,6 +75,7 @@ const useCommentEdit = (commentCid: string) => {
   const requireSignIn = useRequireSignIn();
   const update = (changes: Partial<PublishCommentEditOptions>) => setOptions((state) => ({ ...state, ...changes }));
   const save = () => {
+    if (!canSave) return;
     update(parsedEditContent);
     // kept before the sign-in check, so the form, which closes on save, reopens with the edit after signing up
     setDraft(commentCid, editDraft);
@@ -78,7 +83,7 @@ const useCommentEdit = (commentCid: string) => {
     publishCommentEdit();
   };
 
-  return { options, update, save };
+  return { options, update, save, canSave };
 };
 
 export default useCommentEdit;

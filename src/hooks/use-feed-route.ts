@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { CommentsFilter } from '@bitsocial/bitsocial-react-hooks';
 import { useLocation, useParams } from 'react-router-dom';
-import { getCanonicalTopPath, getFeedSortType, getRouteSortType, isLegacyTopRoute } from '../constants/sort-types';
+import { getFeedSortType, getRouteSortType } from '../constants/sort-types';
 import { getPathWithoutTimeFilter } from '../lib/utils/time-filter-utils';
 import { getCommunityIdentifiers } from './use-community-identifier';
 import { FEED_POSTS_PER_PAGE } from './use-feed-pagination';
@@ -33,11 +33,11 @@ const useFeedRoute = (communityAddresses: string[], filter?: CommentsFilter) => 
   const feedResult = useProgressiveFeed({ enabled: sortType !== 'top', feedOptions });
 
   let redirectPath: string | undefined;
-  if (isLegacyTopRoute(params.sortType)) redirectPath = getCanonicalTopPath(location.pathname, location.search);
-  else if (preferredTopTimeFilterPath) redirectPath = preferredTopTimeFilterPath;
+  if (preferredTopTimeFilterPath) redirectPath = preferredTopTimeFilterPath;
   else if (sortType !== 'top' && params.timeFilterName) redirectPath = getPathWithoutTimeFilter(location.pathname, params.timeFilterName, location.search);
 
-  return { ...feedResult, sortType, timeFilterName, sessionKey, redirectPath };
+  const hasNewPosts = Boolean(feedResult.communityKeysWithNewerPosts?.length);
+  return { ...feedResult, hasNewPosts, sortType, timeFilterName, sessionKey, redirectPath };
 };
 
 export default useFeedRoute;

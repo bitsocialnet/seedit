@@ -12,9 +12,11 @@ const act = (React as { act?: (callback: () => void | Promise<void>) => void | P
 
 const testState = vi.hoisted(() => ({
   submitPost: vi.fn(),
+  isSubmitting: false,
   account: {} as Record<string, unknown>,
   maxGalleryItems: 0,
   galleryError: undefined as string | undefined,
+  linkRequirementError: undefined as string | undefined,
   // upload boxes taken off the page, each ending the batch of uploads it owned
   dropzoneUnmounts: 0,
   subscriptions: ['first.bso', 'second.bso'] as string[] | undefined,
@@ -37,7 +39,9 @@ vi.mock('../../hooks/use-submit-post', async () => {
     offlineTitle: '',
     maxGalleryItems: testState.maxGalleryItems,
     galleryError: testState.galleryError,
+    linkRequirementError: testState.linkRequirementError,
     submitPost: testState.submitPost,
+    isSubmitting: testState.isSubmitting,
   });
   return { default: useSubmitPostMock };
 });
@@ -94,8 +98,10 @@ describe('ModernSubmit', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     testState.subscriptions = ['first.bso', 'second.bso'];
+    testState.isSubmitting = false;
     testState.maxGalleryItems = 0;
     testState.galleryError = undefined;
+    testState.linkRequirementError = undefined;
     testState.account = {};
     testState.dropzoneUnmounts = 0;
     usePublishPostStore.getState().resetPublishPostStore();
@@ -122,6 +128,34 @@ describe('ModernSubmit', () => {
     expect(checkbox()?.checked).toBe(false);
     await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'author-key' }));
     expect(checkbox()).toBeNull();
+  });
+
+  it('shows a community link requirement and stops an otherwise valid submission', async () => {
+    testState.linkRequirementError = 'post_requires_media';
+    await act(async () => chip('second.bso').click());
+    await type(container.querySelector<HTMLTextAreaElement>('#modern-submit-title')!, 'A title');
+    expect(container.textContent).toContain('post_requires_media');
+    expect(postButton().disabled).toBe(true);
+    await act(async () => postButton().closest('form')!.requestSubmit());
+    expect(testState.submitPost).not.toHaveBeenCalled();
+  });
+
+  it('lets the author dismiss an upload warning without losing the draft', async () => {
+    await type(container.querySelector<HTMLTextAreaElement>('#modern-submit-title')!, 'Draft title');
+    await act(async () => usePublishPostStore.getState().setMediaWarning({ key: 'gallery_limit_alert', max: 2 }));
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('gallery_limit_alert');
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="dismiss"]')!.click());
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(usePublishPostStore.getState().title).toBe('Draft title');
+  });
+
+  it('blocks both the button and a keyboard submission while the first post is saving', async () => {
+    testState.isSubmitting = true;
+    await act(async () => chip('second.bso').click());
+    await type(container.querySelector<HTMLTextAreaElement>('#modern-submit-title')!, 'Corrected');
+    expect(postButton().disabled).toBe(true);
+    await act(async () => postButton().closest('form')!.requestSubmit());
+    expect(testState.submitPost).not.toHaveBeenCalled();
   });
 
   it('posts only once a community and a title are chosen', async () => {

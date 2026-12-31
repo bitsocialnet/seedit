@@ -12,6 +12,8 @@ const testState = vi.hoisted(() => ({
   communityAddresses: ['initial.bso'],
   feed: [{ cid: 'first-post' }],
   hasMore: true,
+  newer: [] as string[],
+  reset: vi.fn<() => void | Promise<void>>(),
   loadMore: vi.fn<() => void | Promise<void>>(),
   readFeed: vi.fn(),
   readCommunities: vi.fn(),
@@ -44,7 +46,14 @@ vi.mock('../../hooks/use-time-filter', () => ({
 vi.mock('../../hooks/use-progressive-feed', () => ({
   default: (options: unknown) => {
     testState.readFeed(options);
-    return { feed: testState.feed, hasMore: testState.hasMore, loadMore: testState.loadMore, requestKey: JSON.stringify(options) };
+    return {
+      feed: testState.feed,
+      hasMore: testState.hasMore,
+      loadMore: testState.loadMore,
+      reset: testState.reset,
+      communityKeysWithNewerPosts: testState.newer,
+      requestKey: JSON.stringify(options),
+    };
   },
 }));
 vi.mock('../../components/post', () => ({ default: () => null }));
@@ -89,6 +98,8 @@ describe('All feed updates', () => {
     testState.communityAddresses = ['initial.bso'];
     testState.feed = [{ cid: 'first-post' }];
     testState.hasMore = true;
+    testState.newer = [];
+    testState.reset = vi.fn();
     testState.loadMore = vi.fn();
     container = document.createElement('div');
     document.body.appendChild(container);
@@ -99,6 +110,32 @@ describe('All feed updates', () => {
     await act(async () => root.unmount());
     container.remove();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('only refreshes the feed when the reader accepts the new-post prompt', async () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    const prompt = () => Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('show_new_posts'));
+    await renderAll();
+    expect(prompt()).toBeUndefined();
+    testState.newer = ['initial.bso'];
+    const pending = createPendingLoad();
+    testState.reset = pending.loadMore;
+    await renderAll();
+    expect(prompt()).toBeDefined();
+    expect(testState.reset).not.toHaveBeenCalled();
+    await act(async () => prompt()!.click());
+    expect(testState.reset).toHaveBeenCalledOnce();
+    expect(prompt()?.disabled).toBe(true);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
+    await act(async () => prompt()!.click());
+    expect(testState.reset).toHaveBeenCalledOnce();
+    await act(async () => pending.resolve());
+    testState.newer = [];
+    await renderAll();
+    expect(prompt()).toBeUndefined();
+    expect(testState.loadMore).not.toHaveBeenCalled();
   });
 
   it.each(['sort', 'default communities'])('resets pagination when %s changes and ignores the previous request completion', async (changedOption) => {
@@ -162,9 +199,17 @@ describe('All feed updates', () => {
 
     testState.communityAddresses = ['updated.bso'];
     await renderAll();
+    expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [] });
+    const populatedFeed = testState.feed;
+    // An empty feed needs the new addresses to decide between loading and a failed lookup.
+    testState.feed = [];
+    await renderAll();
     expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [{ name: 'updated.bso' }] });
     expect(testState.readFeed).toHaveBeenLastCalledWith(expect.objectContaining({ feedOptions: expect.objectContaining({ communities: [{ name: 'updated.bso' }] }) }));
 
+    testState.feed = populatedFeed;
+    await renderAll();
+    expect(container.querySelector('button')?.textContent).toBe('load_more');
     testState.hasMore = false;
     await renderAll();
     expect(container.querySelector('button')).toBeNull();

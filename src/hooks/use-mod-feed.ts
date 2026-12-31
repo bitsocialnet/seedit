@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
-import { useAccountCommunities, useFeed } from '@bitsocial/bitsocial-react-hooks';
+import { useFeed } from '@bitsocial/bitsocial-react-hooks';
+import useVisibleAccountCommunities from './use-visible-account-communities';
 import { useCommunityIdentifiers } from './use-community-identifier';
 import { FEED_POSTS_PER_PAGE } from './use-feed-pagination';
 import useFeedRoute from './use-feed-route';
 
 /** The communities the account moderates, owns, or administers. */
 const useModeratedCommunityAddresses = () => {
-  const { accountCommunities } = useAccountCommunities();
+  const { accountCommunities } = useVisibleAccountCommunities();
   return useMemo(() => Object.keys(accountCommunities ?? {}), [accountCommunities]);
 };
 

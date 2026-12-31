@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { AccountAccess } from '../../../components/sign-in-modal';
 import useAccountBackup from '../../../hooks/use-account-backup';
+import LocalAccountNotice from '../../../components/local-account-notice';
 import { useSignIn } from '../../../hooks/use-sign-in';
 import useSignInModalStore from '../../../stores/use-sign-in-modal-store';
 import styles from './account-settings.module.css';
@@ -108,6 +109,7 @@ const AccountSettings = () => {
       </div>
       <div className={styles.accountData}>
         {signedIn && <div className={styles.backupNotice}>{t('account_backup_notice')}</div>}
+        {!signedIn && account?.id && <LocalAccountNotice key={account.id} accountId={account.id} />}
         <div className={styles.accountButtons}>
           <div className={styles.accountAccess}>
             <AccountAccess />

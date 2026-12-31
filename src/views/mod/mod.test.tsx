@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import '../../lib/test-utils/jsdom-storage';
 import { act, type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
@@ -21,7 +22,7 @@ const testState = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccountCommunities: () => ({ accountCommunities: testState.accountCommunities }),
   // the feed footer reads the communities the account blocked
-  useAccount: () => undefined,
+  useAccount: () => ({ id: 'feed' }),
   useCommunities: (options: unknown) => {
     testState.readCommunities(options);
     return { communities: [{ updatedAt: 1 }], communityLoadStatuses: [{ state: 'succeeded', hasCachedData: true, firstLoadFailed: false }] };
@@ -85,6 +86,7 @@ describe('Mod feed updates', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    localStorage.clear();
     vi.clearAllMocks();
     testState.accountCommunities = { 'initial.bso': {} };
     testState.feed = [{ cid: 'first-post' }];
@@ -99,6 +101,13 @@ describe('Mod feed updates', () => {
     await act(async () => root.unmount());
     container.remove();
     vi.useRealTimers();
+  });
+
+  it('omits ignored assignments from the moderation feed', async () => {
+    localStorage.setItem('seedit:ignored-roles:feed', '["ignored.bso"]');
+    testState.accountCommunities = { 'owned.bso': { settings: {} }, 'ignored.bso': { role: { role: 'moderator' } } };
+    await renderMod();
+    expect(testState.readFeed).toHaveBeenLastCalledWith(expect.objectContaining({ feedOptions: expect.objectContaining({ communities: [{ name: 'owned.bso' }] }) }));
   });
 
   it.each(['sort', 'owned communities'])('resets pagination when %s changes and ignores the previous request completion', async (changedOption) => {
@@ -162,10 +171,20 @@ describe('Mod feed updates', () => {
 
     testState.accountCommunities = { 'owned.bso': {} };
     await renderMod();
+    expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [] });
+    const populatedFeed = testState.feed;
+    // An empty feed needs the new addresses to decide between loading and a failed lookup.
+    testState.feed = [];
+    await renderMod();
     expect(testState.readCommunities).toHaveBeenLastCalledWith({ communities: [{ name: 'owned.bso' }] });
     expect(testState.readFeed).toHaveBeenLastCalledWith(expect.objectContaining({ feedOptions: expect.objectContaining({ communities: [{ name: 'owned.bso' }] }) }));
 
+    testState.feed = populatedFeed;
+    await renderMod();
+    expect(container.querySelector('button')?.textContent).toBe('load_more');
     testState.hasMore = false;
+    await renderMod();
+    expect(container.querySelector('button')).toBeNull();
     testState.accountCommunities = {};
     await renderMod();
     expect(container.querySelector('button')).toBeNull();

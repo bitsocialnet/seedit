@@ -4,6 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NewCommentsSince } from '../../hooks/use-new-comment';
 import Reply from './reply';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -14,6 +15,7 @@ const testState = vi.hoisted(() => ({
   mediaInfo: undefined as Record<string, string> | undefined,
   pathname: '/s/example.bso/comments/post-cid',
   repliesByCid: {} as Record<string, Record<string, any>[]>,
+  loadMore: undefined as (() => Promise<void>) | undefined,
 }));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
@@ -23,15 +25,25 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useEditedComment: () => ({}),
   useCommunity: () => ({}),
 }));
-vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js', () => ({ flattenCommentsPages: () => [] }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js', () => ({ flattenCommentsPages: (page?: { comments?: unknown[] }) => page?.comments ?? [] }));
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { childrenCount?: number }) => (options?.childrenCount === undefined ? key : key + ' ' + options.childrenCount),
+    i18n: { language: 'en' },
+  }),
+}));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
   useLocation: () => ({ pathname: testState.pathname, search: '' }),
   useParams: () => ({ communityAddress: 'example.bso', commentCid: 'post-cid' }),
 }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
-vi.mock('../../hooks/use-replies', () => ({ default: (comment: { cid?: string }) => testState.repliesByCid[comment.cid ?? ''] ?? [] }));
+vi.mock('../../hooks/use-replies', () => ({
+  default: (comment?: { cid?: string }) => ({
+    replies: testState.repliesByCid[comment?.cid ?? ''] ?? [],
+    loadMore: comment?.cid === 'parent' ? testState.loadMore : undefined,
+  }),
+}));
 vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
 vi.mock('../../hooks/use-upvote', () => ({ default: () => [false, vi.fn()] }));
 vi.mock('../../hooks/use-downvote', () => ({ default: () => [false, vi.fn()] }));
@@ -61,7 +73,7 @@ vi.mock('../thumbnail', () => ({
 }));
 vi.mock('../comment-tools', () => ({
   default: ({ cid, failed, showReplyForm }: { cid?: string; failed?: boolean; showReplyForm: () => void }) =>
-    createElement('button', { 'data-reply-button': cid, 'data-failed': String(failed), onClick: showReplyForm }, cid),
+    createElement('button', { 'data-reply-button': cid ?? '', 'data-failed': String(failed), onClick: showReplyForm }, cid),
 }));
 vi.mock('../reply-form', () => ({
   default: ({ cid }: { cid?: string }) => createElement('textarea', { 'data-reply-draft': cid, defaultValue: '' }),
@@ -79,6 +91,7 @@ const replyOrder = () => Array.from(container.querySelectorAll('[data-reply-butt
 describe('Nested Reply identity', () => {
   beforeEach(() => {
     testState.blocked = false;
+    testState.loadMore = undefined;
     testState.mediaInfo = undefined;
     testState.pathname = '/s/example.bso/comments/post-cid';
     testState.repliesByCid = { parent: [child('first'), child('second')], first: [child('grandchild')] };
@@ -91,6 +104,52 @@ describe('Nested Reply identity', () => {
     act(() => root.unmount());
     container.remove();
     vi.restoreAllMocks();
+  });
+
+  it('marks just the nested replies published after the selected visit', async () => {
+    testState.repliesByCid.first = [{ ...child('grandchild'), timestamp: 4 }];
+    testState.repliesByCid.parent = [
+      { ...child('first'), timestamp: 3 },
+      { ...child('second'), timestamp: 6, pendingApproval: true },
+    ];
+    const show = (since?: number) =>
+      act(async () =>
+        root.render(createElement(NewCommentsSince.Provider, { value: since === undefined ? undefined : { since } }, createElement(Reply, { reply: parent as any }))),
+      );
+    await show(3);
+    expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(1);
+    await show(1);
+    expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(2);
+    await show();
+    expect(Array.from(container.querySelectorAll('strong')).filter((item) => item.textContent === 'new')).toHaveLength(0);
+  });
+
+  it('keeps following the selected reply beyond the usual nesting cutoff', async () => {
+    const path = new Map<string, Record<string, unknown>>();
+    for (let i = 0; i < 11; i++) path.set(i === 0 ? 'parent' : 'linked-' + (i - 1), { ...child('linked-' + i), parentCid: i === 0 ? 'parent' : 'linked-' + (i - 1) });
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, contextPath: path })));
+    expect(replyOrder()).toContain('linked-10');
+    expect(replyOrder().filter((cid) => cid === 'linked-10')).toHaveLength(1);
+  });
+
+  it('counts account-only and pending answers once alongside page-backed children when collapsed', async () => {
+    const reply = { ...parent, replies: { comments: [child('first'), child('on-page')] } };
+    testState.repliesByCid.parent.push({ ...child('pending'), cid: undefined });
+    testState.repliesByCid.parent.push({ ...child('failed'), cid: undefined, index: 2, state: 'failed' });
+    await act(async () => root.render(createElement(Reply, { reply: reply as any })));
+    const collapse = Array.from(container.querySelectorAll('span')).find((element) => element.textContent === '[–]')!;
+    await act(async () => collapse.click());
+    expect(container.textContent).toContain('children 4');
+  });
+
+  it('loads buffered children only on demand for the requested parent', async () => {
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+    await render();
+    const buttons = Array.from(container.querySelectorAll('button')).filter((item) => item.textContent === 'load_more');
+    expect(buttons).toHaveLength(1);
+    await act(async () => buttons[0].click());
+    expect(loadMore).toHaveBeenCalledOnce();
   });
 
   it('keeps nested reply forms and their drafts attached to their CIDs after reorder and prepend', async () => {
@@ -135,7 +194,8 @@ describe('Nested Reply identity', () => {
 
     expect(container.textContent).toContain('Pending one');
     expect(container.textContent).toContain('Pending two');
-    expect(container.querySelectorAll('button')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-reply-button]')).toHaveLength(3);
+    expect(container.querySelectorAll('button time')).toHaveLength(3);
     expect(consoleError.mock.calls.flat().join(' ')).not.toMatch(/same key/);
   });
 
@@ -309,6 +369,28 @@ describe('Nested Reply identity', () => {
     await act(async () => root.render(createElement(Reply, { reply: flairedReply as any, isNotification: true })));
 
     expect(Array.from(container.querySelectorAll('[data-author-flair]')).map((element) => element.textContent)).toEqual(['bot']);
+  });
+
+  it('shows local replies under an inbox notification without giving them notification headers', async () => {
+    testState.pathname = '/inbox';
+    const inbox = createElement(Reply, { reply: parent as any, isNotification: true, isSingleReply: true });
+    testState.repliesByCid = {};
+    await act(async () => root.render(inbox));
+    expect(replyOrder()).toEqual(['parent']);
+    testState.repliesByCid = { parent: [{ ...child('pending'), cid: undefined, index: 0, state: 'pending' }] };
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, isNotification: true, isSingleReply: true })));
+    expect(container.textContent).toContain('pending reply');
+    testState.repliesByCid = { parent: [child('mine')], mine: [child('next')] };
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, isNotification: true, isSingleReply: true })));
+    expect(replyOrder()).toEqual(['parent', 'mine', 'next']);
+    expect(container.textContent?.match(/post_reply/g)).toHaveLength(1);
+    expect(container.textContent).not.toContain('pending reply');
+  });
+
+  it('keeps profile-only rows separate from inbox conversations', async () => {
+    testState.pathname = '/profile';
+    await act(async () => root.render(createElement(Reply, { reply: parent as any, isSingleReply: true })));
+    expect(replyOrder()).toEqual(['parent']);
   });
 
   it('shows a 5chan name without its tripcode proof, and the trip only while the proof verifies', async () => {

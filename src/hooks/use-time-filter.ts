@@ -1,8 +1,9 @@
 import assert from 'assert';
 import { useEffect } from 'react';
 import { useLocation, useParams, Params } from 'react-router-dom';
+import { getCanonicalTopPath, isLegacyTopRoute } from '../constants/sort-types';
 import { isCommunityView, isAllView, isModView, isHomeView, isDomainView } from '../lib/utils/view-utils';
-import { getTopTimeFilterPath } from '../lib/utils/time-filter-utils';
+import { getTopTimeFilterFromSearch, getTopTimeFilterPath } from '../lib/utils/time-filter-utils';
 
 // the timestamp the last time the user visited
 const lastVisitTimestamp = localStorage.getItem('seeditLastVisitTimestamp');
@@ -138,7 +139,8 @@ export const isValidTopTimeFilterName = (name: string | undefined | null): boole
 const useTimeFilter = () => {
   const params = useParams();
   const location = useLocation();
-  const isTopSort = params.sortType === 'top' || params.sortType === 'topAll';
+  const isLegacyTop = isLegacyTopRoute(params.sortType);
+  const isTopSort = params.sortType === 'top' || isLegacyTop;
   const sessionKey = getSessionKeyForView(location.pathname, params);
 
   useEffect(() => {
@@ -153,11 +155,17 @@ const useTimeFilter = () => {
 
   const storedTimeFilterName = getSessionTimeFilterPreference(sessionKey);
   const storedTopTimeFilterName = storedTimeFilterName && topTimeFilterNames.includes(storedTimeFilterName) ? storedTimeFilterName : undefined;
-  const effectiveTimeFilterName = isTopSort ? params.timeFilterName || storedTopTimeFilterName || 'all' : lastVisitTimeFilterName;
-  const preferredTopTimeFilterPath =
-    isTopSort && !params.timeFilterName && storedTopTimeFilterName
-      ? getTopTimeFilterPath(location.pathname, params.timeFilterName, storedTopTimeFilterName, location.search)
-      : null;
+  const requestedTopFilter = params.timeFilterName || getTopTimeFilterFromSearch(location.search);
+  const effectiveTimeFilterName = isTopSort ? requestedTopFilter || storedTopTimeFilterName || 'all' : lastVisitTimeFilterName;
+  let preferredTopTimeFilterPath: string | null = null;
+  if (isTopSort) {
+    const path = isLegacyTop ? getCanonicalTopPath(location.pathname) : location.pathname;
+    if (params.timeFilterName || (!requestedTopFilter && storedTopTimeFilterName)) {
+      preferredTopTimeFilterPath = getTopTimeFilterPath(path, params.timeFilterName, effectiveTimeFilterName, location.search);
+    } else if (isLegacyTop) {
+      preferredTopTimeFilterPath = path + location.search;
+    }
+  }
 
   let timeFilterSeconds: number | undefined;
 

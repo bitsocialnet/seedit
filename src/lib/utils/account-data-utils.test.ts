@@ -57,3 +57,13 @@ it('preserves session state at save time and rejects session injection or identi
   expect(() => applyAccountEdits(current, { ...draft, id: 'other' })).toThrow();
   expect(() => applyAccountEdits(current, { ...draft, signer: { address: 'key', privateKey: 'other' } })).toThrow();
 });
+
+it('keeps a local device bound to its original signer when account JSON is edited', () => {
+  const signer = { type: 'ed25519', address: 'original', publicKey: 'public', privateKey: 'local' };
+  const current = { id: 'active', signer };
+  expect(applyAccountEdits(current, { ...current, name: 'Updated' })).toEqual({ ...current, name: 'Updated' });
+  for (const field of Object.keys(signer)) {
+    expect(() => applyAccountEdits(current, { ...current, signer: { ...signer, [field]: 'other' } })).toThrow('Use the account key import');
+  }
+  expect(() => applyAccountEdits(current, { id: current.id })).toThrow('Use the account key import');
+});

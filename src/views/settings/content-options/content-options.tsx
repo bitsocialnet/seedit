@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { useAccount } from '@bitsocial/bitsocial-react-hooks';
+import useNsfwCommunityVisibility from '../../../hooks/use-nsfw-community-visibility';
+import { useHighlightCommentsSetting } from '../../../hooks/use-highlight-comments-setting';
 import styles from './content-options.module.css';
 import useContentOptionsStore from '../../../stores/use-content-options-store';
-import { useDefaultSubscriptions } from '../../../hooks/use-default-subscriptions';
-import { handleNSFWSubscriptionPrompt } from '../../../lib/utils/nsfw-subscription-utils';
 import { useInfiniteFeedEnabled } from '../../../hooks/use-feed-pagination';
 import { useTopbarAutoHideEnabled } from '../../../hooks/use-topbar-auto-hide';
 
@@ -127,10 +126,9 @@ const MediaOptions = () => {
 
 const CommunitiesOptions = () => {
   const { t } = useTranslation();
-  const account = useAccount();
-  const defaultCommunities = useDefaultSubscriptions();
-  const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const setHideNsfwCommunities = useContentOptionsStore((state) => state.setHideNsfwCommunities);
+  const { hideNsfwCommunities, changeVisibility } = useNsfwCommunityVisibility();
+  const showCommunityAppearance = useContentOptionsStore((state) => state.showCommunityAppearance);
+  const setShowCommunityAppearance = useContentOptionsStore((state) => state.setShowCommunityAppearance);
   const hideDefaultCommunities = useContentOptionsStore((state) => state.hideDefaultCommunities);
   const setHideDefaultCommunities = useContentOptionsStore((state) => state.setHideDefaultCommunities);
 
@@ -139,22 +137,23 @@ const CommunitiesOptions = () => {
       <div className={styles.contentOptionTitle}>{t('default_communities')}</div>
       <div>
         <label>
-          <input
-            type='checkbox'
-            checked={hideNsfwCommunities}
-            onChange={async (e) => {
-              const newValue = e.target.checked;
-
-              // If showing (newValue = false), handle subscription prompt
-              if (!newValue) {
-                await handleNSFWSubscriptionPrompt({ account, defaultCommunities });
-              }
-
-              setHideNsfwCommunities(newValue);
-            }}
-          />
+          <input type='checkbox' checked={hideNsfwCommunities} onChange={(e) => changeVisibility(e.target.checked)} />
           {t('hide_communities_tagged_as_nsfw')}
         </label>
+      </div>
+      <br />
+      <div className={styles.contentOptionTitle}>{t('community_appearance')}</div>
+      <label>
+        <input
+          type='checkbox'
+          checked={showCommunityAppearance}
+          aria-describedby='community-images-notice'
+          onChange={(event) => setShowCommunityAppearance(event.target.checked)}
+        />
+        {t('show_classic_community_appearance')}
+      </label>
+      <div id='community-images-notice' className={styles.hint}>
+        {t('community_appearance_privacy')}
       </div>
       <br />
       <div className={styles.contentOptionTitle}>topbar</div>
@@ -190,6 +189,7 @@ const FeedOptions = () => {
 
 const ContentOptions = () => {
   const { t } = useTranslation();
+  const { id, enabled, setEnabled } = useHighlightCommentsSetting();
 
   return (
     <div className={styles.content}>
@@ -211,6 +211,26 @@ const ContentOptions = () => {
           <FeedOptions />
         </span>
       </div>
+      {id && (
+        <div className={styles.category}>
+          <span className={styles.categoryTitle}>{t('comments')}</span>
+          <div className={styles.categorySettings}>
+            <label>
+              <input
+                id='highlight-comments'
+                type='checkbox'
+                checked={enabled}
+                onChange={(event) => setEnabled(event.target.checked)}
+                aria-describedby='highlight-comments-tip'
+              />{' '}
+              {t('highlight_new_comments')}
+            </label>
+            <p id='highlight-comments-tip' className={styles.hint}>
+              {t('highlight_new_comments_tip')}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

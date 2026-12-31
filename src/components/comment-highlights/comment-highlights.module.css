@@ -1,0 +1,31 @@
+.classic,
+.modern {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  color: var(--text-info);
+  font-size: 11px;
+}
+
+.classic select,
+.modern select {
+  max-width: 100%;
+  color: var(--text);
+  font: inherit;
+}
+
+.modern {
+  gap: 8px;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+}
+
+.modern select {
+  padding: 4px 8px;
+  border: 1px solid var(--m-border);
+  border-radius: 8px;
+  background: var(--m-surface);
+  color: var(--m-text);
+}

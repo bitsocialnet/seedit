@@ -28,6 +28,12 @@
   font-style: italic;
 }
 
+.hint {
+  margin-top: 4px;
+  color: var(--text-info);
+  font-size: 11px;
+}
+
 .contentOptionTitle {
   font-style: italic;
   text-transform: capitalize;

@@ -2,6 +2,27 @@
   color: var(--markdown-link);
 }
 
+.previewButton {
+  color: var(--m-link, var(--markdown-link));
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.previewButton:hover {
+  text-decoration: underline;
+}
+
+.previewImage {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  height: auto;
+  margin-block: 4px;
+}
+
 .markdown ol {
   padding-left: 40px;
   white-space: normal;
@@ -41,18 +62,18 @@
 }
 
 .markdown h1 {
-  font-size: 18px;
+  font-size: 1.125rem;
   margin-bottom: 15px;
 }
 
 .markdown h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: normal;
   margin-bottom: 15px;
 }
 
 .markdown h3, .markdown h4 {
-  font-size: 16px;
+  font-size: 1rem;
   margin-bottom: 10px;
 }
 
@@ -61,7 +82,7 @@
 }
 
 .markdown h5, .markdown h6 {
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-bottom: 10px;
 }
 

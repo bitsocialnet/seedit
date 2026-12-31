@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import '../../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -14,9 +15,10 @@ const testState = vi.hoisted(() => ({
   post: { cid: 'post-cid', communityAddress: 'example.bso', timestamp: 1, title: 'Test post', replyCount: 2 } as Record<string, any>,
   otherComments: {} as Record<string, Record<string, any>>,
   search: '',
-  account: { author: { address: 'reader.bso' } },
+  account: { id: 'alice', author: { address: 'reader.bso' } },
   ownCids: new Set<string>(),
   replies: [] as Record<string, any>[],
+  loadMore: undefined as (() => Promise<void>) | undefined,
   isNsfwCommunity: false,
   mount: vi.fn(),
   unmount: vi.fn(),
@@ -26,12 +28,13 @@ const loadedPost = testState.post;
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => testState.account,
+  useValidateComment: ({ comment }: { comment?: Record<string, any> }) => ({ state: comment?.validation ?? 'succeeded' }),
   useAccountComments: () => ({ accountComments: [] }),
   useIsAccountComment: ({ comment }: { comment?: Record<string, any> }) => Boolean(comment?.cid && testState.ownCids.has(comment.cid)),
   useComment: ({ commentCid }: { commentCid?: string }) => (commentCid === 'post-cid' ? testState.post : (testState.otherComments[commentCid ?? ''] ?? {})),
   useCommunity: () => ({ title: 'Example' }),
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => createElement('a', null, children),
   useLocation: () => ({ pathname: '/s/example.bso/comments/post-cid', search: testState.search }),
@@ -39,18 +42,19 @@ vi.mock('react-router-dom', () => ({
   useNavigate: () => testState.navigate,
 }));
 vi.mock('../../hooks/use-account-comment', () => ({ default: () => undefined }));
-vi.mock('../../hooks/use-replies', () => ({ default: () => testState.replies }));
+vi.mock('../../hooks/use-replies', () => ({ default: () => ({ replies: testState.replies, loadMore: testState.loadMore }) }));
 vi.mock('../../hooks/use-resolved-community-route', () => ({ default: () => ({ communityAddress: 'example.bso' }) }));
 vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => testState.isNsfwCommunity }));
-vi.mock('../../hooks/use-state-string', () => ({ default: () => '' }));
+vi.mock('../../hooks/use-state-string', () => ({ default: (comment?: { state?: string }) => (comment?.state === 'pending' ? 'publishing' : '') }));
 vi.mock('../../components/error-display', () => ({ default: ({ error }: { error?: Error }) => (error ? createElement('span', null, `error: ${error.message}`) : null) }));
-vi.mock('../../components/loading-ellipsis', () => ({ default: () => null }));
+vi.mock('../../components/loading-ellipsis', () => ({ default: ({ string }: { string: string }) => string }));
 vi.mock('../../components/over-18-warning', () => ({ default: () => createElement('div', { 'data-over-18-warning': true }) }));
 vi.mock('../../components/post', () => ({ default: () => null }));
 vi.mock('../../components/reply-form', () => ({ default: () => null }));
 vi.mock('../../components/sidebar', () => ({ default: () => null }));
 vi.mock('../../components/reply', async () => {
   const { createElement, useEffect, useState } = await import('react');
+  const { useIsNewComment } = await import('../../hooks/use-new-comment');
   return {
     default: function ReplyProbe({ reply }: { reply: Record<string, any> }) {
       const [draft, setDraft] = useState('');
@@ -61,6 +65,7 @@ vi.mock('../../components/reply', async () => {
       }, [id]);
       return createElement('input', {
         'data-reply-id': id,
+        'data-new': useIsNewComment(reply),
         value: draft,
         onChange: (event: React.ChangeEvent<HTMLInputElement>) => setDraft(event.target.value),
       });
@@ -81,6 +86,7 @@ describe('Post reply identity', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     testState.post = loadedPost;
+    testState.loadMore = undefined;
     testState.replies = [
       { cid: 'first', timestamp: 1, author: { address: 'writer.bso' } },
       { cid: 'second', timestamp: 2, author: { address: 'writer.bso' } },
@@ -89,6 +95,303 @@ describe('Post reply identity', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+  });
+
+  it('renders only the first window of a large thread and leaves buffered replies behind Load more', async () => {
+    testState.replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index, parentCid: 'post-cid', postCid: 'post-cid' }));
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+
+    await render();
+
+    const visible = replyOrder();
+    expect(visible.length).toBeGreaterThan(0);
+    expect(visible.length).toBeLessThan(240);
+    expect(visible).toEqual(testState.replies.slice(0, visible.length).map((reply) => reply.cid));
+    expect(loadMore).not.toHaveBeenCalled();
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
+  });
+
+  it.each([2, 60])('keeps state with a pending attempt when deleting an earlier account comment among %i replies', async (count) => {
+    const earlier = { index: 0, timestamp: 1, accountId: 'alice', publishAttemptId: 'a', content: 'earlier' };
+    const later = { index: 1, timestamp: 2, accountId: 'alice', publishAttemptId: 'b', content: 'later' };
+    const published = Array.from({ length: count - 2 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = [earlier, later, ...published];
+    await render();
+    const removed = getReplyInput('earlier');
+    const original = getReplyInput('later');
+    await act(async () => original.focus());
+
+    testState.replies = [{ ...later, index: 0 }, ...published];
+    await render();
+    expect(getReplyInput('later')).toBe(original);
+    expect(removed.isConnected).toBe(false);
+
+    testState.replies = [{ ...later, index: 0, publishAttemptId: 'retry' }, ...published];
+    await render();
+    expect(getReplyInput('later')).not.toBe(original);
+  });
+
+  it('preserves an interacted branch outside the visible window across sorts until the reply is removed', async () => {
+    const replies = Array.from({ length: 240 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = replies;
+    await render();
+    const editor = getReplyInput('reply-0');
+    await act(async () => {
+      editor.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(editor, 'Keep this draft');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    testState.replies = replies.map((reply) => ({ ...reply, timestamp: 5000 - reply.timestamp }));
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(editor.closest('[hidden]')).not.toBeNull();
+    expect(getReplyInput('reply-1')).toBeNull();
+    expect(getReplyInput('reply-239')).not.toBeNull();
+    expect(replyOrder().length).toBeLessThan(30);
+
+    testState.replies = replies;
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(editor.closest('[hidden]')).toBeNull();
+    expect(editor.value).toBe('Keep this draft');
+
+    testState.replies = replies.slice(1);
+    await render();
+    expect(editor.isConnected).toBe(false);
+  });
+
+  it.each(['scroll', 'new focus', 'pointer', 'keyboard', 'blur'])('restores a windowed editor only when focus was lost to scrolling (%s)', async (action) => {
+    const replies = Array.from({ length: 60 }, (_, index) => ({ cid: 'reply-' + index, timestamp: 1000 + index }));
+    testState.replies = replies;
+    await render();
+    const editor = getReplyInput('reply-0');
+    await act(async () => editor.focus());
+    if (action === 'blur') editor.blur();
+    testState.replies = replies.map((reply) => ({ ...reply, timestamp: 5000 - reply.timestamp }));
+    await render();
+    expect(editor.closest('[hidden]')).not.toBeNull();
+    // jsdom does not blur an input when the hidden attribute is set.
+    editor.blur();
+    if (action === 'new focus') {
+      const other = getReplyInput('reply-59');
+      await act(async () => other.focus());
+      other.blur();
+    }
+    if (action === 'pointer') document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    if (action === 'keyboard') document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Tab' }));
+
+    testState.replies = replies;
+    await render();
+    expect(getReplyInput('reply-0')).toBe(editor);
+    expect(document.activeElement).toBe(action === 'scroll' ? editor : document.body);
+  });
+
+  it.each(['click', 'focus', 'keydown'])('preserves branch identity and windows a growing thread after a %s outside an editor', async (action) => {
+    await render();
+    const input = getReplyInput('first');
+    const row = input.parentElement!;
+    await act(async () => {
+      if (action === 'focus') {
+        row.tabIndex = -1;
+        row.focus();
+      } else if (action === 'click') {
+        row.click();
+      } else {
+        row.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Enter' }));
+      }
+    });
+    testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
+    await render();
+
+    expect(getReplyInput('first')).toBe(input);
+    expect(replyOrder().length).toBeLessThan(30);
+  });
+
+  it('retains the active reply editor when a short thread grows beyond the windowing threshold', async () => {
+    await render();
+    const editor = getReplyInput('first');
+    await act(async () => {
+      editor.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(editor, 'Keep this draft');
+      editor.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    testState.replies = [...testState.replies, ...Array.from({ length: 150 }, (_, index) => ({ cid: 'more-' + index, timestamp: 3 + index }))];
+    await render();
+    expect(getReplyInput('first')).toBe(editor);
+    expect(document.activeElement).toBe(editor);
+    expect(editor.value).toBe('Keep this draft');
+    expect(replyOrder().length).toBeLessThan(30);
+  });
+
+  it('lets an opted-in reader compare a full thread with earlier visits without recording rerenders', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      await render();
+      const picker = container.querySelector<HTMLSelectElement>('[aria-label="highlight_comments_since"]');
+      expect(picker?.value).toBe('123');
+      expect(Array.from(picker!.options, (item) => item.value)).toEqual(['123', '100', '']);
+      await act(async () => {
+        picker!.value = '100';
+        picker!.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      await render();
+      expect(picker?.value).toBe('100');
+      expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number), 123, 100]]);
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('keeps the previous cutoff on quick returns and advances it at the next minute', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(200_000);
+    try {
+      const cutoff = () => container.querySelector<HTMLSelectElement>('[aria-label="highlight_comments_since"]')?.value;
+      await render();
+      expect(cutoff()).toBe('123');
+      for (const second of [205, 215, 259]) {
+        await act(async () => root.render(null));
+        clock.mockReturnValue(second * 1000);
+        await render();
+        expect(cutoff()).toBe('123');
+        expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",200,123,100]]');
+      }
+      await act(async () => root.render(null));
+      clock.mockReturnValue(260_000);
+      await render();
+      expect(cutoff()).toBe('200');
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",260,200,123]]');
+    } finally {
+      clock.mockRestore();
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('marks another writer’s new reply without highlighting the active account’s own reply', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",1]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    try {
+      testState.replies[0] = { cid: 'first', timestamp: 2, author: { address: 'reader.bso' } };
+      await render();
+      expect(getReplyInput('first').dataset.new).toBe('false');
+      expect(getReplyInput('second').dataset.new).toBe('true');
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('records a hidden tab only once after it becomes visible and responds to opt-out in another tab', async () => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    localStorage.setItem('seedit:comment-visits:alice', '[["post-cid",123,100]]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    try {
+      await render();
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).toBeNull();
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe('[["post-cid",123,100]]');
+      visible.mockReturnValue('visible');
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).not.toBeNull();
+      const current = localStorage.getItem('seedit:comment-visits:alice');
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBe(current);
+      await act(async () => {
+        localStorage.clear();
+        window.dispatchEvent(new StorageEvent('storage'));
+      });
+      expect(container.querySelector('[aria-label="highlight_comments_since"]')).toBeNull();
+    } finally {
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it.each(['closed', 'hidden'])('skips a queued visit if the page is %s before the lock arrives', async (state) => {
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    const visible = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const original = Object.getOwnPropertyDescriptor(navigator, 'locks');
+    const pending: (() => void)[] = [];
+    Object.defineProperty(navigator, 'locks', {
+      configurable: true,
+      value: {
+        request: (_key: string, work: () => void) =>
+          new Promise<void>((resolve) => {
+            pending.push(() => {
+              work();
+              resolve();
+            });
+          }),
+      },
+    });
+    try {
+      await render();
+      expect(pending).toHaveLength(1);
+      if (state === 'closed') await act(async () => root.render(null));
+      else visible.mockReturnValue('hidden');
+      await act(async () => pending.shift()!());
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+      if (state === 'hidden') {
+        visible.mockReturnValue('visible');
+        await act(async () => {
+          document.dispatchEvent(new Event('visibilitychange'));
+          pending.shift()!();
+        });
+        expect(JSON.parse(localStorage.getItem('seedit:comment-visits:alice')!)).toEqual([['post-cid', expect.any(Number)]]);
+      }
+    } finally {
+      if (original) Object.defineProperty(navigator, 'locks', original);
+      else Reflect.deleteProperty(navigator, 'locks');
+      visible.mockRestore();
+      localStorage.clear();
+    }
+  });
+
+  it('does not record a partial thread or any visits while the setting is off', async () => {
+    await render();
+    expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+    localStorage.setItem('seedit:highlight-comments:alice', '["enabled"]');
+    try {
+      testState.post = { ...loadedPost, parentCid: 'parent', postCid: 'thread' };
+      await render();
+      expect(localStorage.getItem('seedit:comment-visits:alice')).toBeNull();
+    } finally {
+      localStorage.clear();
+    }
+  });
+
+  it('keeps a failed reply available for retry without counting it as a comment', async () => {
+    testState.post = { ...loadedPost, replyCount: 0 };
+    testState.replies = [{ content: 'unsent', timestamp: 3, index: 0, state: 'failed', publishingState: 'failed' }];
+    await render();
+    expect(container.textContent).toContain('no_comments');
+    expect(replyOrder()).toEqual(['unsent']);
+  });
+
+  it('lets the reader load buffered replies without showing a stale empty count', async () => {
+    testState.post = { ...loadedPost, replyCount: 0 };
+    const loadMore = vi.fn(async () => {});
+    testState.loadMore = loadMore;
+    await render();
+    expect(container.textContent).not.toContain('no_comments');
+    const button = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'load_more');
+    expect(loadMore).not.toHaveBeenCalled();
+    await act(async () => button!.click());
+    expect(loadMore).toHaveBeenCalledOnce();
   });
 
   afterEach(() => {
@@ -156,7 +459,7 @@ describe('Post reply identity', () => {
 });
 
 describe('Post failed states', () => {
-  const repliesTitle = () => container.querySelector('span')?.textContent;
+  const repliesTitle = () => container.querySelector('[class*="repliesTitle"] > span')?.textContent;
 
   beforeEach(() => {
     testState.replies = [];
@@ -175,12 +478,72 @@ describe('Post failed states', () => {
     vi.restoreAllMocks();
   });
 
+  it('distinguishes classic thread titles even when their first 40 characters match', async () => {
+    const prefix = 'Community meeting minutes and decisions from ';
+    testState.post = { ...loadedPost, title: prefix + 'March' };
+    await render();
+    expect(document.title).toBe(prefix + 'March : Example');
+    testState.post = { ...loadedPost, title: prefix + 'April' };
+    await render();
+    expect(document.title).toBe(prefix + 'April : Example');
+  });
+
+  it('keeps a short, readable excerpt for untitled posts without cutting a Unicode character in half', async () => {
+    const prefix = 'a'.repeat(39);
+    testState.post = { ...loadedPost, title: '  ', content: prefix + '🐈 extra content' };
+    await render();
+    expect(document.title).toBe(prefix + '🐈 : Example');
+  });
+
+  it.each(['removed', 'deleted'])('never uses the body of a %s post as a browser title', async (flag) => {
+    testState.post = { ...loadedPost, title: undefined, content: 'hidden body', [flag]: true };
+    await render();
+    expect(document.title).toBe('Example');
+  });
+
   it('does not call a post whose update failed to load a failed post', async () => {
     testState.post = { cid: 'post-cid', communityAddress: 'example.bso', timestamp: 1, title: 'Test post', state: 'failed' };
     await render();
     expect(repliesTitle()).toBe('failed');
     expect(container.textContent).not.toContain('post_has_failed');
     expect(container.textContent).not.toContain('downloading_comments');
+  });
+
+  it('gives pending publication progress its own status line', async () => {
+    testState.post = { communityAddress: 'example.bso', timestamp: 1, title: 'Posting', state: 'pending' };
+    await render();
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('publishing');
+    const status = container.querySelector('[role="status"]')!;
+    const replyArea = container.querySelector('[class*="replyArea"]')!;
+    expect(status.compareDocumentPosition(replyArea) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('moves a permalink up the requested number of replies and keeps the target visible when a page is missing', async () => {
+    const reply = { cid: 'post-cid', communityAddress: 'example.bso', parentCid: 'first', postCid: 'op-cid', timestamp: 1 };
+    const first = { ...reply, cid: 'first', parentCid: 'second', replies: { pages: { topAll: { comments: [reply] } } }, replyCount: 1 };
+    const second = { ...first, cid: 'second', parentCid: 'op-cid', replies: { pages: { topAll: { comments: [first] } } } };
+    testState.post = reply;
+    testState.otherComments = { first, second, 'op-cid': { ...loadedPost, cid: 'op-cid', replies: { pages: { topAll: { comments: [second] } } } } };
+    for (const [context, expected] of [
+      ['1', 'first'],
+      ['2', 'second'],
+      ['300', 'second'],
+      ['0', 'post-cid'],
+      ['-1', 'post-cid'],
+      ['2.1', 'post-cid'],
+    ]) {
+      testState.search = '?context=' + context;
+      await render();
+      expect(replyOrder()).toEqual([expected]);
+    }
+
+    testState.search = '?context=2';
+    testState.otherComments['op-cid'].validation = 'failed';
+    await render();
+    expect(replyOrder()).toEqual(['post-cid']);
+    testState.otherComments = { 'op-cid': { ...loadedPost, cid: 'op-cid' } };
+    await render();
+    expect(replyOrder()).toEqual(['post-cid']);
   });
 
   it('leaves the line under a failed post to its error, and says failed only without one', async () => {
@@ -272,11 +635,13 @@ describe('Post NSFW gate', () => {
     await setContentOptions({ hideNsfwCommunities: true, hasAcceptedWarning: true });
     await render();
     expect(hasOver18Warning()).toBe(true);
+    expect(document.title).toBe('Seedit');
 
     // NSFW communities shown from the settings page without ever pressing continue on a warning.
     await setContentOptions({ hideNsfwCommunities: false, hasAcceptedWarning: false });
     await render();
     expect(hasOver18Warning()).toBe(false);
+    expect(document.title).toBe('Test post : Example');
   });
 });
 

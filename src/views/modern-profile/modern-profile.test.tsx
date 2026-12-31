@@ -142,6 +142,13 @@ describe('ModernProfile', () => {
   });
 
   describe('own profile', () => {
+    it('can dismiss the backup notice on the local profile', async () => {
+      Object.assign(testState.profile, { localAccountId: 'local-account' });
+      await render('/u/alice.bso');
+      expect(container.textContent).toContain('local_account_backup_notice');
+      await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label=close]')!.click());
+      expect(container.textContent).not.toContain('local_account_backup_notice');
+    });
     it('shows every tab, picks one from the route, and filters the account comments to posts', async () => {
       await render(`/u/${OWN_ADDRESS}/submitted`);
       expect(nav()?.getAttribute('data-tabs')?.split(',')).toEqual(

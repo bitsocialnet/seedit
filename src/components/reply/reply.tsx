@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useMemo, useState, useRef } from 'react';
+import { Fragment, useEffect, useState, useRef } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAuthorAddress, useBlock, useComment, useEditedComment, useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { getProfileLinkState, getProfilePath, isInboxView, isPostContextView, isPostPageView } from '../../lib/utils/view-utils';
+import { includeContextChild } from '../../lib/utils/cid-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import {
   getCommentCommunityAddress,
@@ -19,13 +20,16 @@ import { useCommunityName } from '../../hooks/use-community-display-name';
 import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import useOptionalAccountComment from '../../hooks/use-account-comment';
 import { getHostname } from '../../lib/utils/url-utils';
-import { formatScore, getReplyScore } from '../../lib/utils/post-utils';
+import { countThreadReplies, formatScore, getReplyScore } from '../../lib/utils/post-utils';
 import { flattenCommentsPages } from '@bitsocial/bitsocial-react-hooks/dist/lib/utils/index.js';
 import { type CommentMediaInfo, type GalleryMediaInfo, getCommentGalleryMediaInfos, getHasThumbnail } from '../../lib/utils/media-utils';
-import { formatLocalizedUTCTimestamp, getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { useCommentMediaInfo } from '../../hooks/use-comment-media-info';
 import useDownvote from '../../hooks/use-downvote';
 import useReplies from '../../hooks/use-replies';
+import LoadMoreReplies from '../load-more-replies';
+import { useIsNewComment } from '../../hooks/use-new-comment';
 import useStateString from '../../hooks/use-state-string';
 import useUpvote from '../../hooks/use-upvote';
 import CommentEditForm from '../comment-edit-form';
@@ -389,6 +393,7 @@ const InboxParentInfo = ({ address, cid, flairs, markedAsRead, parentCid, postCi
 };
 
 interface ReplyProps {
+  contextPath?: ReadonlyMap<string, Comment>;
   cidOfReplyWithContext?: string;
   depth?: number;
   index?: number;
@@ -402,7 +407,17 @@ interface ReplyProps {
   reply: Comment | undefined;
 }
 
-const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleReply, isNotification = false, parentComment, parentNumber, reply = {} }: ReplyProps) => {
+const Reply = ({
+  cidOfReplyWithContext,
+  contextPath,
+  depth = 0,
+  isSingleComment,
+  isSingleReply,
+  isNotification = false,
+  parentComment,
+  parentNumber,
+  reply = {},
+}: ReplyProps) => {
   // handle pending mod or author edit
   const { state: editState, editedComment } = useEditedComment({ comment: reply });
   if (editedComment) {
@@ -434,6 +449,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
     timestamp,
     upvoteCount,
   } = reply || {};
+  const isNew = useIsNewComment(reply);
   const communityAddress = getCommentCommunityAddress(reply);
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
 
@@ -443,13 +459,16 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const location = useLocation();
   const params = useParams();
   const isInInboxView = isInboxView(location.pathname);
+  const isInboxNotification = isInInboxView && isNotification;
   const isInPostContextView = isPostContextView(location.pathname, params, location.search);
   const isInPostPageView = isPostPageView(location.pathname, params);
 
   const authorRole = community?.roles?.[author?.address]?.role;
   const { shortAuthorAddress } = useAuthorAddress({ comment: reply });
   const trip = useCommentTripcode(reply);
-  const replies = useReplies(reply);
+  const contextChild = contextPath?.get(cid);
+  const { replies: loadedReplies, loadMore } = useReplies(isSingleReply && !isInboxNotification ? undefined : reply, { accountOnly: isInInboxView });
+  const replies = includeContextChild(loadedReplies, contextChild);
 
   const [expanded, setExpanded] = useState(false);
   const toggleExpanded = () => setExpanded(!expanded);
@@ -481,8 +500,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   const [upvoted, upvote] = useUpvote(reply);
   const [downvoted, downvote] = useDownvote(reply);
 
-  const unnestedReplies = useMemo(() => flattenCommentsPages(reply.replies), [reply.replies]);
-  const childrenCount = unnestedReplies.length;
+  const childrenCount = countThreadReplies(replies, flattenCommentsPages(reply.replies));
   const childrenString = childrenCount === 1 ? t('child', { childrenCount }) : t('children', { childrenCount });
 
   const { blocked, unblock } = useBlock({ cid });
@@ -513,8 +531,8 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
       {publicationFailed && !isUnconfirmedPublication(reply) && <Label color='red' text={t('failed')} />}
       {publicationPending && <Label color='yellow' text={t('pending')} />}
       {pendingApproval === true && <Label color='yellow' text={t('pending_approval')} />}
-      {editState === 'failed' && <Label color='red' text={t('failed_edit')} />}
-      {editState === 'pending' && <Label color='yellow' text={t('pending_edit')} />}
+      {editState === 'failed' && <Label color='red' text={t('failed_edit')} title={t('failed_edit_info')} />}
+      {editState === 'pending' && <Label color='yellow' text={t('pending_edit')} title={t('pending_edit_info')} />}
       {spoiler && <Label color='black' text={t('spoiler')} />}
       {nsfw && <Label color='red' text={t('nsfw')} />}
     </span>
@@ -548,8 +566,8 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
   return (
     <div className={styles.reply} id={cidOfReplyWithContext === cid ? `reply-${cid}` : undefined}>
       {isSingleReply && !isInInboxView && <ParentLink postCid={cid ? postCid : parentOfPendingReply?.postCid} fallbackParent={parentComment} />}
-      {isInInboxView && <InboxParentLink commentCid={cid} />}
-      <div className={`${!isSingleReply ? styles.replyWrapper : styles.singleReplyWrapper} ${depth > 0 && styles.nested}`}>
+      {isInboxNotification && <InboxParentLink commentCid={cid} />}
+      <div className={`${!isSingleReply ? styles.replyWrapper : styles.singleReplyWrapper} ${depth > 0 && styles.nested} ${depth > 9 ? styles.deepContext : ''}`}>
         {!collapsed && (
           <div className={`${styles.midcol} ${removed || deleted ? styles.hiddenMidcol : ''}`}>
             <div className={`${styles.arrow} ${upvoted ? styles.upvoted : styles.arrowUp}`} onClick={() => cid && upvote()} />
@@ -557,8 +575,8 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
           </div>
         )}
         <div className={`${isNotification && !markedAsRead ? styles.unreadNotification : ''}`}>
-          <div className={`${styles.entry} ${collapsed && styles.collapsedEntry}`}>
-            {!isInInboxView && (
+          <div className={`${styles.entry} ${collapsed && styles.collapsedEntry} ${isNew ? styles.newEntry : ''}`}>
+            {!isInboxNotification && (
               <p className={styles.tagline}>
                 <span className={styles.expand} onClick={handleCollapseButton}>
                   [{collapsed ? '+' : '–'}]
@@ -578,9 +596,11 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                   postCid={postCid}
                   trip={trip}
                 />
-                <span className={styles.score}>{scoreString}</span>{' '}
+                <span className={styles.score}>{scoreString}</span> {isNew && <strong className={styles.newBadge}>{t('new')}</strong>}
                 <span className={styles.time}>
-                  <span title={formatLocalizedUTCTimestamp(timestamp, language)}>{getFormattedTimeAgo(timestamp)}</span>
+                  <CommentTime timestamp={timestamp} language={language}>
+                    {getFormattedTimeAgo(timestamp)}
+                  </CommentTime>
                   {edit && <span className={styles.timeEdited}> {t('edited_timestamp', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}
                 </span>
                 {pinned && <span className={styles.pinned}> - {t('stickied_comment')}</span>}
@@ -601,7 +621,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                 {state === 'pending' && !collapsed && loadingString}
               </p>
             )}
-            {isInInboxView && (
+            {isInboxNotification && (
               <InboxParentInfo
                 address={author?.address}
                 cid={cid}
@@ -688,22 +708,23 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                 parentCid={parentCid}
                 postCid={postCid}
                 removed={removed}
-                replyCount={replies.length}
+                replyCount={isSingleReply ? (reply.replyCount ?? 0) : replies.length}
                 communityAddress={communityAddress || ''}
                 showCommentEditForm={showCommentEditForm}
                 showReplyForm={showReplyForm}
                 spoiler={spoiler}
               />
               {isReplying && <ReplyForm cid={cid} isReplyingToReply={true} hideReplyForm={hideReplyForm} communityAddress={communityAddress || ''} postCid={postCid} />}
-              {!isSingleReply &&
+              {(!isSingleReply || isInboxNotification) &&
                 replies.map((reply, index) => {
                   return (
                     <Fragment key={reply.cid ?? `pending-reply-${index}`}>
-                      {!depth || depth < 9 ? (
+                      {depth < 9 || (contextChild && reply.cid === contextChild.cid) ? (
                         <Reply
                           reply={reply}
                           depth={(depth || 0) + 1}
                           cidOfReplyWithContext={isInPostContextView ? params?.commentCid : undefined}
+                          contextPath={contextChild && reply.cid === contextChild.cid ? contextPath : undefined}
                           parentNumber={number}
                         />
                       ) : (
@@ -714,6 +735,7 @@ const Reply = ({ cidOfReplyWithContext, depth = 0, isSingleComment, isSingleRepl
                     </Fragment>
                   );
                 })}
+              {!isSingleReply && depth < 9 && loadMore && <LoadMoreReplies loadMore={loadMore} />}
             </div>
           )}
         </div>

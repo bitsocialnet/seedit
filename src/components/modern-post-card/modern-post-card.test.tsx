@@ -4,7 +4,7 @@ import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PostActions, PostGallery, PostHeader, PostMedia } from './modern-post-card';
+import { PostActions, PostGallery, PostHeader, PostMedia, PostTags } from './modern-post-card';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
@@ -145,6 +145,17 @@ describe('PostMedia', () => {
 
   const renderLink = (link: string) => act(async () => root.render(createElement(PostMedia, { mediaInfo: { url: link, type: 'iframe' }, link, onReveal: vi.fn() })));
 
+  it('drops failed webpage thumbnails and keeps the original link usable', async () => {
+    const link = 'https://example.com/news';
+    const mediaInfo = { url: link, type: 'webpage', thumbnail: link + '.jpg' };
+    await act(async () => root.render(createElement(PostMedia, { mediaInfo, link, onReveal: vi.fn() })));
+    await act(async () => {
+      container.querySelector('img')!.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('a')?.href).toBe(link);
+  });
+
   it('plays a YouTube link in place, as Reddit does', async () => {
     for (const [link, src] of [
       ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ'],
@@ -211,6 +222,34 @@ describe('PostHeader', () => {
   const hideButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="hide"]');
   const hideInMenu = () => container.querySelector('[data-part="menu"]')?.getAttribute('data-hide-in-menu');
 
+  it('accepts a post flair list without the legacy field and keeps other tags visible', async () => {
+    await act(async () => root.render(createElement(PostTags, { post: { ...post, flairs: [{ text: 'News' }, { text: 'Science' }], spoiler: true }, nsfw: true })));
+    const more = container.querySelector('button[popovertarget]');
+    expect(more?.textContent).toBe('+1');
+    expect(container.textContent).toContain('spoiler');
+    expect(container.textContent).toContain('nsfw');
+    const popup = document.getElementById(more!.getAttribute('popovertarget')!);
+    expect(Array.from(popup!.querySelectorAll('[role="listitem"]'), (el) => el.textContent)).toEqual(['News', 'Science']);
+  });
+
+  it('toggles the full UTC date on a feed card and resets when reused for another post', async () => {
+    await render({ inFeed: true });
+    const time = container.querySelector('button time')!;
+    expect(time?.getAttribute('datetime')).toBe('1970-01-01T00:00:01.000Z');
+    expect(time.textContent).not.toContain('UTC');
+    await act(async () => time.parentElement!.click());
+    expect(time.textContent).toContain('00:00:01 UTC');
+    await render({ inFeed: true, post: { ...post, timestamp: 2 } });
+    expect(container.querySelector('button time')?.textContent).not.toContain('UTC');
+    await render({ inFeed: true, post: { ...post, timestamp: undefined } });
+    expect(container.querySelector('button time')).toBeNull();
+  });
+
+  it.each(['pending', 'failed'])('explains a %s edit on the post page', async (editState) => {
+    await render({ editState, showEdited: true });
+    expect(container.querySelector(`[title="${editState}_edit_info"]`)?.textContent).toBe(`${editState}_edit`);
+  });
+
   it('shows a mixed feed the community and time only, with join, options and an x that hides', async () => {
     await render({ inFeed: true });
     expect(links()).toEqual(['/s/example.bso']);
@@ -225,6 +264,17 @@ describe('PostHeader', () => {
     expect(parts()).toEqual(['menu']);
     expect(hideButton()).toBeNull();
     expect(hideInMenu()).toBe('true');
+  });
+
+  it('keeps author flairs beside an author, separate from the post title and hidden in a mixed feed', async () => {
+    const flaired = { ...post, author: { ...post.author, flairs: [{ text: 'artist' }, { text: 'expired', expiresAt: 1 }] } };
+    await render({ post: flaired });
+    expect(container.textContent).toContain('artist');
+    expect(container.textContent).not.toContain('expired');
+    await render({ post: flaired, inFeed: true, showCommunity: false });
+    expect(container.textContent).toContain('artist');
+    await render({ post: flaired, inFeed: true });
+    expect(container.textContent).not.toContain('artist');
   });
 
   it('shows a post page the community over the author, without a domain, join or x', async () => {

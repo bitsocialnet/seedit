@@ -16,6 +16,9 @@ const testState = vi.hoisted(() => ({
   abandonPublish: vi.fn().mockResolvedValue(undefined),
   analyticsMock: vi.fn(),
   lastOptions: undefined as Record<string, any> | undefined,
+  routeCommunityAddress: undefined as string | undefined,
+  pendingIndex: undefined as number | undefined,
+  navigate: vi.fn(),
   publishComment: vi.fn(),
   translate: vi.fn((key: string) => key),
   communityFieldRender: vi.fn(),
@@ -72,7 +75,7 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   },
   usePublishComment: (options: Record<string, any>) => {
     testState.lastOptions = options;
-    return { abandonPublish: testState.abandonPublish, index: undefined, publishComment: testState.publishComment };
+    return { abandonPublish: testState.abandonPublish, index: testState.pendingIndex, publishComment: testState.publishComment };
   },
 }));
 
@@ -103,11 +106,11 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('react-router-dom', () => ({
   Link: ({ children }: { children?: React.ReactNode }) => createElement('a', null, children),
-  useNavigate: () => vi.fn(),
+  useNavigate: () => testState.navigate,
 }));
 
 vi.mock('../../hooks/use-default-subscriptions', () => ({
-  useDefaultSubscriptionAddresses: () => [],
+  useDefaultSubscriptionAddresses: () => ['other.bso'],
   useDefaultSubscriptions: () => [],
 }));
 
@@ -116,7 +119,7 @@ vi.mock('../../hooks/use-is-community-offline', () => ({
 }));
 
 vi.mock('../../hooks/use-resolved-community-route', () => ({
-  default: () => ({ communityAddress: 'example.bso' }),
+  default: () => ({ communityAddress: testState.routeCommunityAddress }),
 }));
 
 vi.mock('../../lib/utils/media-utils', async (importOriginal) => ({
@@ -147,6 +150,8 @@ describe('SubmitPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     testState.lastOptions = undefined;
+    testState.routeCommunityAddress = 'example.bso';
+    testState.pendingIndex = undefined;
     testState.platform = 'web';
     testState.account = { subscriptions: [] };
     testState.communityChallenges = undefined;
@@ -173,13 +178,98 @@ describe('SubmitPage', () => {
     vi.restoreAllMocks();
   });
 
+  it('adds the selected author flair only to posts addressed to the matching community', async () => {
+    testState.account = { id: 'alice', subscriptions: [], 'seeditAuthorFlair:pub': { text: 'helper' } };
+    testState.communityRecord = {
+      address: 'example.bso',
+      publicKey: 'pub',
+      features: { authorFlairs: true },
+      flairs: { author: [{ text: 'helper', signer: 'untrusted' }] },
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    expect(testState.lastOptions?.author).toEqual({ flairs: [{ text: 'helper' }] });
+    expect(testState.lastOptions?.validatePreparedComment({}, 'pub')).toBe(true);
+    expect(testState.lastOptions?.validatePreparedComment({}, 'replacement')).toBe(false);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso' }));
+    expect(testState.lastOptions?.author).toBeUndefined();
+  });
+
+  it('lets authors select several offered post labels independently of their author flair', async () => {
+    testState.account = { id: 'alice', subscriptions: [], 'seeditAuthorFlair:pub': { text: 'helper' } };
+    testState.communityRecord = {
+      address: 'example.bso',
+      publicKey: 'pub',
+      features: { authorFlairs: true, postFlairs: true, requirePostFlairs: true },
+      flairs: { author: [{ text: 'helper' }], post: [{ text: 'news', extra: 'private' }, { text: 'local' }, { text: 'expired', expiresAt: 1 }] },
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    const labels = () => container.querySelectorAll<HTMLInputElement>('[aria-label="post_flairs"] input');
+    expect(labels()).toHaveLength(2);
+    expect(submit.disabled).toBe(true);
+    await act(async () => labels()[0].click());
+    await act(async () => labels()[1].click());
+    expect(submit.disabled).toBe(false);
+    expect(testState.lastOptions?.author).toEqual({ flairs: [{ text: 'helper' }] });
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'news' }, { text: 'local' }]);
+    expect(testState.lastOptions?.validatePreparedComment({}, 'replacement')).toBe(false);
+    await act(async () => submit.click());
+    await act(async () => {
+      await testState.lastOptions?.onChallenge({ challenges: [] }, { title: 'News' });
+      usePublishPostStore.getState().resetPublishPostStore();
+    });
+    await act(async () => useChallengesStore.getState().abandonCurrentChallenge());
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'news' }, { text: 'local' }]);
+    await act(async () => labels()[0].click());
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'local' }]);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso' }));
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+    expect(labels()).toHaveLength(0);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso' }));
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+  });
+
+  it('drops withdrawn or replaced post flairs without carrying them to another key', async () => {
+    testState.communityRecord = { address: 'example.bso', publicKey: 'pub', features: { postFlairs: true }, flairs: { post: [{ text: 'news' }] } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+    const pick = () => container.querySelector<HTMLInputElement>('[aria-label="post_flairs"] input')!;
+    expect(pick()).toBeTruthy();
+    await act(async () => pick().click());
+    expect(testState.lastOptions?.flairs).toEqual([{ text: 'news' }]);
+    testState.communityRecord = { ...testState.communityRecord, flairs: { post: [{ text: 'local' }] } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Update' }));
+    expect(pick().checked).toBe(false);
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+    testState.communityRecord = { ...testState.communityRecord, publicKey: 'replacement', flairs: { post: [{ text: 'news' }] } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Change' }));
+    expect(pick().checked).toBe(false);
+    expect(testState.lastOptions?.flairs).toBeUndefined();
+  });
+
+  it.each([undefined, { post: [] }, { post: [{ text: 'expired', expiresAt: 1 }] }])(
+    'explains why a required list without available options prevents submitting (%o)',
+    async (flairs) => {
+      testState.communityRecord = {
+        address: 'example.bso',
+        publicKey: 'pub',
+        features: { requirePostFlairs: true },
+        flairs,
+      };
+      await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'News' }));
+      expect(container.textContent).toContain('post_flairs_unavailable');
+      expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')?.disabled).toBe(true);
+      expect(testState.lastOptions?.flairs).toBeUndefined();
+    },
+  );
+
   it('isolates unrelated fields and the text preview from title changes while keeping publish options current', async () => {
     await act(async () => {
       usePublishPostStore.getState().setPublishPostStore({ content: 'Draft text' });
     });
-    const formattingHelp = Array.from(container.querySelectorAll('span')).find((span) => span.textContent === 'formatting_help');
-    expect(formattingHelp).toBeDefined();
+    const formattingHelp = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'formatting_help');
+    expect(formattingHelp?.getAttribute('aria-expanded')).toBe('false');
     await act(async () => formattingHelp?.click());
+    expect(formattingHelp?.getAttribute('aria-expanded')).toBe('true');
     const previewButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'preview');
     expect(previewButton).toBeDefined();
     await act(async () => previewButton?.click());
@@ -264,6 +354,18 @@ describe('SubmitPage', () => {
     expect(testState.lastOptions?.spoiler).toBe(undefined);
   });
 
+  it('keeps a selected destination when returning to a generic draft and honors a later routed destination', async () => {
+    await act(async () => root.render(null));
+    testState.routeCommunityAddress = undefined;
+    usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'other.bso', title: 'Unsaved title' });
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ communityAddress: 'other.bso', title: 'Unsaved title' });
+    await act(async () => root.render(null));
+    testState.routeCommunityAddress = 'new.bso';
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(usePublishPostStore.getState().publishCommentOptions).toMatchObject({ communityAddress: 'new.bso', title: 'Unsaved title' });
+  });
+
   it('routes challenge cancellation to the current usePublishComment abandonPublish', async () => {
     await act(async () => {
       await testState.lastOptions?.onChallenge({ challenges: [] }, { title: 'Test post' });
@@ -308,6 +410,109 @@ describe('SubmitPage', () => {
     expect(restoredStore.communityAddress).toBe('example.bso');
     expect(restoredStore.spoiler).toBe(true);
     expect(restoredStore.nsfw).toBe(true);
+  });
+
+  it.each([true, false])('clears only the submitted draft when the pending row arrives (newer selection %s)', async (changed) => {
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Submitted' }));
+    await act(async () =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'submit')!
+        .click(),
+    );
+    const newFlairs = { publicKey: 'key', selected: [{ text: 'news' }] };
+    if (changed) await act(async () => usePublishPostStore.getState().setPublishPostStore({ postFlairDraft: newFlairs }));
+    testState.pendingIndex = 0;
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/0');
+    if (changed) {
+      expect(usePublishPostStore.getState().postFlairDraft).toBe(newFlairs);
+    } else {
+      expect(usePublishPostStore.getState().title).toBeUndefined();
+    }
+  });
+
+  it('prevents a second submit while saving, then opens the pending post and keeps the later title', async () => {
+    const saving = Promise.withResolvers<void>();
+    testState.publishComment.mockReturnValueOnce(saving.promise);
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Submitted' }));
+    const button = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'submit')!;
+    await act(async () => button.click());
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Corrected' }));
+    await act(async () => button.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+    expect(button.disabled).toBe(true);
+    testState.pendingIndex = 4;
+    await act(async () => {
+      saving.resolve();
+      root.render(createElement(SubmitPage));
+    });
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/4');
+    expect(usePublishPostStore.getState().title).toBe('Corrected');
+  });
+
+  it('allows a retry after the first save fails before assigning an index', async () => {
+    vi.stubGlobal('alert', vi.fn());
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    testState.publishComment.mockImplementationOnce(async () => testState.lastOptions?.onError(new Error('Save failed'), undefined, { final: true }));
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Retry' }));
+    const button = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'submit')!;
+    await act(async () => button.click());
+    expect(alert).toHaveBeenCalledWith('Save failed');
+    expect(testState.navigate).not.toHaveBeenCalled();
+    expect(usePublishPostStore.getState().title).toBe('Retry');
+    expect(button.disabled).toBe(false);
+    await act(async () => button.click());
+    expect(testState.publishComment).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for a new upload to finish before opening the pending post', async () => {
+    const store = usePublishPostStore.getState();
+    await act(async () => store.setPublishPostStore({ title: 'Submitted' }));
+    const button = Array.from(container.querySelectorAll('button')).find((candidate) => candidate.textContent === 'submit')!;
+    await act(async () => button.click());
+    await act(async () => store.setMediaUpload('link'));
+    testState.pendingIndex = 6;
+    await act(async () => root.render(createElement(SubmitPage)));
+    expect(testState.navigate).not.toHaveBeenCalled();
+    await act(async () => {
+      store.setPublishPostStore({ link: 'https://example.org/new.jpg' });
+      store.setMediaUpload(undefined);
+    });
+    expect(testState.navigate).toHaveBeenCalledWith('/profile/6');
+    expect(usePublishPostStore.getState().link).toBe('https://example.org/new.jpg');
+  });
+
+  it.each(['a new post and its flairs', 'an upload'])('keeps %s started while an older challenge was being cancelled', async (kind) => {
+    const pending = Promise.withResolvers<void>();
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ title: 'Old draft' }));
+    await act(async () =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'submit')!
+        .click(),
+    );
+    await act(async () => {
+      await testState.lastOptions?.onChallenge({ challenges: [] }, { title: 'Old draft' }, () => pending.promise);
+      usePublishPostStore.getState().resetPublishPostStore();
+    });
+    const cancellation = useChallengesStore.getState().abandonCurrentChallenge();
+    expect(useChallengesStore.getState().challenges).toHaveLength(0);
+    try {
+      await act(async () => {
+        const store = usePublishPostStore.getState();
+        if (kind === 'an upload') store.setMediaUpload('link');
+        else store.setPublishPostStore({ communityAddress: 'other.bso', title: 'New draft', postFlairDraft: { publicKey: 'other', selected: [{ text: 'news' }] } });
+      });
+      const current = usePublishPostStore.getState();
+      await act(async () => {
+        pending.resolve();
+        await cancellation;
+      });
+      expect(usePublishPostStore.getState().title).toBe(current.title);
+      expect(usePublishPostStore.getState().communityAddress).toBe(current.communityAddress);
+      expect(usePublishPostStore.getState().postFlairDraft).toBe(current.postFlairDraft);
+    } finally {
+      await act(async () => usePublishPostStore.getState().setMediaUpload(undefined));
+    }
   });
 
   it('passes an embedded crosspost to the publish hook', async () => {
@@ -490,9 +695,11 @@ describe('SubmitPage', () => {
 
     // The page goes away (a post submitted just before navigates to the profile) while the native picker is open.
     act(() => root.unmount());
+    androidPublishPostStore.getState().setMediaWarning({ key: 'gallery_limit_alert', max: 2 });
     await act(async () => finishPick({ kind: 'picked', id: 'pick-1', name: 'photo.png', mimeType: 'image/png', webPath: 'blob:photo' }));
     expect(testState.mediaUpload.uploadMedia).not.toHaveBeenCalled();
     expect(androidPublishPostStore.getState().mediaUpload).toBeUndefined();
+    expect(androidPublishPostStore.getState().mediaWarning).toEqual({ key: 'gallery_limit_alert', max: 2 });
 
     root = createRoot(container);
     await renderPage();
@@ -536,14 +743,93 @@ describe('SubmitPage', () => {
     expect(testState.analyticsMock.mock.calls).toEqual([['post_upload_failed', { kind: 'post' }]]);
   });
 
+  it.each([
+    [{ requirePostLink: true }, undefined, 'post_requires_link'],
+    [{ requirePostLink: true }, 'http://example.com/photo.png', 'post_requires_link'],
+    [{ requirePostLinkIsMedia: true }, undefined, 'post_requires_media'],
+    [{ requirePostLinkIsMedia: true }, 'https://example.com/article', 'post_requires_media'],
+  ] as const)('shows a community link requirement and stops an incompatible post (%o, %s)', async (features, link, message) => {
+    testState.communityRecord = { features };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso', title: 'Private title', link } as any));
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    expect(container.textContent).toContain(message);
+    await act(async () => submit.click());
+    expect(testState.publishComment).not.toHaveBeenCalled();
+
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ link: 'https://example.com/photo.PNG?size=large' } as any));
+    expect(container.textContent).not.toContain(message);
+    await act(async () => submit.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+  });
+
+  it('lets the author clear a link and shows the requirement again', async () => {
+    testState.communityRecord = { features: { requirePostLink: true } };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'example.bso', link: 'https://example.com' } as any));
+    const field = container.querySelector<HTMLInputElement>('[aria-label="URL"]')!;
+    expect(field.getAttribute('aria-required')).toBe('true');
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="remove URL"]')!.click());
+    expect(field.value).toBe('');
+    expect(container.textContent).toContain('post_requires_link');
+  });
+
   it('counts a post the form rejects, without publishing it', async () => {
     vi.stubGlobal('alert', vi.fn());
     const submitButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit');
     await act(async () => submitButton?.click());
 
-    expect(alert).toHaveBeenCalledWith('Missing title');
+    expect(alert).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('required');
+    expect(document.activeElement).toBe(container.querySelector('textarea'));
     expect(testState.publishComment).not.toHaveBeenCalled();
     expect(testState.analyticsMock.mock.calls).toEqual([['post_validation_failed', { kind: 'post' }]]);
+  });
+
+  it('points to the first invalid field, preserving the draft and clearing warnings as it is corrected', async () => {
+    vi.stubGlobal('alert', vi.fn());
+    const submit = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'submit')!;
+    const setDraft = (changes: Record<string, string>) => act(async () => usePublishPostStore.getState().setPublishPostStore(changes as any));
+    await setDraft({ title: '  ', link: 'partial', communityAddress: '' });
+    await act(async () => submit.click());
+    expect(document.activeElement).toBe(container.querySelector('textarea'));
+    await setDraft({ title: 'Draft title' });
+    await act(async () => submit.click());
+    expect(container.textContent).toContain('invalid_url_alert');
+    expect(document.activeElement).toBe(container.querySelector('input[aria-label="URL"]'));
+    await setDraft({ link: '' });
+    await act(async () => submit.click());
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe('required');
+    expect(document.activeElement).toBe(container.querySelector('input[aria-label="community_address"]'));
+    expect(testState.publishComment).not.toHaveBeenCalled();
+    await setDraft({ communityAddress: 'example.bso' });
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    await act(async () => submit.click());
+    expect(testState.publishComment).toHaveBeenCalledOnce();
+    expect(testState.lastOptions?.title).toBe('Draft title');
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('lets Enter commit input method text and limits destination shortcuts to that field', async () => {
+    const destination = container.querySelector<HTMLInputElement>('#submit-community')!;
+    const title = container.querySelector<HTMLTextAreaElement>('#submit-title')!;
+    const press = async (target: HTMLElement, key: string, isComposing = false) => {
+      await act(async () => {
+        target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, isComposing }));
+      });
+    };
+    await act(async () => usePublishPostStore.getState().setPublishPostStore({ communityAddress: 'othe' } as any));
+    await act(async () => destination.focus());
+    await press(destination, 'ArrowDown');
+    await press(destination, 'Enter', true);
+    expect(document.activeElement).toBe(destination);
+    expect(destination.value).toBe('othe');
+    await act(async () => title.focus());
+    await press(title, 'ArrowDown');
+    await press(title, 'Enter');
+    expect(destination.value).toBe('othe');
+    await act(async () => destination.focus());
+    await press(destination, 'ArrowDown');
+    await press(destination, 'Enter');
+    expect(destination.value).toBe('other.bso');
   });
 
   it('reports a failed publish to the attempt the post was submitted with, and nothing for a submit', async () => {
@@ -600,7 +886,8 @@ describe('SubmitPage', () => {
 
       // Only the files that fit are sent, and the one left over is explained.
       expect(testState.mediaUpload.uploadMedia).toHaveBeenCalledTimes(3);
-      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_limit_alert');
       expect(usePublishPostStore.getState().link).toBe('https://forgeimg.net/a.png');
       expect(usePublishPostStore.getState().gallery).toEqual([
         { url: 'https://forgeimg.net/b.mp4', htmlTagName: 'video' },
@@ -699,7 +986,8 @@ describe('SubmitPage', () => {
 
       testState.mediaUpload.uploadPhase = null;
       await act(async () => finishUpload('https://forgeimg.net/a.png'));
-      expect(alert).toHaveBeenCalledWith('gallery_limit_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_limit_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
       expect(buttonWithText('submit')?.disabled).toBe(false);
     });
@@ -719,7 +1007,8 @@ describe('SubmitPage', () => {
       await renderPage();
       await act(async () => finishUpload('https://forgeimg.net/a.png'));
 
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toEqual([{ url: 'https://example.com/b.jpg', htmlTagName: 'img' }]);
     });
 
@@ -756,7 +1045,8 @@ describe('SubmitPage', () => {
       await renderPage();
       await finishUpload('https://forgeimg.net/a.png');
 
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
     });
 
@@ -796,7 +1086,8 @@ describe('SubmitPage', () => {
 
       await typeInto(galleryUrlField()!, 'https://example.com/page');
       await act(async () => buttonWithText('add')?.click());
-      expect(alert).toHaveBeenCalledWith('gallery_item_not_media_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_item_not_media_alert');
       expect(usePublishPostStore.getState().gallery).toBeUndefined();
 
       await typeInto(galleryUrlField()!, 'https://example.com/photo.jpg');
@@ -824,7 +1115,8 @@ describe('SubmitPage', () => {
       expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(container.querySelector('button[aria-label="remove"]')).not.toBeNull();
       await act(async () => buttonWithText('submit')?.click());
-      expect(alert).toHaveBeenCalledWith('gallery_not_allowed_alert');
+      expect(alert).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('gallery_not_allowed_alert');
       expect(testState.publishComment).not.toHaveBeenCalled();
     });
   });

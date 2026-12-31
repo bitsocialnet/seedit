@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
-import { Community as CommunityType, useAccount, useAccountCommunities, useCommunities } from '@bitsocial/bitsocial-react-hooks';
+import { Community as CommunityType, useAccount, useCommunities } from '@bitsocial/bitsocial-react-hooks';
+import useVisibleAccountCommunities, { isOwnedCommunity, useIgnoredAddresses } from '../../hooks/use-visible-account-communities';
+import { IgnoreRole, IgnoredRoles } from '../../components/ignored-roles';
 import styles from './communities.module.css';
 import {
   isCommunitiesView,
@@ -20,7 +22,7 @@ import useDisplayedSubscriptions from '../../hooks/use-displayed-subscriptions';
 import ErrorDisplay from '../../components/error-display';
 import NotFound from '../../components/not-found';
 import Sidebar from '../../components/sidebar';
-import startCase from 'lodash/startCase';
+import upperFirst from 'lodash/upperFirst';
 import CommunityItem, { NoCommunitiesMessage } from './community-item';
 import { DirectoryCandidates, DirectoryIndex, DirectoryVoteNotice } from './directory-vote';
 
@@ -61,7 +63,7 @@ const MyCommunitiesTabs = () => {
 
 const Infobar = () => {
   const account = useAccount();
-  const { accountCommunities, error: accountCommunitiesError } = useAccountCommunities();
+  const { accountCommunities, error: accountCommunitiesError } = useVisibleAccountCommunities();
   const setError = useErrorStore((state) => state.setError);
 
   useEffect(() => {
@@ -116,7 +118,7 @@ const Infobar = () => {
 
 const AccountCommunities = ({ viewRole }: { viewRole: string }) => {
   const account = useAccount();
-  const { accountCommunities, error: accountCommunitiesError } = useAccountCommunities();
+  const { accountCommunities, ignoreRole, error: accountCommunitiesError } = useVisibleAccountCommunities();
   const setError = useErrorStore((state) => state.setError);
   const location = useLocation();
   const defaultCommunities = useDefaultSubscriptions();
@@ -130,7 +132,7 @@ const AccountCommunities = ({ viewRole }: { viewRole: string }) => {
 
   const communityElements = Object.values(accountCommunities)
     .filter((community: any) => {
-      const isUserOwner = community.settings !== undefined;
+      const isUserOwner = isOwnedCommunity(community);
       const userRole = (community as any).roles?.[account?.author?.address]?.role;
       return isUserOwner || userRole === viewRole;
     })
@@ -151,6 +153,9 @@ const AccountCommunities = ({ viewRole }: { viewRole: string }) => {
         <CommunityItem
           key={communityData.address}
           community={communityData}
+          roleAction={
+            !isOwnedCommunity(communityData) && (viewRole === 'admin' || viewRole === 'moderator') && <IgnoreRole address={communityData.address} onIgnore={ignoreRole} />
+          }
           nsfw={deriveCommunityNsfw(communityData, defaultCommunity)}
           tags={defaultCommunity?.tags}
           index={index}
@@ -166,6 +171,7 @@ const AccountCommunities = ({ viewRole }: { viewRole: string }) => {
 
 const SubscriberCommunities = () => {
   const account = useAccount();
+  const ignoredRoles = useIgnoredAddresses(account?.id);
   const setError = useErrorStore((state) => state.setError);
   const location = useLocation();
   const defaultCommunities = useDefaultSubscriptions();
@@ -214,6 +220,7 @@ const SubscriberCommunities = () => {
           tags={defaultCommunity?.tags}
           index={index}
           isUnsubscribed={isUnsubscribed(communityData.address)}
+          hideRole={ignoredRoles.has(communityData.address)}
           onUnsubscribe={handleUnsubscribe}
         />
       );
@@ -227,7 +234,7 @@ const SubscriberCommunities = () => {
 
 const AllAccountCommunities = () => {
   const account = useAccount();
-  const { accountCommunities, error: accountCommunitiesError } = useAccountCommunities();
+  const { accountCommunities, ignoredRoles, error: accountCommunitiesError } = useVisibleAccountCommunities();
   const setError = useErrorStore((state) => state.setError);
   const location = useLocation();
   const defaultCommunities = useDefaultSubscriptions();
@@ -245,7 +252,11 @@ const AllAccountCommunities = () => {
     return Array.from(new Set([...accountAddrs, ...subs]));
   }, [accountCommunities, account?.subscriptions]);
 
-  const { list: displayedAddresses, isUnsubscribed, handleUnsubscribe } = useDisplayedSubscriptions(getAllAccountRelatedAddresses, [account?.author?.address]);
+  const {
+    list: displayedAddresses,
+    isUnsubscribed,
+    handleUnsubscribe,
+  } = useDisplayedSubscriptions(getAllAccountRelatedAddresses, [account?.id, account?.author?.address, ignoredRoles]);
 
   const { communities, error: communitiesError } = useCommunities({ communities: getCommunityIdentifiers(displayedAddresses) });
 
@@ -276,6 +287,7 @@ const AllAccountCommunities = () => {
         tags={defaultCommunity?.tags}
         index={elements.length}
         isUnsubscribed={isUnsubscribed(communityData.address)}
+        hideRole={ignoredRoles.has(communityData.address)}
         onUnsubscribe={handleUnsubscribe}
       />,
     );
@@ -375,23 +387,23 @@ const Communities = () => {
   }
 
   const documentTitle = useMemo(() => {
-    let title = t('communities').charAt(0).toUpperCase() + t('communities').slice(1);
+    let title = upperFirst(t('communities'));
     if (isInCommunitiesDirectoryView) {
-      title += ` - ${startCase(t('directories'))}`;
+      title += ` - ${upperFirst(t('directories'))}`;
       // an unknown code renders not found, so it must not title the page after a directory
       if (isKnownDirectory) {
         title += ` - s/${directoryCode}`;
       }
     } else if (isInCommunitiesSubscriberView) {
-      title += ` - ${startCase(t('subscriber'))}`;
+      title += ` - ${upperFirst(t('subscriber'))}`;
     } else if (isInCommunitiesModeratorView) {
-      title += ` - ${startCase(t('moderator'))}`;
+      title += ` - ${upperFirst(t('moderator'))}`;
     } else if (isInCommunitiesAdminView) {
-      title += ` - ${startCase(t('admin'))}`;
+      title += ` - ${upperFirst(t('admin'))}`;
     } else if (isInCommunitiesOwnerView) {
-      title += ` - ${startCase(t('owner'))}`;
+      title += ` - ${upperFirst(t('owner'))}`;
     } else if (isInCommunitiesView) {
-      title += ` - ${startCase(t('all'))}`;
+      title += ` - ${upperFirst(t('all'))}`;
     }
     return `${title} - Seedit`;
   }, [
@@ -422,6 +434,7 @@ const Communities = () => {
       {!isInCommunitiesDirectoryView && <MyCommunitiesTabs />}
       {isInCommunitiesDirectoryView ? <DirectoryVoteNotice /> : <Infobar />}
       <CommunitiesErrors />
+      {(isInCommunitiesModeratorView || isInCommunitiesAdminView) && <IgnoredRoles />}
       {isInCommunitiesDirectoryView && (directoryCode ? <DirectoryCandidates /> : <DirectoryIndex />)}
       {(isInCommunitiesModeratorView || isInCommunitiesAdminView || isInCommunitiesOwnerView) && <AccountCommunities viewRole={viewRole} />}
       {isInCommunitiesSubscriberView && <SubscriberCommunities />}

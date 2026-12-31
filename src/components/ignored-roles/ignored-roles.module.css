@@ -1,0 +1,21 @@
+.action {
+  cursor: pointer;
+  border: 0;
+  padding: 2px 4px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  text-decoration: underline;
+}
+
+.ignored {
+  margin: 8px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ignored summary {
+  cursor: pointer;
+  width: fit-content;
+}

@@ -15,6 +15,7 @@ const testState = vi.hoisted(() => ({
   ownProfileAddress: 'alice.bso' as string | undefined,
 }));
 
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js', () => ({ default: vi.fn() }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({ useAccount: () => testState.account }));
 vi.mock('../../hooks/use-sign-in', () => ({ useSignIn: () => ({ ...testState.signIn, profileAddress: testState.ownProfileAddress }) }));
 vi.mock('../../hooks/use-author-profile', async (importOriginal) => ({
