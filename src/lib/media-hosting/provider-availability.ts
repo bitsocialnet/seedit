@@ -147,8 +147,9 @@ export async function probeProviderAvailability(provider: ProviderId): Promise<P
   }
 }
 
-export async function ensureProviderAvailability(runtime: MediaHostingRuntime): Promise<ProviderAvailabilitySnapshot> {
-  await Promise.all(getRuntimeProviders(runtime).map((provider) => probeProviderAvailability(provider.id)));
+export async function ensureProviderAvailability(runtime: MediaHostingRuntime, selected?: readonly ProviderId[]): Promise<ProviderAvailabilitySnapshot> {
+  const providers = getRuntimeProviders(runtime).filter(({ id }) => !selected || selected.includes(id));
+  await Promise.all(providers.map(({ id }) => probeProviderAvailability(id)));
   return getProviderAvailabilitySnapshot();
 }
 

@@ -1,8 +1,18 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
 import { Trans, useTranslation } from 'react-i18next';
-import { changeCredentials, defaultAccountHost, downloadAccountKey, importAccountKey, KeyConflict, logIn, signUp, type SignUpResult } from '../../hooks/use-sign-in';
-import { getForgeAccountErrorCode } from '../../lib/bsip26';
+import {
+  changeCredentials,
+  continueWithoutEmail,
+  defaultAccountHost,
+  downloadAccountKey,
+  importAccountKey,
+  KeyConflict,
+  logIn,
+  signUp,
+  type SignUpResult,
+} from '../../hooks/use-sign-in';
+import { getForgeAccountErrorCode } from '@bitsocial/account-client';
 import useSignInModalStore, { type SignInModalMode } from '../../stores/use-sign-in-modal-store';
 import { CloseIcon } from '../modern-icons';
 import styles from './sign-in-modal.module.css';
@@ -12,8 +22,16 @@ export const PASSWORD_MIN_LENGTH = 8;
 
 export type SignInModalVariant = 'modern' | 'old';
 
+// The day an `address_limit` refusal says the connection has room again. account-client keeps `retryAt`, in Unix seconds,
+// from 0.1.1 on. It is a UTC midnight, so the local calendar day after the word "after" is never too early.
+const getRetryDay = (cause: unknown, language: string) => {
+  const retryAt = cause && typeof cause === 'object' && 'retryAt' in cause ? cause.retryAt : undefined;
+  const date = typeof retryAt === 'number' ? new Date(retryAt * 1000) : undefined;
+  return date && !isNaN(date.getTime()) ? date.toLocaleDateString(language, { dateStyle: 'long' }) : undefined;
+};
+
 const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignInModalVariant }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const open = useSignInModalStore((state) => state.open);
   const close = useSignInModalStore((state) => state.close);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -24,7 +42,7 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
   const [host, setHost] = useState('');
   const [email, setEmail] = useState<string>(bound?.email ?? '');
   const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
+  const [displayName, setDisplayName] = useState<string>(device?.author?.displayName ?? '');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [conflict, setConflict] = useState<KeyConflict>();
@@ -83,7 +101,12 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     else if (code === 'invalid_password' && [...password].length < PASSWORD_MIN_LENGTH) setError(t('password_min_length', { count: PASSWORD_MIN_LENGTH }));
     else if (code === 'invalid_service') setError(t('invalid_url_alert'));
     else if (code === 'antispam_failed') setError(t('forge_check_failed'));
-    else setError(`${t('failed')} · ${code.replaceAll('_', ' ')}`);
+    else if (code === 'connection_restricted') setError(t('signup_connection_restricted'));
+    else if (code === 'connection_check_unavailable') setError(t('signup_connection_check_unavailable'));
+    else if (code === 'address_limit') {
+      const date = getRetryDay(cause, i18n.language);
+      setError(date ? t('signup_address_limit', { date, interpolation: { escapeValue: false } }) : t('signup_address_limit_later'));
+    } else setError(`${t('failed')} · ${code.replaceAll('_', ' ')}`);
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>, resend = false) => {
@@ -134,6 +157,24 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
     close();
   };
   const download = () => void downloadAccountKey(conflict?.previousAccountId ?? device?.id).catch(() => setError(t('failed')));
+
+  const skipEmail = async () => {
+    const name = displayName.trim();
+    if (!name) {
+      setError(t('display_name_required'));
+      dialogRef.current?.querySelector<HTMLInputElement>('[name=displayName]')?.focus();
+      return;
+    }
+    setError(undefined);
+    setIsBusy(true);
+    try {
+      await continueWithoutEmail(name);
+      close();
+    } catch {
+      setError(t('failed'));
+      setIsBusy(false);
+    }
+  };
 
   const renderForm = () => {
     return (
@@ -332,6 +373,14 @@ const SignInDialog = ({ mode, variant }: { mode: SignInModalMode; variant: SignI
               }}
             />
           </p>
+        )}
+        {isSignUp && !pending && (
+          <div className={styles.switchMode}>
+            <button type='button' disabled={!ready || isBusy} className={styles.linkButton} onClick={() => void skipEmail()}>
+              {t('continue_without_email')}
+            </button>
+            <p className={styles.hint}>{t('continue_without_email_hint')}</p>
+          </div>
         )}
         {isLogin && (
           <p className={styles.switchMode}>

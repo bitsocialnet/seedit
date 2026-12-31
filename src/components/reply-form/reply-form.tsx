@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCommunity } from '@bitsocial/bitsocial-react-hooks';
 import { isValidURL } from '../../lib/utils/url-utils';
@@ -22,6 +22,9 @@ export const FormattingHelpTable = () => {
   const { t } = useTranslation();
   return (
     <div className={styles.markdownHelp}>
+      <a href='https://github.com/bitsocialnet/seedit/blob/master/docs/markdown.md' target='_blank' rel='noopener noreferrer'>
+        Markdown · {t('formatting_help')}
+      </a>
       <table>
         <tbody>
           <tr className={styles.tableFirstRow}>
@@ -101,9 +104,9 @@ export const FormattingHelpTable = () => {
             </td>
           </tr>
           <tr>
-            <td>{`<spoiler>Bitsocial<spoiler>`}</td>
+            <td>{'<spoiler>Bitsocial</spoiler>'}</td>
             <td>
-              <Markdown content={`<spoiler>Bitsocial<spoiler>`} />
+              <Markdown content='<spoiler>Bitsocial</spoiler>' />
             </td>
           </tr>
         </tbody>
@@ -118,14 +121,19 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
   const [showFormattingHelp, setShowFormattingHelp] = useState(false);
   const [isTextareaFocused, setIsTextareaFocused] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({ cid, communityAddress, postCid });
+  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
+  const { setPublishReplyOptions, resetPublishReplyOptions, replyIndex, publishReply, publishReplyOptions } = usePublishReply({
+    cid,
+    communityAddress,
+    postCid,
+    community,
+  });
 
   const mdContainerClass = isReplyingToReply ? `${formStyles.mdContainer} ${styles.mdContainerReplying}` : formStyles.mdContainer;
   const urlClass = showOptions ? styles.urlVisible : styles.urlHidden;
   const spoilerClass = showOptions ? styles.spoilerVisible : styles.spoilerHidden;
   const nsfwClass = showOptions ? styles.spoilerVisible : styles.spoilerHidden;
 
-  const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
   const { isOffline, offlineTitle } = useIsCommunityOffline(community);
 
   // focus on the textarea when replying to a reply
@@ -136,22 +144,22 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
     }
   }, [isReplyingToReply, textRef]);
 
+  const [showErrors, setShowErrors] = useState(false);
+  const errorId = useId();
+  const link = publishReplyOptions?.link;
+  const empty = !publishReplyOptions?.content?.trim() && !link;
+  const invalidLink = Boolean(link && !isValidURL(link));
+
   const onPublish = () => {
     const attempt = startPostingAnalytics({ kind: 'reply' });
-    const currentContent = publishReplyOptions?.content || '';
-    const currentUrl = publishReplyOptions?.link || '';
-
-    if (!currentContent.trim() && !currentUrl) {
+    if (empty || invalidLink) {
       attempt.finish('post_validation_failed');
-      alert(t('empty_comment_alert'));
+      setShowErrors(true);
+      if (invalidLink) setShowOptions(true);
+      if (empty) setShowPreview(false);
       return;
     }
-
-    if (currentUrl && !isValidURL(currentUrl)) {
-      attempt.finish('post_validation_failed');
-      alert(t('invalid_url_alert'));
-      return;
-    }
+    setShowErrors(false);
     publishReply(attempt);
   };
 
@@ -173,7 +181,14 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
           <div className={formStyles.options}>
             <span className={urlClass}>
               {t('media_url')}:{' '}
-              <input className={`${formStyles.url} ${urlClass}`} value={publishReplyOptions?.link ?? ''} onChange={(e) => setPublishReplyOptions.link(e.target.value)} />
+              <input
+                className={`${formStyles.url} ${urlClass}`}
+                value={link ?? ''}
+                aria-label={t('media_url')}
+                aria-invalid={showErrors && invalidLink}
+                aria-describedby={showErrors && invalidLink ? errorId : undefined}
+                onChange={(e) => setPublishReplyOptions.link(e.target.value)}
+              />
             </span>
             <span className={`${formStyles.spoiler} ${spoilerClass}`}>
               <label>
@@ -202,6 +217,8 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
         {!showPreview ? (
           <textarea
             className={formStyles.textarea}
+            aria-invalid={showErrors && empty}
+            aria-describedby={showErrors && empty ? errorId : undefined}
             value={publishReplyOptions?.content || ''}
             onChange={(e) => setPublishReplyOptions.content(e.target.value)}
             onFocus={() => setIsTextareaFocused(true)}
@@ -213,6 +230,11 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
           </div>
         )}
       </div>
+      {showErrors && (empty || invalidLink) && (
+        <div role='alert' id={errorId} className={styles.warning}>
+          {empty ? t('empty_comment_alert') : t('invalid_url_alert')}
+        </div>
+      )}
       <div className={styles.bottomArea}>
         <button className={formStyles.save} onClick={onPublish}>
           {t('save')}
@@ -227,9 +249,9 @@ const ReplyForm = ({ cid, isReplyingToReply, hideReplyForm, communityAddress, po
             {t('cancel')}
           </button>
         )}
-        <span className={formStyles.optionsButton} onClick={() => setShowFormattingHelp(!showFormattingHelp)}>
+        <button type='button' aria-expanded={showFormattingHelp} className={formStyles.optionsButton} onClick={() => setShowFormattingHelp(!showFormattingHelp)}>
           {showFormattingHelp ? t('hide_help') : t('formatting_help')}
-        </span>
+        </button>
         <span className={formStyles.optionsButton} onClick={() => setShowOptions(!showOptions)}>
           {showOptions ? t('hide_options') : t('options')}
         </span>

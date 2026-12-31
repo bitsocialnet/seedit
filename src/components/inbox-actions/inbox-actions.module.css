@@ -1,0 +1,44 @@
+.modernBulk,
+.modern,
+.classic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.classic {
+  margin: 3px 0 0 5px;
+}
+
+.modern {
+  padding: 0 16px 4px;
+}
+
+.classic button,
+.modern button {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.modern button {
+  min-height: 32px;
+  color: var(--m-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modern button::first-letter,
+.modernBulk span::first-letter {
+  text-transform: uppercase;
+}
+
+.classic button:hover,
+.modern button:hover {
+  text-decoration: underline;
+}

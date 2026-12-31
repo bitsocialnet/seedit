@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
-import { type Community, useAccount, useAccountCommunities, useCommunities } from '@bitsocial/bitsocial-react-hooks';
+import { type Community, useAccount, useCommunities } from '@bitsocial/bitsocial-react-hooks';
+import useVisibleAccountCommunities, { isOwnedCommunity } from './use-visible-account-communities';
 import { deriveCommunityNsfw } from '../lib/utils/nsfw-utils';
 import { getCommunityIdentifiers } from './use-community-identifier';
 import { useDefaultSubscriptions } from './use-default-subscriptions';
@@ -22,7 +23,7 @@ export interface CommunityListItem {
 const useCommunityList = (view: CommunityListView, tag: string | null) => {
   const account = useAccount();
   const accountAddress: string | undefined = account?.author?.address;
-  const { accountCommunities, error: accountCommunitiesError } = useAccountCommunities();
+  const { accountCommunities, ignoredRoles, ignoreRole, error: accountCommunitiesError } = useVisibleAccountCommunities();
   const defaultCommunities = useDefaultSubscriptions();
 
   const getAddresses = useCallback(() => {
@@ -31,16 +32,16 @@ const useCommunityList = (view: CommunityListView, tag: string | null) => {
     return Array.from(new Set([...Object.keys(accountCommunities), ...subscriptions]));
   }, [account?.subscriptions, accountCommunities, view]);
   // Moderated communities load after the page opens, so their arrival refreshes the snapshot.
-  const { list: addresses } = useDisplayedSubscriptions(getAddresses, [accountAddress, view, Object.keys(accountCommunities).length]);
+  const { list: addresses } = useDisplayedSubscriptions(getAddresses, [account?.id, accountAddress, view, Object.keys(accountCommunities).length, ignoredRoles]);
 
   const isRoleView = view === 'moderator' || view === 'admin' || view === 'owner';
   const { communities, error: communitiesError } = useCommunities({ communities: isRoleView ? [] : getCommunityIdentifiers(addresses) });
 
   // A loaded community lacks the account's private view of it, so the account's own entry is checked too.
   const getRole = (community: Community): string | undefined => {
-    const accountCommunity = (accountCommunities as Record<string, Community | undefined>)[community.address];
-    // settings is a private field that only the community's owner has
-    if ((accountCommunity as { settings?: unknown } | undefined)?.settings !== undefined || (community as { settings?: unknown }).settings !== undefined) return 'owner';
+    const accountCommunity = accountCommunities[community.address];
+    if (isOwnedCommunity(accountCommunity) || (community as { settings?: unknown }).settings !== undefined) return 'owner';
+    if (ignoredRoles.has(community.address)) return undefined;
     return (community.roles ?? accountCommunity?.roles)?.[accountAddress ?? '']?.role;
   };
 
@@ -62,6 +63,7 @@ const useCommunityList = (view: CommunityListView, tag: string | null) => {
 
   return {
     items,
+    ignoreRole,
     subscriptionCount: account?.subscriptions?.length ?? 0,
     moderatedCount: Object.keys(accountCommunities).length,
     error: accountCommunitiesError || (isRoleView ? undefined : communitiesError),

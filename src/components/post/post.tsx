@@ -5,7 +5,8 @@ import { Comment, useAccount, useAuthorAddress, useBlock, useComment, useEditedC
 import { getCommentGalleryMediaInfos, getCoverMediaInfo, getHasThumbnail } from '../../lib/utils/media-utils';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
 import { getPostScore, formatScore } from '../../lib/utils/post-utils';
-import { getFormattedTimeAgo, formatLocalizedUTCTimestamp } from '../../lib/utils/time-utils';
+import { getFormattedTimeAgo } from '../../lib/utils/time-utils';
+import CommentTime from '../comment-time';
 import { getHostname } from '../../lib/utils/url-utils';
 import {
   getProfileLinkState,
@@ -34,8 +35,9 @@ import useWindowWidth from '../../hooks/use-window-width';
 import CommentEditForm from '../comment-edit-form';
 import ExpandButton from '../expand-button';
 import Expando from '../expando';
-import Flair, { type FlairData } from '../flair';
+import Flair, { type FlairData, getPostFlairs, PostFlairs } from '../flair';
 import CommentTools from '../comment-tools';
+import { DmEntry } from '../dm-controls';
 import Thumbnail from '../thumbnail';
 import CrosspostPreview from '../crosspost-preview';
 import styles from './post.module.css';
@@ -156,7 +158,6 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     crosspost,
     deleted,
     edit,
-    flair,
     link: postLink,
     linkHeight: postLinkHeight,
     linkWidth: postLinkWidth,
@@ -172,6 +173,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
     title,
   } = post || {};
   const communityAddress = getCommentCommunityAddress(post);
+  const postFlairs = getPostFlairs(post);
   // Like Reddit, an author-deleted post keeps its title and replies but stops showing the link or media its author shared.
   const link = deleted ? undefined : postLink;
   const linkHeight = deleted ? undefined : postLinkHeight;
@@ -185,7 +187,6 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
 
   const { t, i18n } = useTranslation();
   const { language } = i18n;
-  const postDate = formatLocalizedUTCTimestamp(timestamp, language);
   const params = useParams();
   const location = useLocation();
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
@@ -308,6 +309,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
         nsfw={nsfw}
         number={number}
         postOptions={postOptions}
+        previewImageLinks
         quotedCids={quotedCids}
         deleted={deleted}
         removed={removed}
@@ -363,10 +365,10 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                       {finalTitle}
                     </Link>
                   )}
-                  {flair && (
+                  {postFlairs.length > 0 && (
                     <>
                       {' '}
-                      <Flair flair={flair} />
+                      <PostFlairs flairs={postFlairs} />
                     </>
                   )}{' '}
                   <span className={styles.domain}>
@@ -393,7 +395,10 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   />
                 )}
                 <div className={styles.tagline}>
-                  {t('submitted')} <span title={postDate}>{getFormattedTimeAgo(timestamp)}</span>{' '}
+                  {t('submitted')}{' '}
+                  <CommentTime timestamp={timestamp} language={language}>
+                    {getFormattedTimeAgo(timestamp)}
+                  </CommentTime>{' '}
                   {edit && isInPostPageView && <span className={styles.timeEdit}>{t('last_edited', { timestamp: getFormattedTimeAgo(edit.timestamp) })}</span>}{' '}
                   {t('post_by')}
                   <PostAuthor post={post} authorRole={authorRole} />
@@ -425,6 +430,7 @@ const Post = ({ index, post = EMPTY_POST }: PostProps) => {
                   {pinned && <span className={styles.announcement}> - {t('announcement')}</span>}
                 </div>
                 <CommentTools
+                  MessageAction={DmEntry}
                   author={author}
                   cid={cid}
                   comment={post}

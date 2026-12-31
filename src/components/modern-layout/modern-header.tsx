@@ -1,3 +1,4 @@
+import { DmUnread } from '../dm-controls';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAccount } from '@bitsocial/bitsocial-react-hooks';
@@ -62,6 +63,7 @@ const ModernHeader = ({ isNavOpen, onToggleNav }: ModernHeaderProps) => {
             )}
           </Link>
         )}
+        {DmUnread && <DmUnread className={styles.iconButton} badge={styles.badge} />}
         <ModernUserMenu />
       </div>
     </header>

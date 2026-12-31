@@ -1,6 +1,8 @@
 import { memo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import ChallengeApproval from '../../../components/challenge-approval';
+import ChallengeAuthors from '../../../components/challenge-authors';
 import { isCreateCommunityView } from '../../../lib/utils/view-utils';
 import {
   EXCLUDE_PUBLICATION_TYPES,
@@ -17,7 +19,6 @@ import {
 } from '../../../lib/utils/challenge-settings-utils';
 import { useCommunityChallengesDraft } from '../../../hooks/use-community-settings-draft';
 import styles from '../community-settings.module.css';
-import { getDisplayAddress } from '../../../lib/utils/address-utils';
 
 type ChallengesDraft = ReturnType<typeof useCommunityChallengesDraft>;
 
@@ -39,27 +40,8 @@ type OptionInput = {
   required?: boolean;
 };
 
-const ExcludeAddressesFromChallengeInput = ({ exclude, onChange, isReadOnly }: { exclude: ChallengeExclude; onChange: (value: string) => void; isReadOnly: boolean }) => {
-  const addresses = getExcludeAddresses(exclude).map((address) => getDisplayAddress(address));
-  // the typed text is kept as typed, so commas and spaces survive until the next address
-  const [addressInput, setAddressInput] = useState(() => addresses.join(', '));
-
-  return isReadOnly ? (
-    <span>{addresses.join(', ')}</span>
-  ) : (
-    <input
-      type='text'
-      placeholder='address1.bso, address2.bso, address3.bso'
-      value={addressInput}
-      onChange={(e) => {
-        setAddressInput(e.target.value);
-        onChange(e.target.value);
-      }}
-    />
-  );
-};
-
 const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, draft, showSettings }: ChallengeSettingsProps) => {
+  const { t } = useTranslation();
   const { name, options } = challenge || {};
   const challengeSettings = name ? challengesSettings[name] : undefined;
   const readOnlyFallback = isReadOnly && Object.keys(challengeSettings || {}).length === 0 ? challenge : undefined;
@@ -68,10 +50,14 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
 
   const addExcludeGroup = () => {
     draft.addExcludeGroup(index);
-    setShowExcludeSettings((oldShowExcludeSettings) => [...oldShowExcludeSettings, true]);
+    setShowExcludeSettings((shown) => [...excludeArray.map((_, i) => Boolean(shown[i])), true]);
   };
 
   const [showExcludeSettings, setShowExcludeSettings] = useState<boolean[]>([]);
+  const removeExcludeGroup = (groupIndex: number) => {
+    draft.removeExcludeGroup(index, groupIndex);
+    setShowExcludeSettings((shown) => excludeArray.map((_, i) => Boolean(shown[i])).filter((_, i) => i !== groupIndex));
+  };
   const toggleExcludeSettings = (excludeIndex: number) => {
     const newShowExcludeSettings = [...showExcludeSettings];
     newShowExcludeSettings[excludeIndex] = !newShowExcludeSettings[excludeIndex];
@@ -110,6 +96,7 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
           )}
         </div>
       ))}
+      <ChallengeApproval challenge={challenge} index={index} className={styles.challengeOption} onChange={isReadOnly ? undefined : draft.setPendingApproval} />
       <div className={styles.challengeDescription}>Exclude groups for challenge #{index + 1}</div>
       <div className={styles.excludeGroupSection}>
         {!isReadOnly && (
@@ -120,7 +107,7 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
         {excludeArray.map((exclude, excludeIndex) => (
           <div key={excludeIndex} className={styles.excludeGroup}>
             Exclude group #{excludeIndex + 1}
-            {!isReadOnly && <span className={styles.deleteButton} onClick={() => draft.removeExcludeGroup(index, excludeIndex)} title='delete group' />}
+            {!isReadOnly && <span className={styles.deleteButton} onClick={() => removeExcludeGroup(excludeIndex)} title='delete group' />}
             {!isReadOnly && (
               <button className={styles.hideCombo} onClick={() => toggleExcludeSettings(excludeIndex)} disabled={isReadOnly}>
                 {(showExcludeSettings?.[excludeIndex] ?? false) ? 'Hide' : 'Show'} Group Settings
@@ -129,15 +116,13 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
             {showExcludeSettings[excludeIndex] && (
               <>
                 {isReadOnly && getExcludeAddresses(exclude).length === 0 ? null : (
-                  <div className={styles.challengeOption}>
-                    User's address
-                    <div className={styles.challengeOptionDescription}>Is one of the following:</div>
-                    <ExcludeAddressesFromChallengeInput
-                      exclude={exclude}
-                      onChange={(value) => updateGroup(excludeIndex, (current) => setExcludeAddresses(current, value))}
-                      isReadOnly={isReadOnly}
-                    />
-                  </div>
+                  <ChallengeAuthors
+                    id={`community-challenge-${index}-group-${excludeIndex}-addresses`}
+                    exclude={exclude}
+                    fieldClassName={styles.challengeOption}
+                    hintClassName={styles.challengeOptionDescription}
+                    onChange={isReadOnly ? undefined : (value) => updateGroup(excludeIndex, (current) => setExcludeAddresses(current, value))}
+                  />
                 )}
                 {isReadOnly && !(exclude?.postScore || exclude?.replyScore) ? null : (
                   <div className={styles.challengeOption}>
@@ -188,7 +173,7 @@ const ChallengeSettings = ({ challenge, challengesSettings, index, isReadOnly, d
                 {isReadOnly && !exclude?.roles?.length ? null : (
                   <div className={styles.challengeOption}>
                     User's role
-                    <div className={styles.challengeOptionDescription}>Is any of the following:</div>
+                    <div className={styles.challengeOptionDescription}>{t('moderators_setting_info')}</div>
                     {EXCLUDE_ROLES.map((role) =>
                       isReadOnly && !exclude?.roles?.includes(role) ? null : (
                         <div key={role}>

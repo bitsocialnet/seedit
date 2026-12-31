@@ -1,19 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { useAccount } from '@bitsocial/bitsocial-react-hooks';
-import { useDefaultSubscriptions } from '../../hooks/use-default-subscriptions';
-import { handleNSFWSubscriptionPrompt } from '../../lib/utils/nsfw-subscription-utils';
+import useNsfwCommunityVisibility from '../../hooks/use-nsfw-community-visibility';
+import { useHighlightCommentsSetting } from '../../hooks/use-highlight-comments-setting';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { SettingsSection, SettingsSwitch, settingsStyles } from '../../components/modern-settings-section';
 
-/** What the modern interface shows: NSFW media and NSFW default communities. */
+/** Content preferences shared with the classic interface. */
 const ContentSettings = () => {
   const { t } = useTranslation();
-  const account = useAccount();
-  const defaultCommunities = useDefaultSubscriptions();
+  const showCommunityAppearance = useContentOptionsStore((state) => state.showCommunityAppearance);
+  const setShowCommunityAppearance = useContentOptionsStore((state) => state.setShowCommunityAppearance);
   const blurNsfwThumbnails = useContentOptionsStore((state) => state.blurNsfwThumbnails);
   const setBlurNsfwThumbnails = useContentOptionsStore((state) => state.setBlurNsfwThumbnails);
-  const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const setHideNsfwCommunities = useContentOptionsStore((state) => state.setHideNsfwCommunities);
+  const { hideNsfwCommunities, changeVisibility } = useNsfwCommunityVisibility();
+  const { id, enabled, setEnabled } = useHighlightCommentsSetting();
 
   return (
     <>
@@ -28,14 +27,34 @@ const ContentSettings = () => {
             id='modern-settings-hide-nsfw-communities'
             label={t('hide_communities_tagged_as_nsfw')}
             checked={hideNsfwCommunities}
-            onChange={async (hide) => {
-              // Showing them again offers to subscribe to the NSFW defaults the account skipped.
-              if (!hide) await handleNSFWSubscriptionPrompt({ account, defaultCommunities });
-              setHideNsfwCommunities(hide);
-            }}
+            onChange={changeVisibility}
           />
         </div>
       </SettingsSection>
+      <SettingsSection title={t('community_appearance')}>
+        <div className={settingsStyles.rows}>
+          <SettingsSwitch
+            id='modern-settings-community-appearance'
+            label={t('show_community_appearance')}
+            hint={t('community_banner_privacy')}
+            checked={showCommunityAppearance}
+            onChange={setShowCommunityAppearance}
+          />
+        </div>
+      </SettingsSection>
+      {id && (
+        <SettingsSection title={t('comments')}>
+          <div className={settingsStyles.rows}>
+            <SettingsSwitch
+              id='modern-settings-highlight-comments'
+              label={t('highlight_new_comments')}
+              hint={t('highlight_new_comments_tip')}
+              checked={enabled}
+              onChange={setEnabled}
+            />
+          </div>
+        </SettingsSection>
+      )}
     </>
   );
 };

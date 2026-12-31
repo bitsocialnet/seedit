@@ -12,10 +12,12 @@ import type { KnownDirectoryCodes } from '../../lib/utils/directory-codes';
 import { useDirectoryRegistry } from '../../hooks/use-directory-registry';
 import { getPostOptionResults, type PostOptionResultsInput } from '../../lib/utils/post-option-results';
 import FivechanQuote from './fivechan-quote';
+import ImageLinkPreview from './image-link-preview';
 import { parseFivechanQuoteHref, preprocessFivechanQuoteLines } from './fivechan-quote-utils';
 
 interface MarkdownProps {
   content: string;
+  previewImageLinks?: boolean;
   enableFivechanQuotes?: boolean;
   // 5chan number of the comment this content replies to. Pass it only when that parent is rendered right above the
   // content, so a 5chan quote that merely points at the parent can be dropped (see preprocessFivechanQuoteLines).
@@ -68,7 +70,28 @@ const SpoilerText = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-const renderAnchorLink = (children: React.ReactNode, href: string, enableFivechanQuotes: boolean, quotedCids: string[], knownDirectoryCodes: KnownDirectoryCodes) => {
+// Offer previews only for common image formats at direct HTTPS addresses, outside local and literal IP hosts.
+const getImagePreviewHost = (href: string) => {
+  if (!href.startsWith('https://')) return;
+  try {
+    const { hostname, username, password, port, pathname } = new URL(href);
+    if (username || password || port || !hostname.includes('.') || /\.(?:\d+|local|localhost|internal)?$/i.test(hostname)) return;
+    if (/\.(?:avif|apng|gif|jpe?g|png|webp)$/i.test(pathname)) return hostname;
+  } catch {
+    // Keep an invalid link as text without a preview.
+  }
+};
+
+// Stable renderers let an open image keep its DOM node when the post or directory data refreshes.
+const LinkOptions = React.createContext<{
+  enableFivechanQuotes: boolean;
+  quotedCids: string[];
+  knownDirectoryCodes: KnownDirectoryCodes;
+  previewImageLinks: boolean;
+}>({ enableFivechanQuotes: false, quotedCids: EMPTY_QUOTED_CIDS, knownDirectoryCodes: { codes: [], settled: false }, previewImageLinks: false });
+
+const MarkdownLink = ({ children, href }: { children?: React.ReactNode; href?: string }) => {
+  const { enableFivechanQuotes, quotedCids, knownDirectoryCodes, previewImageLinks } = React.useContext(LinkOptions);
   if (!href) {
     return <span>{children}</span>;
   }
@@ -112,18 +135,44 @@ const renderAnchorLink = (children: React.ReactNode, href: string, enableFivecha
   }
 
   // External links
+  const previewHost = previewImageLinks && children === href && getImagePreviewHost(href);
   return (
-    <a href={href} target='_blank' rel='noopener noreferrer'>
-      {children}
-    </a>
+    <>
+      <a href={href} target='_blank' rel='noopener noreferrer'>
+        {children}
+      </a>
+      {previewHost && <ImageLinkPreview key={href} href={href} host={previewHost} />}
+    </>
   );
 };
 
-const Markdown = ({ content, enableFivechanQuotes = false, parentNumber, postOptions, quotedCids = EMPTY_QUOTED_CIDS }: MarkdownProps) => {
+const markdownComponents = {
+  a: MarkdownLink,
+  p: ({ children }: { children?: React.ReactNode }) => {
+    const isEmpty =
+      !children || (Array.isArray(children) && children.every((child) => child === null || child === undefined || (typeof child === 'string' && child.trim() === '')));
+
+    return !isEmpty && <p>{children}</p>;
+  },
+  img: ({ src, alt }: { src?: string; alt?: string }) => {
+    const displayText = src || alt || 'image';
+    return <span>{displayText}</span>;
+  },
+  video: ({ src }: { src?: string }) => <span>{src}</span>,
+  iframe: ({ src }: { src?: string }) => <span>{src}</span>,
+  source: ({ src }: { src?: string }) => <span>{src}</span>,
+  spoiler: ({ children }: { children?: React.ReactNode }) => <SpoilerText>{children}</SpoilerText>,
+} as ExtendedComponents;
+
+const Markdown = ({ content, previewImageLinks = false, enableFivechanQuotes = false, parentNumber, postOptions, quotedCids = EMPTY_QUOTED_CIDS }: MarkdownProps) => {
   const { cid, directoryCode, isEdited = false, timestamp } = postOptions ?? {};
   // Links to directories published after this build resolve once their codes load.
   const { codes: directoryCodes, settled: directoryCodesSettled } = useDirectoryRegistry();
   const knownDirectoryCodes = useMemo(() => ({ codes: directoryCodes, settled: directoryCodesSettled }), [directoryCodes, directoryCodesSettled]);
+  const linkOptions = useMemo(
+    () => ({ enableFivechanQuotes, quotedCids, knownDirectoryCodes, previewImageLinks }),
+    [enableFivechanQuotes, quotedCids, knownDirectoryCodes, previewImageLinks],
+  );
   const {
     content: visibleContent,
     diceText,
@@ -167,33 +216,12 @@ const Markdown = ({ content, enableFivechanQuotes = false, parentNumber, postOpt
           <strong>{diceText}</strong>
         </p>
       )}
-      <ReactMarkdown
-        remarkPlugins={remarkPlugins}
-        rehypePlugins={[[rehypeRaw as any], [rehypeSanitize as any, customSchema]]}
-        components={
-          {
-            a: ({ children, href }: { children?: React.ReactNode; href?: string }) =>
-              renderAnchorLink(children, href || '', enableFivechanQuotes, quotedCids, knownDirectoryCodes),
-            p: ({ children }: { children?: React.ReactNode }) => {
-              const isEmpty =
-                !children ||
-                (Array.isArray(children) && children.every((child) => child === null || child === undefined || (typeof child === 'string' && child.trim() === '')));
-
-              return !isEmpty && <p>{children}</p>;
-            },
-            img: ({ src, alt }: { src?: string; alt?: string }) => {
-              const displayText = src || alt || 'image';
-              return <span>{displayText}</span>;
-            },
-            video: ({ src }: { src?: string }) => <span>{src}</span>,
-            iframe: ({ src }: { src?: string }) => <span>{src}</span>,
-            source: ({ src }: { src?: string }) => <span>{src}</span>,
-            spoiler: ({ children }: { children?: React.ReactNode }) => <SpoilerText>{children}</SpoilerText>,
-          } as ExtendedComponents
-        }
-      >
-        {preprocessedContent}
-      </ReactMarkdown>
+      {/* Reset revealed spoilers and open previews when a row receives a different body. */}
+      <LinkOptions.Provider value={linkOptions} key={content}>
+        <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={[[rehypeRaw as any], [rehypeSanitize as any, customSchema]]} components={markdownComponents}>
+          {preprocessedContent}
+        </ReactMarkdown>
+      </LinkOptions.Provider>
       {fortune && (
         <p style={{ color: fortune.color }}>
           <strong>Your fortune: {fortune.text}</strong>

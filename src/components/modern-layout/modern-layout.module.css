@@ -514,6 +514,11 @@
   list-style: none;
 }
 
+.navItem[data-drop-target] {
+  outline: 2px solid var(--m-link);
+  outline-offset: -2px;
+}
+
 .navItem {
   display: flex;
   align-items: center;

@@ -1,4 +1,7 @@
 import './lib/provider-client';
+import { watchDmLogout } from './lib/dm-session';
+import { resumeDmErasures } from './lib/utils/starter-account-persistence';
+import { recordReportError } from './lib/bug-report';
 import { ComponentType, lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { preloadModule } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -19,8 +22,6 @@ import CommunityView from './views/community';
 import ModernAll from './views/modern-all';
 import ModernCommunity from './views/modern-community';
 import ModernHome from './views/modern-home';
-import ModernCommunities from './views/modern-communities';
-import ModernInbox from './views/modern-inbox';
 import ModernPost from './views/modern-post';
 import AccountBar from './components/account-bar/';
 import ChallengeModal from './components/challenge-modal';
@@ -48,6 +49,9 @@ initializeNotificationSystem();
 
 // Renders nothing and only keeps blocked directories' blocks current, so it loads after the first render.
 const DirectoryBlockReconciler = lazy(() => import('./components/directory-block-reconciler'));
+// Keep the build flag at the import so a normal release drops this chunk.
+// React Compiler can still optimize App when the import lives outside it.
+const loadDmRuntime = import.meta.env.VITE_EXPERIMENTAL_NATIVE_DMS === 'true' ? () => import('./stores/dm-runtime') : undefined;
 // Renders nothing and only follows directory votes, so it loads after the first render and a failed
 // download must not take the app down.
 const DirectoryVoteKeeper = lazy(() =>
@@ -81,6 +85,7 @@ const Changelog = lazyView(() => import('./views/changelog'));
 // Views that visitors rarely land on first load on demand, keeping them out of the JavaScript
 // that must download before the first render. Feed and post views stay eager.
 const AboutView = lazyView(() => import('./views/about'));
+const Moderators = lazyView(() => import('./views/moderators'));
 const DirectoryAboutView = lazyView(() => import('./views/about').then((module) => ({ default: module.DirectoryAbout })));
 const Gold = lazyView(() => import('./views/gold'));
 const Inbox = lazyView(() => import('./views/inbox'));
@@ -108,6 +113,8 @@ const ModernSearch = lazyView(
   <ModernPageSkeleton />,
 );
 const ModernProfile = lazyView(() => import('./views/modern-profile'), <ModernPageSkeleton />);
+const ModernCommunities = lazyView(() => import('./views/modern-communities'), <ModernPageSkeleton tabs={5} />);
+const ModernInbox = lazyView(() => import('./views/modern-inbox'), <ModernPageSkeleton tabs={4} />);
 const ModernSubmit = lazyView(() => import('./views/modern-submit'), <ModernPageSkeleton />);
 const ModernSettings = lazyView(() => import('./views/modern-settings'), <ModernPageSkeleton tabs={4} />);
 const AccountDataEditor = lazyView(() => import('./views/account-data-editor'));
@@ -141,6 +148,29 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
   useAutoSubscribe();
   useBrowserPureP2PAccountUpgrade();
   useCanonicalCommunityRoute();
+  useEffect(() => {
+    let stop = watchDmLogout();
+    const cleanup = resumeDmErasures();
+    if (!loadDmRuntime) return stop;
+    let disposed = false;
+    void cleanup.then(loadDmRuntime).then(
+      ({ watchDmRuntime }) => {
+        if (disposed) return;
+        const detach = watchDmRuntime();
+        if (detach) {
+          stop();
+          stop = detach;
+        }
+      },
+      // Keep the logout guard if an optional chunk is unavailable. The
+      // private tab offers a reload without taking down the public inbox.
+      (error: unknown) => recordReportError('app', error),
+    );
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, []);
   // The modern interface replaces the routes it has built; every other route keeps the old interface for now.
   const isModern = useUiModeStore((state) => state.uiMode) === 'modern';
   const { pathname } = useLocation();
@@ -285,6 +315,8 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               <Route path='/inbox/unread' element={<ModernInbox />} />
               <Route path='/inbox/commentreplies' element={<ModernInbox />} />
               <Route path='/inbox/postreplies' element={<ModernInbox />} />
+              {loadDmRuntime && <Route path='/inbox/messages' element={<ModernInbox />} />}
+              {loadDmRuntime && <Route path='/inbox/requests' element={<ModernInbox />} />}
               <Route path='/communities' element={<ModernCommunities />} />
               <Route path='/communities/subscriber' element={<ModernCommunities />} />
               <Route path='/communities/moderator' element={<ModernCommunities />} />
@@ -344,6 +376,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               <Route path='/changelog' element={<ModernChangelog />} />
               <Route path='/gold' element={<ModernGold />} />
               <Route path='/s/:communityAddress/about' element={<ModernAbout />} />
+              <Route path='/s/:communityAddress/about/moderators' element={<Moderators />} />
               <Route path='/s/:communityAddress/comments/:commentCid/about' element={<ModernAbout />} />
               <Route path='/profile/about' element={<ModernAbout />} />
               <Route path='/u/:authorAddress/comments/:commentCid/about' element={<ModernAbout />} />
@@ -376,6 +409,7 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
               />
             )}
             {!isModern && <Route path='/s/:communityAddress/about' element={<AboutView />} />}
+            {!isModern && <Route path='/s/:communityAddress/about/moderators' element={<Moderators />} />}
 
             {!isModern && <Route path='/settings' element={<Settings />} />}
             {!isModern && (
@@ -424,6 +458,8 @@ const App = ({ accountModules }: { accountModules?: Promise<string[]> }) => {
                 <Route path='/inbox/unread' element={<Inbox />} />
                 <Route path='/inbox/commentreplies' element={<Inbox />} />
                 <Route path='/inbox/postreplies' element={<Inbox />} />
+                {loadDmRuntime && <Route path='/inbox/messages' element={<Inbox />} />}
+                {loadDmRuntime && <Route path='/inbox/requests' element={<Inbox />} />}
               </>
             )}
 

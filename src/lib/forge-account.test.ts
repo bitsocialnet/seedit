@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { accountSettingsUrl, refreshAccountSettings, decryptAccountKey, deriveAccountSecrets, encryptAccountKey, normalizePassword } from './bsip26';
+import { accountSettingsUrl, refreshAccountSettings, decryptAccountKey, deriveAccountSecrets, encryptAccountKey, normalizePassword } from '@bitsocial/account-client';
 import {
   changeForgeCredentials,
   deleteForgeAccount,

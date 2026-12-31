@@ -1,0 +1,48 @@
+.picker {
+  margin-block: 0.65em;
+  color: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.picker summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.picker p {
+  margin: 0.5em 0;
+}
+
+.picker fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.picker label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  padding-block: 0.35em;
+  cursor: pointer;
+}
+
+.picker button {
+  margin-top: 0.5em;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: 0.2em 0.75em;
+  cursor: pointer;
+}
+
+.picker button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

@@ -12,7 +12,7 @@ import CommunitySettings from './community-settings';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  account: { author: { address: 'owner.bso' } },
+  account: { author: { address: 'owner.bso' } } as Record<string, any>,
   stateString: '',
   community: {} as Record<string, any>,
   pathname: '/s/example.bso/settings',
@@ -43,7 +43,11 @@ vi.mock('../../hooks/use-directory-registry', () => ({ useDirectoryRegistry: () 
 vi.mock('../../hooks/use-directory-list', () => ({ useDirectoryList: (code: string) => ({ list: code ? { rules: ['Only cats'] } : null }) }));
 
 // the real module loads the hooks library's account store, which these mocked hooks leave uninitialized
-vi.mock('../../hooks/use-sign-in', () => ({ useRequireSignIn: () => () => true, useSignIn: () => ({ available: false, signedIn: false }) }));
+vi.mock('../../hooks/use-sign-in', () => ({
+  getActiveAccount: () => testState.account,
+  useRequireSignIn: () => () => true,
+  useSignIn: () => ({ available: false, signedIn: false }),
+}));
 vi.mock('../../hooks/use-forge-hosting', () => {
   const off = { status: 'off' };
   return {
@@ -119,6 +123,7 @@ describe('CommunitySettings field rendering', () => {
     testState.publishCommunityEdit.mockReset().mockResolvedValue(undefined);
     testState.pathname = '/s/example.bso/settings';
     testState.stateString = '';
+    testState.account = { author: { address: 'owner.bso' } };
     testState.lastEditOptions = undefined;
     testState.lastCreateOptions = undefined;
     testState.community = {
@@ -146,6 +151,49 @@ describe('CommunitySettings field rendering', () => {
     container.remove();
     useCommunitySettingsStore.getState().resetCommunitySettingsStore();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['/s/example.bso/settings', 'community_settings', 'Impostazioni della comunità'],
+    ['/communities/create', 'create_community', 'Créer une communauté'],
+  ])('keeps accents and word casing in the translated title of %s', async (pathname, titleKey, title) => {
+    testState.pathname = pathname;
+    await testState.t.withImplementation((key) => (key === titleKey ? title : key), render);
+    expect(document.title).toBe(`${title} - Seedit`);
+  });
+
+  it('locks the whole editor during a save and restores the draft after failure', async () => {
+    const pending = Promise.withResolvers<void>();
+    testState.publishCommunityEdit.mockReturnValueOnce(pending.promise);
+    await render();
+    const fields = Array.from(container.querySelectorAll('input, textarea, select'));
+    expect(fields.length).toBeGreaterThan(2);
+    const title = container.querySelector<HTMLInputElement>('input[value="Original title"]')!;
+    await changeInput(title, 'My draft');
+    await act(async () => getButton('save_options').click());
+    expect(fields.every((field) => field.matches(':disabled'))).toBe(true);
+    expect(title.closest('[inert]')).not.toBeNull();
+    expect(getButton('save_options').disabled).toBe(true);
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    await act(async () => pending.reject(new Error('save failed')));
+    expect(title.matches(':disabled')).toBe(false);
+    expect(title.closest('[inert]')).toBeNull();
+    expect(title.value).toBe('My draft');
+    expect(getButton('save_options').disabled).toBe(false);
+  });
+
+  it('shows the permission notice and no save action to a remote reader', async () => {
+    testState.community = { ...testState.community, settings: undefined, roles: { 'someone-else.bso': { role: 'owner' } } };
+    await render();
+    expect(container.textContent).toContain('owner_settings_notice');
+    expect(container.textContent).not.toContain('json_settings');
+    expect(Array.from(container.querySelectorAll('button')).some((button) => button.textContent === 'save_options')).toBe(false);
+    testState.community = { ...testState.community, roles: { 'owner.bso': { role: 'admin' } } };
+    await render();
+    expect(container.textContent).not.toContain('owner_settings_notice');
+    expect(getButton('save_options').disabled).toBe(false);
   });
 
   it('shows a community whose first load failed as failed, and why a retrying one has not loaded', async () => {
@@ -163,12 +211,32 @@ describe('CommunitySettings field rendering', () => {
     expect(loadingStatus()).toBe('Waiting retry');
   });
 
+  it('rejects invalid community art edits without discarding existing suggested fields', async () => {
+    testState.community.suggested = { language: 'it', secondaryColor: 'old-value' };
+    await render();
+    const color = container.querySelector<HTMLInputElement>('[name="primaryColor"]')!;
+    const background = container.querySelector<HTMLInputElement>('[name="backgroundUrl"]')!;
+    expect(color).not.toBeNull();
+    await changeInput(color, 'invalid');
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await changeInput(color, '#98371d');
+    await changeInput(background, 'http://art.test/sky');
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await changeInput(background, 'https://art.test/sky');
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.suggested).toEqual({ ...testState.community.suggested, primaryColor: '#98371d', backgroundUrl: 'https://art.test/sky' });
+  });
+
   it('lets the owner set and clear an author profile picture while leaving ordinary community settings unchanged', async () => {
     await render();
     expect(container.querySelector('#profile-avatar-url')).toBeNull();
     useCommunitySettingsStore.getState().resetCommunitySettingsStore();
     testState.community.suggested = { uiType: 'author', avatarUrl: 'https://example.com/old.png', bannerUrl: 'https://example.com/banner.png' };
     await render();
+    expect(container.querySelector('[name="primaryColor"]')).toBeNull();
     const input = container.querySelector<HTMLInputElement>('#profile-avatar-url')!;
     expect(input.value).toBe('https://example.com/old.png');
     await changeInput(input, 'https://example.com/new.png');
@@ -184,11 +252,8 @@ describe('CommunitySettings field rendering', () => {
     await render();
     const description = container.querySelector('textarea');
     expect(description?.value).toBe('Original description');
-    await act(async () => {
-      Array.from(container.querySelectorAll('span'))
-        .find((span) => span.textContent === 'formatting_help')
-        ?.click();
-    });
+    await act(async () => getButton('formatting_help').click());
+    expect(getButton('hide_help').getAttribute('aria-expanded')).toBe('true');
     await act(async () => getButton('preview').click());
     await act(async () => getButton('show_settings').click());
     testState.t.mockClear();
@@ -215,6 +280,56 @@ describe('CommunitySettings field rendering', () => {
 
     await act(async () => getButton('save_options').click());
     expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+  });
+
+  it('asks before enabling node-side link requests and never needs consent to turn them off', async () => {
+    const rpc = 'ws://localhost:9138';
+    const pkcOptions = { pkcRpcClientsOptions: [rpc] };
+    vi.stubGlobal('electronApi', { isElectron: true });
+    vi.stubGlobal('defaultPkcOptions', pkcOptions);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    testState.account = {
+      ...testState.account,
+      id: 'alice',
+      pkcOptions,
+      pkc: { clients: { pkcRpcClients: { [rpc]: {} } }, communities: [{ publicKey: PUBLIC_KEY, address: 'example.bso' }] },
+    };
+    testState.community.publicKey = PUBLIC_KEY;
+    testState.community.settings.fetchThumbnailUrlsProxyUrl = 'https://proxy.example';
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const option = container.querySelector<HTMLInputElement>('[name="fetchThumbnailUrls"]');
+    expect(option?.checked).toBe(false);
+    expect(document.getElementById(option!.getAttribute('aria-describedby')!)?.textContent).toBe('community_thumbnail_warning');
+    await act(async () => option!.click());
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await act(async () => getButton('save_options').click());
+    expect(confirm).toHaveBeenCalledWith('community_thumbnail_warning');
+    expect(testState.publishCommunityEdit).not.toHaveBeenCalled();
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledOnce();
+    expect(testState.lastEditOptions?.settings).toEqual({ ...testState.community.settings, fetchThumbnailUrls: true });
+    await act(async () => option!.click());
+    await act(async () => getButton('save_options').click());
+    expect(testState.publishCommunityEdit).toHaveBeenCalledTimes(2);
+    expect(testState.lastEditOptions?.settings).toEqual({ ...testState.community.settings, fetchThumbnailUrls: false });
+    expect(confirm).toHaveBeenCalledTimes(2);
+  });
+
+  it('edits pending approval on the challenge itself without rewriting its plugin options or exemptions', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const approval = container.querySelector<HTMLInputElement>('#community-challenge-0-approval');
+    expect(approval?.checked).toBe(false);
+    await act(async () => approval!.click());
+    await changeInput(getInput('3'), '5');
+    expect(testState.lastEditOptions?.settings.challenges[0]).toEqual({
+      ...testState.community.settings.challenges[0],
+      options: { difficulty: '5' },
+      pendingApproval: true,
+    });
+    await act(async () => approval!.click());
+    expect(testState.lastEditOptions?.settings.challenges[0].pendingApproval).toBe(false);
   });
 
   it('updates each field from its store subscription and keeps challenge option and exclusion edits live', async () => {
@@ -259,6 +374,56 @@ describe('CommunitySettings field rendering', () => {
     const groups: Record<string, unknown>[] = testState.lastEditOptions?.settings.challenges[0].exclude;
     expect(groups.flatMap((group) => (group.roles as string[] | undefined) ?? [])).toEqual(['moderator']);
     expect(groups.some((group) => 'role' in group)).toBe(false);
+  });
+
+  it('keeps names, public keys and group controls attached to the right challenge exclusions', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    const addresses = () => Array.from(container.querySelectorAll<HTMLInputElement>('input[id$="-addresses"]'));
+    for (const button of Array.from(container.querySelectorAll('button')).filter((item) => item.textContent === 'Show Group Settings')) {
+      await act(async () => button.click());
+    }
+    expect(addresses()).toHaveLength(2);
+    const hint = (field: HTMLInputElement) => document.getElementById(field.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(addresses()[0].labels?.[0]?.textContent).toBe('challenge_authors_label');
+    expect(hint(addresses()[0])).toBe('challenge_authors_help');
+    await changeInput(addresses()[0], 'alice.bso, ');
+    expect(addresses()[0].value).toBe('alice.bso, ');
+    await changeInput(addresses()[1], 'bob.bso, 12D3KooWKey');
+    expect(hint(addresses()[0])).toBe('challenge_authors_help');
+    expect(hint(addresses()[1])).toBe('challenge_authors_both');
+    await act(async () => (container.querySelector('[title="delete group"]') as HTMLElement).click());
+    expect(addresses()[0].value).toBe('bob.bso, 12D3KooWKey');
+    expect(hint(addresses()[0])).toBe('challenge_authors_both');
+    expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ publicationType: { reply: true }, names: ['bob.bso'], publicKeys: ['12D3KooWKey'] }]);
+    await changeInput(addresses()[0], '');
+    expect(testState.lastEditOptions?.settings.challenges[0].exclude).toEqual([{ publicationType: { reply: true } }]);
+  });
+
+  it('opens the new exclude group without expanding previously closed groups', async () => {
+    await render();
+    await act(async () => getButton('show_settings').click());
+    await act(async () => getButton('Add Group').click());
+    const controls = Array.from(container.querySelectorAll('button')).filter((button) => button.textContent?.endsWith('Group Settings'));
+    expect(controls.map((button) => button.textContent)).toEqual(['Show Group Settings', 'Show Group Settings', 'Hide Group Settings']);
+  });
+
+  it('changes post link rules without dropping other current features', async () => {
+    testState.community = { ...testState.community, features: { requirePostLink: true, maxPostGalleryItems: 3 } };
+    await render();
+    const requireLink = container.querySelector<HTMLInputElement>('input[name="requirePostLink"]');
+    const requireMedia = container.querySelector<HTMLInputElement>('input[name="requirePostLinkIsMedia"]');
+    expect(requireLink?.checked).toBe(true);
+    expect(requireMedia?.checked).toBe(false);
+    expect(testState.lastEditOptions).not.toHaveProperty('features');
+
+    await act(async () => requireMedia!.click());
+    await changeInput(container.querySelector<HTMLInputElement>('input[aria-label="gallery"]')!, '5');
+    expect(testState.lastEditOptions?.features).toEqual({ requirePostLink: true, requirePostLinkIsMedia: true, maxPostGalleryItems: 5 });
+
+    await act(async () => requireMedia!.click());
+    await act(async () => requireLink!.click());
+    expect(testState.lastEditOptions?.features).toEqual({ maxPostGalleryItems: 5 });
   });
 
   it('sets the post gallery limit with the community features it keeps', async () => {
@@ -310,6 +475,7 @@ describe('CommunitySettings field rendering', () => {
     await render();
     const choice = container.querySelector<HTMLSelectElement>('#community-directory')!;
     expect(choice.value).toBe('');
+    expect(container.textContent).toContain('create_default_communities_notice');
     expect(testState.lastCreateOptions?.rules).toEqual([]);
     await act(async () => {
       choice.value = 'cats';

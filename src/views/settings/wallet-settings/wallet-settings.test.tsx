@@ -74,6 +74,28 @@ describe('WalletSettings', () => {
     vi.restoreAllMocks();
   });
 
+  it('ignores a missing built-in wallet without losing the other saved entries or writing to the account', async () => {
+    const wallets = { eth: undefined, base: savedBaseWallet };
+    testState.account.author.wallets = wallets;
+    await act(async () => root.render(createElement(WalletSettings)));
+
+    expect(getButtons('remove')).toHaveLength(1);
+    expect(getInputWithValue('basewallet')).toBeDefined();
+    expect(wallets).toStrictEqual({ eth: undefined, base: savedBaseWallet });
+    expect(testState.setAccount).not.toHaveBeenCalled();
+  });
+
+  it('keeps an incomplete saved wallet editable and blocks a save that would drop its missing proof', async () => {
+    testState.account.author.wallets.base = { address: 'basewallet', timestamp: 1700000001 };
+    await act(async () => root.render(createElement(WalletSettings)));
+
+    expect(getInputWithValue(WALLET_ADDRESS)).toBeDefined();
+    expect(getInputWithValue('basewallet')).toBeDefined();
+    await act(async () => getButton('save').click());
+    expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('missing signature'));
+    expect(testState.setAccount).not.toHaveBeenCalled();
+  });
+
   it('does not report "saved" when the account write fails', async () => {
     testState.setAccount.mockRejectedValue(new Error('account write failed'));
     await act(async () => root.render(createElement(WalletSettings)));
@@ -205,6 +227,26 @@ describe('WalletSettings', () => {
 
     expect(testState.setAccount).toHaveBeenCalledTimes(2);
     expect(testState.account.author.wallets).toEqual({});
+  });
+
+  it('numbers the steps and fills a blank timestamp with the time in the copied message', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    await act(async () => root.render(createElement(WalletSettings)));
+    await act(async () => getButton('show').click());
+    const steps = container.querySelectorAll('ol > li');
+    expect(steps).toHaveLength(3);
+    expect(steps[0].textContent).toContain('chain_ticker');
+    expect(steps[0].textContent).toContain('wallet_address');
+    expect(steps[1].textContent).toContain('copy_message_etherscan');
+    expect(steps[2].textContent).toContain('paste_signature');
+    const timestamp = getInputWithValue(String(savedEthWallet.timestamp));
+    await clearInput(timestamp);
+    vi.spyOn(Date, 'now').mockReturnValue(1790000050700);
+    await act(async () => getButton('copy_message_etherscan').click());
+    expect(timestamp.value).toBe('1790000050');
+    expect(JSON.parse(writeText.mock.calls[0][0]).timestamp).toBe(Number(timestamp.value));
+    expect(testState.setAccount).not.toHaveBeenCalled();
   });
 
   it('copies the BSIP-22 message, over the key address and the lowercase wallet address', async () => {

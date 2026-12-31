@@ -1,6 +1,15 @@
 import { getPkcAddressFromPublicKey } from '@bitsocial/bitsocial-react-hooks/dist/lib/pkc-address.js';
-import { describe, expect, it, vi } from 'vitest';
-import { getForgeHttpOrigin, getForgeRpcUrlFor, hostCommunityOnForge, readCommunityKeyBackup, readForgeHosting, signWithAccountKey, toError } from './forge-hosting';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  getForgeHttpOrigin,
+  getForgeRpcUrl,
+  getForgeRpcUrlFor,
+  hostCommunityOnForge,
+  readCommunityKeyBackup,
+  readForgeHosting,
+  signWithAccountKey,
+  toError,
+} from './forge-hosting';
 import type { ForgePkc } from './forge-hosting';
 
 // pkc-js signs the record itself (covered by its tests and Forge's real-node check); here only what Seedit hands it matters.
@@ -107,4 +116,18 @@ it('restores the exact anchor from a standalone or account backup and rejects a 
   await expect(readCommunityKeyBackup(address, JSON.stringify({ address, anchorPrivateKey: other.privateKey }))).rejects.toThrow();
   await expect(readCommunityKeyBackup(address, JSON.stringify({ address: 'other', anchorPrivateKey }))).rejects.toThrow();
   await expect(readCommunityKeyBackup(address, JSON.stringify({ account: { signer: account.signer } }))).rejects.toThrow();
+});
+
+describe('getForgeRpcUrl', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ['', 'wss://rpc.bitsocialforge.com'],
+    ['ws://127.0.0.1:9876/', 'ws://127.0.0.1:9876'],
+    ['off', undefined],
+    ['http://host.example', undefined],
+  ])('reads %j as %s', (configured, expected) => {
+    vi.stubEnv('VITE_FORGE_RPC_URL', configured);
+    expect(getForgeRpcUrl()).toBe(expected);
+  });
 });

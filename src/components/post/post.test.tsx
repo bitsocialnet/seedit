@@ -25,6 +25,7 @@ const testState = vi.hoisted(() => ({
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAccount: () => ({ id: testState.accountId }),
   useAccountVote: () => ({}),
+  useIsAccountComment: () => false,
   usePublishVote: ({ commentCid, onChallenge }: { commentCid: string; onChallenge: (request: object, publication: object) => Promise<void> }) => {
     // Each hook cancels its active vote.
     const latest = React.useRef<string | undefined>(undefined);
@@ -57,7 +58,7 @@ vi.mock('../../hooks/use-is-nsfw-community', () => ({ useIsNsfwCommunity: () => 
 vi.mock('../../hooks/use-comment-tripcode', () => ({ default: () => undefined }));
 vi.mock('../../hooks/use-prefetch-intent', () => ({ default: () => ({}) }));
 vi.mock('../../hooks/use-window-width', () => ({ default: () => testState.width }));
-vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '', getFormattedTimeAgo: () => '' }));
+vi.mock('../../lib/utils/time-utils', () => ({ formatLocalizedUTCTimestamp: () => '01 Jan 1970 00:00:01 UTC', getFormattedTimeAgo: () => '1 day ago' }));
 vi.mock('../comment-edit-form', () => ({ default: () => createElement('textarea') }));
 vi.mock('../comment-tools', () => ({
   default: ({ showCommentEditForm }: { showCommentEditForm: () => void }) => createElement('button', { onClick: showCommentEditForm }, 'Edit'),
@@ -69,7 +70,6 @@ vi.mock('../expand-button', () => ({
     return null;
   },
 }));
-vi.mock('../flair', () => ({ default: () => null }));
 vi.mock('../markdown', () => ({ loadMarkdown: () => testState.markdown }));
 vi.mock('../thumbnail', () => ({
   default: (props: Record<string, any>) => {
@@ -125,6 +125,29 @@ describe('Post content and media', () => {
     useChallengesStore.setState({ challenges: [] });
   });
 
+  it('keeps the first post flair by the title with one disclosure for every other visible flair', async () => {
+    const first = { text: 'News' };
+    await render({ ...imagePost, flair: first, flairs: [first, null, { text: {} }, { text: 'Expired', expiresAt: 1 }, { text: 'Guides' }, { text: 'Science' }] });
+    const more = container.querySelector('button[popovertarget]');
+    expect(more?.textContent).toBe('+2');
+    const popup = document.getElementById(more!.getAttribute('popovertarget')!);
+    expect(popup?.getAttribute('popover')).toBe('auto');
+    expect(Array.from(popup!.querySelectorAll('[role="listitem"]'), (el) => el.textContent)).toEqual(['News', 'Guides', 'Science']);
+    await render({ ...imagePost, flair: first });
+    expect(container.textContent).toContain('News');
+    expect(container.querySelector('button[popovertarget]')).toBeNull();
+  });
+
+  it('lets readers show the full date and return to the relative time without leaving the post', async () => {
+    await render(imagePost);
+    const time = container.querySelector('button time')!;
+    expect(time?.textContent).toBe('1 day ago');
+    await act(async () => time.parentElement!.click());
+    expect(time.textContent).toBe('01 Jan 1970 00:00:01 UTC');
+    await act(async () => time.parentElement!.click());
+    expect(time.textContent).toBe('1 day ago');
+  });
+
   it.each([
     ['alice', 'different-post'],
     ['bob', imagePost.cid],
@@ -159,7 +182,11 @@ describe('Post content and media', () => {
     expect(container.querySelector('video')).toBe(media);
     expect(testState.expandoProps?.expanded).toBe(false);
 
-    await act(() => container.querySelector('button')!.click());
+    await act(() =>
+      Array.from(container.querySelectorAll('button'))
+        .find((button) => button.textContent === 'Edit')!
+        .click(),
+    );
     const editor = container.querySelector('textarea')!;
     editor.value = 'unfinished';
     testState.accountId = 'alice';
@@ -179,7 +206,7 @@ describe('Post content and media', () => {
     const toggle = () => act(async () => testState.expandButtonProps!.toggleExpanded());
     await render({ ...post, content: 'Edited body' });
     await toggle();
-    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: 'Edited body' });
+    expect(testState.expandoProps).toMatchObject({ expanded: true, showContent: true, content: 'Edited body', previewImageLinks: true });
     expect(testState.expandoProps?.spoiler).toBeTruthy();
 
     await toggle();

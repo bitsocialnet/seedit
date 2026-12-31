@@ -1,9 +1,8 @@
 import localForageLru from '@bitsocial/bitsocial-react-hooks/dist/lib/localforage-lru/index.js';
+import { getCommentMedia } from '@bitsocial/bitsocial-react-hooks/dist/hooks/comment-media.js';
 import type { Comment, CommentGalleryItem } from '@bitsocial/bitsocial-react-hooks';
 import { MEDIA_EXTENSIONS } from '../../data/media-extensions';
 import { canEmbed } from './embed-utils';
-import memoize from 'memoizee';
-import { isValidURL } from './url-utils';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 
 const mediaTypeByExtension = new Map<string, keyof typeof MEDIA_EXTENSIONS>(
@@ -22,6 +21,8 @@ const getPathMediaType = (pathname: string): string | undefined => {
 export interface CommentMediaInfo {
   url: string;
   type: string;
+  width?: number;
+  height?: number;
   thumbnail?: string;
   patternThumbnailUrl?: string;
 }
@@ -78,62 +79,64 @@ export const isThumbnailDomainBlacklisted = (link: string | undefined): boolean 
   }
 };
 
-export const getLinkMediaInfo = memoize(
-  (link: string): CommentMediaInfo | undefined => {
-    if (!isValidURL(link)) {
-      return;
-    }
-    const url = new URL(link);
-    let patternThumbnailUrl: string | undefined;
-    let type: string = 'webpage';
+// Map iteration follows insertion order. Reinsert hits to evict the least recently used URL.
+const linkMediaCache = new Map<string, CommentMediaInfo>();
 
-    if (url.pathname === '/_next/image' && url.search.startsWith('?url=')) {
-      return { url: link, type: 'image' };
-    }
-
-    try {
-      // A PDF link stays a plain link: embedding one would frame whatever page its host serves.
-      type = getPathMediaType(url.pathname.toLowerCase()) || type;
-
-      if (type === 'webpage' && !url.pathname.includes('.')) {
-        if (canEmbed(url) || url.host.startsWith('yt.')) {
-          type = 'iframe';
-          patternThumbnailUrl = getPatternThumbnailUrl(url);
-        }
-      } else if (canEmbed(url) || url.host.startsWith('yt.')) {
-        type = 'iframe';
-        patternThumbnailUrl = getPatternThumbnailUrl(url);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-
-    return { url: link, type, patternThumbnailUrl };
-  },
-  { max: 1000 },
-);
-
-export const getCommentMediaInfo = (comment: Comment): CommentMediaInfo | undefined => {
-  if (!comment?.thumbnailUrl && !comment?.link) {
+export const getLinkMediaInfo = (link: string): CommentMediaInfo | undefined => {
+  const cached = linkMediaCache.get(link);
+  if (cached) {
+    linkMediaCache.delete(link);
+    linkMediaCache.set(link, cached);
+    return cached;
+  }
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
     return;
   }
-  const linkInfo = comment.link ? getLinkMediaInfo(comment.link) : undefined;
-  if (linkInfo) {
-    const linkInfoClone: CommentMediaInfo = { ...linkInfo };
-    if (isThumbnailDomainBlacklisted(comment.link)) {
-      linkInfoClone.thumbnail = undefined;
-      linkInfoClone.patternThumbnailUrl = undefined;
-    } else if (comment.thumbnailUrl) {
-      linkInfoClone.thumbnail = comment.thumbnailUrl;
-    }
-    return linkInfoClone;
+  // Only provider embeds become iframes. Ordinary links including PDFs stay plain links.
+  const info: CommentMediaInfo = { url: link, type: getPathMediaType(url.pathname.toLowerCase()) || 'webpage' };
+  if (url.pathname === '/_next/image' && url.search.startsWith('?url=')) {
+    info.type = 'image';
+  } else if (canEmbed(url) || url.host.startsWith('yt.')) {
+    info.type = 'iframe';
+    info.patternThumbnailUrl = getPatternThumbnailUrl(url);
   }
-  return;
+  if (linkMediaCache.size >= 1000) {
+    const oldest = linkMediaCache.keys().next().value;
+    if (oldest !== undefined) linkMediaCache.delete(oldest);
+  }
+  linkMediaCache.set(link, info);
+  return info;
+};
+
+const mediaDimension = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
+
+export const getCommentMediaInfo = (comment: Comment): CommentMediaInfo | undefined => {
+  if (typeof comment?.link !== 'string' || !comment.link) return;
+  // Match browser URL handling for spaces in links already accepted by the submit form.
+  const link = comment.link.trim().replaceAll(' ', '%20');
+  const { mediaType, mediaUrl, thumbnailUrl } = getCommentMedia({ link, linkHtmlTagName: comment.linkHtmlTagName, thumbnailUrl: comment.thumbnailUrl });
+  if (!mediaType || !mediaUrl) return;
+
+  // Only the URL lookup is cached. Two comments can give the same URL different tag hints.
+  const local = getLinkMediaInfo(mediaUrl);
+  if (!local) return;
+  const blocked = isThumbnailDomainBlacklisted(mediaUrl);
+  // Keep Seedit's provider embeds and extra file extensions, but leave SVGs as plain links.
+  const fallback = mediaType === 'webpage' && !/\.svgz?$/i.test(decodeURIComponent(new URL(mediaUrl).pathname));
+  return {
+    url: mediaUrl,
+    type: local.type === 'iframe' || fallback ? local.type : mediaType,
+    thumbnail: blocked ? undefined : thumbnailUrl,
+    patternThumbnailUrl: blocked ? undefined : local.patternThumbnailUrl,
+    width: mediaDimension(comment.linkWidth),
+    height: mediaDimension(comment.linkHeight),
+  };
 };
 
 export interface GalleryMediaInfo extends CommentMediaInfo {
-  width?: number;
-  height?: number;
   /** The author's text description of the item. */
   alt?: string;
 }
@@ -148,8 +151,6 @@ const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
 // The protocol sets no maximum and communities check theirs only on publish, so one comment could otherwise make
 // every reader load hundreds of files.
 export const MAX_GALLERY_ITEMS = 20;
-
-const getGalleryDimension = (value: unknown): number | undefined => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
 
 const isHttpUrl = (url: string): boolean => {
   try {
@@ -176,8 +177,8 @@ export const getCommentGalleryMediaInfos = (gallery: unknown): GalleryMediaInfo[
       url,
       // A GIF keeps its own type, so feeds show it as they show a linked GIF.
       type: type === 'image' && getLinkMediaInfo(url)?.type === 'gif' ? 'gif' : type,
-      width: getGalleryDimension(width),
-      height: getGalleryDimension(height),
+      width: mediaDimension(width),
+      height: mediaDimension(height),
       alt: typeof alt === 'string' && alt.trim() ? alt : undefined,
     });
   }

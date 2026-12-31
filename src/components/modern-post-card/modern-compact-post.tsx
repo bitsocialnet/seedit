@@ -97,7 +97,7 @@ const CompactExpando = ({ id, kind, bodyText, mediaInfo, link, linkWidth, linkHe
     {bodyText && (
       // covered text stays out of reach, as covered media does
       <div className={`${styles.compactText} ${obscuredLabel ? styles.previewObscured : ''}`} inert={obscuredLabel ? true : undefined}>
-        <Markdown content={bodyText} />
+        <Markdown content={bodyText} previewImageLinks />
       </div>
     )}
     {/* Covered text has its own reveal button, whatever the row previews: a link shows none, and media that fails to
@@ -128,7 +128,7 @@ interface ModernCompactPostProps {
  */
 const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompactPostProps) => {
   const { t } = useTranslation();
-  const { editedComment } = useEditedComment({ comment: feedPost });
+  const { editedComment, state: editState } = useEditedComment({ comment: feedPost });
   const post: Comment = editedComment || feedPost;
   const { cid, content, crosspost, deleted, downvoteCount, gallery, link, linkHeight, linkWidth, removed, replyCount, state, title, upvoteCount } = post;
 
@@ -185,7 +185,7 @@ const ModernCompactPost = ({ post: feedPost, showCommunity = true }: ModernCompa
 
       <div className={styles.compactBody}>
         <div className={styles.compactMeta}>
-          <PostMeta post={post} showCommunity={showCommunity} inFeed />
+          <PostMeta post={post} editState={editState} showCommunity={showCommunity} inFeed />
           <PostTags post={post} nsfw={nsfw} />
         </div>
         <h3 className={styles.compactTitle}>

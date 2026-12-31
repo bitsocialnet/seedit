@@ -36,9 +36,10 @@ const StarterSubscriptionsReview = ({ initialSelectedAddresses, state }: Starter
         <h1>{t('starter_communities')}</h1>
         <p>{t('starter_communities_explanation')}</p>
         <p className={styles.revision}>{t('starter_list_revision', { revision: list.revision })}</p>
+        {loading && <p role='status'>{t('checking_default_communities')}</p>}
       </div>
 
-      {error && <p className={styles.warning}>{t('starter_list_offline_fallback')}</p>}
+      {!loading && error && <p className={styles.warning}>{t('starter_list_offline_fallback')}</p>}
       {saveError && (
         <p className={styles.warning} role='alert'>
           {t('failed')}: {saveError.message}

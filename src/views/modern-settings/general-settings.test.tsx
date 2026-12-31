@@ -53,7 +53,7 @@ vi.mock('../../hooks/use-crypto-address-setting', () => ({
 }));
 vi.mock('../../hooks/use-crypto-wallets', () => ({
   default: () => ({
-    wallets: [],
+    wallets: [{ chainTicker: 'eth', address: '', timestamp: 0, signature: '' }],
     setWalletProperty: vi.fn(),
     addWallet: vi.fn(),
     removeWallet: vi.fn(),
@@ -114,6 +114,17 @@ describe('GeneralSettings (StatsProvidersSection)', () => {
     localStorage.removeItem(PURE_P2P_STATS_STORAGE_KEY);
   });
 
+  it('orders the wallet steps from entering an address through copying the message to saving the signature', () => {
+    const steps = container.querySelectorAll('#cryptoWallets ol > li');
+    expect(steps).toHaveLength(3);
+    expect(steps[0].textContent).toContain('chain_ticker');
+    expect(steps[0].textContent).toContain('wallet_address');
+    expect(steps[1].textContent).toContain('copy_message_etherscan');
+    expect(steps[1].querySelector('input')).toBeTruthy();
+    expect(steps[2].textContent).toContain('paste_signature');
+    expect(steps[2].textContent).toContain('save');
+  });
+
   it('lists stats.bitsocial.net and toggles pure P2P persistence', () => {
     const section = container.querySelector<HTMLElement>('#statsProviders');
     expect(section).not.toBeNull();
@@ -162,12 +173,22 @@ describe('Modern account actions', () => {
     [...container.querySelectorAll('#exportAccount button')].find((button) => button.textContent === label) as HTMLButtonElement | undefined;
   it('opens bare-key recovery when signed out', () => {
     act(() => root.render(createElement(GeneralSettings)));
+    expect(container.textContent).not.toContain('local_account_backup_notice');
     act(() => action('import_account_key')?.click());
     expect(useSignInModalStore.getState().mode).toBe('import');
+  });
+  it('reminds only local accounts to back up the account key', () => {
+    signInState.available = false;
+    act(() => root.render(createElement(GeneralSettings)));
+    const section = container.querySelector('#exportAccount')!;
+    expect(section.textContent).toContain('local_account_backup_notice');
+    act(() => section.querySelector<HTMLButtonElement>('button[aria-label=close]')!.click());
+    expect(section.textContent).not.toContain('local_account_backup_notice');
   });
   it('shows the active service, exports the bare key and opens credential management', async () => {
     signInState.signedIn = true;
     act(() => root.render(createElement(GeneralSettings)));
+    expect(container.textContent).not.toContain('local_account_backup_notice');
     expect(container.querySelector('#exportAccount')?.textContent).toContain('custom.example');
     await act(async () => action('download_account_key')?.click());
     expect(signInState.downloadAccountKey).toHaveBeenCalledOnce();

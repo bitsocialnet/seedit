@@ -1,4 +1,4 @@
-import { getCommentCommunityAddress } from './comment-utils';
+import { getCommentCommunityAddress, isPendingPublication } from './comment-utils';
 import { getCommunityPostPath } from './community-route-utils';
 import { getPlainTextPreview } from './plain-text-preview';
 
@@ -69,6 +69,19 @@ export const sortRepliesByBest = (feed: any[]) => {
 
   // sort by old first for tiebreaker (like reddit does)
   return feed.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0)).sort((a, b) => (postScores[b.cid] || 0) - (postScores[a.cid] || 0));
+};
+
+type CountableReply = { cid?: string; state?: string; publishingState?: string };
+
+/** Unsent attempts stay on screen for retry. Count a published CID once, including a reply also present in the inbox. */
+export const countThreadReplies = (replies: CountableReply[], embedded: CountableReply[] = []) => {
+  const cids = new Set(embedded.map((child) => child.cid).filter(Boolean));
+  let pending = 0;
+  for (const child of replies) {
+    if (child.cid) cids.add(child.cid);
+    else if (isPendingPublication(child)) pending++;
+  }
+  return cids.size + pending;
 };
 
 export const THREAD_REPLY_SORTS = ['best', 'new', 'old'] as const;

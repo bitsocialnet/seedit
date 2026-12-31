@@ -23,10 +23,19 @@ if (!HTMLDialogElement.prototype.close) {
 }
 
 const useDeviceReady = create<boolean>(() => true);
-const testState = vi.hoisted(() => ({ signUp: vi.fn(), logIn: vi.fn(), importAccountKey: vi.fn(), changeCredentials: vi.fn(), downloadAccountKey: vi.fn() }));
+const testState = vi.hoisted(() => ({
+  displayName: undefined as string | undefined,
+  signUp: vi.fn(),
+  continueWithoutEmail: vi.fn(),
+  logIn: vi.fn(),
+  importAccountKey: vi.fn(),
+  changeCredentials: vi.fn(),
+  downloadAccountKey: vi.fn(),
+}));
 
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
-  useAccount: () => (useDeviceReady() ? { signer: { privateKey: 'test-key' }, pkc: { createSigner: vi.fn() } } : undefined),
+  useAccount: () =>
+    useDeviceReady() ? { author: { displayName: testState.displayName }, signer: { privateKey: 'test-key' }, pkc: { createSigner: vi.fn() } } : undefined,
 }));
 vi.mock('../../hooks/use-sign-in', () => ({ ...testState, defaultAccountHost: () => 'accounts.example', KeyConflict: class extends Error {} }));
 vi.mock('react-i18next', async () => {
@@ -34,7 +43,7 @@ vi.mock('react-i18next', async () => {
   return {
     Trans: ({ components, i18nKey }: { components?: Record<number, React.ReactElement>; i18nKey: string }) =>
       components?.[1] ? ReactModule.cloneElement(components[1], {}, i18nKey) : i18nKey,
-    useTranslation: () => ({ t: (key: string) => key }),
+    useTranslation: () => ({ t: (key: string, options?: { date?: string }) => (options?.date ? `${key}:${options.date}` : key), i18n: { language: 'en' } }),
   };
 });
 
@@ -65,7 +74,9 @@ const getLabelText = (input: HTMLInputElement) => query<HTMLLabelElement>(`label
 describe('SignInModal', () => {
   beforeEach(() => {
     useDeviceReady.setState(true);
+    testState.displayName = undefined;
     testState.signUp.mockReset().mockResolvedValue({});
+    testState.continueWithoutEmail.mockReset().mockResolvedValue(undefined);
     testState.changeCredentials.mockReset().mockResolvedValue({});
     testState.logIn.mockReset().mockResolvedValue(undefined);
     useSignInModalStore.getState().close();
@@ -138,6 +149,30 @@ describe('SignInModal', () => {
     expect(useSignInModalStore.getState().mode).toBeUndefined();
   });
 
+  it('keeps the name an existing identity already has', async () => {
+    testState.displayName = 'Before accounts';
+    await render('signup');
+    expect(getInput('displayName').value).toBe('Before accounts');
+    await type('email', 'me@example.com');
+    await type('password', 'correct horse battery');
+    await submit();
+    expect(testState.signUp).toHaveBeenCalledWith(expect.objectContaining({ displayName: 'Before accounts' }));
+  });
+
+  it('continues without email once there is a display name', async () => {
+    await render('signup');
+    const skip = [...container.querySelectorAll('button')].find((button) => button.textContent === 'continue_without_email');
+    await act(async () => skip?.click());
+    expect(testState.continueWithoutEmail).not.toHaveBeenCalled();
+    expect(query('[role="alert"]')?.textContent).toBe('display_name_required');
+
+    await type('displayName', ' Tom ');
+    await act(async () => skip?.click());
+    expect(testState.continueWithoutEmail).toHaveBeenCalledWith('Tom');
+    expect(testState.signUp).not.toHaveBeenCalled();
+    expect(useSignInModalStore.getState().mode).toBeUndefined();
+  });
+
   it('shows profile recovery without submitting a successful registration twice', async () => {
     testState.signUp.mockResolvedValue({ profileError: 'host down' });
     await render('signup');
@@ -173,6 +208,26 @@ describe('SignInModal', () => {
     expect(query('[role="alert"]')?.textContent).toBe('email_taken');
     expect(query('[role="status"]')?.textContent).toBe('');
     expect(getInput('password').readOnly).toBe(false);
+    expect(useSignInModalStore.getState().mode).toBe('signup');
+  });
+
+  it("says why Forge refused a newcomer's connection, with the day it has room again", async () => {
+    const retryAt = Date.UTC(2027, 0, 15, 12) / 1000;
+    const day = new Date(retryAt * 1000).toLocaleDateString('en', { dateStyle: 'long' });
+    await render('signup');
+    await type('email', 'me@example.com');
+    await type('displayName', 'Tom');
+    await type('password', 'correct horse');
+    for (const [refusal, text] of [
+      [{ code: 'connection_restricted' }, 'signup_connection_restricted'],
+      [{ code: 'connection_check_unavailable' }, 'signup_connection_check_unavailable'],
+      [{ code: 'address_limit', retryAt }, `signup_address_limit:${day}`],
+      [{ code: 'address_limit' }, 'signup_address_limit_later'],
+    ] as const) {
+      testState.signUp.mockRejectedValueOnce(Object.assign(new Error('untrusted text'), refusal));
+      await submit();
+      expect(query('[role="alert"]')?.textContent).toBe(text);
+    }
     expect(useSignInModalStore.getState().mode).toBe('signup');
   });
 

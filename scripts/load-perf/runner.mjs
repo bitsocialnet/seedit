@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { bounded, freePort, withBrowser } from '../react-perf/browser.mjs';
 import config from './config.mjs';
+import { collectSamples } from './samples.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -34,7 +35,8 @@ if (options.help) {
       'Serves an existing production build (run `yarn build` first) and cold-loads each configured route in a fresh context',
       'with service workers blocked (CDP throttling does not reliably cover worker fetches). `blocked` aborts every request',
       'outside the app origin; `live` allows peer traffic.',
-      "--check fails when a configured region shifts between first paint and React's first commit, or when a route",
+      '--check stops at the first missing React commit and saves the failed run in load.json.',
+      "It also fails when a configured region shifts between first paint and React's first commit, or when a route",
       "marked staticShell does not show a shell identical to React's first frame (both in `blocked` mode). Shifts after",
       'the first commit (account and peer data arriving) are reported, not gated.',
     ].join('\n'),
@@ -325,7 +327,7 @@ async function loadOnce(browser, origin, route) {
       firstAppCommit: round(firstAppCommit),
       firstContent: round(data.firstContent),
       domContentLoaded: round(data.domContentLoaded),
-      paintToCommit: fcp === null ? null : round(Math.max(0, (firstAppCommit ?? fcp) - fcp)),
+      paintToCommit: fcp === null || firstAppCommit === null ? null : round(Math.max(0, firstAppCommit - fcp)),
       // Total blocking time until the app committed, the window a first visitor waits through.
       tbtToCommit: round(
         data.longTasks.filter((task) => firstAppCommit === null || task.time < firstAppCommit).reduce((total, task) => total + Math.max(0, task.duration - 50), 0),
@@ -375,14 +377,17 @@ try {
     interrupt.signal.addEventListener('abort', () => void browser.close().catch(() => {}), { once: true });
     report.browser = await browser.version();
     for (const route of routes) {
-      const runs = [];
-      for (let sample = 1; sample <= samples; sample += 1) {
-        const run = await loadOnce(browser, server.origin, route);
-        runs.push(run);
-        process.stderr.write(
-          `[load] ${route.name} #${sample}: fcp ${run.fcp} ms, app commit ${run.firstAppCommit} ms, content ${run.firstContent ?? '-'} ms, tbt ${run.tbtToCommit} ms, cls ${run.cls}, shifted before commit ${Object.keys(run.regionShifts.beforeCommit).join(',') || 'none'}, after ${Object.keys(run.regionShifts.afterCommit).join(',') || 'none'}\n`,
-        );
-      }
+      const { runs, missingCommit } = await collectSamples({
+        samples,
+        check: options.check,
+        load: async (sample) => {
+          const run = await loadOnce(browser, server.origin, route);
+          process.stderr.write(
+            `[load] ${route.name} #${sample}: fcp ${run.fcp} ms, app commit ${run.firstAppCommit} ms, content ${run.firstContent ?? '-'} ms, tbt ${run.tbtToCommit} ms, cls ${run.cls}, shifted before commit ${Object.keys(run.regionShifts.beforeCommit).join(',') || 'none'}, after ${Object.keys(run.regionShifts.afterCommit).join(',') || 'none'}\n`,
+          );
+          return run;
+        },
+      });
       const summary = {
         fcp: median(runs.map((run) => run.fcp)),
         firstAppCommit: median(runs.map((run) => run.firstAppCommit)),
@@ -398,6 +403,11 @@ try {
       };
       report.routes[route.name] = { summary, runs };
       console.log(`${route.name}: ${JSON.stringify(summary)}`);
+      if (missingCommit) {
+        failed = true;
+        console.error(`[load] ${route.name} #${runs.length}: React never committed. See load.json for the failed run and page errors.`);
+        break;
+      }
       if (options.check && summary.shiftedBeforeCommit.length) {
         failed = true;
         console.error(`[load] ${route.name}: regions moved before React's first commit: ${summary.shiftedBeforeCommit.join(', ')}`);

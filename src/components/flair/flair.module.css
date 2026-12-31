@@ -4,13 +4,11 @@
   line-height: 16px;
   border-radius: 2px;
   display: inline-block;
-  height: 16px;
-  overflow: hidden;
   padding: 0 4px;
-  text-overflow: ellipsis;
   vertical-align: middle;
-  white-space: nowrap;
-  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: min(28ch, 50vw);
 }
 
 .wrapper {
@@ -25,4 +23,71 @@
   border: 1px solid var(--flair-blank-border);
   border-radius: 2px;
   unicode-bidi: isolate;
+}
+
+.more {
+  display: none;
+  /* The modern title link covers its card. Keep only the disclosure above that link. */
+  position: relative;
+  z-index: 1;
+  padding: 1px 5px;
+  border: 1px solid var(--m-border, var(--flair-blank-border));
+  border-radius: var(--post-flair-radius, 0);
+  background: var(--m-surface-raised, var(--flair-blank-background));
+  color: var(--m-text-secondary, var(--flair-blank-color));
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.popup > span {
+  display: inline-block;
+  padding: 3px 6px;
+  margin: 2px;
+  border-radius: var(--post-flair-radius, 0);
+  background: var(--m-surface-raised, var(--flair-blank-background));
+  color: var(--m-text, var(--flair-blank-color));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Browsers without popovers show the extra flairs inline. */
+@supports not selector(:popover-open) {
+  .popup > span:first-child {
+    display: none;
+  }
+}
+
+@supports selector(:popover-open) {
+  .more {
+    display: inline-block;
+  }
+
+  .popup {
+    box-sizing: border-box;
+    max-width: min(24rem, 90vw);
+    max-height: 45vh;
+    padding: 6px;
+    margin: auto;
+    overflow: auto;
+    border: 1px solid var(--m-border, var(--border-contrast));
+    border-radius: var(--post-flair-popup-radius, 0);
+    background: var(--m-surface, var(--background));
+    box-shadow: var(--m-shadow, none);
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.4;
+  }
+
+  @supports (position-area: block-end) {
+    .popup {
+      inset: auto;
+      margin: 4px;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+  }
 }

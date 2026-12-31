@@ -1,0 +1,39 @@
+.anchor {
+  position: sticky;
+  top: calc(var(--m-header-height, 0px) + 10px);
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: 0;
+  pointer-events: none;
+}
+
+.anchor button {
+  pointer-events: auto;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.anchor button:disabled {
+  cursor: wait;
+}
+
+.classic {
+  color: var(--link);
+  background-color: var(--background-primary);
+  border: 1px solid var(--border-text);
+  font-size: 12px;
+}
+
+.modern {
+  color: var(--m-on-accent);
+  background-color: var(--m-accent);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--m-shadow);
+  font-size: 13px;
+}

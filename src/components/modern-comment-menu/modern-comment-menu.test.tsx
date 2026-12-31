@@ -17,6 +17,7 @@ const testState = vi.hoisted(() => ({
   setFlag: vi.fn(),
   update: vi.fn(),
   saveEdit: vi.fn(),
+  canSaveEdit: true,
   startCrosspost: vi.fn(),
   account: { author: { address: 'me' } } as Record<string, unknown>,
 }));
@@ -50,7 +51,7 @@ vi.mock('../../hooks/use-comment-moderation', () => ({
   }),
 }));
 vi.mock('../../hooks/use-comment-edit', () => ({
-  default: () => ({ options: { content: 'old text' }, update: testState.update, save: testState.saveEdit }),
+  default: () => ({ options: { content: 'old text' }, update: testState.update, save: testState.saveEdit, canSave: testState.canSaveEdit }),
 }));
 vi.mock('../../hooks/use-community-identifier', () => ({ getCommunityIdentifier: (address: string) => ({ name: address }) }));
 vi.mock('../modern-layout', () => ({ modernStyles: {} }));
@@ -188,6 +189,7 @@ describe('ModernCommentMenu', () => {
 describe('ModernEditForm', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testState.canSaveEdit = true;
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -196,6 +198,17 @@ describe('ModernEditForm', () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
+  });
+
+  it('keeps an invalid edit open even when the form is submitted directly', async () => {
+    testState.canSaveEdit = false;
+    const onClose = vi.fn();
+    await render(createElement(ModernEditForm, { cid: 'c', onClose }));
+    await act(async () => container.querySelector('form')!.requestSubmit());
+    expect(testState.saveEdit).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+    expect(container.textContent).toContain('empty_comment_alert');
   });
 
   it('saves the edit and closes, or closes without saving on cancel', async () => {

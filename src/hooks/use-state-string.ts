@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useClientsStates, useCommunity, useCommunitiesStates } from '@bitsocial/bitsocial-react-hooks';
-import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
+import { getCommunityIdentifier, useCommunityIdentifiers } from './use-community-identifier';
 
 interface CommentOrCommunity {
   state?: string;
@@ -90,7 +90,9 @@ export const useFeedStateString = (communityAddresses?: string[]): string | unde
   const singleCommunityFeedStateString = useStateString(community);
 
   // multiple community feed state string
-  const { states } = useCommunitiesStates({ communities: getCommunityIdentifiers(communityAddresses || []) });
+  // The aggregate hook also subscribes to each community. The single-community path never uses it.
+  const communities = useCommunityIdentifiers(communityAddress ? undefined : communityAddresses);
+  const { states } = useCommunitiesStates({ communities });
 
   const multipleCommunityFeedStateString = useMemo(() => {
     if (communityAddress) {

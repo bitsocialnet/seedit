@@ -25,6 +25,7 @@ interface ExpandoProps {
   nsfw?: boolean;
   number?: number;
   postOptions?: PostOptionResultsInput;
+  previewImageLinks?: boolean;
   quotedCids?: string[];
   removed?: boolean;
   showContent: boolean;
@@ -33,7 +34,13 @@ interface ExpandoProps {
 }
 
 const NO_GALLERY_MEDIA: GalleryMediaInfo[] = [];
-const getGalleryItemKey = ({ type, url }: GalleryMediaInfo) => `${type} ${url}`;
+const getMediaKey = ({ type, url }: CommentMediaInfo) => `${type} ${url}`;
+
+const expandedSize = ({ width, height, type }: CommentMediaInfo) => {
+  if (!width || !height) return;
+  const maxHeight = type === 'video' ? 50 : 80;
+  return { maxWidth: `min(100%, ${width}px, ${(width / height) * maxHeight}vh)`, aspectRatio: `auto ${width} / ${height}` };
+};
 
 const Expando = ({
   authorBanned,
@@ -49,6 +56,7 @@ const Expando = ({
   nsfw,
   number,
   postOptions,
+  previewImageLinks,
   quotedCids,
   removed,
   showContent,
@@ -59,9 +67,8 @@ const Expando = ({
   const { blurNsfwThumbnails, setBlurNsfwThumbnails, autoplayVideosOnComments, muteVideosOnComments } = useContentOptionsStore();
   const [hideContent, setHideContent] = useState(!expanded || blurNsfwThumbnails);
   const [alwaysShowNsfw, setAlwaysShowNsfw] = useState(false);
-  // Gallery items that failed to load, each replaced by a link to its file. Keyed by kind and URL: a gallery may list
-  // one file as both a picture and a video, and only the kind that cannot show it failed.
-  const [failedGalleryItems, setFailedGalleryItems] = useState<string[]>([]);
+  // One file may appear as both an image and a video. Only replace the kind that failed.
+  const [failedMedia, setFailedMedia] = useState(() => new Set<string>());
 
   // cover nsfw/spoiler media again whenever the expando collapses
   const [prevExpanded, setPrevExpanded] = useState(expanded);
@@ -84,30 +91,36 @@ const Expando = ({
 
   // A collapsed expando is only hidden, which does not stop its pictures loading, so gallery pictures wait until it
   // opens. Only the first video starts by itself, so a gallery of videos does not play them all at once.
-  const getMediaComponent = (mediaInfo: GalleryMediaInfo | undefined, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
-    // A gallery file's URL is shown nowhere else, so one that fails to load is replaced by a link to it.
-    const failureKey = isGalleryItem && mediaInfo ? getGalleryItemKey(mediaInfo) : undefined;
-    const onError = failureKey ? () => setFailedGalleryItems((keys) => (keys.includes(failureKey) ? keys : [...keys, failureKey])) : undefined;
-    if (mediaInfo?.type === 'image' || mediaInfo?.type === 'gif') {
-      return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} onError={onError} />;
-    } else if (mediaInfo?.type === 'video' && expanded) {
-      return <video src={`${mediaInfo.url}#t=0.001`} controls autoPlay={autoPlay && autoplayVideosOnComments} muted={muteVideosOnComments} onError={onError} />;
-    } else if (mediaInfo?.type === 'webpage' && mediaInfo?.thumbnail) {
-      return <img src={mediaInfo.thumbnail} alt='' />;
-    } else if (mediaInfo?.type === 'audio' && expanded) {
+  const getMediaComponent = (mediaInfo: GalleryMediaInfo, { isGalleryItem, autoPlay }: { isGalleryItem: boolean; autoPlay: boolean }) => {
+    const failureKey = getMediaKey(mediaInfo);
+    const onError = () => setFailedMedia((keys) => new Set(keys).add(failureKey));
+    if (mediaInfo.type === 'image' || mediaInfo.type === 'gif') {
+      return isGalleryItem && !expanded ? null : <img src={mediaInfo.url} alt={mediaInfo.alt ?? ''} style={expandedSize(mediaInfo)} onError={onError} />;
+    } else if (mediaInfo.type === 'video' && expanded) {
+      return (
+        <video
+          src={`${mediaInfo.url}#t=0.001`}
+          controls
+          autoPlay={autoPlay && autoplayVideosOnComments}
+          muted={muteVideosOnComments}
+          style={expandedSize(mediaInfo)}
+          onError={onError}
+        />
+      );
+    } else if (mediaInfo.type === 'audio' && expanded) {
       return <audio src={mediaInfo.url} controls onError={onError} />;
-    } else if (mediaInfo?.type === 'iframe' && expanded) {
+    } else if (mediaInfo.type === 'iframe' && expanded) {
       return <Embed url={mediaInfo.url} />;
     }
     return null;
   };
 
   // The link's media comes first, then the gallery items (BSIP-2).
-  const mediaItems: { href: string; isGalleryItem: boolean; mediaInfo: GalleryMediaInfo | undefined }[] = [
-    ...(link && commentMediaInfo?.type !== 'webpage' ? [{ href: link, isGalleryItem: false, mediaInfo: commentMediaInfo }] : []),
+  const mediaItems: { href: string; isGalleryItem: boolean; mediaInfo: GalleryMediaInfo }[] = [
+    ...(link && commentMediaInfo && commentMediaInfo.type !== 'webpage' ? [{ href: link, isGalleryItem: false, mediaInfo: commentMediaInfo }] : []),
     ...galleryMediaInfos.map((mediaInfo) => ({ href: mediaInfo.url, isGalleryItem: true, mediaInfo })),
   ];
-  const firstVideoIndex = mediaItems.findIndex(({ mediaInfo }) => mediaInfo?.type === 'video');
+  const firstVideoIndex = mediaItems.findIndex(({ mediaInfo }) => mediaInfo.type === 'video');
 
   const pageCommunityAddress = useParams().communityAddress;
   const isNsfwCommunity = useIsNsfwCommunity(pageCommunityAddress || '');
@@ -129,7 +142,7 @@ const Expando = ({
                 )}
               </>
             )}
-            {isGalleryItem && mediaInfo && failedGalleryItems.includes(getGalleryItemKey(mediaInfo)) ? (
+            {failedMedia.has(getMediaKey(mediaInfo)) ? (
               // The file cannot be shown, so the item is a plain link to its file, which opens instead of collapsing.
               <a href={href} target='_blank' rel='noopener noreferrer'>
                 {href}
@@ -160,7 +173,15 @@ const Expando = ({
       {(content || authorBanned) && showContent && (
         <div className={styles.usertext}>
           <div className={styles.markdown}>
-            {content && <Markdown content={content} enableFivechanQuotes={typeof number === 'number'} postOptions={postOptions} quotedCids={quotedCids} />}
+            {content && (
+              <Markdown
+                content={content}
+                previewImageLinks={previewImageLinks && expanded}
+                enableFivechanQuotes={typeof number === 'number'}
+                postOptions={postOptions}
+                quotedCids={quotedCids}
+              />
+            )}
             {authorBanned && <p className={styles.modReason}>{t('user_banned_for_this_post')}</p>}
             {removed && modEditReason && (
               <div className={styles.modReason}>

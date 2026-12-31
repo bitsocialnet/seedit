@@ -16,12 +16,17 @@
   margin-bottom: 40px;
 }
 
+.fields {
+  display: contents;
+}
+
 .content button, .content label {
   cursor: pointer;
 }
 
 .box {
   width: 514px;
+  max-width: calc(100% - 15px);
   background-color: var(--background-primary);
   padding: 10px 5px;
   font-size: large;
@@ -61,6 +66,11 @@
   margin-top: 5px;
   padding: 2px 0px 2px 8px;
   width: 500px;
+  max-width: calc(100% - 16px);
+}
+
+.boxInput select, .boxInput input {
+  max-width: 100%;
 }
 
 .boxInput input {
@@ -111,6 +121,7 @@
 
 .descriptionPreviewMarkdown {
   width: 300px;
+  max-width: 100%;
   word-wrap: break-word;
   font-size: 12px;
 }
@@ -336,27 +347,17 @@
   color: var(--red);
   margin: 5px;
 }
-@media (min-width: 640px) {
+@media (min-width: 641px) {
   .content {
     padding: 7px 5px 0px 5px;
   }
 
-  .infobar {
+  .sidebar ~ .infobar {
     max-width: calc(100% - 306px);
   }
-}
-
-@media (max-width: 853px) {
-  .box, .boxInput {
-    width: calc(100% - 315px);
-  }
-
-  .boxInput input {
-    width: calc(100% + 293px);
-  }
-
-  .infobar {
-    max-width: calc(100% - 306px);
+  /* Reserve the sidebar once. All of the controls inside the box use its remaining width. */
+  .sidebar ~ .fields .box, .sidebar ~ .saveOptions .box {
+    max-width: calc(100% - 315px);
   }
 }
 
@@ -369,16 +370,8 @@
     display: none;
   }
 
-  .box, .boxInput {
-    width: calc(100vw - 20px);
-  }
-
-  .boxInput input {
-    width: calc(100% - 20px);
-  }
-
-  .infobar {
-    max-width: 100%;
+  .box {
+    width: calc(100% - 15px);
   }
 }
 
@@ -389,6 +382,11 @@
 }
 
 .formattingHelpButton {
+  filter: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   margin: 4px 0 -1px auto;
   font-size: 11px;
   color: var(--text-primary);

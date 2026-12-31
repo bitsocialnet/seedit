@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url": "https://seedit.test/"}
 
 import { EventEmitter } from 'node:events';
 import * as React from 'react';
@@ -35,7 +36,7 @@ vi.mock('../../hooks/use-theme', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-type ChallengeEntryFixture = { challenge: string; type: string };
+type ChallengeEntryFixture = { challenge: string; type: string; caseInsensitive?: boolean };
 
 // pkc-js 0.0.152 CHALLENGE messages key the pending challenges by challenge index, so keys can be sparse.
 const createChallengeMessage = (challenges: Record<string, ChallengeEntryFixture>, publishChallengeAnswers = vi.fn(), content = 'challenge post') =>
@@ -229,6 +230,66 @@ describe('ChallengeModal', () => {
     expect(iframe.publication.publishChallengeAnswers).not.toHaveBeenCalled();
   });
 
+  it('refuses a challenge on the app origin and moves on without sending answers', async () => {
+    const abandon = vi.fn();
+    const publishChallengeAnswers = vi.fn();
+    const alert = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      useChallengesStore.getState().addChallenge(createIframeChallenge('https://SEEDIT.test:443/iframe/session-123', publishChallengeAnswers), abandon);
+      useChallengesStore.getState().addChallenge(createChallenge('second prompt'));
+      await renderModal();
+      await clickButton('open');
+
+      expect(container.querySelector('iframe')).toBeNull();
+      expect(alert).toHaveBeenCalledOnce();
+      expect(abandon).toHaveBeenCalledOnce();
+      expect(publishChallengeAnswers).not.toHaveBeenCalled();
+      expect(container.textContent).toContain('second prompt');
+    } finally {
+      alert.mockRestore();
+      error.mockRestore();
+    }
+  });
+
+  it('keeps accepting an HTTPS provider on another origin, even on the same host', async () => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://seedit.test:444/iframe/session-123'));
+    await renderModal();
+    await clickButton('open');
+
+    const iframe = container.querySelector('iframe');
+    expect(new URL(iframe?.src ?? '').origin).toBe('https://seedit.test:444');
+  });
+
+  it('can confirm and cancel a URL containing a literal percent sign', async () => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://check.test/iframe/sample?progress=25%'));
+    await renderModal();
+
+    expect(container.textContent).toContain('https://check.test/iframe/sample?progress=25%');
+    await clickButton('cancel');
+    expect(useChallengesStore.getState().challenges).toHaveLength(0);
+  });
+
+  it('waits for the challenge document to load before sending the theme', async () => {
+    const frame = vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue(window);
+    const post = vi.spyOn(window, 'postMessage').mockImplementation(() => {});
+    try {
+      useChallengesStore.getState().addChallenge(createIframeChallenge('https://check.test/iframe/sample'));
+      await renderModal();
+      await clickButton('open');
+
+      expect(post).not.toHaveBeenCalled();
+      await act(async () => {
+        container.querySelector('iframe')?.dispatchEvent(new Event('load'));
+      });
+      expect(post).toHaveBeenCalledOnce();
+      expect(post).toHaveBeenCalledWith({ type: 'bitsocial-theme', theme: 'light', source: 'bitsocial-seedit' }, 'https://check.test');
+    } finally {
+      post.mockRestore();
+      frame.mockRestore();
+    }
+  });
+
   it('shows only the trusted Spamblocker hostname in the confirmation', async () => {
     useChallengesStore.getState().addChallenge(createIframeChallenge('https://spamblocker.bitsocial.net/api/v1/iframe/session-123?token=large-token'));
 
@@ -237,6 +298,14 @@ describe('ChallengeModal', () => {
     expect(container.textContent).toContain('wants to open spamblocker.bitsocial.net');
     expect(container.textContent).not.toContain('/api/v1/iframe/session-123');
     expect(container.textContent).not.toContain('large-token');
+  });
+
+  it('shows a custom port without revealing the details of a trusted provider URL', async () => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://spamblocker.bitsocial.net:444/iframe/session-123'));
+    await renderModal();
+
+    expect(container.textContent).toContain('wants to open spamblocker.bitsocial.net:444');
+    expect(container.textContent).not.toContain('session-123');
   });
 
   it('keeps the full confirmation URL for untrusted challenge providers', async () => {
@@ -312,6 +381,26 @@ describe('ChallengeModal', () => {
     expect(useChallengesStore.getState().challenges).toHaveLength(0);
   });
 
+  it('only explains case folding on the active challenge, preserving answers exactly as typed', async () => {
+    const publish = vi.fn();
+    useChallengesStore
+      .getState()
+      .addChallenge(
+        createChallengeMessage({ '2': { challenge: 'first', type: 'text/plain', caseInsensitive: true }, '8': { challenge: 'second', type: 'text/plain' } }, publish),
+      );
+    await renderModal();
+    const input = container.querySelector('input')!;
+    const description = input.getAttribute('aria-describedby');
+    expect(description && document.getElementById(description)?.textContent).toBe('challenge_case_insensitive');
+    await enterAnswer('AbC');
+    await clickButton('next');
+    expect(container.textContent).not.toContain('challenge_case_insensitive');
+    expect(container.querySelector('input')?.getAttribute('aria-describedby')).toBeNull();
+    await enterAnswer('DeF');
+    await clickButton('submit');
+    expect(publish).toHaveBeenCalledWith({ '2': 'AbC', '8': 'DeF' });
+  });
+
   it('walks sparse challenge keys in numeric order and submits answers keyed by challenge index', async () => {
     const publishChallengeAnswers = vi.fn();
     useChallengesStore.getState().addChallenge(
@@ -328,13 +417,21 @@ describe('ChallengeModal', () => {
 
     expect(container.textContent).toContain('first prompt');
     expect(container.textContent).toContain('1/3');
+    const controls = () => Array.from(container.querySelectorAll('button'), (button) => button.textContent);
+    expect(controls()).toEqual(['next', 'cancel']);
     await enterAnswer('one');
     await clickButton('next');
     expect(container.textContent).toContain('second prompt');
     expect(container.textContent).toContain('2/3');
+    expect(controls()).toEqual(['next', 'previous', 'cancel']);
+    await clickButton('previous');
+    expect(container.querySelector('input')?.value).toBe('one');
+    expect(controls()).toEqual(['next', 'cancel']);
+    await clickButton('next');
     await enterAnswer('two');
     await clickButton('next');
     expect(container.textContent).toContain('third prompt');
+    expect(controls()).toEqual(['submit', 'previous', 'cancel']);
     await enterAnswer('three');
     await clickButton('submit');
 
@@ -437,11 +534,12 @@ describe('ChallengeModal', () => {
       expect(dialog?.getAttribute('aria-modal')).toBe('true');
       expect(document.getElementById(dialog?.getAttribute('aria-labelledby') ?? '')?.textContent).toBe('challenge_from');
       expect(container.textContent).toContain('1/2');
-      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'previous', 'next']);
+      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'next']);
 
       await enterAnswer('one');
       await clickButton('next');
       expect(container.textContent).toContain('second prompt');
+      expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['cancel', 'previous', 'submit']);
       await enterAnswer('two');
       await clickButton('submit');
 

@@ -28,6 +28,7 @@ const testState = vi.hoisted(() => ({
   feed: [] as CommentFixture[],
 }));
 
+vi.mock('@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js', () => ({ default: vi.fn() }));
 vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   useAuthorComments: (options: Record<string, unknown>) => {
     testState.historyOptions = options;

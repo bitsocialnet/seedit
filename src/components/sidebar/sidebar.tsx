@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Comment, useAccount, useBlock, Role, Community, useCommunityStats, usePkcRpcSettings } from '@bitsocial/bitsocial-react-hooks';
 import { getPostScore } from '../../lib/utils/post-utils';
+import ModerationTeamLink, { MODERATOR_PREVIEW_SIZE, getModerationTeam } from '../moderation-team-link';
+import { isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getFormattedDate, getFormattedTimeDuration, getFormattedTimeAgo } from '../../lib/utils/time-utils';
 import { findCommunityCreator } from '../../lib/utils/user-utils';
 import { isStaticShellFrame } from '../../lib/utils/static-shell-utils';
@@ -43,6 +45,7 @@ import LoadingEllipsis from '../loading-ellipsis';
 import Markdown from '../markdown';
 import SearchBar from '../search-bar';
 import SubscribeButton from '../subscribe-button';
+import CommunityAuthorFlair from '../author-flair';
 import DirectoryAutoSwitchControl from '../directory-auto-switch-control';
 import { Version } from '../version';
 import styles from './sidebar.module.css';
@@ -75,23 +78,25 @@ const getFirstSubtitleIndexes = (subtitleCount: number): [number | undefined, nu
   subtitleCount > 1 ? 1 : undefined,
 ];
 
-const ModeratorsList = ({ roles }: { roles: Record<string, Role> }) => {
+const ModeratorsList = ({ roles, communityAddress }: { roles: Record<string, Role>; communityAddress: string }) => {
   const { t } = useTranslation();
-  const rolesList = roles ? Object.entries(roles).map(([address, { role }]) => ({ address, role })) : [];
+  const team = getModerationTeam(roles);
+  if (!team.length) return null;
 
   return (
     <div className={styles.list}>
       <div className={styles.listTitle}>{t('moderators')}</div>
       <ul className={`${styles.listContent} ${styles.modsList}`}>
-        {rolesList.map(({ address }) => (
+        {team.slice(0, MODERATOR_PREVIEW_SIZE).map(([address]) => (
           <li key={address}>
             <Link to={getProfilePath(address)} title={address}>
               u/{getShortDisplayAddress(address)}
             </Link>
           </li>
         ))}
-        {/* TODO: https://github.com/bitsocialnet/seedit/issues/274
-         <li className={styles.listMore}>{t('about_moderation')} »</li> */}
+        <li className={styles.listMore}>
+          <ModerationTeamLink address={communityAddress} count={team.length} />
+        </li>
       </ul>
     </div>
   );
@@ -151,7 +156,6 @@ interface SidebarProps {
   communityAddress?: string;
   directoryCode?: SeeditDirectoryCode;
   directoryRevision?: number;
-  isSubCreatedButNotYetPublished?: boolean;
   settings?: any;
   community?: Community;
   reset?: () => void;
@@ -184,17 +188,17 @@ const Footer = () => {
   );
 };
 
-const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, isSubCreatedButNotYetPublished, settings, community, reset }: SidebarProps) => {
+const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, settings, community, reset }: SidebarProps) => {
   const { t } = useTranslation();
   const { address: loadedCommunityAddress, createdAt, description, roles, rules, title, updatedAt } = community || {};
   const address = loadedCommunityAddress || communityAddress;
   const { allActiveUserCount, hourActiveUserCount } = useCommunityStats(address ? { community: getCommunityIdentifier(address) } : undefined);
-  const { isOffline, offlineTitle } = useIsCommunityOffline(community || {});
+  const { isOffline, isOnlineStatusLoading, offlineTitle } = useIsCommunityOffline(community || {});
+  const publishing = isCommunityPublishing(community);
+  const loading = publishing || isOnlineStatusLoading;
   const onlineNotice = t('users_online', { count: hourActiveUserCount || 0 });
   const offlineNotice = updatedAt ? t('posts_last_synced', { dateAgo: getFormattedTimeAgo(updatedAt) }) : offlineTitle;
   const onlineStatus = !isOffline ? onlineNotice : offlineNotice;
-
-  const subCreatedButNotYetPublishedStatus = <LoadingEllipsis string='Publishing community over IPFS' />;
 
   const location = useLocation();
   const params = useParams();
@@ -271,7 +275,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
   };
 
   const account = useAccount();
-  const moderatorRole = roles?.[account.author?.address]?.role;
+  const moderatorRole = account?.author?.address ? roles?.[account.author.address]?.role : undefined;
   const isOwner = !!settings;
 
   const communitySubtitles = useCommunitySubtitles();
@@ -354,12 +358,20 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
               <span className={styles.subscribeButton}>
                 <SubscribeButton address={address} directoryCode={directoryCode} directoryRevision={directoryRevision} />
               </span>
-              <span className={styles.subscribers}>{t('members_count', { count: allActiveUserCount })}</span>
+              {!loading && <span className={styles.subscribers}>{t('members_count', { count: allActiveUserCount })}</span>}
             </div>
             {directoryCode && address && <DirectoryAutoSwitchControl directoryCode={directoryCode} openedAddress={address} />}
             <div className={styles.onlineLine}>
-              <span className={`${styles.onlineIndicator} ${!isOffline ? styles.online : styles.offline}`} title={!isOffline ? t('online') : t('offline')} />
-              <span>{isSubCreatedButNotYetPublished ? subCreatedButNotYetPublishedStatus : onlineStatus}</span>
+              {loading ? (
+                <span role='status'>
+                  <LoadingEllipsis string={t(publishing ? 'publishing_community' : 'loading')} />
+                </span>
+              ) : (
+                <>
+                  <span className={`${styles.onlineIndicator} ${!isOffline ? styles.online : styles.offline}`} title={!isOffline ? t('online') : t('offline')} />
+                  <span>{onlineStatus}</span>
+                </>
+              )}
               {moderatorRole && (
                 <div className={styles.moderatorStatus}>
                   {moderatorRole === 'moderator' ? t('you_are_moderator') : moderatorRole === 'admin' ? t('you_are_admin') : t('you_are_owner')}
@@ -367,6 +379,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
               )}
             </div>
             <CommunityReachabilityAlert className={styles.reachabilityAlert} isHostedHere={isOwner} />
+            {community?.features?.authorFlairs === true && <CommunityAuthorFlair community={community} />}
             {description && description.length > 0 && (
               <div>
                 {title && title.length > 0 && (
@@ -425,7 +438,7 @@ const Sidebar = ({ comment, communityAddress, directoryCode, directoryRevision, 
           {subtitle1 && <div className={styles.createCommunitySubtitle}>{subtitle1}</div>}
           {subtitle2 && <div className={styles.createCommunitySubtitle}>{subtitle2}</div>}
         </div>
-        {roles && Object.keys(roles).length > 0 && <ModeratorsList roles={roles} />}
+        {address && roles && Object.keys(roles).length > 0 && <ModeratorsList roles={roles} communityAddress={address} />}
         {(!(isMobile && isInHomeAboutView) || isInCommunityAboutView || isInPostPageAboutView) && <Footer />}
         {address && !(moderatorRole || isOwner) && (
           <div className={styles.readOnlySettingsLink}>

@@ -1,3 +1,7 @@
+.fields {
+  display: contents;
+}
+
 .subheading {
   display: inline-block;
   margin-top: 4px;

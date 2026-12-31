@@ -105,6 +105,26 @@ describe('Profile', () => {
     container.remove();
   });
 
+  it('identifies the active profile tab and preserves the displayed author identity', async () => {
+    await render('/u/alice.bso');
+    expect(document.title).toBe('overview : Alice (u/alice.bso)');
+    await render('/u/alice.bso/comments');
+    expect(document.title).toBe('comments : Alice (u/alice.bso)');
+    testState.profile = { ...ownProfile(), displayName: undefined };
+    await render('/u/alice.bso/saved');
+    expect(document.title).toBe('saved : u/alice.bso');
+  });
+
+  it('offers backup settings only on the local account profile', async () => {
+    testState.profile.localAccountId = 'local-account';
+    await render('/u/alice.bso');
+    expect(container.textContent).toContain('local_account_backup_notice');
+    expect(container.querySelector('a[href="/settings#exportAccount"]')).toBeTruthy();
+    testState.profile = otherProfile();
+    await render('/u/bob.bso');
+    expect(container.textContent).not.toContain('local_account_backup_notice');
+  });
+
   it("links the account's own profile to posting to it and customizing it", async () => {
     await render('/u/alice.bso');
     expect(container.querySelector('a[href="/s/alice.bso/submit"]')?.textContent).toBe('submit_post');

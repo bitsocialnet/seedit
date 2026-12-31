@@ -19,8 +19,15 @@ export const getFeedSortType = (sortType: string): string => (sortType === 'top'
 export const isLegacyTopRoute = (sortType?: string): boolean => sortType === legacyTopSortType;
 
 export const getCanonicalTopPath = (pathname: string, search = ''): string => {
-  const legacySegment = `/${legacyTopSortType}`;
-  const segmentIndex = pathname.lastIndexOf(legacySegment);
-  if (segmentIndex === -1) return `${pathname}${search}`;
-  return `${pathname.slice(0, segmentIndex)}/top${pathname.slice(segmentIndex + legacySegment.length)}${search}`;
+  // Router decodes the sort parameter. Match the same segment without rewriting the community's address.
+  const segments = pathname.split('/');
+  const index = segments.findLastIndex((segment) => {
+    try {
+      return decodeURIComponent(segment) === legacyTopSortType;
+    } catch {
+      return false;
+    }
+  });
+  if (index !== -1) segments[index] = 'top';
+  return segments.join('/') + search;
 };

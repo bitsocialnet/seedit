@@ -11,6 +11,8 @@ const testState = vi.hoisted(() => ({
   retry: vi.fn(),
   saveAgain: vi.fn(),
   saved: false,
+  moderator: false,
+  block: vi.fn(),
   saveComment: vi.fn(),
   unsaveComment: vi.fn(),
 }));
@@ -19,7 +21,6 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) =>
       ({
-        feature_not_available_yet: 'This feature is not available yet.',
         post_no_comments: 'comment',
       })[key] ?? key,
   }),
@@ -29,7 +30,8 @@ vi.mock('@bitsocial/bitsocial-react-hooks', () => ({
   createCrosspost: vi.fn(() => ({ cid: 'comment-cid', comment: {} })),
   useAccount: vi.fn(() => ({ author: { address: 'account-author' } })),
   useComment: vi.fn(),
-  useCommunity: vi.fn(() => ({ roles: {} })),
+  useBlock: () => ({ blocked: false, block: testState.block, unblock: vi.fn() }),
+  useCommunity: vi.fn(() => ({ roles: testState.moderator ? { 'account-author': { role: 'moderator' } } : {} })),
   useSaveComment: vi.fn(() => ({
     saved: testState.saved,
     saveComment: testState.saveComment,
@@ -48,7 +50,6 @@ vi.mock('../../hooks/use-failed-comment-actions', () => ({
     saveAgain: comment.state !== 'failed' ? testState.saveAgain : undefined,
   }),
 }));
-vi.mock('./hide-menu', () => ({ default: () => <li>hide</li> }));
 vi.mock('./edit-menu', () => ({ default: () => <li>edit</li> }));
 vi.mock('./mod-menu', () => ({ default: () => <li>mod</li> }));
 
@@ -71,6 +72,8 @@ describe('CommentTools', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     testState.saved = false;
+    testState.moderator = false;
+    testState.block.mockReset();
     testState.saveComment.mockReset();
     testState.unsaveComment.mockReset();
   });
@@ -82,11 +85,125 @@ describe('CommentTools', () => {
     vi.restoreAllMocks();
   });
 
-  it('orders save before hide and crosspost after report', async () => {
+  it('shows working actions without offering the unavailable report button', async () => {
     await renderTools();
 
     const actions = Array.from(container.querySelectorAll('li')).map((element) => element.textContent);
-    expect(actions).toEqual(['comment', 'share', 'save', 'hide', 'report', 'crosspost']);
+    expect(actions).toEqual(['comment', 'share', 'save', 'hide', 'crosspost']);
+  });
+
+  it.each(['removed', 'deleted'] as const)('keeps a read-only link to the discussion when a post becomes %s', async (state) => {
+    await renderTools();
+    const previousLink = container.querySelector('a')?.getAttribute('href');
+    expect(previousLink).toBe('/s/community.bso/comments/comment-cid');
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid='comment-cid' communityAddress='community.bso' replyCount={3} deleted={state === 'deleted'} removed={state === 'removed'} />
+        </MemoryRouter>,
+      );
+    });
+
+    expect(container.textContent).toContain(state);
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(previousLink);
+    expect(container.querySelector('a')?.textContent).toBe('3 post_comments');
+    expect(container.querySelectorAll('li')).toHaveLength(2);
+    expect(container.querySelector('button')).toBeNull();
+    expect(container.textContent).not.toMatch(/share|save|hide|crosspost|report|mod/);
+  });
+
+  it('does not make a broken link for a deleted post with no CID', async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid='' communityAddress='community.bso' deleted />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.textContent).toBe('deleted');
+    expect(container.querySelector('a')).toBeNull();
+  });
+
+  it('preserves the reply policy and moderator controls for removed posts', async () => {
+    const show = async (isReply: boolean, deleted = false) => {
+      await act(async () => {
+        root.render(
+          <MemoryRouter>
+            <CommentTools cid='comment-cid' communityAddress='community.bso' isReply={isReply} deleted={deleted} removed />
+          </MemoryRouter>,
+        );
+      });
+    };
+    await show(true);
+    expect(container.textContent).toBe('');
+    testState.moderator = true;
+    await show(false);
+    expect(container.textContent).toContain('mod');
+    await show(false, true);
+    expect(container.textContent).toContain('deleted');
+    expect(container.textContent).not.toContain('mod');
+  });
+
+  it.each([
+    { kind: 'post', isReply: false, isSingleReply: false },
+    { kind: 'thread reply', isReply: true, isSingleReply: false },
+    { kind: 'single reply', isReply: true, isSingleReply: true },
+  ])('delays $kind actions until they have a CID without dropping draft recovery', async ({ isReply, isSingleReply }) => {
+    testState.moderator = true;
+    const showReplyForm = vi.fn();
+    const renderPublication = (state: 'pending' | 'failed' | 'succeeded') =>
+      act(async () => {
+        const cid = state === 'succeeded' ? 'published' : undefined;
+        root.render(
+          <MemoryRouter>
+            <CommentTools
+              author={{ address: 'account-author' }}
+              cid={cid}
+              comment={{ cid, index: 0, state, publishingState: state }}
+              communityAddress='community.bso'
+              failed={state === 'failed'}
+              index={0}
+              isReply={isReply}
+              isSingleReply={isSingleReply}
+              postCid={isReply ? 'root' : undefined}
+              parentCid={isReply ? 'parent' : undefined}
+              showReplyForm={showReplyForm}
+            />
+          </MemoryRouter>,
+        );
+      });
+    const readLinks = () => Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'));
+    await renderPublication('pending');
+    expect(readLinks()).toEqual(isReply ? [] : ['/profile/0']);
+    expect(container.textContent).not.toMatch(/share|edit|delete|hide|reply_reply|permalink|save|mod|crosspost/);
+    if (!isReply) expect(container.textContent).toContain('pending');
+
+    await renderPublication('failed');
+    expect(readLinks()).toEqual([]);
+    expect(Array.from(container.querySelectorAll('button')).map((button) => button.textContent)).toEqual(['retry_publish', 'abandon_publish']);
+    expect(container.textContent).not.toMatch(/share|edit|delete|hide|reply_reply|permalink|save|mod|crosspost/);
+
+    await renderPublication('succeeded');
+    expect(readLinks()[0]).toBe('/s/community.bso/comments/published');
+    for (const action of ['edit', 'hide', 'mod', 'save']) expect(container.textContent).toContain(action);
+    if (isReply) {
+      const reply = Array.from(container.querySelectorAll('button')).find((item) => item.textContent === 'reply_reply');
+      await act(async () => reply?.click());
+      expect(showReplyForm).toHaveBeenCalledOnce();
+    }
+    if (isSingleReply) expect(readLinks()).toContain('/s/community.bso/comments/root');
+  });
+
+  it('does not generate a pending post link from a missing account index', async () => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid={undefined} communityAddress='community.bso' />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.querySelector('a')).toBeNull();
+    expect(container.textContent).not.toMatch(/share|edit|delete|hide|save|mod|crosspost/);
   });
 
   it('toggles between save and unsave actions', async () => {
@@ -105,12 +222,23 @@ describe('CommentTools', () => {
     expect(testState.unsaveComment).toHaveBeenCalledOnce();
   });
 
+  it.each(['pending', 'failed'])('explains the %s edit label', async (editState) => {
+    await act(async () => {
+      root.render(
+        <MemoryRouter>
+          <CommentTools cid='comment-cid' communityAddress='community.bso' editState={editState} />
+        </MemoryRouter>,
+      );
+    });
+    expect(container.querySelector(`[title="${editState}_edit_info"]`)?.textContent).toBe(`${editState}_edit`);
+  });
+
   it('labels only the account post without a CID as pending, not a post that is loading or failed to load', async () => {
     const renderPostWithoutCid = (props: { index?: number; failed?: boolean; comment?: { state: string; publishingState: string } }) =>
       act(async () => {
         root.render(
           <MemoryRouter>
-            <CommentTools cid={undefined as unknown as string} communityAddress='community.bso' {...props} />
+            <CommentTools cid={undefined} communityAddress='community.bso' {...props} />
           </MemoryRouter>,
         );
       });
@@ -135,7 +263,7 @@ describe('CommentTools', () => {
         <MemoryRouter>
           <CommentTools
             author={{ address: 'account-author' }}
-            cid={undefined as unknown as string}
+            cid={undefined}
             comment={{ index: 2, state: 'failed' }}
             communityAddress='community.bso'
             failed
@@ -165,7 +293,7 @@ describe('CommentTools', () => {
     await act(() =>
       root.render(
         <MemoryRouter>
-          <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} isReply />
+          <CommentTools cid={undefined} comment={comment} communityAddress='community.bso' index={2} isReply />
         </MemoryRouter>,
       ),
     );
@@ -185,7 +313,7 @@ describe('CommentTools', () => {
         const comment = { accountId, publishAttemptId, index: 2, state: failed ? 'failed' : 'pending', publishingState: failed ? 'failed' : 'cancellation-pending' };
         root.render(
           <MemoryRouter>
-            <CommentTools cid={undefined as unknown as string} comment={comment} communityAddress='community.bso' index={2} failed={failed} isReply />
+            <CommentTools cid={undefined} comment={comment} communityAddress='community.bso' index={2} failed={failed} isReply />
           </MemoryRouter>,
         );
       });
@@ -218,13 +346,19 @@ describe('CommentTools', () => {
     expect(testState.retry).toHaveBeenCalledTimes(2);
   });
 
-  it('alerts that reporting is not available yet', async () => {
-    const alert = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+  it('keeps blocking available under Hide without offering a report that cannot be sent', async () => {
     await renderTools();
+    const hide = Array.from(container.querySelectorAll('span')).find((element) => element.textContent === 'hide');
+    await act(async () => hide?.click());
+    expect(container.textContent).not.toContain('report');
+    const block = Array.from(container.querySelectorAll('div')).find((element) => element.textContent === 'hide post');
+    await act(async () => block?.click());
+    expect(testState.block).toHaveBeenCalledOnce();
+  });
 
-    const reportButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === 'report');
-    await act(async () => reportButton?.click());
-
-    expect(alert).toHaveBeenCalledWith('This feature is not available yet.');
+  it('keeps moderation controls available to moderators', async () => {
+    testState.moderator = true;
+    await renderTools();
+    expect(Array.from(container.querySelectorAll('li')).map((element) => element.textContent)).toContain('mod');
   });
 });

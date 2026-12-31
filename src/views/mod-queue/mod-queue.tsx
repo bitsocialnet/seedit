@@ -19,7 +19,7 @@ interface QueueFooterContext {
 
 const QueueFooter = ({ context: { communityAddresses, feedLength, hasMore } }: { context: QueueFooterContext }) => {
   const { t } = useTranslation();
-  const feedStateString = useFeedStateString(communityAddresses);
+  const feedStateString = useFeedStateString(hasMore ? communityAddresses : undefined);
   let content = null;
   if (communityAddresses.length === 0) content = <span className={styles.notModerator}>{t('not_moderator')}</span>;
   else if (hasMore) content = <LoadingEllipsis string={feedStateString || t('loading_feed')} />;

@@ -88,6 +88,17 @@ describe('Settings content-option subscriptions', () => {
     vi.useRealTimers();
   });
 
+  it('starts with community artwork off and saves only an explicit choice', async () => {
+    const checkbox = getCheckbox('show_classic_community_appearance');
+    expect(checkbox.checked).toBe(false);
+    expect(document.getElementById(checkbox.getAttribute('aria-describedby')!)?.textContent).toBe('community_appearance_privacy');
+    await act(async () => checkbox.click());
+    expect(useContentOptionsStore.getState().showCommunityAppearance).toBe(true);
+    expect(JSON.parse(localStorage.getItem('content-options')!).state.showCommunityAppearance).toBe(true);
+    await act(async () => checkbox.click());
+    expect(useContentOptionsStore.getState().showCommunityAppearance).toBe(false);
+  });
+
   it('updates feed, media, and community controls without rendering unrelated settings sections', async () => {
     expect(getCheckbox('auto_hide_topbar_while_scrolling').disabled).toBe(true);
     await act(async () => getCheckbox('enable_infinite_feed').click());

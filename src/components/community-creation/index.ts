@@ -1,1 +1,1 @@
-export { CommunityDirectory, CommunitySignIn, CreationOptions, CreatedCommunityLinks, ForgeCommunityHosting } from './community-creation';
+export { CommunityDirectory, CommunitySignIn, CreationOptions, CreatedCommunityLinks, ForgeCommunityHosting, PostLinkRules } from './community-creation';

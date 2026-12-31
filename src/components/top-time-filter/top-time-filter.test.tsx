@@ -52,12 +52,12 @@ describe('TopTimeFilter', () => {
       root.render(
         createElement(
           MemoryRouter,
-          { initialEntries: ['/s/example.bso/top/all?q=test'] },
+          { initialEntries: ['/s/example.bso/top?q=test&t=all'] },
           createElement(
             Routes,
             null,
             createElement(Route, {
-              path: '/s/:communityAddress/:sortType/:timeFilterName',
+              path: '/s/:communityAddress/:sortType/:timeFilterName?',
               element: createElement(TopTimeFilter, { selectedTimeFilterName: 'all', sessionKey: 'test-top-filter' }),
             }),
           ),
@@ -70,7 +70,7 @@ describe('TopTimeFilter', () => {
     expect(Array.from(container.querySelectorAll('a')).map((link) => link.textContent)).toEqual(['past hour', 'past 24 hours', 'past week', 'past month', 'past year']);
 
     const pastWeekLink = Array.from(container.querySelectorAll('a')).find((link) => link.textContent === 'past week');
-    expect(pastWeekLink?.getAttribute('href')).toBe('/s/example.bso/top/1w?q=test');
+    expect(pastWeekLink?.getAttribute('href')).toBe('/s/example.bso/top?q=test&t=1w');
     await act(() => pastWeekLink?.click());
     expect(sessionStorage.getItem('test-top-filter')).toBe('1w');
   });

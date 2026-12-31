@@ -8,7 +8,9 @@ import type { SeeditDirectoryCode } from '../../lib/utils/directory-codes';
 import { getFormattedTimeDuration } from '../../lib/utils/time-utils';
 import { getProfilePath } from '../../lib/utils/view-utils';
 import Markdown from '../markdown';
+import CommunityAuthorFlair from '../author-flair';
 import ModernCommunityAvatar from '../modern-community-avatar';
+import ModerationTeamLink, { MODERATOR_PREVIEW_SIZE, getModerationTeam } from '../moderation-team-link';
 import { ModernRailSection, modernStyles } from '../modern-layout';
 import styles from './modern-community-about.module.css';
 
@@ -49,7 +51,7 @@ interface ModernCommunityAboutProps {
 const ModernCommunityAbout = ({ community, communityAddress, showIdentity }: ModernCommunityAboutProps) => {
   const { t } = useTranslation();
   const { createdAt, description, roles, rules, title } = community || {};
-  const moderators = Object.entries(roles || {}) as [string, { role?: string }][];
+  const moderators = getModerationTeam(roles);
   const displayAddress = getDisplayAddress(community?.shortAddress || communityAddress);
 
   return (
@@ -67,6 +69,7 @@ const ModernCommunityAbout = ({ community, communityAddress, showIdentity }: Mod
             <ModernJoinButton address={communityAddress} />
           </div>
         )}
+        {community?.features?.authorFlairs === true && <CommunityAuthorFlair community={community} />}
         {description && (
           <div className={styles.description}>
             <Markdown content={description} />
@@ -95,14 +98,17 @@ const ModernCommunityAbout = ({ community, communityAddress, showIdentity }: Mod
       {moderators.length > 0 && (
         <ModernRailSection title={<span className={modernStyles.sentenceCase}>{t('moderators')}</span>}>
           <ul className={styles.moderators}>
-            {moderators.map(([address, { role }]) => (
+            {moderators.slice(0, MODERATOR_PREVIEW_SIZE).map(([address, { role }]) => (
               <li key={address}>
                 <Link to={getProfilePath(address)} className={styles.moderator} title={address}>
                   u/{getDisplayAddress(address)}
                 </Link>
-                {role && <span className={styles.role}>{role}</span>}
+                <span className={styles.role}>{t(role)}</span>
               </li>
             ))}
+            <li>
+              <ModerationTeamLink className={styles.settingsLink} address={communityAddress} count={moderators.length} />
+            </li>
           </ul>
         </ModernRailSection>
       )}

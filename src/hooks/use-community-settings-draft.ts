@@ -1,29 +1,49 @@
+import { useState } from 'react';
+import type { AppearanceField } from '../lib/utils/community-appearance';
 import type { Role } from '@bitsocial/bitsocial-react-hooks';
 import {
   getChallengesOptions,
   getDefaultChallengeName,
+  getExcludeAddresses,
+  parseExcludeAddresses,
   removeChallengeAt,
   type ChallengeExclude,
   type ChallengeSetting,
   type OfferedChallenges,
 } from '../lib/utils/challenge-settings-utils';
+import { getDisplayAddress } from '../lib/utils/address-utils';
 import { MAX_GALLERY_ITEMS } from '../lib/utils/media-utils';
 import type { Roles } from '../lib/utils/user-utils';
 import useCommunitySettingsStore from '../stores/use-community-settings-store';
 
 // Each hook reads one field of the community settings draft, so editing one field leaves the others' editors alone.
 
-/** The profile picture in the shared settings draft; pkc-js replaces suggested as one object. */
-export const useProfileAvatarDraft = () => {
+/** Preserve commas and spaces while typing, but discard text that belongs to a removed exclusion group. */
+export const useChallengeAddressDraft = (exclude: ChallengeExclude) => {
+  const [typed, setTyped] = useState<string>();
+  const stored = getExcludeAddresses(exclude);
+  const matches = typed !== undefined && parseExcludeAddresses(typed).sort().join(',') === [...stored].sort().join(',');
+  return { value: matches ? typed : stored.map(getDisplayAddress).join(', '), setTyped };
+};
+
+/** The node replaces suggested as a unit. Remember the owner's choices even when an incoming record temporarily matches them. */
+export const useAppearanceDraft = () => {
   const suggested = useCommunitySettingsStore((state) => state.suggested);
-  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  const update = (field: AppearanceField, value: string) => {
+    const draft = useCommunitySettingsStore.getState();
+    const next = { ...draft.suggested };
+    if (value.trim()) next[field] = value.trim();
+    else delete next[field];
+    draft.setCommunitySettingsStore({ suggested: next, editedAppearance: new Map(draft.editedAppearance).set(field, Symbol()) });
+  };
+  return { suggested, update };
+};
+
+export const useProfileAvatarDraft = () => {
+  const { suggested, update } = useAppearanceDraft();
   return {
     avatarUrl: typeof suggested?.avatarUrl === 'string' ? suggested.avatarUrl : '',
-    setAvatarUrl: (value: string) => {
-      const { avatarUrl: _previous, ...rest } = suggested ?? {};
-      const avatarUrl = value.trim();
-      setDraft({ suggested: avatarUrl ? { ...rest, avatarUrl } : rest });
-    },
+    setAvatarUrl: (value: string) => update('avatarUrl', value),
   };
 };
 
@@ -89,6 +109,7 @@ export const useCommunityChallengesDraft = (publishedChallenges: ChallengeSettin
     setChallengeName: (index: number, name: string) => updateChallenge(index, (challenge) => ({ ...challenge, name, options: challengeOptions[name] || {} })),
     setChallengeOption: (index: number, option: string, value: string) =>
       updateChallenge(index, (challenge) => ({ ...challenge, options: { ...challenge.options, [option]: value } })),
+    setPendingApproval: (index: number, pendingApproval: boolean) => updateChallenge(index, (challenge) => ({ ...challenge, pendingApproval })),
     addExcludeGroup: (index: number) => updateExcludeGroups(index, (groups) => [...groups, {}]),
     removeExcludeGroup: (index: number, groupIndex: number) => updateExcludeGroups(index, (groups) => groups.filter((_, currentIndex) => currentIndex !== groupIndex)),
     /** Applies an edit from challenge-settings-utils to one exclude group. */

@@ -1,3 +1,19 @@
+import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+
+/** Hooks align updates with loaded rows. A reset or a dismissal can replace a row before its updates arrive. */
+export const refreshLoadedComments = (loaded: Comment[], updates: Comment[]): Comment[] => {
+  if (!updates?.length) return loaded;
+  let refreshed: Comment[] | undefined;
+  for (let index = 0; index < loaded.length; index++) {
+    const current = loaded[index];
+    const update = updates[index];
+    if (!current.cid || current.cid !== update?.cid || (update.updatedAt ?? 0) <= (current.updatedAt ?? 0)) continue;
+    refreshed ??= loaded.slice();
+    refreshed[index] = update;
+  }
+  return refreshed ?? loaded;
+};
+
 // Helper to safely extract the community address from a Comment object.
 export const getCommentCommunityAddress = (comment?: unknown): string | undefined => {
   if (!comment || typeof comment !== 'object') {

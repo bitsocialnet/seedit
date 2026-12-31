@@ -109,6 +109,7 @@
 }
 
 .replies {
+  display: flow-root;
   max-width: 80em;
   margin-left: 3px;
 }
@@ -131,6 +132,12 @@
   font-size: 12px;
   padding-bottom: 40px;
   display: inline-block;
+}
+
+.pendingState {
+  font-size: 14px;
+  line-height: 1.4;
+  padding-top: 6px;
 }
 
 .lockedInfobar::before {

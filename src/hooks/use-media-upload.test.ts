@@ -76,7 +76,7 @@ describe('useMediaUpload', () => {
     vi.mocked(ensureProviderAvailability).mockResolvedValue({});
     alertMock = vi.fn();
     vi.stubGlobal('alert', alertMock);
-    useMediaHostingStore.setState({ uploadMode: 'preferred', preferredProvider: 'forge' });
+    useMediaHostingStore.setState({ uploadMode: 'preferred', preferredProvider: 'forge', providerOrder: undefined });
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
@@ -87,6 +87,39 @@ describe('useMediaUpload', () => {
     act(() => root.unmount());
     container.remove();
     vi.unstubAllGlobals();
+  });
+
+  it.each(['ordered', 'random'] as const)('does not probe or upload to another provider for an empty %s list', async (uploadMode) => {
+    setRuntime('electron');
+    act(() => useMediaHostingStore.setState({ uploadMode, providerOrder: [] }));
+    expect(latestValue.fileKinds).toEqual([]);
+    expect(latestValue.accept).toEqual({});
+    await expect(upload(fileMedia('a.png', 'image/png'))).resolves.toBeNull();
+    expect(ensureProviderAvailability).not.toHaveBeenCalled();
+    expect(orchestrateUpload).not.toHaveBeenCalled();
+    expect(FileUploader.uploadGeneratedMedia).not.toHaveBeenCalled();
+  });
+
+  it('probes just the selected hosts for the file and keeps available hosts in the chosen order', async () => {
+    setRuntime('electron');
+    act(() => useMediaHostingStore.setState({ uploadMode: 'ordered', providerOrder: ['imgbb', 'imgur', 'forge', 'catbox'] }));
+    vi.mocked(ensureProviderAvailability).mockResolvedValue({ forge: 'unavailable' });
+    vi.mocked(orchestrateUpload).mockResolvedValue({ url: 'https://example.org/a.mp4' });
+    await expect(upload(fileMedia('a.mp4', 'video/mp4'))).resolves.toBe('https://example.org/a.mp4');
+    expect(ensureProviderAvailability).toHaveBeenCalledWith('electron', ['imgur', 'forge', 'catbox']);
+    expect(vi.mocked(orchestrateUpload).mock.calls[0][1]).toEqual(['imgur', 'catbox']);
+  });
+
+  it('keeps excluded hosts out of the picker and a retry when every selected host fails the probe', async () => {
+    setRuntime('electron');
+    act(() => useMediaHostingStore.setState({ uploadMode: 'ordered', providerOrder: ['imgur', 'forge'] }));
+    vi.mocked(ensureProviderAvailability).mockResolvedValue({ imgur: 'unavailable', forge: 'unavailable' });
+    vi.mocked(orchestrateUpload).mockResolvedValue({ url: 'https://example.org/a.png' });
+    expect(latestValue.fileKinds).toEqual(['image', 'video']);
+    await expect(upload(fileMedia('a.png', 'image/png'))).resolves.toBe('https://example.org/a.png');
+    expect(vi.mocked(orchestrateUpload).mock.calls[0][1]).toEqual(['imgur', 'forge']);
+    await expect(upload(fileMedia('doc.pdf', 'application/pdf'))).resolves.toBeNull();
+    expect(orchestrateUpload).toHaveBeenCalledTimes(1);
   });
 
   it('uploads to Forge Images by default and offers the kinds of file it hosts', async () => {
@@ -328,6 +361,21 @@ describe('useMediaUpload', () => {
       expect(order).toEqual(['forge']);
       expect(authorizer).toBe(authorizeForgeUpload);
       expect(FileUploader.uploadPickedMedia).not.toHaveBeenCalled();
+    });
+
+    it('sends the chosen order and exclusions to the native picker bridge', async () => {
+      act(() => useMediaHostingStore.setState({ uploadMode: 'ordered', providerOrder: ['imgur', 'catbox'] }));
+      vi.mocked(FileUploader.uploadPickedMedia).mockResolvedValue({ url: 'https://example.org/photo.jpg', fileName: 'photo.jpg', provider: 'imgur' });
+      await expect(upload(pickedMedia)).resolves.toBe('https://example.org/photo.jpg');
+      expect(FileUploader.uploadPickedMedia).toHaveBeenCalledWith({ id: 'picked-1', providerOrder: ['imgur', 'catbox'] });
+      expect(orchestrateUpload).not.toHaveBeenCalled();
+    });
+
+    it('never sends a picked file to the native fallback for an empty provider list', async () => {
+      act(() => useMediaHostingStore.setState({ uploadMode: 'ordered', providerOrder: [] }));
+      await expect(upload(pickedMedia)).resolves.toBeNull();
+      expect(FileUploader.uploadPickedMedia).not.toHaveBeenCalled();
+      expect(orchestrateUpload).not.toHaveBeenCalled();
     });
 
     it('uploads a picked file to the other providers through the native plugin', async () => {

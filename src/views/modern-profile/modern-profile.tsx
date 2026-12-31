@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAccount, useAccountVotes, type Comment } from '@bitsocial/bitsocial-react-hooks';
+import { DmEntry } from '../../components/dm-controls';
 import useAuthorFeed, { type AuthorFeedTab } from '../../hooks/use-author-feed';
 import type { AuthorProfileResolution } from '../../hooks/use-author-profile-address';
 import useAuthorProfile, { type ProfileStatus } from '../../hooks/use-author-profile';
 import { LocalProfileAction, ProfilePreferences } from '../../components/profile-preferences';
+import LocalAccountNotice from '../../components/local-account-notice';
 import useOwnProfileFeed from '../../hooks/use-own-profile-feed';
 import { useForgeProfile } from '../../hooks/use-forge-hosting';
 import { getAccountHistoryOrder } from '../../lib/utils/account-history-utils';
@@ -223,8 +225,26 @@ const ModernProfile = () => {
   else if (tab === 'saved') list = <SavedList savedCids={account.savedComments ?? []} />;
   else list = <AccountCommentsList tab={tab} sortType={sortType} profileAddress={ownProfileAddress} />;
 
-  const stats = { karma: profile.postKarma + profile.commentKarma, contributions: profile.contributions, accountAgeTimestamp: profile.oldestCommentTimestamp };
-  const blockButton = isOtherAuthor && <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />;
+  const stats = {
+    karma: profile.postKarma + profile.commentKarma,
+    karmaByCommunity: profile.karmaByCommunity,
+    contributions: profile.contributions,
+    accountAgeTimestamp: profile.oldestCommentTimestamp,
+  };
+  const authorActions = isOtherAuthor && (
+    <>
+      {DmEntry && (
+        <DmEntry profile={profile}>
+          {(start) => (
+            <button type='button' className={`${modernStyles.secondaryButton} ${styles.message}`} onClick={start}>
+              <span className={modernStyles.sentenceCase}>{t('dm_message')}</span>
+            </button>
+          )}
+        </DmEntry>
+      )}
+      <ModernBlockButton blocked={Boolean(profile.blocked)} onToggle={profile.blocked ? profile.unblock : profile.block} />
+    </>
+  );
 
   const rail = (
     <>
@@ -233,7 +253,7 @@ const ModernProfile = () => {
         displayName={profile.displayName || userAddress}
         description={profile.description}
         bannerUrl={profile.bannerUrl}
-        actions={blockButton}
+        actions={authorActions}
         {...stats}
       />
       {ownProfileAddress && <ModernProfileSettings profileAddress={ownProfileAddress} avatarUrl={profile.avatarUrl} />}
@@ -243,6 +263,7 @@ const ModernProfile = () => {
 
   return (
     <ModernColumns rail={rail}>
+      {profile.localAccountId && <LocalAccountNotice key={profile.localAccountId} accountId={profile.localAccountId} profile modern />}
       {profile.canCreateProfile && <CreateProfileNotice />}
       {profile.canCreateLocalProfile && (
         <div className={styles.toolbar}>
@@ -254,7 +275,7 @@ const ModernProfile = () => {
         <div className={styles.headerActions}>
           <ModernProfileShareButton address={address} />
           {ownProfileAddress && <ProfileSettingsLink profileAddress={ownProfileAddress} />}
-          {blockButton}
+          {authorActions}
         </div>
       </ModernUserHeader>
       <ModernUserTabs tabs={tabs} label={profileTitle} linkState={location.state} />

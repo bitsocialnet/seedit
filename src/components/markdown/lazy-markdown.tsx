@@ -5,8 +5,8 @@ import { stripPostOptionMarkers } from '../../lib/utils/post-option-markers';
 
 type MarkdownProps = ComponentProps<typeof Markdown>;
 
-const LoadedMarkdown = (props: MarkdownProps) => {
-  const Component = getLoadedMarkdown() ?? use(loadMarkdown());
+const LoadedMarkdown = ({ cached, ...props }: MarkdownProps & { cached: typeof Markdown | undefined }) => {
+  const Component = cached ?? use(loadMarkdown());
   if (Component) {
     // oxlint-disable-next-line react/static-components -- Component is the module-level Markdown export resolved from a cached chunk import, not created per render
     return <Component {...props} />;
@@ -18,9 +18,11 @@ const LoadedMarkdown = (props: MarkdownProps) => {
   return <p style={{ whiteSpace: 'pre-wrap' }}>{content}</p>;
 };
 
+// Read the cache above Suspense. A retry of the suspended child must finish reading
+// the same promise, even though its import has since populated the cache.
 const LazyMarkdown = (props: MarkdownProps) => (
   <Suspense fallback={null}>
-    <LoadedMarkdown {...props} />
+    <LoadedMarkdown cached={getLoadedMarkdown()} {...props} />
   </Suspense>
 );
 

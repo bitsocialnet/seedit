@@ -1,0 +1,44 @@
+.classic {
+  margin: 15px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.classic a {
+  color: var(--text-primary);
+}
+
+.classic a:hover {
+  text-decoration: underline;
+}
+
+.heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.team {
+  list-style: none;
+  margin-top: 16px;
+}
+
+.team li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  padding-block: 4px;
+}
+
+.team a {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.team span {
+  font-size: 0.9em;
+}

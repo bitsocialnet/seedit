@@ -9,10 +9,68 @@ import { getForgeHttpOrigin, getForgeRpcUrl, readForgeHosting } from '../../lib/
 import { getCommunityPath } from '../../lib/utils/community-route-utils';
 import { COMMUNITY_REQUIREMENTS_URL, getDirectoryCommunityProposalUrl } from '../../lib/utils/directory-proposal-utils';
 import { exportFile } from '../../lib/utils/file-export-utils';
+import { getPostLinkRequirements } from '../../lib/utils/post-link-utils';
+import useCommunitySettingsStore from '../../stores/use-community-settings-store';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 import styles from './community-creation.module.css';
 
 type DirectoryChoice = ReturnType<typeof useCommunitySettings>['directoryChoice'];
+
+const ThumbnailSetting = () => {
+  const { t } = useTranslation();
+  const settings = useCommunitySettingsStore((state) => state.settings);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  return (
+    <>
+      <label>
+        <input
+          type='checkbox'
+          name='fetchThumbnailUrls'
+          checked={settings?.fetchThumbnailUrls === true}
+          aria-describedby='community-thumbnail-warning'
+          onChange={(event) => setDraft({ settings: { ...settings, fetchThumbnailUrls: event.target.checked } })}
+        />
+        {t('fetch_community_thumbnails')}
+      </label>
+      <p id='community-thumbnail-warning'>{t('community_thumbnail_warning')}</p>
+    </>
+  );
+};
+
+export const PostLinkRules = ({ features, isReadOnly, canFetchThumbnails }: { features?: Record<string, unknown>; isReadOnly: boolean; canFetchThumbnails: boolean }) => {
+  const { t } = useTranslation();
+  const draft = useCommunitySettingsStore((state) => state.postLinkRequirements);
+  const setDraft = useCommunitySettingsStore((state) => state.setCommunitySettingsStore);
+  const { requirePostLink, requirePostLinkIsMedia } = getPostLinkRequirements(features, isReadOnly ? undefined : draft);
+  if (isReadOnly) {
+    return <p className={styles.info}>{requirePostLinkIsMedia ? t('post_requires_media') : requirePostLink ? t('post_requires_link') : t('optional')}</p>;
+  }
+
+  return (
+    <div className={styles.linkRules}>
+      <label>
+        <input
+          type='checkbox'
+          name='requirePostLink'
+          checked={requirePostLink}
+          disabled={requirePostLinkIsMedia}
+          onChange={(event) => setDraft({ postLinkRequirements: { ...draft, requirePostLink: event.target.checked } })}
+        />
+        {t('post_requires_link')}
+      </label>
+      <label>
+        <input
+          type='checkbox'
+          name='requirePostLinkIsMedia'
+          checked={requirePostLinkIsMedia}
+          onChange={(event) => setDraft({ postLinkRequirements: { ...draft, requirePostLinkIsMedia: event.target.checked } })}
+        />
+        {t('post_requires_media')}
+      </label>
+      {canFetchThumbnails && <ThumbnailSetting />}
+    </div>
+  );
+};
 
 export const CommunityDirectory = ({ choice, selectClassName }: { choice: DirectoryChoice; selectClassName?: string }) => {
   const { t } = useTranslation();
@@ -25,7 +83,7 @@ export const CommunityDirectory = ({ choice, selectClassName }: { choice: Direct
         className={selectClassName}
         value={directoryCode}
         disabled={disabled}
-        aria-describedby={directoryCode ? 'directory-requirements' : undefined}
+        aria-describedby={directoryCode ? 'default-communities-notice directory-requirements' : 'default-communities-notice'}
         onChange={(event) => select(event.target.value)}
       >
         <option value=''>{t('custom_community')}</option>
@@ -35,6 +93,7 @@ export const CommunityDirectory = ({ choice, selectClassName }: { choice: Direct
           </option>
         ))}
       </select>
+      <p id='default-communities-notice'>{t('create_default_communities_notice')}</p>
       {directoryCode && (
         <div id='directory-requirements'>
           <p>

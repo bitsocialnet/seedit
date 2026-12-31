@@ -144,7 +144,7 @@
 .content {
   margin-top: 2px;
   color: var(--m-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -155,6 +155,11 @@
   border-radius: 8px;
   background: color-mix(in srgb, var(--m-accent) 12%, transparent);
   box-shadow: inset 3px 0 0 var(--m-accent);
+}
+
+.newBadge {
+  background: color-mix(in srgb, var(--m-accent) 15%, transparent);
+  color: var(--m-text);
 }
 
 .placeholder,
@@ -247,6 +252,11 @@
   margin-left: -18px;
   padding-left: 8px;
   border-left: 2px solid var(--m-border);
+}
+
+/* Offset the body padding when following a permalink past the usual nesting limit. */
+.deepContext {
+  margin-left: -30px;
 }
 
 .continueThread {

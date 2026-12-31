@@ -102,6 +102,10 @@
   margin-top: 8px;
 }
 
+.editForm .textarea {
+  font-size: 0.875rem;
+}
+
 .textarea {
   box-sizing: border-box;
   width: 100%;

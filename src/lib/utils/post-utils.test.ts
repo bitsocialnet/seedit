@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { getThreadPermissions, sortThreadReplies } from './post-utils';
+import { countThreadReplies, getThreadPermissions, sortThreadReplies } from './post-utils';
 
 const NOW = 10_000;
 const reply = (cid: string, fields: Record<string, unknown> = {}) => ({ cid, timestamp: 100, author: { address: 'writer.bso' }, ...fields });
 const cids = (replies: { cid: string }[]) => replies.map((item) => item.cid);
+
+it('counts each published reply once, plus pending submissions but no rejected or cancelled drafts', () => {
+  const published = { cid: 'known', state: 'failed' };
+  const attempts = [{ state: 'pending' }, { state: 'failed' }, { state: 'unconfirmed' }, { state: 'pending', publishingState: 'cancellation-pending' }];
+  expect(countThreadReplies([published, ...attempts], [published, { cid: 'other' }])).toBe(3);
+});
 
 describe('sortThreadReplies', () => {
   it('puts pinned replies first, newest first, under every sort', () => {

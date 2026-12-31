@@ -1,9 +1,24 @@
 import { useCallback, useMemo, useRef } from 'react';
-import type { Comment } from '@bitsocial/bitsocial-react-hooks';
+import { type Comment, type Community, useAccount } from '@bitsocial/bitsocial-react-hooks';
 import type { PostingAnalyticsAttempt } from '../lib/posting-analytics';
 import usePublishReplyStore from '../stores/use-publish-reply-store';
 import usePublishCommentWithChallengeAbandon from './use-publish-comment-with-challenge-abandon';
 import { useRequireSignIn } from './use-sign-in';
+
+// An inbox row can unmount while its save is in flight. The draft's identity survives the remount.
+const savingReplies = new WeakMap<object, Set<string | undefined>>();
+
+const saveReply = async (draft: object, accountId: string | undefined, save: () => Promise<void>) => {
+  const saving = savingReplies.get(draft) ?? new Set<string | undefined>();
+  if (saving.has(accountId)) return;
+  saving.add(accountId);
+  savingReplies.set(draft, saving);
+  try {
+    await save();
+  } finally {
+    saving.delete(accountId);
+  }
+};
 
 const replyFields = (parentCid: string, communityAddress: string, postCid?: string) => {
   const update = (changes: Comment) => {
@@ -18,7 +33,18 @@ const replyFields = (parentCid: string, communityAddress: string, postCid?: stri
   };
 };
 
-const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; communityAddress: string; postCid: string | undefined }) => {
+const usePublishReply = ({
+  cid,
+  communityAddress,
+  postCid,
+  community,
+}: {
+  cid: string;
+  communityAddress: string;
+  postCid: string | undefined;
+  community?: Community;
+}) => {
+  const accountId = useAccount()?.id;
   const publishReplyOptions = usePublishReplyStore((state) => state.publishReplyOptions[cid]);
   const setPublishReplyOptions = useMemo(() => replyFields(cid, communityAddress, postCid), [cid, communityAddress, postCid]);
   const publishedDraftRef = useRef<Comment | undefined>(undefined);
@@ -37,13 +63,15 @@ const usePublishReply = ({ cid, communityAddress, postCid }: { cid: string; comm
     if (publishReplyOptions[cid] === publishedDraftRef.current) resetReplyStore(cid);
   }, [cid]);
 
-  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishReplyOptions, restorePublishedDraft);
+  const { index, publishComment } = usePublishCommentWithChallengeAbandon(publishReplyOptions, restorePublishedDraft, undefined, community);
   const requireSignIn = useRequireSignIn();
   const publishReply = (attempt?: PostingAnalyticsAttempt) => {
     // the draft stays in the form while the user signs up
-    if (!requireSignIn()) return;
-    publishedDraftRef.current = publishReplyOptions;
-    publishComment(attempt);
+    if (!requireSignIn() || !publishReplyOptions || usePublishReplyStore.getState().publishReplyOptions[cid] !== publishReplyOptions) return;
+    return saveReply(publishReplyOptions, accountId, () => {
+      publishedDraftRef.current = publishReplyOptions;
+      return publishComment(attempt, resetPublishReplyOptions);
+    });
   };
 
   return { setPublishReplyOptions, resetPublishReplyOptions, replyIndex: index, publishReply, publishReplyOptions };

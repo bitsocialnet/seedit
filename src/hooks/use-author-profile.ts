@@ -3,34 +3,35 @@ import { useLocation, useParams } from 'react-router-dom';
 import {
   useAccount,
   useAccountComments,
-  useAccountCommunities,
   useAuthor,
   useAuthorComments,
   useBlock,
   useComments,
-  useCommunities,
   useCommunity,
   useFeed,
   type Comment,
   type Community,
 } from '@bitsocial/bitsocial-react-hooks';
+import useCommunitiesStore from '@bitsocial/bitsocial-react-hooks/dist/stores/communities/communities-store.js';
 import { hasProfileRpc, useHasLocalProfile } from '../stores/use-profile-store';
 import {
   cacheProfileStatus,
   getProfileOrigins,
   getPublishedProfileRecord,
   getVerifiedOrigins,
+  isAuthorKey,
   isHiddenProfileEntry,
   isMissingProfileCached,
 } from '../lib/utils/author-profile-utils';
 import { getShortDisplayAddress } from '../lib/utils/address-utils';
 import { stripTripcodeProof } from '../lib/utils/tripcode-utils';
-import { estimateAuthorKarma, findAuthorCommunities } from '../lib/utils/user-utils';
+import { estimateAuthorKarma } from '../lib/utils/user-utils';
+import { isModeratorRole } from '../lib/utils/post-utils';
 import type { ProfileLinkState } from '../lib/utils/view-utils';
 import { useAuthorProfileAddress } from './use-author-profile-address';
 import { getCommunityIdentifier, getCommunityIdentifiers } from './use-community-identifier';
-import { useDefaultSubscriptionAddresses } from './use-default-subscriptions';
 import { useSignIn } from './use-sign-in';
+import useVisibleAccountCommunities from './use-visible-account-communities';
 
 /** Whether an address has a profile: `found` once its BSIP-14 author community loads, `missing` if it has none. */
 export type ProfileStatus = 'loading' | 'found' | 'missing' | 'unavailable';
@@ -73,6 +74,29 @@ export const useIsOwnProfile = (address: string | undefined): boolean => {
 const getPreloadedPosts = (community: Community | undefined): Comment[] => {
   const pages = community?.posts?.pages as Record<string, { comments?: Comment[] }> | undefined;
   return pages?.new?.comments ?? Object.values(pages ?? {})[0]?.comments ?? [];
+};
+
+// A bookmark has no comment for useAuthor. Match the profile's already resolved identity against the
+// newest cached record for each community, including revocations under a different alias.
+const useBookmarkedRoles = (key?: string, name?: string) => {
+  const records = useCommunitiesStore(({ communities }: { communities: Record<string, Community> }) => (key ? communities : undefined));
+  return useMemo(() => {
+    if (!key || !records) return [];
+    const latest = new Map<string, Community>();
+    for (const community of Object.values(records)) {
+      const id = community?.publicKey || community?.address;
+      if (!id || id === key) continue;
+      const previous = latest.get(id);
+      if (!previous || (community.updatedAt ?? 0) > (previous.updatedAt ?? 0)) latest.set(id, community);
+    }
+    return [...latest].flatMap(([id, community]) => {
+      const roles = community.roles;
+      const hasRole = (address?: string) => address && roles && Object.hasOwn(roles, address) && isModeratorRole(roles[address]?.role);
+      if (!hasRole(key) && !hasRole(name)) return [];
+      const address = community.nameResolved === true ? community.name : community.address;
+      return [community.nameResolved === false ? id : address || id];
+    });
+  }, [records, key, name]);
 };
 
 /**
@@ -124,21 +148,16 @@ const useAuthorProfile = () => {
   // The account's own history, which only its own profile reads.
   const { accountComments } = useAccountComments();
   const { accountComments: oldestAccountComment } = useAccountComments({ page: 0, pageSize: 1, order: 'asc' });
-  const { accountCommunities } = useAccountCommunities();
+  const { accountCommunities } = useVisibleAccountCommunities();
 
   // Another author's history, followed back from the comment the link was opened from. The history loaded before stays
   // known for the session, also when the page opens without a comment.
   const otherAuthorAddress = isOwnProfile ? undefined : authorAddress;
   const author = useAuthor(otherAuthorAddress && commentCid ? { authorAddress: otherAuthorAddress, commentCid } : undefined);
+  const bookmarkKey =
+    otherAuthorAddress && !commentCid && !profileAddress.error && profileAddress.state === 'succeeded' && isAuthorKey(profileKeyAddress) ? profileKeyAddress : undefined;
+  const bookmarkedRoles = useBookmarkedRoles(bookmarkKey, otherAuthorAddress?.includes('.') ? otherAuthorAddress : undefined);
   const { authorComments } = useAuthorComments({ authorAddress: otherAuthorAddress, commentCid: otherAuthorAddress ? commentCid : undefined });
-
-  // An author's moderated communities are found among the communities already cached for this account.
-  const defaultCommunityAddresses = useDefaultSubscriptionAddresses();
-  const cachedCommunityIdentifiers = useMemo(
-    () => getCommunityIdentifiers([...(account?.subscriptions || []), ...defaultCommunityAddresses]),
-    [account?.subscriptions, defaultCommunityAddresses],
-  );
-  const cachedCommunities = useCommunities({ communities: cachedCommunityIdentifiers, onlyIfCached: true }).communities?.filter(Boolean) || [];
 
   // Known posts and replies of another author: the history from their comments and the profile's own posts, once each.
   const knownComments = useMemo(() => {
@@ -182,10 +201,16 @@ const useAuthorProfile = () => {
   const shortAddress: string | undefined =
     (isOwnProfile ? account?.author?.shortAddress : otherAuthor?.shortAddress) || getShortDisplayAddress(authorAddress) || undefined;
 
-  // The profile is a community the account owns, which is not one it moderates.
-  const moderatedCommunities = [
-    ...new Set(isOwnProfile ? Object.keys(accountCommunities || {}) : findAuthorCommunities(authorAddress, Object.values(cachedCommunities))),
-  ].filter((address) => address !== authorAddress && address !== profileKeyAddress && address !== ownProfileAddress);
+  // The hook matches verified names and keys against the latest known community records.
+  // An empty list means no known roles. Exclude the profile community itself, including aliases.
+  const communities = isOwnProfile
+    ? Object.keys(accountCommunities || {})
+    : bookmarkKey
+      ? bookmarkedRoles
+      : author.knownCommunityRoles
+          .filter(({ communityPublicKey }) => !communityPublicKey || communityPublicKey !== profileKeyAddress)
+          .map(({ communityAddress }) => communityAddress);
+  const moderatedCommunities = [...new Set(communities)].filter((address) => address !== authorAddress && address !== profileKeyAddress && address !== ownProfileAddress);
 
   return {
     address: authorAddress,
@@ -199,6 +224,7 @@ const useAuthorProfile = () => {
     profileResolution: profileAddress,
     postKarma: hasProfile ? postScore : postScore + 1,
     commentKarma: replyScore,
+    karmaByCommunity: isOwnProfile ? account?.karmaByCommunity : undefined,
     /** Posts and replies: the account's own from this device and its profile's posts from others, the known ones of another author. */
     contributions: isOwnProfile ? ownContributions : knownComments.length,
     /** The oldest known sign of the account: its oldest comment or its profile's creation. */
@@ -206,6 +232,8 @@ const useAuthorProfile = () => {
     moderatedCommunities,
     commentCid,
     isOwnProfile,
+    /** A default host can keep an encrypted key. Its signed-out browsing account stays hidden. */
+    localAccountId: isOwnProfile && !signedIn && !signInAvailable ? account?.id : undefined,
     /** Another author's page, which the account can block. */
     isOtherAuthor: Boolean(authorAddress) && !isOwnProfile,
     /** The account's own profile that the default host has not created yet: creating it can be retried here. */

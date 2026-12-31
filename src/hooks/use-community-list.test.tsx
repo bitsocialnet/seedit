@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import '../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -10,7 +11,7 @@ import useCommunityList, { type CommunityListView } from './use-community-list';
 const act = (React as { act?: (callback: () => void | Promise<void>) => void | Promise<void> }).act as (callback: () => void | Promise<void>) => void | Promise<void>;
 
 const testState = vi.hoisted(() => ({
-  account: { author: { address: 'me' }, subscriptions: ['joined.bso', 'cats.bso'] },
+  account: { id: 'alice', author: { address: 'me' }, subscriptions: ['joined.bso', 'cats.bso'] },
   accountCommunities: {} as Record<string, Record<string, unknown>>,
   requested: [] as unknown[],
 }));
@@ -44,6 +45,8 @@ const addresses = () => result.items.map((item) => item.community.address);
 
 describe('useCommunityList', () => {
   beforeEach(() => {
+    localStorage.clear();
+    testState.account.id = 'alice';
     testState.accountCommunities = {
       'owned.bso': { address: 'owned.bso', settings: {}, roles: {} },
       'modded.bso': { address: 'modded.bso', roles: { me: { role: 'moderator' } } },
@@ -60,6 +63,22 @@ describe('useCommunityList', () => {
     await render('all');
     expect(addresses()).toEqual(['owned.bso', 'modded.bso', 'cats.bso', 'joined.bso']);
     expect(result.items.find((item) => item.community.address === 'owned.bso')?.role).toBe('owner');
+  });
+
+  it('ignores a local assignment without losing owned or subscribed communities and isolates accounts', async () => {
+    testState.accountCommunities['owned-by-node.bso'] = { address: 'owned-by-node.bso', role: { role: 'owner' } };
+    testState.accountCommunities['cats.bso'] = { address: 'cats.bso', roles: { me: { role: 'admin' } } };
+    localStorage.setItem('seedit:ignored-roles:alice', JSON.stringify(['owned.bso', 'owned-by-node.bso', 'modded.bso', 'cats.bso']));
+    await render('moderator');
+    expect(addresses()).toEqual(['owned.bso', 'owned-by-node.bso']);
+    await render('all');
+    expect(addresses()).toEqual(['owned.bso', 'owned-by-node.bso', 'cats.bso', 'joined.bso']);
+    expect(result.moderatedCount).toBe(2);
+    testState.account.id = 'bob';
+    await render('moderator');
+    expect(addresses()).toContain('modded.bso');
+    await render('admin');
+    expect(addresses()).toContain('cats.bso');
   });
 
   it('lists only subscriptions under subscriber', async () => {

@@ -12,6 +12,7 @@ import { getFeedLoadFailure } from '../../lib/utils/community-load-utils';
 import { getTopTimeFilterPath } from '../../lib/utils/time-filter-utils';
 import useModernFeedViewStore, { type ModernFeedView } from '../../stores/use-modern-feed-view-store';
 import DevelopmentFeedResetButton from '../development-feed-reset-button';
+import NewPostsButton from '../new-posts-button';
 import { shouldShowEmptyFeed } from '../feed-footer';
 import { CardViewIcon, CheckIcon, ChevronDownIcon, CompactViewIcon } from '../modern-icons';
 import { modernStyles } from '../modern-layout';
@@ -152,10 +153,10 @@ interface FeedFooterContext {
 
 const Footer = ({ context: { communityAddresses, feedLength, feedView, hasMore } }: { context: FeedFooterContext }) => {
   const { t } = useTranslation();
-  const feedCommunityIdentifiers = useCommunityIdentifiers(communityAddresses);
+  const feedCommunityIdentifiers = useCommunityIdentifiers(feedLength === 0 ? communityAddresses : undefined);
   const { communities, communityLoadStatuses } = useCommunities({ communities: feedCommunityIdentifiers });
   const blockedAddresses = useAccount()?.blockedAddresses;
-  const feedStateString = useFeedStateString(communityAddresses);
+  const feedStateString = useFeedStateString(feedLength === 0 || hasMore ? communityAddresses : undefined);
   // an empty feed whose communities failed to load says so, and why, instead of loading forever
   const feedLoadFailure = feedLength === 0 ? getFeedLoadFailure(feedCommunityIdentifiers, communityLoadStatuses, blockedAddresses) : undefined;
   const isEmpty =
@@ -232,6 +233,7 @@ interface ModernFeedProps {
   hasMore: boolean;
   loadMore: () => void;
   reset: () => void;
+  hasNewPosts?: boolean;
   sessionKey: string | null;
   showCommunity?: boolean;
   sortType: string;
@@ -247,6 +249,7 @@ const ModernFeed = ({
   hasMore,
   loadMore,
   reset,
+  hasNewPosts,
   sessionKey,
   showCommunity = true,
   sortType,
@@ -280,6 +283,7 @@ const ModernFeed = ({
     <div className={styles.feed} data-feed-view={feedView}>
       <ModernSortBar basePath={basePath} sortType={sortType} timeFilterName={timeFilterName} sessionKey={sessionKey} extraTab={extraTab} />
       <DevelopmentFeedResetButton onReset={reset} />
+      {hasNewPosts && <NewPostsButton onReset={reset} modern />}
       <Virtuoso<Comment, FeedFooterContext>
         increaseViewportBy={{ bottom: 1200, top: 600 }}
         totalCount={feed.length}

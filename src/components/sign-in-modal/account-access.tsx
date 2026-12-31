@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { downloadAccountKey, forgetLocalAccount, removeServiceAccount, useSignIn } from '../../hooks/use-sign-in';
-import { accountSettingsUrl, refreshAccountSettings, getForgeAccountErrorCode, type AccountService } from '../../lib/bsip26';
+import { accountSettingsUrl, refreshAccountSettings, getForgeAccountErrorCode, type AccountService } from '@bitsocial/account-client';
 import useSignInModalStore from '../../stores/use-sign-in-modal-store';
 
 function ServiceSettings({ service, className }: { service: AccountService; className?: string }) {

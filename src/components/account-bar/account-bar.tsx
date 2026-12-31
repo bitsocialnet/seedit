@@ -1,3 +1,4 @@
+import { DmUnread } from '../dm-controls';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -101,6 +102,7 @@ const AccountBar = () => {
           </Link>
         </>
       )}
+      {DmUnread && <DmUnread className={styles.textButton} />}
       <span className={styles.searchButton}>
         <span className={styles.separator}>|</span>
         <span className={styles.iconButton} onClick={toggleSearchVisible} ref={searchBarButtonRef}>

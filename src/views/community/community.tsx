@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import styles from './community.module.css';
 import layoutStyles from '../../components/feed-layout';
 import { useFeedStateString } from '../../hooks/use-state-string';
+import { ClassicCommunityBanner } from '../../components/community-appearance';
+import { useCommunityAppearance } from '../../hooks/use-community-appearance';
 import useContentOptionsStore from '../../stores/use-content-options-store';
 import { useIsNsfwCommunity } from '../../hooks/use-is-nsfw-community';
 import useIsCommunityOffline from '../../hooks/use-is-community-offline';
@@ -18,6 +20,7 @@ import { getCommunityIdentifier } from '../../hooks/use-community-identifier';
 import ErrorDisplay from '../../components/error-display';
 import EmptyFeedMessage from '../../components/empty-feed-message';
 import FeedPagination from '../../components/feed-pagination';
+import NewPostsButton from '../../components/new-posts-button';
 import DevelopmentFeedResetButton from '../../components/development-feed-reset-button';
 import TopTimeFilter from '../../components/top-time-filter';
 import LoadingEllipsis from '../../components/loading-ellipsis';
@@ -25,7 +28,7 @@ import Over18Warning from '../../components/over-18-warning';
 import Post from '../../components/post';
 import Sidebar from '../../components/sidebar';
 import { getDisplayAddress } from '../../lib/utils/address-utils';
-import { getCommunityLoadError } from '../../lib/utils/community-load-utils';
+import { getCommunityLoadError, isCommunityPublishing } from '../../lib/utils/community-load-utils';
 import { getProfilePath } from '../../lib/utils/view-utils';
 
 const lastVirtuosoStates: { [key: string]: StateSnapshot } = {};
@@ -38,8 +41,7 @@ interface FooterProps {
   isOnline: boolean;
   hasCommunityLoaded: boolean;
   hasCommunityFailed: boolean;
-  started: boolean;
-  isSubCreatedButNotYetPublished: boolean;
+  publishing: boolean;
   hasMore: boolean;
   reset: () => void;
   onLoadMore: () => void;
@@ -54,8 +56,7 @@ const Footer = ({
   isOnline,
   hasCommunityLoaded,
   hasCommunityFailed,
-  started: _started,
-  isSubCreatedButNotYetPublished: _isSubCreatedButNotYetPublished,
+  publishing,
   hasMore,
   reset,
   onLoadMore,
@@ -64,9 +65,11 @@ const Footer = ({
   const { t } = useTranslation();
   let footerFirstLine;
   let footerSecondLine;
-  const feedStateString = useFeedStateString(communityAddresses);
-  const loadingStateString = feedStateString || t('loading');
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
+  const { blocked, unblock, block } = useBlock({ address: communityAddress });
+  const showProgress = paginationFeedLength === 0 || !isOnline || (hasMore && infiniteFeedEnabled);
+  const feedStateString = useFeedStateString(!blocked && (feedLength === 0 || showProgress) ? communityAddresses : undefined);
+  const loadingStateString = publishing ? t('publishing_community') : feedStateString || t('loading');
 
   const loadingString = (
     <>
@@ -75,7 +78,6 @@ const Footer = ({
     </>
   );
 
-  const { blocked, unblock, block } = useBlock({ address: communityAddress });
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const handleBlock = () => {
     if (blocked) {
@@ -111,9 +113,7 @@ const Footer = ({
     );
   } else if (feedLength === 0 && isOnline && hasCommunityLoaded && !feedStateString && !hasMore) {
     footerFirstLine = <EmptyFeedMessage />;
-  } else if (paginationFeedLength === 0 || !isOnline) {
-    footerFirstLine = loadingString;
-  } else if (hasMore && infiniteFeedEnabled) {
+  } else if (showProgress) {
     footerFirstLine = loadingString;
   }
 
@@ -152,14 +152,14 @@ const CommunityView = () => {
   const communityAddress = resolvedCommunityAddress || '';
   const canLoadCommunity = !!communityAddress && isResolvableCommunityAddress(communityAddress);
   const community = useCommunity(canLoadCommunity ? { community: getCommunityIdentifier(communityAddress) } : undefined);
-  const { createdAt, error, shortAddress, started, state, title, updatedAt, settings } = community || {};
+  const { error, shortAddress, state, title, updatedAt, settings } = community || {};
   const loadError = getCommunityLoadError(community);
   const { isOffline } = useIsCommunityOffline(community || {});
   const isOnline = !isOffline;
-  const isSubCreatedButNotYetPublished = typeof createdAt === 'number' && !updatedAt;
+  const publishing = isCommunityPublishing(community);
 
   const communityAddresses = useMemo(() => (canLoadCommunity ? [communityAddress] : []), [canLoadCommunity, communityAddress]) as string[];
-  const { feed, hasMore, loadMore, reset, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
+  const { feed, hasMore, loadMore, reset, hasNewPosts, requestKey, sortType, timeFilterName, sessionKey, redirectPath } = useFeedRoute(communityAddresses);
   const infiniteFeedEnabled = useInfiniteFeedEnabled();
   const combinedFeed = useCommunityFeedWithAccountPosts(communityAddress, feed, reset);
 
@@ -172,28 +172,13 @@ const CommunityView = () => {
       isOnline,
       hasCommunityLoaded: Boolean(updatedAt),
       hasCommunityFailed: state === 'failed',
-      started,
-      isSubCreatedButNotYetPublished,
+      publishing,
       hasMore,
       reset,
       onLoadMore: loadMore,
       requestKey,
     }),
-    [
-      communityAddresses,
-      communityAddress,
-      combinedFeed.length,
-      feed.length,
-      isOnline,
-      updatedAt,
-      state,
-      started,
-      isSubCreatedButNotYetPublished,
-      hasMore,
-      reset,
-      loadMore,
-      requestKey,
-    ],
+    [communityAddresses, communityAddress, combinedFeed.length, feed.length, isOnline, updatedAt, state, publishing, hasMore, reset, loadMore, requestKey],
   );
 
   // scrolling position state for virtuoso feed
@@ -213,7 +198,9 @@ const CommunityView = () => {
 
   // Show the warning when default-community metadata marks this community NSFW.
   const hideNsfwCommunities = useContentOptionsStore((state) => state.hideNsfwCommunities);
-  const isHiddenNsfwCommunity = useIsNsfwCommunity(communityAddress || '') && hideNsfwCommunities;
+  const nsfw = useIsNsfwCommunity(communityAddress);
+  const isHiddenNsfwCommunity = nsfw && hideNsfwCommunities;
+  const appearance = useCommunityAppearance(canLoadCommunity ? community?.suggested : undefined, nsfw);
 
   const prevErrorMessageRef = useRef<string | undefined>(undefined);
   useEffect(() => {
@@ -251,7 +238,6 @@ const CommunityView = () => {
           communityAddress={communityAddress}
           directoryCode={directoryCode}
           directoryRevision={directoryRevision}
-          isSubCreatedButNotYetPublished={started && isSubCreatedButNotYetPublished}
           settings={settings}
           reset={reset}
         />
@@ -262,7 +248,16 @@ const CommunityView = () => {
         </div>
       )}
       <div className={layoutStyles.feed}>
+        {appearance && (
+          <ClassicCommunityBanner
+            appearance={appearance}
+            address={communityAddress}
+            directoryCode={directoryCode}
+            title={title || getDisplayAddress(shortAddress || communityAddress)}
+          />
+        )}
         <DevelopmentFeedResetButton onReset={reset} />
+        {hasNewPosts && <NewPostsButton onReset={reset} />}
         {sortType === 'top' && <TopTimeFilter selectedTimeFilterName={timeFilterName || 'all'} sessionKey={sessionKey} />}
         <Virtuoso<Comment, FooterProps>
           increaseViewportBy={{ bottom: 1200, top: 600 }}
