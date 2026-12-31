@@ -1,7 +1,6 @@
-// Seedit Gold on Ethereum mainnet, as `<chainId>:<address>`. The zero address is a placeholder until the contract is
-// deployed: the address goes here from the `address` field of deployments/seedit-gold-mainnet.json in
-// bitsocialnet/mintpass, and gold-deployment-id.test.ts fails until then.
-export const DEFAULT_GOLD_DEPLOYMENT_ID: string | undefined = '1:0x0000000000000000000000000000000000000000';
+// Seedit Gold on Ethereum mainnet, as `<chainId>:<address>`. The address is the one in
+// deployments/seedit-gold-mainnet.json in bitsocialnet/mintpass.
+export const DEFAULT_GOLD_DEPLOYMENT_ID: string | undefined = '1:0x87e63A5115cC95c8cd9b94819140c58F5469FF35';
 
 /** `<chainId>:<address>` of the Seedit Gold contract. `VITE_GOLD_DEPLOYMENT` points a dev build at a local or test contract. */
 export const GOLD_DEPLOYMENT_ID: string | undefined = import.meta.env.VITE_GOLD_DEPLOYMENT ?? DEFAULT_GOLD_DEPLOYMENT_ID;
