@@ -13,7 +13,7 @@
         "gate": {
             "rule": {
                 "type": "erc5192-min-balance",
-                "contract": "0x0000000000000000000000000000000000000000",
+                "contract": "0x87e63A5115cC95c8cd9b94819140c58F5469FF35",
                 "min": 1
             }
         },
