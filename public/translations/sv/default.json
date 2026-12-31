@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Seedit gold säljs inte till det här kontot ännu. Kontot använder en äldre inbyggd plånbok: om det återställs på en annan enhet, från nyckeln eller genom inloggning, får det en annan adress, och seedit gold kan aldrig flyttas till en annan adress. Den här sidan tar inte emot någon betalning för kontot.",
   "gold_buy_legacy_expiry": "Utgångsdatum för det här kontots seedit gold: {{date}}",
   "gold_buy_paid_earlier": "En tidigare betalning för seedit gold är bekräftad. Inget betalades nu.",
+  "directory_vote_explanation": "Seedits korta s/-rutter är kataloger: gemenskaper tävlar om varje rutt. Rutten öppnar gemenskapen med flest röster och, utan röster, vinnaren i den publicerade kataloglistan.",
   "report_a_bug": "Rapportera ett fel",
   "report_bug_load_error": "Det gick inte att läsa in formuläret för felrapporter. Försök igen.",
   "open_challenge": "Öppna utmaning",

@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Seedit gold n'est pas encore vendu pour ce compte. Le compte utilise un ancien portefeuille intégré : le restaurer sur un autre appareil, avec sa clé ou en se connectant, lui donnerait une adresse différente, et seedit gold ne peut jamais être transféré vers une autre adresse. Cette page n'accepte aucun paiement pour lui.",
   "gold_buy_legacy_expiry": "Date d'expiration du seedit gold de ce compte : {{date}}",
   "gold_buy_paid_earlier": "Un paiement antérieur pour votre seedit gold a été confirmé. Rien n'a été payé cette fois.",
+  "directory_vote_explanation": "Les routes courtes s/ de Seedit sont des répertoires : des communautés se disputent chaque route. La route ouvre la communauté qui a le plus de votes ou, sans vote, le gagnant de la liste publiée du répertoire.",
   "report_a_bug": "Signaler un bug",
   "report_bug_load_error": "Impossible de charger le formulaire de signalement de bug. Réessayez.",
   "open_challenge": "Ouvrir le défi",

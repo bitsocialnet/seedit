@@ -20,7 +20,7 @@ let cachedCriteria: DirectoryVoteCriteria | undefined;
 let inFlightFetch: Promise<DirectoryVoteCriteria> | undefined;
 let lastFetchAttemptAt: number | undefined;
 let lastFetchSuccessAt: number | undefined;
-// The canonical manifest is not published yet, so every request fails until it is: say so once, not on every retry.
+// A manifest that cannot be fetched fails on every retry: say so once.
 let hasWarnedFetchFailure = false;
 const criteriaListeners = new Set<() => void>();
 

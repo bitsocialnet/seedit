@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Hindi pa ibinebenta ang seedit gold para sa account na ito. Gumagamit ang account ng mas lumang built-in na wallet: kapag ni-restore ito sa ibang device, gamit ang susi nito o sa pag-log in, magkakaroon ito ng ibang address, at hindi kailanman maililipat ang seedit gold sa ibang address. Walang tinatanggap na bayad ang page na ito para sa account.",
   "gold_buy_legacy_expiry": "Petsa ng pag-expire ng seedit gold ng account na ito: {{date}}",
   "gold_buy_paid_earlier": "Nakumpirma ang naunang bayad para sa seedit gold. Walang nabayaran ngayon.",
+  "directory_vote_explanation": "Ang maiikling rutang s/ ng Seedit ay mga direktoryo: nagpapaligsahan ang mga komunidad para sa bawat ruta. Binubuksan ng ruta ang komunidad na may pinakamaraming boto o, kung walang boto, ang panalo sa nailathalang listahan ng direktoryo.",
   "report_a_bug": "Mag-ulat ng bug",
   "report_bug_load_error": "Hindi ma-load ang form para mag-ulat ng bug. Subukan ulit.",
   "open_challenge": "Buksan ang hamon",

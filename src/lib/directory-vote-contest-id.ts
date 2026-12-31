@@ -1,4 +1,4 @@
-// Testnet manifests use `seedit-dir-<code>-vote-test-<n>`; the mainnet manifest may drop `test-`.
+// The mainnet manifest uses `seedit-dir-<code>-vote-<n>`; the testnet manifests before it had `test-` before the number.
 const DIRECTORY_CONTEST_ID_PATTERN = /^seedit-dir-(.+)-vote-(?:test-)?\d+$/;
 
 /**

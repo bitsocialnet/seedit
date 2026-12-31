@@ -76,7 +76,7 @@ describe('usePubsubVoter', () => {
     container.remove();
   });
 
-  it('constructs a persistent voter with the supported Base Sepolia chain', async () => {
+  it('constructs a persistent voter for the chain of the bundled manifest', async () => {
     const voter = createBrowserPubsubVoter({ helia: createHeliaNode() });
     const criteria = getVendoredDirectoryVoteCriteria().criteriaByDirectoryCode.get('memes')!;
 

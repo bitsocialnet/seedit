@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Seedit gold nu se vinde încă pentru acest cont. Contul folosește un portofel integrat mai vechi: restaurarea lui pe alt dispozitiv, din cheie sau prin autentificare, i-ar da o adresă diferită, iar seedit gold nu poate fi mutat niciodată pe altă adresă. Această pagină nu acceptă nicio plată pentru el.",
   "gold_buy_legacy_expiry": "Data expirării seedit gold pentru acest cont: {{date}}",
   "gold_buy_paid_earlier": "O plată anterioară pentru seedit gold a fost confirmată. Acum nu s-a plătit nimic.",
+  "directory_vote_explanation": "Rutele scurte s/ din Seedit sunt directoare: comunitățile concurează pentru fiecare rută. Ruta deschide comunitatea cu cele mai multe voturi sau, fără voturi, câștigătorul din lista publicată a directorului.",
   "report_a_bug": "Raportează o eroare",
   "report_bug_load_error": "Formularul de raportare a erorilor nu a putut fi încărcat. Încearcă din nou.",
   "open_challenge": "Deschide provocarea",

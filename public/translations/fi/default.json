@@ -626,6 +626,7 @@
   "gold_buy_legacy_wallet": "Seedit goldia ei vielä myydä tälle tilille. Tili käyttää vanhempaa sisäänrakennettua lompakkoa: jos se palautettaisiin toisella laitteella avaimesta tai kirjautumalla, se saisi eri osoitteen, eikä seedit goldia voi koskaan siirtää toiseen osoitteeseen. Tämä sivu ei ota vastaan maksua tästä tilistä.",
   "gold_buy_legacy_expiry": "Tämän tilin seedit goldin vanhenemispäivä: {{date}}",
   "gold_buy_paid_earlier": "Aiempi maksu tuotteesta seedit gold on vahvistettu. Nyt ei maksettu mitään.",
+  "directory_vote_explanation": "Seeditin lyhyet s/-reitit ovat hakemistoja: yhteisöt kilpailevat jokaisesta reitistä. Reitti avaa eniten ääniä saaneen yhteisön tai, jos ääniä ei ole, julkaistun hakemistoluettelon voittajan.",
   "report_a_bug": "Ilmoita virheestä",
   "report_bug_load_error": "Virheilmoituslomaketta ei voitu ladata. Yritä uudelleen.",
   "open_challenge": "Avaa haaste",

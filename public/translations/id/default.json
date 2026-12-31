@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Seedit gold belum dijual untuk akun ini. Akun ini memakai dompet bawaan yang lebih lama: memulihkannya di perangkat lain, dari kuncinya atau dengan masuk, akan memberinya alamat yang berbeda, dan seedit gold tidak akan pernah bisa dipindahkan ke alamat lain. Halaman ini tidak menerima pembayaran apa pun untuk akun ini.",
   "gold_buy_legacy_expiry": "Tanggal kedaluwarsa seedit gold akun ini: {{date}}",
   "gold_buy_paid_earlier": "Pembayaran sebelumnya untuk seedit gold telah dikonfirmasi. Tidak ada yang dibayar sekarang.",
+  "directory_vote_explanation": "Rute pendek s/ di Seedit adalah direktori: komunitas bersaing untuk setiap rute. Rute membuka komunitas dengan suara terbanyak atau, jika tidak ada suara, pemenang dalam daftar direktori yang diterbitkan.",
   "report_a_bug": "Laporkan bug",
   "report_bug_load_error": "Formulir pelaporan bug tidak dapat dimuat. Coba lagi.",
   "open_challenge": "Buka tantangan",

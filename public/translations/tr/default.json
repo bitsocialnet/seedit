@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Seedit gold bu hesap için henüz satılmıyor. Hesap daha eski bir yerleşik cüzdan kullanıyor: başka bir cihazda anahtarıyla veya giriş yapılarak geri yüklenirse farklı bir adres alır ve seedit gold asla başka bir adrese taşınamaz. Bu sayfa bu hesap için hiçbir ödeme almaz.",
   "gold_buy_legacy_expiry": "Bu hesabın seedit gold bitiş tarihi: {{date}}",
   "gold_buy_paid_earlier": "seedit gold için önceki bir ödeme onaylandı. Şimdi hiçbir ödeme yapılmadı.",
+  "directory_vote_explanation": "Seedit'in kısa s/ yolları dizinlerdir: topluluklar her yol için yarışır. Yol, en çok oy alan topluluğu açar; oy yoksa yayımlanan dizin listesinin kazananını açar.",
   "report_a_bug": "Hata bildir",
   "report_bug_load_error": "Hata bildirim formu yüklenemedi. Tekrar deneyin.",
   "open_challenge": "Zorluğu aç",

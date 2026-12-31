@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { readdirSync, readFileSync } from 'node:fs';
 import '../../lib/test-utils/jsdom-storage';
 import * as React from 'react';
 import { createElement } from 'react';
@@ -337,5 +338,17 @@ describe('directory vote views', () => {
     await renderCandidates('aww');
     await act(async () => voteButtons()[1].click());
     expect(votingState.toggleVote).toHaveBeenCalledWith({ name: 'cute-animals.bso', publicKey: '12D3KooWCute' });
+  });
+});
+
+describe('directory_vote_explanation', () => {
+  it.each(readdirSync('public/translations'))('is translated in %s', (language) => {
+    const { directory_vote_explanation: text } = JSON.parse(readFileSync(`public/translations/${language}/default.json`, 'utf8'));
+    expect(text).toContain('s/');
+  });
+
+  it('says that votes decide what the route opens', () => {
+    const { directory_vote_explanation: text } = JSON.parse(readFileSync('public/translations/en/default.json', 'utf8'));
+    expect(text).toContain('The route opens the community with the most votes or, without votes, the winner of the published directory list.');
   });
 });

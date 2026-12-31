@@ -37,10 +37,10 @@ The current `bitsocialnet/lists` publication is a bootstrap transport for these 
 
 ## Votes
 
-Directory pages count live votes over pubsub, one per address that passes the gate in `src/data/seedit-directory-criteria.jsonc` (the published copy in `bitsocialnet/lists` takes precedence).
+Directory pages count live votes over pubsub, one per address that passes the gate in `src/data/seedit-directory-criteria.jsonc` (the published copy in `bitsocialnet/lists` takes precedence). The gate is Seedit Gold on Ethereum mainnet.
 
-- While the contests are gated by a testnet contract, votes are shown but change neither the order nor the winner.
-- Once they are gated on Ethereum mainnet, a directory page orders candidates by votes, and `/s/<code>` opens the most voted community, submitted ones included. One confirmed vote is enough. The page marks the community the route opens as the winner.
+- A directory page orders candidates by votes, and `/s/<code>` opens the most voted community, submitted ones included. One confirmed vote is enough; a directory without votes opens the published winner. The page marks the community the route opens as the winner.
+- If the manifest is ever gated on another chain, as it was on Base Sepolia for testing, votes are shown but change neither the order nor the winner.
 - Seedit follows every directory's votes while it is open. A vote counts here once its voter's Gold is checked on chain. Votes nobody has checked are waited for only during the first minute, except votes for the community that votes last chose for the directory.
 - The last voted winner is saved in the browser, so the next visit opens it before the votes have loaded. It is forgotten when peers report no votes for the directory, or when its contest leaves the manifest.
 - A tally differs between clients while votes arrive, so two clients can open different communities for a short time. Post permalinks are not affected: they always use the exact address.

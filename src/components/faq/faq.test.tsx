@@ -67,4 +67,14 @@ describe('FAQ', () => {
     expect(tocLink).not.toBeNull();
     expect(tocLink!.textContent).toBe('Useful links');
   });
+
+  it('says who votes on directories and what votes decide', () => {
+    renderFaq();
+
+    expect(container.textContent).not.toContain('voting is not open yet');
+    expect(container.textContent).toContain('holders of Seedit Gold vote on each directory');
+    expect(container.textContent).toContain('the short route opens the community with the most votes');
+    expect(container.textContent).toContain('A directory without votes and the default community list follow the lists published in bitsocialnet/lists');
+    expect(container.querySelector('a[href="#/gold"]')).not.toBeNull();
+  });
 });

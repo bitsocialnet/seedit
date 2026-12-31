@@ -627,6 +627,7 @@
   "gold_buy_legacy_wallet": "Seedit gold wird für dieses Konto noch nicht verkauft. Das Konto verwendet eine ältere integrierte Wallet: Würde es auf einem anderen Gerät wiederhergestellt, aus dem Schlüssel oder per Anmeldung, bekäme es eine andere Adresse, und seedit gold kann nie auf eine andere Adresse übertragen werden. Diese Seite nimmt für das Konto keine Zahlung an.",
   "gold_buy_legacy_expiry": "Ablaufdatum von seedit gold dieses Kontos: {{date}}",
   "gold_buy_paid_earlier": "Eine frühere Zahlung für seedit gold wurde bestätigt. Jetzt wurde nichts bezahlt.",
+  "directory_vote_explanation": "Seedits kurze s/-Routen sind Verzeichnisse: Communitys konkurrieren um jede Route. Die Route öffnet die Community mit den meisten Stimmen, ohne Stimmen den Gewinner der veröffentlichten Verzeichnisliste.",
   "report_a_bug": "Fehler melden",
   "report_bug_load_error": "Das Formular für Fehlermeldungen konnte nicht geladen werden. Bitte versuche es erneut.",
   "open_challenge": "Herausforderung öffnen",
