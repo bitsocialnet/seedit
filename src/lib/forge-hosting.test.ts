@@ -16,7 +16,6 @@ import type { ForgePkc } from './forge-hosting';
 const { createAnchorIpnsRecordMock } = vi.hoisted(() => ({ createAnchorIpnsRecordMock: vi.fn(async () => new Uint8Array([7, 7, 7])) }));
 vi.mock('@pkcprotocol/pkc-js', () => ({ default: vi.fn(), createAnchorIpnsRecord: createAnchorIpnsRecordMock }));
 
-// Tests polyfill node:crypto for the browser bundle, so keys come from WebCrypto.
 const toBase64 = (bytes: ArrayBuffer | Uint8Array) => Buffer.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)).toString('base64');
 
 /** A pkc-js style account key: the base64 32-byte ed25519 seed, with its base64 raw public key. */

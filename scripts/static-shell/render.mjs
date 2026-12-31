@@ -53,7 +53,7 @@ process.on('unhandledRejection', () => {
 
 // The browser build aliases Node built-ins to polyfills; under Node the built-ins work natively.
 const { config } = await loadConfigFromFile({ command: 'serve', mode: 'production' }, path.join(packageRoot, 'vite.config.js'));
-const nodeBuiltinAliases = new Set(['stream', 'crypto', 'buffer', 'util/', 'util', 'assert', 'node-fetch']);
+const nodeBuiltinAliases = new Set(['stream', 'node:stream', 'buffer', 'events', 'process', 'util', 'assert', 'node-fetch']);
 const server = await createServer({
   configFile: false,
   root: packageRoot,
