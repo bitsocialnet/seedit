@@ -1,12 +1,10 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import useScrollToTop from '../../hooks/use-scroll-to-top';
 import GoldFaq from '../../components/gold-faq';
+import LazyGoldPurchase from '../../components/lazy-gold-purchase';
 import { ModernColumns, modernStyles } from '../../components/modern-layout';
 import { modernStaticPageStyles as styles } from '../../components/modern-static-page';
 import purchaseStyles from './modern-gold.module.css';
-
-// The purchase box brings the wallet library with it, so it is fetched apart from the text, which shows without waiting for it.
-const GoldPurchase = lazy(() => import('../../components/gold-purchase'));
 
 const purchaseClasses = {
   box: purchaseStyles.purchase,
@@ -35,9 +33,7 @@ const ModernGold = () => {
         <h1 className={styles.heading}>Seedit Gold</h1>
       </header>
       <GoldFaq classes={{ page: styles.page, toc: styles.toc, notice: styles.notice, goldName: styles.emphasis }}>
-        <Suspense fallback={null}>
-          <GoldPurchase classes={purchaseClasses} />
-        </Suspense>
+        <LazyGoldPurchase classes={purchaseClasses} />
       </GoldFaq>
     </ModernColumns>
   );
