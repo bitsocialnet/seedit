@@ -1,5 +1,5 @@
 import { useAccount, useCommunity } from '@bitsocial/bitsocial-react-hooks';
-import { createForgeUploadAuthorizer, getUploadExemptionServerUrl, type ForgeUploadAuthorizer } from '../lib/media-hosting';
+import { createForgeUploadAuthorizer, getUploadExemptionServer, type ForgeUploadAuthorizer } from '../lib/media-hosting';
 import { getCommunityIdentifier } from './use-community-identifier';
 
 /**
@@ -11,14 +11,23 @@ const useForgeUploadAuthorizer = (communityAddress: string | undefined): ForgeUp
   const account = useAccount();
   // The submit page already loads the chosen community; this reads its record without starting another load.
   const community = useCommunity(communityAddress ? { community: getCommunityIdentifier(communityAddress), onlyIfCached: true } : undefined);
-  const serverUrl = getUploadExemptionServerUrl(community?.challenges);
+  const server = getUploadExemptionServer(community?.challenges);
   const privateKey = account?.signer?.privateKey;
   const accountAddress = account?.author?.address;
   const authorAddress = account?.signer?.address ?? accountAddress;
   // Older app releases stored a verified name in author.address; the spam blocker resolves it against the signer.
   const authorName = account?.author?.name ?? (typeof accountAddress === 'string' && accountAddress.endsWith('.bso') ? accountAddress : undefined);
-  if (!serverUrl || !communityAddress || typeof privateKey !== 'string' || typeof authorAddress !== 'string') return undefined;
-  return createForgeUploadAuthorizer({ serverUrl, communityAddress, authorAddress, authorName, privateKey });
+  const passWallet = server?.acceptsPasses ? account?.author?.wallets?.eth : undefined;
+  if (!server || (!server.declaresExemptions && !passWallet)) return undefined;
+  if (!communityAddress || typeof privateKey !== 'string' || typeof authorAddress !== 'string') return undefined;
+  return createForgeUploadAuthorizer({
+    serverUrl: server.serverUrl,
+    communityAddress,
+    authorAddress,
+    authorName,
+    privateKey,
+    ...(passWallet ? { wallets: { eth: passWallet } } : {}),
+  });
 };
 
 export default useForgeUploadAuthorizer;

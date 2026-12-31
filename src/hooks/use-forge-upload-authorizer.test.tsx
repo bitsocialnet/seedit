@@ -91,6 +91,38 @@ describe('useForgeUploadAuthorizer', () => {
     expect(latest).toBeUndefined();
   });
 
+  describe('in a community that accepts a paid pass', () => {
+    const wallet = { address: '0x19E7E376E7C213B7E7e7e46cc70A5dD086DAff2A', timestamp: 1, signature: { signature: '0xsig', type: 'eip191' } };
+    const PASSES = 'acceptedPasses=0x87e63A5115cC95c8cd9b94819140c58F5469FF35';
+    beforeEach(() => {
+      testState.account = {
+        author: { address: '12D3KooWAuthor', wallets: { eth: wallet, sol: { address: 'other' } } },
+        signer: { address: '12D3KooWAuthor', privateKey: 'cHJpdmF0ZQ==' },
+      };
+    });
+
+    it("sends the account's Ethereum wallet, also without a declared exemption policy", () => {
+      testState.community = { challenges: [{ type: 'url/iframe', challenge: `${SERVER}/precheck?blockTor=true&${PASSES}` }] };
+      render('music.bso');
+      expect(createForgeUploadAuthorizer).toHaveBeenCalledWith(expect.objectContaining({ serverUrl: SERVER, wallets: { eth: wallet } }));
+    });
+
+    it('asks nothing for an account without a wallet when a pass is the only exemption', () => {
+      testState.account = { author: { address: '12D3KooWAuthor' }, signer: { address: '12D3KooWAuthor', privateKey: 'cHJpdmF0ZQ==' } };
+      testState.community = { challenges: [{ type: 'url/iframe', challenge: `${SERVER}/precheck?${PASSES}` }] };
+      render('music.bso');
+      expect(latest).toBeUndefined();
+      testState.community = { challenges: [{ type: 'url/iframe', challenge: `${SERVER}/precheck?${PASSES}&precheckExemptions=${POLICY}` }] };
+      render('music.bso');
+      expect(latest).toBeTypeOf('function');
+    });
+
+    it('keeps the wallet from a community that accepts none, since an older spam blocker refuses it', () => {
+      render('music.bso');
+      expect(vi.mocked(createForgeUploadAuthorizer).mock.calls[0][0]).not.toHaveProperty('wallets');
+    });
+  });
+
   it('has no authorizer without a signer', () => {
     testState.account = { author: { address: '12D3KooWAuthor' } };
 

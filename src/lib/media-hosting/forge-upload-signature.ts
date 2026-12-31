@@ -35,19 +35,20 @@ interface AuthorIdentity {
   communityAddress: string;
   authorAddress: string;
   authorName?: string;
+  wallets?: Record<string, unknown>;
 }
 
 /**
  * A pre-check request for `POST /precheck/exemption`, which answers whether the community exempts this author.
  * It proves identity only: it grants no pass, and its session id is never redeemed.
  */
-export const createSignedExemptionRequest = ({ privateKey, communityAddress, authorAddress, authorName }: AuthorIdentity) => {
+export const createSignedExemptionRequest = ({ privateKey, communityAddress, authorAddress, authorName, wallets }: AuthorIdentity) => {
   const timestamp = Math.floor(Date.now() / 1000);
   return sign(
     {
       sessionId: `precheck-${createUuid()}`,
       communityAddress,
-      publication: { author: withoutUndefined({ address: authorAddress, name: authorName }), timestamp },
+      publication: { author: withoutUndefined({ address: authorAddress, name: authorName, wallets }), timestamp },
       timestamp,
     },
     privateKey,
