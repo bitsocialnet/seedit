@@ -43,6 +43,16 @@ describe('getUploadExemptionServer', () => {
     });
   });
 
+  it('reads every challenge of the spam blocker, and prefers one that declares an exemption policy', () => {
+    const passes = marker(`?acceptedPasses=0x${'a'.repeat(40)}`);
+    const policy = marker(`?precheckExemptions=${encodeURIComponent(POLICY)}`);
+    const both = { serverUrl: SERVER, declaresExemptions: true, acceptsPasses: true };
+    expect(getUploadExemptionServer([passes, policy])).toEqual(both);
+    expect(getUploadExemptionServer([policy, passes])).toEqual(both);
+    const elsewhere = { ...passes, challenge: passes.challenge.replace(SERVER, 'https://other.example/api/v1') };
+    expect(getUploadExemptionServer([elsewhere, policy])).toEqual({ ...both, acceptsPasses: false });
+  });
+
   it('ignores challenges that are not a list', () => {
     expect(getUploadExemptionServer(undefined)).toBeUndefined();
   });

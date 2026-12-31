@@ -58,9 +58,15 @@ const getExemptionServer = (challenge: unknown): UploadExemptionServer | undefin
   return { serverUrl: `${url.origin}${url.pathname.slice(0, -PRECHECK_PATH_SUFFIX.length)}`, declaresExemptions, acceptsPasses };
 };
 
-/** The spam blocker that can verify an author's exemption in a community, from the community's published challenges. */
-export const getUploadExemptionServer = (challenges: unknown): UploadExemptionServer | undefined =>
-  Array.isArray(challenges) ? challenges.map(getExemptionServer).find(Boolean) : undefined;
+/**
+ * The spam blocker that can verify an author's exemption in a community, from the community's published challenges. One
+ * request asks it about all of its challenges there, so what any of them publishes counts.
+ */
+export const getUploadExemptionServer = (challenges: unknown): UploadExemptionServer | undefined => {
+  const servers = Array.isArray(challenges) ? challenges.flatMap((challenge) => getExemptionServer(challenge) ?? []) : [];
+  const server = servers.find(({ declaresExemptions }) => declaresExemptions) ?? servers[0];
+  return server && { ...server, acceptsPasses: servers.some(({ serverUrl, acceptsPasses }) => acceptsPasses && serverUrl === server.serverUrl) };
+};
 
 /**
  * The WebView's own fetch, which Capacitor saves before CapacitorHttp patches it. The patched one sends a POST through the
