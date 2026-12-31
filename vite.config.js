@@ -4,7 +4,6 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import { resolve } from 'path';
 import { existsSync, readFileSync } from 'node:fs';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import { VitePWA } from 'vite-plugin-pwa';
 import { APP_PRELOAD_ATTRIBUTE, dynamicEntryPreloadPlugin } from './scripts/vite-app-preload.mjs';
 import { staticShellPlugin } from './scripts/vite-static-shell.mjs';
@@ -35,15 +34,6 @@ export default defineConfig({
     react(),
     // @vitejs/plugin-react 6 dropped its `babel` option; the React Compiler runs through @rolldown/plugin-babel.
     babel({ presets: [reactCompilerPreset()] }),
-    nodePolyfills({
-      globals: {
-        Buffer: true,
-        global: true,
-        process: true,
-      },
-      protocolImports: true,
-      include: ['crypto', 'stream', 'util', 'buffer', 'events'],
-    }),
     dynamicEntryPreloadPlugin(),
     staticShellPlugin({ preloadAttribute: APP_PRELOAD_ATTRIBUTE }),
     VitePWA({
@@ -170,22 +160,14 @@ export default defineConfig({
         find: 'stream',
         replacement: 'stream-browserify',
       },
-      {
-        find: 'crypto',
-        replacement: 'crypto-browserify',
-      },
+      { find: 'node:stream', replacement: 'stream-browserify' },
+      { find: 'events', replacement: 'events' },
+      { find: 'process', replacement: 'process' },
       {
         find: 'buffer',
         replacement: 'buffer',
       },
-      {
-        find: 'util/',
-        replacement: 'util',
-      },
-      {
-        find: 'util',
-        replacement: 'util',
-      },
+      { find: 'util', replacement: 'util/' },
     ],
   },
   server: {

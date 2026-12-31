@@ -27,7 +27,6 @@
     "assert",
     "babel-plugin-react-compiler",
     "buffer",
-    "crypto-browserify",
     "cz-conventional-changelog",
     "stream-browserify",
     // The PWA service worker entry is injected by vite-plugin-pwa, which Knip does not trace here.
