@@ -117,7 +117,7 @@ const htmlSection = section('Static HTML build', [htmlZip && `- seedit-html (zip
 
 const downloads = [macSection, winSection, linuxSection, androidSection, htmlSection].filter(Boolean).join('\n\n');
 
-const releaseBody = `This release speeds up browsing, fixes stalled replies and keeps desktop RPC keys out of logs.
+const releaseBody = `This version puts Seedit Gold on sale, lets Gold holders vote on which community each short directory link opens, adds in-app bug reports, and lets you retry failed posts in place.
 
 - Web app: https://seedit.app
 - Decentralized web app via IPFS/IPNS gateways (works on any browser): [seedit.eth.limo](https://seedit.eth.limo), [seedit.eth.link](https://seedit.eth.link), [dweb.link/ipfs.io](https://dweb.link/ipns/seedit.eth)

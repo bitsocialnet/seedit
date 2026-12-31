@@ -16,6 +16,10 @@ on:
   # Dry run: builds and uploads workflow artifacts; finalize-release only runs for a pushed v* tag.
   workflow_dispatch:
 
+# The account and hosting service of every build: web, desktop and Android. Unset means Forge RPC, "off" means none.
+env:
+  VITE_FORGE_RPC_URL: ${{ vars.VITE_FORGE_RPC_URL }}
+
 jobs:
   linux:
     strategy:
@@ -70,11 +74,9 @@ jobs:
           [ -n "$APPIMAGE_PATH" ] || { echo "::error::No AppImage in out/make"; exit 1; }
           mkdir -p dist
           cp "$APPIMAGE_PATH" "dist/seedit-${VERSION}${SUFFIX}.AppImage"
-      # Electron rebuilds build/. Apply the web settings after packaging and before signing the HTML archive.
+      # Electron rebuilds build/, so build the web release after packaging and before signing the HTML archive.
       - name: Build web release
         if: ${{ matrix.arch == 'x64' }}
-        env:
-          VITE_FORGE_RPC_URL: ${{ vars.VITE_FORGE_RPC_URL }}
         run: CI='' NODE_ENV=production yarn build
       - name: Create signed release manifest
         if: ${{ matrix.arch == 'x64' }}
