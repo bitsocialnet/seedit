@@ -315,7 +315,7 @@ interface GoldPurchaseProps {
 
 /**
  * Buys or renews seedit gold for the account with a browser wallet. It pulls in the wallet library, so the gold
- * pages load it on demand, and only once a deployment is configured.
+ * pages load it on demand.
  */
 const GoldPurchase = ({ classes, deployment = GOLD_DEPLOYMENT }: GoldPurchaseProps) => {
   const { t } = useTranslation();
