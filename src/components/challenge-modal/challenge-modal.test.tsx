@@ -259,6 +259,8 @@ describe('ChallengeModal', () => {
 
     const iframe = container.querySelector('iframe');
     expect(new URL(iframe?.src ?? '').origin).toBe('https://seedit.test:444');
+    // A page the challenge links to, such as Seedit Gold, opens in a normal tab, where dialogs and downloads work.
+    expect(iframe?.getAttribute('sandbox')?.split(' ')).toContain('allow-popups-to-escape-sandbox');
   });
 
   it('can confirm and cancel a URL containing a literal percent sign', async () => {

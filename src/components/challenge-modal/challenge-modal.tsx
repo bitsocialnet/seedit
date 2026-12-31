@@ -356,7 +356,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
               <iframe
                 ref={iframeRef}
                 src={iframeUrlState}
-                sandbox='allow-scripts allow-forms allow-popups allow-same-origin allow-top-navigation-by-user-activation'
+                sandbox='allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-top-navigation-by-user-activation'
                 onLoad={handleIframeLoad}
                 className={styles.iframe}
                 title={t('challenge_iframe', { defaultValue: 'Challenge authentication' })}
