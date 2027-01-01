@@ -72,17 +72,14 @@ const failPublication = async (publication: EventEmitter & { state: string; publ
   });
 };
 
-const postIframeAnswers = async (challengeAnswers: string[]) => {
+const postIframeMessage = async (data: Record<string, unknown>, origin = 'https://spamblocker.bitsocial.net') => {
   await act(async () => {
-    window.dispatchEvent(
-      new MessageEvent('message', {
-        origin: 'https://spamblocker.bitsocial.net',
-        data: { type: 'challengeAnswer', challengeAnswers, sessionId: 'session-123' },
-      }),
-    );
+    window.dispatchEvent(new MessageEvent('message', { origin, data: { sessionId: 'session-123', ...data } }));
     await Promise.resolve();
   });
 };
+
+const postIframeAnswers = (challengeAnswers: string[]) => postIframeMessage({ type: 'challengeAnswer', challengeAnswers });
 
 const renderModal = async (modern = false) => {
   await act(async () => {
@@ -511,6 +508,28 @@ describe('ChallengeModal', () => {
     await postIframeAnswers(['token-a', 'token-b']);
 
     expect(publishChallengeAnswers).toHaveBeenCalledWith({ '1': 'token-a', '4': 'token-b', '7': '' });
+  });
+
+  it.each([false, true])('replaces Done with Cancel once the iframe says it submits the answer itself (modern: %s)', async (modern) => {
+    const publishChallengeAnswers = vi.fn();
+    const onAbandon = vi.fn().mockResolvedValue(undefined);
+    useChallengesStore.getState().addChallenge(createIframeChallenge('https://spamblocker.bitsocial.net/api/v1/iframe/session-123', publishChallengeAnswers), onAbandon);
+    await renderModal(modern);
+    await clickButton('open');
+    const getButtons = () => Array.from(container.querySelectorAll('button')).map((button) => button.textContent);
+
+    await postIframeMessage({ type: 'challengeCompletionManaged' }, 'https://evil.example');
+    await postIframeMessage({ type: 'challengeCompletionManaged', sessionId: 'another-session' });
+    expect(getButtons()).toEqual(['done']);
+
+    await postIframeMessage({ type: 'challengeCompletionManaged' });
+    expect(getButtons()).toEqual(['cancel']);
+    expect(container.textContent).not.toContain('iframe_challenge_keep_open');
+
+    await clickButton('cancel');
+    expect(publishChallengeAnswers).not.toHaveBeenCalled();
+    expect(onAbandon).toHaveBeenCalledOnce();
+    expect(useChallengesStore.getState().challenges).toHaveLength(0);
   });
 
   it('keys the manual Done answer by a sparse iframe challenge index', async () => {
