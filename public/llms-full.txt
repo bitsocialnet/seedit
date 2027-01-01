@@ -1100,6 +1100,21 @@ The lock coordinates invocations of this command. Other heavyweight work, such a
 Source: https://github.com/bitsocialnet/seedit/blob/master/CHANGELOG.md
 
 ```markdown
+## [0.10.1](https://github.com/bitsocialnet/seedit/compare/v0.10.0...v0.10.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **challenges:** open links from a challenge as normal tabs ([#1008](https://github.com/bitsocialnet/seedit/issues/1008)) ([d0b26f5](https://github.com/bitsocialnet/seedit/commit/d0b26f5b3d9cd42a40a77d254553d32b5eaa1a69))
+* **deps:** remove crypto-browserify and elliptic from the browser build ([#1009](https://github.com/bitsocialnet/seedit/issues/1009)) ([fe11dc7](https://github.com/bitsocialnet/seedit/commit/fe11dc7feab9df893f18ac596c10f7c4c3ddb94b))
+
+
+### Features
+
+* **uploads:** let Seedit Gold allow uploads through a VPN or Tor ([#1010](https://github.com/bitsocialnet/seedit/issues/1010)) ([938cd09](https://github.com/bitsocialnet/seedit/commit/938cd0958670f5a7dc7de40d2adc94f984b91b3c))
+
+
+
 # [0.10.0](https://github.com/bitsocialnet/seedit/compare/v0.9.1...v0.10.0) (2026-12-31)
 
 
