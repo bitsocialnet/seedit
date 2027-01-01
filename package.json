@@ -194,6 +194,8 @@
     "portless": "0.19.0"
   },
   "resolutions": {
+    "domutils@npm:^3.0.1": "patch:domutils@npm%3A4.1.2#./.yarn/patches/domutils-4.1.2.patch",
+    "domutils@npm:^3.2.2": "patch:domutils@npm%3A4.1.2#./.yarn/patches/domutils-4.1.2.patch",
     "cross-spawn@npm:^6.0.0": "6.0.8",
     "axios": "1.23.0",
     "@xmldom/xmldom": "0.8.15",
