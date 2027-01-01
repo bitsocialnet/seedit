@@ -20,7 +20,7 @@ import { getOrCreateBrowserPubsubVoter, getVotingChainClient, isTestnetVotingCha
 import useDirectoryVotesStore, { getDirectoryVoteKey, type StoredDirectoryVote } from '../stores/use-directory-votes-store';
 import usePendingDirectoryVotesStore, { type PendingDirectoryVote } from '../stores/use-pending-directory-votes-store';
 import { getBrowserHeliaNode, getBrowserNameResolvers } from '../lib/browser-libp2p-account';
-import type { VoteTallyState } from './use-vote-tally';
+import { holdVoteContest, type VoteTallyState } from './use-vote-tally';
 
 export type DirectoryVoteOutcome =
   | { status: 'voted' }
@@ -265,7 +265,10 @@ export const refreshDueDirectoryVotes = async ({ voteSigner, helia, nameResolver
         if (!isSameDirectoryVote(await readStoredDirectoryVote(key), storedVote)) return;
         const voter = getOrCreateBrowserPubsubVoter({ helia, nameResolvers });
         // A record without a community is a withdrawal that still had to win against a same-bucket vote.
-        const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: storedVote.community });
+        const releaseContest = holdVoteContest(voter, criteria);
+        const result = await publishDirectoryVote({ voter, criteria, signer: voteSigner.signer, address: voteSigner.address, community: storedVote.community }).finally(
+          releaseContest,
+        );
         // An ineligible wallet (expired gold) keeps its intent, so the vote resumes after a renewal. Once the ballot
         // has expired too, the network has dropped it, and the page must not go on showing it as standing.
         if (result.status !== 'published') return isExpired ? forgetVote() : undefined;

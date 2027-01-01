@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
 import { getVendoredDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
 import useVotedWinnersStore from '../stores/use-voted-winners-store';
-import { useVoteTally, watchVotedWinners } from './use-vote-tally';
+import { holdVoteContest, useVoteTally, watchVotedWinners } from './use-vote-tally';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const act = (React as { act?: (cb: () => void | Promise<void>) => void | Promise<void> }).act as (cb: () => void | Promise<void>) => void | Promise<void>;
@@ -315,6 +315,7 @@ describe('watchVotedWinners', () => {
     const stop = await watch(harness);
     return {
       stop,
+      leave: harness.stop,
       emit: async (next: ContestTally['ranking']) => {
         harness.setTally({ contestId: 'memes-1', ranking: next });
         harness.emitUpdate();
@@ -477,6 +478,85 @@ describe('watchVotedWinners', () => {
 
     await emit(named(true));
     expect(winners()).toEqual({ memes: 'saved.bso' });
+    stop();
+  });
+
+  // A votes node has room for a few hundred tabs.
+  it('leaves a contest once peers had a minute to answer, and keeps its winner', async () => {
+    const { stop, leave } = await joinMemes([vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(50_000);
+    expect(leave).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(leave).toHaveBeenCalledOnce();
+    testState.notifyCriteria!();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(winners()).toEqual({ memes: 'KeyWinner' });
+    stop();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(leave).toHaveBeenCalledOnce();
+  });
+
+  it('stays in a contest without peers until they had a minute to answer', async () => {
+    peers = [];
+    const { stop, leave } = await joinMemes([vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(leave).not.toHaveBeenCalled();
+
+    peers = ['peer'];
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(leave).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  it('stays for votes that are still being checked on chain, but not for longer than three minutes', async () => {
+    const { stop, leave, emit } = await joinMemes([vote('KeyWinner'), vote('KeySlow', 9, false)]);
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(leave).not.toHaveBeenCalled();
+    await emit([vote('KeySlow', 9), vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(leave).toHaveBeenCalledOnce();
+    expect(winners()).toEqual({ memes: 'KeySlow' });
+    stop();
+
+    const spammed = await joinMemes([vote('KeyWinner'), vote('KeySpam', 9, false)]);
+    await vi.advanceTimersByTimeAsync(170_000);
+    expect(spammed.leave).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(spammed.leave).toHaveBeenCalledOnce();
+    spammed.stop();
+  });
+
+  // The voting library stops looking names up in a contest it has left.
+  it('stays while the name of a voted community does not resolve, so that it can still win', async () => {
+    const named = (nameResolved: boolean) => [{ ...vote('KeyNamed'), community: { publicKey: 'KeyNamed', name: 'named.bso' }, nameResolved }];
+    const { stop, leave, emit } = await joinMemes(named(false));
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(leave).not.toHaveBeenCalled();
+
+    await emit(named(true));
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(leave).toHaveBeenCalledOnce();
+    expect(winners()).toEqual({ memes: 'named.bso' });
+    stop();
+  });
+
+  it('follows the votes again while a directory page has the contest open', async () => {
+    const { stop, leave, emit } = await joinMemes([vote('KeyWinner')]);
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(leave).toHaveBeenCalledOnce();
+    await emit([vote('KeyMissed')]);
+    expect(winners()).toEqual({ memes: 'KeyWinner' });
+
+    const closePage = holdVoteContest(testState.voter!, testState.criteriaByDirectoryCode.get('memes')!);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(winners()).toEqual({ memes: 'KeyMissed' });
+    await emit([vote('KeyNew')]);
+    expect(winners()).toEqual({ memes: 'KeyNew' });
+
+    closePage();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(leave).toHaveBeenCalledTimes(2);
     stop();
   });
 

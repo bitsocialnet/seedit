@@ -1,6 +1,7 @@
 import { PubsubVoter, type ChainClient, type ChainClientFactory, type NameResolver, type PubsubVoterOptions } from '@bitsocial/pubsub-voting';
 import { createPublicClient, fallback, http } from 'viem';
 import { baseSepolia, mainnet } from 'viem/chains';
+import { setVoterNode } from './vote-peers';
 
 // Each voting endpoint must serve state a full vote-expiry window behind head (30 days) and allow
 // browser CORS, because joining a contest re-verifies every live ballot at its bucket block.
@@ -71,5 +72,6 @@ export const getOrCreateBrowserPubsubVoter = ({ helia, nameResolvers }: BrowserP
 
   const voter = createBrowserPubsubVoter({ helia, nameResolvers });
   votersByResolvers.set(nameResolvers, voter);
+  setVoterNode(voter, helia);
   return voter;
 };
