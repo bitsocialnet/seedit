@@ -175,7 +175,8 @@ describe('the row marked busy while a vote is being signed', () => {
 describe('leaving the directory while a vote is being signed', () => {
   const voteKey = () => getDirectoryVoteKey(voteSigner.address, criteria.contestId);
 
-  it('still broadcasts and stores the vote, then leaves the topic', async () => {
+  // A peer that could not check the ballot drops it silently, and only a tab on the topic offers it again.
+  it('still broadcasts and stores the vote, and stays on the topic', async () => {
     await openDirectory();
     const voting = directory.toggleVote(community);
     await waitUntilSigning();
@@ -185,10 +186,11 @@ describe('leaving the directory while a vote is being signed', () => {
 
     await expect(voting).resolves.toEqual({ status: 'voted' });
     expect(useDirectoryVotesStore.getState().votes[voteKey()]).toMatchObject({ community });
-    await vi.waitFor(() => expect(network).toEqual(['join', 'broadcast', 'leave']));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(network).toEqual(['join', 'broadcast']);
   });
 
-  it('still broadcasts and stores a vote the background refresh was re-signing, then leaves the topic', async () => {
+  it('still broadcasts and stores a vote the background refresh was re-signing, and stays on the topic', async () => {
     const dueVote = { address: voteSigner.address, contestId: criteria.contestId, topic: await topicFor(criteria), community, blockNumber: criteria.blocksPerBucket };
     useDirectoryVotesStore.getState().setVote(dueVote);
     await openDirectory();
@@ -200,10 +202,28 @@ describe('leaving the directory while a vote is being signed', () => {
     await refreshing;
 
     expect(useDirectoryVotesStore.getState().votes[voteKey()].blockNumber).toBeGreaterThan(dueVote.blockNumber);
-    await vi.waitFor(() => expect(network).toEqual(['join', 'broadcast', 'leave']));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(network).toEqual(['join', 'broadcast']);
   });
 
-  it('leaves the topic when signing fails too', async () => {
+  it('joins a contest no page has open to re-sign its vote, and leaves it again when that fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    voteSigner.signer.signBallot = async () => {
+      throw new Error('wallet refused');
+    };
+    useDirectoryVotesStore
+      .getState()
+      .setVote({ address: voteSigner.address, contestId: criteria.contestId, topic: await topicFor(criteria), community, blockNumber: criteria.blocksPerBucket });
+    const refreshing = refreshDueDirectoryVotes({ voteSigner, helia: mocks.helia as PubsubVoterOptions['helia'], nameResolvers: undefined });
+    await waitUntilSigning();
+    finishSigning!();
+    await refreshing;
+
+    await vi.waitFor(() => expect(network).toEqual(['join', 'leave']));
+    vi.restoreAllMocks();
+  });
+
+  it('leaves the topic when signing fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     voteSigner.signer.signBallot = async () => {
       throw new Error('wallet refused');

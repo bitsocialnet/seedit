@@ -9,8 +9,8 @@ const runWhenIdle = (callback: () => void) => {
 };
 
 /**
- * Lets votes choose the community each /s/<code> opens, by following every directory's votes while Seedit is open. The
- * voting libraries are imported once the browser is idle. Until the votes have loaded, and for an account without a
+ * Lets votes choose the community each /s/<code> opens, by reading every directory's votes once per visit. The voting
+ * libraries are imported once the browser is idle. Until the votes have loaded, and for an account without a
  * peer-to-peer node, a directory opens the last voted community, or the published list's winner.
  */
 export const useDirectoryVoteWinners = (): void => {

@@ -10,6 +10,7 @@ import {
 } from '@bitsocial/pubsub-voting';
 import PKCLogger from '@pkcprotocol/pkc-logger';
 import { resolveCommunityRouteAddress } from './utils/community-route-utils';
+import { waitForVotePeers } from './vote-peers';
 
 const log = PKCLogger({ namespace: 'seedit:directory-vote' });
 
@@ -27,6 +28,13 @@ interface PublishDirectoryVoteOptions {
 }
 
 const publishesByContest = new WeakMap<Contest, Promise<unknown>>();
+const contestsWithBallot = new WeakSet<Contest>();
+
+/**
+ * Whether this tab sent a ballot to the contest. A peer that could not check the ballot drops it without a word, and
+ * only a tab still on the topic offers it again.
+ */
+export const hasPublishedDirectoryVote = (contest: Contest): boolean => contestsWithBallot.has(contest);
 
 /**
  * Settles once every ballot being published to this contest has; undefined when there is none. Stopping the contest
@@ -51,6 +59,7 @@ const publishToContest = async (
     if (!eligibility.eligible) return { status: 'ineligible' };
   }
 
+  await waitForVotePeers(voter, contest.topic);
   if (isCancelled?.()) return { status: 'cancelled' };
   // publish() still joins the topic and reads the chain head before it asks for the signature.
   let isSigningCancelled = false;
@@ -67,6 +76,7 @@ const publishToContest = async (
   try {
     const vote = await voter.createContestVote({ criteria, votes: community ? [{ community, vote: 1 }] : [], signer: isCancelled ? cancellableSigner : signer });
     const { bundle } = await vote.publish();
+    contestsWithBallot.add(contest);
     return { status: 'published', topic: contest.topic, blockNumber: bundle.blockNumber };
   } catch (error) {
     if (isSigningCancelled) return { status: 'cancelled' };

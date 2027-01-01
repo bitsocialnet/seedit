@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { Contest, ContestTally, Criteria, PubsubVoter } from '@bitsocial/pubsub-voting';
 import { getCachedDirectoryVoteCriteria, subscribeDirectoryVoteCriteria } from '../lib/directory-vote-criteria';
-import { getPendingDirectoryVotePublishes } from '../lib/directory-vote-publishing';
+import { getPendingDirectoryVotePublishes, hasPublishedDirectoryVote } from '../lib/directory-vote-publishing';
 import { hasVotes, pickVoteWinner, rankDirectoryCommunitiesByVoteTally } from '../lib/directory-vote-ranking';
 import { getOrCreateBrowserPubsubVoter, isTestnetVotingChain } from '../lib/pubsub-voter';
 import { isDirectoryCode } from '../lib/utils/directory-codes';
+import { hangUpVotePeers } from '../lib/vote-peers';
 import useVotedWinnersStore, { type VotedWinner } from '../stores/use-voted-winners-store';
 import { getDirectoryListSnapshot } from './use-directory-list';
 import { useDirectoryVoteCriteria } from './use-directory-vote-criteria';
@@ -28,6 +29,7 @@ const JOIN_RETRY_DELAY_MS = 60_000;
 class VoteTallyEntry {
   readonly #criteria: Criteria;
   readonly #listeners = new Set<() => void>();
+  readonly #observers = new Set<() => void>();
   readonly #voter: PubsubVoter;
   #contest: Contest | undefined;
   #contestPromise: Promise<Contest> | undefined;
@@ -64,11 +66,19 @@ class VoteTallyEntry {
     };
   };
 
+  /** Hear every tally, like a subscriber, without keeping the contest joined. */
+  observe = (listener: () => void) => {
+    this.#observers.add(listener);
+    return () => {
+      this.#observers.delete(listener);
+    };
+  };
+
   #setSnapshot(snapshot: VoteTallySnapshot) {
     this.#snapshot = snapshot;
     clearTimeout(this.#retryTimer);
     if (snapshot.state === 'failed') this.#retryTimer = setTimeout(() => this.#queueStart(), JOIN_RETRY_DELAY_MS);
-    for (const listener of this.#listeners) listener();
+    for (const listener of [...this.#listeners, ...this.#observers]) listener();
   }
 
   #attachContestListeners(contest: Contest) {
@@ -124,8 +134,10 @@ class VoteTallyEntry {
         void publishes.then(() => this.#queueStop());
         return;
       }
+      if (hasPublishedDirectoryVote(this.#contest)) return;
       try {
         await this.#contest.stop();
+        hangUpVotePeers(this.#voter, this.#contest.topic);
       } catch (error) {
         console.error(`Failed to stop vote tally for '${this.#criteria.contestId}'`, error);
       }
@@ -150,8 +162,13 @@ const getVoteTallyEntry = (voter: PubsubVoter, criteria: Criteria): VoteTallyEnt
   return entry;
 };
 
+/** Keep a contest joined, for a ballot sent without its directory page open, until the returned function is called. */
+export const holdVoteContest = (voter: PubsubVoter, criteria: Criteria): (() => void) => getVoteTallyEntry(voter, criteria).subscribe(() => {});
+
 const TALLY_SETTLE_MS = 60_000;
 const PEER_CHECK_MS = 10_000;
+/** How long votes that the network has not confirmed can keep a contest joined. */
+const MAX_READ_MS = 3 * 60_000;
 
 interface WatchedContest {
   entry: VoteTallyEntry;
@@ -166,8 +183,10 @@ interface WatchedContest {
 }
 
 /**
- * Save the community that the votes choose for each directory, until the returned function is called. Only votes that count
- * on Ethereum mainnet choose one. A directory without votes opens its published list's winner.
+ * Read the votes of every directory and save the community they choose for it. Each contest is left once it is read,
+ * because a votes node has room for a few hundred tabs; while a directory page has one joined again, its votes still change
+ * the saved winner. Only votes that count on Ethereum mainnet choose one. A directory without votes opens its published
+ * list's winner.
  */
 export const watchVotedWinners = (options: Parameters<typeof getOrCreateBrowserPubsubVoter>[0]): (() => void) => {
   const voter = getOrCreateBrowserPubsubVoter(options);
@@ -213,7 +232,12 @@ export const watchVotedWinners = (options: Parameters<typeof getOrCreateBrowserP
       contest.isSettled = true;
       contest.isAnswered = now - peersSince >= TALLY_SETTLE_MS;
       readTally(directoryCode, contest);
-      if (contest.tally || contest.isAnswered) clearInterval(contest.settleTimer);
+      const snapshot = contest.entry.getSnapshot();
+      // A name counts too: it is no longer looked up once the contest is left, and a leader without one is not saved.
+      const isConfirmed = snapshot.state === 'ready' && snapshot.tally.ranking.every(({ chainVerified, nameResolved }) => chainVerified && nameResolved !== false);
+      if (!contest.isAnswered || (!isConfirmed && now - joinedAt < MAX_READ_MS)) return;
+      stopContest(contest);
+      contest.unsubscribe = contest.entry.observe(() => readTally(directoryCode, contest));
     }, PEER_CHECK_MS);
   };
 
