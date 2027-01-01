@@ -3,7 +3,7 @@
 
 ### Bug Fixes
 
-* **challenges:** open links from a challenge as normal tabs ([#1008](https://github.com/bitsocialnet/seedit/issues/1008)) ([d0b26f5](https://github.com/bitsocialnet/seedit/commit/d0b26f5b3d9cd42a40a77d254553d32b5eaa1a69))
+* **challenges:** open links from the spam blocker challenge as normal tabs ([#1008](https://github.com/bitsocialnet/seedit/issues/1008)) ([d0b26f5](https://github.com/bitsocialnet/seedit/commit/d0b26f5b3d9cd42a40a77d254553d32b5eaa1a69))
 * **deps:** remove crypto-browserify and elliptic from the browser build ([#1009](https://github.com/bitsocialnet/seedit/issues/1009)) ([fe11dc7](https://github.com/bitsocialnet/seedit/commit/fe11dc7feab9df893f18ac596c10f7c4c3ddb94b))
 
 
