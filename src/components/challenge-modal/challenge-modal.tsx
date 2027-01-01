@@ -167,6 +167,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
   const [showIframeConfirmation, setShowIframeConfirmation] = useState(true);
   const [iframeUrlState, setIframeUrl] = useState<string>('');
   const [iframeOrigin, setIframeOrigin] = useState<string>('');
+  const [isIframeCompletionManaged, setIsIframeCompletionManaged] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const loadedIframeRef = useRef<HTMLIFrameElement>(null);
   const handledIframeAutoCompleteRef = useRef(false);
@@ -290,10 +291,14 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== iframeOrigin || handledIframeAutoCompleteRef.current) return;
       const data = event.data;
-      if (!data || typeof data !== 'object' || (data as { type?: string }).type !== 'challengeAnswer') return;
-      const challengeAnswers = (data as { challengeAnswers?: unknown }).challengeAnswers;
-      const sessionId = (data as { sessionId?: unknown }).sessionId;
-      if (!Array.isArray(challengeAnswers) || sessionId !== expectedSessionId) return;
+      if (!data || typeof data !== 'object') return;
+      const { type, sessionId, challengeAnswers } = data as { type?: unknown; sessionId?: unknown; challengeAnswers?: unknown };
+      if (sessionId !== expectedSessionId) return;
+      if (type === 'challengeCompletionManaged') {
+        setIsIframeCompletionManaged(true);
+        return;
+      }
+      if (type !== 'challengeAnswer' || !Array.isArray(challengeAnswers)) return;
 
       const stringAnswers = challengeAnswers.filter((answer): answer is string => typeof answer === 'string');
       handledIframeAutoCompleteRef.current = true;
@@ -370,13 +375,22 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
               />
             </div>
             <div className={`${styles.challengeFooter} ${styles.iframeFooter}`}>
-              <div className={styles.iframeInstruction}>
-                {t('iframe_challenge_keep_open', { defaultValue: 'Complete the challenge in the box above. Keep this window open until done.' })}
-              </div>
+              {!isIframeCompletionManaged && (
+                <div className={styles.iframeInstruction}>
+                  {t('iframe_challenge_keep_open', { defaultValue: 'Complete the challenge in the box above. Keep this window open until done.' })}
+                </div>
+              )}
               <div className={styles.iframeCloseButton}>
-                <ChallengeButton modern={modern} primary onClick={onIframeDone}>
-                  {t('done', { defaultValue: 'done' })}
-                </ChallengeButton>
+                {/* A page that submits the answer itself needs no Done, which would submit the challenge unfinished. */}
+                {isIframeCompletionManaged ? (
+                  <ChallengeButton modern={modern} onClick={abandonModal}>
+                    {t('cancel')}
+                  </ChallengeButton>
+                ) : (
+                  <ChallengeButton modern={modern} primary onClick={onIframeDone}>
+                    {t('done', { defaultValue: 'done' })}
+                  </ChallengeButton>
+                )}
               </div>
             </div>
           </>
