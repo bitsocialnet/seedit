@@ -1,8 +1,9 @@
 /**
- * Lets a community's exempt authors (moderators, whitelisted accounts, verified .bso names) upload to Forge Images
- * through a connection Forge otherwise refuses: a VPN, proxy, datacenter network or Tor. Without a token, Forge judges an
- * upload by its connection alone. A community running Bitsocial Spam Blocker with a declared exemption policy publishes
- * `<serverUrl>/precheck?precheckExemptions=...` as that challenge's text. The spam blocker checks the author's signed
+ * Lets a community's exempt authors (moderators, whitelisted accounts, verified .bso names, holders of a pass it accepts)
+ * upload to Forge Images through a connection Forge otherwise refuses: a VPN, proxy, datacenter network or Tor. Without a
+ * token, Forge judges an upload by its connection alone. A community running Bitsocial Spam Blocker with a declared
+ * exemption policy publishes `<serverUrl>/precheck?precheckExemptions=...` as that challenge's text, and one that accepts
+ * passes adds `acceptedPasses=<contract>,...`. The spam blocker checks the author's signed
  * identity against the community's exclusions and grants a single-use token for the exact file, which Forge redeems
  * (spam-blocker README, "Attached files"). Seedit runs no pre-check, so an author who is not exempt uploads without one.
  */
@@ -12,13 +13,25 @@ export type ForgeUploadAuthorizer = (file: File) => Promise<string | undefined>;
 
 const PRECHECK_PATH_SUFFIX = '/precheck';
 const CONNECTION_POLICY_FLAGS = ['blockTor', 'blockVpn', 'blockProxy', 'blockDatacenter'];
+/** The public list of pass contracts, which the spam blocker reads itself from the community's record. */
+const PASS_CONTRACTS = /^0x[0-9a-fA-F]{40}(,0x[0-9a-fA-F]{40})*$/;
 const REQUEST_TIMEOUT_MS = 30_000;
+
+/** A spam blocker that can verify an author's exemption, and what its community publishes about them. */
+export interface UploadExemptionServer {
+  /** The spam blocker's API base. */
+  serverUrl: string;
+  /** The community declares a version 1 exemption policy. */
+  declaresExemptions: boolean;
+  /** The community lets the holders of a paid pass post without its check. The spam blocker decides who holds one. */
+  acceptsPasses: boolean;
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isLocalhost = (hostname: string) => hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
 
-/** The spam blocker's API base for a challenge that declares a version 1 exemption policy, like 5chan's pre-check marker parser. */
-const getExemptionServerUrl = (challenge: unknown): string | undefined => {
+/** The spam blocker of a challenge that declares an exemption policy or accepts passes, like 5chan's pre-check marker parser. */
+const getExemptionServer = (challenge: unknown): UploadExemptionServer | undefined => {
   if (!isRecord(challenge) || challenge.type !== 'url/iframe' || typeof challenge.challenge !== 'string') return undefined;
   let url: URL;
   try {
@@ -29,22 +42,31 @@ const getExemptionServerUrl = (challenge: unknown): string | undefined => {
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocalhost(url.hostname))) return undefined;
   if (url.hash || !url.pathname.endsWith(PRECHECK_PATH_SUFFIX)) return undefined;
   for (const [name, value] of url.searchParams) {
-    if (name === 'precheckExemptions') continue;
+    if (name === 'precheckExemptions' || (name === 'acceptedPasses' && PASS_CONTRACTS.test(value))) continue;
     if (!CONNECTION_POLICY_FLAGS.includes(name) || (value !== 'true' && value !== 'false')) return undefined;
   }
-  if ([...CONNECTION_POLICY_FLAGS, 'precheckExemptions'].some((name) => url.searchParams.getAll(name).length > 1)) return undefined;
+  if ([...CONNECTION_POLICY_FLAGS, 'precheckExemptions', 'acceptedPasses'].some((name) => url.searchParams.getAll(name).length > 1)) return undefined;
+  const declaresExemptions = url.searchParams.has('precheckExemptions');
+  const acceptsPasses = url.searchParams.has('acceptedPasses');
+  if (!declaresExemptions && !acceptsPasses) return undefined;
   try {
     const policy: unknown = JSON.parse(url.searchParams.get('precheckExemptions') ?? 'null');
-    if (!isRecord(policy) || policy.version !== 1 || !Array.isArray(policy.rules) || policy.rules.length === 0) return undefined;
+    if (declaresExemptions && (!isRecord(policy) || policy.version !== 1 || !Array.isArray(policy.rules) || policy.rules.length === 0)) return undefined;
   } catch {
     return undefined;
   }
-  return `${url.origin}${url.pathname.slice(0, -PRECHECK_PATH_SUFFIX.length)}`;
+  return { serverUrl: `${url.origin}${url.pathname.slice(0, -PRECHECK_PATH_SUFFIX.length)}`, declaresExemptions, acceptsPasses };
 };
 
-/** The spam blocker that can verify an author's exemption in a community, from the community's published challenges. */
-export const getUploadExemptionServerUrl = (challenges: unknown): string | undefined =>
-  Array.isArray(challenges) ? challenges.map(getExemptionServerUrl).find(Boolean) : undefined;
+/**
+ * The spam blocker that can verify an author's exemption in a community, from the community's published challenges. One
+ * request asks it about all of its challenges there, so what any of them publishes counts.
+ */
+export const getUploadExemptionServer = (challenges: unknown): UploadExemptionServer | undefined => {
+  const servers = Array.isArray(challenges) ? challenges.flatMap((challenge) => getExemptionServer(challenge) ?? []) : [];
+  const server = servers.find(({ declaresExemptions }) => declaresExemptions) ?? servers[0];
+  return server && { ...server, acceptsPasses: servers.some(({ serverUrl, acceptsPasses }) => acceptsPasses && serverUrl === server.serverUrl) };
+};
 
 /**
  * The WebView's own fetch, which Capacitor saves before CapacitorHttp patches it. The patched one sends a POST through the
@@ -83,6 +105,7 @@ export const createForgeUploadAuthorizer =
     communityAddress,
     authorAddress,
     authorName,
+    wallets,
     privateKey,
   }: {
     serverUrl: string;
@@ -91,6 +114,8 @@ export const createForgeUploadAuthorizer =
     authorAddress: string;
     /** A claimed .bso name, which the spam blocker resolves before it counts. */
     authorName?: string;
+    /** The post's `author.wallets`, only for a community that accepts passes: an older spam blocker refuses the field. */
+    wallets?: Record<string, unknown>;
     privateKey: string;
   }): ForgeUploadAuthorizer =>
   async (file) => {
@@ -101,7 +126,7 @@ export const createForgeUploadAuthorizer =
       signing = await import('./forge-upload-signature');
       const { ok, body } = await postSignedRequest(
         `${serverUrl}/precheck/exemption`,
-        signing.createSignedExemptionRequest({ privateKey, communityAddress, authorAddress, authorName }),
+        signing.createSignedExemptionRequest({ privateKey, communityAddress, authorAddress, authorName, wallets }),
       );
       exempt = ok && isRecord(body) && body.exempt === true;
     } catch (error) {
@@ -120,7 +145,7 @@ export const createForgeUploadAuthorizer =
       };
       const { ok, status, body } = await postSignedRequest(
         `${serverUrl}/upload/authorize`,
-        signing.createSignedUploadAuthorizationRequest({ privateKey, communityAddress, authorAddress, authorName, upload }),
+        signing.createSignedUploadAuthorizationRequest({ privateKey, communityAddress, authorAddress, authorName, wallets, upload }),
       );
       if (ok && isRecord(body) && typeof body.token === 'string') return toBase64Url(JSON.stringify({ token: body.token, ...upload }));
       // Only a refusal of this author's connection fails the upload. Anything else (a limit, an outage, a request the

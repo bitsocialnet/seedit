@@ -1,7 +1,7 @@
 import { ed25519 } from '@noble/curves/ed25519.js';
 import * as cborg from 'cborg';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createForgeUploadAuthorizer, getUploadExemptionServerUrl } from './forge-upload-authorization';
+import { createForgeUploadAuthorizer, getUploadExemptionServer } from './forge-upload-authorization';
 
 const SERVER = 'https://spamblocker.bitsocial.net/api/v1';
 const POLICY = JSON.stringify({
@@ -10,28 +10,51 @@ const POLICY = JSON.stringify({
 });
 const marker = (query: string) => ({ type: 'url/iframe', challenge: `${SERVER}/precheck${query}` });
 
-describe('getUploadExemptionServerUrl', () => {
+describe('getUploadExemptionServer', () => {
   it('returns the API base of a spam blocker that declares an exemption policy', () => {
     const challenges = [{ type: 'text/math' }, marker(`?blockVpn=true&blockTor=true&precheckExemptions=${encodeURIComponent(POLICY)}`)];
 
-    expect(getUploadExemptionServerUrl(challenges)).toBe(SERVER);
+    expect(getUploadExemptionServer(challenges)).toEqual({ serverUrl: SERVER, declaresExemptions: true, acceptsPasses: false });
   });
 
   it.each([
     ['no exemption policy', marker('?blockVpn=true')],
     ['an empty rule list', marker(`?precheckExemptions=${encodeURIComponent(JSON.stringify({ version: 1, rules: [] }))}`)],
     ['an unknown policy version', marker(`?precheckExemptions=${encodeURIComponent(JSON.stringify({ version: 2, rules: [{}] }))}`)],
+    ['an empty list of passes', marker('?acceptedPasses=')],
+    ['a malformed list of passes', marker(`?acceptedPasses=0x${'a'.repeat(40)},pass`)],
+    ['two lists of passes', marker(`?acceptedPasses=0x${'a'.repeat(40)}&acceptedPasses=0x${'a'.repeat(40)}`)],
     ['an unknown parameter', marker(`?foo=1&precheckExemptions=${encodeURIComponent(POLICY)}`)],
     ['a duplicated policy', marker(`?precheckExemptions=${encodeURIComponent(POLICY)}&precheckExemptions=${encodeURIComponent(POLICY)}`)],
     ['a fragment', marker(`?precheckExemptions=${encodeURIComponent(POLICY)}#x`)],
     ['plain http to a remote host', { type: 'url/iframe', challenge: `http://example.com/api/v1/precheck?precheckExemptions=${encodeURIComponent(POLICY)}` }],
     ['a path that is not a pre-check marker', { type: 'url/iframe', challenge: `${SERVER}/iframe?precheckExemptions=${encodeURIComponent(POLICY)}` }],
   ])('ignores a challenge with %s', (_case, challenge) => {
-    expect(getUploadExemptionServerUrl([challenge])).toBeUndefined();
+    expect(getUploadExemptionServer([challenge])).toBeUndefined();
+  });
+
+  it('reads which communities accept a paid pass', () => {
+    const passes = `acceptedPasses=0x${'aB'.repeat(20)},0x${'1'.repeat(40)}`;
+    expect(getUploadExemptionServer([marker(`?blockTor=true&${passes}`)])).toEqual({ serverUrl: SERVER, declaresExemptions: false, acceptsPasses: true });
+    expect(getUploadExemptionServer([marker(`?precheckExemptions=${encodeURIComponent(POLICY)}&${passes}`)])).toEqual({
+      serverUrl: SERVER,
+      declaresExemptions: true,
+      acceptsPasses: true,
+    });
+  });
+
+  it('reads every challenge of the spam blocker, and prefers one that declares an exemption policy', () => {
+    const passes = marker(`?acceptedPasses=0x${'a'.repeat(40)}`);
+    const policy = marker(`?precheckExemptions=${encodeURIComponent(POLICY)}`);
+    const both = { serverUrl: SERVER, declaresExemptions: true, acceptsPasses: true };
+    expect(getUploadExemptionServer([passes, policy])).toEqual(both);
+    expect(getUploadExemptionServer([policy, passes])).toEqual(both);
+    const elsewhere = { ...passes, challenge: passes.challenge.replace(SERVER, 'https://other.example/api/v1') };
+    expect(getUploadExemptionServer([elsewhere, policy])).toEqual({ ...both, acceptsPasses: false });
   });
 
   it('ignores challenges that are not a list', () => {
-    expect(getUploadExemptionServerUrl(undefined)).toBeUndefined();
+    expect(getUploadExemptionServer(undefined)).toBeUndefined();
   });
 });
 
@@ -112,6 +135,23 @@ describe('createForgeUploadAuthorizer', () => {
 
     expect(requestBody(fetchMock, 0).publication).toEqual({ author: { address: '12D3KooWAuthor' }, timestamp: expect.any(Number) });
     expect(requestBody(fetchMock, 1)).not.toHaveProperty('authorName');
+    expect(verifies(requestBody(fetchMock, 1))).toBe(true);
+  });
+
+  it('signs the wallet that can hold a pass into both requests', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(200, { exempt: true }))
+      .mockResolvedValueOnce(json(200, { token: 'single-use-token' }));
+    vi.stubGlobal('fetch', fetchMock);
+    const wallets = { eth: { address: '0xabc', timestamp: 1, signature: { signature: '0xsig', type: 'eip191' } } };
+
+    await createForgeUploadAuthorizer({ ...options, wallets })(file);
+
+    expect(requestBody(fetchMock, 0).publication).toMatchObject({ author: { wallets } });
+    expect(requestBody(fetchMock, 1).wallets).toEqual(wallets);
+    expect(requestBody(fetchMock, 1).signature.signedPropertyNames).toContain('wallets');
+    expect(verifies(requestBody(fetchMock, 0))).toBe(true);
     expect(verifies(requestBody(fetchMock, 1))).toBe(true);
   });
 
