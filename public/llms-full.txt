@@ -1100,6 +1100,15 @@ The lock coordinates invocations of this command. Other heavyweight work, such a
 Source: https://github.com/bitsocialnet/seedit/blob/master/CHANGELOG.md
 
 ```markdown
+## [0.10.2](https://github.com/bitsocialnet/seedit/compare/v0.10.1...v0.10.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **challenge:** stop Done from submitting an unfinished challenge ([#1012](https://github.com/bitsocialnet/seedit/issues/1012)) ([a86d159](https://github.com/bitsocialnet/seedit/commit/a86d159eb8dbb2bf391607dc7207bf62583e2cb7))
+
+
+
 ## [0.10.1](https://github.com/bitsocialnet/seedit/compare/v0.10.0...v0.10.1) (2027-01-01)
 
 
