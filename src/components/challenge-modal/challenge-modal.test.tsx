@@ -261,6 +261,18 @@ describe('ChallengeModal', () => {
     expect(new URL(iframe?.src ?? '').origin).toBe('https://seedit.test:444');
   });
 
+  it.each([
+    ['https://spamblocker.bitsocial.net/api/v1/iframe/session-123', true],
+    // In Firefox such a page could send this tab to another site.
+    ['https://spamblocker.bitsocial.net.check.test/api/v1/iframe/session-123', false],
+  ])('opens the links of %s in an unrestricted tab: %s', async (url, unrestricted) => {
+    useChallengesStore.getState().addChallenge(createIframeChallenge(url));
+    await renderModal();
+    if (!container.querySelector('iframe')) await clickButton('open');
+
+    expect(container.querySelector('iframe')?.getAttribute('sandbox')?.split(' ').includes('allow-popups-to-escape-sandbox')).toBe(unrestricted);
+  });
+
   it('can confirm and cancel a URL containing a literal percent sign', async () => {
     useChallengesStore.getState().addChallenge(createIframeChallenge('https://check.test/iframe/sample?progress=25%'));
     await renderModal();

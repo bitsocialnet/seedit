@@ -81,6 +81,13 @@ interface ChallengeContentProps {
 
 const TRUSTED_IFRAME_HOSTNAMES = new Set(['mintpass.org', 'spamblocker.bitsocial.net']);
 
+const IFRAME_SANDBOX = 'allow-scripts allow-forms allow-popups allow-same-origin allow-top-navigation-by-user-activation';
+
+// The spam blocker links to Seedit Gold, which needs a normal tab for its dialogs and downloads. No other challenge
+// gets this: in Firefox, a page opened that way can send this tab to another site.
+const getIframeSandbox = (iframeOrigin?: string) =>
+  iframeOrigin === 'https://spamblocker.bitsocial.net' ? `${IFRAME_SANDBOX} allow-popups-to-escape-sandbox` : IFRAME_SANDBOX;
+
 const getChallengeDisplayUrl = (value?: string) => {
   if (!value) return '';
   let url: URL;
@@ -356,7 +363,7 @@ const RegularChallengeContent = ({ challenge, closeModal, abandonModal, headingI
               <iframe
                 ref={iframeRef}
                 src={iframeUrlState}
-                sandbox='allow-scripts allow-forms allow-popups allow-same-origin allow-top-navigation-by-user-activation'
+                sandbox={getIframeSandbox(iframeOrigin)}
                 onLoad={handleIframeLoad}
                 className={styles.iframe}
                 title={t('challenge_iframe', { defaultValue: 'Challenge authentication' })}
